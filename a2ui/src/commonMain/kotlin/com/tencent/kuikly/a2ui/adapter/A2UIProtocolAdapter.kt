@@ -34,7 +34,8 @@ class A2UIProtocolAdapter {
     private val reactive = A2UIReactiveEngine()
     private val interactionState = A2UIInteractionState()
     private val projection = A2UIComponentProjection(model, decoder, values, reactive, interactionState)
-    private val interactions = A2UIInteractionController(model, decoder, values, projection, interactionState)
+    internal var actionClock: () -> Long = com.tencent.kuikly.core.datetime.DateTime::currentTimestamp
+    private val interactions = A2UIInteractionController(model, decoder, values, projection, interactionState) { actionClock() }
 
     val protocolVersion: A2UIProtocolVersion get() = decoder.protocolVersion
     var strictV10: Boolean
@@ -72,7 +73,23 @@ class A2UIProtocolAdapter {
         val messages = mutableListOf<A2UIMessage>()
         for (command in envelope.commands) {
             when (command.kind) {
-                A2UICommandKind.CREATE -> command.payload?.let { messages.addAll(projection.handleCreateSurface(it)) }
+                A2UICommandKind.CREATE -> command.payload?.let {
+                    messages.addAll(projection.handleCreateSurface(it))
+                    if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceOpen(model.surfaceId)
+                }
+                A2UICommandKind.DELETE -> command.payload?.let { payload ->
+                    val deletedId = payload["surfaceId"] as? String
+                    if (!deletedId.isNullOrEmpty() && deletedId == model.surfaceId &&
+                        (!strictV10 || payload.keys.all { it == "surfaceId" })) {
+                        rpcAdapter.markSurfaceClosed(deletedId)
+                        rpcDispatcher.cancelAll(deletedId)
+                        projection.reset()
+                        interactions.reset()
+                        model.reset()
+                        reactive.reset()
+                        messages += A2UIMessage(type = A2UIMessageType.DESTROY_SURFACE, surfaceId = deletedId)
+                    }
+                }
                 A2UICommandKind.COMPONENTS -> command.payload?.let { messages.addAll(projection.handleUpdateComponents(it)) }
                 A2UICommandKind.DATA -> command.payload?.let { messages.addAll(projection.handleUpdateDataModel(it, messages)) }
                 A2UICommandKind.CALL_RENDERER -> rpcAdapter.handleCallRendererFunction(command.payload)
@@ -95,15 +112,23 @@ class A2UIProtocolAdapter {
     }
 
     fun reset() {
+        if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceClosed(model.surfaceId)
+        rpcDispatcher.cancelAll(surfaceId = null)
         projection.reset()
         interactions.reset()
         model.reset()
         reactive.reset()
         decoder.reset()
-        rpcDispatcher.cancelAll(surfaceId = null)
     }
 
     fun getActionForTag(tag: Int): String? = interactions.getActionForTag(tag)
+
+    /** Current surface identity used by renderer callbacks. */
+    val surfaceId: String get() = model.surfaceId
+
+    /** Resolves live event values and returns the v1 callback envelope; functionCall stays top-level. */
+    fun getDispatchActionForTag(tag: Int): String? = interactions.getDispatchActionForTag(tag)
+
     fun getActionTags(): Set<Int> = interactions.getActionTags()
     fun getDataModelSnapshot(): String = A2UIJsonValue.buildJsonString(model.data)
     fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> = interactions.updateDataModelValue(key, value)
@@ -133,5 +158,14 @@ class A2UIProtocolAdapter {
         args: Map<String, Any?>,
         timeoutMs: Long?,
         onComplete: (A2UIRpcResponse) -> Unit,
-    ): String = rpcAdapter.invokeAgentFunction(surfaceId, name, args, timeoutMs, onComplete)
+    ): String = invokeAgentFunction(surfaceId, name, args, timeoutMs, onComplete, null)
+
+    internal fun invokeAgentFunction(
+        surfaceId: String,
+        name: String,
+        args: Map<String, Any?>,
+        timeoutMs: Long?,
+        onComplete: (A2UIRpcResponse) -> Unit,
+        catalogId: String? = null,
+    ): String = rpcAdapter.invokeAgentFunction(surfaceId, name, args, timeoutMs, onComplete, catalogId)
 }
