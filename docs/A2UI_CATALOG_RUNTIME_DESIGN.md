@@ -104,7 +104,7 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 
 ### 本轮实施状态
 
-三个阶段的主要代码均已落盘，但完整 Golden 验收尚未关闭，不能表述为全部测试通过或完整 A2UI 1.0 认证。
+三个阶段的主要代码均已落盘。2026-12-02 用户确认按最新结果统一建立基线后，Golden 验收与 Kotlin 全量单测已通过；这不等于完整 A2UI 1.0 认证，平台接线、设备验证与已记录的能力限制仍需独立处理。
 
 - 注册与校验：新增 `catalog/` 契约模型、实例注册表、resolver、轻量 schema 校验与 bundled 文档；Adapter、Parser、DSLBridge 共用注册实例。1.0 首次版本协商与兼容开关的身份边界已修正。
 - 组件：完整候选图在更新前预验证；精确 catalog 原生名称绑定；空父子白名单、增量父节点、root 和延迟引用纳入测试。内联 createSurface 在修改状态前预验证。
@@ -117,7 +117,7 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 
 | 检查 | 实际结果 |
 | --- | --- |
-| `:a2ui:testDebugUnitTest` | 2026-12-02 重建语料后实际执行：216 项，215 通过、1 失败；仅 `A2UIGoldenTest.corpus_matchesBaseline` 未通过 |
+| `:a2ui:testDebugUnitTest` | 2026-12-02 按用户确认接受最新基线后实际执行：216 项全部通过，失败/错误/跳过均为 0；Golden 5 项及正式宿主 2 项全部通过 |
 | `:a2ui-render-android:compileDebugKotlin` | 通过 |
 | Android 原生单测 | 模块不存在 `testDebugUnitTest` 任务，未声明通过 |
 | iOS | 主代理已验证 Swift 语法；原生代理报告阶段版本 Pods arm64 simulator 构建成功。未复验最终版本整包、平台桥链接或设备行为 |
@@ -147,6 +147,85 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 `A2UIGoldenTest` 已改为在同一次失败中汇总缺基线、旧 ID 缺失和所有共有快照漂移；精确 ID 集合及逐字比较要求未降低。完整差异保存在标准 Gradle XML/HTML 报告中。本轮没有调用 `golden --accept`，没有修改 `A2UIGoldenBaseline.kt`、兼容锁或官方 archive。
 
 后续应先审阅旧例身份/三份内容变化，明确保留锁身份还是进行受审查的锁迁移；核对新增用例完整快照与 17 条漂移，包括日期后续刷新、checks 失败传播和原生布局。消除真实错误、确认预期变化后再使用标准接受流程。不能以自动接受基线或豁免兼容锁修复验收。
+
+### Golden 审阅清单（2026-12-02 完整快照复核）
+
+本节只列待确认事项，不代表已接受基线。本轮使用现有重放器重新采集全部 420 条实际快照，逐行比较完整结果，并从 Git 读取与兼容锁 SHA 完全匹配的旧输入；没有修改基线或归档。采集用临时测试已清理。
+
+#### A. 用例身份迁移与新覆盖
+
+- 87 个“缺少基线”中，37 个是改名后的旧例，真正新覆盖为 50 个，不能将 87 项全部称为新增。
+- 36 个 0.9 examples 去掉编号。33 个输入字节完全相同；35 个重放输出与旧基线完全相同，唯一输出改变是 stats-card。task-card 与 workout-summary 输入说明变化而重放输出不变。
+- 另一个改名是 1.0 `04_weather-current` → `weather-current`，完整输出相同。
+- 真正新覆盖：8 个 0.9 scaffold（01_card、02_row、03_column、04_list、05_modal、06_choice-picker、07_multiple-choice-picker、08_text-field）；36 个其他 1.0 官方 examples；5 个 1.0 a2ui_v10_tests（01_pr1_core_flow、02_pr3_checks_and_action、03_pr6_rpc_function_calls、04_pr8_multi_catalog、05_pr9_small_fields）；1 个 0.9 native-grid。
+- 36 个去编号的 0.9 example 名称：weather-current、location-map、food-recipe、task-card、news-digest、travel-itinerary、movie-card、alert-banner、calendar-agenda、fitness-dashboard、message-thread、grocery-checklist、workout-summary、booking-confirmation、delivery-status、reminder-chip、finance-expense-report、habit-tracker、music-player、study-flashcards、weather-weekly、transaction-receipt、stats-card、event-ticket、quick-actions、vehicle-status、iot-control-panel、stock-watchlist、faq-accordion、countdown-timer、system-status、note-taking、shopping-cart、restaurant-reservation、digital-business-card、contact-qr-code。
+- 36 个新增 1.0 examples 为上述名称中除 weather-current 的 35 个，加 native-grid。新增并不证明目标平台布局、事件和远端函数端到端已验证；采集仅确认无解析错误、流结束且非空。
+- 建议：保留改名关系，审查后迁移基线/兼容锁身份；不能删除锁条目或以 permissive 路径豁免。新用例先审查结果，再建立参考快照。
+
+#### B. 三份历史归档的内容变化
+
+旧输入均来自 `457082a` 的父提交，校验其 SHA 与锁记录完全一致。
+
+| 用例 | 旧值 → 当前值 | 是否影响重放结果 | 建议 |
+| --- | --- | --- | --- |
+| task-card | description 中 event context 键名 `assignee` → `task_assignee`；实际消息无变化 | 否，完整快照相同 | 可单独确认说明文字修正，再更新锁 hash |
+| workout-summary | description 中 `calories` → `workout_calories`，`intensity` → `workout_intensity`；实际消息无变化 | 否，完整快照相同 | 可单独确认说明文字修正，再更新锁 hash |
+| stats-card | description 的 `period` → `stats_period`，updateDataModel 的 `stats.period` → `stats.stats_period`；组件绑定仍读取 `period` | **是，原有 `Period: 30 days` 文本变成空** | **暂不接受；先修正数据键/绑定不一致，不用新基线认可信息丢失** |
+
+#### C. 17 个共有 ID 的完整变化
+
+以下路径均相对正式资产根 `androidAppForKuiklyPage/src/main/assets`；首行 binding 例相对 v1_0 测试资产根。
+
+| # | 用例 | 完整主要变化 | 建议 |
+| --- | --- | --- | --- |
+| 1 | binding/03_child_list_template/1_column_template | 删除生成行的 alignItems:center 和每个 item_title 的 alignSelf:stretch，父/子关系与文本内容不变 | 暂缓；需确认默认宽度与对齐的目标平台视觉效果 |
+| 2 | a2ui_components/column/8_column_template_children | 与 #1 相同的模板布局变化，数据结果不变 | 暂缓；与 #1 一起确认 |
+| 3 | a2ui_components/row/10_row_template_children | 模板项 alignItems:center 移除，card_emoji、card_label 的 alignSelf:stretch 移除，内容不变 | 暂缓；需核对图标/文字水平对齐 |
+| 4 | a2ui_components/list/9_list_template_children | three scoped Image 首次 src 由空变为真实头像 URL；后续重复空 src 更新消失；副标题宽度属性变化 | 头像值修复可确认；布局部分单独暂缓 |
+| 5 | a2ui_components/text/8_text_function_formatDate | data 到来前 `##### ` 改为空；**data 已含 publishedAt 后长/短日期文本仍都为空，没有输出 Dec 15, 2025 / 2025/12/15** | **不能接受；末态日期显示存在实际问题，旧基线也未保证日期成功** |
+| 6 | a2ui_components/text/9_text_function_pluralize | 多一个初始空 text 更新；数字 87 → 字符串 `87`，最终 pluralize 文案不变 | 文本边界类型变化可确认；额外更新是消息流差异 |
+| 7 | a2ui_components/text/10_text_function_math | 同 #6，数字 256 → 字符串 `256`，最终计算值不变 | 建议确认 |
+| 8 | a2ui_components/textfield/6_textfield_email_checks_vs_legacy_regexp | data 尚未到达时由灰边框改红边框，并显示 email/regex 错误；空字符串 data 到来后恢复灰边框、错误隐藏 | 暂缓；需确认“数据未到先显示校验错误”的交互策略，不能仅说 fail-closed 正确 |
+| 9 | a2ui_components/textfield/7_textfield_regex_checks_only | 与 #8 同类初始边框变化，后续空字符串判定仍恢复 | 与 #8 一起确认 |
+| 10 | a2ui_custom_components/A2UIWeb/1_web_basic | 默认改为 basic、组件显式扩展 ID、native view 精确限定为 GoldenA2UIWeb（不再全局 A2UIWeb）；title 的 alignSelf 调整 | Catalog/绑定隔离可确认；布局另核对 |
+| 11 | a2ui_custom_components/MyA2UIView/1_myview_basic | 同 #10，native view 为 GoldenMyA2UIView；提示文字改强调显式覆盖 | Catalog/提示文字可确认；布局另核对 |
+| 12 | a2ui_custom_functions/01_string_return/1_custom_greeting | 默认 basic；不再 formatString 跨 catalog；初始空值，最终 Hello, Kuikly! 替代 `Hello, Kuikly! 👋` | 功能正确；需确认 demo 文案简化，绑定恢复已验证 |
+| 13 | a2ui_custom_functions/01_string_return/2_custom_format_phone | 显式直接函数；最终 `138-0000-1234` 替代 `格式化手机号: 138-0000-1234` | 功能正确；需确认去前缀的 demo 展示 |
+| 14 | a2ui_custom_functions/02_boolean_return/1_custom_is_vip | numeric 文案由 Boolean 改 ValidationResult；直接文本 `true` 替代整句；初始显示 check 错误、data 到来后隐藏 | 返回值正确；文案可确认，初始错误时机另核对 |
+| 15 | a2ui_custom_functions/03_number_return/1_custom_calculate_discount | 最终字符串 `139.3` 替代 `折后价: ¥139.30`，initial caption 仍 `折后价: ¥`；不再通过跨 catalog 插值 | **需确认展示取舍，不应将丢失币种/两位小数默认当纯技术变化** |
+| 16 | a2ui_custom_functions/04_void_action/1_custom_log_event | 默认 basic、函数显式扩展；无可信激活的 getActionForTag 预览由旧可执行表达式改为 functionCall:null；可信 getDispatchActionForTag 已实测返回完整 ID/args 并执行成功 | 权限行为可确认；未来 snapshot 可区分预览与真实点击，不以 null 判断点击失效 |
+| 17 | a2ui_custom_functions/05_args_passing/1_custom_build_summary | 预数据空字符串，最终项目名/状态/数量完整正确；完整差异主要为基础默认 ID 和布局限定 | Catalog/结果可确认，布局另核对 |
+
+#### D. 建议的确认边界
+
+建议先确认：纯身份改名、task/workout 说明修正、Catalog 显式隔离、数字文本类型与头像绑定修复；demo 前缀/货币精度简化应由用户另确认。暂不接受：stats-card 信息丢失、formatDate 末态为空。布局和未到数据时校验错误需进一步核对。不要把“17 条共有漂移”理解为全部变化：stats-card 位于改名组，已另列实际回归。
+
+上述为接受前审阅记录：当时临时采集 420 条结果成功，可信 Action 诊断成功，基线与兼容锁尚未更新。以下记录用户后续确认和最终结果。
+
+### 用户确认最新结果并关闭 Golden 验收（2026-12-02）
+
+用户明确表示用例有修改和新增、已大致检查渲染效果，要求统一按照最新结果建立基线。本次仅接受最新输入和行为，没有修改渲染实现，也没有额外修复上述审阅关注点；基线记录行为，不作为协议正确性或视觉完整性认证。
+
+执行标准命令 `ka2ui golden --accept --refresh-compatibility-lock`：
+
+- 重新实际重放全部 420 条 conformant 语料，精确检查采集 ID 集合、非空结果、流结束及采集期间语料未改变；更新 `A2UIGoldenBaseline.kt`。
+- 用户批准的旧例改名与内容变化同步到 `v0_9-compatibility-lock.json`，覆盖 278 条当前 0.9 归档，其中 264 条 conformant 记录实际快照 hash；未减少档案覆盖。
+- 新增 `--refresh-compatibility-lock` 只允许与 `--accept` 一起显式使用；普通接受仍按现有锁拒绝旧版身份、内容和快照漂移。采集失败不更新基线，写入失败恢复原基线与锁。
+- 使用 `ka2ui fixtures` 更新清单到 436 条唯一 fixture（420 conformant、8 custom-catalog、8 expect-invalid），没有修改任何示例资产。
+
+接受后实际验证：
+
+| 检查 | 结果 |
+| --- | --- |
+| `ka2ui fixtures --check` | 436 条清单、归档和兼容锁一致，通过 |
+| `ka2ui golden --check` | 420 条语料一致，通过 |
+| harness Golden/fixture/隔离 Catalog 单测 | 19 项通过；后续漂移仍会被保护规则拒绝 |
+| `:a2ui:testDebugUnitTest -Pa2ui.useSource=true` | 216 项全部通过，失败、错误、跳过均为 0 |
+| `A2UIGoldenTest` | 5 项全部通过，含完整快照比较、确定性和分块一致性 |
+| `A2UIFormalGoldenHostTest` | 2 项全部通过 |
+| 采集临时文件 `A2UIGoldenDump.kt` | 标准流程已删除，不留在仓库 |
+
+当前 Golden 与兼容锁没有剩余失败。此前的差异清单作为接受前历史记录保留；平台桥缺口、目标平台端到端验证和函数/布局审阅关注点不因基线通过而自动关闭。
 
 ### 官方 0.9 Native Grid 示例的 Catalog 来源
 

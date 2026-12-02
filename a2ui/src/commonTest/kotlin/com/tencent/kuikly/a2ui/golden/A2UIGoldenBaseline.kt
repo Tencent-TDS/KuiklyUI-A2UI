@@ -16,7 +16,7 @@
 package com.tencent.kuikly.a2ui.golden
 
 /**
- * 由 ka2ui golden --accept 生成，共 370 条全字段快照。
+ * 由 ka2ui golden --accept 生成，共 420 条全字段快照。
  * 记录既有行为，不代表规范正确性；更新前必须核对行为差异。
  */
 internal object A2UIGoldenBaseline {
@@ -9106,9 +9106,9 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{}"
 #state actions {}
 """,
-        """v0_9.examples.01_flight-status""" to """#0 createSurface surface="gallery-flight-status"
+        """v0_9.examples.account-balance""" to """#0 createSurface surface="gallery-account-balance"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-flight-status" tag=1 index=0 view="KRView"
+#1 createComponent surface="gallery-account-balance" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
@@ -9119,200 +9119,122 @@ internal object A2UIGoldenBaseline {
     "margin" = 0
     "padding" = 16
     "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-flight-status" tag=2 parent=1 index=0 view="KRView"
+#2 createComponent surface="gallery-account-balance" tag=2 parent=1 index=0 view="KRView"
   props:
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
     "flexDirection" = "column"
-#3 createComponent surface="gallery-flight-status" tag=3 parent=2 index=0 view="KRView"
+#3 createComponent surface="gallery-account-balance" tag=3 parent=2 index=0 view="KRView"
   props:
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#4 createComponent surface="gallery-flight-status" tag=4 parent=3 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#5 createComponent surface="gallery-flight-status" tag=5 parent=4 index=0 view="KRRichTextView"
+#4 createComponent surface="gallery-account-balance" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "fontSize" = 20.0
     "margin" = 8
-    "text" = "✈"
+    "text" = "💳"
     "textAlign" = "center"
     "width" = 24
-#6 createComponent surface="gallery-flight-status" tag=6 parent=4 index=1 view="KRRichTextView"
+#5 createComponent surface="gallery-account-balance" tag=5 parent=3 index=1 view="KRRichTextView"
   props:
     "__textInRowPostLayout" = "true"
     "alignSelf" = "stretch"
     "color" = "4279900698"
-    "fontSize" = 28.0
+    "fontSize" = 24.0
     "fontWeight" = "bold"
     "margin" = 8
     "text" = ""
-#7 createComponent surface="gallery-flight-status" tag=7 parent=3 index=1 view="KRRichTextView"
+#6 createComponent surface="gallery-account-balance" tag=6 parent=2 index=1 view="KRRichTextView"
   props:
-    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-account-balance" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
     "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
     "text" = ""
-#8 createComponent surface="gallery-flight-status" tag=8 parent=2 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#9 createComponent surface="gallery-flight-status" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-flight-status" tag=10 parent=8 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "→"
-#11 createComponent surface="gallery-flight-status" tag=11 parent=8 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#12 createComponent surface="gallery-flight-status" tag=12 parent=2 index=2 view="KRView"
+#8 createComponent surface="gallery-account-balance" tag=8 parent=2 index=3 view="KRView"
   props:
     "alignSelf" = "stretch"
     "backgroundColor" = "4292927712"
     "height" = 1
     "marginBottom" = 8
     "marginTop" = 8
-#13 createComponent surface="gallery-flight-status" tag=13 parent=2 index=3 view="KRView"
+#9 createComponent surface="gallery-account-balance" tag=9 parent=2 index=4 view="KRView"
   props:
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#14 createComponent surface="gallery-flight-status" tag=14 parent=13 index=0 view="KRView"
-  props:
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#15 createComponent surface="gallery-flight-status" tag=15 parent=14 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Departs"
-#16 createComponent surface="gallery-flight-status" tag=16 parent=14 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#17 createComponent surface="gallery-flight-status" tag=17 parent=13 index=1 view="KRView"
+#10 createComponent surface="gallery-account-balance" tag=11 parent=9 index=0 view="KRView"
   props:
     "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#18 createComponent surface="gallery-flight-status" tag=18 parent=17 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
     "margin" = 8
-    "text" = "Status"
-#19 createComponent surface="gallery-flight-status" tag=19 parent=17 index=1 view="KRRichTextView"
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#11 createComponent surface="gallery-account-balance" tag=10 parent=11 index=0 view="KRRichTextView"
   props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Transfer"
+#12 createComponent surface="gallery-account-balance" tag=13 parent=9 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
     "margin" = 8
-    "text" = ""
-#20 createComponent surface="gallery-flight-status" tag=20 parent=13 index=2 view="KRView"
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#13 createComponent surface="gallery-account-balance" tag=12 parent=13 index=0 view="KRRichTextView"
   props:
-    "alignItems" = "flex-end"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#21 createComponent surface="gallery-flight-status" tag=21 parent=20 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "end"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Arrives"
-#22 createComponent surface="gallery-flight-status" tag=22 parent=20 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "end"
-    "alignSelf" = "stretch"
     "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#23 updateData surface="gallery-flight-status"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Pay Bill"
+#14 updateData surface="gallery-account-balance"
   data:
-    "arrivalTime" = "2025-12-15T14:30:00Z"
-    "date" = "2025-12-15"
-    "departureTime" = "2025-12-15T10:15:00Z"
-    "destination" = "New York"
-    "flightNumber" = "OS 87"
-    "origin" = "Vienna"
-    "status" = "On Time"
-#24 updateComponent surface="gallery-flight-status" tag=6 view="KRRichTextView"
+    "accountName" = "Primary Checking"
+    "balance" = 12458.32
+    "lastUpdated" = "Updated just now"
+#15 updateComponent surface="gallery-account-balance" tag=5 view="KRRichTextView"
   props:
-    "text" = "OS 87"
-#25 updateComponent surface="gallery-flight-status" tag=7 view="KRRichTextView"
+    "text" = "Primary Checking"
+#16 updateComponent surface="gallery-account-balance" tag=6 view="KRRichTextView"
   props:
-    "text" = "Mon, Dec 15"
-#26 updateComponent surface="gallery-flight-status" tag=9 view="KRRichTextView"
+    "text" = "${'$'}12,458.32"
+#17 updateComponent surface="gallery-account-balance" tag=7 view="KRRichTextView"
   props:
-    "text" = "Vienna"
-#27 updateComponent surface="gallery-flight-status" tag=11 view="KRRichTextView"
-  props:
-    "text" = "New York"
-#28 updateComponent surface="gallery-flight-status" tag=16 view="KRRichTextView"
-  props:
-    "text" = "10:15 AM"
-#29 updateComponent surface="gallery-flight-status" tag=19 view="KRRichTextView"
-  props:
-    "text" = "On Time"
-#30 updateComponent surface="gallery-flight-status" tag=22 view="KRRichTextView"
-  props:
-    "text" = "2:30 PM"
-#state dataModel "{\"flightNumber\":\"OS 87\",\"date\":\"2025-12-15\",\"origin\":\"Vienna\",\"destination\":\"New York\",\"departureTime\":\"2025-12-15T10:15:00Z\",\"status\":\"On Time\",\"arrivalTime\":\"2025-12-15T14:30:00Z\"}"
-#state actions {}
+    "text" = "Updated just now"
+#state dataModel "{\"accountName\":\"Primary Checking\",\"balance\":12458.32,\"lastUpdated\":\"Updated just now\"}"
+#state actions {"11": "{\"event\":{\"name\":\"transfer\",\"context\":{}}}", "13": "{\"event\":{\"name\":\"pay_bill\",\"context\":{}}}"}
 """,
-        """v0_9.examples.02_email-compose""" to """#0 createSurface surface="gallery-email-compose"
+        """v0_9.examples.advanced-form-validator""" to """#0 createSurface surface="gallery-advanced-validator"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-email-compose" tag=1 index=0 view="KRView"
+#1 createComponent surface="gallery-advanced-validator" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
@@ -9323,127 +9245,137 @@ internal object A2UIGoldenBaseline {
     "margin" = 0
     "padding" = 16
     "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-email-compose" tag=2 parent=1 index=0 view="KRView"
+#2 createComponent surface="gallery-advanced-validator" tag=2 parent=1 index=0 view="KRView"
   props:
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
     "flexDirection" = "column"
-#3 createComponent surface="gallery-email-compose" tag=3 parent=2 index=0 view="KRView"
+#3 createComponent surface="gallery-advanced-validator" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-email-compose" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "FROM"
-#5 createComponent surface="gallery-email-compose" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
     "alignSelf" = "stretch"
     "color" = "4279900698"
-    "fontSize" = 16.0
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
     "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-email-compose" tag=6 parent=2 index=1 view="KRView"
+    "text" = "Hello! Today is ."
+#4 createComponent surface="gallery-advanced-validator" tag=10 parent=2 index=1 view="KRView"
   props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#7 createComponent surface="gallery-email-compose" tag=7 parent=6 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "TO"
-#8 createComponent surface="gallery-email-compose" tag=8 parent=6 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-email-compose" tag=9 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-email-compose" tag=10 parent=9 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "SUBJECT"
-#11 createComponent surface="gallery-email-compose" tag=11 parent=9 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#12 createComponent surface="gallery-email-compose" tag=12 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#13 createComponent surface="gallery-email-compose" tag=13 parent=2 index=4 view="KRView"
-  props:
-    "alignItems" = "stretch"
     "alignSelf" = "stretch"
     "flexDirection" = "column"
-#14 createComponent surface="gallery-email-compose" tag=14 parent=13 index=0 view="KRRichTextView"
+    "margin" = 8
+#5 createComponent surface="gallery-advanced-validator" tag=11 parent=10 index=0 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Email Address"
+#6 createComponent surface="gallery-advanced-validator" tag=4 parent=10 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "formData/email"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
     "text" = ""
-#15 createComponent surface="gallery-email-compose" tag=15 parent=13 index=1 view="KRRichTextView"
+#7 createComponent surface="gallery-advanced-validator" tag=12 parent=10 index=2 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "height" = 0.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "opacity" = 0.0
     "text" = ""
-#16 createComponent surface="gallery-email-compose" tag=16 parent=13 index=2 view="KRRichTextView"
+#8 createComponent surface="gallery-advanced-validator" tag=13 parent=2 index=2 view="KRView"
   props:
     "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
+    "flexDirection" = "column"
     "margin" = 8
-    "text" = ""
-#17 createComponent surface="gallery-email-compose" tag=17 parent=13 index=3 view="KRRichTextView"
+#9 createComponent surface="gallery-advanced-validator" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#18 createComponent surface="gallery-email-compose" tag=18 parent=2 index=5 view="KRView"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Phone Number"
+#10 createComponent surface="gallery-advanced-validator" tag=5 parent=13 index=1 view="KRTextFieldView"
   props:
-    "alignContent" = "flex-start"
+    "__textFieldBindingPath" = "formData/phone"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#11 createComponent surface="gallery-advanced-validator" tag=15 parent=13 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Invalid phone format"
+#12 createComponent surface="gallery-advanced-validator" tag=16 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#13 createComponent surface="gallery-advanced-validator" tag=17 parent=16 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Zip Code"
+#14 createComponent surface="gallery-advanced-validator" tag=6 parent=16 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "formData/zip"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#15 createComponent surface="gallery-advanced-validator" tag=18 parent=16 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Must be exactly 5 digits"
+#16 createComponent surface="gallery-advanced-validator" tag=19 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "center"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#19 createComponent surface="gallery-email-compose" tag=20 parent=18 index=0 view="KRView"
+    "margin" = 8
+#17 createComponent surface="gallery-advanced-validator" tag=7 parent=19 index=0 view="KRCheckBoxView"
+  props:
+    "__checkBoxBindingPath" = "formData/agree"
+    "__primaryColor" = "4278239231"
+    "checked" = ""
+    "height" = 24
+    "marginRight" = 8
+    "width" = 24
+#18 createComponent surface="gallery-advanced-validator" tag=20 parent=19 index=1 view="KRRichTextView"
+  props:
+    "color" = "#1A1A1A"
+    "flex" = 1
+    "fontSize" = 16.0
+    "text" = "I agree to the terms and conditions"
+#19 createComponent surface="gallery-advanced-validator" tag=21 parent=2 index=5 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#20 createComponent surface="gallery-advanced-validator" tag=9 parent=21 index=0 view="KRView"
   props:
     "alignItems" = "center"
     "backgroundColor" = "4294309365"
@@ -9452,71 +9384,75 @@ internal object A2UIGoldenBaseline {
     "borderWidth" = "1"
     "flexDirection" = "row"
     "justifyContent" = "center"
-    "margin" = 8
+    "opacity" = 0.4
     "padding" = 10
     "paddingLeft" = 16
     "paddingRight" = 16
-    "touchEnable" = 1
-#20 createComponent surface="gallery-email-compose" tag=19 parent=20 index=0 view="KRRichTextView"
+    "touchEnable" = 0
+#21 createComponent surface="gallery-advanced-validator" tag=22 parent=21 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "You must agree to terms AND provide either Email or Phone, plus a Zip code."
+#22 createComponent surface="gallery-advanced-validator" tag=8 parent=9 index=0 view="KRRichTextView"
   props:
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 0
-    "text" = "Send email"
-#21 createComponent surface="gallery-email-compose" tag=22 parent=18 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#22 createComponent surface="gallery-email-compose" tag=21 parent=22 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Discard"
-#23 updateData surface="gallery-email-compose"
+    "text" = "Submit Registration"
+#23 updateData surface="gallery-advanced-validator"
   data:
-    "body" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
-    "closing" = "Best,"
-    "from" = "alex@acme.com"
-    "greeting" = "Hi Jordan,"
-    "signature" = "Alex"
-    "subject" = "Q4 Revenue Forecast"
-    "to" = "jordan@acme.com"
-#24 updateComponent surface="gallery-email-compose" tag=5 view="KRRichTextView"
+    "formData" = {"agree": false, "email": "", "phone": "", "zip": ""}
+    "now" = "2025-12-15T12:00:00Z"
+#24 updateComponent surface="gallery-advanced-validator" tag=3 view="KRRichTextView"
   props:
-    "text" = "alex@acme.com"
-#25 updateComponent surface="gallery-email-compose" tag=8 view="KRRichTextView"
+    "text" = "Hello! Today is Monday, December 15."
+#25 updateComponent surface="gallery-advanced-validator" tag=4 view="KRTextFieldView"
   props:
-    "text" = "jordan@acme.com"
-#26 updateComponent surface="gallery-email-compose" tag=11 view="KRRichTextView"
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#26 updateComponent surface="gallery-advanced-validator" tag=11 view="KRRichTextView"
   props:
-    "text" = "Q4 Revenue Forecast"
-#27 updateComponent surface="gallery-email-compose" tag=14 view="KRRichTextView"
+    "text" = "Email Address"
+#27 updateComponent surface="gallery-advanced-validator" tag=5 view="KRTextFieldView"
   props:
-    "text" = "Hi Jordan,"
-#28 updateComponent surface="gallery-email-compose" tag=15 view="KRRichTextView"
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#28 updateComponent surface="gallery-advanced-validator" tag=14 view="KRRichTextView"
   props:
-    "text" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
-#29 updateComponent surface="gallery-email-compose" tag=16 view="KRRichTextView"
+    "text" = "Phone Number"
+#29 updateComponent surface="gallery-advanced-validator" tag=6 view="KRTextFieldView"
   props:
-    "text" = "Best,"
-#30 updateComponent surface="gallery-email-compose" tag=17 view="KRRichTextView"
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#30 updateComponent surface="gallery-advanced-validator" tag=17 view="KRRichTextView"
   props:
-    "text" = "Alex"
-#state dataModel "{\"from\":\"alex@acme.com\",\"to\":\"jordan@acme.com\",\"subject\":\"Q4 Revenue Forecast\",\"greeting\":\"Hi Jordan,\",\"body\":\"Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting.\",\"closing\":\"Best,\",\"signature\":\"Alex\"}"
-#state actions {"20": "{\"event\":{\"name\":\"send\",\"context\":{}}}", "22": "{\"event\":{\"name\":\"discard\",\"context\":{}}}"}
+    "text" = "Zip Code"
+#31 updateComponent surface="gallery-advanced-validator" tag=7 view="KRCheckBoxView"
+  props:
+    "checked" = false
+#32 updateComponent surface="gallery-advanced-validator" tag=12 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#33 updateComponent surface="gallery-advanced-validator" tag=15 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#34 updateComponent surface="gallery-advanced-validator" tag=18 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#state dataModel "{\"now\":\"2025-12-15T12:00:00Z\",\"formData\":{\"email\":\"\",\"phone\":\"\",\"zip\":\"\",\"agree\":false}}"
+#state actions {"9": null}
 """,
-        """v0_9.examples.03_calendar-day""" to """#0 createSurface surface="gallery-calendar-day"
+        """v0_9.examples.calendar-day""" to """#0 createSurface surface="gallery-calendar-day"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-calendar-day" tag=1 index=0 view="KRView"
   props:
@@ -9690,1376 +9626,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"date\":\"2025-12-28\",\"events\":[{\"title\":\"Lunch\",\"time\":\"12:00 - 12:45 PM\"},{\"title\":\"Q1 roadmap review\",\"time\":\"1:00 - 2:00 PM\"},{\"title\":\"Team standup\",\"time\":\"3:30 - 4:00 PM\"}]}"
 #state actions {"14": "{\"event\":{\"name\":\"add\",\"context\":{}}}", "16": "{\"event\":{\"name\":\"discard\",\"context\":{}}}"}
 """,
-        """v0_9.examples.04_weather-current""" to """#0 createSurface surface="gallery-weather-current"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-weather-current" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-weather-current" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-weather-current" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-weather-current" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 40.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "°"
-#5 createComponent surface="gallery-weather-current" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "°"
-#6 createComponent surface="gallery-weather-current" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-weather-current" tag=7 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-weather-current" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-around"
-#9 updateData surface="gallery-weather-current"
-  data:
-    "description" = "Clear skies with light breeze"
-    "forecast" = [{"date": "2025-12-16", "icon": "☀️", "temp": 74}, {"date": "2025-12-17", "icon": "☀️", "temp": 76}, {"date": "2025-12-18", "icon": "⛅", "temp": 71}, {"date": "2025-12-19", "icon": "☀️", "temp": 73}, {"date": "2025-12-20", "icon": "☀️", "temp": 75}]
-    "location" = "Austin, TX"
-    "tempHigh" = 72
-    "tempLow" = 58
-#10 createComponent surface="gallery-weather-current" tag=13 parent=8 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#11 createComponent surface="gallery-weather-current" tag=14 parent=13 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Tue"
-#12 createComponent surface="gallery-weather-current" tag=15 parent=13 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "☀️"
-#13 createComponent surface="gallery-weather-current" tag=16 parent=13 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "74°"
-#14 createComponent surface="gallery-weather-current" tag=17 parent=8 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#15 createComponent surface="gallery-weather-current" tag=18 parent=17 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Wed"
-#16 createComponent surface="gallery-weather-current" tag=19 parent=17 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "☀️"
-#17 createComponent surface="gallery-weather-current" tag=20 parent=17 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "76°"
-#18 createComponent surface="gallery-weather-current" tag=21 parent=8 index=2 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#19 createComponent surface="gallery-weather-current" tag=22 parent=21 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Thu"
-#20 createComponent surface="gallery-weather-current" tag=23 parent=21 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "⛅"
-#21 createComponent surface="gallery-weather-current" tag=24 parent=21 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "71°"
-#22 createComponent surface="gallery-weather-current" tag=25 parent=8 index=3 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#23 createComponent surface="gallery-weather-current" tag=26 parent=25 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Fri"
-#24 createComponent surface="gallery-weather-current" tag=27 parent=25 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "☀️"
-#25 createComponent surface="gallery-weather-current" tag=28 parent=25 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "73°"
-#26 createComponent surface="gallery-weather-current" tag=29 parent=8 index=4 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#27 createComponent surface="gallery-weather-current" tag=30 parent=29 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Sat"
-#28 createComponent surface="gallery-weather-current" tag=31 parent=29 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "☀️"
-#29 createComponent surface="gallery-weather-current" tag=32 parent=29 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "75°"
-#30 updateComponent surface="gallery-weather-current" tag=4 view="KRRichTextView"
-  props:
-    "text" = "72°"
-#31 updateComponent surface="gallery-weather-current" tag=5 view="KRRichTextView"
-  props:
-    "text" = "58°"
-#32 updateComponent surface="gallery-weather-current" tag=6 view="KRRichTextView"
-  props:
-    "text" = "Austin, TX"
-#33 updateComponent surface="gallery-weather-current" tag=7 view="KRRichTextView"
-  props:
-    "text" = "Clear skies with light breeze"
-#state dataModel "{\"tempHigh\":72,\"tempLow\":58,\"location\":\"Austin, TX\",\"description\":\"Clear skies with light breeze\",\"forecast\":[{\"date\":\"2025-12-16\",\"icon\":\"☀️\",\"temp\":74},{\"date\":\"2025-12-17\",\"icon\":\"☀️\",\"temp\":76},{\"date\":\"2025-12-18\",\"icon\":\"⛅\",\"temp\":71},{\"date\":\"2025-12-19\",\"icon\":\"☀️\",\"temp\":73},{\"date\":\"2025-12-20\",\"icon\":\"☀️\",\"temp\":75}]}"
-#state actions {}
-""",
-        """v0_9.examples.05_product-card""" to """#0 createSurface surface="gallery-product-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-product-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-product-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-product-card" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#4 createComponent surface="gallery-product-card" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-product-card" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-product-card" tag=6 parent=4 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#7 createComponent surface="gallery-product-card" tag=7 parent=6 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-product-card" tag=8 parent=6 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "( )"
-#9 createComponent surface="gallery-product-card" tag=9 parent=4 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-product-card" tag=10 parent=9 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-product-card" tag=11 parent=9 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#12 createComponent surface="gallery-product-card" tag=12 parent=4 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#13 createComponent surface="gallery-product-card" tag=14 parent=12 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4278239231"
-    "borderRadius" = "6"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#14 createComponent surface="gallery-product-card" tag=13 parent=14 index=0 view="KRRichTextView"
-  props:
-    "color" = "4294967295"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Add to Cart"
-#15 updateData surface="gallery-product-card"
-  data:
-    "imageUrl" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
-    "name" = "Wireless Headphones Pro"
-    "originalPrice" = 249.99
-    "price" = 199.99
-    "reviewCount" = 2847
-    "stars" = "★★★★★"
-#16 updateComponent surface="gallery-product-card" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
-#17 updateComponent surface="gallery-product-card" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Wireless Headphones Pro"
-#18 updateComponent surface="gallery-product-card" tag=7 view="KRRichTextView"
-  props:
-    "text" = "★★★★★"
-#19 updateComponent surface="gallery-product-card" tag=8 view="KRRichTextView"
-  props:
-    "text" = "(2,847 reviews)"
-#20 updateComponent surface="gallery-product-card" tag=10 view="KRRichTextView"
-  props:
-    "text" = "${'$'}199.99"
-#21 updateComponent surface="gallery-product-card" tag=11 view="KRRichTextView"
-  props:
-    "text" = "${'$'}249.99"
-#state dataModel "{\"imageUrl\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop\",\"name\":\"Wireless Headphones Pro\",\"stars\":\"★★★★★\",\"reviewCount\":2847,\"price\":199.99,\"originalPrice\":249.99}"
-#state actions {"14": "{\"event\":{\"name\":\"addToCart\",\"context\":{}}}"}
-""",
-        """v0_9.examples.06_music-player""" to """#0 createSurface surface="gallery-music-player"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-music-player" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-music-player" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-music-player" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#4 createComponent surface="gallery-music-player" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-music-player" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-music-player" tag=6 parent=4 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-music-player" tag=7 parent=2 index=2 view="KRSliderView"
-  props:
-    "__sliderBindingPath" = "progress"
-    "alignSelf" = "stretch"
-    "height" = 40
-    "margin" = 8
-    "max" = 1
-    "progressColor" = "4278239231"
-    "value" = ""
-#8 createComponent surface="gallery-music-player" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#9 createComponent surface="gallery-music-player" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-music-player" tag=10 parent=8 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-music-player" tag=11 parent=2 index=4 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "center"
-#12 createComponent surface="gallery-music-player" tag=13 parent=11 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#13 createComponent surface="gallery-music-player" tag=12 parent=13 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "⏮"
-    "textAlign" = "center"
-    "width" = 24
-#14 createComponent surface="gallery-music-player" tag=15 parent=11 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#15 createComponent surface="gallery-music-player" tag=14 parent=15 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#16 createComponent surface="gallery-music-player" tag=17 parent=11 index=2 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#17 createComponent surface="gallery-music-player" tag=16 parent=17 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "⏭"
-    "textAlign" = "center"
-    "width" = 24
-#18 updateData surface="gallery-music-player"
-  data:
-    "album" = "After Hours"
-    "albumArt" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
-    "artist" = "The Weeknd"
-    "currentTime" = "1:48"
-    "playIcon" = "pause"
-    "progress" = 0.45
-    "title" = "Blinding Lights"
-    "totalTime" = "4:22"
-#19 updateComponent surface="gallery-music-player" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
-#20 updateComponent surface="gallery-music-player" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Blinding Lights"
-#21 updateComponent surface="gallery-music-player" tag=6 view="KRRichTextView"
-  props:
-    "text" = "The Weeknd"
-#22 updateComponent surface="gallery-music-player" tag=7 view="KRSliderView"
-  props:
-    "value" = 0.45
-#23 updateComponent surface="gallery-music-player" tag=9 view="KRRichTextView"
-  props:
-    "text" = "1:48"
-#24 updateComponent surface="gallery-music-player" tag=10 view="KRRichTextView"
-  props:
-    "text" = "4:22"
-#25 updateComponent surface="gallery-music-player" tag=14 view="KRRichTextView"
-  props:
-    "text" = "⏸"
-#state dataModel "{\"albumArt\":\"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop\",\"title\":\"Blinding Lights\",\"artist\":\"The Weeknd\",\"album\":\"After Hours\",\"progress\":0.45,\"currentTime\":\"1:48\",\"totalTime\":\"4:22\",\"playIcon\":\"pause\"}"
-#state actions {"13": "{\"event\":{\"name\":\"previous\",\"context\":{}}}", "15": "{\"event\":{\"name\":\"playPause\",\"context\":{}}}", "17": "{\"event\":{\"name\":\"next\",\"context\":{}}}"}
-""",
-        """v0_9.examples.07_task-card""" to """#0 createSurface surface="gallery-task-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-task-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-task-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#3 createComponent surface="gallery-task-card" tag=3 parent=2 index=0 view="KRCheckBoxView"
-  props:
-    "__checkBoxBindingPath" = "completed"
-    "__primaryColor" = "4278239231"
-    "checked" = ""
-    "height" = 24
-    "margin" = 8
-    "width" = 24
-#4 createComponent surface="gallery-task-card" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-task-card" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-task-card" tag=6 parent=4 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-task-card" tag=7 parent=4 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#8 createComponent surface="gallery-task-card" tag=11 parent=7 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#9 createComponent surface="gallery-task-card" tag=12 parent=11 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Due"
-#10 createComponent surface="gallery-task-card" tag=8 parent=11 index=1 view="KRDateTimeInputView"
-  props:
-    "__dateTimeBindingPath" = "dueDate"
-    "alignSelf" = "stretch"
-    "enableDate" = true
-    "enableTime" = true
-    "label" = "Due"
-    "value" = ""
-#11 createComponent surface="gallery-task-card" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#12 createComponent surface="gallery-task-card" tag=10 parent=2 index=2 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#13 updateData surface="gallery-task-card"
-  data:
-    "completed" = false
-    "description" = "Review and approve the authentication module changes."
-    "dueDate" = "2025-12-15T17:00:00Z"
-    "priorityIcon" = "priority_high"
-    "project" = "Backend"
-    "title" = "Review pull request"
-#14 updateComponent surface="gallery-task-card" tag=3 view="KRCheckBoxView"
-  props:
-    "checked" = false
-#15 updateComponent surface="gallery-task-card" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Review pull request"
-#16 updateComponent surface="gallery-task-card" tag=6 view="KRRichTextView"
-  props:
-    "text" = "Review and approve the authentication module changes."
-#17 updateComponent surface="gallery-task-card" tag=8 view="KRDateTimeInputView"
-  props:
-    "value" = "2025-12-15T17:00:00Z"
-#18 updateComponent surface="gallery-task-card" tag=12 view="KRRichTextView"
-  props:
-    "text" = "Due"
-#19 updateComponent surface="gallery-task-card" tag=9 view="KRRichTextView"
-  props:
-    "text" = "Backend"
-#20 updateComponent surface="gallery-task-card" tag=10 view="KRRichTextView"
-  props:
-    "text" = "❗"
-#state dataModel "{\"completed\":false,\"title\":\"Review pull request\",\"description\":\"Review and approve the authentication module changes.\",\"dueDate\":\"2025-12-15T17:00:00Z\",\"project\":\"Backend\",\"priorityIcon\":\"priority_high\"}"
-#state actions {}
-""",
-        """v0_9.examples.08_user-profile""" to """#0 createSurface surface="gallery-user-profile"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-user-profile" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-user-profile" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-user-profile" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "borderRadius" = "20"
-    "height" = 40
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-    "width" = 40
-#4 createComponent surface="gallery-user-profile" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-user-profile" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-user-profile" tag=6 parent=4 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-user-profile" tag=7 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-user-profile" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-around"
-#9 createComponent surface="gallery-user-profile" tag=9 parent=8 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#10 createComponent surface="gallery-user-profile" tag=10 parent=9 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-user-profile" tag=11 parent=9 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Followers"
-#12 createComponent surface="gallery-user-profile" tag=12 parent=8 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#13 createComponent surface="gallery-user-profile" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#14 createComponent surface="gallery-user-profile" tag=14 parent=12 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Following"
-#15 createComponent surface="gallery-user-profile" tag=15 parent=8 index=2 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#16 createComponent surface="gallery-user-profile" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#17 createComponent surface="gallery-user-profile" tag=17 parent=15 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Posts"
-#18 createComponent surface="gallery-user-profile" tag=19 parent=2 index=4 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#19 createComponent surface="gallery-user-profile" tag=18 parent=19 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = ""
-#20 updateData surface="gallery-user-profile"
-  data:
-    "avatar" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
-    "bio" = "Product Designer at Tech Co. Creating delightful experiences."
-    "followText" = "Follow"
-    "followers" = 12400
-    "following" = 892
-    "name" = "Sarah Chen"
-    "posts" = 347
-    "username" = "@sarahchen"
-#21 updateComponent surface="gallery-user-profile" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
-#22 updateComponent surface="gallery-user-profile" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Sarah Chen"
-#23 updateComponent surface="gallery-user-profile" tag=6 view="KRRichTextView"
-  props:
-    "text" = "@sarahchen"
-#24 updateComponent surface="gallery-user-profile" tag=7 view="KRRichTextView"
-  props:
-    "text" = "Product Designer at Tech Co. Creating delightful experiences."
-#25 updateComponent surface="gallery-user-profile" tag=10 view="KRRichTextView"
-  props:
-    "text" = "12,400"
-#26 updateComponent surface="gallery-user-profile" tag=13 view="KRRichTextView"
-  props:
-    "text" = "892"
-#27 updateComponent surface="gallery-user-profile" tag=16 view="KRRichTextView"
-  props:
-    "text" = "347"
-#28 updateComponent surface="gallery-user-profile" tag=18 view="KRRichTextView"
-  props:
-    "text" = "Follow"
-#state dataModel "{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop\",\"name\":\"Sarah Chen\",\"username\":\"@sarahchen\",\"bio\":\"Product Designer at Tech Co. Creating delightful experiences.\",\"followers\":12400,\"following\":892,\"posts\":347,\"followText\":\"Follow\"}"
-#state actions {"19": "{\"event\":{\"name\":\"follow\",\"context\":{}}}"}
-""",
-        """v0_9.examples.09_login-form""" to """#0 createSurface surface="gallery-login-form"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-login-form" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-login-form" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-login-form" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#4 createComponent surface="gallery-login-form" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Welcome back"
-#5 createComponent surface="gallery-login-form" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Sign in to your account"
-#6 createComponent surface="gallery-login-form" tag=15 parent=2 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#7 createComponent surface="gallery-login-form" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Email"
-#8 createComponent surface="gallery-login-form" tag=6 parent=15 index=1 view="KRTextFieldView"
-  props:
-    "__textFieldBindingPath" = "email"
-    "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
-    "borderRadius" = "4"
-    "height" = 44
-    "padding" = 8
-    "text" = ""
-#9 createComponent surface="gallery-login-form" tag=17 parent=15 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Email is required"
-#10 createComponent surface="gallery-login-form" tag=18 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#11 createComponent surface="gallery-login-form" tag=19 parent=18 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Password"
-#12 createComponent surface="gallery-login-form" tag=7 parent=18 index=1 view="KRTextFieldView"
-  props:
-    "__textFieldBindingPath" = "password"
-    "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
-    "borderRadius" = "4"
-    "height" = 44
-    "padding" = 8
-    "text" = ""
-    "variant" = "obscured"
-#13 createComponent surface="gallery-login-form" tag=20 parent=18 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Password is required"
-#14 createComponent surface="gallery-login-form" tag=21 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#15 createComponent surface="gallery-login-form" tag=9 parent=21 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "opacity" = 0.4
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 0
-#16 createComponent surface="gallery-login-form" tag=22 parent=21 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Please fix errors before signing in"
-#17 createComponent surface="gallery-login-form" tag=8 parent=9 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Sign in"
-#18 createComponent surface="gallery-login-form" tag=10 parent=2 index=4 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#19 createComponent surface="gallery-login-form" tag=11 parent=2 index=5 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "center"
-#20 createComponent surface="gallery-login-form" tag=12 parent=11 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Don't have an account?"
-#21 createComponent surface="gallery-login-form" tag=14 parent=11 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#22 createComponent surface="gallery-login-form" tag=13 parent=14 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Sign up"
-#23 updateData surface="gallery-login-form"
-  data:
-    "email" = ""
-    "password" = ""
-#24 updateComponent surface="gallery-login-form" tag=6 view="KRTextFieldView"
-  props:
-    "border" = "1 solid 4292030255"
-    "text" = ""
-#25 updateComponent surface="gallery-login-form" tag=16 view="KRRichTextView"
-  props:
-    "text" = "Email"
-#26 updateComponent surface="gallery-login-form" tag=7 view="KRTextFieldView"
-  props:
-    "border" = "1 solid 4292030255"
-    "text" = ""
-#27 updateComponent surface="gallery-login-form" tag=19 view="KRRichTextView"
-  props:
-    "text" = "Password"
-#28 updateComponent surface="gallery-login-form" tag=17 view="KRRichTextView"
-  props:
-    "height" = NaN
-    "opacity" = 1.0
-    "text" = "Email is required"
-#29 updateComponent surface="gallery-login-form" tag=22 view="KRRichTextView"
-  props:
-    "height" = NaN
-    "opacity" = 1.0
-    "text" = "Please fix errors before signing in"
-#30 updateComponent surface="gallery-login-form" tag=9 view="KRView"
-  props:
-    "opacity" = 0.4
-    "touchEnable" = 0
-#31 updateComponent surface="gallery-login-form" tag=20 view="KRRichTextView"
-  props:
-    "height" = NaN
-    "opacity" = 1.0
-    "text" = "Password is required"
-#state dataModel "{\"email\":\"\",\"password\":\"\"}"
-#state actions {"14": "{\"event\":{\"name\":\"signup\",\"context\":{}}}", "9": null}
-""",
-        """v0_9.examples.10_notification-permission""" to """#0 createSurface surface="gallery-notification-permission"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-notification-permission" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-notification-permission" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-notification-permission" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#4 createComponent surface="gallery-notification-permission" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#5 createComponent surface="gallery-notification-permission" tag=5 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-notification-permission" tag=6 parent=2 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "center"
-#7 createComponent surface="gallery-notification-permission" tag=8 parent=6 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#8 createComponent surface="gallery-notification-permission" tag=7 parent=8 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Yes"
-#9 createComponent surface="gallery-notification-permission" tag=10 parent=6 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#10 createComponent surface="gallery-notification-permission" tag=9 parent=10 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "No"
-#11 updateData surface="gallery-notification-permission"
-  data:
-    "description" = "Get alerts for order status changes"
-    "icon" = "check"
-    "title" = "Enable notification"
-#12 updateComponent surface="gallery-notification-permission" tag=3 view="KRRichTextView"
-  props:
-    "text" = "✓"
-#13 updateComponent surface="gallery-notification-permission" tag=4 view="KRRichTextView"
-  props:
-    "text" = "Enable notification"
-#14 updateComponent surface="gallery-notification-permission" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Get alerts for order status changes"
-#state dataModel "{\"icon\":\"check\",\"title\":\"Enable notification\",\"description\":\"Get alerts for order status changes\"}"
-#state actions {"10": "{\"event\":{\"name\":\"decline\",\"context\":{}}}", "8": "{\"event\":{\"name\":\"accept\",\"context\":{}}}"}
-""",
-        """v0_9.examples.11_purchase-complete""" to """#0 createSurface surface="gallery-purchase-complete"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-purchase-complete" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-purchase-complete" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-purchase-complete" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "✓"
-    "textAlign" = "center"
-    "width" = 24
-#4 createComponent surface="gallery-purchase-complete" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Purchase Complete"
-#5 createComponent surface="gallery-purchase-complete" tag=5 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#6 createComponent surface="gallery-purchase-complete" tag=6 parent=5 index=0 view="KRImageView"
-  props:
-    "height" = 100
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-    "width" = 100
-#7 createComponent surface="gallery-purchase-complete" tag=7 parent=5 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#8 createComponent surface="gallery-purchase-complete" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-purchase-complete" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-purchase-complete" tag=10 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#11 createComponent surface="gallery-purchase-complete" tag=11 parent=2 index=4 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#12 createComponent surface="gallery-purchase-complete" tag=12 parent=11 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#13 createComponent surface="gallery-purchase-complete" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "→"
-    "textAlign" = "center"
-    "width" = 24
-#14 createComponent surface="gallery-purchase-complete" tag=14 parent=12 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#15 createComponent surface="gallery-purchase-complete" tag=15 parent=11 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#16 createComponent surface="gallery-purchase-complete" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Sold by:"
-#17 createComponent surface="gallery-purchase-complete" tag=17 parent=15 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#18 createComponent surface="gallery-purchase-complete" tag=19 parent=2 index=5 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#19 createComponent surface="gallery-purchase-complete" tag=18 parent=19 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "View Order Details"
-#20 updateData surface="gallery-purchase-complete"
-  data:
-    "deliveryDate" = "Arrives Dec 18 - Dec 20"
-    "price" = 199.99
-    "productImage" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
-    "productName" = "Wireless Headphones Pro"
-    "seller" = "TechStore Official"
-#21 updateComponent surface="gallery-purchase-complete" tag=6 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
-#22 updateComponent surface="gallery-purchase-complete" tag=8 view="KRRichTextView"
-  props:
-    "text" = "Wireless Headphones Pro"
-#23 updateComponent surface="gallery-purchase-complete" tag=9 view="KRRichTextView"
-  props:
-    "text" = "${'$'}199.99"
-#24 updateComponent surface="gallery-purchase-complete" tag=14 view="KRRichTextView"
-  props:
-    "text" = "Arrives Dec 18 - Dec 20"
-#25 updateComponent surface="gallery-purchase-complete" tag=17 view="KRRichTextView"
-  props:
-    "text" = "TechStore Official"
-#state dataModel "{\"productImage\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop\",\"productName\":\"Wireless Headphones Pro\",\"price\":199.99,\"deliveryDate\":\"Arrives Dec 18 - Dec 20\",\"seller\":\"TechStore Official\"}"
-#state actions {"19": "{\"event\":{\"name\":\"view_details\",\"context\":{}}}"}
-""",
-        """v0_9.examples.12_chat-message""" to """#0 createSurface surface="gallery-chat-message"
+        """v0_9.examples.chat-message""" to """#0 createSurface surface="gallery-chat-message"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-chat-message" tag=1 index=0 view="KRView"
   props:
@@ -11226,7 +9793,133 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"channelName\":\"project-updates\",\"messages\":[{\"avatar\":\"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop\",\"username\":\"Mike Chen\",\"timestamp\":\"2025-12-15T10:32:00Z\",\"text\":\"Just pushed the new API changes. Ready for review.\"},{\"avatar\":\"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop\",\"username\":\"Sarah Kim\",\"timestamp\":\"2025-12-15T10:45:00Z\",\"text\":\"Great! I'll take a look after standup.\"}]}"
 #state actions {}
 """,
-        """v0_9.examples.13_coffee-order""" to """#0 createSurface surface="gallery-coffee-order"
+        """v0_9.examples.child-list-template""" to """#0 createSurface surface="gallery-child-list-template"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-child-list-template" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-child-list-template" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-child-list-template" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Dynamic Item List"
+#4 createComponent surface="gallery-child-list-template" tag=4 parent=2 index=1 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 updateData surface="gallery-child-list-template"
+  data:
+    "items" = [{"name": "Apple", "quantity": 10}, {"name": "Banana", "quantity": 5}, {"name": "Cherry", "quantity": 20}]
+#6 createComponent surface="gallery-child-list-template" tag=9 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-child-list-template" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Apple"
+#8 createComponent surface="gallery-child-list-template" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#9 createComponent surface="gallery-child-list-template" tag=12 parent=9 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = 10
+#10 createComponent surface="gallery-child-list-template" tag=13 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#11 createComponent surface="gallery-child-list-template" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Banana"
+#12 createComponent surface="gallery-child-list-template" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#13 createComponent surface="gallery-child-list-template" tag=16 parent=13 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = 5
+#14 createComponent surface="gallery-child-list-template" tag=17 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#15 createComponent surface="gallery-child-list-template" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Cherry"
+#16 createComponent surface="gallery-child-list-template" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#17 createComponent surface="gallery-child-list-template" tag=20 parent=17 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = 20
+#state dataModel "{\"items\":[{\"name\":\"Apple\",\"quantity\":10},{\"name\":\"Banana\",\"quantity\":5},{\"name\":\"Cherry\",\"quantity\":20}]}"
+#state actions {}
+""",
+        """v0_9.examples.coffee-order""" to """#0 createSurface surface="gallery-coffee-order"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-coffee-order" tag=1 index=0 view="KRView"
   props:
@@ -11495,2019 +10188,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"storeName\":\"Sunrise Coffee\",\"items\":[{\"name\":\"Oat Milk Latte\",\"size\":\"Grande, Extra Shot\",\"price\":6.45},{\"name\":\"Chocolate Croissant\",\"size\":\"Warmed\",\"price\":4.25}],\"subtotal\":10.7,\"tax\":0.96,\"total\":11.66}"
 #state actions {"25": "{\"event\":{\"name\":\"purchase\",\"context\":{}}}", "27": "{\"event\":{\"name\":\"add_to_cart\",\"context\":{}}}"}
 """,
-        """v0_9.examples.14_sports-player""" to """#0 createSurface surface="gallery-sports-player"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-sports-player" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-sports-player" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-sports-player" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#4 createComponent surface="gallery-sports-player" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-sports-player" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-sports-player" tag=6 parent=4 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#7 createComponent surface="gallery-sports-player" tag=7 parent=6 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-sports-player" tag=8 parent=6 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-sports-player" tag=9 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#10 createComponent surface="gallery-sports-player" tag=10 parent=2 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-around"
-#11 createComponent surface="gallery-sports-player" tag=11 parent=10 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#12 createComponent surface="gallery-sports-player" tag=12 parent=11 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#13 createComponent surface="gallery-sports-player" tag=13 parent=11 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#14 createComponent surface="gallery-sports-player" tag=14 parent=10 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#15 createComponent surface="gallery-sports-player" tag=15 parent=14 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#16 createComponent surface="gallery-sports-player" tag=16 parent=14 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#17 createComponent surface="gallery-sports-player" tag=17 parent=10 index=2 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#18 createComponent surface="gallery-sports-player" tag=18 parent=17 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#19 createComponent surface="gallery-sports-player" tag=19 parent=17 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#20 updateData surface="gallery-sports-player"
-  data:
-    "number" = "#23"
-    "playerImage" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
-    "playerName" = "Marcus Johnson"
-    "stat1" = {"label": "PPG", "value": "28.4"}
-    "stat2" = {"label": "RPG", "value": "7.2"}
-    "stat3" = {"label": "APG", "value": "6.8"}
-    "team" = "LA Lakers"
-#21 updateComponent surface="gallery-sports-player" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
-#22 updateComponent surface="gallery-sports-player" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Marcus Johnson"
-#23 updateComponent surface="gallery-sports-player" tag=7 view="KRRichTextView"
-  props:
-    "text" = "#23"
-#24 updateComponent surface="gallery-sports-player" tag=8 view="KRRichTextView"
-  props:
-    "text" = "LA Lakers"
-#25 updateComponent surface="gallery-sports-player" tag=12 view="KRRichTextView"
-  props:
-    "text" = "28.4"
-#26 updateComponent surface="gallery-sports-player" tag=13 view="KRRichTextView"
-  props:
-    "text" = "PPG"
-#27 updateComponent surface="gallery-sports-player" tag=15 view="KRRichTextView"
-  props:
-    "text" = "7.2"
-#28 updateComponent surface="gallery-sports-player" tag=16 view="KRRichTextView"
-  props:
-    "text" = "RPG"
-#29 updateComponent surface="gallery-sports-player" tag=18 view="KRRichTextView"
-  props:
-    "text" = "6.8"
-#30 updateComponent surface="gallery-sports-player" tag=19 view="KRRichTextView"
-  props:
-    "text" = "APG"
-#state dataModel "{\"playerImage\":\"https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop\",\"playerName\":\"Marcus Johnson\",\"number\":\"#23\",\"team\":\"LA Lakers\",\"stat1\":{\"value\":\"28.4\",\"label\":\"PPG\"},\"stat2\":{\"value\":\"7.2\",\"label\":\"RPG\"},\"stat3\":{\"value\":\"6.8\",\"label\":\"APG\"}}"
-#state actions {}
-""",
-        """v0_9.examples.15_account-balance""" to """#0 createSurface surface="gallery-account-balance"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-account-balance" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-account-balance" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-account-balance" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-account-balance" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "💳"
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-account-balance" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-account-balance" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 40.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-account-balance" tag=7 parent=2 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-account-balance" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#9 createComponent surface="gallery-account-balance" tag=9 parent=2 index=4 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-account-balance" tag=11 parent=9 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#11 createComponent surface="gallery-account-balance" tag=10 parent=11 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Transfer"
-#12 createComponent surface="gallery-account-balance" tag=13 parent=9 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#13 createComponent surface="gallery-account-balance" tag=12 parent=13 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Pay Bill"
-#14 updateData surface="gallery-account-balance"
-  data:
-    "accountName" = "Primary Checking"
-    "balance" = 12458.32
-    "lastUpdated" = "Updated just now"
-#15 updateComponent surface="gallery-account-balance" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Primary Checking"
-#16 updateComponent surface="gallery-account-balance" tag=6 view="KRRichTextView"
-  props:
-    "text" = "${'$'}12,458.32"
-#17 updateComponent surface="gallery-account-balance" tag=7 view="KRRichTextView"
-  props:
-    "text" = "Updated just now"
-#state dataModel "{\"accountName\":\"Primary Checking\",\"balance\":12458.32,\"lastUpdated\":\"Updated just now\"}"
-#state actions {"11": "{\"event\":{\"name\":\"transfer\",\"context\":{}}}", "13": "{\"event\":{\"name\":\"pay_bill\",\"context\":{}}}"}
-""",
-        """v0_9.examples.16_workout-summary""" to """#0 createSurface surface="gallery-workout-summary"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-workout-summary" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-workout-summary" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-workout-summary" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-workout-summary" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-workout-summary" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Workout Complete"
-#6 createComponent surface="gallery-workout-summary" tag=6 parent=2 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#7 createComponent surface="gallery-workout-summary" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-around"
-#8 createComponent surface="gallery-workout-summary" tag=8 parent=7 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#9 createComponent surface="gallery-workout-summary" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-workout-summary" tag=10 parent=8 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Duration"
-#11 createComponent surface="gallery-workout-summary" tag=11 parent=7 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#12 createComponent surface="gallery-workout-summary" tag=12 parent=11 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#13 createComponent surface="gallery-workout-summary" tag=13 parent=11 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Calories"
-#14 createComponent surface="gallery-workout-summary" tag=14 parent=7 index=2 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#15 createComponent surface="gallery-workout-summary" tag=15 parent=14 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = " km"
-#16 createComponent surface="gallery-workout-summary" tag=16 parent=14 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Distance"
-#17 createComponent surface="gallery-workout-summary" tag=17 parent=2 index=3 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#18 updateData surface="gallery-workout-summary"
-  data:
-    "calories" = 385
-    "date" = "2025-12-15T07:30:00Z"
-    "distance" = 5.2
-    "duration" = "32:15"
-    "icon" = "directions_run"
-    "workoutType" = "Morning Run"
-#19 updateComponent surface="gallery-workout-summary" tag=4 view="KRRichTextView"
-  props:
-    "text" = "🏃"
-#20 updateComponent surface="gallery-workout-summary" tag=9 view="KRRichTextView"
-  props:
-    "text" = "32:15"
-#21 updateComponent surface="gallery-workout-summary" tag=12 view="KRRichTextView"
-  props:
-    "text" = "385"
-#22 updateComponent surface="gallery-workout-summary" tag=15 view="KRRichTextView"
-  props:
-    "text" = "5.2 km"
-#23 updateComponent surface="gallery-workout-summary" tag=17 view="KRRichTextView"
-  props:
-    "text" = "Monday, Dec 15 at 7:30 AM"
-#state dataModel "{\"icon\":\"directions_run\",\"workoutType\":\"Morning Run\",\"duration\":\"32:15\",\"calories\":385,\"distance\":5.2,\"date\":\"2025-12-15T07:30:00Z\"}"
-#state actions {}
-""",
-        """v0_9.examples.17_event-detail""" to """#0 createSurface surface="gallery-event-detail"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-event-detail" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-event-detail" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-event-detail" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#4 createComponent surface="gallery-event-detail" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#5 createComponent surface="gallery-event-detail" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "📅"
-    "textAlign" = "center"
-    "width" = 24
-#6 createComponent surface="gallery-event-detail" tag=6 parent=4 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = " •  - "
-#7 createComponent surface="gallery-event-detail" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#8 createComponent surface="gallery-event-detail" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "📍"
-    "textAlign" = "center"
-    "width" = 24
-#9 createComponent surface="gallery-event-detail" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-event-detail" tag=10 parent=2 index=3 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-event-detail" tag=11 parent=2 index=4 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#12 createComponent surface="gallery-event-detail" tag=12 parent=2 index=5 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#13 createComponent surface="gallery-event-detail" tag=14 parent=12 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#14 createComponent surface="gallery-event-detail" tag=13 parent=14 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Accept"
-#15 createComponent surface="gallery-event-detail" tag=16 parent=12 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#16 createComponent surface="gallery-event-detail" tag=15 parent=16 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Decline"
-#17 updateData surface="gallery-event-detail"
-  data:
-    "description" = "Review final product specs and marketing materials before the Q1 launch."
-    "end" = "2025-12-19T15:30:00Z"
-    "location" = "Conference Room A, Building 2"
-    "start" = "2025-12-19T14:00:00Z"
-    "title" = "Product Launch Meeting"
-#18 updateComponent surface="gallery-event-detail" tag=3 view="KRRichTextView"
-  props:
-    "text" = "Product Launch Meeting"
-#19 updateComponent surface="gallery-event-detail" tag=6 view="KRRichTextView"
-  props:
-    "text" = "Fri, Dec 19 • 2:00 PM - 3:30 PM"
-#20 updateComponent surface="gallery-event-detail" tag=9 view="KRRichTextView"
-  props:
-    "text" = "Conference Room A, Building 2"
-#21 updateComponent surface="gallery-event-detail" tag=10 view="KRRichTextView"
-  props:
-    "text" = "Review final product specs and marketing materials before the Q1 launch."
-#state dataModel "{\"title\":\"Product Launch Meeting\",\"start\":\"2025-12-19T14:00:00Z\",\"end\":\"2025-12-19T15:30:00Z\",\"location\":\"Conference Room A, Building 2\",\"description\":\"Review final product specs and marketing materials before the Q1 launch.\"}"
-#state actions {"14": "{\"event\":{\"name\":\"accept\",\"context\":{}}}", "16": "{\"event\":{\"name\":\"decline\",\"context\":{}}}"}
-""",
-        """v0_9.examples.18_track-list""" to """#0 createSurface surface="gallery-track-list"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-track-list" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-track-list" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-track-list" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-track-list" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "▶"
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-track-list" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-track-list" tag=6 parent=2 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#7 createComponent surface="gallery-track-list" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#8 updateData surface="gallery-track-list"
-  data:
-    "playlistName" = "Focus Flow"
-    "tracks" = [{"art": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop", "artist": "Marconi Union", "duration": "8:09", "number": 1, "title": "Weightless"}, {"art": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop", "artist": "Debussy", "duration": "5:12", "number": 2, "title": "Clair de Lune"}, {"art": "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop", "artist": "Brian Eno", "duration": "6:45", "number": 3, "title": "Ambient Light"}]
-#9 createComponent surface="gallery-track-list" tag=15 parent=7 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-track-list" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "1"
-#11 createComponent surface="gallery-track-list" tag=17 parent=15 index=1 view="KRImageView"
-  props:
-    "height" = 100
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop"
-    "width" = 100
-#12 createComponent surface="gallery-track-list" tag=18 parent=15 index=2 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#13 createComponent surface="gallery-track-list" tag=19 parent=18 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Weightless"
-#14 createComponent surface="gallery-track-list" tag=20 parent=18 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Marconi Union"
-#15 createComponent surface="gallery-track-list" tag=21 parent=15 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "8:09"
-#16 createComponent surface="gallery-track-list" tag=22 parent=7 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#17 createComponent surface="gallery-track-list" tag=23 parent=22 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "2"
-#18 createComponent surface="gallery-track-list" tag=24 parent=22 index=1 view="KRImageView"
-  props:
-    "height" = 100
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop"
-    "width" = 100
-#19 createComponent surface="gallery-track-list" tag=25 parent=22 index=2 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#20 createComponent surface="gallery-track-list" tag=26 parent=25 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Clair de Lune"
-#21 createComponent surface="gallery-track-list" tag=27 parent=25 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Debussy"
-#22 createComponent surface="gallery-track-list" tag=28 parent=22 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "5:12"
-#23 createComponent surface="gallery-track-list" tag=29 parent=7 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#24 createComponent surface="gallery-track-list" tag=30 parent=29 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "3"
-#25 createComponent surface="gallery-track-list" tag=31 parent=29 index=1 view="KRImageView"
-  props:
-    "height" = 100
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop"
-    "width" = 100
-#26 createComponent surface="gallery-track-list" tag=32 parent=29 index=2 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#27 createComponent surface="gallery-track-list" tag=33 parent=32 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Ambient Light"
-#28 createComponent surface="gallery-track-list" tag=34 parent=32 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Brian Eno"
-#29 createComponent surface="gallery-track-list" tag=35 parent=29 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "6:45"
-#30 updateComponent surface="gallery-track-list" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Focus Flow"
-#state dataModel "{\"playlistName\":\"Focus Flow\",\"tracks\":[{\"number\":1,\"art\":\"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop\",\"title\":\"Weightless\",\"artist\":\"Marconi Union\",\"duration\":\"8:09\"},{\"number\":2,\"art\":\"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop\",\"title\":\"Clair de Lune\",\"artist\":\"Debussy\",\"duration\":\"5:12\"},{\"number\":3,\"art\":\"https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop\",\"title\":\"Ambient Light\",\"artist\":\"Brian Eno\",\"duration\":\"6:45\"}]}"
-#state actions {}
-""",
-        """v0_9.examples.19_software-purchase""" to """#0 createSurface surface="gallery-software-purchase"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-software-purchase" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-software-purchase" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-software-purchase" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Purchase License"
-#4 createComponent surface="gallery-software-purchase" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#5 createComponent surface="gallery-software-purchase" tag=5 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#6 createComponent surface="gallery-software-purchase" tag=6 parent=2 index=3 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#7 createComponent surface="gallery-software-purchase" tag=7 parent=6 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#8 createComponent surface="gallery-software-purchase" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Number of seats"
-#9 createComponent surface="gallery-software-purchase" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-software-purchase" tag=10 parent=6 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#11 createComponent surface="gallery-software-purchase" tag=11 parent=10 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Billing period"
-#12 createComponent surface="gallery-software-purchase" tag=12 parent=10 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "displayStyle" = "chips"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "margin" = 8
-    "options" = [{"label": "Annual", "value": "annual"}, {"label": "Monthly", "value": "monthly"}]
-    "value" = ""
-    "variant" = "mutuallyExclusive"
-#13 createComponent surface="gallery-software-purchase" tag=22 parent=12 index=0 view="KRView"
-  props:
-    "__choiceOptionValue" = "annual"
-    "__choicePickerParentId" = "period-picker"
-    "__choicePickerVariant" = "mutuallyExclusive"
-    "alignItems" = "center"
-    "alignSelf" = "flex-start"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4291611852"
-    "borderRadius" = 16.0
-    "justifyContent" = "center"
-    "marginBottom" = 8.0
-    "marginRight" = 8.0
-    "paddingBottom" = 6.0
-    "paddingLeft" = 12.0
-    "paddingRight" = 12.0
-    "paddingTop" = 6.0
-    "touchEnable" = 1
-#14 createComponent surface="gallery-software-purchase" tag=23 parent=22 index=0 view="KRRichTextView"
-  props:
-    "color" = "4281545523"
-    "fontSize" = 14.0
-    "text" = "Annual"
-#15 createComponent surface="gallery-software-purchase" tag=24 parent=12 index=1 view="KRView"
-  props:
-    "__choiceOptionValue" = "monthly"
-    "__choicePickerParentId" = "period-picker"
-    "__choicePickerVariant" = "mutuallyExclusive"
-    "alignItems" = "center"
-    "alignSelf" = "flex-start"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4291611852"
-    "borderRadius" = 16.0
-    "justifyContent" = "center"
-    "marginBottom" = 8.0
-    "marginRight" = 8.0
-    "paddingBottom" = 6.0
-    "paddingLeft" = 12.0
-    "paddingRight" = 12.0
-    "paddingTop" = 6.0
-    "touchEnable" = 1
-#16 createComponent surface="gallery-software-purchase" tag=25 parent=24 index=0 view="KRRichTextView"
-  props:
-    "color" = "4281545523"
-    "fontSize" = 14.0
-    "text" = "Monthly"
-#17 createComponent surface="gallery-software-purchase" tag=13 parent=2 index=4 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#18 createComponent surface="gallery-software-purchase" tag=14 parent=2 index=5 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#19 createComponent surface="gallery-software-purchase" tag=15 parent=14 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Total"
-#20 createComponent surface="gallery-software-purchase" tag=16 parent=14 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "/year"
-#21 createComponent surface="gallery-software-purchase" tag=17 parent=2 index=6 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#22 createComponent surface="gallery-software-purchase" tag=19 parent=17 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#23 createComponent surface="gallery-software-purchase" tag=18 parent=19 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Confirm Purchase"
-#24 createComponent surface="gallery-software-purchase" tag=21 parent=17 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "backgroundColor" = "4294309365"
-    "borderColor" = "4291611852"
-    "borderRadius" = "6"
-    "borderWidth" = "1"
-    "flexDirection" = "row"
-    "justifyContent" = "center"
-    "margin" = 8
-    "padding" = 10
-    "paddingLeft" = 16
-    "paddingRight" = 16
-    "touchEnable" = 1
-#25 createComponent surface="gallery-software-purchase" tag=20 parent=21 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 0
-    "text" = "Cancel"
-#26 updateData surface="gallery-software-purchase"
-  data:
-    "billingPeriod" = ["annual"]
-    "productName" = "Design Suite Pro"
-    "seats" = "10 seats"
-    "total" = 1188
-#27 updateComponent surface="gallery-software-purchase" tag=4 view="KRRichTextView"
-  props:
-    "text" = "Design Suite Pro"
-#28 updateComponent surface="gallery-software-purchase" tag=9 view="KRRichTextView"
-  props:
-    "text" = "10 seats"
-#29 updateComponent surface="gallery-software-purchase" tag=22 view="KRView"
-  props:
-    "backgroundColor" = "#00BFFF"
-    "border" = "0 solid 0"
-#30 updateComponent surface="gallery-software-purchase" tag=23 view="KRRichTextView"
-  props:
-    "color" = "#FFFFFF"
-#31 updateComponent surface="gallery-software-purchase" tag=24 view="KRView"
-  props:
-    "backgroundColor" = "#FFFFFF"
-    "border" = "1 solid 4291611852"
-#32 updateComponent surface="gallery-software-purchase" tag=25 view="KRRichTextView"
-  props:
-    "color" = "#333333"
-#33 updateComponent surface="gallery-software-purchase" tag=16 view="KRRichTextView"
-  props:
-    "text" = "${'$'}1,188.00/year"
-#state dataModel "{\"productName\":\"Design Suite Pro\",\"seats\":\"10 seats\",\"billingPeriod\":[\"annual\"],\"total\":1188}"
-#state actions {"19": "{\"event\":{\"name\":\"confirm\",\"context\":{}}}", "21": "{\"event\":{\"name\":\"cancel\",\"context\":{}}}"}
-""",
-        """v0_9.examples.20_restaurant-card""" to """#0 createSurface surface="gallery-restaurant-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-restaurant-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-restaurant-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-restaurant-card" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#4 createComponent surface="gallery-restaurant-card" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-restaurant-card" tag=5 parent=4 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#6 createComponent surface="gallery-restaurant-card" tag=6 parent=5 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-restaurant-card" tag=7 parent=5 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-restaurant-card" tag=8 parent=4 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-restaurant-card" tag=9 parent=4 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-restaurant-card" tag=10 parent=9 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "★"
-    "textAlign" = "center"
-    "width" = 24
-#11 createComponent surface="gallery-restaurant-card" tag=11 parent=9 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#12 createComponent surface="gallery-restaurant-card" tag=12 parent=9 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#13 createComponent surface="gallery-restaurant-card" tag=13 parent=4 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#14 createComponent surface="gallery-restaurant-card" tag=14 parent=13 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#15 createComponent surface="gallery-restaurant-card" tag=15 parent=13 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#16 updateData surface="gallery-restaurant-card"
-  data:
-    "cuisine" = "Italian • Pasta • Wine Bar"
-    "deliveryTime" = "25-35 min"
-    "distance" = "0.8 mi"
-    "image" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
-    "name" = "The Italian Kitchen"
-    "priceRange" = "${'$'}${'$'}${'$'}"
-    "rating" = "4.8"
-    "reviewCount" = "(2,847 reviews)"
-#17 updateComponent surface="gallery-restaurant-card" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
-#18 updateComponent surface="gallery-restaurant-card" tag=6 view="KRRichTextView"
-  props:
-    "text" = "The Italian Kitchen"
-#19 updateComponent surface="gallery-restaurant-card" tag=7 view="KRRichTextView"
-  props:
-    "text" = "${'$'}${'$'}${'$'}"
-#20 updateComponent surface="gallery-restaurant-card" tag=8 view="KRRichTextView"
-  props:
-    "text" = "Italian • Pasta • Wine Bar"
-#21 updateComponent surface="gallery-restaurant-card" tag=11 view="KRRichTextView"
-  props:
-    "text" = "4.8"
-#22 updateComponent surface="gallery-restaurant-card" tag=12 view="KRRichTextView"
-  props:
-    "text" = "(2,847 reviews)"
-#23 updateComponent surface="gallery-restaurant-card" tag=14 view="KRRichTextView"
-  props:
-    "text" = "0.8 mi"
-#24 updateComponent surface="gallery-restaurant-card" tag=15 view="KRRichTextView"
-  props:
-    "text" = "25-35 min"
-#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop\",\"name\":\"The Italian Kitchen\",\"priceRange\":\"${'$'}${'$'}${'$'}\",\"cuisine\":\"Italian • Pasta • Wine Bar\",\"rating\":\"4.8\",\"reviewCount\":\"(2,847 reviews)\",\"distance\":\"0.8 mi\",\"deliveryTime\":\"25-35 min\"}"
-#state actions {}
-""",
-        """v0_9.examples.21_shipping-status""" to """#0 createSurface surface="gallery-shipping-status"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-shipping-status" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-shipping-status" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-shipping-status" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-shipping-status" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "ℹ"
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-shipping-status" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Package Status"
-#6 createComponent surface="gallery-shipping-status" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-shipping-status" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#8 createComponent surface="gallery-shipping-status" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#9 createComponent surface="gallery-shipping-status" tag=12 parent=2 index=4 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#10 createComponent surface="gallery-shipping-status" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "📅"
-    "textAlign" = "center"
-    "width" = 24
-#11 createComponent surface="gallery-shipping-status" tag=14 parent=12 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#12 updateData surface="gallery-shipping-status"
-  data:
-    "eta" = "Estimated delivery: Today by 8 PM"
-    "steps" = [{"icon": "check", "label": "Order Placed"}, {"icon": "check", "label": "Shipped"}, {"icon": "send", "label": "Out for Delivery"}, {"icon": "check", "label": "Delivered"}]
-    "trackingNumber" = "Tracking: 1Z999AA10123456784"
-#13 createComponent surface="gallery-shipping-status" tag=15 parent=8 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#14 createComponent surface="gallery-shipping-status" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "✓"
-    "textAlign" = "center"
-    "width" = 24
-#15 createComponent surface="gallery-shipping-status" tag=17 parent=15 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Order Placed"
-#16 createComponent surface="gallery-shipping-status" tag=18 parent=8 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#17 createComponent surface="gallery-shipping-status" tag=19 parent=18 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "✓"
-    "textAlign" = "center"
-    "width" = 24
-#18 createComponent surface="gallery-shipping-status" tag=20 parent=18 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Shipped"
-#19 createComponent surface="gallery-shipping-status" tag=21 parent=8 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#20 createComponent surface="gallery-shipping-status" tag=22 parent=21 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "✈"
-    "textAlign" = "center"
-    "width" = 24
-#21 createComponent surface="gallery-shipping-status" tag=23 parent=21 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Out for Delivery"
-#22 createComponent surface="gallery-shipping-status" tag=24 parent=8 index=3 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#23 createComponent surface="gallery-shipping-status" tag=25 parent=24 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "✓"
-    "textAlign" = "center"
-    "width" = 24
-#24 createComponent surface="gallery-shipping-status" tag=26 parent=24 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Delivered"
-#25 updateComponent surface="gallery-shipping-status" tag=6 view="KRRichTextView"
-  props:
-    "text" = "Tracking: 1Z999AA10123456784"
-#26 updateComponent surface="gallery-shipping-status" tag=14 view="KRRichTextView"
-  props:
-    "text" = "Estimated delivery: Today by 8 PM"
-#state dataModel "{\"trackingNumber\":\"Tracking: 1Z999AA10123456784\",\"steps\":[{\"icon\":\"check\",\"label\":\"Order Placed\"},{\"icon\":\"check\",\"label\":\"Shipped\"},{\"icon\":\"send\",\"label\":\"Out for Delivery\"},{\"icon\":\"check\",\"label\":\"Delivered\"}],\"eta\":\"Estimated delivery: Today by 8 PM\"}"
-#state actions {}
-""",
-        """v0_9.examples.22_credit-card""" to """#0 createSurface surface="gallery-credit-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-credit-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-credit-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-credit-card" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#4 createComponent surface="gallery-credit-card" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "💳"
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-credit-card" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-credit-card" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-credit-card" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-between"
-#8 createComponent surface="gallery-credit-card" tag=8 parent=7 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#9 createComponent surface="gallery-credit-card" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "CARD HOLDER"
-#10 createComponent surface="gallery-credit-card" tag=10 parent=8 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-credit-card" tag=11 parent=7 index=1 view="KRView"
-  props:
-    "alignItems" = "flex-end"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#12 createComponent surface="gallery-credit-card" tag=12 parent=11 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "end"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "EXPIRES"
-#13 createComponent surface="gallery-credit-card" tag=13 parent=11 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "end"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#14 updateData surface="gallery-credit-card"
-  data:
-    "cardNumber" = "•••• •••• •••• 4242"
-    "cardType" = "VISA"
-    "expiryDate" = "09/27"
-    "holderName" = "SARAH JOHNSON"
-#15 updateComponent surface="gallery-credit-card" tag=5 view="KRRichTextView"
-  props:
-    "text" = "VISA"
-#16 updateComponent surface="gallery-credit-card" tag=6 view="KRRichTextView"
-  props:
-    "text" = "•••• •••• •••• 4242"
-#17 updateComponent surface="gallery-credit-card" tag=10 view="KRRichTextView"
-  props:
-    "text" = "SARAH JOHNSON"
-#18 updateComponent surface="gallery-credit-card" tag=13 view="KRRichTextView"
-  props:
-    "text" = "09/27"
-#state dataModel "{\"cardType\":\"VISA\",\"cardNumber\":\"•••• •••• •••• 4242\",\"holderName\":\"SARAH JOHNSON\",\"expiryDate\":\"09/27\"}"
-#state actions {}
-""",
-        """v0_9.examples.23_step-counter""" to """#0 createSurface surface="gallery-step-counter"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-step-counter" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-step-counter" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-step-counter" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-step-counter" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "👨"
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-step-counter" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Today's Steps"
-#6 createComponent surface="gallery-step-counter" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 40.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-step-counter" tag=7 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "% of  goal"
-#8 createComponent surface="gallery-step-counter" tag=8 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4292927712"
-    "height" = 1
-    "marginBottom" = 8
-    "marginTop" = 8
-#9 createComponent surface="gallery-step-counter" tag=9 parent=2 index=4 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "justifyContent" = "space-around"
-#10 createComponent surface="gallery-step-counter" tag=10 parent=9 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#11 createComponent surface="gallery-step-counter" tag=11 parent=10 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = " mi"
-#12 createComponent surface="gallery-step-counter" tag=12 parent=10 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Distance"
-#13 createComponent surface="gallery-step-counter" tag=13 parent=9 index=1 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#14 createComponent surface="gallery-step-counter" tag=14 parent=13 index=0 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#15 createComponent surface="gallery-step-counter" tag=15 parent=13 index=1 view="KRRichTextView"
-  props:
-    "__textAlignPostLayout" = "center"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Calories"
-#16 updateData surface="gallery-step-counter"
-  data:
-    "calories" = 312
-    "distance" = 3.8
-    "goal" = 10000
-    "progress" = 84
-    "steps" = 8432
-#17 updateComponent surface="gallery-step-counter" tag=6 view="KRRichTextView"
-  props:
-    "text" = "8,432"
-#18 updateComponent surface="gallery-step-counter" tag=7 view="KRRichTextView"
-  props:
-    "text" = "84% of 10,000 goal"
-#19 updateComponent surface="gallery-step-counter" tag=11 view="KRRichTextView"
-  props:
-    "text" = "3.8 mi"
-#20 updateComponent surface="gallery-step-counter" tag=14 view="KRRichTextView"
-  props:
-    "text" = "312"
-#state dataModel "{\"steps\":8432,\"goal\":10000,\"progress\":84,\"distance\":3.8,\"calories\":312}"
-#state actions {}
-""",
-        """v0_9.examples.24_recipe-card""" to """#0 createSurface surface="gallery-recipe-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-recipe-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-recipe-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-recipe-card" tag=22 parent=2 index=0 view="KRView"
-  props:
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "paddingLeft" = 4.0
-    "paddingRight" = 4.0
-#4 createComponent surface="gallery-recipe-card" tag=23 parent=22 index=0 view="KRView"
-  props:
-    "__tabIndex" = 0
-    "__tabsParentId" = "tabs-container"
-    "alignItems" = "center"
-    "flex" = 1
-    "justifyContent" = "center"
-    "paddingBottom" = 8.0
-    "paddingLeft" = 12.0
-    "paddingRight" = 12.0
-    "paddingTop" = 10.0
-    "touchEnable" = 1
-#5 createComponent surface="gallery-recipe-card" tag=24 parent=23 index=0 view="KRRichTextView"
-  props:
-    "color" = "4278239231"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "text" = "Overview"
-#6 createComponent surface="gallery-recipe-card" tag=25 parent=23 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4278239231"
-    "height" = 2.5
-    "marginTop" = 8.0
-#7 createComponent surface="gallery-recipe-card" tag=26 parent=22 index=1 view="KRView"
-  props:
-    "__tabIndex" = 1
-    "__tabsParentId" = "tabs-container"
-    "alignItems" = "center"
-    "flex" = 1
-    "justifyContent" = "center"
-    "paddingBottom" = 8.0
-    "paddingLeft" = 12.0
-    "paddingRight" = 12.0
-    "paddingTop" = 10.0
-    "touchEnable" = 1
-#8 createComponent surface="gallery-recipe-card" tag=27 parent=26 index=0 view="KRRichTextView"
-  props:
-    "color" = "4284900966"
-    "fontSize" = 14.0
-    "fontWeight" = "normal"
-    "text" = "Ingredients"
-#9 createComponent surface="gallery-recipe-card" tag=28 parent=26 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "0"
-    "height" = 2.5
-    "marginTop" = 8.0
-#10 createComponent surface="gallery-recipe-card" tag=29 parent=22 index=2 view="KRView"
-  props:
-    "__tabIndex" = 2
-    "__tabsParentId" = "tabs-container"
-    "alignItems" = "center"
-    "flex" = 1
-    "justifyContent" = "center"
-    "paddingBottom" = 8.0
-    "paddingLeft" = 12.0
-    "paddingRight" = 12.0
-    "paddingTop" = 10.0
-    "touchEnable" = 1
-#11 createComponent surface="gallery-recipe-card" tag=30 parent=29 index=0 view="KRRichTextView"
-  props:
-    "color" = "4284900966"
-    "fontSize" = 14.0
-    "fontWeight" = "normal"
-    "text" = "Instructions"
-#12 createComponent surface="gallery-recipe-card" tag=31 parent=29 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "0"
-    "height" = 2.5
-    "marginTop" = 8.0
-#13 createComponent surface="gallery-recipe-card" tag=32 parent=2 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-    "overflow" = "hidden"
-#14 createComponent surface="gallery-recipe-card" tag=33 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "height" = 0.0
-    "overflow" = "hidden"
-#15 createComponent surface="gallery-recipe-card" tag=34 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "height" = 0.0
-    "overflow" = "hidden"
-#16 createComponent surface="gallery-recipe-card" tag=3 parent=32 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#17 createComponent surface="gallery-recipe-card" tag=4 parent=3 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#18 createComponent surface="gallery-recipe-card" tag=5 parent=3 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#19 createComponent surface="gallery-recipe-card" tag=6 parent=5 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#20 createComponent surface="gallery-recipe-card" tag=7 parent=5 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#21 createComponent surface="gallery-recipe-card" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "★"
-    "textAlign" = "center"
-    "width" = 24
-#22 createComponent surface="gallery-recipe-card" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#23 createComponent surface="gallery-recipe-card" tag=10 parent=7 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "( )"
-#24 createComponent surface="gallery-recipe-card" tag=11 parent=5 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#25 createComponent surface="gallery-recipe-card" tag=12 parent=11 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#26 createComponent surface="gallery-recipe-card" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "📅"
-    "textAlign" = "center"
-    "width" = 24
-#27 createComponent surface="gallery-recipe-card" tag=14 parent=12 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#28 createComponent surface="gallery-recipe-card" tag=15 parent=11 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#29 createComponent surface="gallery-recipe-card" tag=16 parent=15 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "⚠"
-    "textAlign" = "center"
-    "width" = 24
-#30 createComponent surface="gallery-recipe-card" tag=17 parent=15 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#31 createComponent surface="gallery-recipe-card" tag=18 parent=5 index=3 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#32 createComponent surface="gallery-recipe-card" tag=19 parent=33 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#33 createComponent surface="gallery-recipe-card" tag=20 parent=34 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#34 updateData surface="gallery-recipe-card"
-  data:
-    "cookTime" = "20 min cook"
-    "image" = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop"
-    "ingredients" = [{"text": "1 cup quinoa"}, {"text": "2 cups water"}, {"text": "1 cucumber, diced"}, {"text": "1 cup cherry tomatoes, halved"}]
-    "instructions" = [{"text": "1. Rinse quinoa and bring to a boil in water."}, {"text": "2. Reduce heat and simmer for 15 minutes."}, {"text": "3. Fluff with a fork and let cool."}, {"text": "4. Mix with diced vegetables."}]
-    "prepTime" = "15 min prep"
-    "rating" = "4.9"
-    "reviewCount" = 1247
-    "servings" = "Serves 4"
-    "title" = "Mediterranean Quinoa Bowl"
-#35 createComponent surface="gallery-recipe-card" tag=35 parent=19 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "1 cup quinoa"
-#36 createComponent surface="gallery-recipe-card" tag=36 parent=19 index=1 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "2 cups water"
-#37 createComponent surface="gallery-recipe-card" tag=37 parent=19 index=2 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "1 cucumber, diced"
-#38 createComponent surface="gallery-recipe-card" tag=38 parent=19 index=3 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "1 cup cherry tomatoes, halved"
-#39 createComponent surface="gallery-recipe-card" tag=35 parent=20 index=0 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "1. Rinse quinoa and bring to a boil in water."
-#40 createComponent surface="gallery-recipe-card" tag=36 parent=20 index=1 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "2. Reduce heat and simmer for 15 minutes."
-#41 createComponent surface="gallery-recipe-card" tag=37 parent=20 index=2 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "3. Fluff with a fork and let cool."
-#42 createComponent surface="gallery-recipe-card" tag=38 parent=20 index=3 view="KRRichTextView"
-  props:
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "4. Mix with diced vegetables."
-#43 updateComponent surface="gallery-recipe-card" tag=4 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop"
-#44 updateComponent surface="gallery-recipe-card" tag=6 view="KRRichTextView"
-  props:
-    "text" = "Mediterranean Quinoa Bowl"
-#45 updateComponent surface="gallery-recipe-card" tag=9 view="KRRichTextView"
-  props:
-    "text" = "4.9"
-#46 updateComponent surface="gallery-recipe-card" tag=10 view="KRRichTextView"
-  props:
-    "text" = "(1,247 reviews)"
-#47 updateComponent surface="gallery-recipe-card" tag=14 view="KRRichTextView"
-  props:
-    "text" = "15 min prep"
-#48 updateComponent surface="gallery-recipe-card" tag=17 view="KRRichTextView"
-  props:
-    "text" = "20 min cook"
-#49 updateComponent surface="gallery-recipe-card" tag=18 view="KRRichTextView"
-  props:
-    "text" = "Serves 4"
-#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop\",\"title\":\"Mediterranean Quinoa Bowl\",\"rating\":\"4.9\",\"reviewCount\":1247,\"prepTime\":\"15 min prep\",\"cookTime\":\"20 min cook\",\"servings\":\"Serves 4\",\"ingredients\":[{\"text\":\"1 cup quinoa\"},{\"text\":\"2 cups water\"},{\"text\":\"1 cucumber, diced\"},{\"text\":\"1 cup cherry tomatoes, halved\"}],\"instructions\":[{\"text\":\"1. Rinse quinoa and bring to a boil in water.\"},{\"text\":\"2. Reduce heat and simmer for 15 minutes.\"},{\"text\":\"3. Fluff with a fork and let cool.\"},{\"text\":\"4. Mix with diced vegetables.\"}]}"
-#state actions {}
-""",
-        """v0_9.examples.25_contact-card""" to """#0 createSurface surface="gallery-contact-card"
+        """v0_9.examples.contact-card""" to """#0 createSurface surface="gallery-contact-card"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-contact-card" tag=1 index=0 view="KRView"
   props:
@@ -13703,233 +10384,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"avatar\":\"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop\",\"name\":\"David Park\",\"title\":\"Engineering Manager\",\"phone\":\"+1 (555) 234-5678\",\"email\":\"david.park@company.com\",\"location\":\"San Francisco, CA\"}"
 #state actions {"19": "{\"event\":{\"name\":\"call\",\"context\":{}}}", "21": "{\"event\":{\"name\":\"message\",\"context\":{}}}"}
 """,
-        """v0_9.examples.26_podcast-episode""" to """#0 createSurface surface="gallery-podcast-episode"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-podcast-episode" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-podcast-episode" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#3 createComponent surface="gallery-podcast-episode" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "height" = 100
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-    "width" = 100
-#4 createComponent surface="gallery-podcast-episode" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-podcast-episode" tag=5 parent=4 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-podcast-episode" tag=6 parent=4 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 24.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-podcast-episode" tag=7 parent=4 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#8 createComponent surface="gallery-podcast-episode" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-podcast-episode" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#10 createComponent surface="gallery-podcast-episode" tag=10 parent=4 index=3 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = ""
-#11 createComponent surface="gallery-podcast-episode" tag=12 parent=4 index=4 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#12 createComponent surface="gallery-podcast-episode" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = ""
-#13 createComponent surface="gallery-podcast-episode" tag=11 parent=12 index=1 view="KRAudioView"
-  props:
-    "alignSelf" = "stretch"
-    "height" = 64
-    "src" = ""
-#14 updateData surface="gallery-podcast-episode"
-  data:
-    "artwork" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
-    "audioUrl" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-    "date" = "2024-12-15"
-    "description" = "How AI is transforming the way we design and build products."
-    "duration" = "45 min"
-    "episodeTitle" = "The Future of AI in Product Design"
-    "showName" = "Tech Talk Daily"
-#15 updateComponent surface="gallery-podcast-episode" tag=3 view="KRImageView"
-  props:
-    "src" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
-#16 updateComponent surface="gallery-podcast-episode" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Tech Talk Daily"
-#17 updateComponent surface="gallery-podcast-episode" tag=6 view="KRRichTextView"
-  props:
-    "text" = "The Future of AI in Product Design"
-#18 updateComponent surface="gallery-podcast-episode" tag=11 view="KRAudioView"
-  props:
-    "src" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-#19 updateComponent surface="gallery-podcast-episode" tag=13 view="KRRichTextView"
-  props:
-    "text" = "The Future of AI in Product Design"
-#20 updateComponent surface="gallery-podcast-episode" tag=8 view="KRRichTextView"
-  props:
-    "text" = "45 min"
-#21 updateComponent surface="gallery-podcast-episode" tag=9 view="KRRichTextView"
-  props:
-    "text" = "Dec 15, 2024"
-#22 updateComponent surface="gallery-podcast-episode" tag=10 view="KRRichTextView"
-  props:
-    "text" = "How AI is transforming the way we design and build products."
-#state dataModel "{\"artwork\":\"https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop\",\"showName\":\"Tech Talk Daily\",\"episodeTitle\":\"The Future of AI in Product Design\",\"duration\":\"45 min\",\"date\":\"2024-12-15\",\"description\":\"How AI is transforming the way we design and build products.\",\"audioUrl\":\"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3\"}"
-#state actions {}
-""",
-        """v0_9.examples.27_stats-card""" to """#0 createSurface surface="gallery-stats-card"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-stats-card" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-stats-card" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-stats-card" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-stats-card" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#5 createComponent surface="gallery-stats-card" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#6 createComponent surface="gallery-stats-card" tag=6 parent=2 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 40.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-stats-card" tag=7 parent=2 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#8 createComponent surface="gallery-stats-card" tag=8 parent=7 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = ""
-    "textAlign" = "center"
-    "width" = 24
-#9 createComponent surface="gallery-stats-card" tag=9 parent=7 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "+% from last month"
-#10 updateData surface="gallery-stats-card"
-  data:
-    "icon" = "trending_up"
-    "metricName" = "Monthly Revenue"
-    "trendIcon" = "arrow_upward"
-    "trendPercent" = 12.5
-    "value" = 48294
-#11 updateComponent surface="gallery-stats-card" tag=4 view="KRRichTextView"
-  props:
-    "text" = "📈"
-#12 updateComponent surface="gallery-stats-card" tag=5 view="KRRichTextView"
-  props:
-    "text" = "Monthly Revenue"
-#13 updateComponent surface="gallery-stats-card" tag=6 view="KRRichTextView"
-  props:
-    "text" = "${'$'}48,294.00"
-#14 updateComponent surface="gallery-stats-card" tag=8 view="KRRichTextView"
-  props:
-    "text" = "↑"
-#15 updateComponent surface="gallery-stats-card" tag=9 view="KRRichTextView"
-  props:
-    "text" = "+12.5% from last month"
-#state dataModel "{\"icon\":\"trending_up\",\"metricName\":\"Monthly Revenue\",\"value\":48294,\"trendIcon\":\"arrow_upward\",\"trendPercent\":12.5}"
-#state actions {}
-""",
-        """v0_9.examples.28_countdown-timer""" to """#0 createSurface surface="gallery-countdown-timer"
+        """v0_9.examples.countdown-timer""" to """#0 createSurface surface="gallery-countdown-timer"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-countdown-timer" tag=1 index=0 view="KRView"
   props:
@@ -14065,9 +10520,9 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"eventName\":\"Product Launch\",\"days\":\"14\",\"hours\":\"08\",\"minutes\":\"32\",\"targetDate\":\"2025-01-15\"}"
 #state actions {}
 """,
-        """v0_9.examples.29_movie-card""" to """#0 createSurface surface="gallery-movie-card"
+        """v0_9.examples.credit-card""" to """#0 createSurface surface="gallery-credit-card"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-movie-card" tag=1 index=0 view="KRView"
+#1 createComponent surface="gallery-credit-card" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
@@ -14078,71 +10533,147 @@ internal object A2UIGoldenBaseline {
     "margin" = 0
     "padding" = 16
     "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-movie-card" tag=2 parent=1 index=0 view="KRView"
+#2 createComponent surface="gallery-credit-card" tag=2 parent=1 index=0 view="KRView"
   props:
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
     "flexDirection" = "column"
-#3 createComponent surface="gallery-movie-card" tag=3 parent=2 index=0 view="KRImageView"
-  props:
-    "__featureAutoSizeMaxHeightDp" = 200
-    "__featureAutoSizeMaxWidthDp" = 300
-    "alignSelf" = "stretch"
-    "height" = 1
-    "margin" = 8
-    "resizeMode" = "cover"
-    "src" = ""
-#4 createComponent surface="gallery-movie-card" tag=4 parent=2 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 createComponent surface="gallery-movie-card" tag=5 parent=4 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#6 createComponent surface="gallery-movie-card" tag=6 parent=5 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = ""
-#7 createComponent surface="gallery-movie-card" tag=7 parent=5 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#8 createComponent surface="gallery-movie-card" tag=8 parent=4 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = ""
-#9 createComponent surface="gallery-movie-card" tag=9 parent=4 index=2 view="KRView"
+#3 createComponent surface="gallery-credit-card" tag=3 parent=2 index=0 view="KRView"
   props:
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
-#10 createComponent surface="gallery-movie-card" tag=10 parent=9 index=0 view="KRRichTextView"
+    "justifyContent" = "space-between"
+#4 createComponent surface="gallery-credit-card" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "fontSize" = 20.0
     "margin" = 8
-    "text" = "★"
+    "text" = "💳"
     "textAlign" = "center"
     "width" = 24
-#11 createComponent surface="gallery-movie-card" tag=11 parent=9 index=1 view="KRRichTextView"
+#5 createComponent surface="gallery-credit-card" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-credit-card" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-credit-card" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#8 createComponent surface="gallery-credit-card" tag=8 parent=7 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-credit-card" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "CARD HOLDER"
+#10 createComponent surface="gallery-credit-card" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-credit-card" tag=11 parent=7 index=1 view="KRView"
+  props:
+    "alignItems" = "flex-end"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-credit-card" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "EXPIRES"
+#13 createComponent surface="gallery-credit-card" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#14 updateData surface="gallery-credit-card"
+  data:
+    "cardNumber" = "•••• •••• •••• 4242"
+    "cardType" = "VISA"
+    "expiryDate" = "09/27"
+    "holderName" = "SARAH JOHNSON"
+#15 updateComponent surface="gallery-credit-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "VISA"
+#16 updateComponent surface="gallery-credit-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "•••• •••• •••• 4242"
+#17 updateComponent surface="gallery-credit-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "SARAH JOHNSON"
+#18 updateComponent surface="gallery-credit-card" tag=13 view="KRRichTextView"
+  props:
+    "text" = "09/27"
+#state dataModel "{\"cardType\":\"VISA\",\"cardNumber\":\"•••• •••• •••• 4242\",\"holderName\":\"SARAH JOHNSON\",\"expiryDate\":\"09/27\"}"
+#state actions {}
+""",
+        """v0_9.examples.email-compose""" to """#0 createSurface surface="gallery-email-compose"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-email-compose" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-email-compose" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-email-compose" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-email-compose" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "FROM"
+#5 createComponent surface="gallery-email-compose" tag=5 parent=3 index=1 view="KRRichTextView"
   props:
     "__textInRowPostLayout" = "true"
     "alignSelf" = "stretch"
@@ -14150,31 +10681,100 @@ internal object A2UIGoldenBaseline {
     "fontSize" = 16.0
     "margin" = 8
     "text" = ""
-#12 createComponent surface="gallery-movie-card" tag=12 parent=4 index=3 view="KRView"
+#6 createComponent surface="gallery-email-compose" tag=6 parent=2 index=1 view="KRView"
   props:
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
-#13 createComponent surface="gallery-movie-card" tag=13 parent=12 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "📅"
-    "textAlign" = "center"
-    "width" = 24
-#14 createComponent surface="gallery-movie-card" tag=14 parent=12 index=1 view="KRRichTextView"
+#7 createComponent surface="gallery-email-compose" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__textInRowPostLayout" = "true"
     "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
-#15 createComponent surface="gallery-movie-card" tag=16 parent=4 index=4 view="KRView"
+    "text" = "TO"
+#8 createComponent surface="gallery-email-compose" tag=8 parent=6 index=1 view="KRRichTextView"
   props:
-    "__modalTriggerId" = "trailer-modal"
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-email-compose" tag=9 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-email-compose" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "SUBJECT"
+#11 createComponent surface="gallery-email-compose" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-email-compose" tag=12 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#13 createComponent surface="gallery-email-compose" tag=13 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-email-compose" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-email-compose" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#16 createComponent surface="gallery-email-compose" tag=16 parent=13 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-email-compose" tag=17 parent=13 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#18 createComponent surface="gallery-email-compose" tag=18 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#19 createComponent surface="gallery-email-compose" tag=20 parent=18 index=0 view="KRView"
+  props:
     "alignItems" = "center"
     "backgroundColor" = "4294309365"
     "borderColor" = "4291611852"
@@ -14187,43 +10787,827 @@ internal object A2UIGoldenBaseline {
     "paddingLeft" = 16
     "paddingRight" = 16
     "touchEnable" = 1
-#16 createComponent surface="gallery-movie-card" tag=15 parent=16 index=0 view="KRRichTextView"
+#20 createComponent surface="gallery-email-compose" tag=19 parent=20 index=0 view="KRRichTextView"
   props:
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 0
-    "text" = "Watch Trailer"
-#17 updateData surface="gallery-movie-card"
+    "text" = "Send email"
+#21 createComponent surface="gallery-email-compose" tag=22 parent=18 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#22 createComponent surface="gallery-email-compose" tag=21 parent=22 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Discard"
+#23 updateData surface="gallery-email-compose"
   data:
-    "genre" = "Sci-Fi • Adventure • Drama"
-    "poster" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
-    "rating" = "8.7/10"
-    "runtime" = "2h 49min"
-    "title" = "Interstellar"
-    "trailerUrl" = "https://www.w3schools.com/html/mov_bbb.mp4"
-    "year" = "(2014)"
-#18 updateComponent surface="gallery-movie-card" tag=3 view="KRImageView"
+    "body" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
+    "closing" = "Best,"
+    "from" = "alex@acme.com"
+    "greeting" = "Hi Jordan,"
+    "signature" = "Alex"
+    "subject" = "Q4 Revenue Forecast"
+    "to" = "jordan@acme.com"
+#24 updateComponent surface="gallery-email-compose" tag=5 view="KRRichTextView"
   props:
-    "src" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
-#19 updateComponent surface="gallery-movie-card" tag=6 view="KRRichTextView"
+    "text" = "alex@acme.com"
+#25 updateComponent surface="gallery-email-compose" tag=8 view="KRRichTextView"
   props:
-    "text" = "Interstellar"
-#20 updateComponent surface="gallery-movie-card" tag=7 view="KRRichTextView"
+    "text" = "jordan@acme.com"
+#26 updateComponent surface="gallery-email-compose" tag=11 view="KRRichTextView"
   props:
-    "text" = "(2014)"
-#21 updateComponent surface="gallery-movie-card" tag=8 view="KRRichTextView"
+    "text" = "Q4 Revenue Forecast"
+#27 updateComponent surface="gallery-email-compose" tag=14 view="KRRichTextView"
   props:
-    "text" = "Sci-Fi • Adventure • Drama"
-#22 updateComponent surface="gallery-movie-card" tag=11 view="KRRichTextView"
+    "text" = "Hi Jordan,"
+#28 updateComponent surface="gallery-email-compose" tag=15 view="KRRichTextView"
   props:
-    "text" = "8.7/10"
-#23 updateComponent surface="gallery-movie-card" tag=14 view="KRRichTextView"
+    "text" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
+#29 updateComponent surface="gallery-email-compose" tag=16 view="KRRichTextView"
   props:
-    "text" = "2h 49min"
-#state dataModel "{\"poster\":\"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop\",\"title\":\"Interstellar\",\"year\":\"(2014)\",\"genre\":\"Sci-Fi • Adventure • Drama\",\"rating\":\"8.7/10\",\"runtime\":\"2h 49min\",\"trailerUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\"}"
-#state actions {"16": "{\"event\":{\"name\":\"open_trailer\"}}"}
+    "text" = "Best,"
+#30 updateComponent surface="gallery-email-compose" tag=17 view="KRRichTextView"
+  props:
+    "text" = "Alex"
+#state dataModel "{\"from\":\"alex@acme.com\",\"to\":\"jordan@acme.com\",\"subject\":\"Q4 Revenue Forecast\",\"greeting\":\"Hi Jordan,\",\"body\":\"Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting.\",\"closing\":\"Best,\",\"signature\":\"Alex\"}"
+#state actions {"20": "{\"event\":{\"name\":\"send\",\"context\":{}}}", "22": "{\"event\":{\"name\":\"discard\",\"context\":{}}}"}
 """,
-        """v0_9.examples.30_live-invitation-builder""" to """#0 createSurface surface="gallery-invitation-builder"
+        """v0_9.examples.event-detail""" to """#0 createSurface surface="gallery-event-detail"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-event-detail" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-event-detail" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-event-detail" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#4 createComponent surface="gallery-event-detail" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#5 createComponent surface="gallery-event-detail" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#6 createComponent surface="gallery-event-detail" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " •  - "
+#7 createComponent surface="gallery-event-detail" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-event-detail" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📍"
+    "textAlign" = "center"
+    "width" = 24
+#9 createComponent surface="gallery-event-detail" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-event-detail" tag=10 parent=2 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-event-detail" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#12 createComponent surface="gallery-event-detail" tag=12 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-event-detail" tag=14 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#14 createComponent surface="gallery-event-detail" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Accept"
+#15 createComponent surface="gallery-event-detail" tag=16 parent=12 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#16 createComponent surface="gallery-event-detail" tag=15 parent=16 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Decline"
+#17 updateData surface="gallery-event-detail"
+  data:
+    "description" = "Review final product specs and marketing materials before the Q1 launch."
+    "end" = "2025-12-19T15:30:00Z"
+    "location" = "Conference Room A, Building 2"
+    "start" = "2025-12-19T14:00:00Z"
+    "title" = "Product Launch Meeting"
+#18 updateComponent surface="gallery-event-detail" tag=3 view="KRRichTextView"
+  props:
+    "text" = "Product Launch Meeting"
+#19 updateComponent surface="gallery-event-detail" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Fri, Dec 19 • 2:00 PM - 3:30 PM"
+#20 updateComponent surface="gallery-event-detail" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Conference Room A, Building 2"
+#21 updateComponent surface="gallery-event-detail" tag=10 view="KRRichTextView"
+  props:
+    "text" = "Review final product specs and marketing materials before the Q1 launch."
+#state dataModel "{\"title\":\"Product Launch Meeting\",\"start\":\"2025-12-19T14:00:00Z\",\"end\":\"2025-12-19T15:30:00Z\",\"location\":\"Conference Room A, Building 2\",\"description\":\"Review final product specs and marketing materials before the Q1 launch.\"}"
+#state actions {"14": "{\"event\":{\"name\":\"accept\",\"context\":{}}}", "16": "{\"event\":{\"name\":\"decline\",\"context\":{}}}"}
+""",
+        """v0_9.examples.financial-data-grid""" to """#0 createSurface surface="gallery-financial-grid"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-financial-grid" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-financial-grid" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-financial-grid" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-financial-grid" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 2
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Asset"
+    "weight" = 2
+#5 createComponent surface="gallery-financial-grid" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Price"
+    "weight" = 1
+#6 createComponent surface="gallery-financial-grid" tag=6 parent=3 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "24h Change"
+    "weight" = 1
+#7 createComponent surface="gallery-financial-grid" tag=7 parent=3 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1.5
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Market Cap"
+    "weight" = 1.5
+#8 createComponent surface="gallery-financial-grid" tag=8 parent=2 index=1 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 updateData surface="gallery-financial-grid"
+  data:
+    "assets" = [{"change": 1.2, "marketCap": 850000000000, "name": "Bitcoin", "price": 43500.25, "symbol": "BTC"}, {"change": -0.5, "marketCap": 270000000000, "name": "Ethereum", "price": 2250.5, "symbol": "ETH"}, {"change": 5.4, "marketCap": 40000000000, "name": "Solana", "price": 95.8, "symbol": "SOL"}]
+#10 createComponent surface="gallery-financial-grid" tag=18 parent=8 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#11 createComponent surface="gallery-financial-grid" tag=19 parent=18 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#12 createComponent surface="gallery-financial-grid" tag=20 parent=19 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#13 createComponent surface="gallery-financial-grid" tag=21 parent=19 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-financial-grid" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Bitcoin"
+#15 createComponent surface="gallery-financial-grid" tag=23 parent=21 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "BTC"
+#16 createComponent surface="gallery-financial-grid" tag=24 parent=18 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}43,500.25"
+    "weight" = 1
+#17 createComponent surface="gallery-financial-grid" tag=25 parent=18 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1.2%"
+    "weight" = 1
+#18 createComponent surface="gallery-financial-grid" tag=26 parent=18 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}850,000,000,000.00"
+    "weight" = 1.5
+#19 createComponent surface="gallery-financial-grid" tag=27 parent=8 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#20 createComponent surface="gallery-financial-grid" tag=28 parent=27 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#21 createComponent surface="gallery-financial-grid" tag=29 parent=28 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#22 createComponent surface="gallery-financial-grid" tag=30 parent=28 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#23 createComponent surface="gallery-financial-grid" tag=31 parent=30 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ethereum"
+#24 createComponent surface="gallery-financial-grid" tag=32 parent=30 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "ETH"
+#25 createComponent surface="gallery-financial-grid" tag=33 parent=27 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}2,250.50"
+    "weight" = 1
+#26 createComponent surface="gallery-financial-grid" tag=34 parent=27 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "-0.5%"
+    "weight" = 1
+#27 createComponent surface="gallery-financial-grid" tag=35 parent=27 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}270,000,000,000.00"
+    "weight" = 1.5
+#28 createComponent surface="gallery-financial-grid" tag=36 parent=8 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#29 createComponent surface="gallery-financial-grid" tag=37 parent=36 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#30 createComponent surface="gallery-financial-grid" tag=38 parent=37 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#31 createComponent surface="gallery-financial-grid" tag=39 parent=37 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#32 createComponent surface="gallery-financial-grid" tag=40 parent=39 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Solana"
+#33 createComponent surface="gallery-financial-grid" tag=41 parent=39 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "SOL"
+#34 createComponent surface="gallery-financial-grid" tag=42 parent=36 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}95.80"
+    "weight" = 1
+#35 createComponent surface="gallery-financial-grid" tag=43 parent=36 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "5.4%"
+    "weight" = 1
+#36 createComponent surface="gallery-financial-grid" tag=44 parent=36 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}40,000,000,000.00"
+    "weight" = 1.5
+#state dataModel "{\"assets\":[{\"name\":\"Bitcoin\",\"symbol\":\"BTC\",\"price\":43500.25,\"change\":1.2,\"marketCap\":850000000000},{\"name\":\"Ethereum\",\"symbol\":\"ETH\",\"price\":2250.5,\"change\":-0.5,\"marketCap\":270000000000},{\"name\":\"Solana\",\"symbol\":\"SOL\",\"price\":95.8,\"change\":5.4,\"marketCap\":40000000000}]}"
+#state actions {}
+""",
+        """v0_9.examples.flight-status""" to """#0 createSurface surface="gallery-flight-status"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-flight-status" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-flight-status" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-flight-status" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#4 createComponent surface="gallery-flight-status" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#5 createComponent surface="gallery-flight-status" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✈"
+    "textAlign" = "center"
+    "width" = 24
+#6 createComponent surface="gallery-flight-status" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-flight-status" tag=7 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-flight-status" tag=8 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#9 createComponent surface="gallery-flight-status" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-flight-status" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "→"
+#11 createComponent surface="gallery-flight-status" tag=11 parent=8 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-flight-status" tag=12 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#13 createComponent surface="gallery-flight-status" tag=13 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#14 createComponent surface="gallery-flight-status" tag=14 parent=13 index=0 view="KRView"
+  props:
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-flight-status" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Departs"
+#16 createComponent surface="gallery-flight-status" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-flight-status" tag=17 parent=13 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#18 createComponent surface="gallery-flight-status" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Status"
+#19 createComponent surface="gallery-flight-status" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#20 createComponent surface="gallery-flight-status" tag=20 parent=13 index=2 view="KRView"
+  props:
+    "alignItems" = "flex-end"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#21 createComponent surface="gallery-flight-status" tag=21 parent=20 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Arrives"
+#22 createComponent surface="gallery-flight-status" tag=22 parent=20 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#23 updateData surface="gallery-flight-status"
+  data:
+    "arrivalTime" = "2025-12-15T14:30:00Z"
+    "date" = "2025-12-15"
+    "departureTime" = "2025-12-15T10:15:00Z"
+    "destination" = "New York"
+    "flightNumber" = "OS 87"
+    "origin" = "Vienna"
+    "status" = "On Time"
+#24 updateComponent surface="gallery-flight-status" tag=6 view="KRRichTextView"
+  props:
+    "text" = "OS 87"
+#25 updateComponent surface="gallery-flight-status" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Mon, Dec 15"
+#26 updateComponent surface="gallery-flight-status" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Vienna"
+#27 updateComponent surface="gallery-flight-status" tag=11 view="KRRichTextView"
+  props:
+    "text" = "New York"
+#28 updateComponent surface="gallery-flight-status" tag=16 view="KRRichTextView"
+  props:
+    "text" = "10:15 AM"
+#29 updateComponent surface="gallery-flight-status" tag=19 view="KRRichTextView"
+  props:
+    "text" = "On Time"
+#30 updateComponent surface="gallery-flight-status" tag=22 view="KRRichTextView"
+  props:
+    "text" = "2:30 PM"
+#state dataModel "{\"flightNumber\":\"OS 87\",\"date\":\"2025-12-15\",\"origin\":\"Vienna\",\"destination\":\"New York\",\"departureTime\":\"2025-12-15T10:15:00Z\",\"status\":\"On Time\",\"arrivalTime\":\"2025-12-15T14:30:00Z\"}"
+#state actions {}
+""",
+        """v0_9.examples.incremental-dashboard""" to """#0 createSurface surface="gallery-incremental-dashboard"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-incremental-dashboard" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#2 createComponent surface="gallery-incremental-dashboard" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "System Dashboard"
+#3 createComponent surface="gallery-incremental-dashboard" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-incremental-dashboard" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#5 createComponent surface="gallery-incremental-dashboard" tag=6 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Loading analytics..."
+#6 createComponent surface="gallery-incremental-dashboard" tag=5 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#7 createComponent surface="gallery-incremental-dashboard" tag=7 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Loading logs..."
+#8 removeComponent surface="gallery-incremental-dashboard" tag=6
+#9 updateComponent surface="gallery-incremental-dashboard" tag=4 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#10 createComponent surface="gallery-incremental-dashboard" tag=8 parent=4 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#11 createComponent surface="gallery-incremental-dashboard" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Analytics are ready."
+#12 removeComponent surface="gallery-incremental-dashboard" tag=7
+#13 updateComponent surface="gallery-incremental-dashboard" tag=5 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#14 createComponent surface="gallery-incremental-dashboard" tag=10 parent=5 index=0 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#15 updateData surface="gallery-incremental-dashboard"
+  data:
+    "logs" = [{"message": "System boot complete."}, {"message": "All services healthy."}, {"message": "Waiting for user input."}]
+#16 createComponent surface="gallery-incremental-dashboard" tag=12 parent=10 index=0 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "System boot complete."
+#17 createComponent surface="gallery-incremental-dashboard" tag=13 parent=10 index=1 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "All services healthy."
+#18 createComponent surface="gallery-incremental-dashboard" tag=14 parent=10 index=2 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Waiting for user input."
+#state dataModel "{\"logs\":[{\"message\":\"System boot complete.\"},{\"message\":\"All services healthy.\"},{\"message\":\"Waiting for user input.\"}]}"
+#state actions {}
+""",
+        """v0_9.examples.live-invitation-builder""" to """#0 createSurface surface="gallery-invitation-builder"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-invitation-builder" tag=1 index=0 view="KRView"
   props:
@@ -14565,120 +11949,9 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"event\":{\"name\":\"Summer Gala\",\"guest\":\"Alex Johnson\",\"date\":\"2025-07-15T19:00:00Z\",\"location\":[\"terrace\"]}}"
 #state actions {}
 """,
-        """v0_9.examples.31_incremental-dashboard""" to """#0 createSurface surface="gallery-incremental-dashboard"
+        """v0_9.examples.login-form""" to """#0 createSurface surface="gallery-login-form"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-incremental-dashboard" tag=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#2 createComponent surface="gallery-incremental-dashboard" tag=2 parent=1 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 32.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "System Dashboard"
-#3 createComponent surface="gallery-incremental-dashboard" tag=3 parent=1 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-incremental-dashboard" tag=4 parent=3 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-    "weight" = 1
-#5 createComponent surface="gallery-incremental-dashboard" tag=6 parent=4 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Loading analytics..."
-#6 createComponent surface="gallery-incremental-dashboard" tag=5 parent=3 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-    "weight" = 1
-#7 createComponent surface="gallery-incremental-dashboard" tag=7 parent=5 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Loading logs..."
-#8 removeComponent surface="gallery-incremental-dashboard" tag=6
-#9 updateComponent surface="gallery-incremental-dashboard" tag=4 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-    "weight" = 1
-#10 createComponent surface="gallery-incremental-dashboard" tag=8 parent=4 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 8
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#11 createComponent surface="gallery-incremental-dashboard" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Analytics are ready."
-#12 removeComponent surface="gallery-incremental-dashboard" tag=7
-#13 updateComponent surface="gallery-incremental-dashboard" tag=5 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-    "weight" = 1
-#14 createComponent surface="gallery-incremental-dashboard" tag=10 parent=5 index=0 view="KRScrollView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#15 updateData surface="gallery-incremental-dashboard"
-  data:
-    "logs" = [{"message": "System boot complete."}, {"message": "All services healthy."}, {"message": "Waiting for user input."}]
-#16 createComponent surface="gallery-incremental-dashboard" tag=12 parent=10 index=0 view="KRRichTextView"
-  props:
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "System boot complete."
-#17 createComponent surface="gallery-incremental-dashboard" tag=13 parent=10 index=1 view="KRRichTextView"
-  props:
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "All services healthy."
-#18 createComponent surface="gallery-incremental-dashboard" tag=14 parent=10 index=2 view="KRRichTextView"
-  props:
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Waiting for user input."
-#state dataModel "{\"logs\":[{\"message\":\"System boot complete.\"},{\"message\":\"All services healthy.\"},{\"message\":\"Waiting for user input.\"}]}"
-#state actions {}
-""",
-        """v0_9.examples.32_advanced-form-validator""" to """#0 createSurface surface="gallery-advanced-validator"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-advanced-validator" tag=1 index=0 view="KRView"
+#1 createComponent surface="gallery-login-form" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
@@ -14689,137 +11962,100 @@ internal object A2UIGoldenBaseline {
     "margin" = 0
     "padding" = 16
     "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-advanced-validator" tag=2 parent=1 index=0 view="KRView"
+#2 createComponent surface="gallery-login-form" tag=2 parent=1 index=0 view="KRView"
   props:
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
     "flexDirection" = "column"
-#3 createComponent surface="gallery-advanced-validator" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Hello! Today is ."
-#4 createComponent surface="gallery-advanced-validator" tag=10 parent=2 index=1 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#5 createComponent surface="gallery-advanced-validator" tag=11 parent=10 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Email Address"
-#6 createComponent surface="gallery-advanced-validator" tag=4 parent=10 index=1 view="KRTextFieldView"
-  props:
-    "__textFieldBindingPath" = "formData/email"
-    "alignSelf" = "stretch"
-    "border" = "1 solid 4291611852"
-    "borderRadius" = "4"
-    "height" = 44
-    "padding" = 8
-    "text" = ""
-#7 createComponent surface="gallery-advanced-validator" tag=12 parent=10 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "height" = 0.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "opacity" = 0.0
-    "text" = ""
-#8 createComponent surface="gallery-advanced-validator" tag=13 parent=2 index=2 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#9 createComponent surface="gallery-advanced-validator" tag=14 parent=13 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Phone Number"
-#10 createComponent surface="gallery-advanced-validator" tag=5 parent=13 index=1 view="KRTextFieldView"
-  props:
-    "__textFieldBindingPath" = "formData/phone"
-    "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
-    "borderRadius" = "4"
-    "height" = 44
-    "padding" = 8
-    "text" = ""
-#11 createComponent surface="gallery-advanced-validator" tag=15 parent=13 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Invalid phone format"
-#12 createComponent surface="gallery-advanced-validator" tag=16 parent=2 index=3 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8
-#13 createComponent surface="gallery-advanced-validator" tag=17 parent=16 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#333333"
-    "fontSize" = 14.0
-    "fontWeight" = "bold"
-    "marginBottom" = 4.0
-    "text" = "Zip Code"
-#14 createComponent surface="gallery-advanced-validator" tag=6 parent=16 index=1 view="KRTextFieldView"
-  props:
-    "__textFieldBindingPath" = "formData/zip"
-    "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
-    "borderRadius" = "4"
-    "height" = 44
-    "padding" = 8
-    "text" = ""
-#15 createComponent surface="gallery-advanced-validator" tag=18 parent=16 index=2 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "#D32F2F"
-    "fontSize" = 12.0
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Must be exactly 5 digits"
-#16 createComponent surface="gallery-advanced-validator" tag=19 parent=2 index=4 view="KRView"
+#3 createComponent surface="gallery-login-form" tag=3 parent=2 index=0 view="KRView"
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
-    "flexDirection" = "row"
+    "flexDirection" = "column"
+#4 createComponent surface="gallery-login-form" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
     "margin" = 8
-#17 createComponent surface="gallery-advanced-validator" tag=7 parent=19 index=0 view="KRCheckBoxView"
+    "text" = "Welcome back"
+#5 createComponent surface="gallery-login-form" tag=5 parent=3 index=1 view="KRRichTextView"
   props:
-    "__checkBoxBindingPath" = "formData/agree"
-    "__primaryColor" = "4278239231"
-    "checked" = ""
-    "height" = 24
-    "marginRight" = 8
-    "width" = 24
-#18 createComponent surface="gallery-advanced-validator" tag=20 parent=19 index=1 view="KRRichTextView"
-  props:
-    "color" = "#1A1A1A"
-    "flex" = 1
-    "fontSize" = 16.0
-    "text" = "I agree to the terms and conditions"
-#19 createComponent surface="gallery-advanced-validator" tag=21 parent=2 index=5 view="KRView"
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Sign in to your account"
+#6 createComponent surface="gallery-login-form" tag=15 parent=2 index=1 view="KRView"
   props:
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "margin" = 8
-#20 createComponent surface="gallery-advanced-validator" tag=9 parent=21 index=0 view="KRView"
+#7 createComponent surface="gallery-login-form" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Email"
+#8 createComponent surface="gallery-login-form" tag=6 parent=15 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "email"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#9 createComponent surface="gallery-login-form" tag=17 parent=15 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Email is required"
+#10 createComponent surface="gallery-login-form" tag=18 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#11 createComponent surface="gallery-login-form" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Password"
+#12 createComponent surface="gallery-login-form" tag=7 parent=18 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "password"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "obscured"
+#13 createComponent surface="gallery-login-form" tag=20 parent=18 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Password is required"
+#14 createComponent surface="gallery-login-form" tag=21 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#15 createComponent surface="gallery-login-form" tag=9 parent=21 index=0 view="KRView"
   props:
     "alignItems" = "center"
     "backgroundColor" = "4294309365"
@@ -14833,490 +12069,103 @@ internal object A2UIGoldenBaseline {
     "paddingLeft" = 16
     "paddingRight" = 16
     "touchEnable" = 0
-#21 createComponent surface="gallery-advanced-validator" tag=22 parent=21 index=1 view="KRRichTextView"
+#16 createComponent surface="gallery-login-form" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "You must agree to terms AND provide either Email or Phone, plus a Zip code."
-#22 createComponent surface="gallery-advanced-validator" tag=8 parent=9 index=0 view="KRRichTextView"
+    "text" = "Please fix errors before signing in"
+#17 createComponent surface="gallery-login-form" tag=8 parent=9 index=0 view="KRRichTextView"
   props:
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 0
-    "text" = "Submit Registration"
-#23 updateData surface="gallery-advanced-validator"
-  data:
-    "formData" = {"agree": false, "email": "", "phone": "", "zip": ""}
-    "now" = "2025-12-15T12:00:00Z"
-#24 updateComponent surface="gallery-advanced-validator" tag=3 view="KRRichTextView"
-  props:
-    "text" = "Hello! Today is Monday, December 15."
-#25 updateComponent surface="gallery-advanced-validator" tag=4 view="KRTextFieldView"
-  props:
-    "border" = "1 solid 4291611852"
-    "text" = ""
-#26 updateComponent surface="gallery-advanced-validator" tag=11 view="KRRichTextView"
-  props:
-    "text" = "Email Address"
-#27 updateComponent surface="gallery-advanced-validator" tag=5 view="KRTextFieldView"
-  props:
-    "border" = "1 solid 4291611852"
-    "text" = ""
-#28 updateComponent surface="gallery-advanced-validator" tag=14 view="KRRichTextView"
-  props:
-    "text" = "Phone Number"
-#29 updateComponent surface="gallery-advanced-validator" tag=6 view="KRTextFieldView"
-  props:
-    "border" = "1 solid 4291611852"
-    "text" = ""
-#30 updateComponent surface="gallery-advanced-validator" tag=17 view="KRRichTextView"
-  props:
-    "text" = "Zip Code"
-#31 updateComponent surface="gallery-advanced-validator" tag=7 view="KRCheckBoxView"
-  props:
-    "checked" = false
-#32 updateComponent surface="gallery-advanced-validator" tag=12 view="KRRichTextView"
-  props:
-    "height" = 0.0
-    "opacity" = 0.0
-    "text" = ""
-#33 updateComponent surface="gallery-advanced-validator" tag=15 view="KRRichTextView"
-  props:
-    "height" = 0.0
-    "opacity" = 0.0
-    "text" = ""
-#34 updateComponent surface="gallery-advanced-validator" tag=18 view="KRRichTextView"
-  props:
-    "height" = 0.0
-    "opacity" = 0.0
-    "text" = ""
-#state dataModel "{\"now\":\"2025-12-15T12:00:00Z\",\"formData\":{\"email\":\"\",\"phone\":\"\",\"zip\":\"\",\"agree\":false}}"
-#state actions {"9": null}
-""",
-        """v0_9.examples.33_financial-data-grid""" to """#0 createSurface surface="gallery-financial-grid"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-financial-grid" tag=1 index=0 view="KRView"
+    "text" = "Sign in"
+#18 createComponent surface="gallery-login-form" tag=10 parent=2 index=4 view="KRView"
   props:
     "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#19 createComponent surface="gallery-login-form" tag=11 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#20 createComponent surface="gallery-login-form" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Don't have an account?"
+#21 createComponent surface="gallery-login-form" tag=14 parent=11 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#22 createComponent surface="gallery-login-form" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
     "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-financial-grid" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-financial-grid" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#4 createComponent surface="gallery-financial-grid" tag=4 parent=3 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "flex" = 2
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Asset"
-    "weight" = 2
-#5 createComponent surface="gallery-financial-grid" tag=5 parent=3 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "flex" = 1
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Price"
-    "weight" = 1
-#6 createComponent surface="gallery-financial-grid" tag=6 parent=3 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "flex" = 1
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "24h Change"
-    "weight" = 1
-#7 createComponent surface="gallery-financial-grid" tag=7 parent=3 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "flex" = 1.5
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "Market Cap"
-    "weight" = 1.5
-#8 createComponent surface="gallery-financial-grid" tag=8 parent=2 index=1 view="KRScrollView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#9 updateData surface="gallery-financial-grid"
+    "text" = "Sign up"
+#23 updateData surface="gallery-login-form"
   data:
-    "assets" = [{"change": 1.2, "marketCap": 850000000000, "name": "Bitcoin", "price": 43500.25, "symbol": "BTC"}, {"change": -0.5, "marketCap": 270000000000, "name": "Ethereum", "price": 2250.5, "symbol": "ETH"}, {"change": 5.4, "marketCap": 40000000000, "name": "Solana", "price": 95.8, "symbol": "SOL"}]
-#10 createComponent surface="gallery-financial-grid" tag=18 parent=8 index=0 view="KRView"
+    "email" = ""
+    "password" = ""
+#24 updateComponent surface="gallery-login-form" tag=6 view="KRTextFieldView"
   props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#11 createComponent surface="gallery-financial-grid" tag=19 parent=18 index=0 view="KRView"
+    "border" = "1 solid 4292030255"
+    "text" = ""
+#25 updateComponent surface="gallery-login-form" tag=16 view="KRRichTextView"
   props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 2
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "weight" = 2
-#12 createComponent surface="gallery-financial-grid" tag=20 parent=19 index=0 view="KRRichTextView"
+    "text" = "Email"
+#26 updateComponent surface="gallery-login-form" tag=7 view="KRTextFieldView"
   props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "💳"
-    "textAlign" = "center"
-    "width" = 24
-#13 createComponent surface="gallery-financial-grid" tag=21 parent=19 index=1 view="KRView"
+    "border" = "1 solid 4292030255"
+    "text" = ""
+#27 updateComponent surface="gallery-login-form" tag=19 view="KRRichTextView"
   props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#14 createComponent surface="gallery-financial-grid" tag=22 parent=21 index=0 view="KRRichTextView"
+    "text" = "Password"
+#28 updateComponent surface="gallery-login-form" tag=17 view="KRRichTextView"
   props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Bitcoin"
-#15 createComponent surface="gallery-financial-grid" tag=23 parent=21 index=1 view="KRRichTextView"
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Email is required"
+#29 updateComponent surface="gallery-login-form" tag=22 view="KRRichTextView"
   props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "BTC"
-#16 createComponent surface="gallery-financial-grid" tag=24 parent=18 index=1 view="KRRichTextView"
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Please fix errors before signing in"
+#30 updateComponent surface="gallery-login-form" tag=9 view="KRView"
   props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}43,500.25"
-    "weight" = 1
-#17 createComponent surface="gallery-financial-grid" tag=25 parent=18 index=2 view="KRRichTextView"
+    "opacity" = 0.4
+    "touchEnable" = 0
+#31 updateComponent surface="gallery-login-form" tag=20 view="KRRichTextView"
   props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "1.2%"
-    "weight" = 1
-#18 createComponent surface="gallery-financial-grid" tag=26 parent=18 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1.5
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}850,000,000,000.00"
-    "weight" = 1.5
-#19 createComponent surface="gallery-financial-grid" tag=27 parent=8 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#20 createComponent surface="gallery-financial-grid" tag=28 parent=27 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 2
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "weight" = 2
-#21 createComponent surface="gallery-financial-grid" tag=29 parent=28 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "💳"
-    "textAlign" = "center"
-    "width" = 24
-#22 createComponent surface="gallery-financial-grid" tag=30 parent=28 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#23 createComponent surface="gallery-financial-grid" tag=31 parent=30 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Ethereum"
-#24 createComponent surface="gallery-financial-grid" tag=32 parent=30 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "ETH"
-#25 createComponent surface="gallery-financial-grid" tag=33 parent=27 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}2,250.50"
-    "weight" = 1
-#26 createComponent surface="gallery-financial-grid" tag=34 parent=27 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "-0.5%"
-    "weight" = 1
-#27 createComponent surface="gallery-financial-grid" tag=35 parent=27 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1.5
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}270,000,000,000.00"
-    "weight" = 1.5
-#28 createComponent surface="gallery-financial-grid" tag=36 parent=8 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#29 createComponent surface="gallery-financial-grid" tag=37 parent=36 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignItems" = "center"
-    "alignSelf" = "stretch"
-    "flex" = 2
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-    "weight" = 2
-#30 createComponent surface="gallery-financial-grid" tag=38 parent=37 index=0 view="KRRichTextView"
-  props:
-    "fontSize" = 20.0
-    "margin" = 8
-    "text" = "💳"
-    "textAlign" = "center"
-    "width" = 24
-#31 createComponent surface="gallery-financial-grid" tag=39 parent=37 index=1 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flex" = 1
-    "flexDirection" = "column"
-#32 createComponent surface="gallery-financial-grid" tag=40 parent=39 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Solana"
-#33 createComponent surface="gallery-financial-grid" tag=41 parent=39 index=1 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4284900966"
-    "fontSize" = 13.0
-    "margin" = 8
-    "text" = "SOL"
-#34 createComponent surface="gallery-financial-grid" tag=42 parent=36 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}95.80"
-    "weight" = 1
-#35 createComponent surface="gallery-financial-grid" tag=43 parent=36 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "5.4%"
-    "weight" = 1
-#36 createComponent surface="gallery-financial-grid" tag=44 parent=36 index=3 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "flex" = 1.5
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "${'$'}40,000,000,000.00"
-    "weight" = 1.5
-#state dataModel "{\"assets\":[{\"name\":\"Bitcoin\",\"symbol\":\"BTC\",\"price\":43500.25,\"change\":1.2,\"marketCap\":850000000000},{\"name\":\"Ethereum\",\"symbol\":\"ETH\",\"price\":2250.5,\"change\":-0.5,\"marketCap\":270000000000},{\"name\":\"Solana\",\"symbol\":\"SOL\",\"price\":95.8,\"change\":5.4,\"marketCap\":40000000000}]}"
-#state actions {}
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Password is required"
+#state dataModel "{\"email\":\"\",\"password\":\"\"}"
+#state actions {"14": "{\"event\":{\"name\":\"signup\",\"context\":{}}}", "9": null}
 """,
-        """v0_9.examples.34_child-list-template""" to """#0 createSurface surface="gallery-child-list-template"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
-#1 createComponent surface="gallery-child-list-template" tag=1 index=0 view="KRView"
-  props:
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1 solid 4292927712"
-    "borderRadius" = "12"
-    "boxShadow" = "0 1 2 436207616 0"
-    "flexDirection" = "column"
-    "margin" = 0
-    "padding" = 16
-    "wrapperBoxShadowView" = 1
-#2 createComponent surface="gallery-child-list-template" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#3 createComponent surface="gallery-child-list-template" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 28.0
-    "fontWeight" = "bold"
-    "margin" = 8
-    "text" = "Dynamic Item List"
-#4 createComponent surface="gallery-child-list-template" tag=4 parent=2 index=1 view="KRScrollView"
-  props:
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-#5 updateData surface="gallery-child-list-template"
-  data:
-    "items" = [{"name": "Apple", "quantity": 10}, {"name": "Banana", "quantity": 5}, {"name": "Cherry", "quantity": 20}]
-#6 createComponent surface="gallery-child-list-template" tag=9 parent=4 index=0 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#7 createComponent surface="gallery-child-list-template" tag=10 parent=9 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Apple"
-#8 createComponent surface="gallery-child-list-template" tag=11 parent=9 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = " - Qty: "
-#9 createComponent surface="gallery-child-list-template" tag=12 parent=9 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = 10
-#10 createComponent surface="gallery-child-list-template" tag=13 parent=4 index=1 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#11 createComponent surface="gallery-child-list-template" tag=14 parent=13 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Banana"
-#12 createComponent surface="gallery-child-list-template" tag=15 parent=13 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = " - Qty: "
-#13 createComponent surface="gallery-child-list-template" tag=16 parent=13 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = 5
-#14 createComponent surface="gallery-child-list-template" tag=17 parent=4 index=2 view="KRView"
-  props:
-    "alignContent" = "flex-start"
-    "alignSelf" = "stretch"
-    "flexDirection" = "row"
-    "flexWrap" = "wrap"
-#15 createComponent surface="gallery-child-list-template" tag=18 parent=17 index=0 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = "Cherry"
-#16 createComponent surface="gallery-child-list-template" tag=19 parent=17 index=1 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = " - Qty: "
-#17 createComponent surface="gallery-child-list-template" tag=20 parent=17 index=2 view="KRRichTextView"
-  props:
-    "__textInRowPostLayout" = "true"
-    "alignSelf" = "stretch"
-    "color" = "4279900698"
-    "fontSize" = 16.0
-    "margin" = 8
-    "text" = 20
-#state dataModel "{\"items\":[{\"name\":\"Apple\",\"quantity\":10},{\"name\":\"Banana\",\"quantity\":5},{\"name\":\"Cherry\",\"quantity\":20}]}"
-#state actions {}
-""",
-        """v0_9.examples.35_markdown-text""" to """#0 createSurface surface="gallery-markdown-text"
+        """v0_9.examples.markdown-text""" to """#0 createSurface surface="gallery-markdown-text"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="gallery-markdown-text" tag=1 index=0 view="KRView"
   props:
@@ -15352,7 +12201,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{}"
 #state actions {}
 """,
-        """v0_9.examples.36_modal""" to """#0 createSurface surface="modal-sample-surface"
+        """v0_9.examples.modal""" to """#0 createSurface surface="modal-sample-surface"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="modal-sample-surface" tag=1 index=0 view="KRView"
   props:
@@ -15390,6 +12239,3706 @@ internal object A2UIGoldenBaseline {
     "text" = "Open Modal"
 #state dataModel "{}"
 #state actions {"5": "{\"event\":{\"name\":\"openModalEvent\",\"context\":{}}}"}
+""",
+        """v0_9.examples.movie-card""" to """#0 createSurface surface="gallery-movie-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-movie-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-movie-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-movie-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-movie-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-movie-card" tag=5 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#6 createComponent surface="gallery-movie-card" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-movie-card" tag=7 parent=5 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-movie-card" tag=8 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-movie-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-movie-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "★"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-movie-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-movie-card" tag=12 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-movie-card" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-movie-card" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-movie-card" tag=16 parent=4 index=4 view="KRView"
+  props:
+    "__modalTriggerId" = "trailer-modal"
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#16 createComponent surface="gallery-movie-card" tag=15 parent=16 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Watch Trailer"
+#17 updateData surface="gallery-movie-card"
+  data:
+    "genre" = "Sci-Fi • Adventure • Drama"
+    "poster" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
+    "rating" = "8.7/10"
+    "runtime" = "2h 49min"
+    "title" = "Interstellar"
+    "trailerUrl" = "https://www.w3schools.com/html/mov_bbb.mp4"
+    "year" = "(2014)"
+#18 updateComponent surface="gallery-movie-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
+#19 updateComponent surface="gallery-movie-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Interstellar"
+#20 updateComponent surface="gallery-movie-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "(2014)"
+#21 updateComponent surface="gallery-movie-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Sci-Fi • Adventure • Drama"
+#22 updateComponent surface="gallery-movie-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "8.7/10"
+#23 updateComponent surface="gallery-movie-card" tag=14 view="KRRichTextView"
+  props:
+    "text" = "2h 49min"
+#state dataModel "{\"poster\":\"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop\",\"title\":\"Interstellar\",\"year\":\"(2014)\",\"genre\":\"Sci-Fi • Adventure • Drama\",\"rating\":\"8.7/10\",\"runtime\":\"2h 49min\",\"trailerUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\"}"
+#state actions {"16": "{\"event\":{\"name\":\"open_trailer\"}}"}
+""",
+        """v0_9.examples.music-player""" to """#0 createSurface surface="gallery-music-player"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-music-player" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-music-player" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-music-player" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-music-player" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-music-player" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-music-player" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-music-player" tag=7 parent=2 index=2 view="KRSliderView"
+  props:
+    "__sliderBindingPath" = "progress"
+    "alignSelf" = "stretch"
+    "height" = 40
+    "margin" = 8
+    "max" = 1
+    "progressColor" = "4278239231"
+    "value" = ""
+#8 createComponent surface="gallery-music-player" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#9 createComponent surface="gallery-music-player" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-music-player" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-music-player" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#12 createComponent surface="gallery-music-player" tag=13 parent=11 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#13 createComponent surface="gallery-music-player" tag=12 parent=13 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "⏮"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-music-player" tag=15 parent=11 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#15 createComponent surface="gallery-music-player" tag=14 parent=15 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#16 createComponent surface="gallery-music-player" tag=17 parent=11 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#17 createComponent surface="gallery-music-player" tag=16 parent=17 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "⏭"
+    "textAlign" = "center"
+    "width" = 24
+#18 updateData surface="gallery-music-player"
+  data:
+    "album" = "After Hours"
+    "albumArt" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
+    "artist" = "The Weeknd"
+    "currentTime" = "1:48"
+    "playIcon" = "pause"
+    "progress" = 0.45
+    "title" = "Blinding Lights"
+    "totalTime" = "4:22"
+#19 updateComponent surface="gallery-music-player" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
+#20 updateComponent surface="gallery-music-player" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Blinding Lights"
+#21 updateComponent surface="gallery-music-player" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Weeknd"
+#22 updateComponent surface="gallery-music-player" tag=7 view="KRSliderView"
+  props:
+    "value" = 0.45
+#23 updateComponent surface="gallery-music-player" tag=9 view="KRRichTextView"
+  props:
+    "text" = "1:48"
+#24 updateComponent surface="gallery-music-player" tag=10 view="KRRichTextView"
+  props:
+    "text" = "4:22"
+#25 updateComponent surface="gallery-music-player" tag=14 view="KRRichTextView"
+  props:
+    "text" = "⏸"
+#state dataModel "{\"albumArt\":\"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop\",\"title\":\"Blinding Lights\",\"artist\":\"The Weeknd\",\"album\":\"After Hours\",\"progress\":0.45,\"currentTime\":\"1:48\",\"totalTime\":\"4:22\",\"playIcon\":\"pause\"}"
+#state actions {"13": "{\"event\":{\"name\":\"previous\",\"context\":{}}}", "15": "{\"event\":{\"name\":\"playPause\",\"context\":{}}}", "17": "{\"event\":{\"name\":\"next\",\"context\":{}}}"}
+""",
+        """v0_9.examples.native-grid""" to """#0 createSurface surface="custom-grid-demo"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 updateData surface="custom-grid-demo"
+  data:
+    "actionResult" = "No action triggered yet"
+    "sliderLabel" = "Volume Control"
+    "sliderValue1" = 65
+    "sliderValue2" = 30
+    "sliderValue3" = 50
+    "status" = "Ready"
+#2 createComponent surface="custom-grid-demo" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="custom-grid-demo" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#4 createComponent surface="custom-grid-demo" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="custom-grid-demo" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Native Container Component Showcase"
+#6 createComponent surface="custom-grid-demo" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Demonstrates a custom container component (CustomGrid) implemented in the client application framework, rendering a 4-cell layout hosting both native components and universal web components as children."
+#7 createComponent surface="custom-grid-demo" tag=6 parent=1 index=1 view="CustomGrid"
+  props:
+    "description" = "Grid cells 1 & 3 contain native components (CustomSlider); cells 2 & 4 contain universal Web Components (Card, Text, Button), and the Card in cell 2 hosts a native CustomSlider of its own."
+    "title" = "Interactive 2x2 Component Grid"
+#8 createComponent surface="custom-grid-demo" tag=7 parent=6 index=0 view="CustomSlider"
+  props:
+    "label" = "Master Volume (Native)"
+    "max" = 100
+    "min" = 0
+    "value" = 65
+#9 createComponent surface="custom-grid-demo" tag=8 parent=6 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#10 createComponent surface="custom-grid-demo" tag=9 parent=8 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#11 createComponent surface="custom-grid-demo" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Universal Web Component: Text & Card"
+#12 createComponent surface="custom-grid-demo" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Status: Ready | Vol: 65% | Bright: 30% | Contrast: 50%"
+#13 createComponent surface="custom-grid-demo" tag=12 parent=9 index=2 view="CustomSlider"
+  props:
+    "label" = "Contrast (Native, inside universal Card)"
+    "max" = 100
+    "min" = 0
+    "value" = 50
+#14 createComponent surface="custom-grid-demo" tag=13 parent=6 index=2 view="CustomSlider"
+  props:
+    "label" = "Brightness Level (Native)"
+    "max" = 100
+    "min" = 0
+    "value" = 30
+#15 createComponent surface="custom-grid-demo" tag=14 parent=6 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#16 createComponent surface="custom-grid-demo" tag=15 parent=14 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#17 createComponent surface="custom-grid-demo" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Universal Button Action"
+#18 createComponent surface="custom-grid-demo" tag=17 parent=14 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Clicking dispatches an A2UI client action to the agent"
+#19 createComponent surface="custom-grid-demo" tag=18 parent=1 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Universal components and native components seamlessly coexist in the same A2UI surface."
+#state dataModel "{\"sliderValue1\":65,\"sliderValue2\":30,\"sliderValue3\":50,\"sliderLabel\":\"Volume Control\",\"status\":\"Ready\",\"actionResult\":\"No action triggered yet\"}"
+#state actions {"15": "{\"event\":{\"name\":\"grid_button_clicked\",\"context\":{\"vol\":65,\"bright\":30}}}"}
+""",
+        """v0_9.examples.notification-permission""" to """#0 createSurface surface="gallery-notification-permission"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-notification-permission" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-notification-permission" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-notification-permission" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#4 createComponent surface="gallery-notification-permission" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#5 createComponent surface="gallery-notification-permission" tag=5 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-notification-permission" tag=6 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#7 createComponent surface="gallery-notification-permission" tag=8 parent=6 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#8 createComponent surface="gallery-notification-permission" tag=7 parent=8 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Yes"
+#9 createComponent surface="gallery-notification-permission" tag=10 parent=6 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#10 createComponent surface="gallery-notification-permission" tag=9 parent=10 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "No"
+#11 updateData surface="gallery-notification-permission"
+  data:
+    "description" = "Get alerts for order status changes"
+    "icon" = "check"
+    "title" = "Enable notification"
+#12 updateComponent surface="gallery-notification-permission" tag=3 view="KRRichTextView"
+  props:
+    "text" = "✓"
+#13 updateComponent surface="gallery-notification-permission" tag=4 view="KRRichTextView"
+  props:
+    "text" = "Enable notification"
+#14 updateComponent surface="gallery-notification-permission" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Get alerts for order status changes"
+#state dataModel "{\"icon\":\"check\",\"title\":\"Enable notification\",\"description\":\"Get alerts for order status changes\"}"
+#state actions {"10": "{\"event\":{\"name\":\"decline\",\"context\":{}}}", "8": "{\"event\":{\"name\":\"accept\",\"context\":{}}}"}
+""",
+        """v0_9.examples.podcast-episode""" to """#0 createSurface surface="gallery-podcast-episode"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-podcast-episode" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-podcast-episode" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#3 createComponent surface="gallery-podcast-episode" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 100
+#4 createComponent surface="gallery-podcast-episode" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-podcast-episode" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-podcast-episode" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-podcast-episode" tag=7 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-podcast-episode" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-podcast-episode" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-podcast-episode" tag=10 parent=4 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-podcast-episode" tag=12 parent=4 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#12 createComponent surface="gallery-podcast-episode" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = ""
+#13 createComponent surface="gallery-podcast-episode" tag=11 parent=12 index=1 view="KRAudioView"
+  props:
+    "alignSelf" = "stretch"
+    "height" = 64
+    "src" = ""
+#14 updateData surface="gallery-podcast-episode"
+  data:
+    "artwork" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
+    "audioUrl" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    "date" = "2024-12-15"
+    "description" = "How AI is transforming the way we design and build products."
+    "duration" = "45 min"
+    "episodeTitle" = "The Future of AI in Product Design"
+    "showName" = "Tech Talk Daily"
+#15 updateComponent surface="gallery-podcast-episode" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
+#16 updateComponent surface="gallery-podcast-episode" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Tech Talk Daily"
+#17 updateComponent surface="gallery-podcast-episode" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Future of AI in Product Design"
+#18 updateComponent surface="gallery-podcast-episode" tag=11 view="KRAudioView"
+  props:
+    "src" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+#19 updateComponent surface="gallery-podcast-episode" tag=13 view="KRRichTextView"
+  props:
+    "text" = "The Future of AI in Product Design"
+#20 updateComponent surface="gallery-podcast-episode" tag=8 view="KRRichTextView"
+  props:
+    "text" = "45 min"
+#21 updateComponent surface="gallery-podcast-episode" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Dec 15, 2024"
+#22 updateComponent surface="gallery-podcast-episode" tag=10 view="KRRichTextView"
+  props:
+    "text" = "How AI is transforming the way we design and build products."
+#state dataModel "{\"artwork\":\"https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop\",\"showName\":\"Tech Talk Daily\",\"episodeTitle\":\"The Future of AI in Product Design\",\"duration\":\"45 min\",\"date\":\"2024-12-15\",\"description\":\"How AI is transforming the way we design and build products.\",\"audioUrl\":\"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3\"}"
+#state actions {}
+""",
+        """v0_9.examples.product-card""" to """#0 createSurface surface="gallery-product-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-product-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-product-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-product-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-product-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-product-card" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-product-card" tag=6 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-product-card" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-product-card" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "( )"
+#9 createComponent surface="gallery-product-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-product-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-product-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-product-card" tag=12 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-product-card" tag=14 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#14 createComponent surface="gallery-product-card" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Add to Cart"
+#15 updateData surface="gallery-product-card"
+  data:
+    "imageUrl" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
+    "name" = "Wireless Headphones Pro"
+    "originalPrice" = 249.99
+    "price" = 199.99
+    "reviewCount" = 2847
+    "stars" = "★★★★★"
+#16 updateComponent surface="gallery-product-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
+#17 updateComponent surface="gallery-product-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Wireless Headphones Pro"
+#18 updateComponent surface="gallery-product-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "★★★★★"
+#19 updateComponent surface="gallery-product-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "(2,847 reviews)"
+#20 updateComponent surface="gallery-product-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "${'$'}199.99"
+#21 updateComponent surface="gallery-product-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "${'$'}249.99"
+#state dataModel "{\"imageUrl\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop\",\"name\":\"Wireless Headphones Pro\",\"stars\":\"★★★★★\",\"reviewCount\":2847,\"price\":199.99,\"originalPrice\":249.99}"
+#state actions {"14": "{\"event\":{\"name\":\"addToCart\",\"context\":{}}}"}
+""",
+        """v0_9.examples.purchase-complete""" to """#0 createSurface surface="gallery-purchase-complete"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-purchase-complete" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-purchase-complete" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-purchase-complete" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#4 createComponent surface="gallery-purchase-complete" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Purchase Complete"
+#5 createComponent surface="gallery-purchase-complete" tag=5 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#6 createComponent surface="gallery-purchase-complete" tag=6 parent=5 index=0 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 100
+#7 createComponent surface="gallery-purchase-complete" tag=7 parent=5 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#8 createComponent surface="gallery-purchase-complete" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-purchase-complete" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-purchase-complete" tag=10 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#11 createComponent surface="gallery-purchase-complete" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-purchase-complete" tag=12 parent=11 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-purchase-complete" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "→"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-purchase-complete" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-purchase-complete" tag=15 parent=11 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#16 createComponent surface="gallery-purchase-complete" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Sold by:"
+#17 createComponent surface="gallery-purchase-complete" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#18 createComponent surface="gallery-purchase-complete" tag=19 parent=2 index=5 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#19 createComponent surface="gallery-purchase-complete" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "View Order Details"
+#20 updateData surface="gallery-purchase-complete"
+  data:
+    "deliveryDate" = "Arrives Dec 18 - Dec 20"
+    "price" = 199.99
+    "productImage" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
+    "productName" = "Wireless Headphones Pro"
+    "seller" = "TechStore Official"
+#21 updateComponent surface="gallery-purchase-complete" tag=6 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
+#22 updateComponent surface="gallery-purchase-complete" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Wireless Headphones Pro"
+#23 updateComponent surface="gallery-purchase-complete" tag=9 view="KRRichTextView"
+  props:
+    "text" = "${'$'}199.99"
+#24 updateComponent surface="gallery-purchase-complete" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Arrives Dec 18 - Dec 20"
+#25 updateComponent surface="gallery-purchase-complete" tag=17 view="KRRichTextView"
+  props:
+    "text" = "TechStore Official"
+#state dataModel "{\"productImage\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop\",\"productName\":\"Wireless Headphones Pro\",\"price\":199.99,\"deliveryDate\":\"Arrives Dec 18 - Dec 20\",\"seller\":\"TechStore Official\"}"
+#state actions {"19": "{\"event\":{\"name\":\"view_details\",\"context\":{}}}"}
+""",
+        """v0_9.examples.recipe-card""" to """#0 createSurface surface="gallery-recipe-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-recipe-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-recipe-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-recipe-card" tag=22 parent=2 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "paddingLeft" = 4.0
+    "paddingRight" = 4.0
+#4 createComponent surface="gallery-recipe-card" tag=23 parent=22 index=0 view="KRView"
+  props:
+    "__tabIndex" = 0
+    "__tabsParentId" = "tabs-container"
+    "alignItems" = "center"
+    "flex" = 1
+    "justifyContent" = "center"
+    "paddingBottom" = 8.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 10.0
+    "touchEnable" = 1
+#5 createComponent surface="gallery-recipe-card" tag=24 parent=23 index=0 view="KRRichTextView"
+  props:
+    "color" = "4278239231"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "text" = "Overview"
+#6 createComponent surface="gallery-recipe-card" tag=25 parent=23 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4278239231"
+    "height" = 2.5
+    "marginTop" = 8.0
+#7 createComponent surface="gallery-recipe-card" tag=26 parent=22 index=1 view="KRView"
+  props:
+    "__tabIndex" = 1
+    "__tabsParentId" = "tabs-container"
+    "alignItems" = "center"
+    "flex" = 1
+    "justifyContent" = "center"
+    "paddingBottom" = 8.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 10.0
+    "touchEnable" = 1
+#8 createComponent surface="gallery-recipe-card" tag=27 parent=26 index=0 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 14.0
+    "fontWeight" = "normal"
+    "text" = "Ingredients"
+#9 createComponent surface="gallery-recipe-card" tag=28 parent=26 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "0"
+    "height" = 2.5
+    "marginTop" = 8.0
+#10 createComponent surface="gallery-recipe-card" tag=29 parent=22 index=2 view="KRView"
+  props:
+    "__tabIndex" = 2
+    "__tabsParentId" = "tabs-container"
+    "alignItems" = "center"
+    "flex" = 1
+    "justifyContent" = "center"
+    "paddingBottom" = 8.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 10.0
+    "touchEnable" = 1
+#11 createComponent surface="gallery-recipe-card" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 14.0
+    "fontWeight" = "normal"
+    "text" = "Instructions"
+#12 createComponent surface="gallery-recipe-card" tag=31 parent=29 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "0"
+    "height" = 2.5
+    "marginTop" = 8.0
+#13 createComponent surface="gallery-recipe-card" tag=32 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "overflow" = "hidden"
+#14 createComponent surface="gallery-recipe-card" tag=33 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "height" = 0.0
+    "overflow" = "hidden"
+#15 createComponent surface="gallery-recipe-card" tag=34 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "height" = 0.0
+    "overflow" = "hidden"
+#16 createComponent surface="gallery-recipe-card" tag=3 parent=32 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#17 createComponent surface="gallery-recipe-card" tag=4 parent=3 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#18 createComponent surface="gallery-recipe-card" tag=5 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#19 createComponent surface="gallery-recipe-card" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#20 createComponent surface="gallery-recipe-card" tag=7 parent=5 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#21 createComponent surface="gallery-recipe-card" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "★"
+    "textAlign" = "center"
+    "width" = 24
+#22 createComponent surface="gallery-recipe-card" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#23 createComponent surface="gallery-recipe-card" tag=10 parent=7 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "( )"
+#24 createComponent surface="gallery-recipe-card" tag=11 parent=5 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#25 createComponent surface="gallery-recipe-card" tag=12 parent=11 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#26 createComponent surface="gallery-recipe-card" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#27 createComponent surface="gallery-recipe-card" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#28 createComponent surface="gallery-recipe-card" tag=15 parent=11 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#29 createComponent surface="gallery-recipe-card" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "⚠"
+    "textAlign" = "center"
+    "width" = 24
+#30 createComponent surface="gallery-recipe-card" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#31 createComponent surface="gallery-recipe-card" tag=18 parent=5 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#32 createComponent surface="gallery-recipe-card" tag=19 parent=33 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#33 createComponent surface="gallery-recipe-card" tag=20 parent=34 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#34 updateData surface="gallery-recipe-card"
+  data:
+    "cookTime" = "20 min cook"
+    "image" = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop"
+    "ingredients" = [{"text": "1 cup quinoa"}, {"text": "2 cups water"}, {"text": "1 cucumber, diced"}, {"text": "1 cup cherry tomatoes, halved"}]
+    "instructions" = [{"text": "1. Rinse quinoa and bring to a boil in water."}, {"text": "2. Reduce heat and simmer for 15 minutes."}, {"text": "3. Fluff with a fork and let cool."}, {"text": "4. Mix with diced vegetables."}]
+    "prepTime" = "15 min prep"
+    "rating" = "4.9"
+    "reviewCount" = 1247
+    "servings" = "Serves 4"
+    "title" = "Mediterranean Quinoa Bowl"
+#35 createComponent surface="gallery-recipe-card" tag=35 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1 cup quinoa"
+#36 createComponent surface="gallery-recipe-card" tag=36 parent=19 index=1 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "2 cups water"
+#37 createComponent surface="gallery-recipe-card" tag=37 parent=19 index=2 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1 cucumber, diced"
+#38 createComponent surface="gallery-recipe-card" tag=38 parent=19 index=3 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1 cup cherry tomatoes, halved"
+#39 createComponent surface="gallery-recipe-card" tag=35 parent=20 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1. Rinse quinoa and bring to a boil in water."
+#40 createComponent surface="gallery-recipe-card" tag=36 parent=20 index=1 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "2. Reduce heat and simmer for 15 minutes."
+#41 createComponent surface="gallery-recipe-card" tag=37 parent=20 index=2 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "3. Fluff with a fork and let cool."
+#42 createComponent surface="gallery-recipe-card" tag=38 parent=20 index=3 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "4. Mix with diced vegetables."
+#43 updateComponent surface="gallery-recipe-card" tag=4 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop"
+#44 updateComponent surface="gallery-recipe-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Mediterranean Quinoa Bowl"
+#45 updateComponent surface="gallery-recipe-card" tag=9 view="KRRichTextView"
+  props:
+    "text" = "4.9"
+#46 updateComponent surface="gallery-recipe-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "(1,247 reviews)"
+#47 updateComponent surface="gallery-recipe-card" tag=14 view="KRRichTextView"
+  props:
+    "text" = "15 min prep"
+#48 updateComponent surface="gallery-recipe-card" tag=17 view="KRRichTextView"
+  props:
+    "text" = "20 min cook"
+#49 updateComponent surface="gallery-recipe-card" tag=18 view="KRRichTextView"
+  props:
+    "text" = "Serves 4"
+#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop\",\"title\":\"Mediterranean Quinoa Bowl\",\"rating\":\"4.9\",\"reviewCount\":1247,\"prepTime\":\"15 min prep\",\"cookTime\":\"20 min cook\",\"servings\":\"Serves 4\",\"ingredients\":[{\"text\":\"1 cup quinoa\"},{\"text\":\"2 cups water\"},{\"text\":\"1 cucumber, diced\"},{\"text\":\"1 cup cherry tomatoes, halved\"}],\"instructions\":[{\"text\":\"1. Rinse quinoa and bring to a boil in water.\"},{\"text\":\"2. Reduce heat and simmer for 15 minutes.\"},{\"text\":\"3. Fluff with a fork and let cool.\"},{\"text\":\"4. Mix with diced vegetables.\"}]}"
+#state actions {}
+""",
+        """v0_9.examples.restaurant-card""" to """#0 createSurface surface="gallery-restaurant-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-restaurant-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-restaurant-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-restaurant-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-restaurant-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-restaurant-card" tag=5 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#6 createComponent surface="gallery-restaurant-card" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-restaurant-card" tag=7 parent=5 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-restaurant-card" tag=8 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-restaurant-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-restaurant-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "★"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-restaurant-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-restaurant-card" tag=12 parent=9 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-restaurant-card" tag=13 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#14 createComponent surface="gallery-restaurant-card" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-restaurant-card" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#16 updateData surface="gallery-restaurant-card"
+  data:
+    "cuisine" = "Italian • Pasta • Wine Bar"
+    "deliveryTime" = "25-35 min"
+    "distance" = "0.8 mi"
+    "image" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
+    "name" = "The Italian Kitchen"
+    "priceRange" = "${'$'}${'$'}${'$'}"
+    "rating" = "4.8"
+    "reviewCount" = "(2,847 reviews)"
+#17 updateComponent surface="gallery-restaurant-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
+#18 updateComponent surface="gallery-restaurant-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Italian Kitchen"
+#19 updateComponent surface="gallery-restaurant-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "${'$'}${'$'}${'$'}"
+#20 updateComponent surface="gallery-restaurant-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Italian • Pasta • Wine Bar"
+#21 updateComponent surface="gallery-restaurant-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "4.8"
+#22 updateComponent surface="gallery-restaurant-card" tag=12 view="KRRichTextView"
+  props:
+    "text" = "(2,847 reviews)"
+#23 updateComponent surface="gallery-restaurant-card" tag=14 view="KRRichTextView"
+  props:
+    "text" = "0.8 mi"
+#24 updateComponent surface="gallery-restaurant-card" tag=15 view="KRRichTextView"
+  props:
+    "text" = "25-35 min"
+#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop\",\"name\":\"The Italian Kitchen\",\"priceRange\":\"${'$'}${'$'}${'$'}\",\"cuisine\":\"Italian • Pasta • Wine Bar\",\"rating\":\"4.8\",\"reviewCount\":\"(2,847 reviews)\",\"distance\":\"0.8 mi\",\"deliveryTime\":\"25-35 min\"}"
+#state actions {}
+""",
+        """v0_9.examples.scaffold-complex-layout""" to """#0 createSurface surface="gallery-complex-layout"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-complex-layout" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "space-between"
+#2 createComponent surface="gallery-complex-layout" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "User Profile Form"
+#3 createComponent surface="gallery-complex-layout" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "flex-start"
+#4 createComponent surface="gallery-complex-layout" tag=7 parent=3 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "margin" = 8
+#5 createComponent surface="gallery-complex-layout" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "First Name"
+#6 createComponent surface="gallery-complex-layout" tag=4 parent=7 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "firstName"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "weight" = 1
+#7 createComponent surface="gallery-complex-layout" tag=9 parent=3 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "margin" = 8
+#8 createComponent surface="gallery-complex-layout" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Last Name"
+#9 createComponent surface="gallery-complex-layout" tag=5 parent=9 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "lastName"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "weight" = 1
+#10 createComponent surface="gallery-complex-layout" tag=6 parent=1 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Please fill out all fields."
+#state dataModel "{}"
+#state actions {}
+""",
+        """v0_9.examples.scaffold-formatted-text""" to """#0 createSurface surface="gallery-formatted-text"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-formatted-text" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "flex-start"
+#2 createComponent surface="gallery-formatted-text" tag=5 parent=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#3 createComponent surface="gallery-formatted-text" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Type something:"
+#4 createComponent surface="gallery-formatted-text" tag=2 parent=5 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "inputValue"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "shortText"
+#5 createComponent surface="gallery-formatted-text" tag=3 parent=1 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Formatted output:"
+#6 createComponent surface="gallery-formatted-text" tag=4 parent=1 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "You typed: "
+#state dataModel "{}"
+#state actions {}
+""",
+        """v0_9.examples.scaffold-incremental""" to """#0 createSurface surface="gallery-incremental"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 updateData surface="gallery-incremental"
+  data:
+    "restaurants" = [{"address": "123 Gastronomy Lane", "subtitle": "Fine Dining & Spirits", "title": "The Golden Fork"}, {"address": "456 Shoreline Dr", "subtitle": "Fresh Daily Seafood", "title": "Ocean's Bounty"}, {"address": "789 Napoli Way", "subtitle": "Authentic Wood-Fired Pizza", "title": "Pizzeria Roma"}]
+#2 createComponent surface="gallery-incremental" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 updateData surface="gallery-incremental"
+  data:
+    "address" = "101 Silk Road St"
+    "subtitle" = "Exotic Flavors from the East"
+    "title" = "Spice Route"
+#4 createComponent surface="gallery-incremental" tag=6 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-incremental" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "The Golden Fork"
+#6 createComponent surface="gallery-incremental" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fine Dining & Spirits"
+#7 createComponent surface="gallery-incremental" tag=9 parent=6 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "123 Gastronomy Lane"
+#8 createComponent surface="gallery-incremental" tag=10 parent=1 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-incremental" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ocean's Bounty"
+#10 createComponent surface="gallery-incremental" tag=12 parent=10 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fresh Daily Seafood"
+#11 createComponent surface="gallery-incremental" tag=13 parent=10 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "456 Shoreline Dr"
+#12 createComponent surface="gallery-incremental" tag=14 parent=1 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-incremental" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Pizzeria Roma"
+#14 createComponent surface="gallery-incremental" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Authentic Wood-Fired Pizza"
+#15 createComponent surface="gallery-incremental" tag=17 parent=14 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "789 Napoli Way"
+#16 createComponent surface="gallery-incremental" tag=18 parent=1 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#17 createComponent surface="gallery-incremental" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Spice Route"
+#18 createComponent surface="gallery-incremental" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Exotic Flavors from the East"
+#19 createComponent surface="gallery-incremental" tag=21 parent=18 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "101 Silk Road St"
+#state dataModel "{\"restaurants\":[{\"title\":\"The Golden Fork\",\"subtitle\":\"Fine Dining & Spirits\",\"address\":\"123 Gastronomy Lane\"},{\"title\":\"Ocean's Bounty\",\"subtitle\":\"Fresh Daily Seafood\",\"address\":\"456 Shoreline Dr\"},{\"title\":\"Pizzeria Roma\",\"subtitle\":\"Authentic Wood-Fired Pizza\",\"address\":\"789 Napoli Way\"},{\"title\":\"Spice Route\",\"subtitle\":\"Exotic Flavors from the East\",\"address\":\"101 Silk Road St\"}]}"
+#state actions {}
+""",
+        """v0_9.examples.scaffold-interactive-button""" to """#0 createSurface surface="gallery-interactive-button"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-interactive-button" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "center"
+#2 createComponent surface="gallery-interactive-button" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Click the button below"
+#3 createComponent surface="gallery-interactive-button" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#4 createComponent surface="gallery-interactive-button" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Click Me"
+#state dataModel "{}"
+#state actions {"3": "{\"event\":{\"name\":\"button_clicked\",\"context\":{}}}"}
+""",
+        """v0_9.examples.scaffold-row-layout""" to """#0 createSurface surface="gallery-row-layout"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-row-layout" tag=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#2 createComponent surface="gallery-row-layout" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Left Content"
+#3 createComponent surface="gallery-row-layout" tag=3 parent=1 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Right Content"
+#state dataModel "{}"
+#state actions {}
+""",
+        """v0_9.examples.scaffold-simple-login-form""" to """#0 createSurface surface="gallery-simple-login-form"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-simple-login-form" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "flex-start"
+#2 createComponent surface="gallery-simple-login-form" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Login"
+#3 createComponent surface="gallery-simple-login-form" tag=7 parent=1 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#4 createComponent surface="gallery-simple-login-form" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Username"
+#5 createComponent surface="gallery-simple-login-form" tag=3 parent=7 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "username"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "shortText"
+#6 createComponent surface="gallery-simple-login-form" tag=9 parent=1 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#7 createComponent surface="gallery-simple-login-form" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Password"
+#8 createComponent surface="gallery-simple-login-form" tag=4 parent=9 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "password"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "obscured"
+#9 createComponent surface="gallery-simple-login-form" tag=5 parent=1 index=3 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#10 createComponent surface="gallery-simple-login-form" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Sign In"
+#state dataModel "{}"
+#state actions {"5": "{\"event\":{\"name\":\"login_submitted\",\"context\":{\"user\":null,\"pass\":null}}}"}
+""",
+        """v0_9.examples.scaffold-simple-text""" to """#0 createSurface surface="gallery-simple-text"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-simple-text" tag=1 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Hello, Minimal Catalog!"
+#state dataModel "{}"
+#state actions {}
+""",
+        """v0_9.examples.shipping-status""" to """#0 createSurface surface="gallery-shipping-status"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-shipping-status" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-shipping-status" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-shipping-status" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-shipping-status" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "ℹ"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-shipping-status" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Package Status"
+#6 createComponent surface="gallery-shipping-status" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-shipping-status" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#8 createComponent surface="gallery-shipping-status" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-shipping-status" tag=12 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-shipping-status" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-shipping-status" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 updateData surface="gallery-shipping-status"
+  data:
+    "eta" = "Estimated delivery: Today by 8 PM"
+    "steps" = [{"icon": "check", "label": "Order Placed"}, {"icon": "check", "label": "Shipped"}, {"icon": "send", "label": "Out for Delivery"}, {"icon": "check", "label": "Delivered"}]
+    "trackingNumber" = "Tracking: 1Z999AA10123456784"
+#13 createComponent surface="gallery-shipping-status" tag=15 parent=8 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#14 createComponent surface="gallery-shipping-status" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#15 createComponent surface="gallery-shipping-status" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Order Placed"
+#16 createComponent surface="gallery-shipping-status" tag=18 parent=8 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#17 createComponent surface="gallery-shipping-status" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#18 createComponent surface="gallery-shipping-status" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Shipped"
+#19 createComponent surface="gallery-shipping-status" tag=21 parent=8 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#20 createComponent surface="gallery-shipping-status" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✈"
+    "textAlign" = "center"
+    "width" = 24
+#21 createComponent surface="gallery-shipping-status" tag=23 parent=21 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Out for Delivery"
+#22 createComponent surface="gallery-shipping-status" tag=24 parent=8 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#23 createComponent surface="gallery-shipping-status" tag=25 parent=24 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#24 createComponent surface="gallery-shipping-status" tag=26 parent=24 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Delivered"
+#25 updateComponent surface="gallery-shipping-status" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Tracking: 1Z999AA10123456784"
+#26 updateComponent surface="gallery-shipping-status" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Estimated delivery: Today by 8 PM"
+#state dataModel "{\"trackingNumber\":\"Tracking: 1Z999AA10123456784\",\"steps\":[{\"icon\":\"check\",\"label\":\"Order Placed\"},{\"icon\":\"check\",\"label\":\"Shipped\"},{\"icon\":\"send\",\"label\":\"Out for Delivery\"},{\"icon\":\"check\",\"label\":\"Delivered\"}],\"eta\":\"Estimated delivery: Today by 8 PM\"}"
+#state actions {}
+""",
+        """v0_9.examples.software-purchase""" to """#0 createSurface surface="gallery-software-purchase"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-software-purchase" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-software-purchase" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-software-purchase" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Purchase License"
+#4 createComponent surface="gallery-software-purchase" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#5 createComponent surface="gallery-software-purchase" tag=5 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#6 createComponent surface="gallery-software-purchase" tag=6 parent=2 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#7 createComponent surface="gallery-software-purchase" tag=7 parent=6 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#8 createComponent surface="gallery-software-purchase" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Number of seats"
+#9 createComponent surface="gallery-software-purchase" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-software-purchase" tag=10 parent=6 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#11 createComponent surface="gallery-software-purchase" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Billing period"
+#12 createComponent surface="gallery-software-purchase" tag=12 parent=10 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "displayStyle" = "chips"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "margin" = 8
+    "options" = [{"label": "Annual", "value": "annual"}, {"label": "Monthly", "value": "monthly"}]
+    "value" = ""
+    "variant" = "mutuallyExclusive"
+#13 createComponent surface="gallery-software-purchase" tag=22 parent=12 index=0 view="KRView"
+  props:
+    "__choiceOptionValue" = "annual"
+    "__choicePickerParentId" = "period-picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#14 createComponent surface="gallery-software-purchase" tag=23 parent=22 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Annual"
+#15 createComponent surface="gallery-software-purchase" tag=24 parent=12 index=1 view="KRView"
+  props:
+    "__choiceOptionValue" = "monthly"
+    "__choicePickerParentId" = "period-picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#16 createComponent surface="gallery-software-purchase" tag=25 parent=24 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Monthly"
+#17 createComponent surface="gallery-software-purchase" tag=13 parent=2 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#18 createComponent surface="gallery-software-purchase" tag=14 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#19 createComponent surface="gallery-software-purchase" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Total"
+#20 createComponent surface="gallery-software-purchase" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "/year"
+#21 createComponent surface="gallery-software-purchase" tag=17 parent=2 index=6 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#22 createComponent surface="gallery-software-purchase" tag=19 parent=17 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#23 createComponent surface="gallery-software-purchase" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Confirm Purchase"
+#24 createComponent surface="gallery-software-purchase" tag=21 parent=17 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#25 createComponent surface="gallery-software-purchase" tag=20 parent=21 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Cancel"
+#26 updateData surface="gallery-software-purchase"
+  data:
+    "billingPeriod" = ["annual"]
+    "productName" = "Design Suite Pro"
+    "seats" = "10 seats"
+    "total" = 1188
+#27 updateComponent surface="gallery-software-purchase" tag=4 view="KRRichTextView"
+  props:
+    "text" = "Design Suite Pro"
+#28 updateComponent surface="gallery-software-purchase" tag=9 view="KRRichTextView"
+  props:
+    "text" = "10 seats"
+#29 updateComponent surface="gallery-software-purchase" tag=22 view="KRView"
+  props:
+    "backgroundColor" = "#00BFFF"
+    "border" = "0 solid 0"
+#30 updateComponent surface="gallery-software-purchase" tag=23 view="KRRichTextView"
+  props:
+    "color" = "#FFFFFF"
+#31 updateComponent surface="gallery-software-purchase" tag=24 view="KRView"
+  props:
+    "backgroundColor" = "#FFFFFF"
+    "border" = "1 solid 4291611852"
+#32 updateComponent surface="gallery-software-purchase" tag=25 view="KRRichTextView"
+  props:
+    "color" = "#333333"
+#33 updateComponent surface="gallery-software-purchase" tag=16 view="KRRichTextView"
+  props:
+    "text" = "${'$'}1,188.00/year"
+#state dataModel "{\"productName\":\"Design Suite Pro\",\"seats\":\"10 seats\",\"billingPeriod\":[\"annual\"],\"total\":1188}"
+#state actions {"19": "{\"event\":{\"name\":\"confirm\",\"context\":{}}}", "21": "{\"event\":{\"name\":\"cancel\",\"context\":{}}}"}
+""",
+        """v0_9.examples.sports-player""" to """#0 createSurface surface="gallery-sports-player"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-sports-player" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-sports-player" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-sports-player" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-sports-player" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-sports-player" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-sports-player" tag=6 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-sports-player" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-sports-player" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-sports-player" tag=9 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#10 createComponent surface="gallery-sports-player" tag=10 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#11 createComponent surface="gallery-sports-player" tag=11 parent=10 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-sports-player" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-sports-player" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#14 createComponent surface="gallery-sports-player" tag=14 parent=10 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-sports-player" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#16 createComponent surface="gallery-sports-player" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-sports-player" tag=17 parent=10 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#18 createComponent surface="gallery-sports-player" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#19 createComponent surface="gallery-sports-player" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#20 updateData surface="gallery-sports-player"
+  data:
+    "number" = "#23"
+    "playerImage" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
+    "playerName" = "Marcus Johnson"
+    "stat1" = {"label": "PPG", "value": "28.4"}
+    "stat2" = {"label": "RPG", "value": "7.2"}
+    "stat3" = {"label": "APG", "value": "6.8"}
+    "team" = "LA Lakers"
+#21 updateComponent surface="gallery-sports-player" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
+#22 updateComponent surface="gallery-sports-player" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Marcus Johnson"
+#23 updateComponent surface="gallery-sports-player" tag=7 view="KRRichTextView"
+  props:
+    "text" = "#23"
+#24 updateComponent surface="gallery-sports-player" tag=8 view="KRRichTextView"
+  props:
+    "text" = "LA Lakers"
+#25 updateComponent surface="gallery-sports-player" tag=12 view="KRRichTextView"
+  props:
+    "text" = "28.4"
+#26 updateComponent surface="gallery-sports-player" tag=13 view="KRRichTextView"
+  props:
+    "text" = "PPG"
+#27 updateComponent surface="gallery-sports-player" tag=15 view="KRRichTextView"
+  props:
+    "text" = "7.2"
+#28 updateComponent surface="gallery-sports-player" tag=16 view="KRRichTextView"
+  props:
+    "text" = "RPG"
+#29 updateComponent surface="gallery-sports-player" tag=18 view="KRRichTextView"
+  props:
+    "text" = "6.8"
+#30 updateComponent surface="gallery-sports-player" tag=19 view="KRRichTextView"
+  props:
+    "text" = "APG"
+#state dataModel "{\"playerImage\":\"https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop\",\"playerName\":\"Marcus Johnson\",\"number\":\"#23\",\"team\":\"LA Lakers\",\"stat1\":{\"value\":\"28.4\",\"label\":\"PPG\"},\"stat2\":{\"value\":\"7.2\",\"label\":\"RPG\"},\"stat3\":{\"value\":\"6.8\",\"label\":\"APG\"}}"
+#state actions {}
+""",
+        """v0_9.examples.stats-card""" to """#0 createSurface surface="gallery-stats-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-stats-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-stats-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-stats-card" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-stats-card" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-stats-card" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-stats-card" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-stats-card" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-stats-card" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#9 createComponent surface="gallery-stats-card" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "+% from last month"
+#10 updateData surface="gallery-stats-card"
+  data:
+    "icon" = "payment"
+    "metricName" = "Monthly Revenue"
+    "trendIcon" = "arrowForward"
+    "trendPercent" = 12.5
+    "value" = 48294
+#11 updateComponent surface="gallery-stats-card" tag=4 view="KRRichTextView"
+  props:
+    "text" = "💳"
+#12 updateComponent surface="gallery-stats-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Monthly Revenue"
+#13 updateComponent surface="gallery-stats-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "${'$'}48,294.00"
+#14 updateComponent surface="gallery-stats-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "→"
+#15 updateComponent surface="gallery-stats-card" tag=9 view="KRRichTextView"
+  props:
+    "text" = "+12.5% from last month"
+#state dataModel "{\"icon\":\"payment\",\"metricName\":\"Monthly Revenue\",\"value\":48294,\"trendIcon\":\"arrowForward\",\"trendPercent\":12.5}"
+#state actions {}
+""",
+        """v0_9.examples.step-counter""" to """#0 createSurface surface="gallery-step-counter"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-step-counter" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-step-counter" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-step-counter" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-step-counter" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "👨"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-step-counter" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 24.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Today's Steps"
+#6 createComponent surface="gallery-step-counter" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-step-counter" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "% of  goal"
+#8 createComponent surface="gallery-step-counter" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#9 createComponent surface="gallery-step-counter" tag=9 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#10 createComponent surface="gallery-step-counter" tag=10 parent=9 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#11 createComponent surface="gallery-step-counter" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = " mi"
+#12 createComponent surface="gallery-step-counter" tag=12 parent=10 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Distance"
+#13 createComponent surface="gallery-step-counter" tag=13 parent=9 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-step-counter" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-step-counter" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Calories"
+#16 updateData surface="gallery-step-counter"
+  data:
+    "calories" = 312
+    "distance" = 3.8
+    "goal" = 10000
+    "progress" = 84
+    "steps" = 8432
+#17 updateComponent surface="gallery-step-counter" tag=6 view="KRRichTextView"
+  props:
+    "text" = "8,432"
+#18 updateComponent surface="gallery-step-counter" tag=7 view="KRRichTextView"
+  props:
+    "text" = "84% of 10,000 goal"
+#19 updateComponent surface="gallery-step-counter" tag=11 view="KRRichTextView"
+  props:
+    "text" = "3.8 mi"
+#20 updateComponent surface="gallery-step-counter" tag=14 view="KRRichTextView"
+  props:
+    "text" = "312"
+#state dataModel "{\"steps\":8432,\"goal\":10000,\"progress\":84,\"distance\":3.8,\"calories\":312}"
+#state actions {}
+""",
+        """v0_9.examples.task-card""" to """#0 createSurface surface="gallery-task-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-task-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-task-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#3 createComponent surface="gallery-task-card" tag=3 parent=2 index=0 view="KRCheckBoxView"
+  props:
+    "__checkBoxBindingPath" = "completed"
+    "__primaryColor" = "4278239231"
+    "checked" = ""
+    "height" = 24
+    "margin" = 8
+    "width" = 24
+#4 createComponent surface="gallery-task-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-task-card" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-task-card" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-task-card" tag=7 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-task-card" tag=11 parent=7 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#9 createComponent surface="gallery-task-card" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Due"
+#10 createComponent surface="gallery-task-card" tag=8 parent=11 index=1 view="KRDateTimeInputView"
+  props:
+    "__dateTimeBindingPath" = "dueDate"
+    "alignSelf" = "stretch"
+    "enableDate" = true
+    "enableTime" = true
+    "label" = "Due"
+    "value" = ""
+#11 createComponent surface="gallery-task-card" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-task-card" tag=10 parent=2 index=2 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#13 updateData surface="gallery-task-card"
+  data:
+    "completed" = false
+    "description" = "Review and approve the authentication module changes."
+    "dueDate" = "2025-12-15T17:00:00Z"
+    "priorityIcon" = "warning"
+    "project" = "Backend"
+    "title" = "Review pull request"
+#14 updateComponent surface="gallery-task-card" tag=3 view="KRCheckBoxView"
+  props:
+    "checked" = false
+#15 updateComponent surface="gallery-task-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Review pull request"
+#16 updateComponent surface="gallery-task-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Review and approve the authentication module changes."
+#17 updateComponent surface="gallery-task-card" tag=8 view="KRDateTimeInputView"
+  props:
+    "value" = "2025-12-15T17:00:00Z"
+#18 updateComponent surface="gallery-task-card" tag=12 view="KRRichTextView"
+  props:
+    "text" = "Due"
+#19 updateComponent surface="gallery-task-card" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Backend"
+#20 updateComponent surface="gallery-task-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "⚠"
+#state dataModel "{\"completed\":false,\"title\":\"Review pull request\",\"description\":\"Review and approve the authentication module changes.\",\"dueDate\":\"2025-12-15T17:00:00Z\",\"project\":\"Backend\",\"priorityIcon\":\"warning\"}"
+#state actions {}
+""",
+        """v0_9.examples.track-list""" to """#0 createSurface surface="gallery-track-list"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-track-list" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-track-list" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-track-list" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-track-list" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "▶"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-track-list" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-track-list" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-track-list" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#8 updateData surface="gallery-track-list"
+  data:
+    "playlistName" = "Focus Flow"
+    "tracks" = [{"art": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop", "artist": "Marconi Union", "duration": "8:09", "number": 1, "title": "Weightless"}, {"art": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop", "artist": "Debussy", "duration": "5:12", "number": 2, "title": "Clair de Lune"}, {"art": "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop", "artist": "Brian Eno", "duration": "6:45", "number": 3, "title": "Ambient Light"}]
+#9 createComponent surface="gallery-track-list" tag=15 parent=7 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-track-list" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "1"
+#11 createComponent surface="gallery-track-list" tag=17 parent=15 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop"
+    "width" = 100
+#12 createComponent surface="gallery-track-list" tag=18 parent=15 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-track-list" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Weightless"
+#14 createComponent surface="gallery-track-list" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Marconi Union"
+#15 createComponent surface="gallery-track-list" tag=21 parent=15 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "8:09"
+#16 createComponent surface="gallery-track-list" tag=22 parent=7 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#17 createComponent surface="gallery-track-list" tag=23 parent=22 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "2"
+#18 createComponent surface="gallery-track-list" tag=24 parent=22 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop"
+    "width" = 100
+#19 createComponent surface="gallery-track-list" tag=25 parent=22 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#20 createComponent surface="gallery-track-list" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Clair de Lune"
+#21 createComponent surface="gallery-track-list" tag=27 parent=25 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Debussy"
+#22 createComponent surface="gallery-track-list" tag=28 parent=22 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "5:12"
+#23 createComponent surface="gallery-track-list" tag=29 parent=7 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#24 createComponent surface="gallery-track-list" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "3"
+#25 createComponent surface="gallery-track-list" tag=31 parent=29 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop"
+    "width" = 100
+#26 createComponent surface="gallery-track-list" tag=32 parent=29 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#27 createComponent surface="gallery-track-list" tag=33 parent=32 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ambient Light"
+#28 createComponent surface="gallery-track-list" tag=34 parent=32 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Brian Eno"
+#29 createComponent surface="gallery-track-list" tag=35 parent=29 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "6:45"
+#30 updateComponent surface="gallery-track-list" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Focus Flow"
+#state dataModel "{\"playlistName\":\"Focus Flow\",\"tracks\":[{\"number\":1,\"art\":\"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop\",\"title\":\"Weightless\",\"artist\":\"Marconi Union\",\"duration\":\"8:09\"},{\"number\":2,\"art\":\"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop\",\"title\":\"Clair de Lune\",\"artist\":\"Debussy\",\"duration\":\"5:12\"},{\"number\":3,\"art\":\"https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop\",\"title\":\"Ambient Light\",\"artist\":\"Brian Eno\",\"duration\":\"6:45\"}]}"
+#state actions {}
+""",
+        """v0_9.examples.user-profile""" to """#0 createSurface surface="gallery-user-profile"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-user-profile" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-user-profile" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-user-profile" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "borderRadius" = "20"
+    "height" = 40
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 40
+#4 createComponent surface="gallery-user-profile" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-user-profile" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-user-profile" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-user-profile" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-user-profile" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#9 createComponent surface="gallery-user-profile" tag=9 parent=8 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#10 createComponent surface="gallery-user-profile" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-user-profile" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Followers"
+#12 createComponent surface="gallery-user-profile" tag=12 parent=8 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-user-profile" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#14 createComponent surface="gallery-user-profile" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Following"
+#15 createComponent surface="gallery-user-profile" tag=15 parent=8 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#16 createComponent surface="gallery-user-profile" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-user-profile" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Posts"
+#18 createComponent surface="gallery-user-profile" tag=19 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#19 createComponent surface="gallery-user-profile" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = ""
+#20 updateData surface="gallery-user-profile"
+  data:
+    "avatar" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
+    "bio" = "Product Designer at Tech Co. Creating delightful experiences."
+    "followText" = "Follow"
+    "followers" = 12400
+    "following" = 892
+    "name" = "Sarah Chen"
+    "posts" = 347
+    "username" = "@sarahchen"
+#21 updateComponent surface="gallery-user-profile" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
+#22 updateComponent surface="gallery-user-profile" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Sarah Chen"
+#23 updateComponent surface="gallery-user-profile" tag=6 view="KRRichTextView"
+  props:
+    "text" = "@sarahchen"
+#24 updateComponent surface="gallery-user-profile" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Product Designer at Tech Co. Creating delightful experiences."
+#25 updateComponent surface="gallery-user-profile" tag=10 view="KRRichTextView"
+  props:
+    "text" = "12,400"
+#26 updateComponent surface="gallery-user-profile" tag=13 view="KRRichTextView"
+  props:
+    "text" = "892"
+#27 updateComponent surface="gallery-user-profile" tag=16 view="KRRichTextView"
+  props:
+    "text" = "347"
+#28 updateComponent surface="gallery-user-profile" tag=18 view="KRRichTextView"
+  props:
+    "text" = "Follow"
+#state dataModel "{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop\",\"name\":\"Sarah Chen\",\"username\":\"@sarahchen\",\"bio\":\"Product Designer at Tech Co. Creating delightful experiences.\",\"followers\":12400,\"following\":892,\"posts\":347,\"followText\":\"Follow\"}"
+#state actions {"19": "{\"event\":{\"name\":\"follow\",\"context\":{}}}"}
+""",
+        """v0_9.examples.weather-current""" to """#0 createSurface surface="gallery-weather-current"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-weather-current" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-weather-current" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-weather-current" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-weather-current" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 40.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "°"
+#5 createComponent surface="gallery-weather-current" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 32.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "°"
+#6 createComponent surface="gallery-weather-current" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-weather-current" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-weather-current" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#9 updateData surface="gallery-weather-current"
+  data:
+    "description" = "Clear skies with light breeze"
+    "forecast" = [{"date": "2025-12-16", "icon": "☀️", "temp": 74}, {"date": "2025-12-17", "icon": "☀️", "temp": 76}, {"date": "2025-12-18", "icon": "⛅", "temp": 71}, {"date": "2025-12-19", "icon": "☀️", "temp": 73}, {"date": "2025-12-20", "icon": "☀️", "temp": 75}]
+    "location" = "Austin, TX"
+    "tempHigh" = 72
+    "tempLow" = 58
+#10 createComponent surface="gallery-weather-current" tag=13 parent=8 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#11 createComponent surface="gallery-weather-current" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Tue"
+#12 createComponent surface="gallery-weather-current" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "☀️"
+#13 createComponent surface="gallery-weather-current" tag=16 parent=13 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "74°"
+#14 createComponent surface="gallery-weather-current" tag=17 parent=8 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-weather-current" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Wed"
+#16 createComponent surface="gallery-weather-current" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "☀️"
+#17 createComponent surface="gallery-weather-current" tag=20 parent=17 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "76°"
+#18 createComponent surface="gallery-weather-current" tag=21 parent=8 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#19 createComponent surface="gallery-weather-current" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Thu"
+#20 createComponent surface="gallery-weather-current" tag=23 parent=21 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "⛅"
+#21 createComponent surface="gallery-weather-current" tag=24 parent=21 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "71°"
+#22 createComponent surface="gallery-weather-current" tag=25 parent=8 index=3 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#23 createComponent surface="gallery-weather-current" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Fri"
+#24 createComponent surface="gallery-weather-current" tag=27 parent=25 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "☀️"
+#25 createComponent surface="gallery-weather-current" tag=28 parent=25 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "73°"
+#26 createComponent surface="gallery-weather-current" tag=29 parent=8 index=4 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#27 createComponent surface="gallery-weather-current" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Sat"
+#28 createComponent surface="gallery-weather-current" tag=31 parent=29 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "☀️"
+#29 createComponent surface="gallery-weather-current" tag=32 parent=29 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "75°"
+#30 updateComponent surface="gallery-weather-current" tag=4 view="KRRichTextView"
+  props:
+    "text" = "72°"
+#31 updateComponent surface="gallery-weather-current" tag=5 view="KRRichTextView"
+  props:
+    "text" = "58°"
+#32 updateComponent surface="gallery-weather-current" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Austin, TX"
+#33 updateComponent surface="gallery-weather-current" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Clear skies with light breeze"
+#state dataModel "{\"tempHigh\":72,\"tempLow\":58,\"location\":\"Austin, TX\",\"description\":\"Clear skies with light breeze\",\"forecast\":[{\"date\":\"2025-12-16\",\"icon\":\"☀️\",\"temp\":74},{\"date\":\"2025-12-17\",\"icon\":\"☀️\",\"temp\":76},{\"date\":\"2025-12-18\",\"icon\":\"⛅\",\"temp\":71},{\"date\":\"2025-12-19\",\"icon\":\"☀️\",\"temp\":73},{\"date\":\"2025-12-20\",\"icon\":\"☀️\",\"temp\":75}]}"
+#state actions {}
+""",
+        """v0_9.examples.workout-summary""" to """#0 createSurface surface="gallery-workout-summary"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="gallery-workout-summary" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-workout-summary" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-workout-summary" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-workout-summary" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-workout-summary" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = "Workout Complete"
+#6 createComponent surface="gallery-workout-summary" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-workout-summary" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#8 createComponent surface="gallery-workout-summary" tag=8 parent=7 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-workout-summary" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-workout-summary" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Duration"
+#11 createComponent surface="gallery-workout-summary" tag=11 parent=7 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-workout-summary" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-workout-summary" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Calories"
+#14 createComponent surface="gallery-workout-summary" tag=14 parent=7 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-workout-summary" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 28.0
+    "fontWeight" = "bold"
+    "margin" = 8
+    "text" = " km"
+#16 createComponent surface="gallery-workout-summary" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Distance"
+#17 createComponent surface="gallery-workout-summary" tag=17 parent=2 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#18 updateData surface="gallery-workout-summary"
+  data:
+    "calories" = 385
+    "date" = "2025-12-15T07:30:00Z"
+    "distance" = 5.2
+    "duration" = "32:15"
+    "icon" = "favorite"
+    "workoutType" = "Morning Run"
+#19 updateComponent surface="gallery-workout-summary" tag=4 view="KRRichTextView"
+  props:
+    "text" = "❤"
+#20 updateComponent surface="gallery-workout-summary" tag=9 view="KRRichTextView"
+  props:
+    "text" = "32:15"
+#21 updateComponent surface="gallery-workout-summary" tag=12 view="KRRichTextView"
+  props:
+    "text" = "385"
+#22 updateComponent surface="gallery-workout-summary" tag=15 view="KRRichTextView"
+  props:
+    "text" = "5.2 km"
+#23 updateComponent surface="gallery-workout-summary" tag=17 view="KRRichTextView"
+  props:
+    "text" = "Monday, Dec 15 at 7:30 AM"
+#state dataModel "{\"icon\":\"favorite\",\"workoutType\":\"Morning Run\",\"duration\":\"32:15\",\"calories\":385,\"distance\":5.2,\"date\":\"2025-12-15T07:30:00Z\"}"
+#state actions {}
 """,
         """v0_9.extension.03_number_return.1_custom_calculate_discount""" to """#0 createSurface surface="cf-num-1"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
@@ -21812,18 +22361,21 @@ internal object A2UIGoldenBaseline {
     "todos" = [{"done": true, "title": "阅读 A2UI 协议规范"}, {"done": false, "title": "补齐数据绑定测试用例"}, {"done": false, "title": "跑通 Android / iOS 双端"}]
 #6 createComponent surface="db-cl-1" tag=6 parent=4 index=0 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
     "text" = "• 阅读 A2UI 协议规范"
 #7 createComponent surface="db-cl-1" tag=7 parent=4 index=1 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
     "text" = "• 补齐数据绑定测试用例"
 #8 createComponent surface="db-cl-1" tag=8 parent=4 index=2 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
@@ -22009,7 +22561,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__textFieldBindingPath" = "email"
     "alignSelf" = "stretch"
-    "border" = "1 solid 4291611852"
+    "border" = "1 solid 4292030255"
     "borderRadius" = "4"
     "height" = 44
     "padding" = 8
@@ -22020,11 +22572,9 @@ internal object A2UIGoldenBaseline {
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
-    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "opacity" = 0.0
-    "text" = ""
+    "text" = "Please enter a valid email address"
 #7 createComponent surface="test-tf-regexp" tag=8 parent=2 index=1 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -22087,7 +22637,6162 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"email\":\"\",\"emailRegexp\":\"\"}"
 #state actions {}
 """,
-        """v1_0.examples.04_weather-current""" to """#0 createSurface surface="gallery-weather-current"
+        """v1_0.examples.account-balance""" to """#0 createSurface surface="gallery-account-balance"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-account-balance" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-account-balance" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-account-balance" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-account-balance" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-account-balance" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-account-balance" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-account-balance" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-account-balance" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#9 createComponent surface="gallery-account-balance" tag=9 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-account-balance" tag=11 parent=9 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#11 createComponent surface="gallery-account-balance" tag=10 parent=11 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Transfer"
+#12 createComponent surface="gallery-account-balance" tag=13 parent=9 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#13 createComponent surface="gallery-account-balance" tag=12 parent=13 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Pay Bill"
+#14 updateData surface="gallery-account-balance"
+  data:
+    "accountName" = "Primary Checking"
+    "balance" = 12458.32
+    "lastUpdated" = "Updated just now"
+#15 updateComponent surface="gallery-account-balance" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Primary Checking"
+#16 updateComponent surface="gallery-account-balance" tag=6 view="KRRichTextView"
+  props:
+    "text" = "${'$'}12,458.32"
+#17 updateComponent surface="gallery-account-balance" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Updated just now"
+#state dataModel "{\"accountName\":\"Primary Checking\",\"balance\":12458.32,\"lastUpdated\":\"Updated just now\"}"
+#state actions {"11": "{\"event\":{\"name\":\"transfer\",\"context\":{}}}", "13": "{\"event\":{\"name\":\"pay_bill\",\"context\":{}}}"}
+""",
+        """v1_0.examples.advanced-form-validator""" to """#0 createSurface surface="gallery-advanced-validator"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-advanced-validator" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-advanced-validator" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-advanced-validator" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#4 createComponent surface="gallery-advanced-validator" tag=10 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#5 createComponent surface="gallery-advanced-validator" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Email Address"
+#6 createComponent surface="gallery-advanced-validator" tag=4 parent=10 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "formData/email"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#7 createComponent surface="gallery-advanced-validator" tag=12 parent=10 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Invalid email format"
+#8 createComponent surface="gallery-advanced-validator" tag=13 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#9 createComponent surface="gallery-advanced-validator" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Phone Number"
+#10 createComponent surface="gallery-advanced-validator" tag=5 parent=13 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "formData/phone"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#11 createComponent surface="gallery-advanced-validator" tag=15 parent=13 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Invalid phone format"
+#12 createComponent surface="gallery-advanced-validator" tag=16 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#13 createComponent surface="gallery-advanced-validator" tag=17 parent=16 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Zip Code"
+#14 createComponent surface="gallery-advanced-validator" tag=6 parent=16 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "formData/zip"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#15 createComponent surface="gallery-advanced-validator" tag=18 parent=16 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Must be exactly 5 digits"
+#16 createComponent surface="gallery-advanced-validator" tag=19 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "margin" = 8
+#17 createComponent surface="gallery-advanced-validator" tag=7 parent=19 index=0 view="KRCheckBoxView"
+  props:
+    "__checkBoxBindingPath" = "formData/agree"
+    "__primaryColor" = "4278239231"
+    "checked" = ""
+    "height" = 24
+    "marginRight" = 8
+    "width" = 24
+#18 createComponent surface="gallery-advanced-validator" tag=20 parent=19 index=1 view="KRRichTextView"
+  props:
+    "color" = "#1A1A1A"
+    "flex" = 1
+    "fontSize" = 16.0
+    "text" = "I agree to the terms and conditions"
+#19 createComponent surface="gallery-advanced-validator" tag=21 parent=2 index=5 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#20 createComponent surface="gallery-advanced-validator" tag=9 parent=21 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "opacity" = 0.4
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 0
+#21 createComponent surface="gallery-advanced-validator" tag=22 parent=21 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "You must agree to terms AND provide either Email or Phone, plus a Zip code."
+#22 createComponent surface="gallery-advanced-validator" tag=8 parent=9 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Submit Registration"
+#23 updateData surface="gallery-advanced-validator"
+  data:
+    "formData" = {"agree": false, "email": "", "phone": "", "zip": ""}
+    "now" = "2025-12-15T12:00:00Z"
+#24 updateComponent surface="gallery-advanced-validator" tag=3 view="KRRichTextView"
+  props:
+    "text" = "Hello! Today is Monday, December 15."
+#25 updateComponent surface="gallery-advanced-validator" tag=4 view="KRTextFieldView"
+  props:
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#26 updateComponent surface="gallery-advanced-validator" tag=11 view="KRRichTextView"
+  props:
+    "text" = "Email Address"
+#27 updateComponent surface="gallery-advanced-validator" tag=5 view="KRTextFieldView"
+  props:
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#28 updateComponent surface="gallery-advanced-validator" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Phone Number"
+#29 updateComponent surface="gallery-advanced-validator" tag=6 view="KRTextFieldView"
+  props:
+    "border" = "1 solid 4291611852"
+    "text" = ""
+#30 updateComponent surface="gallery-advanced-validator" tag=17 view="KRRichTextView"
+  props:
+    "text" = "Zip Code"
+#31 updateComponent surface="gallery-advanced-validator" tag=7 view="KRCheckBoxView"
+  props:
+    "checked" = false
+#32 updateComponent surface="gallery-advanced-validator" tag=12 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#33 updateComponent surface="gallery-advanced-validator" tag=15 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#34 updateComponent surface="gallery-advanced-validator" tag=18 view="KRRichTextView"
+  props:
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
+#state dataModel "{\"now\":\"2025-12-15T12:00:00Z\",\"formData\":{\"email\":\"\",\"phone\":\"\",\"zip\":\"\",\"agree\":false}}"
+#state actions {"9": null}
+""",
+        """v1_0.examples.calendar-day""" to """#0 createSurface surface="gallery-calendar-day"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-calendar-day" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-calendar-day" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-calendar-day" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-calendar-day" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-calendar-day" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-calendar-day" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-calendar-day" tag=7 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#8 createComponent surface="gallery-calendar-day" tag=11 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#9 createComponent surface="gallery-calendar-day" tag=12 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-calendar-day" tag=14 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#11 createComponent surface="gallery-calendar-day" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Add to calendar"
+#12 createComponent surface="gallery-calendar-day" tag=16 parent=12 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#13 createComponent surface="gallery-calendar-day" tag=15 parent=16 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Discard"
+#14 updateData surface="gallery-calendar-day"
+  data:
+    "date" = "2025-12-28"
+    "events" = [{"time": "12:00 - 12:45 PM", "title": "Lunch"}, {"time": "1:00 - 2:00 PM", "title": "Q1 roadmap review"}, {"time": "3:30 - 4:00 PM", "title": "Team standup"}]
+#15 createComponent surface="gallery-calendar-day" tag=17 parent=7 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#16 createComponent surface="gallery-calendar-day" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Lunch"
+#17 createComponent surface="gallery-calendar-day" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "12:00 - 12:45 PM"
+#18 createComponent surface="gallery-calendar-day" tag=20 parent=7 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#19 createComponent surface="gallery-calendar-day" tag=21 parent=20 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Q1 roadmap review"
+#20 createComponent surface="gallery-calendar-day" tag=22 parent=20 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "1:00 - 2:00 PM"
+#21 createComponent surface="gallery-calendar-day" tag=23 parent=7 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#22 createComponent surface="gallery-calendar-day" tag=24 parent=23 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Team standup"
+#23 createComponent surface="gallery-calendar-day" tag=25 parent=23 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "3:30 - 4:00 PM"
+#24 updateComponent surface="gallery-calendar-day" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Sunday"
+#25 updateComponent surface="gallery-calendar-day" tag=6 view="KRRichTextView"
+  props:
+    "text" = "28"
+#state dataModel "{\"date\":\"2025-12-28\",\"events\":[{\"title\":\"Lunch\",\"time\":\"12:00 - 12:45 PM\"},{\"title\":\"Q1 roadmap review\",\"time\":\"1:00 - 2:00 PM\"},{\"title\":\"Team standup\",\"time\":\"3:30 - 4:00 PM\"}]}"
+#state actions {"14": "{\"event\":{\"name\":\"add\",\"context\":{}}}", "16": "{\"event\":{\"name\":\"discard\",\"context\":{}}}"}
+""",
+        """v1_0.examples.chat-message""" to """#0 createSurface surface="gallery-chat-message"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-chat-message" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-chat-message" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-chat-message" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-chat-message" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "ℹ"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-chat-message" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-chat-message" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-chat-message" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#8 updateData surface="gallery-chat-message"
+  data:
+    "channelName" = "project-updates"
+    "messages" = [{"avatar": "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop", "text": "Just pushed the new API changes. Ready for review.", "timestamp": "2025-12-15T10:32:00Z", "username": "Mike Chen"}, {"avatar": "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop", "text": "Great! I'll take a look after standup.", "timestamp": "2025-12-15T10:45:00Z", "username": "Sarah Kim"}]
+#9 createComponent surface="gallery-chat-message" tag=15 parent=7 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-chat-message" tag=16 parent=15 index=0 view="KRImageView"
+  props:
+    "borderRadius" = "20"
+    "height" = 40
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop"
+    "width" = 40
+#11 createComponent surface="gallery-chat-message" tag=17 parent=15 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-chat-message" tag=18 parent=17 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-chat-message" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Mike Chen"
+#14 createComponent surface="gallery-chat-message" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "10:32 AM"
+#15 createComponent surface="gallery-chat-message" tag=21 parent=17 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Just pushed the new API changes. Ready for review."
+#16 createComponent surface="gallery-chat-message" tag=22 parent=7 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#17 createComponent surface="gallery-chat-message" tag=23 parent=22 index=0 view="KRImageView"
+  props:
+    "borderRadius" = "20"
+    "height" = 40
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop"
+    "width" = 40
+#18 createComponent surface="gallery-chat-message" tag=24 parent=22 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#19 createComponent surface="gallery-chat-message" tag=25 parent=24 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#20 createComponent surface="gallery-chat-message" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Sarah Kim"
+#21 createComponent surface="gallery-chat-message" tag=27 parent=25 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "10:45 AM"
+#22 createComponent surface="gallery-chat-message" tag=28 parent=24 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Great! I'll take a look after standup."
+#23 updateComponent surface="gallery-chat-message" tag=5 view="KRRichTextView"
+  props:
+    "text" = "project-updates"
+#state dataModel "{\"channelName\":\"project-updates\",\"messages\":[{\"avatar\":\"https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=40&h=40&fit=crop\",\"username\":\"Mike Chen\",\"timestamp\":\"2025-12-15T10:32:00Z\",\"text\":\"Just pushed the new API changes. Ready for review.\"},{\"avatar\":\"https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=40&h=40&fit=crop\",\"username\":\"Sarah Kim\",\"timestamp\":\"2025-12-15T10:45:00Z\",\"text\":\"Great! I'll take a look after standup.\"}]}"
+#state actions {}
+""",
+        """v1_0.examples.child-list-template""" to """#0 createSurface surface="gallery-child-list-template"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-child-list-template" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-child-list-template" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-child-list-template" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Dynamic Item List"
+#4 createComponent surface="gallery-child-list-template" tag=4 parent=2 index=1 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 updateData surface="gallery-child-list-template"
+  data:
+    "items" = [{"name": "Apple", "quantity": 10}, {"name": "Banana", "quantity": 5}, {"name": "Cherry", "quantity": 20}]
+#6 createComponent surface="gallery-child-list-template" tag=9 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-child-list-template" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Apple"
+#8 createComponent surface="gallery-child-list-template" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#9 createComponent surface="gallery-child-list-template" tag=12 parent=9 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "10"
+#10 createComponent surface="gallery-child-list-template" tag=13 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#11 createComponent surface="gallery-child-list-template" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Banana"
+#12 createComponent surface="gallery-child-list-template" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#13 createComponent surface="gallery-child-list-template" tag=16 parent=13 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "5"
+#14 createComponent surface="gallery-child-list-template" tag=17 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#15 createComponent surface="gallery-child-list-template" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Cherry"
+#16 createComponent surface="gallery-child-list-template" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " - Qty: "
+#17 createComponent surface="gallery-child-list-template" tag=20 parent=17 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "20"
+#state dataModel "{\"items\":[{\"name\":\"Apple\",\"quantity\":10},{\"name\":\"Banana\",\"quantity\":5},{\"name\":\"Cherry\",\"quantity\":20}]}"
+#state actions {}
+""",
+        """v1_0.examples.coffee-order""" to """#0 createSurface surface="gallery-coffee-order"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-coffee-order" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-coffee-order" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-coffee-order" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-coffee-order" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "❤"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-coffee-order" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-coffee-order" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#7 createComponent surface="gallery-coffee-order" tag=12 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#8 createComponent surface="gallery-coffee-order" tag=13 parent=2 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-coffee-order" tag=14 parent=13 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#10 createComponent surface="gallery-coffee-order" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Subtotal"
+#11 createComponent surface="gallery-coffee-order" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-coffee-order" tag=17 parent=13 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#13 createComponent surface="gallery-coffee-order" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Tax"
+#14 createComponent surface="gallery-coffee-order" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-coffee-order" tag=20 parent=13 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#16 createComponent surface="gallery-coffee-order" tag=21 parent=20 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "#### Total"
+#17 createComponent surface="gallery-coffee-order" tag=22 parent=20 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#18 createComponent surface="gallery-coffee-order" tag=23 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#19 createComponent surface="gallery-coffee-order" tag=25 parent=23 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#20 createComponent surface="gallery-coffee-order" tag=24 parent=25 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Purchase"
+#21 createComponent surface="gallery-coffee-order" tag=27 parent=23 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#22 createComponent surface="gallery-coffee-order" tag=26 parent=27 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Add to cart"
+#23 updateData surface="gallery-coffee-order"
+  data:
+    "items" = [{"name": "Oat Milk Latte", "price": 6.45, "size": "Grande, Extra Shot"}, {"name": "Chocolate Croissant", "price": 4.25, "size": "Warmed"}]
+    "storeName" = "Sunrise Coffee"
+    "subtotal" = 10.7
+    "tax" = 0.96
+    "total" = 11.66
+#24 createComponent surface="gallery-coffee-order" tag=28 parent=6 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "spaceBetween"
+#25 createComponent surface="gallery-coffee-order" tag=29 parent=28 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#26 createComponent surface="gallery-coffee-order" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Oat Milk Latte"
+#27 createComponent surface="gallery-coffee-order" tag=31 parent=29 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Grande, Extra Shot"
+#28 createComponent surface="gallery-coffee-order" tag=32 parent=28 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}6.45"
+#29 createComponent surface="gallery-coffee-order" tag=33 parent=6 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "spaceBetween"
+#30 createComponent surface="gallery-coffee-order" tag=34 parent=33 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#31 createComponent surface="gallery-coffee-order" tag=35 parent=34 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Chocolate Croissant"
+#32 createComponent surface="gallery-coffee-order" tag=36 parent=34 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Warmed"
+#33 createComponent surface="gallery-coffee-order" tag=37 parent=33 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}4.25"
+#34 updateComponent surface="gallery-coffee-order" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Sunrise Coffee"
+#35 updateComponent surface="gallery-coffee-order" tag=16 view="KRRichTextView"
+  props:
+    "text" = "${'$'}10.70"
+#36 updateComponent surface="gallery-coffee-order" tag=19 view="KRRichTextView"
+  props:
+    "text" = "${'$'}0.96"
+#37 updateComponent surface="gallery-coffee-order" tag=22 view="KRRichTextView"
+  props:
+    "text" = "${'$'}11.66"
+#state dataModel "{\"storeName\":\"Sunrise Coffee\",\"items\":[{\"name\":\"Oat Milk Latte\",\"size\":\"Grande, Extra Shot\",\"price\":6.45},{\"name\":\"Chocolate Croissant\",\"size\":\"Warmed\",\"price\":4.25}],\"subtotal\":10.7,\"tax\":0.96,\"total\":11.66}"
+#state actions {"25": "{\"event\":{\"name\":\"purchase\",\"context\":{}}}", "27": "{\"event\":{\"name\":\"add_to_cart\",\"context\":{}}}"}
+""",
+        """v1_0.examples.contact-card""" to """#0 createSurface surface="gallery-contact-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-contact-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-contact-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-contact-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "borderRadius" = "20"
+    "height" = 40
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 40
+#4 createComponent surface="gallery-contact-card" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#5 createComponent surface="gallery-contact-card" tag=5 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-contact-card" tag=6 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-contact-card" tag=7 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#8 createComponent surface="gallery-contact-card" tag=8 parent=7 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#9 createComponent surface="gallery-contact-card" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📱"
+    "textAlign" = "center"
+    "width" = 24
+#10 createComponent surface="gallery-contact-card" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-contact-card" tag=11 parent=7 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#12 createComponent surface="gallery-contact-card" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✉"
+    "textAlign" = "center"
+    "width" = 24
+#13 createComponent surface="gallery-contact-card" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#14 createComponent surface="gallery-contact-card" tag=14 parent=7 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#15 createComponent surface="gallery-contact-card" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📍"
+    "textAlign" = "center"
+    "width" = 24
+#16 createComponent surface="gallery-contact-card" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-contact-card" tag=17 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#18 createComponent surface="gallery-contact-card" tag=19 parent=17 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#19 createComponent surface="gallery-contact-card" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Call"
+#20 createComponent surface="gallery-contact-card" tag=21 parent=17 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#21 createComponent surface="gallery-contact-card" tag=20 parent=21 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Message"
+#22 updateData surface="gallery-contact-card"
+  data:
+    "avatar" = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
+    "email" = "david.park@company.com"
+    "location" = "San Francisco, CA"
+    "name" = "David Park"
+    "phone" = "+1 (555) 234-5678"
+    "title" = "Engineering Manager"
+#23 updateComponent surface="gallery-contact-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop"
+#24 updateComponent surface="gallery-contact-card" tag=4 view="KRRichTextView"
+  props:
+    "text" = "David Park"
+#25 updateComponent surface="gallery-contact-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Engineering Manager"
+#26 updateComponent surface="gallery-contact-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "+1 (555) 234-5678"
+#27 updateComponent surface="gallery-contact-card" tag=13 view="KRRichTextView"
+  props:
+    "text" = "david.park@company.com"
+#28 updateComponent surface="gallery-contact-card" tag=16 view="KRRichTextView"
+  props:
+    "text" = "San Francisco, CA"
+#state dataModel "{\"avatar\":\"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop\",\"name\":\"David Park\",\"title\":\"Engineering Manager\",\"phone\":\"+1 (555) 234-5678\",\"email\":\"david.park@company.com\",\"location\":\"San Francisco, CA\"}"
+#state actions {"19": "{\"event\":{\"name\":\"call\",\"context\":{}}}", "21": "{\"event\":{\"name\":\"message\",\"context\":{}}}"}
+""",
+        """v1_0.examples.countdown-timer""" to """#0 createSurface surface="gallery-countdown-timer"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-countdown-timer" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-countdown-timer" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-countdown-timer" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#4 createComponent surface="gallery-countdown-timer" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#5 createComponent surface="gallery-countdown-timer" tag=5 parent=4 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#6 createComponent surface="gallery-countdown-timer" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-countdown-timer" tag=7 parent=5 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Days"
+#8 createComponent surface="gallery-countdown-timer" tag=8 parent=4 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-countdown-timer" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-countdown-timer" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Hours"
+#11 createComponent surface="gallery-countdown-timer" tag=11 parent=4 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-countdown-timer" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-countdown-timer" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Minutes"
+#14 createComponent surface="gallery-countdown-timer" tag=14 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 updateData surface="gallery-countdown-timer"
+  data:
+    "days" = "14"
+    "eventName" = "Product Launch"
+    "hours" = "08"
+    "minutes" = "32"
+    "targetDate" = "2025-01-15"
+#16 updateComponent surface="gallery-countdown-timer" tag=3 view="KRRichTextView"
+  props:
+    "text" = "Product Launch"
+#17 updateComponent surface="gallery-countdown-timer" tag=6 view="KRRichTextView"
+  props:
+    "text" = "14"
+#18 updateComponent surface="gallery-countdown-timer" tag=9 view="KRRichTextView"
+  props:
+    "text" = "08"
+#19 updateComponent surface="gallery-countdown-timer" tag=12 view="KRRichTextView"
+  props:
+    "text" = "32"
+#20 updateComponent surface="gallery-countdown-timer" tag=14 view="KRRichTextView"
+  props:
+    "text" = "January 15, 2025"
+#state dataModel "{\"eventName\":\"Product Launch\",\"days\":\"14\",\"hours\":\"08\",\"minutes\":\"32\",\"targetDate\":\"2025-01-15\"}"
+#state actions {}
+""",
+        """v1_0.examples.credit-card""" to """#0 createSurface surface="gallery-credit-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-credit-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-credit-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-credit-card" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#4 createComponent surface="gallery-credit-card" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-credit-card" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-credit-card" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-credit-card" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#8 createComponent surface="gallery-credit-card" tag=8 parent=7 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-credit-card" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "CARD HOLDER"
+#10 createComponent surface="gallery-credit-card" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-credit-card" tag=11 parent=7 index=1 view="KRView"
+  props:
+    "alignItems" = "flex-end"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-credit-card" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "EXPIRES"
+#13 createComponent surface="gallery-credit-card" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#14 updateData surface="gallery-credit-card"
+  data:
+    "cardNumber" = "•••• •••• •••• 4242"
+    "cardType" = "VISA"
+    "expiryDate" = "09/27"
+    "holderName" = "SARAH JOHNSON"
+#15 updateComponent surface="gallery-credit-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "VISA"
+#16 updateComponent surface="gallery-credit-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "•••• •••• •••• 4242"
+#17 updateComponent surface="gallery-credit-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "SARAH JOHNSON"
+#18 updateComponent surface="gallery-credit-card" tag=13 view="KRRichTextView"
+  props:
+    "text" = "09/27"
+#state dataModel "{\"cardType\":\"VISA\",\"cardNumber\":\"•••• •••• •••• 4242\",\"holderName\":\"SARAH JOHNSON\",\"expiryDate\":\"09/27\"}"
+#state actions {}
+""",
+        """v1_0.examples.email-compose""" to """#0 createSurface surface="gallery-email-compose"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-email-compose" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-email-compose" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-email-compose" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-email-compose" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "FROM"
+#5 createComponent surface="gallery-email-compose" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-email-compose" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-email-compose" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "TO"
+#8 createComponent surface="gallery-email-compose" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-email-compose" tag=9 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-email-compose" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "SUBJECT"
+#11 createComponent surface="gallery-email-compose" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-email-compose" tag=12 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#13 createComponent surface="gallery-email-compose" tag=13 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-email-compose" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-email-compose" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#16 createComponent surface="gallery-email-compose" tag=16 parent=13 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-email-compose" tag=17 parent=13 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#18 createComponent surface="gallery-email-compose" tag=18 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#19 createComponent surface="gallery-email-compose" tag=20 parent=18 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#20 createComponent surface="gallery-email-compose" tag=19 parent=20 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Send email"
+#21 createComponent surface="gallery-email-compose" tag=22 parent=18 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#22 createComponent surface="gallery-email-compose" tag=21 parent=22 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Discard"
+#23 updateData surface="gallery-email-compose"
+  data:
+    "body" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
+    "closing" = "Best,"
+    "from" = "alex@acme.com"
+    "greeting" = "Hi Jordan,"
+    "signature" = "Alex"
+    "subject" = "Q4 Revenue Forecast"
+    "to" = "jordan@acme.com"
+#24 updateComponent surface="gallery-email-compose" tag=5 view="KRRichTextView"
+  props:
+    "text" = "alex@acme.com"
+#25 updateComponent surface="gallery-email-compose" tag=8 view="KRRichTextView"
+  props:
+    "text" = "jordan@acme.com"
+#26 updateComponent surface="gallery-email-compose" tag=11 view="KRRichTextView"
+  props:
+    "text" = "Q4 Revenue Forecast"
+#27 updateComponent surface="gallery-email-compose" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Hi Jordan,"
+#28 updateComponent surface="gallery-email-compose" tag=15 view="KRRichTextView"
+  props:
+    "text" = "Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting."
+#29 updateComponent surface="gallery-email-compose" tag=16 view="KRRichTextView"
+  props:
+    "text" = "Best,"
+#30 updateComponent surface="gallery-email-compose" tag=17 view="KRRichTextView"
+  props:
+    "text" = "Alex"
+#state dataModel "{\"from\":\"alex@acme.com\",\"to\":\"jordan@acme.com\",\"subject\":\"Q4 Revenue Forecast\",\"greeting\":\"Hi Jordan,\",\"body\":\"Following up on our call. Please review the attached Q4 forecast and let me know if you have questions before the board meeting.\",\"closing\":\"Best,\",\"signature\":\"Alex\"}"
+#state actions {"20": "{\"event\":{\"name\":\"send\",\"context\":{}}}", "22": "{\"event\":{\"name\":\"discard\",\"context\":{}}}"}
+""",
+        """v1_0.examples.event-detail""" to """#0 createSurface surface="gallery-event-detail"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-event-detail" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-event-detail" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-event-detail" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#4 createComponent surface="gallery-event-detail" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#5 createComponent surface="gallery-event-detail" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#6 createComponent surface="gallery-event-detail" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-event-detail" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-event-detail" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📍"
+    "textAlign" = "center"
+    "width" = 24
+#9 createComponent surface="gallery-event-detail" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-event-detail" tag=10 parent=2 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-event-detail" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#12 createComponent surface="gallery-event-detail" tag=12 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-event-detail" tag=14 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#14 createComponent surface="gallery-event-detail" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Accept"
+#15 createComponent surface="gallery-event-detail" tag=16 parent=12 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#16 createComponent surface="gallery-event-detail" tag=15 parent=16 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Decline"
+#17 updateData surface="gallery-event-detail"
+  data:
+    "description" = "Review final product specs and marketing materials before the Q1 launch."
+    "end" = "2025-12-19T15:30:00Z"
+    "location" = "Conference Room A, Building 2"
+    "start" = "2025-12-19T14:00:00Z"
+    "title" = "Product Launch Meeting"
+#18 updateComponent surface="gallery-event-detail" tag=3 view="KRRichTextView"
+  props:
+    "text" = "Product Launch Meeting"
+#19 updateComponent surface="gallery-event-detail" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Fri, Dec 19 • 2:00 PM - 3:30 PM"
+#20 updateComponent surface="gallery-event-detail" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Conference Room A, Building 2"
+#21 updateComponent surface="gallery-event-detail" tag=10 view="KRRichTextView"
+  props:
+    "text" = "Review final product specs and marketing materials before the Q1 launch."
+#state dataModel "{\"title\":\"Product Launch Meeting\",\"start\":\"2025-12-19T14:00:00Z\",\"end\":\"2025-12-19T15:30:00Z\",\"location\":\"Conference Room A, Building 2\",\"description\":\"Review final product specs and marketing materials before the Q1 launch.\"}"
+#state actions {"14": "{\"event\":{\"name\":\"accept\",\"context\":{}}}", "16": "{\"event\":{\"name\":\"decline\",\"context\":{}}}"}
+""",
+        """v1_0.examples.financial-data-grid""" to """#0 createSurface surface="gallery-financial-grid"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-financial-grid" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-financial-grid" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-financial-grid" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-financial-grid" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 2
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Asset"
+    "weight" = 2
+#5 createComponent surface="gallery-financial-grid" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Price"
+    "weight" = 1
+#6 createComponent surface="gallery-financial-grid" tag=6 parent=3 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "24h Change"
+    "weight" = 1
+#7 createComponent surface="gallery-financial-grid" tag=7 parent=3 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "flex" = 1.5
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Market Cap"
+    "weight" = 1.5
+#8 createComponent surface="gallery-financial-grid" tag=8 parent=2 index=1 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 updateData surface="gallery-financial-grid"
+  data:
+    "assets" = [{"change": 1.2, "marketCap": 850000000000, "name": "Bitcoin", "price": 43500.25, "symbol": "BTC"}, {"change": -0.5, "marketCap": 270000000000, "name": "Ethereum", "price": 2250.5, "symbol": "ETH"}, {"change": 5.4, "marketCap": 40000000000, "name": "Solana", "price": 95.8, "symbol": "SOL"}]
+#10 createComponent surface="gallery-financial-grid" tag=18 parent=8 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#11 createComponent surface="gallery-financial-grid" tag=19 parent=18 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#12 createComponent surface="gallery-financial-grid" tag=20 parent=19 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#13 createComponent surface="gallery-financial-grid" tag=21 parent=19 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-financial-grid" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Bitcoin"
+#15 createComponent surface="gallery-financial-grid" tag=23 parent=21 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "BTC"
+#16 createComponent surface="gallery-financial-grid" tag=24 parent=18 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}43,500.25"
+    "weight" = 1
+#17 createComponent surface="gallery-financial-grid" tag=25 parent=18 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "1.2%"
+    "weight" = 1
+#18 createComponent surface="gallery-financial-grid" tag=26 parent=18 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}850,000,000,000.00"
+    "weight" = 1.5
+#19 createComponent surface="gallery-financial-grid" tag=27 parent=8 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#20 createComponent surface="gallery-financial-grid" tag=28 parent=27 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#21 createComponent surface="gallery-financial-grid" tag=29 parent=28 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#22 createComponent surface="gallery-financial-grid" tag=30 parent=28 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#23 createComponent surface="gallery-financial-grid" tag=31 parent=30 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ethereum"
+#24 createComponent surface="gallery-financial-grid" tag=32 parent=30 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "ETH"
+#25 createComponent surface="gallery-financial-grid" tag=33 parent=27 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}2,250.50"
+    "weight" = 1
+#26 createComponent surface="gallery-financial-grid" tag=34 parent=27 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "-0.5%"
+    "weight" = 1
+#27 createComponent surface="gallery-financial-grid" tag=35 parent=27 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}270,000,000,000.00"
+    "weight" = 1.5
+#28 createComponent surface="gallery-financial-grid" tag=36 parent=8 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#29 createComponent surface="gallery-financial-grid" tag=37 parent=36 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 2
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "weight" = 2
+#30 createComponent surface="gallery-financial-grid" tag=38 parent=37 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "💳"
+    "textAlign" = "center"
+    "width" = 24
+#31 createComponent surface="gallery-financial-grid" tag=39 parent=37 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#32 createComponent surface="gallery-financial-grid" tag=40 parent=39 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Solana"
+#33 createComponent surface="gallery-financial-grid" tag=41 parent=39 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "SOL"
+#34 createComponent surface="gallery-financial-grid" tag=42 parent=36 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}95.80"
+    "weight" = 1
+#35 createComponent surface="gallery-financial-grid" tag=43 parent=36 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "5.4%"
+    "weight" = 1
+#36 createComponent surface="gallery-financial-grid" tag=44 parent=36 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "flex" = 1.5
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "${'$'}40,000,000,000.00"
+    "weight" = 1.5
+#state dataModel "{\"assets\":[{\"name\":\"Bitcoin\",\"symbol\":\"BTC\",\"price\":43500.25,\"change\":1.2,\"marketCap\":850000000000},{\"name\":\"Ethereum\",\"symbol\":\"ETH\",\"price\":2250.5,\"change\":-0.5,\"marketCap\":270000000000},{\"name\":\"Solana\",\"symbol\":\"SOL\",\"price\":95.8,\"change\":5.4,\"marketCap\":40000000000}]}"
+#state actions {}
+""",
+        """v1_0.examples.flight-status""" to """#0 createSurface surface="gallery-flight-status"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-flight-status" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-flight-status" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-flight-status" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#4 createComponent surface="gallery-flight-status" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#5 createComponent surface="gallery-flight-status" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✈"
+    "textAlign" = "center"
+    "width" = 24
+#6 createComponent surface="gallery-flight-status" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-flight-status" tag=7 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-flight-status" tag=8 parent=2 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#9 createComponent surface="gallery-flight-status" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## "
+#10 createComponent surface="gallery-flight-status" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## →"
+#11 createComponent surface="gallery-flight-status" tag=11 parent=8 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## "
+#12 createComponent surface="gallery-flight-status" tag=12 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#13 createComponent surface="gallery-flight-status" tag=13 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#14 createComponent surface="gallery-flight-status" tag=14 parent=13 index=0 view="KRView"
+  props:
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-flight-status" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Departs"
+#16 createComponent surface="gallery-flight-status" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-flight-status" tag=17 parent=13 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#18 createComponent surface="gallery-flight-status" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Status"
+#19 createComponent surface="gallery-flight-status" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#20 createComponent surface="gallery-flight-status" tag=20 parent=13 index=2 view="KRView"
+  props:
+    "alignItems" = "flex-end"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#21 createComponent surface="gallery-flight-status" tag=21 parent=20 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Arrives"
+#22 createComponent surface="gallery-flight-status" tag=22 parent=20 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "end"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#23 updateData surface="gallery-flight-status"
+  data:
+    "arrivalTime" = "2025-12-15T14:30:00Z"
+    "date" = "2025-12-15"
+    "departureTime" = "2025-12-15T10:15:00Z"
+    "destination" = "New York"
+    "flightNumber" = "OS 87"
+    "origin" = "Vienna"
+    "status" = "On Time"
+#24 updateComponent surface="gallery-flight-status" tag=6 view="KRRichTextView"
+  props:
+    "text" = "OS 87"
+#25 updateComponent surface="gallery-flight-status" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Mon, Dec 15"
+#26 updateComponent surface="gallery-flight-status" tag=9 view="KRRichTextView"
+  props:
+    "text" = "## Vienna"
+#27 updateComponent surface="gallery-flight-status" tag=11 view="KRRichTextView"
+  props:
+    "text" = "## New York"
+#28 updateComponent surface="gallery-flight-status" tag=16 view="KRRichTextView"
+  props:
+    "text" = "10:15 AM"
+#29 updateComponent surface="gallery-flight-status" tag=19 view="KRRichTextView"
+  props:
+    "text" = "On Time"
+#30 updateComponent surface="gallery-flight-status" tag=22 view="KRRichTextView"
+  props:
+    "text" = "2:30 PM"
+#state dataModel "{\"flightNumber\":\"OS 87\",\"date\":\"2025-12-15\",\"origin\":\"Vienna\",\"destination\":\"New York\",\"departureTime\":\"2025-12-15T10:15:00Z\",\"status\":\"On Time\",\"arrivalTime\":\"2025-12-15T14:30:00Z\"}"
+#state actions {}
+""",
+        """v1_0.examples.incremental-dashboard""" to """#0 createSurface surface="gallery-incremental-dashboard"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-incremental-dashboard" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#2 createComponent surface="gallery-incremental-dashboard" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## System Dashboard"
+#3 createComponent surface="gallery-incremental-dashboard" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-incremental-dashboard" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#5 createComponent surface="gallery-incremental-dashboard" tag=6 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Loading analytics..."
+#6 createComponent surface="gallery-incremental-dashboard" tag=5 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#7 createComponent surface="gallery-incremental-dashboard" tag=7 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Loading logs..."
+#8 removeComponent surface="gallery-incremental-dashboard" tag=6
+#9 updateComponent surface="gallery-incremental-dashboard" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#10 updateComponent surface="gallery-incremental-dashboard" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## System Dashboard"
+#11 updateComponent surface="gallery-incremental-dashboard" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#12 updateComponent surface="gallery-incremental-dashboard" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#13 createComponent surface="gallery-incremental-dashboard" tag=8 parent=4 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#14 createComponent surface="gallery-incremental-dashboard" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Analytics are ready."
+#15 updateComponent surface="gallery-incremental-dashboard" tag=5 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#16 updateComponent surface="gallery-incremental-dashboard" tag=7 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Loading logs..."
+#17 removeComponent surface="gallery-incremental-dashboard" tag=7
+#18 updateComponent surface="gallery-incremental-dashboard" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#19 updateComponent surface="gallery-incremental-dashboard" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## System Dashboard"
+#20 updateComponent surface="gallery-incremental-dashboard" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#21 updateComponent surface="gallery-incremental-dashboard" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#22 updateComponent surface="gallery-incremental-dashboard" tag=8 parent=4 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#23 updateComponent surface="gallery-incremental-dashboard" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Analytics are ready."
+#24 updateComponent surface="gallery-incremental-dashboard" tag=5 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#25 createComponent surface="gallery-incremental-dashboard" tag=10 parent=5 index=0 view="KRScrollView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#26 updateData surface="gallery-incremental-dashboard"
+  data:
+    "logs" = [{"message": "System boot complete."}, {"message": "All services healthy."}, {"message": "Waiting for user input."}]
+#27 createComponent surface="gallery-incremental-dashboard" tag=12 parent=10 index=0 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "System boot complete."
+#28 createComponent surface="gallery-incremental-dashboard" tag=13 parent=10 index=1 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "All services healthy."
+#29 createComponent surface="gallery-incremental-dashboard" tag=14 parent=10 index=2 view="KRRichTextView"
+  props:
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Waiting for user input."
+#state dataModel "{\"logs\":[{\"message\":\"System boot complete.\"},{\"message\":\"All services healthy.\"},{\"message\":\"Waiting for user input.\"}]}"
+#state actions {}
+""",
+        """v1_0.examples.live-invitation-builder""" to """#0 createSurface surface="gallery-invitation-builder"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-invitation-builder" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#2 createComponent surface="gallery-invitation-builder" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "# Invitation Builder"
+#3 createComponent surface="gallery-invitation-builder" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-invitation-builder" tag=4 parent=3 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#5 createComponent surface="gallery-invitation-builder" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Customize your invitation"
+#6 createComponent surface="gallery-invitation-builder" tag=21 parent=4 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#7 createComponent surface="gallery-invitation-builder" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Event Name"
+#8 createComponent surface="gallery-invitation-builder" tag=6 parent=21 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "event/name"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#9 createComponent surface="gallery-invitation-builder" tag=23 parent=4 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#10 createComponent surface="gallery-invitation-builder" tag=24 parent=23 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Guest of Honor"
+#11 createComponent surface="gallery-invitation-builder" tag=7 parent=23 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "event/guest"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#12 createComponent surface="gallery-invitation-builder" tag=25 parent=4 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#13 createComponent surface="gallery-invitation-builder" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Event Date & Time"
+#14 createComponent surface="gallery-invitation-builder" tag=8 parent=25 index=1 view="KRDateTimeInputView"
+  props:
+    "__dateTimeBindingPath" = "event/date"
+    "alignSelf" = "stretch"
+    "enableDate" = true
+    "enableTime" = true
+    "label" = "Event Date & Time"
+    "value" = ""
+#15 createComponent surface="gallery-invitation-builder" tag=27 parent=4 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#16 createComponent surface="gallery-invitation-builder" tag=28 parent=27 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Location"
+#17 createComponent surface="gallery-invitation-builder" tag=9 parent=27 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "displayStyle" = "chips"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "label" = "Location"
+    "options" = [{"label": "Grand Ballroom", "value": "ballroom"}, {"label": "Sunset Terrace", "value": "terrace"}, {"label": "Garden Pavillion", "value": "garden"}]
+    "value" = ""
+    "variant" = "mutuallyExclusive"
+#18 createComponent surface="gallery-invitation-builder" tag=29 parent=9 index=0 view="KRView"
+  props:
+    "__choiceOptionValue" = "ballroom"
+    "__choicePickerParentId" = "location_picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#19 createComponent surface="gallery-invitation-builder" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Grand Ballroom"
+#20 createComponent surface="gallery-invitation-builder" tag=31 parent=9 index=1 view="KRView"
+  props:
+    "__choiceOptionValue" = "terrace"
+    "__choicePickerParentId" = "location_picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#21 createComponent surface="gallery-invitation-builder" tag=32 parent=31 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Sunset Terrace"
+#22 createComponent surface="gallery-invitation-builder" tag=33 parent=9 index=2 view="KRView"
+  props:
+    "__choiceOptionValue" = "garden"
+    "__choicePickerParentId" = "location_picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#23 createComponent surface="gallery-invitation-builder" tag=34 parent=33 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Garden Pavillion"
+#24 createComponent surface="gallery-invitation-builder" tag=10 parent=3 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "weight" = 1
+#25 createComponent surface="gallery-invitation-builder" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Live Preview"
+#26 createComponent surface="gallery-invitation-builder" tag=12 parent=10 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 8
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#27 createComponent surface="gallery-invitation-builder" tag=13 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#28 createComponent surface="gallery-invitation-builder" tag=14 parent=13 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=400&h=200&fit=crop"
+#29 createComponent surface="gallery-invitation-builder" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#30 createComponent surface="gallery-invitation-builder" tag=16 parent=13 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#31 createComponent surface="gallery-invitation-builder" tag=17 parent=16 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Celebrating"
+#32 createComponent surface="gallery-invitation-builder" tag=18 parent=16 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#33 createComponent surface="gallery-invitation-builder" tag=19 parent=13 index=3 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#34 createComponent surface="gallery-invitation-builder" tag=20 parent=13 index=4 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Location: "
+#35 updateData surface="gallery-invitation-builder"
+  data:
+    "event" = {"date": "2025-07-15T19:00:00Z", "guest": "Alex Johnson", "location": ["terrace"], "name": "Summer Gala"}
+#36 updateComponent surface="gallery-invitation-builder" tag=19 view="KRRichTextView"
+  props:
+    "text" = "Tuesday, July 15, 2025 at 7:00 PM"
+#37 updateComponent surface="gallery-invitation-builder" tag=20 view="KRRichTextView"
+  props:
+    "text" = "Location: terrace"
+#38 updateComponent surface="gallery-invitation-builder" tag=6 view="KRTextFieldView"
+  props:
+    "text" = "Summer Gala"
+#39 updateComponent surface="gallery-invitation-builder" tag=22 view="KRRichTextView"
+  props:
+    "text" = "Event Name"
+#40 updateComponent surface="gallery-invitation-builder" tag=7 view="KRTextFieldView"
+  props:
+    "text" = "Alex Johnson"
+#41 updateComponent surface="gallery-invitation-builder" tag=24 view="KRRichTextView"
+  props:
+    "text" = "Guest of Honor"
+#42 updateComponent surface="gallery-invitation-builder" tag=8 view="KRDateTimeInputView"
+  props:
+    "value" = "2025-07-15T19:00:00Z"
+#43 updateComponent surface="gallery-invitation-builder" tag=26 view="KRRichTextView"
+  props:
+    "text" = "Event Date & Time"
+#44 updateComponent surface="gallery-invitation-builder" tag=29 view="KRView"
+  props:
+    "backgroundColor" = "#FFFFFF"
+    "border" = "1 solid 4291611852"
+#45 updateComponent surface="gallery-invitation-builder" tag=30 view="KRRichTextView"
+  props:
+    "color" = "#333333"
+#46 updateComponent surface="gallery-invitation-builder" tag=31 view="KRView"
+  props:
+    "backgroundColor" = "#00BFFF"
+    "border" = "0 solid 0"
+#47 updateComponent surface="gallery-invitation-builder" tag=32 view="KRRichTextView"
+  props:
+    "color" = "#FFFFFF"
+#48 updateComponent surface="gallery-invitation-builder" tag=33 view="KRView"
+  props:
+    "backgroundColor" = "#FFFFFF"
+    "border" = "1 solid 4291611852"
+#49 updateComponent surface="gallery-invitation-builder" tag=34 view="KRRichTextView"
+  props:
+    "color" = "#333333"
+#50 updateComponent surface="gallery-invitation-builder" tag=15 view="KRRichTextView"
+  props:
+    "text" = "Summer Gala"
+#51 updateComponent surface="gallery-invitation-builder" tag=18 view="KRRichTextView"
+  props:
+    "text" = "Alex Johnson"
+#state dataModel "{\"event\":{\"name\":\"Summer Gala\",\"guest\":\"Alex Johnson\",\"date\":\"2025-07-15T19:00:00Z\",\"location\":[\"terrace\"]}}"
+#state actions {}
+""",
+        """v1_0.examples.login-form""" to """#0 createSurface surface="gallery-login-form"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-login-form" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-login-form" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-login-form" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#4 createComponent surface="gallery-login-form" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## Welcome back"
+#5 createComponent surface="gallery-login-form" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Sign in to your account"
+#6 createComponent surface="gallery-login-form" tag=15 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#7 createComponent surface="gallery-login-form" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Email"
+#8 createComponent surface="gallery-login-form" tag=6 parent=15 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "email"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+#9 createComponent surface="gallery-login-form" tag=17 parent=15 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Email is required"
+#10 createComponent surface="gallery-login-form" tag=18 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#11 createComponent surface="gallery-login-form" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Password"
+#12 createComponent surface="gallery-login-form" tag=7 parent=18 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "password"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4292030255"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "obscured"
+#13 createComponent surface="gallery-login-form" tag=20 parent=18 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Password is required"
+#14 createComponent surface="gallery-login-form" tag=21 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#15 createComponent surface="gallery-login-form" tag=9 parent=21 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "opacity" = 0.4
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 0
+#16 createComponent surface="gallery-login-form" tag=22 parent=21 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#D32F2F"
+    "fontSize" = 12.0
+    "marginLeft" = 4.0
+    "marginTop" = 4.0
+    "text" = "Please fix errors before signing in"
+#17 createComponent surface="gallery-login-form" tag=8 parent=9 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Sign in"
+#18 createComponent surface="gallery-login-form" tag=10 parent=2 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#19 createComponent surface="gallery-login-form" tag=11 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#20 createComponent surface="gallery-login-form" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Don't have an account?"
+#21 createComponent surface="gallery-login-form" tag=14 parent=11 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#22 createComponent surface="gallery-login-form" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Sign up"
+#23 updateData surface="gallery-login-form"
+  data:
+    "email" = ""
+    "password" = ""
+#24 updateComponent surface="gallery-login-form" tag=6 view="KRTextFieldView"
+  props:
+    "border" = "1 solid 4292030255"
+    "text" = ""
+#25 updateComponent surface="gallery-login-form" tag=16 view="KRRichTextView"
+  props:
+    "text" = "Email"
+#26 updateComponent surface="gallery-login-form" tag=7 view="KRTextFieldView"
+  props:
+    "border" = "1 solid 4292030255"
+    "text" = ""
+#27 updateComponent surface="gallery-login-form" tag=19 view="KRRichTextView"
+  props:
+    "text" = "Password"
+#28 updateComponent surface="gallery-login-form" tag=17 view="KRRichTextView"
+  props:
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Email is required"
+#29 updateComponent surface="gallery-login-form" tag=22 view="KRRichTextView"
+  props:
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Please fix errors before signing in"
+#30 updateComponent surface="gallery-login-form" tag=9 view="KRView"
+  props:
+    "opacity" = 0.4
+    "touchEnable" = 0
+#31 updateComponent surface="gallery-login-form" tag=20 view="KRRichTextView"
+  props:
+    "height" = NaN
+    "opacity" = 1.0
+    "text" = "Password is required"
+#state dataModel "{\"email\":\"\",\"password\":\"\"}"
+#state actions {"14": "{\"event\":{\"name\":\"signup\",\"context\":{}}}", "9": null}
+""",
+        """v1_0.examples.markdown-text""" to """#0 createSurface surface="gallery-markdown-text"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-markdown-text" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-markdown-text" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-markdown-text" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Markdown Rendering"
+#4 createComponent surface="gallery-markdown-text" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "# Heading 1\n\nThis is **bold** text and *italic* text.\n\n- List item 1\n- List item 2\n\n[Link to Google](https://google.com)"
+#state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.examples.modal""" to """#0 createSurface surface="modal-sample-surface"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="modal-sample-surface" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#2 createComponent surface="modal-sample-surface" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## Modal Component Sample"
+#3 createComponent surface="modal-sample-surface" tag=5 parent=1 index=1 view="KRView"
+  props:
+    "__modalTriggerId" = "modal_comp"
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#4 createComponent surface="modal-sample-surface" tag=4 parent=5 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Open Modal"
+#state dataModel "{}"
+#state actions {"5": "{\"event\":{\"name\":\"openModalEvent\",\"context\":{}}}"}
+""",
+        """v1_0.examples.movie-card""" to """#0 createSurface surface="gallery-movie-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-movie-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-movie-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-movie-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-movie-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-movie-card" tag=5 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#6 createComponent surface="gallery-movie-card" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-movie-card" tag=7 parent=5 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-movie-card" tag=8 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-movie-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-movie-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "★"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-movie-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-movie-card" tag=12 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-movie-card" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-movie-card" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-movie-card" tag=16 parent=4 index=4 view="KRView"
+  props:
+    "__modalTriggerId" = "trailer_modal"
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#16 createComponent surface="gallery-movie-card" tag=15 parent=16 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Watch Trailer"
+#17 updateData surface="gallery-movie-card"
+  data:
+    "genre" = "Sci-Fi • Adventure • Drama"
+    "poster" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
+    "rating" = "8.7/10"
+    "runtime" = "2h 49min"
+    "title" = "Interstellar"
+    "trailerUrl" = "https://www.w3schools.com/html/mov_bbb.mp4"
+    "year" = "(2014)"
+#18 updateComponent surface="gallery-movie-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop"
+#19 updateComponent surface="gallery-movie-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Interstellar"
+#20 updateComponent surface="gallery-movie-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "(2014)"
+#21 updateComponent surface="gallery-movie-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Sci-Fi • Adventure • Drama"
+#22 updateComponent surface="gallery-movie-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "8.7/10"
+#23 updateComponent surface="gallery-movie-card" tag=14 view="KRRichTextView"
+  props:
+    "text" = "2h 49min"
+#state dataModel "{\"poster\":\"https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=200&h=300&fit=crop\",\"title\":\"Interstellar\",\"year\":\"(2014)\",\"genre\":\"Sci-Fi • Adventure • Drama\",\"rating\":\"8.7/10\",\"runtime\":\"2h 49min\",\"trailerUrl\":\"https://www.w3schools.com/html/mov_bbb.mp4\"}"
+#state actions {"16": "{\"event\":{\"name\":\"open_trailer\"}}"}
+""",
+        """v1_0.examples.music-player""" to """#0 createSurface surface="gallery-music-player"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-music-player" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-music-player" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-music-player" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-music-player" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-music-player" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-music-player" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-music-player" tag=7 parent=2 index=2 view="KRSliderView"
+  props:
+    "__sliderBindingPath" = "progress"
+    "alignSelf" = "stretch"
+    "height" = 40
+    "margin" = 8
+    "max" = 1
+    "progressColor" = "4278239231"
+    "value" = ""
+#8 createComponent surface="gallery-music-player" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#9 createComponent surface="gallery-music-player" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-music-player" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-music-player" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#12 createComponent surface="gallery-music-player" tag=13 parent=11 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#13 createComponent surface="gallery-music-player" tag=12 parent=13 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "⏮"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-music-player" tag=15 parent=11 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#15 createComponent surface="gallery-music-player" tag=14 parent=15 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#16 createComponent surface="gallery-music-player" tag=17 parent=11 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#17 createComponent surface="gallery-music-player" tag=16 parent=17 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "⏭"
+    "textAlign" = "center"
+    "width" = 24
+#18 updateData surface="gallery-music-player"
+  data:
+    "album" = "After Hours"
+    "albumArt" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
+    "artist" = "The Weeknd"
+    "currentTime" = "1:48"
+    "playIcon" = "pause"
+    "progress" = 0.45
+    "title" = "Blinding Lights"
+    "totalTime" = "4:22"
+#19 updateComponent surface="gallery-music-player" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop"
+#20 updateComponent surface="gallery-music-player" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Blinding Lights"
+#21 updateComponent surface="gallery-music-player" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Weeknd"
+#22 updateComponent surface="gallery-music-player" tag=7 view="KRSliderView"
+  props:
+    "value" = 0.45
+#23 updateComponent surface="gallery-music-player" tag=9 view="KRRichTextView"
+  props:
+    "text" = "1:48"
+#24 updateComponent surface="gallery-music-player" tag=10 view="KRRichTextView"
+  props:
+    "text" = "4:22"
+#25 updateComponent surface="gallery-music-player" tag=14 view="KRRichTextView"
+  props:
+    "text" = "⏸"
+#state dataModel "{\"albumArt\":\"https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&h=300&fit=crop\",\"title\":\"Blinding Lights\",\"artist\":\"The Weeknd\",\"album\":\"After Hours\",\"progress\":0.45,\"currentTime\":\"1:48\",\"totalTime\":\"4:22\",\"playIcon\":\"pause\"}"
+#state actions {"13": "{\"event\":{\"name\":\"previous\",\"context\":{}}}", "15": "{\"event\":{\"name\":\"playPause\",\"context\":{}}}", "17": "{\"event\":{\"name\":\"next\",\"context\":{}}}"}
+""",
+        """v1_0.examples.notification-permission""" to """#0 createSurface surface="gallery-notification-permission"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-notification-permission" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-notification-permission" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-notification-permission" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#4 createComponent surface="gallery-notification-permission" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#5 createComponent surface="gallery-notification-permission" tag=5 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-notification-permission" tag=6 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "center"
+#7 createComponent surface="gallery-notification-permission" tag=8 parent=6 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#8 createComponent surface="gallery-notification-permission" tag=7 parent=8 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Yes"
+#9 createComponent surface="gallery-notification-permission" tag=10 parent=6 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#10 createComponent surface="gallery-notification-permission" tag=9 parent=10 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "No"
+#11 updateData surface="gallery-notification-permission"
+  data:
+    "description" = "Get alerts for order status changes"
+    "icon" = "check"
+    "title" = "Enable notification"
+#12 updateComponent surface="gallery-notification-permission" tag=3 view="KRRichTextView"
+  props:
+    "text" = "✓"
+#13 updateComponent surface="gallery-notification-permission" tag=4 view="KRRichTextView"
+  props:
+    "text" = "Enable notification"
+#14 updateComponent surface="gallery-notification-permission" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Get alerts for order status changes"
+#state dataModel "{\"icon\":\"check\",\"title\":\"Enable notification\",\"description\":\"Get alerts for order status changes\"}"
+#state actions {"10": "{\"event\":{\"name\":\"decline\",\"context\":{}}}", "8": "{\"event\":{\"name\":\"accept\",\"context\":{}}}"}
+""",
+        """v1_0.examples.podcast-episode""" to """#0 createSurface surface="gallery-podcast-episode"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-podcast-episode" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-podcast-episode" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#3 createComponent surface="gallery-podcast-episode" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 100
+#4 createComponent surface="gallery-podcast-episode" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-podcast-episode" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-podcast-episode" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-podcast-episode" tag=7 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-podcast-episode" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-podcast-episode" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-podcast-episode" tag=10 parent=4 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-podcast-episode" tag=12 parent=4 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#12 createComponent surface="gallery-podcast-episode" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = ""
+#13 createComponent surface="gallery-podcast-episode" tag=11 parent=12 index=1 view="KRAudioView"
+  props:
+    "alignSelf" = "stretch"
+    "height" = 64
+    "src" = ""
+#14 updateData surface="gallery-podcast-episode"
+  data:
+    "artwork" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
+    "audioUrl" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+    "date" = "2024-12-15"
+    "description" = "How AI is transforming the way we design and build products."
+    "duration" = "45 min"
+    "episodeTitle" = "The Future of AI in Product Design"
+    "showName" = "Tech Talk Daily"
+#15 updateComponent surface="gallery-podcast-episode" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop"
+#16 updateComponent surface="gallery-podcast-episode" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Tech Talk Daily"
+#17 updateComponent surface="gallery-podcast-episode" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Future of AI in Product Design"
+#18 updateComponent surface="gallery-podcast-episode" tag=11 view="KRAudioView"
+  props:
+    "src" = "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+#19 updateComponent surface="gallery-podcast-episode" tag=13 view="KRRichTextView"
+  props:
+    "text" = "The Future of AI in Product Design"
+#20 updateComponent surface="gallery-podcast-episode" tag=8 view="KRRichTextView"
+  props:
+    "text" = "45 min"
+#21 updateComponent surface="gallery-podcast-episode" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Dec 15, 2024"
+#22 updateComponent surface="gallery-podcast-episode" tag=10 view="KRRichTextView"
+  props:
+    "text" = "How AI is transforming the way we design and build products."
+#state dataModel "{\"artwork\":\"https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=100&h=100&fit=crop\",\"showName\":\"Tech Talk Daily\",\"episodeTitle\":\"The Future of AI in Product Design\",\"duration\":\"45 min\",\"date\":\"2024-12-15\",\"description\":\"How AI is transforming the way we design and build products.\",\"audioUrl\":\"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3\"}"
+#state actions {}
+""",
+        """v1_0.examples.product-card""" to """#0 createSurface surface="gallery-product-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-product-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-product-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-product-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-product-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-product-card" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-product-card" tag=6 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-product-card" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-product-card" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-product-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-product-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-product-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-product-card" tag=12 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-product-card" tag=14 parent=12 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#14 createComponent surface="gallery-product-card" tag=13 parent=14 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Add to Cart"
+#15 updateData surface="gallery-product-card"
+  data:
+    "imageUrl" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
+    "name" = "Wireless Headphones Pro"
+    "originalPrice" = 249.99
+    "price" = 199.99
+    "reviewCount" = 2847
+    "stars" = "★★★★★"
+#16 updateComponent surface="gallery-product-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop"
+#17 updateComponent surface="gallery-product-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Wireless Headphones Pro"
+#18 updateComponent surface="gallery-product-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "★★★★★"
+#19 updateComponent surface="gallery-product-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "(2,847 reviews)"
+#20 updateComponent surface="gallery-product-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "${'$'}199.99"
+#21 updateComponent surface="gallery-product-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "${'$'}249.99"
+#state dataModel "{\"imageUrl\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=300&h=200&fit=crop\",\"name\":\"Wireless Headphones Pro\",\"stars\":\"★★★★★\",\"reviewCount\":2847,\"price\":199.99,\"originalPrice\":249.99}"
+#state actions {"14": "{\"event\":{\"name\":\"addToCart\",\"context\":{}}}"}
+""",
+        """v1_0.examples.purchase-complete""" to """#0 createSurface surface="gallery-purchase-complete"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-purchase-complete" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-purchase-complete" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-purchase-complete" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#4 createComponent surface="gallery-purchase-complete" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## Purchase Complete"
+#5 createComponent surface="gallery-purchase-complete" tag=5 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#6 createComponent surface="gallery-purchase-complete" tag=6 parent=5 index=0 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 100
+#7 createComponent surface="gallery-purchase-complete" tag=7 parent=5 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#8 createComponent surface="gallery-purchase-complete" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-purchase-complete" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-purchase-complete" tag=10 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#11 createComponent surface="gallery-purchase-complete" tag=11 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-purchase-complete" tag=12 parent=11 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#13 createComponent surface="gallery-purchase-complete" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "→"
+    "textAlign" = "center"
+    "width" = 24
+#14 createComponent surface="gallery-purchase-complete" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-purchase-complete" tag=15 parent=11 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#16 createComponent surface="gallery-purchase-complete" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Sold by:"
+#17 createComponent surface="gallery-purchase-complete" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#18 createComponent surface="gallery-purchase-complete" tag=19 parent=2 index=5 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#19 createComponent surface="gallery-purchase-complete" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "View Order Details"
+#20 updateData surface="gallery-purchase-complete"
+  data:
+    "deliveryDate" = "Arrives Dec 18 - Dec 20"
+    "price" = 199.99
+    "productImage" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
+    "productName" = "Wireless Headphones Pro"
+    "seller" = "TechStore Official"
+#21 updateComponent surface="gallery-purchase-complete" tag=6 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop"
+#22 updateComponent surface="gallery-purchase-complete" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Wireless Headphones Pro"
+#23 updateComponent surface="gallery-purchase-complete" tag=9 view="KRRichTextView"
+  props:
+    "text" = "${'$'}199.99"
+#24 updateComponent surface="gallery-purchase-complete" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Arrives Dec 18 - Dec 20"
+#25 updateComponent surface="gallery-purchase-complete" tag=17 view="KRRichTextView"
+  props:
+    "text" = "TechStore Official"
+#state dataModel "{\"productImage\":\"https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=100&h=100&fit=crop\",\"productName\":\"Wireless Headphones Pro\",\"price\":199.99,\"deliveryDate\":\"Arrives Dec 18 - Dec 20\",\"seller\":\"TechStore Official\"}"
+#state actions {"19": "{\"event\":{\"name\":\"view_details\",\"context\":{}}}"}
+""",
+        """v1_0.examples.recipe-card""" to """#0 createSurface surface="gallery-recipe-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 updateData surface="gallery-recipe-card"
+  data:
+    "cookTime" = "20 min cook"
+    "image" = "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop"
+    "ingredients" = [{"text": "1 cup quinoa"}, {"text": "2 cups water"}, {"text": "1 cucumber, diced"}, {"text": "1 cup cherry tomatoes, halved"}]
+    "instructions" = [{"text": "1. Rinse quinoa and bring to a boil in water."}, {"text": "2. Reduce heat and simmer for 15 minutes."}, {"text": "3. Fluff with a fork and let cool."}, {"text": "4. Mix with diced vegetables."}]
+    "prepTime" = "15 min prep"
+    "rating" = "4.9"
+    "reviewCount" = 1247
+    "servings" = "Serves 4"
+    "title" = "Mediterranean Quinoa Bowl"
+#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=180&fit=crop\",\"title\":\"Mediterranean Quinoa Bowl\",\"rating\":\"4.9\",\"reviewCount\":1247,\"prepTime\":\"15 min prep\",\"cookTime\":\"20 min cook\",\"servings\":\"Serves 4\",\"ingredients\":[{\"text\":\"1 cup quinoa\"},{\"text\":\"2 cups water\"},{\"text\":\"1 cucumber, diced\"},{\"text\":\"1 cup cherry tomatoes, halved\"}],\"instructions\":[{\"text\":\"1. Rinse quinoa and bring to a boil in water.\"},{\"text\":\"2. Reduce heat and simmer for 15 minutes.\"},{\"text\":\"3. Fluff with a fork and let cool.\"},{\"text\":\"4. Mix with diced vegetables.\"}]}"
+#state actions {}
+""",
+        """v1_0.examples.restaurant-card""" to """#0 createSurface surface="gallery-restaurant-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-restaurant-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-restaurant-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-restaurant-card" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-restaurant-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-restaurant-card" tag=5 parent=4 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#6 createComponent surface="gallery-restaurant-card" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-restaurant-card" tag=7 parent=5 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-restaurant-card" tag=8 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-restaurant-card" tag=9 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-restaurant-card" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "★"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-restaurant-card" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-restaurant-card" tag=12 parent=9 index=2 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-restaurant-card" tag=13 parent=4 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#14 createComponent surface="gallery-restaurant-card" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-restaurant-card" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#16 updateData surface="gallery-restaurant-card"
+  data:
+    "cuisine" = "Italian • Pasta • Wine Bar"
+    "deliveryTime" = "25-35 min"
+    "distance" = "0.8 mi"
+    "image" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
+    "name" = "The Italian Kitchen"
+    "priceRange" = "${'$'}${'$'}${'$'}"
+    "rating" = "4.8"
+    "reviewCount" = "(2,847 reviews)"
+#17 updateComponent surface="gallery-restaurant-card" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop"
+#18 updateComponent surface="gallery-restaurant-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "The Italian Kitchen"
+#19 updateComponent surface="gallery-restaurant-card" tag=7 view="KRRichTextView"
+  props:
+    "text" = "${'$'}${'$'}${'$'}"
+#20 updateComponent surface="gallery-restaurant-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "Italian • Pasta • Wine Bar"
+#21 updateComponent surface="gallery-restaurant-card" tag=11 view="KRRichTextView"
+  props:
+    "text" = "4.8"
+#22 updateComponent surface="gallery-restaurant-card" tag=12 view="KRRichTextView"
+  props:
+    "text" = "(2,847 reviews)"
+#23 updateComponent surface="gallery-restaurant-card" tag=14 view="KRRichTextView"
+  props:
+    "text" = "0.8 mi"
+#24 updateComponent surface="gallery-restaurant-card" tag=15 view="KRRichTextView"
+  props:
+    "text" = "25-35 min"
+#state dataModel "{\"image\":\"https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=300&h=150&fit=crop\",\"name\":\"The Italian Kitchen\",\"priceRange\":\"${'$'}${'$'}${'$'}\",\"cuisine\":\"Italian • Pasta • Wine Bar\",\"rating\":\"4.8\",\"reviewCount\":\"(2,847 reviews)\",\"distance\":\"0.8 mi\",\"deliveryTime\":\"25-35 min\"}"
+#state actions {}
+""",
+        """v1_0.examples.scaffold-complex-layout""" to """#0 createSurface surface="gallery-complex-layout"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-complex-layout" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "space-between"
+#2 createComponent surface="gallery-complex-layout" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "# User Profile Form"
+#3 createComponent surface="gallery-complex-layout" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "flex-start"
+#4 createComponent surface="gallery-complex-layout" tag=7 parent=3 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "margin" = 8
+#5 createComponent surface="gallery-complex-layout" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "First Name"
+#6 createComponent surface="gallery-complex-layout" tag=4 parent=7 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "firstName"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "weight" = 1
+#7 createComponent surface="gallery-complex-layout" tag=9 parent=3 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+    "margin" = 8
+#8 createComponent surface="gallery-complex-layout" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Last Name"
+#9 createComponent surface="gallery-complex-layout" tag=5 parent=9 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "lastName"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "weight" = 1
+#10 createComponent surface="gallery-complex-layout" tag=6 parent=1 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Please fill out all fields."
+#state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.examples.scaffold-formatted-text""" to """#0 createSurface surface="gallery-formatted-text"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-formatted-text" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "flex-start"
+#2 createComponent surface="gallery-formatted-text" tag=5 parent=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#3 createComponent surface="gallery-formatted-text" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Type something:"
+#4 createComponent surface="gallery-formatted-text" tag=2 parent=5 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "inputValue"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "shortText"
+#5 createComponent surface="gallery-formatted-text" tag=3 parent=1 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Formatted output:"
+#6 createComponent surface="gallery-formatted-text" tag=4 parent=1 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "You typed: "
+#state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.examples.scaffold-incremental""" to """#0 createSurface surface="gallery-incremental"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 updateData surface="gallery-incremental"
+  data:
+    "restaurants" = [{"address": "123 Gastronomy Lane", "subtitle": "Fine Dining & Spirits", "title": "The Golden Fork"}, {"address": "456 Shoreline Dr", "subtitle": "Fresh Daily Seafood", "title": "Ocean's Bounty"}, {"address": "789 Napoli Way", "subtitle": "Authentic Wood-Fired Pizza", "title": "Pizzeria Roma"}]
+#2 createComponent surface="gallery-incremental" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 updateComponent surface="gallery-incremental" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#4 createComponent surface="gallery-incremental" tag=6 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-incremental" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "The Golden Fork"
+#6 createComponent surface="gallery-incremental" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fine Dining & Spirits"
+#7 createComponent surface="gallery-incremental" tag=9 parent=6 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "123 Gastronomy Lane"
+#8 createComponent surface="gallery-incremental" tag=10 parent=1 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-incremental" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ocean's Bounty"
+#10 createComponent surface="gallery-incremental" tag=12 parent=10 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fresh Daily Seafood"
+#11 createComponent surface="gallery-incremental" tag=13 parent=10 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "456 Shoreline Dr"
+#12 createComponent surface="gallery-incremental" tag=14 parent=1 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-incremental" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Pizzeria Roma"
+#14 createComponent surface="gallery-incremental" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Authentic Wood-Fired Pizza"
+#15 createComponent surface="gallery-incremental" tag=17 parent=14 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "789 Napoli Way"
+#16 updateData surface="gallery-incremental"
+  data:
+    "address" = "101 Silk Road St"
+    "subtitle" = "Exotic Flavors from the East"
+    "title" = "Spice Route"
+#17 createComponent surface="gallery-incremental" tag=18 parent=1 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#18 createComponent surface="gallery-incremental" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Spice Route"
+#19 createComponent surface="gallery-incremental" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Exotic Flavors from the East"
+#20 createComponent surface="gallery-incremental" tag=21 parent=18 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "101 Silk Road St"
+#21 updateComponent surface="gallery-incremental" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#22 removeComponent surface="gallery-incremental" tag=6 parent=1
+#23 createComponent surface="gallery-incremental" tag=24 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#24 createComponent surface="gallery-incremental" tag=7 parent=24 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "The Golden Fork"
+#25 createComponent surface="gallery-incremental" tag=8 parent=24 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fine Dining & Spirits"
+#26 createComponent surface="gallery-incremental" tag=9 parent=24 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "123 Gastronomy Lane"
+#27 createComponent surface="gallery-incremental" tag=25 parent=24 index=3 view="KRView"
+  props:
+    "touchEnable" = 1
+#28 createComponent surface="gallery-incremental" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Book now"
+#29 removeComponent surface="gallery-incremental" tag=10 parent=1
+#30 createComponent surface="gallery-incremental" tag=27 parent=1 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#31 createComponent surface="gallery-incremental" tag=11 parent=27 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ocean's Bounty"
+#32 createComponent surface="gallery-incremental" tag=12 parent=27 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Fresh Daily Seafood"
+#33 createComponent surface="gallery-incremental" tag=13 parent=27 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "456 Shoreline Dr"
+#34 createComponent surface="gallery-incremental" tag=28 parent=27 index=3 view="KRView"
+  props:
+    "touchEnable" = 1
+#35 createComponent surface="gallery-incremental" tag=29 parent=28 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Book now"
+#36 removeComponent surface="gallery-incremental" tag=14 parent=1
+#37 createComponent surface="gallery-incremental" tag=30 parent=1 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#38 createComponent surface="gallery-incremental" tag=15 parent=30 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Pizzeria Roma"
+#39 createComponent surface="gallery-incremental" tag=16 parent=30 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Authentic Wood-Fired Pizza"
+#40 createComponent surface="gallery-incremental" tag=17 parent=30 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "789 Napoli Way"
+#41 createComponent surface="gallery-incremental" tag=31 parent=30 index=3 view="KRView"
+  props:
+    "touchEnable" = 1
+#42 createComponent surface="gallery-incremental" tag=32 parent=31 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Book now"
+#43 removeComponent surface="gallery-incremental" tag=18 parent=1
+#44 createComponent surface="gallery-incremental" tag=33 parent=1 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#45 createComponent surface="gallery-incremental" tag=19 parent=33 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Spice Route"
+#46 createComponent surface="gallery-incremental" tag=20 parent=33 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Exotic Flavors from the East"
+#47 createComponent surface="gallery-incremental" tag=21 parent=33 index=2 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "101 Silk Road St"
+#48 createComponent surface="gallery-incremental" tag=34 parent=33 index=3 view="KRView"
+  props:
+    "touchEnable" = 1
+#49 createComponent surface="gallery-incremental" tag=35 parent=34 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Book now"
+#state dataModel "{\"restaurants\":[{\"title\":\"The Golden Fork\",\"subtitle\":\"Fine Dining & Spirits\",\"address\":\"123 Gastronomy Lane\"},{\"title\":\"Ocean's Bounty\",\"subtitle\":\"Fresh Daily Seafood\",\"address\":\"456 Shoreline Dr\"},{\"title\":\"Pizzeria Roma\",\"subtitle\":\"Authentic Wood-Fired Pizza\",\"address\":\"789 Napoli Way\"},{\"title\":\"Spice Route\",\"subtitle\":\"Exotic Flavors from the East\",\"address\":\"101 Silk Road St\"}]}"
+#state actions {"25": "{\"event\":{\"name\":\"book_now\",\"context\":{\"restaurantName\":null}}}", "28": "{\"event\":{\"name\":\"book_now\",\"context\":{\"restaurantName\":null}}}", "31": "{\"event\":{\"name\":\"book_now\",\"context\":{\"restaurantName\":null}}}", "34": "{\"event\":{\"name\":\"book_now\",\"context\":{\"restaurantName\":null}}}"}
+""",
+        """v1_0.examples.scaffold-interactive-button""" to """#0 createSurface surface="gallery-interactive-button"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-interactive-button" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "center"
+#2 createComponent surface="gallery-interactive-button" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Click the button below"
+#3 createComponent surface="gallery-interactive-button" tag=3 parent=1 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#4 createComponent surface="gallery-interactive-button" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Click Me"
+#state dataModel "{}"
+#state actions {"3": "{\"event\":{\"name\":\"button_clicked\",\"context\":{}}}"}
+""",
+        """v1_0.examples.scaffold-row-layout""" to """#0 createSurface surface="gallery-row-layout"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-row-layout" tag=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#2 createComponent surface="gallery-row-layout" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Left Content"
+#3 createComponent surface="gallery-row-layout" tag=3 parent=1 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Right Content"
+#state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.examples.scaffold-simple-login-form""" to """#0 createSurface surface="gallery-simple-login-form"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-simple-login-form" tag=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "justifyContent" = "flex-start"
+#2 createComponent surface="gallery-simple-login-form" tag=2 parent=1 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "## Login"
+#3 createComponent surface="gallery-simple-login-form" tag=7 parent=1 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#4 createComponent surface="gallery-simple-login-form" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Username"
+#5 createComponent surface="gallery-simple-login-form" tag=3 parent=7 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "username"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "shortText"
+#6 createComponent surface="gallery-simple-login-form" tag=9 parent=1 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#7 createComponent surface="gallery-simple-login-form" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Password"
+#8 createComponent surface="gallery-simple-login-form" tag=4 parent=9 index=1 view="KRTextFieldView"
+  props:
+    "__textFieldBindingPath" = "password"
+    "alignSelf" = "stretch"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = "4"
+    "height" = 44
+    "padding" = 8
+    "text" = ""
+    "variant" = "obscured"
+#9 createComponent surface="gallery-simple-login-form" tag=5 parent=1 index=3 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4278239231"
+    "borderRadius" = "6"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#10 createComponent surface="gallery-simple-login-form" tag=6 parent=5 index=0 view="KRRichTextView"
+  props:
+    "color" = "4294967295"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Sign In"
+#state dataModel "{}"
+#state actions {"5": "{\"event\":{\"name\":\"login_submitted\",\"context\":{\"user\":null,\"pass\":null}}}"}
+""",
+        """v1_0.examples.scaffold-simple-text""" to """#0 createSurface surface="gallery-simple-text"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-simple-text" tag=1 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "# Hello, Minimal Catalog!"
+#state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.examples.shipping-status""" to """#0 createSurface surface="gallery-shipping-status"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-shipping-status" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-shipping-status" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-shipping-status" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-shipping-status" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "ℹ"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-shipping-status" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Package Status"
+#6 createComponent surface="gallery-shipping-status" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-shipping-status" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#8 createComponent surface="gallery-shipping-status" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-shipping-status" tag=12 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-shipping-status" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "📅"
+    "textAlign" = "center"
+    "width" = 24
+#11 createComponent surface="gallery-shipping-status" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#12 updateData surface="gallery-shipping-status"
+  data:
+    "eta" = "Estimated delivery: Today by 8 PM"
+    "steps" = [{"icon": "check", "label": "Order Placed"}, {"icon": "check", "label": "Shipped"}, {"icon": "send", "label": "Out for Delivery"}, {"icon": "check", "label": "Delivered"}]
+    "trackingNumber" = "Tracking: 1Z999AA10123456784"
+#13 createComponent surface="gallery-shipping-status" tag=15 parent=8 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#14 createComponent surface="gallery-shipping-status" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#15 createComponent surface="gallery-shipping-status" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Order Placed"
+#16 createComponent surface="gallery-shipping-status" tag=18 parent=8 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#17 createComponent surface="gallery-shipping-status" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#18 createComponent surface="gallery-shipping-status" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Shipped"
+#19 createComponent surface="gallery-shipping-status" tag=21 parent=8 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#20 createComponent surface="gallery-shipping-status" tag=22 parent=21 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✈"
+    "textAlign" = "center"
+    "width" = 24
+#21 createComponent surface="gallery-shipping-status" tag=23 parent=21 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Out for Delivery"
+#22 createComponent surface="gallery-shipping-status" tag=24 parent=8 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#23 createComponent surface="gallery-shipping-status" tag=25 parent=24 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "✓"
+    "textAlign" = "center"
+    "width" = 24
+#24 createComponent surface="gallery-shipping-status" tag=26 parent=24 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Delivered"
+#25 updateComponent surface="gallery-shipping-status" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Tracking: 1Z999AA10123456784"
+#26 updateComponent surface="gallery-shipping-status" tag=14 view="KRRichTextView"
+  props:
+    "text" = "Estimated delivery: Today by 8 PM"
+#state dataModel "{\"trackingNumber\":\"Tracking: 1Z999AA10123456784\",\"steps\":[{\"icon\":\"check\",\"label\":\"Order Placed\"},{\"icon\":\"check\",\"label\":\"Shipped\"},{\"icon\":\"send\",\"label\":\"Out for Delivery\"},{\"icon\":\"check\",\"label\":\"Delivered\"}],\"eta\":\"Estimated delivery: Today by 8 PM\"}"
+#state actions {}
+""",
+        """v1_0.examples.software-purchase""" to """#0 createSurface surface="gallery-software-purchase"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-software-purchase" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-software-purchase" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-software-purchase" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Purchase License"
+#4 createComponent surface="gallery-software-purchase" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#5 createComponent surface="gallery-software-purchase" tag=5 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#6 createComponent surface="gallery-software-purchase" tag=6 parent=2 index=3 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#7 createComponent surface="gallery-software-purchase" tag=7 parent=6 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#8 createComponent surface="gallery-software-purchase" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Number of seats"
+#9 createComponent surface="gallery-software-purchase" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-software-purchase" tag=10 parent=6 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#11 createComponent surface="gallery-software-purchase" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Billing period"
+#12 createComponent surface="gallery-software-purchase" tag=12 parent=10 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "displayStyle" = "chips"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "margin" = 8
+    "options" = [{"label": "Annual", "value": "annual"}, {"label": "Monthly", "value": "monthly"}]
+    "value" = ""
+    "variant" = "mutuallyExclusive"
+#13 createComponent surface="gallery-software-purchase" tag=22 parent=12 index=0 view="KRView"
+  props:
+    "__choiceOptionValue" = "annual"
+    "__choicePickerParentId" = "period_picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#14 createComponent surface="gallery-software-purchase" tag=23 parent=22 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Annual"
+#15 createComponent surface="gallery-software-purchase" tag=24 parent=12 index=1 view="KRView"
+  props:
+    "__choiceOptionValue" = "monthly"
+    "__choicePickerParentId" = "period_picker"
+    "__choicePickerVariant" = "mutuallyExclusive"
+    "alignItems" = "center"
+    "alignSelf" = "flex-start"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4291611852"
+    "borderRadius" = 16.0
+    "justifyContent" = "center"
+    "marginBottom" = 8.0
+    "marginRight" = 8.0
+    "paddingBottom" = 6.0
+    "paddingLeft" = 12.0
+    "paddingRight" = 12.0
+    "paddingTop" = 6.0
+    "touchEnable" = 1
+#16 createComponent surface="gallery-software-purchase" tag=25 parent=24 index=0 view="KRRichTextView"
+  props:
+    "color" = "4281545523"
+    "fontSize" = 14.0
+    "text" = "Monthly"
+#17 createComponent surface="gallery-software-purchase" tag=13 parent=2 index=4 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#18 createComponent surface="gallery-software-purchase" tag=14 parent=2 index=5 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-between"
+#19 createComponent surface="gallery-software-purchase" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "#### Total"
+#20 createComponent surface="gallery-software-purchase" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#21 createComponent surface="gallery-software-purchase" tag=17 parent=2 index=6 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#22 createComponent surface="gallery-software-purchase" tag=19 parent=17 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#23 createComponent surface="gallery-software-purchase" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Confirm Purchase"
+#24 createComponent surface="gallery-software-purchase" tag=21 parent=17 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#25 createComponent surface="gallery-software-purchase" tag=20 parent=21 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = "Cancel"
+#26 updateData surface="gallery-software-purchase"
+  data:
+    "billingPeriod" = ["annual"]
+    "productName" = "Design Suite Pro"
+    "seats" = "10 seats"
+    "total" = 1188
+#27 updateComponent surface="gallery-software-purchase" tag=4 view="KRRichTextView"
+  props:
+    "text" = "Design Suite Pro"
+#28 updateComponent surface="gallery-software-purchase" tag=9 view="KRRichTextView"
+  props:
+    "text" = "10 seats"
+#29 updateComponent surface="gallery-software-purchase" tag=22 view="KRView"
+  props:
+    "backgroundColor" = "#00BFFF"
+    "border" = "0 solid 0"
+#30 updateComponent surface="gallery-software-purchase" tag=23 view="KRRichTextView"
+  props:
+    "color" = "#FFFFFF"
+#31 updateComponent surface="gallery-software-purchase" tag=24 view="KRView"
+  props:
+    "backgroundColor" = "#FFFFFF"
+    "border" = "1 solid 4291611852"
+#32 updateComponent surface="gallery-software-purchase" tag=25 view="KRRichTextView"
+  props:
+    "color" = "#333333"
+#33 updateComponent surface="gallery-software-purchase" tag=16 view="KRRichTextView"
+  props:
+    "text" = "${'$'}1,188.00/year"
+#state dataModel "{\"productName\":\"Design Suite Pro\",\"seats\":\"10 seats\",\"billingPeriod\":[\"annual\"],\"total\":1188}"
+#state actions {"19": "{\"event\":{\"name\":\"confirm\",\"context\":{}}}", "21": "{\"event\":{\"name\":\"cancel\",\"context\":{}}}"}
+""",
+        """v1_0.examples.sports-player""" to """#0 createSurface surface="gallery-sports-player"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-sports-player" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-sports-player" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-sports-player" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "__featureAutoSizeMaxHeightDp" = 200
+    "__featureAutoSizeMaxWidthDp" = 300
+    "alignSelf" = "stretch"
+    "height" = 1
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+#4 createComponent surface="gallery-sports-player" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-sports-player" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-sports-player" tag=6 parent=4 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#7 createComponent surface="gallery-sports-player" tag=7 parent=6 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-sports-player" tag=8 parent=6 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#9 createComponent surface="gallery-sports-player" tag=9 parent=2 index=2 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#10 createComponent surface="gallery-sports-player" tag=10 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#11 createComponent surface="gallery-sports-player" tag=11 parent=10 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-sports-player" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-sports-player" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#14 createComponent surface="gallery-sports-player" tag=14 parent=10 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-sports-player" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#16 createComponent surface="gallery-sports-player" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-sports-player" tag=17 parent=10 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#18 createComponent surface="gallery-sports-player" tag=18 parent=17 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#19 createComponent surface="gallery-sports-player" tag=19 parent=17 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#20 updateData surface="gallery-sports-player"
+  data:
+    "number" = "#23"
+    "playerImage" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
+    "playerName" = "Marcus Johnson"
+    "stat1" = {"label": "PPG", "value": "28.4"}
+    "stat2" = {"label": "RPG", "value": "7.2"}
+    "stat3" = {"label": "APG", "value": "6.8"}
+    "team" = "LA Lakers"
+#21 updateComponent surface="gallery-sports-player" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop"
+#22 updateComponent surface="gallery-sports-player" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Marcus Johnson"
+#23 updateComponent surface="gallery-sports-player" tag=7 view="KRRichTextView"
+  props:
+    "text" = "#23"
+#24 updateComponent surface="gallery-sports-player" tag=8 view="KRRichTextView"
+  props:
+    "text" = "LA Lakers"
+#25 updateComponent surface="gallery-sports-player" tag=12 view="KRRichTextView"
+  props:
+    "text" = "28.4"
+#26 updateComponent surface="gallery-sports-player" tag=13 view="KRRichTextView"
+  props:
+    "text" = "PPG"
+#27 updateComponent surface="gallery-sports-player" tag=15 view="KRRichTextView"
+  props:
+    "text" = "7.2"
+#28 updateComponent surface="gallery-sports-player" tag=16 view="KRRichTextView"
+  props:
+    "text" = "RPG"
+#29 updateComponent surface="gallery-sports-player" tag=18 view="KRRichTextView"
+  props:
+    "text" = "6.8"
+#30 updateComponent surface="gallery-sports-player" tag=19 view="KRRichTextView"
+  props:
+    "text" = "APG"
+#state dataModel "{\"playerImage\":\"https://images.unsplash.com/photo-1546519638-68e109498ffc?w=200&h=200&fit=crop\",\"playerName\":\"Marcus Johnson\",\"number\":\"#23\",\"team\":\"LA Lakers\",\"stat1\":{\"value\":\"28.4\",\"label\":\"PPG\"},\"stat2\":{\"value\":\"7.2\",\"label\":\"RPG\"},\"stat3\":{\"value\":\"6.8\",\"label\":\"APG\"}}"
+#state actions {}
+""",
+        """v1_0.examples.stats-card""" to """#0 createSurface surface="gallery-stats-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-stats-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-stats-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-stats-card" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-stats-card" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-stats-card" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-stats-card" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-stats-card" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-stats-card" tag=8 parent=7 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#9 createComponent surface="gallery-stats-card" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "+% from last month"
+#10 updateData surface="gallery-stats-card"
+  data:
+    "icon" = "payment"
+    "metricName" = "Monthly Revenue"
+    "trendIcon" = "arrowForward"
+    "trendPercent" = 12.5
+    "value" = 48294
+#11 updateComponent surface="gallery-stats-card" tag=4 view="KRRichTextView"
+  props:
+    "text" = "💳"
+#12 updateComponent surface="gallery-stats-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Monthly Revenue"
+#13 updateComponent surface="gallery-stats-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "${'$'}48,294.00"
+#14 updateComponent surface="gallery-stats-card" tag=8 view="KRRichTextView"
+  props:
+    "text" = "→"
+#15 updateComponent surface="gallery-stats-card" tag=9 view="KRRichTextView"
+  props:
+    "text" = "+12.5% from last month"
+#state dataModel "{\"icon\":\"payment\",\"metricName\":\"Monthly Revenue\",\"value\":48294,\"trendIcon\":\"arrowForward\",\"trendPercent\":12.5}"
+#state actions {}
+""",
+        """v1_0.examples.step-counter""" to """#0 createSurface surface="gallery-step-counter"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-step-counter" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-step-counter" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-step-counter" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-step-counter" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "👨"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-step-counter" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "#### Today's Steps"
+#6 createComponent surface="gallery-step-counter" tag=6 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-step-counter" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-step-counter" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#9 createComponent surface="gallery-step-counter" tag=9 parent=2 index=4 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#10 createComponent surface="gallery-step-counter" tag=10 parent=9 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#11 createComponent surface="gallery-step-counter" tag=11 parent=10 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " mi"
+#12 createComponent surface="gallery-step-counter" tag=12 parent=10 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Distance"
+#13 createComponent surface="gallery-step-counter" tag=13 parent=9 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#14 createComponent surface="gallery-step-counter" tag=14 parent=13 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#15 createComponent surface="gallery-step-counter" tag=15 parent=13 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Calories"
+#16 updateData surface="gallery-step-counter"
+  data:
+    "calories" = 312
+    "distance" = 3.8
+    "goal" = 10000
+    "progress" = 84
+    "steps" = 8432
+#17 updateComponent surface="gallery-step-counter" tag=6 view="KRRichTextView"
+  props:
+    "text" = "8,432"
+#18 updateComponent surface="gallery-step-counter" tag=7 view="KRRichTextView"
+  props:
+    "text" = "84% of 10,000 goal"
+#19 updateComponent surface="gallery-step-counter" tag=11 view="KRRichTextView"
+  props:
+    "text" = "3.8 mi"
+#20 updateComponent surface="gallery-step-counter" tag=14 view="KRRichTextView"
+  props:
+    "text" = "312"
+#state dataModel "{\"steps\":8432,\"goal\":10000,\"progress\":84,\"distance\":3.8,\"calories\":312}"
+#state actions {}
+""",
+        """v1_0.examples.task-card""" to """#0 createSurface surface="gallery-task-card"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-task-card" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-task-card" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#3 createComponent surface="gallery-task-card" tag=3 parent=2 index=0 view="KRCheckBoxView"
+  props:
+    "__checkBoxBindingPath" = "completed"
+    "__primaryColor" = "4278239231"
+    "checked" = ""
+    "height" = 24
+    "margin" = 8
+    "width" = 24
+#4 createComponent surface="gallery-task-card" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-task-card" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-task-card" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-task-card" tag=7 parent=4 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#8 createComponent surface="gallery-task-card" tag=11 parent=7 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+    "margin" = 8
+#9 createComponent surface="gallery-task-card" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "#333333"
+    "fontSize" = 14.0
+    "fontWeight" = "bold"
+    "marginBottom" = 4.0
+    "text" = "Due"
+#10 createComponent surface="gallery-task-card" tag=8 parent=11 index=1 view="KRDateTimeInputView"
+  props:
+    "__dateTimeBindingPath" = "dueDate"
+    "alignSelf" = "stretch"
+    "enableDate" = true
+    "enableTime" = true
+    "label" = "Due"
+    "value" = ""
+#11 createComponent surface="gallery-task-card" tag=9 parent=7 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#12 createComponent surface="gallery-task-card" tag=10 parent=2 index=2 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#13 updateData surface="gallery-task-card"
+  data:
+    "completed" = false
+    "description" = "Review and approve the authentication module changes."
+    "dueDate" = "2025-12-15T17:00:00Z"
+    "priorityIcon" = "warning"
+    "project" = "Backend"
+    "title" = "Review pull request"
+#14 updateComponent surface="gallery-task-card" tag=3 view="KRCheckBoxView"
+  props:
+    "checked" = false
+#15 updateComponent surface="gallery-task-card" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Review pull request"
+#16 updateComponent surface="gallery-task-card" tag=6 view="KRRichTextView"
+  props:
+    "text" = "Review and approve the authentication module changes."
+#17 updateComponent surface="gallery-task-card" tag=8 view="KRDateTimeInputView"
+  props:
+    "value" = "2025-12-15T17:00:00Z"
+#18 updateComponent surface="gallery-task-card" tag=12 view="KRRichTextView"
+  props:
+    "text" = "Due"
+#19 updateComponent surface="gallery-task-card" tag=9 view="KRRichTextView"
+  props:
+    "text" = "Backend"
+#20 updateComponent surface="gallery-task-card" tag=10 view="KRRichTextView"
+  props:
+    "text" = "⚠"
+#state dataModel "{\"completed\":false,\"title\":\"Review pull request\",\"description\":\"Review and approve the authentication module changes.\",\"dueDate\":\"2025-12-15T17:00:00Z\",\"project\":\"Backend\",\"priorityIcon\":\"warning\"}"
+#state actions {}
+""",
+        """v1_0.examples.track-list""" to """#0 createSurface surface="gallery-track-list"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-track-list" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-track-list" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-track-list" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-track-list" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = "▶"
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-track-list" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-track-list" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-track-list" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#8 updateData surface="gallery-track-list"
+  data:
+    "playlistName" = "Focus Flow"
+    "tracks" = [{"art": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop", "artist": "Marconi Union", "duration": "8:09", "number": 1, "title": "Weightless"}, {"art": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop", "artist": "Debussy", "duration": "5:12", "number": 2, "title": "Clair de Lune"}, {"art": "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop", "artist": "Brian Eno", "duration": "6:45", "number": 3, "title": "Ambient Light"}]
+#9 createComponent surface="gallery-track-list" tag=15 parent=7 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#10 createComponent surface="gallery-track-list" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "1"
+#11 createComponent surface="gallery-track-list" tag=17 parent=15 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop"
+    "width" = 100
+#12 createComponent surface="gallery-track-list" tag=18 parent=15 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-track-list" tag=19 parent=18 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Weightless"
+#14 createComponent surface="gallery-track-list" tag=20 parent=18 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Marconi Union"
+#15 createComponent surface="gallery-track-list" tag=21 parent=15 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "8:09"
+#16 createComponent surface="gallery-track-list" tag=22 parent=7 index=1 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#17 createComponent surface="gallery-track-list" tag=23 parent=22 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "2"
+#18 createComponent surface="gallery-track-list" tag=24 parent=22 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop"
+    "width" = 100
+#19 createComponent surface="gallery-track-list" tag=25 parent=22 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#20 createComponent surface="gallery-track-list" tag=26 parent=25 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Clair de Lune"
+#21 createComponent surface="gallery-track-list" tag=27 parent=25 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Debussy"
+#22 createComponent surface="gallery-track-list" tag=28 parent=22 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "5:12"
+#23 createComponent surface="gallery-track-list" tag=29 parent=7 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#24 createComponent surface="gallery-track-list" tag=30 parent=29 index=0 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "3"
+#25 createComponent surface="gallery-track-list" tag=31 parent=29 index=1 view="KRImageView"
+  props:
+    "height" = 100
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = "https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop"
+    "width" = 100
+#26 createComponent surface="gallery-track-list" tag=32 parent=29 index=2 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#27 createComponent surface="gallery-track-list" tag=33 parent=32 index=0 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "Ambient Light"
+#28 createComponent surface="gallery-track-list" tag=34 parent=32 index=1 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Brian Eno"
+#29 createComponent surface="gallery-track-list" tag=35 parent=29 index=3 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "6:45"
+#30 updateComponent surface="gallery-track-list" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Focus Flow"
+#state dataModel "{\"playlistName\":\"Focus Flow\",\"tracks\":[{\"number\":1,\"art\":\"https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=50&h=50&fit=crop\",\"title\":\"Weightless\",\"artist\":\"Marconi Union\",\"duration\":\"8:09\"},{\"number\":2,\"art\":\"https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=50&h=50&fit=crop\",\"title\":\"Clair de Lune\",\"artist\":\"Debussy\",\"duration\":\"5:12\"},{\"number\":3,\"art\":\"https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=50&h=50&fit=crop\",\"title\":\"Ambient Light\",\"artist\":\"Brian Eno\",\"duration\":\"6:45\"}]}"
+#state actions {}
+""",
+        """v1_0.examples.user-profile""" to """#0 createSurface surface="gallery-user-profile"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-user-profile" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-user-profile" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-user-profile" tag=3 parent=2 index=0 view="KRImageView"
+  props:
+    "borderRadius" = "20"
+    "height" = 40
+    "margin" = 8
+    "resizeMode" = "cover"
+    "src" = ""
+    "width" = 40
+#4 createComponent surface="gallery-user-profile" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#5 createComponent surface="gallery-user-profile" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#6 createComponent surface="gallery-user-profile" tag=6 parent=4 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#7 createComponent surface="gallery-user-profile" tag=7 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#8 createComponent surface="gallery-user-profile" tag=8 parent=2 index=3 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#9 createComponent surface="gallery-user-profile" tag=9 parent=8 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#10 createComponent surface="gallery-user-profile" tag=10 parent=9 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#11 createComponent surface="gallery-user-profile" tag=11 parent=9 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Followers"
+#12 createComponent surface="gallery-user-profile" tag=12 parent=8 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#13 createComponent surface="gallery-user-profile" tag=13 parent=12 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#14 createComponent surface="gallery-user-profile" tag=14 parent=12 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Following"
+#15 createComponent surface="gallery-user-profile" tag=15 parent=8 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#16 createComponent surface="gallery-user-profile" tag=16 parent=15 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#17 createComponent surface="gallery-user-profile" tag=17 parent=15 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Posts"
+#18 createComponent surface="gallery-user-profile" tag=19 parent=2 index=4 view="KRView"
+  props:
+    "alignItems" = "center"
+    "backgroundColor" = "4294309365"
+    "borderColor" = "4291611852"
+    "borderRadius" = "6"
+    "borderWidth" = "1"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8
+    "padding" = 10
+    "paddingLeft" = 16
+    "paddingRight" = 16
+    "touchEnable" = 1
+#19 createComponent surface="gallery-user-profile" tag=18 parent=19 index=0 view="KRRichTextView"
+  props:
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 0
+    "text" = ""
+#20 updateData surface="gallery-user-profile"
+  data:
+    "avatar" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
+    "bio" = "Product Designer at Tech Co. Creating delightful experiences."
+    "followText" = "Follow"
+    "followers" = 12400
+    "following" = 892
+    "name" = "Sarah Chen"
+    "posts" = 347
+    "username" = "@sarahchen"
+#21 updateComponent surface="gallery-user-profile" tag=3 view="KRImageView"
+  props:
+    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop"
+#22 updateComponent surface="gallery-user-profile" tag=5 view="KRRichTextView"
+  props:
+    "text" = "Sarah Chen"
+#23 updateComponent surface="gallery-user-profile" tag=6 view="KRRichTextView"
+  props:
+    "text" = "@sarahchen"
+#24 updateComponent surface="gallery-user-profile" tag=7 view="KRRichTextView"
+  props:
+    "text" = "Product Designer at Tech Co. Creating delightful experiences."
+#25 updateComponent surface="gallery-user-profile" tag=10 view="KRRichTextView"
+  props:
+    "text" = "12,400"
+#26 updateComponent surface="gallery-user-profile" tag=13 view="KRRichTextView"
+  props:
+    "text" = "892"
+#27 updateComponent surface="gallery-user-profile" tag=16 view="KRRichTextView"
+  props:
+    "text" = "347"
+#28 updateComponent surface="gallery-user-profile" tag=18 view="KRRichTextView"
+  props:
+    "text" = "Follow"
+#state dataModel "{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&h=150&fit=crop\",\"name\":\"Sarah Chen\",\"username\":\"@sarahchen\",\"bio\":\"Product Designer at Tech Co. Creating delightful experiences.\",\"followers\":12400,\"following\":892,\"posts\":347,\"followText\":\"Follow\"}"
+#state actions {"19": "{\"event\":{\"name\":\"follow\",\"context\":{}}}"}
+""",
+        """v1_0.examples.weather-current""" to """#0 createSurface surface="gallery-weather-current"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="gallery-weather-current" tag=1 index=0 view="KRView"
   props:
@@ -22162,6 +28867,7 @@ internal object A2UIGoldenBaseline {
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "flex" = 1
     "flexDirection" = "column"
 #11 createComponent surface="gallery-weather-current" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
@@ -22178,7 +28884,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### ☀️"
+    "text" = "☀️"
 #13 createComponent surface="gallery-weather-current" tag=16 parent=13 index=2 view="KRRichTextView"
   props:
     "__textAlignPostLayout" = "center"
@@ -22191,6 +28897,7 @@ internal object A2UIGoldenBaseline {
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "flex" = 1
     "flexDirection" = "column"
 #15 createComponent surface="gallery-weather-current" tag=18 parent=17 index=0 view="KRRichTextView"
   props:
@@ -22207,7 +28914,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### ☀️"
+    "text" = "☀️"
 #17 createComponent surface="gallery-weather-current" tag=20 parent=17 index=2 view="KRRichTextView"
   props:
     "__textAlignPostLayout" = "center"
@@ -22220,6 +28927,7 @@ internal object A2UIGoldenBaseline {
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "flex" = 1
     "flexDirection" = "column"
 #19 createComponent surface="gallery-weather-current" tag=22 parent=21 index=0 view="KRRichTextView"
   props:
@@ -22236,7 +28944,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### ⛅"
+    "text" = "⛅"
 #21 createComponent surface="gallery-weather-current" tag=24 parent=21 index=2 view="KRRichTextView"
   props:
     "__textAlignPostLayout" = "center"
@@ -22249,6 +28957,7 @@ internal object A2UIGoldenBaseline {
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "flex" = 1
     "flexDirection" = "column"
 #23 createComponent surface="gallery-weather-current" tag=26 parent=25 index=0 view="KRRichTextView"
   props:
@@ -22265,7 +28974,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### ☀️"
+    "text" = "☀️"
 #25 createComponent surface="gallery-weather-current" tag=28 parent=25 index=2 view="KRRichTextView"
   props:
     "__textAlignPostLayout" = "center"
@@ -22278,6 +28987,7 @@ internal object A2UIGoldenBaseline {
   props:
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "flex" = 1
     "flexDirection" = "column"
 #27 createComponent surface="gallery-weather-current" tag=30 parent=29 index=0 view="KRRichTextView"
   props:
@@ -22294,7 +29004,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### ☀️"
+    "text" = "☀️"
 #29 createComponent surface="gallery-weather-current" tag=32 parent=29 index=2 view="KRRichTextView"
   props:
     "__textAlignPostLayout" = "center"
@@ -22316,6 +29026,159 @@ internal object A2UIGoldenBaseline {
   props:
     "text" = "Clear skies with light breeze"
 #state dataModel "{\"tempHigh\":72,\"tempLow\":58,\"location\":\"Austin, TX\",\"description\":\"Clear skies with light breeze\",\"forecast\":[{\"date\":\"2025-12-16\",\"icon\":\"☀️\",\"temp\":74},{\"date\":\"2025-12-17\",\"icon\":\"☀️\",\"temp\":76},{\"date\":\"2025-12-18\",\"icon\":\"⛅\",\"temp\":71},{\"date\":\"2025-12-19\",\"icon\":\"☀️\",\"temp\":73},{\"date\":\"2025-12-20\",\"icon\":\"☀️\",\"temp\":75}]}"
+#state actions {}
+""",
+        """v1_0.examples.workout-summary""" to """#0 createSurface surface="gallery-workout-summary"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="gallery-workout-summary" tag=1 index=0 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1 solid 4292927712"
+    "borderRadius" = "12"
+    "boxShadow" = "0 1 2 436207616 0"
+    "flexDirection" = "column"
+    "margin" = 0
+    "padding" = 16
+    "wrapperBoxShadowView" = 1
+#2 createComponent surface="gallery-workout-summary" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "flexDirection" = "column"
+#3 createComponent surface="gallery-workout-summary" tag=3 parent=2 index=0 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+#4 createComponent surface="gallery-workout-summary" tag=4 parent=3 index=0 view="KRRichTextView"
+  props:
+    "fontSize" = 20.0
+    "margin" = 8
+    "text" = ""
+    "textAlign" = "center"
+    "width" = 24
+#5 createComponent surface="gallery-workout-summary" tag=5 parent=3 index=1 view="KRRichTextView"
+  props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = "### Workout Complete"
+#6 createComponent surface="gallery-workout-summary" tag=6 parent=2 index=1 view="KRView"
+  props:
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4292927712"
+    "height" = 1
+    "marginBottom" = 8
+    "marginTop" = 8
+#7 createComponent surface="gallery-workout-summary" tag=7 parent=2 index=2 view="KRView"
+  props:
+    "alignContent" = "flex-start"
+    "alignSelf" = "stretch"
+    "flexDirection" = "row"
+    "flexWrap" = "wrap"
+    "justifyContent" = "space-around"
+#8 createComponent surface="gallery-workout-summary" tag=8 parent=7 index=0 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#9 createComponent surface="gallery-workout-summary" tag=9 parent=8 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#10 createComponent surface="gallery-workout-summary" tag=10 parent=8 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Duration"
+#11 createComponent surface="gallery-workout-summary" tag=11 parent=7 index=1 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#12 createComponent surface="gallery-workout-summary" tag=12 parent=11 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = ""
+#13 createComponent surface="gallery-workout-summary" tag=13 parent=11 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Calories"
+#14 createComponent surface="gallery-workout-summary" tag=14 parent=7 index=2 view="KRView"
+  props:
+    "alignItems" = "center"
+    "alignSelf" = "stretch"
+    "flex" = 1
+    "flexDirection" = "column"
+#15 createComponent surface="gallery-workout-summary" tag=15 parent=14 index=0 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4279900698"
+    "fontSize" = 16.0
+    "margin" = 8
+    "text" = " km"
+#16 createComponent surface="gallery-workout-summary" tag=16 parent=14 index=1 view="KRRichTextView"
+  props:
+    "__textAlignPostLayout" = "center"
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = "Distance"
+#17 createComponent surface="gallery-workout-summary" tag=17 parent=2 index=3 view="KRRichTextView"
+  props:
+    "alignSelf" = "stretch"
+    "color" = "4284900966"
+    "fontSize" = 13.0
+    "margin" = 8
+    "text" = ""
+#18 updateData surface="gallery-workout-summary"
+  data:
+    "calories" = 385
+    "date" = "2025-12-15T07:30:00Z"
+    "distance" = 5.2
+    "duration" = "32:15"
+    "icon" = "favorite"
+    "workoutType" = "Morning Run"
+#19 updateComponent surface="gallery-workout-summary" tag=4 view="KRRichTextView"
+  props:
+    "text" = "❤"
+#20 updateComponent surface="gallery-workout-summary" tag=9 view="KRRichTextView"
+  props:
+    "text" = "32:15"
+#21 updateComponent surface="gallery-workout-summary" tag=12 view="KRRichTextView"
+  props:
+    "text" = "385"
+#22 updateComponent surface="gallery-workout-summary" tag=15 view="KRRichTextView"
+  props:
+    "text" = "5.2 km"
+#23 updateComponent surface="gallery-workout-summary" tag=17 view="KRRichTextView"
+  props:
+    "text" = "Monday, Dec 15 at 7:30 AM"
+#state dataModel "{\"icon\":\"favorite\",\"workoutType\":\"Morning Run\",\"duration\":\"32:15\",\"calories\":385,\"distance\":5.2,\"date\":\"2025-12-15T07:30:00Z\"}"
 #state actions {}
 """,
         """v1_0.formal.component.audioplayer.1_audioplayer_literal_url""" to """#0 createSurface surface="test-audio-literal"
@@ -24318,28 +31181,32 @@ internal object A2UIGoldenBaseline {
     "items" = [{"text": "1. First item from /items"}, {"text": "2. Second item from /items"}, {"text": "3. Third item from /items"}, {"text": "4. Fourth item from /items"}]
 #4 createComponent surface="test-col-template" tag=4 parent=2 index=0 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "1. First item from /items"
 #5 createComponent surface="test-col-template" tag=5 parent=2 index=1 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "2. Second item from /items"
 #6 createComponent surface="test-col-template" tag=6 parent=2 index=2 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "3. Third item from /items"
 #7 createComponent surface="test-col-template" tag=7 parent=2 index=3 view="KRRichTextView"
   props:
+    "alignSelf" = "stretch"
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "4. Fourth item from /items"
 #state dataModel "{\"items\":[{\"text\":\"1. First item from /items\"},{\"text\":\"2. Second item from /items\"},{\"text\":\"3. Third item from /items\"},{\"text\":\"4. Fourth item from /items\"}]}"
 #state actions {}
 """,
@@ -25918,7 +32785,7 @@ internal object A2UIGoldenBaseline {
     "borderRadius" = "20"
     "height" = 40
     "margin" = 8
-    "src" = ""
+    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop"
     "width" = 40
 #6 createComponent surface="test-list-template" tag=10 parent=8 index=1 view="KRView"
   props:
@@ -25932,14 +32799,14 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "##### "
+    "text" = "##### Alice"
 #8 createComponent surface="test-list-template" tag=12 parent=10 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "Engineer"
 #9 createComponent surface="test-list-template" tag=13 parent=2 index=1 view="KRView"
   props:
     "alignContent" = "flex-start"
@@ -25952,7 +32819,7 @@ internal object A2UIGoldenBaseline {
     "borderRadius" = "20"
     "height" = 40
     "margin" = 8
-    "src" = ""
+    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop"
     "width" = 40
 #11 createComponent surface="test-list-template" tag=15 parent=13 index=1 view="KRView"
   props:
@@ -25966,14 +32833,14 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "##### "
+    "text" = "##### Bob"
 #13 createComponent surface="test-list-template" tag=17 parent=15 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "Designer"
 #14 createComponent surface="test-list-template" tag=18 parent=2 index=2 view="KRView"
   props:
     "alignContent" = "flex-start"
@@ -25986,7 +32853,7 @@ internal object A2UIGoldenBaseline {
     "borderRadius" = "20"
     "height" = 40
     "margin" = 8
-    "src" = ""
+    "src" = "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop"
     "width" = 40
 #16 createComponent surface="test-list-template" tag=20 parent=18 index=1 view="KRView"
   props:
@@ -26000,14 +32867,14 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "##### "
+    "text" = "##### Carol"
 #18 createComponent surface="test-list-template" tag=22 parent=20 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "Manager"
 #state dataModel "{\"people\":[{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop\",\"name\":\"Alice\",\"role\":\"Engineer\"},{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop\",\"name\":\"Bob\",\"role\":\"Designer\"},{\"avatar\":\"https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=300&h=300&fit=crop\",\"name\":\"Carol\",\"role\":\"Manager\"}]}"
 #state actions {}
 """,
@@ -26210,28 +33077,36 @@ internal object A2UIGoldenBaseline {
     "tags" = [{"label": "Kotlin"}, {"label": "Compose"}, {"label": "iOS"}, {"label": "A2UI"}]
 #4 createComponent surface="test-row-template" tag=4 parent=2 index=0 view="KRRichTextView"
   props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "Kotlin"
 #5 createComponent surface="test-row-template" tag=5 parent=2 index=1 view="KRRichTextView"
   props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "Compose"
 #6 createComponent surface="test-row-template" tag=6 parent=2 index=2 view="KRRichTextView"
   props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "iOS"
 #7 createComponent surface="test-row-template" tag=7 parent=2 index=3 view="KRRichTextView"
   props:
+    "__textInRowPostLayout" = "true"
+    "alignSelf" = "stretch"
     "color" = "4284900966"
     "fontSize" = 13.0
     "margin" = 8
-    "text" = ""
+    "text" = "A2UI"
 #state dataModel "{\"tags\":[{\"label\":\"Kotlin\"},{\"label\":\"Compose\"},{\"label\":\"iOS\"},{\"label\":\"A2UI\"}]}"
 #state actions {}
 """,
@@ -27663,7 +34538,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "##### "
+    "text" = ""
 #5 createComponent surface="test-text-format-date" tag=5 parent=2 index=2 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
@@ -27932,7 +34807,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__textFieldBindingPath" = "email"
     "alignSelf" = "stretch"
-    "border" = "1 solid 4291611852"
+    "border" = "1 solid 4292030255"
     "borderRadius" = "4"
     "height" = 44
     "padding" = 8
@@ -27943,11 +34818,9 @@ internal object A2UIGoldenBaseline {
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
-    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "opacity" = 0.0
-    "text" = ""
+    "text" = "Please enter a valid email address"
 #7 createComponent surface="test-tf-regexp" tag=8 parent=2 index=1 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28102,7 +34975,7 @@ internal object A2UIGoldenBaseline {
 #state actions {}
 """,
         """v1_0.formal.extension.01_string_return.1_custom_greeting""" to """#0 createSurface surface="cf-str-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-str-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28132,18 +35005,18 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### Hello, World!"
+    "text" = ""
 #5 updateData surface="cf-str-1"
   data:
     "userName" = "Kuikly"
 #6 updateComponent surface="cf-str-1" tag=4 view="KRRichTextView"
   props:
-    "text" = "### Hello, Kuikly!"
+    "text" = "Hello, Kuikly!"
 #state dataModel "{\"userName\":\"Kuikly\"}"
 #state actions {}
 """,
         """v1_0.formal.extension.01_string_return.2_custom_format_phone""" to """#0 createSurface surface="cf-str-2"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-str-2" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28173,18 +35046,18 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "#### "
+    "text" = ""
 #5 updateData surface="cf-str-2"
   data:
     "rawPhone" = "13800001234"
 #6 updateComponent surface="cf-str-2" tag=4 view="KRRichTextView"
   props:
-    "text" = "#### 138-0000-1234"
+    "text" = "138-0000-1234"
 #state dataModel "{\"rawPhone\":\"13800001234\"}"
 #state actions {}
 """,
         """v1_0.formal.extension.01_web_view.1_web_source""" to """#0 createSurface surface="cc-web-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_components_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cc-web-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28215,14 +35088,14 @@ internal object A2UIGoldenBaseline {
     "fontSize" = 13.0
     "margin" = 8
     "text" = "通过 source 属性加载网页内容"
-#5 createComponent surface="cc-web-1" tag=5 parent=2 index=2 view="A2UIWeb"
+#5 createComponent surface="cc-web-1" tag=5 parent=2 index=2 view="GoldenA2UIWeb"
   props:
     "source" = "https://framework.tds.qq.com/"
 #state dataModel "{}"
 #state actions {}
 """,
         """v1_0.formal.extension.02_boolean_return.1_custom_is_vip""" to """#0 createSurface surface="cf-bool-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-bool-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28283,13 +35156,13 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "当前 userLevel = ，isVip 返回 false"
+    "text" = ""
 #9 updateData surface="cf-bool-1"
   data:
     "userLevel" = 5
 #10 updateComponent surface="cf-bool-1" tag=6 view="KRRichTextView"
   props:
-    "text" = "当前 userLevel = 5，isVip 返回 true"
+    "text" = "true"
 #11 updateComponent surface="cf-bool-1" tag=8 view="KRRichTextView"
   props:
     "height" = 0.0
@@ -28303,7 +35176,7 @@ internal object A2UIGoldenBaseline {
 #state actions {"5": "{\"event\":{\"name\":\"enterVipZone\",\"context\":{\"level\":5}}}"}
 """,
         """v1_0.formal.extension.02_my_view.1_my_view""" to """#0 createSurface surface="cc-my-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_components_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cc-my-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28334,7 +35207,7 @@ internal object A2UIGoldenBaseline {
     "fontSize" = 13.0
     "margin" = 8
     "text" = "自定义简单视图，支持 text 和 textColor 属性"
-#5 createComponent surface="cc-my-1" tag=5 parent=2 index=2 view="MyA2UIView"
+#5 createComponent surface="cc-my-1" tag=5 parent=2 index=2 view="GoldenMyA2UIView"
   props:
     "text" = "Hello from MyA2UIView! 🎉"
     "textColor" = "4284612846"
@@ -28342,7 +35215,7 @@ internal object A2UIGoldenBaseline {
 #state actions {}
 """,
         """v1_0.formal.extension.03_number_return.1_custom_calculate_discount""" to """#0 createSurface surface="cf-num-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-num-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28387,19 +35260,19 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "### 0"
+    "text" = ""
 #7 updateData surface="cf-num-1"
   data:
     "discountRate" = 0.7
     "originalPrice" = 199
 #8 updateComponent surface="cf-num-1" tag=6 view="KRRichTextView"
   props:
-    "text" = "### 139.3"
+    "text" = "139.3"
 #state dataModel "{\"originalPrice\":199,\"discountRate\":0.7}"
 #state actions {}
 """,
         """v1_0.formal.extension.04_void_action.1_custom_log_event""" to """#0 createSurface surface="cf-void-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-void-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28452,10 +35325,10 @@ internal object A2UIGoldenBaseline {
   data:
     "eventData" = "custom_function_demo"
 #state dataModel "{\"eventData\":\"custom_function_demo\"}"
-#state actions {"5": "{\"functionCall\":{\"@call\":\"logEvent\",\"args\":{\"event\":\"button_click\",\"data\":\"custom_function_demo\"}}}"}
+#state actions {"5": "{\"functionCall\":null}"}
 """,
         """v1_0.formal.extension.05_args_passing.1_custom_build_summary""" to """#0 createSurface surface="cf-args-1"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="custom_functions_catalog_v1_0.json"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="cf-args-1" tag=1 index=0 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -28485,7 +35358,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = "项目「Unknown」当前状态: unknown，共 0 个任务"
+    "text" = ""
 #5 updateData surface="cf-args-1"
   data:
     "project" = {"name": "KuiklyUI", "status": "active", "taskCount": 42}
@@ -28522,7 +35395,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = 87
+    "text" = "87"
 #5 createComponent surface="pr2-mixin-keys-surface" tag=4 parent=1 index=2 view="KRRichTextView"
   props:
     "__accessibility" = "Letter grade derived from the score via a host-registered custom function"
@@ -28584,7 +35457,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = 3.5
+    "text" = "3.5"
 #9 createComponent surface="pr3-inline-datamodel-surface" tag=12 parent=3 index=1 view="KRView"
   props:
     "alignContent" = "flex-start"
@@ -28614,7 +35487,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = 2.8
+    "text" = "2.8"
 #13 createComponent surface="pr3-inline-datamodel-surface" tag=16 parent=3 index=2 view="KRView"
   props:
     "alignContent" = "flex-start"
@@ -28644,7 +35517,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = 4.2
+    "text" = "4.2"
 #state dataModel "{\"cart\":{\"title\":\"Your cart\",\"items\":[{\"name\":\"Espresso\",\"price\":3.5},{\"name\":\"Croissant\",\"price\":2.8},{\"name\":\"Tea latte\",\"price\":4.2}]}}"
 #state actions {}
 """,
