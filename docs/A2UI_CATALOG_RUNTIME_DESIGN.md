@@ -117,7 +117,7 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 
 | 检查 | 实际结果 |
 | --- | --- |
-| `:a2ui:testDebugUnitTest` | 216 项，214 通过、2 失败；失败为 `A2UIFormalGoldenHostTest` 和 `A2UIGoldenTest` |
+| `:a2ui:testDebugUnitTest` | 2026-12-02 重建语料后实际执行：216 项，215 通过、1 失败；仅 `A2UIGoldenTest.corpus_matchesBaseline` 未通过 |
 | `:a2ui-render-android:compileDebugKotlin` | 通过 |
 | Android 原生单测 | 模块不存在 `testDebugUnitTest` 任务，未声明通过 |
 | iOS | 主代理已验证 Swift 语法；原生代理报告阶段版本 Pods arm64 simulator 构建成功。未复验最终版本整包、平台桥链接或设备行为 |
@@ -131,11 +131,41 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 
 ### Golden 阻塞与下一步
 
-现有 `A2UIGoldenCorpus.kt` 仍包含迁移前“扩展 catalog 默认且包含全部基础组件”的输入，新严格注册正确拒绝该旧用法，因此正式扩展 Golden 不能产生原快照。基线还包含以前未知函数/失败 checks 的放行行为，以及完整组件图修复前的布局结果。
+2026-12-02 已修复官方 `native-grid.json` 的离线上下文：harness `contracts/fixtures/catalogs/v0_9-native-grid.json` 是完整基础能力加 CustomGrid/CustomSlider 的隔离 JSON 测试契约；`scripts/lib/fixture-catalogs.mjs` 仅按已登记的官方 archive 路径选择，消息 ID 必须一致。未知字段、错误类型、非法子引用和未知组件均拒绝；任意 customComponents 元数据不能启用 profile；1.0 上下文不改变。新增五组正负回归通过，官方归档内容不变。
 
-调用标准 Golden 生成流程后，fixture 扫描已修正为不将 `a2ui_catalogs/` 的契约 JSON 作为 UI 消息语料，并同步三端正式资产副本。但生成被已有 `androidAppForTest/src/main/assets/v0_9/a2ui_examples/native-grid.json` 的实际缺陷阻塞：`CustomSlider` 不属于该文件声明的 `custom_components_catalog.json`。该缺陷不通过改白名单、跳过验证或直接接受新基线处理。
+此前把该示例归因为自身缺陷是不正确的：它引用官方 0.9 basic ID，官方宿主实际注册 API-built 扩展 DemoCatalog。本项目仅在测试侧将该契约等价表达为 JSON，不向客户端增加 Builder。
 
-关闭完整验收需要先为该历史 fixture 明确合法组件契约或修正它的声明，再重新运行标准 Golden 生成，核对所有 1.0 差异，最后以既有 `golden --accept` 流程更新审阅过的基线。本轮没有直接接受或绕过 Golden 基线。
+fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8 expect-invalid，defect 为 0。标准 `ka2ui golden` 已重建 420 条输入，`golden --check` 通过。正式扩展由“扩展默认包含 basic”改为“基础默认加显式 override”的输入现已同步，`A2UIFormalGoldenHostTest` 两项均通过；解析冒烟、非空、确定性与分块一致性均通过。
+
+剩余唯一 Kotlin 失败为基线比较，并非 native-grid 校验失败：
+
+- **87 条语料缺少基线**：44 条 0.9、43 条 1.0，包含去编号后的示例 ID、scaffold 和 native-grid。缺少基线不等同于对应内容全是新增。
+- **37 个旧基线 ID 不在当前语料**：36 个带编号的 0.9 examples，另一个为 1.0 `04_weather-current`；新语料使用不带编号的名称。没有删除锁记录或自动重命名基线。
+- **兼容锁独立失败**：36 个原路径均有去编号后的对应文件，其中 33 个与锁记录逐字节相同，`task-card`、`workout-summary`、`stats-card` 三个 SHA-256 不同。缺失报错包含身份迁移和真实内容变化，不能笼统说文件消失，也不能仅去掉编号就当作锁已通过。
+- **17 条共有语料快照漂移**：8 条正式自定义组件/函数默认 catalog 变为基础 ID；2 条数字文本输出从数值变为字符串；3 条 Column/Row 模板布局属性变化；1 条 List 模板头像由空 src 变为 URL；2 条 TextField checks 边框颜色变化；1 条 formatDate 在数据到达前首次输出由 `##### ` 变为空。这些仅是首处差异，不能代替完整末态审查或声明全部预期。
+
+`A2UIGoldenTest` 已改为在同一次失败中汇总缺基线、旧 ID 缺失和所有共有快照漂移；精确 ID 集合及逐字比较要求未降低。完整差异保存在标准 Gradle XML/HTML 报告中。本轮没有调用 `golden --accept`，没有修改 `A2UIGoldenBaseline.kt`、兼容锁或官方 archive。
+
+后续应先审阅旧例身份/三份内容变化，明确保留锁身份还是进行受审查的锁迁移；核对新增用例完整快照与 17 条漂移，包括日期后续刷新、checks 失败传播和原生布局。消除真实错误、确认预期变化后再使用标准接受流程。不能以自动接受基线或豁免兼容锁修复验收。
+
+### 官方 0.9 Native Grid 示例的 Catalog 来源
+
+核查本地官方仓库 `a2ui` main 提交 `b4f91c26f`，并在线确认官方 `catalogs/basic/v0_9/examples/native-grid.json`。本地官方原件与 Android archive 拷贝逐字节一致。本结论针对该版本源码，不将当前 main 实现外推为全部历史 0.9 release。
+
+1. 示例顶层 `customComponents: [CustomGrid, CustomSlider]` 是 demo/test 包装元数据，不是线上 A2UI envelope，也不是完整 catalog 定义。消息内默认 ID 为 `https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json`。
+2. Angular 的 `typescript/renderers/angular/a2ui_explorer/src/app/demo-catalog.ts` 将 BASIC_COMPONENTS、customSliderComponentDeclaration、customGridComponentDeclaration 合成一个 `AngularCatalog`，沿用该 0.9 basic ID；`demo.component.ts` 注入 DemoCatalog，renderer service 用它构造 MessageProcessor。Lit 的 `demo-catalog.ts` 与 `local-gallery.ts` 采用相同方式。
+3. 自定义 entry 不只是原生 creator：CustomSlider 的 API 用 Zod 声明 label/value/min/max 动态属性，CustomGrid 声明 title/description/ChildList，并绑定真实组件实现。MessageProcessor 按消息 ID 选中已注册 DemoCatalog，PayloadValidator 对已知 entry 调用 schema.safeParse。它们不依赖“未知组件自动放行”才能渲染。demo 默认验证仍较宽松，不能据此宣称所有额外字段被严格拒绝。
+4. 官方 `specification/scripts/validate.py` 有单独的 fixture 机制：读取顶层 customComponents，扩展当前 basic catalog 的 anyComponent，并允许声明的 custom 类型携带额外属性。该机制不导入 Angular/Lit 真实属性 schema，因此只能证明 fixture 级兼容，不能替代真实 custom 契约校验。
+5. 修复前本地 harness 的 0.9 context 固定将 catalog.json 映射到未扩展官方 basic，未注入官方 DemoCatalog 的等价契约，复现得到四个组件成员错误：一个 CustomGrid、三个 CustomSlider。现已仅为已登记 archive 文件加载隔离 JSON profile，不动态采信 doc.customComponents；普通 basic 上下文不变。
+6. 直接使用 contracts 内不完整的 pinned schema 根会缺少 0.9 server_to_client.json；harness wrapper 默认使用配置的外部官方源。本轮测试使用完整官方 0.9 schema。复现时应明确来源，不能将缺 schema 与缺组件契约混为一谈。
+
+0.9 协议明确 catalogId 是标识符，不要求存在可下载 JSON 文件；合法来源可以是 API-built catalog、内联定义或预配置 JSON，双方仍须约定同一 ID 对应同一契约。官方 demo 只注册其扩展版 0.9 catalog，不能据此让生产客户端将未扩展 basic 与扩展版以相同 ID 同时注册。建议生产能力使用独立业务 ID；保留官方 archive 时，可在隔离的 fixture profile 中复现其 API-built 同 ID catalog，不能污染全局 basic。
+
+后续修复优先采用明确的 0.9 demo fixture profile：从官方自定义 API 导出或等价维护真实 schema，连同 basic 构造自包含 DemoCatalog，并关联到已知示例来源。若复刻官方 customComponents 宽松验证模式，必须标为 fixture-only，不将不可信 metadata 直接变成客户端运行能力、不关闭正式 1.0 的成员/属性/身份校验。
+
+本工程明确选择 JSON-only Catalog 契约：只从受审查的 JSON 文件加载、校验并注册，不实现客户端 CatalogBuilder、程序式 schema 构造或从组件/函数注册表自动拼装 Catalog。平台文件/资源读取、统一 JSON 文本传递、由文件生成的 bundled Kotlin 文档均属于同一加载链路，不新增多套等价客户端入口。组件 creator/measurer 与函数 handler 只绑定已注册契约中的精确身份，不构成契约来源。
+
+官方协议允许 API-built Catalog，但这不是本项目需要实现的客户端能力。历史官方 demo 通过隔离的测试 JSON 契约复现，不能为测试向客户端引入 Builder，也不能直接采信任意 customComponents 元数据。规范源位于 harness 的 AGENTS.md、templates/rules/_common/00-constitution.md 和 a2ui-protocol.md，通过标准 sync-rules 下发。
 
 ### 当前能力边界
 
