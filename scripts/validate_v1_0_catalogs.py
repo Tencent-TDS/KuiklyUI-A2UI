@@ -12,7 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOGS_DIR = ROOT / "catalogs"
-SPEC_ROOT = Path(os.environ.get("A2UI_SPEC_ROOT", "/Users/etkm/git_a2ui/a2ui"))
+SPEC_ROOT = Path(os.environ.get("A2UI_SPEC_ROOT", str(ROOT.parent / "ka2ui-harness/contracts/protocol")))
 
 
 def read_json(path: Path) -> dict:
@@ -71,13 +71,52 @@ def close_style_objects(node) -> None:
             close_style_objects(item)
 
 
+CUSTOM_COMPONENTS = ("A2UIWeb", "MyA2UIView")
+CUSTOM_FUNCTIONS = ("getGreeting", "formatPhone", "isVip", "calculateDiscount", "logEvent", "buildSummary", "fetchUser")
+BUNDLED_KOTLIN = ROOT / "a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/catalog/A2UIBundledCatalogs.kt"
+
+
+def refs(value):
+    if isinstance(value, list):
+        for item in value:
+            yield from refs(item)
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key == "$ref" and isinstance(item, str):
+                yield item
+            else:
+                yield from refs(item)
+
+
+def retain_leaf_defs(catalog: dict, definitions: dict) -> None:
+    pending = list(refs([catalog["components"], catalog["functions"]]))
+    retained = {}
+    while pending:
+        reference = pending.pop()
+        if not reference.startswith("#/$defs/"):
+            continue
+        name = reference.split("/", 2)[2]
+        if name in retained:
+            continue
+        if name in {"anyComponent", "anyFunction"}:
+            raise ValueError(f"Catalog leaf must not reference union: {reference}")
+        if name not in definitions:
+            raise ValueError(f"Missing local definition: {reference}")
+        retained[name] = copy.deepcopy(definitions[name])
+        pending.extend(refs(retained[name]))
+    catalog["$defs"] = retained
+
+
 def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
     extension = relative_refs(extension)
-    catalog = copy.deepcopy(basic)
+    styled = filename == "kuikly_a2ui_catalog_v1_0.json"
+    catalog = copy.deepcopy(basic) if styled else {
+        "components": {}, "functions": {}, "$defs": {}
+    }
     for key in ("$schema", "$id", "title", "description", "catalogId"):
         catalog[key] = extension[key]
     catalog["protocolVersion"] = "1.0"
-    if filename == "kuikly_a2ui_catalog_v1_0.json":
+    if styled:
         catalog["description"] = "Materialized official A2UI 1.0 basic catalog with optional Kuikly styles, merged closed text-style leaves, and registered custom Icon names and sizes."
         common = copy.deepcopy(extension["$defs"]["KuiklyCommonStyles"])
         text = copy.deepcopy(extension["$defs"]["KuiklyTextStyles"])
@@ -99,59 +138,129 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
             definition.setdefault("properties", {})["styles"] = {"$ref": f"#/$defs/{style}"}
         catalog["components"]["Icon"]["properties"]["name"]["oneOf"][0].pop("enum", None)
         catalog["components"]["Icon"]["properties"]["size"] = {"type": "number", "minimum": 0}
+    elif filename == "custom_components_catalog_v1_0.json":
+        catalog["description"] = "A2UI 1.0 custom component leaf catalog: A2UIWeb and MyA2UIView. Basic components and functions are not included."
+        for name in CUSTOM_COMPONENTS:
+            catalog["components"][name] = component_leaf(extension["components"][name])
+        catalog["instructions"] = "Use a basic catalog as the surface default. Select this catalog on A2UIWeb and MyA2UIView with @catalogId."
+        retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
+    elif filename == "custom_functions_catalog_v1_0.json":
+        catalog["description"] = "A2UI 1.0 custom function leaf catalog: getGreeting, formatPhone, isVip, calculateDiscount, logEvent, buildSummary, and fetchUser. Basic components and functions are not included."
+        for name in CUSTOM_FUNCTIONS:
+            definition = copy.deepcopy(extension["functions"][name])
+            definition.pop("unevaluatedProperties", None)
+            definition["allowedCallers"] = "rendererOnly" if name in {"logEvent", "fetchUser"} else "rendererOrAgent"
+            if name == "fetchUser":
+                definition["description"] = "Fetches a user through the agent-side RPC host. Schema-only registration; renderer-originated calls are forwarded to the agent."
+            elif name == "logEvent":
+                definition["requiresUserActivation"] = True
+            elif name == "isVip":
+                definition["description"] = "Returns true when the user's level is at least 3. Returns Boolean, not ValidationResult; use basic numeric for validation checks."
+            catalog["functions"][name] = definition
+        catalog["instructions"] = "Use a basic catalog as the surface default and explicitly set catalogId on each custom function call. formatString belongs to the basic catalog; interpolation cannot call functions in this catalog."
+        retain_leaf_defs(catalog, extension.get("$defs", {}))
     else:
-        for name, definition in extension.get("components", {}).items():
-            if name not in basic["components"]:
-                catalog["components"][name] = component_leaf(definition)
-        for name, definition in extension.get("functions", {}).items():
-            if name not in basic["functions"]:
-                definition = copy.deepcopy(definition)
-                definition.pop("unevaluatedProperties", None)
-                if name != "fetchUser":
-                    definition["allowedCallers"] = "rendererOrAgent"
-                catalog["functions"][name] = definition
-        if filename == "custom_functions_catalog_v1_0.json":
-            catalog["functions"]["fetchUser"] = {
-                "type": "object",
-                "description": "Fetches the requested user through the agent-side RPC host.",
-                "properties": {
-                    "@call": {"const": "fetchUser"},
-                    "args": {
-                        "type": "object",
-                        "properties": {"id": {"$ref": "common_types.json#/$defs/DynamicNumber"}},
-                        "required": ["id"],
-                        "unevaluatedProperties": False,
-                    },
-                },
-                "required": ["@call", "args"],
-                "returnType": "object",
-                "allowedCallers": "agentOnly",
-            }
+        raise ValueError(f"Unsupported catalog product: {filename}")
     for kind, entry in (("components", "anyComponent"), ("functions", "anyFunction")):
-        catalog["$defs"][entry] = {"oneOf": [{"$ref": f"#/{kind}/{name}"} for name in catalog[kind]]}
-        if kind == "components":
+        catalog["$defs"][entry] = {"oneOf": [{"$ref": f"#/{kind}/{name}"} for name in catalog[kind]]} if catalog[kind] else {"not": {}}
+        if kind == "components" and catalog[kind]:
             catalog["$defs"][entry]["discriminator"] = {"propertyName": "component"}
+    validate_references(catalog)
     return catalog
 
 
-def materialize_catalogs() -> None:
+def validate_references(catalog: dict) -> None:
+    for reference in refs(catalog):
+        if reference.startswith("#/"):
+            target = catalog
+            for token in reference[2:].split("/"):
+                target = target[token.replace("~1", "/").replace("~0", "~")]
+        elif not reference.startswith("common_types.json#/$defs/"):
+            raise ValueError(f"Cross-catalog or unsupported reference: {reference}")
+
+
+def kotlin_json_lines(document: dict) -> list[str]:
+    text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+    lines = []
+    for start in range(0, len(text), 8000):
+        literal = json.dumps(text[start:start + 8000], ensure_ascii=False).replace("$", "\\$")
+        lines.append(f"            {literal},")
+    return lines
+
+
+def bundled_kotlin(catalogs: list[dict], common_types: dict | None = None) -> str:
+    names = {
+        "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json": "officialBasicDocument",
+        "kuikly_a2ui_catalog_v1_0.json": "kuiklyBasicDocument",
+        "custom_components_catalog_v1_0.json": "customComponentsDocument",
+        "custom_functions_catalog_v1_0.json": "customFunctionsDocument",
+    }
+    lines = [
+        "// Generated by scripts/validate_v1_0_catalogs.py --materialize; do not edit.",
+        "package com.tencent.kuikly.a2ui.catalog", "", "object A2UIBundledCatalogs {"
+    ]
+    basics, extensions = [], []
+    for catalog in catalogs:
+        name = names[catalog["catalogId"]]
+        (extensions if catalog["catalogId"].startswith("custom_") else basics).append(name)
+        lines.append(f"    val {name}: String =")
+        lines.append("        listOf(")
+        lines.extend(kotlin_json_lines(catalog))
+        lines.append('        ).joinToString("")')
+    lines.append(f"    val basicDocuments: List<String> = listOf({', '.join(basics)})")
+    lines.append(f"    val extensionDocuments: List<String> = listOf({', '.join(extensions)})")
+    lines.extend(["    val documents: List<String> = basicDocuments + extensionDocuments", "}", ""])
+    if common_types is not None:
+        lines.extend(["internal object A2UIBundledCommonTypes {", "    val document: String =", "        listOf("])
+        lines.extend(kotlin_json_lines(common_types))
+        lines.extend(['        ).joinToString("")', "}", ""])
+    return "\n".join(lines)
+
+
+def materialize_catalogs(check: bool = False) -> None:
     basic = read_json(SPEC_ROOT / "catalogs/basic/v1/catalog.json")
     products = [(file, build_catalog(basic, read_json(file), file.name))
                 for file in sorted(CATALOGS_DIR.glob("*_v1_0.json"))]
-    for file, catalog in products:
-        file.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"[BUILT] {file.relative_to(ROOT)}")
+    outputs = [(file, json.dumps(catalog, ensure_ascii=False, indent=2) + "\n")
+               for file, catalog in products]
+    common_types = read_json(SPEC_ROOT / "specification/v1_0/json/common_types.json")
+    outputs.append((BUNDLED_KOTLIN, bundled_kotlin([basic] + [catalog for _, catalog in products], common_types)))
+    asset_roots = (
+        "androidAppForKuiklyPage/src/main/assets", "androidAppForNativePage/src/main/assets", "androidAppForTest/src/main/assets",
+        "iosAppForKuiklyPage/Resources", "iosAppForNativePage/Resources", "iosAppForTest/Resources",
+        "ohosAppForKuiklyPage/entry/src/main/resources/rawfile", "ohosAppForNativePage/entry/src/main/resources/rawfile", "ohosAppForTest/entry/src/main/resources/rawfile",
+    )
+    for root in asset_roots:
+        for file, catalog in products:
+            if file.name.startswith("custom_"):
+                outputs.append((ROOT / root / "a2ui_catalogs" / file.name, json.dumps(catalog, ensure_ascii=False, indent=2) + "\n"))
+    for file, text in outputs:
+        current = file.read_text(encoding="utf-8") if file.is_file() else None
+        if check and current != text:
+            raise ValueError(f"Generated catalog product is stale: {file}")
+        if not check and current != text:
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, encoding="utf-8")
+        print(f"[{'CHECKED' if check else 'BUILT'}] {file.relative_to(ROOT)}")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--materialize", action="store_true", help="rebuild shipped catalogs from the local official basic catalog")
+    parser.add_argument("--materialize", action="store_true", help="rebuild shipped catalogs and bundled Kotlin from the local official basic catalog")
+    parser.add_argument("--check", action="store_true", help="check generated catalogs and bundled Kotlin without writing")
+    parser.add_argument("--references-only", action="store_true", help="validate local reference closure without the harness")
     parser.add_argument("--self-test", action="store_true", help="also run strict offline positive and negative cases")
     parser.add_argument("--file", type=Path, help="validate one catalog document")
     args = parser.parse_args()
     try:
-        if args.materialize:
-            materialize_catalogs()
+        if args.materialize or args.check:
+            materialize_catalogs(check=args.check)
+        files = [args.file.resolve()] if args.file else sorted(CATALOGS_DIR.glob("*_v1_0.json"))
+        for file in files:
+            validate_references(read_json(file))
+        if args.references_only:
+            print(f"[PASS] {len(files)} catalog reference closures")
+            return 0
         entry = ROOT.parent / "ka2ui-harness/scripts/schema.mjs"
         command = ["node", str(entry), "--catalogs"]
         if args.file:

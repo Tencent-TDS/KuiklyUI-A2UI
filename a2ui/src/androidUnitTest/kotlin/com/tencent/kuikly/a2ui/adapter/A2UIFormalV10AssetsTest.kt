@@ -67,13 +67,15 @@ class A2UIFormalV10AssetsTest {
 
     @Test
     fun booleanDemoPreservesRealFunctionValuesAndOfficialValidationThreshold() {
-        val original = A2UICustomFunctionRegistry.lookup("isVip")
-        A2UICustomFunctionRegistry.register("isVip", "boolean|sync")
+        val catalogId = "custom_functions_catalog_v1_0.json"
+        val original = A2UICustomFunctionRegistry.lookupExact("isVip", catalogId)
+        A2UICatalogTestFixtures.bindLocal(catalogId, "isVip", "boolean|sync")
         try {
             val asset = File(root, "a2ui_custom_functions/02_boolean_return/1_custom_is_vip.json")
             val envelopes = JSONObject(asset.readText()).optJSONArray("messages")!!
             val output = mutableListOf<A2UIMessage>()
             val parser = A2UIStreamParser()
+            parser.protocolAdapter.registerCatalog(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customFunctionsDocument)
             parser.protocolAdapter.strictV10 = true
             parser.protocolAdapter.customFunctionInvoker = { name, args, _ ->
                 check(name == "isVip")
@@ -87,13 +89,13 @@ class A2UIFormalV10AssetsTest {
             for (index in 0 until envelopes.length()) parser.feed(envelopes.optJSONObject(index)!!.toString())
             parser.finish()
             val result = Replay(parser, output)
-            assertTrue(result.texts().contains("当前 userLevel = 5，isVip 返回 true"), result.texts().toString())
+            assertTrue(result.texts().contains("true"), result.texts().toString())
             assertTrue(parser.protocolAdapter.evaluateChecksForComponent("vip_btn").isValid)
             output.addAll(parser.protocolAdapter.updateDataModelValue("userLevel", 2))
-            assertTrue(result.texts().contains("当前 userLevel = 2，isVip 返回 false"), result.texts().toString())
+            assertTrue(result.texts().contains("false"), result.texts().toString())
             assertFalse(parser.protocolAdapter.evaluateChecksForComponent("vip_btn").isValid)
         } finally {
-            A2UICustomFunctionRegistry.unregister("isVip")
+            A2UICustomFunctionRegistry.unregister("isVip", catalogId)
             if (original != null) A2UICustomFunctionRegistry.register(original)
         }
     }

@@ -15,8 +15,24 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class A2UIActionDispatchTest {
-    private val catalog = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+    private val catalog = "test:action-contract"
     private val fixedTime = 1709210096789L
+    private val customCatalog = "action_dispatch_functions"
+
+    private fun registerLocalFunction(name: String, returnType: String) {
+        assertTrue(A2UICustomFunctionRegistry.register(name,
+            """{"catalogId":"$customCatalog","name":"$name","returnType":"$returnType","invokeMode":"sync","allowedCallers":"rendererOnly","hasLocalImplementation":true,"implementationOnly":true}"""))
+    }
+
+    private fun registerFunctionCatalog(adapter: A2UIProtocolAdapter) {
+        val functions = listOf("dispatchVoid" to "void", "dispatchInner" to "string", "dispatchOuter" to "string", "dispatchScoped" to "string")
+        val members = functions.associate { (name, type) -> name to mapOf("type" to "object", "properties" to mapOf(
+            "@call" to mapOf("const" to name), "args" to mapOf("type" to "object", "additionalProperties" to true)),
+            "required" to listOf("@call", "args"), "returnType" to type, "allowedCallers" to "rendererOnly") }
+        adapter.catalogs.register(A2UIJsonValue.serializeToJson(mapOf("catalogId" to customCatalog, "protocolVersion" to "1.0",
+            "components" to emptyMap<String, Any?>(), "functions" to members, "\$defs" to mapOf(
+                "anyComponent" to mapOf("not" to emptyMap<String, Any?>()), "anyFunction" to mapOf("oneOf" to members.keys.map { mapOf("\$ref" to "#/functions/$it") }))))!!)
+    }
 
     private fun JSONObject.getString(key: String): String {
         assertTrue(has(key), "Missing JSON field: $key")
@@ -26,9 +42,15 @@ class A2UIActionDispatchTest {
     private fun JSONObject.getJSONArray(key: String) = assertNotNull(optJSONArray(key))
 
     private fun adapter(surface: String = "form-surface", data: Map<String, Any?> = emptyMap()) =
-        A2UIProtocolAdapter().apply {
+        A2UIProtocolAdapter(A2UICatalogTestFixtures.withFunctions(catalog, mapOf(
+            "recordAction" to "void", "countOnce" to "string", "recordTemplate" to "void",
+        ))).apply {
+            A2UICatalogTestFixtures.bindLocal(catalog, "recordAction", "void|sync")
+            A2UICatalogTestFixtures.bindLocal(catalog, "countOnce", "string|sync")
+            A2UICatalogTestFixtures.bindLocal(catalog, "recordTemplate", "void|sync")
             strictV10 = true
             actionClock = { fixedTime }
+            registerFunctionCatalog(this)
             convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
                 "surfaceId" to surface, "catalogId" to catalog, "dataModel" to data,
             )))
@@ -43,7 +65,10 @@ class A2UIActionDispatchTest {
         mapOf("id" to id, "component" to "Button", "child" to "label", "action" to action) + extra
 
     private fun mount(adapter: A2UIProtocolAdapter, action: Map<String, Any?>, extra: Map<String, Any?> = emptyMap()): Int {
-        update(adapter, listOf(button(action, extra), mapOf("id" to "label", "component" to "Text", "text" to "Submit")))
+        update(adapter, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("submit__declared")),
+            button(action, extra), mapOf("id" to "label", "component" to "Text", "text" to "Submit"),
+        ))
         return adapter.getActionTags().single()
     }
 
@@ -116,8 +141,11 @@ class A2UIActionDispatchTest {
             assertEquals(raw, adapter.getActionForTag(tag))
         }
         val adapter = adapter()
-        val tag = mount(adapter, event(null))
-        assertNull(adapter.getDispatchActionForTag(tag), "Explicit null context is not an omitted context")
+        val errors = mutableListOf<Map<String, Any?>>()
+        adapter.onProtocolError = { errors.add(it) }
+        update(adapter, listOf(button(event(null))))
+        assertTrue(adapter.getActionTags().isEmpty())
+        assertEquals("VALIDATION_FAILED", errors.single()["code"])
     }
 
     @Test
@@ -133,8 +161,11 @@ class A2UIActionDispatchTest {
             assertEquals(raw, adapter.getActionForTag(tag))
         }
         val adapter = adapter()
-        val tag = mount(adapter, mapOf("event" to mapOf("name" to "submit", "userMessage" to null)))
-        assertNull(adapter.getDispatchActionForTag(tag))
+        val errors = mutableListOf<Map<String, Any?>>()
+        adapter.onProtocolError = { errors.add(it) }
+        update(adapter, listOf(button(mapOf("event" to mapOf("name" to "submit", "userMessage" to null)))))
+        assertTrue(adapter.getActionTags().isEmpty())
+        assertEquals("VALIDATION_FAILED", errors.single()["code"])
     }
 
     @Test
@@ -171,7 +202,7 @@ class A2UIActionDispatchTest {
     fun removingActionDefinitionRemovesRegistration() {
         val adapter = adapter()
         val tag = mount(adapter, event())
-        update(adapter, listOf(mapOf("id" to "submit__declared", "component" to "Button", "child" to "label")))
+        update(adapter, listOf(mapOf("id" to "submit__declared", "component" to "Text", "text" to "No action")))
         assertNull(adapter.getDispatchActionForTag(tag))
         assertNull(adapter.getActionForTag(tag))
         assertTrue(adapter.getActionTags().isEmpty())
@@ -180,15 +211,15 @@ class A2UIActionDispatchTest {
     @Test
     fun functionCallStaysTopLevelAndDoesNotExecuteInAdapter() {
         val name = "dispatchVoid"
-        A2UICustomFunctionRegistry.register(name, "void|sync")
+        registerLocalFunction(name, "void")
         try {
             val adapter = adapter(data = mapOf("input" to "before"))
             var calls = 0
             adapter.customFunctionInvoker = { _, _, _ -> calls++; null }
-            val tag = mount(adapter, mapOf("functionCall" to mapOf("@call" to name, "args" to mapOf("value" to mapOf("@path" to "/input")))))
+            val tag = mount(adapter, mapOf("functionCall" to mapOf("@call" to name, "catalogId" to customCatalog, "args" to mapOf("value" to mapOf("@path" to "/input")))))
             adapter.updateDataModelValue("input", "after")
             assertEquals(
-                "{\"functionCall\":{\"@call\":\"dispatchVoid\",\"args\":{\"value\":\"after\"}}}",
+                "{\"functionCall\":{\"@call\":\"dispatchVoid\",\"args\":{\"value\":\"after\"},\"catalogId\":\"$customCatalog\"}}",
                 adapter.getDispatchActionForTag(tag),
             )
             assertEquals(0, calls)
@@ -201,19 +232,24 @@ class A2UIActionDispatchTest {
     fun nestedExpressionFunctionsAreEvaluatedOnceIncludingNullResult() {
         val inner = "dispatchInner"
         val outer = "dispatchOuter"
-        A2UICustomFunctionRegistry.register(inner, "string|sync")
-        A2UICustomFunctionRegistry.register(outer, "string|sync")
+        registerLocalFunction(inner, "string")
+        registerLocalFunction(outer, "string")
         try {
             for (result in listOf("resolved", null)) {
                 val adapter = adapter(data = mapOf("value" to "live"))
                 val calls = mutableListOf<String>()
                 adapter.customFunctionInvoker = { name, _, _ -> calls.add(name); if (name == inner) result else "outer" }
-                val tag = mount(adapter, event(mapOf("value" to mapOf("@call" to outer, "args" to mapOf(
-                    "nested" to mapOf("@call" to inner, "args" to mapOf("value" to mapOf("@path" to "/value"))),
+                val tag = mount(adapter, event(mapOf("value" to mapOf("@call" to outer, "catalogId" to customCatalog, "args" to mapOf(
+                    "nested" to mapOf("@call" to inner, "catalogId" to customCatalog, "args" to mapOf("value" to mapOf("@path" to "/value"))),
                 )))))
                 calls.clear()
-                assertEquals("outer", payload(adapter, tag).getJSONObject("context").getString("value"))
-                assertEquals(listOf(inner, outer), calls)
+                if (result == null) {
+                    assertNull(adapter.getDispatchActionForTag(tag))
+                    assertEquals(listOf(inner), calls)
+                } else {
+                    assertEquals("outer", payload(adapter, tag).getJSONObject("context").getString("value"))
+                    assertEquals(listOf(inner, outer), calls)
+                }
             }
         } finally {
             A2UICustomFunctionRegistry.unregister(inner)
@@ -291,12 +327,12 @@ class A2UIActionDispatchTest {
     @Test
     fun templateCustomCallUsesLatestValueAndExecutesOnce() {
         val name = "dispatchScoped"
-        A2UICustomFunctionRegistry.register(name, "string|sync")
+        registerLocalFunction(name, "string")
         try {
             val adapter = adapter(data = mapOf("rows" to mutableListOf(mutableMapOf("value" to "old"))))
             val calls = mutableListOf<String>()
             adapter.customFunctionInvoker = { _, args, _ -> calls.add(args); "resolved" }
-            val tag = template(adapter, event(mapOf("value" to mapOf("@call" to name, "args" to mapOf(
+            val tag = template(adapter, event(mapOf("value" to mapOf("@call" to name, "catalogId" to customCatalog, "args" to mapOf(
                 "value" to mapOf("@path" to "value"), "index" to mapOf("@call" to "@index"),
             ))))).single()
             adapter.updateDataModelValue("rows/0/value", "latest")

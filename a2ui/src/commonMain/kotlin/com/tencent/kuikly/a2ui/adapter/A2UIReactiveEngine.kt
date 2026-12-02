@@ -54,6 +54,10 @@ internal class A2UIReactiveEngine {
     }
 
     fun impact(change: A2UIDataChange, excludedPathComponents: Set<String> = emptySet()): A2UIImpactSet {
+        if (change.origin == A2UIUpdateOrigin.FUNCTION) {
+            val components = (functionReads.values.flatten() + pathReads.values.flatten()).filterNot { it.startsWith("__childlist__") }.toSet()
+            return A2UIImpactSet(components, rules.keys.toSet())
+        }
         val affected = linkedSetOf<String>()
         val checked = linkedSetOf<String>()
         for (key in change.paths) {

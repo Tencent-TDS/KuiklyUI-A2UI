@@ -32,8 +32,7 @@ class A2UIAdapterExtractionTest {
     private fun createSurface(adapter: A2UIProtocolAdapter, id: String) {
         adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
         adapter.strictV10 = true
-        A2UICustomFunctionRegistry.register("hostFunction", """{"catalogId":"extraction_test_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent"}""")
-        A2UICustomFunctionRegistry.register("remote", """{"catalogId":"extraction_test_catalog_v1_0.json","returnType":"object","allowedCallers":"agentOnly"}""")
+        adapter.catalogs.register(rpcTestCatalogDocument("extraction_test_catalog_v1_0.json"))
         adapter.convertMessage(mapOf(
             "version" to "1.0",
             "createSurface" to mapOf(
@@ -163,7 +162,7 @@ class A2UIAdapterExtractionTest {
         incoming(adapter, "s1", "second")
         assertEquals(1, firstWire.size)
         assertEquals(1, secondWire.size)
-        assertTrue(secondWire.single().contains(A2UIRpcError.Codes.INTERNAL_ERROR))
+        assertTrue(secondWire.single().contains("INVALID_FUNCTION_CALL"))
         assertFalse(adapter.rpcDispatcher.hasPending("second"))
     }
 
@@ -173,6 +172,7 @@ class A2UIAdapterExtractionTest {
         createSurface(adapter, "s1")
         val dispatcher = adapter.rpcDispatcher
         val completed = mutableListOf<A2UIRpcResponse>()
+        adapter.emitWireMessage = {}
         adapter.invokeAgentFunction("s1", "remote", emptyMap(), null) { completed += it }
         assertEquals(1, dispatcher.pendingCountFor())
         adapter.reset()

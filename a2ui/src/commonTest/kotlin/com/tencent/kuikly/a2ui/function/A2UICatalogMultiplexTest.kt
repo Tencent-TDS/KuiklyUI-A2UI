@@ -21,6 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
@@ -148,17 +149,13 @@ class A2UICatalogMultiplexTest {
     }
 
     @Test
-    fun customFunction_reservedNamesStillIgnoredRegardlessOfCatalog() {
-        // Reserved names are protected at the global level AND must not
-        // be bypassable by attaching a catalogId.
-        assertFalse(
-            A2UICustomFunctionRegistry.register(
-                name = "openUrl",
-                spec = "void|sync",
-                catalogId = "some_catalog.json"
-            )
-        )
-        assertNull(A2UICustomFunctionRegistry.lookup("openUrl", "some_catalog.json"))
+    fun customFunction_builtinNamesAreScopedAndSystemNamesRemainReserved() {
+        assertFalse(A2UICustomFunctionRegistry.register("openUrl", "void|sync"))
+        assertTrue(A2UICustomFunctionRegistry.register("openUrl", "void|sync", "some_catalog.json"))
+        assertNotNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "some_catalog.json"))
+        assertFalse(A2UICustomFunctionRegistry.register("@index", "number|sync", "some_catalog.json"))
+        A2UICustomFunctionRegistry.unregister("openUrl", "some_catalog.json")
+        assertNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "some_catalog.json"))
     }
 
     @Test

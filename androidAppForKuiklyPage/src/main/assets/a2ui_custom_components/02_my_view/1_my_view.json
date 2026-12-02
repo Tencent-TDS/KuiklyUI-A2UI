@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cc-my-1",
-        "catalogId": "custom_components_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -44,7 +44,8 @@
             "id": "myView",
             "component": "MyA2UIView",
             "text": "Hello from MyA2UIView! 🎉",
-            "textColor": "#6200EE"
+            "textColor": "#6200EE",
+            "@catalogId": "custom_components_catalog_v1_0.json"
           }
         ]
       }

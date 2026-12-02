@@ -37,6 +37,14 @@ object A2UIDemoStreamUtil {
 
     private const val TAG = "A2UIDemoStreamUtil"
 
+    fun registerReferencedCatalogs(surfaceView: A2UISurfaceView, messagesJson: String) {
+        for (id in listOf("custom_components_catalog_v1_0.json", "custom_functions_catalog_v1_0.json")) {
+            if (messagesJson.contains(id)) {
+                surfaceView.registerCatalogAsset("a2ui_catalogs/$id")
+            }
+        }
+    }
+
     /**
      * Unpack a demo-style JSON-array of A2UI envelopes and feed each envelope
      * into [surfaceView] via [A2UISurfaceView.writeStream].
@@ -53,6 +61,7 @@ object A2UIDemoStreamUtil {
     fun writeMessages(surfaceView: A2UISurfaceView, jsonArrayOrObject: String) {
         val trimmed = jsonArrayOrObject.trimStart()
         if (trimmed.isEmpty()) return
+        registerReferencedCatalogs(surfaceView, jsonArrayOrObject)
 
         when (trimmed.first()) {
             '[' -> {

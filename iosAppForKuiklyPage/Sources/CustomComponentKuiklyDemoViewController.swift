@@ -91,15 +91,17 @@ final class CustomComponentKuiklyDemoViewController: UIViewController,
         // iosShared/CustomComponentDemoViewController.swift and shared
         // with the NativePage app; the classes are visible to this
         // target through the shared Sources compile group.
-        A2UISurfaceView.registerCustomRenderView(
-            viewName: "A2UIWeb",
+        A2UISurfaceView.registerCatalogRenderView(
+            catalogId: "custom_components_catalog_v1_0.json",
+            componentType: "A2UIWeb",
             creator: { A2UIWebView() },
             measurer: { constraintWidth, _ in
                 A2UISurfaceView.A2UICustomViewSize(width: constraintWidth, height: 240)
             }
         )
-        A2UISurfaceView.registerCustomRenderView(
-            viewName: "MyA2UIView",
+        A2UISurfaceView.registerCatalogRenderView(
+            catalogId: "custom_components_catalog_v1_0.json",
+            componentType: "MyA2UIView",
             creator: { MyA2UIView() },
             measurer: { constraintWidth, _ in
                 A2UISurfaceView.A2UICustomViewSize(width: constraintWidth, height: 200)
@@ -109,8 +111,8 @@ final class CustomComponentKuiklyDemoViewController: UIViewController,
     }
 
     private func unregisterCustomComponents() {
-        A2UISurfaceView.unregisterCustomRenderView(viewName: "A2UIWeb")
-        A2UISurfaceView.unregisterCustomRenderView(viewName: "MyA2UIView")
+        A2UISurfaceView.unregisterCatalogRenderView(catalogId: "custom_components_catalog_v1_0.json", componentType: "A2UIWeb")
+        A2UISurfaceView.unregisterCatalogRenderView(catalogId: "custom_components_catalog_v1_0.json", componentType: "MyA2UIView")
         print("🗑️ [CustomComponentKuikly] All custom components unregistered")
     }
 

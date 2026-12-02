@@ -189,7 +189,7 @@ class A2UIRpcDemoViewController: UIViewController {
     /// component. The demo's point is the RPC roundtrip, not the UI
     /// tree, so we keep this deliberately tiny.
     private static let initialCreateSurfaceEnvelope: String = """
-    {"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ios","catalogId":"custom_functions_catalog_v1_0.json"}}
+    {"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ios","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}
     {"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-native-ios","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}
     """
 
@@ -241,6 +241,7 @@ class A2UIRpcDemoViewController: UIViewController {
         }
 
         // Bootstrap the Kotlin core for this surface.
+        A2UIDemoStreamUtil.registerReferencedCatalogs(surfaceView, "custom_functions_catalog_v1_0.json")
         surfaceView.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
 
         // Register the inbound callRendererFunction handler.

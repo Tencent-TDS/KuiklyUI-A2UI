@@ -14,18 +14,20 @@
  */
 
 import { router, ComponentContent } from '@kit.ArkUI';
-import { registerA2UICustomRenderView, A2UICustomViewSize } from '@kuikly-a2ui-open/render';
+import { registerA2UICatalogRenderView, A2UICustomViewSize } from '@kuikly-a2ui-open/render';
 import { KuiklyRenderBaseView, KuiklyRenderCallback, KRValue } from '@kuikly-open/render';
 import { UIContext } from '@ohos.arkui.UIContext';
 import { webview } from '@kit.ArkWeb';
 
 export function installCustomComponentDemo(): void {
-  registerA2UICustomRenderView(
+  registerA2UICatalogRenderView(
+    'custom_components_catalog_v1_0.json',
     'A2UIWeb',
     (): KuiklyRenderBaseView => new A2UIWebRenderView(),
     (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 240 })
   );
-  registerA2UICustomRenderView(
+  registerA2UICatalogRenderView(
+    'custom_components_catalog_v1_0.json',
     'MyA2UIView',
     (): KuiklyRenderBaseView => new MyA2UIRenderView(),
     (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 200 })
@@ -71,7 +73,7 @@ class CustomComponentTestParams {
  * Custom Component Demo Page.
  *
  * Demonstrates the A2UI custom component extension capability:
- *  1. Registers two custom render views globally via registerA2UICustomRenderView
+ *  1. Registers two custom render views globally via registerA2UICatalogRenderView
  *  2. Provides navigation to test cases for each custom component
  *
  * The registered custom components are:
@@ -85,7 +87,7 @@ struct CustomComponentDemoPage {
     {
       title: 'WebView 自定义组件',
       entries: [
-        { dir: '01_web_view', name: 'A2UIWeb → Web', description: '自定义 Web 组件，支持 source 属性加载网页。演示通过 registerA2UICustomRenderView 注册自定义组件。', color: '#E91E63' }
+        { dir: '01_web_view', name: 'A2UIWeb → Web', description: '自定义 Web 组件，支持 source 属性加载网页。演示通过 registerA2UICatalogRenderView 注册自定义组件。', color: '#E91E63' }
       ]
     },
     {

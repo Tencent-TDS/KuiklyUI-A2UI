@@ -113,6 +113,7 @@ class NativeRpcDemoActivity : AppCompatActivity() {
 
         // 2) Boot the surface and install the inbound RPC handler. The
         //    JSON handler stays alive for the whole activity.
+        surfaceView.registerCatalogAsset("a2ui_catalogs/custom_functions_catalog_v1_0.json")
         surfaceView.init("{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
         A2UIBridgeManager.setRendererFunctionJsonHandler(surfaceView.instanceId) { requestJson ->
             // Same thread note as above.
@@ -219,11 +220,11 @@ class NativeRpcDemoActivity : AppCompatActivity() {
             name = "fetchUser",
             argsJson = argsJson,
             timeoutMs = 5_000L,
-        ) { responseJson ->
-            // Fires on the dispatcher's thread (Kuikly Context Thread).
-            // Hop to main for UI work.
-            mainHandler.post { onAgentFunctionResponse(responseJson) }
-        }
+            onCompleteJson = { responseJson ->
+                mainHandler.post { onAgentFunctionResponse(responseJson) }
+            },
+            catalogId = "custom_functions_catalog_v1_0.json",
+        )
         if (reqId == null) {
             log("! invokeAgentFunctionJson returned null (instance unknown or stream not v1.0 yet)")
             setStatus("invokeAgentFunction failed (null reqId)")
@@ -449,7 +450,7 @@ class NativeRpcDemoActivity : AppCompatActivity() {
          * roundtrip, not the UI tree.
          */
         private const val INITIAL_CREATE_SURFACE_ENVELOPE: String =
-            """{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native","catalogId":"custom_functions_catalog_v1_0.json"}}
+            """{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}
 {"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-native","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}
 """
     }

@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cf-void-1",
-        "catalogId": "custom_functions_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -53,7 +53,8 @@
                   "data": {
                     "@path": "/eventData"
                   }
-                }
+                },
+                "catalogId": "custom_functions_catalog_v1_0.json"
               }
             }
           },

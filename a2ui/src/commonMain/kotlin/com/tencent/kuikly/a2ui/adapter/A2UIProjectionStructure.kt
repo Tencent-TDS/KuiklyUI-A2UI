@@ -43,63 +43,219 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcDispatcher
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
+import com.tencent.kuikly.a2ui.catalog.A2UICatalogComponentDefinition
+import com.tencent.kuikly.a2ui.catalog.A2UICatalogException
+
+internal data class A2UIValidatedComponentGraph(
+    val definitions: Map<String, Map<String, Any?>>,
+    val catalogIds: Map<String, String>,
+    val parents: Map<String, String>,
+    val childOrder: Map<String, Int>,
+    val reachableIds: Set<String>,
+)
+
+internal fun A2UIComponentProjection.prevalidateComponentGraph(
+    batch: List<*>,
+    defaultCatalogId: String? = currentCatalogId,
+    existingDefinitions: Map<String, Map<String, Any?>> = idToOriginalDef,
+): A2UIValidatedComponentGraph {
+    val definitions = existingDefinitions.toMutableMap()
+    val batchIds = mutableSetOf<String>()
+    for (raw in batch) {
+        if (raw !is Map<*, *> || raw.keys.any { it !is String }) {
+            throw A2UICatalogException("Component must be an object with string keys")
+        }
+        @Suppress("UNCHECKED_CAST")
+        val definition = raw as Map<String, Any?>
+        val id = definition["id"] as? String ?: throw A2UICatalogException("Component requires a string id")
+        if (id.isEmpty() || !batchIds.add(id)) throw A2UICatalogException("Invalid or duplicate component id '$id'")
+        definitions[id] = definition
+    }
+    val catalogIds = linkedMapOf<String, String>()
+    val members = linkedMapOf<String, A2UICatalogComponentDefinition>()
+    val references = linkedMapOf<String, List<String>>()
+    for ((id, definition) in definitions) {
+        if (definition.containsKey("@catalogId") && definition["@catalogId"] !is String) {
+            throw A2UICatalogException("Component '$id' @catalogId must be a string")
+        }
+        val explicit = if (strictV10) definition["@catalogId"] as? String else readMixinKey(definition, "catalogId")
+        val selected = catalogs.resolve(explicit, defaultCatalogId, _protocolVersion)
+        selected.validateComponent(definition, defaultCatalogId)?.let { throw A2UICatalogException("Component '$id': $it") }
+        val type = definition["component"] as? String ?: throw A2UICatalogException("Component '$id' requires component type")
+        val member = selected.component(type) ?: throw A2UICatalogException("Unknown component '$type' in '${selected.catalogId}'")
+        if (!hasComponentImplementation(selected.catalogId, type)) {
+            throw A2UICatalogException("Component '$type' has no implementation in '${selected.catalogId}'")
+        }
+        if (member.allowedParents?.contains("*") == true || member.allowedChildren?.contains("*") == true) {
+            throw A2UICatalogException("Component '$type' constraints cannot contain wildcard '*'")
+        }
+        catalogIds[id] = selected.catalogId
+        members[id] = member
+        references[id] = member.childReferences(definition)
+    }
+    val parents = linkedMapOf<String, String>()
+    val childOrder = linkedMapOf<String, Int>()
+    fun attach(child: String, parent: String, index: Int) {
+        if (child == "root") throw A2UICatalogException("Canonical root cannot have a component parent")
+        val previous = parents[child]
+        if (previous != null && previous != parent) throw A2UICatalogException("Component '$child' has multiple parents '$previous' and '$parent'")
+        parents[child] = parent
+        childOrder[child] = index
+    }
+    for ((id, children) in references) {
+        val trigger = definitions[id]?.takeIf { it["component"] == "Modal" }?.get("trigger") as? String
+        children.forEachIndexed { index, child -> if (child != trigger) attach(child, id, index) }
+    }
+    for ((id, definition) in definitions) {
+        if (definition["component"] != "Modal") continue
+        val trigger = definition["trigger"] as? String ?: continue
+        if (parents[trigger] == null) attach(trigger, id, 0)
+    }
+    for ((id, member) in members) {
+        val parentType = parents[id]?.let { definitions[it]?.get("component") as? String }
+            ?: if (id == "root") "Surface" else null
+        val allowedParents = member.allowedParents
+        if (parentType != null && allowedParents != null && parentType !in allowedParents) {
+            throw A2UICatalogException("UNALLOWED_PARENT: component '$id' under '$parentType'")
+        }
+        val allowedChildren = member.allowedChildren
+        if (allowedChildren != null) {
+            for (child in references[id].orEmpty()) {
+                val childType = definitions[child]?.get("component") as? String ?: continue
+                if (childType !in allowedChildren) throw A2UICatalogException("UNALLOWED_CHILD: component '$child' under '$id'")
+            }
+        }
+    }
+    val complete = mutableSetOf<String>()
+    val visiting = mutableSetOf<String>()
+    fun checkCycle(id: String) {
+        if (id in complete) return
+        if (!visiting.add(id)) throw A2UICatalogException("Component reference cycle at '$id'")
+        references[id].orEmpty().filter { it in definitions }.forEach(::checkCycle)
+        visiting.remove(id)
+        complete.add(id)
+    }
+    definitions.keys.forEach(::checkCycle)
+    val reachable = mutableSetOf<String>()
+    fun visit(id: String) {
+        if (id !in definitions || !reachable.add(id)) return
+        parents.filterValues { it == id }.keys.forEach(::visit)
+    }
+    visit("root")
+    return A2UIValidatedComponentGraph(definitions, catalogIds, parents, childOrder, reachable)
+}
 
 internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, Any?>): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: currentSurfaceId
-        val components = data["components"] as? List<*> ?: return emptyList()
+        val batch = data["components"] as? List<*> ?: return emptyList()
+        val graph = if (_protocolVersion == A2UIProtocolVersion.V1_0) prevalidateComponentGraph(batch) else null
+        val components: List<*> = graph?.definitions?.values?.toList() ?: batch
 
         val messages = mutableListOf<A2UIMessage>()
+        val recreatedIds = mutableSetOf<String>()
+        val reopenModals = mutableSetOf<String>()
+        val closedOverlayTags = mutableSetOf<Int>()
+        if (graph != null) {
+            for ((modalId, tags) in modalOverlayTags.toMap()) {
+                val subtree = mutableSetOf<String>()
+                collectTemplateTree(modalId, idToOriginalDef, originalChildToParent, subtree)
+                val changed = modalId !in graph.reachableIds || subtree.any { idToOriginalDef[it] != graph.definitions[it] }
+                if (!changed) continue
+                closedOverlayTags.addAll(tags.map { it.first })
+                messages.addAll(renderModalClose(modalId))
+                reopenModals.add(modalId)
+                for ((id, tag) in idToTag) {
+                    if (tag !in closedOverlayTags) continue
+                    recreatedIds.add(id)
+                    childListBindings[id]?.apply {
+                        lastInstancesByIndex.clear()
+                        lastItemSnapshots.clear()
+                        templateInputSnapshot = null
+                    }
+                }
+            }
+            val removedTags = mutableSetOf<Int>()
+            for ((id, definition) in graph.definitions) {
+                val tag = idToTag[id] ?: continue
+                if (!materialization.contains(tag) || tag in closedOverlayTags) continue
+                val oldDefinition = idToOriginalDef[id] ?: continue
+                val oldParent = originalChildToParent[id]
+                val newParent = graph.parents[id]
+                val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
+                val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
+                val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id]
+                if (!moved && !replaced && id in graph.reachableIds) continue
+                val outerTag = idToCheckWrapperTag[id] ?: tag
+                removedTags.add(outerTag)
+            }
+            fun removed(tag: Int): Boolean {
+                var current: Int? = tag
+                val seen = mutableSetOf<Int>()
+                while (current != null && seen.add(current)) {
+                    if (current in removedTags) return true
+                    current = materialization.parentOf(current)
+                }
+                return false
+            }
+            for (tag in removedTags) {
+                val parent = materialization.parentOf(tag)
+                if (parent == null || !removed(parent)) {
+                    messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag))
+                }
+            }
+            for ((id, tag) in idToTag) {
+                if (!removed(tag)) continue
+                recreatedIds.add(id)
+                idToCheckWrapperTag.remove(id)
+                idToCheckErrorTag.remove(id)
+                idToFieldLabelTag.remove(id)
+                tabsContentWrapperTags.remove(id)
+                tabsHeaderTags.remove(id)
+                childListBindings[id]?.apply {
+                    lastInstancesByIndex.clear()
+                    lastItemSnapshots.clear()
+                    templateInputSnapshot = null
+                }
+            }
+        }
 
         // First pass: assign tags to all components, track which are new
-        val newIds = mutableSetOf<String>()
+        val newIds = recreatedIds.toMutableSet()
         for (comp in components) {
             if (comp is Map<*, *>) {
                 val id = comp["id"] as? String ?: continue
                 if (!idToTag.containsKey(id)) {
                     idToTag[id] = nextTag++
                     newIds.add(id)
+                } else if (graph != null && !materialization.contains(idToTag.getValue(id))) {
+                    newIds.add(id)
                 }
             }
         }
 
-        // ---- PR-8: pre-pass \u2014 resolve each component's catalogId -----
-        // Reads the `@catalogId` mixin key (bare `catalogId` also tolerated
-        // under lenient v1.0 just like other `@`-prefixed keys) and falls
-        // back to the surface-level catalogId captured by
-        // [handleCreateSurfaceV10]. Under v1.0 strict mode a component that
-        // ends up with no resolved catalogId is skipped and reported via
-        // the standard `[A2UI] error:` channel \u2014 the rest of the batch
-        // still renders (matching how other v1.0 strict checks degrade).
-        //
-        // The resolved catalogId is cached in [componentCatalogIds] AND
-        // injected as `__catalogId` on each compMap's view of the world
-        // via a sidecar read (we don't mutate the input Map, see
-        // readResolvedCatalogId). The `@catalogId` key is listed in
-        // [com.tencent.kuikly.a2ui.schema.A2UIReservedKeys] so the lenient
-        // path doesn't flag it as an unknown reserved key.
-        val catalogSkipIds = mutableSetOf<String>()
-        val isStrict = strictV10 && _protocolVersion == A2UIProtocolVersion.V1_0
-        for (comp in components) {
-            if (comp !is Map<*, *>) continue
-            val id = comp["id"] as? String ?: continue
-            val resolved = resolveComponentCatalogId(comp)
-            if (resolved != null) {
-                model.rememberCatalog(id, resolved)
-            } else if (isStrict) {
-                // v1.0 strict: no `@catalogId`, no surface `catalogId` —
-                // we cannot know which catalog's schema to validate this
-                // component against. Skip it instead of rendering with
-                // ambiguous semantics.
-                println(
-                    "[A2UI] error: v1.0 strict: UNRESOLVED_CATALOG: " +
-                        "component '$id' has no @catalogId and the surface " +
-                        "has no catalogId; component skipped."
-                )
-                catalogSkipIds.add(id)
+        graph?.catalogIds?.forEach { (id, catalogId) -> model.rememberCatalog(id, catalogId) }
+        if (graph != null) {
+            modalDefinitions.clear()
+            modalTriggerToId.clear()
+            modalDeferredIds.clear()
+            tabsDefinitions.clear()
+            for ((parentId, binding) in childListBindings.toMap()) {
+                val inline = graph.definitions[parentId]?.let { getInlineChildListBinding(it) }
+                if (inline != null && inline.first == binding.dataPath && inline.second == binding.templateId) continue
+                for (instances in binding.lastInstancesByIndex.values) {
+                    val rootId = instances.firstOrNull() ?: continue
+                    val rootTag = idToTag[rootId] ?: continue
+                    if (materialization.contains(rootTag) && rootId !in recreatedIds) {
+                        messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = rootTag))
+                    }
+                }
+                for (instanceId in binding.generatedInstanceIds) {
+                    val tag = idToTag.remove(instanceId)
+                    if (tag != null) tagToComponentName.remove(tag)
+                    instanceScopePath.remove(instanceId)
+                }
+                childListBindings.remove(parentId)
             }
-            // Lenient mode (or v0.9): silently leave componentCatalogIds[id]
-            // unset \u2014 downstream lookups fall back to the global/name-only
-            // descriptor exactly like pre-PR-8.
         }
 
         // Second pass: build parent-child relationships and create messages
@@ -190,7 +346,13 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
                 }
             }
         }
-        // Sync to class-level cache for use in buildProps
+        if (graph != null) {
+            childToParent.clear()
+            childToParent.putAll(graph.parents)
+            childOrder.clear()
+            childOrder.putAll(graph.childOrder)
+            model.replaceOriginalParents(graph.parents)
+        }
         model.replaceBatchParents(childToParent)
 
         // Cache variant values for all components
@@ -226,11 +388,16 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
             // adopts it into its own slot so the trigger is rendered inline.
             // If the trigger is already a child of another container (as in the movie
             // card, where it lives inside a Column), we leave it in place.
-            if (childToParent[modalDef.triggerId] == null && modalDef.triggerId in idToComp) {
+            if ((childToParent[modalDef.triggerId] == null ||
+                    (graph != null && childToParent[modalDef.triggerId] == modalId)) &&
+                modalDef.triggerId in idToComp
+            ) {
                 val modalParent = childToParent[modalId]
                 if (modalParent != null) {
                     childToParent[modalDef.triggerId] = modalParent
                     childOrder[modalDef.triggerId] = childOrder[modalId] ?: 0
+                } else if (graph != null && modalId == "root") {
+                    childToParent.remove(modalDef.triggerId)
                 }
             }
             // The content subtree is created lazily when the modal opens, so exclude it
@@ -303,98 +470,12 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
             collectTemplateTree(binding.templateId, templateDefinitions, childToParent, templateIds)
         }
 
-        // ---- PR-8: validate `allowedParents` / `allowedChildren` -------
-        // Only runs under v1.0 strict mode because v0.9 carries no such
-        // schema facet and lenient v1.0 historically renders as much as
-        // possible.
-        //
-        // Lookup is delegated to [A2UICatalogDescriptorRegistry] so the
-        // commonMain module has ZERO dependency on a JSON-schema parser
-        // (host apps opt-in by calling
-        // [A2UICatalogDescriptorRegistry.register] at startup).
-        //
-        // On a violation we DO NOT short-circuit the whole batch; the
-        // offending component id is added to [catalogSkipIds] which the
-        // CREATE loop below honours, mirroring how UNRESOLVED_CATALOG is
-        // handled in the pre-pass above. Error channel is the standard
-        // `[A2UI] error:` log line consumed by the Bridge diagnostics
-        // pipe.
-        if (isStrict) {
-            for (comp in components) {
-                if (comp !is Map<*, *>) continue
-                val id = comp["id"] as? String ?: continue
-                if (id in catalogSkipIds) continue
-                val componentType = comp["component"] as? String ?: continue
-                val catalogId = componentCatalogIds[id]
-                val constraint = com.tencent.kuikly.a2ui.function
-                    .A2UICatalogDescriptorRegistry.lookup(componentType, catalogId)
-                    ?: continue // Nothing registered \u2192 unconstrained.
-
-                // allowedParents check
-                val parentId = childToParent[id]
-                val parentType = parentId?.let {
-                    (idToComp[it]?.get("component") as? String)
-                }
-                val allowedParents = constraint.allowedParents
-                if (allowedParents != null &&
-                    com.tencent.kuikly.a2ui.function.A2UIComponentConstraint.WILDCARD !in allowedParents
-                ) {
-                    val parentMatch = when {
-                        // Component has no in-batch parent \u2192 treat as
-                        // "mounted at surface root"; accept only if the
-                        // catalog allows `Surface` as a parent.
-                        parentType == null ->
-                            com.tencent.kuikly.a2ui.function.A2UIComponentConstraint.ROOT_MARKER in allowedParents
-                        else -> parentType in allowedParents
-                    }
-                    if (!parentMatch) {
-                        val parentLabel = parentType
-                            ?: com.tencent.kuikly.a2ui.function.A2UIComponentConstraint.ROOT_MARKER
-                        println(
-                            "[A2UI] error: v1.0 strict: UNALLOWED_PARENT: " +
-                                "component '$id' (type=$componentType, " +
-                                "catalogId=$catalogId) placed under '$parentLabel'; " +
-                                "allowedParents=$allowedParents; component skipped."
-                        )
-                        catalogSkipIds.add(id)
-                        continue
-                    }
-                }
-
-                // allowedChildren check \u2014 applied from the parent's view:
-                // for every child of this component listed in idToComp,
-                // verify the child's type is allowed. We evaluate here so a
-                // violation can point at the specific offending child id.
-                val allowedChildren = constraint.allowedChildren
-                if (allowedChildren != null &&
-                    com.tencent.kuikly.a2ui.function.A2UIComponentConstraint.WILDCARD !in allowedChildren
-                ) {
-                    for ((childId, pId) in childToParent) {
-                        if (pId != id) continue
-                        val childType = idToComp[childId]?.get("component") as? String ?: continue
-                        if (childType !in allowedChildren) {
-                            println(
-                                "[A2UI] error: v1.0 strict: UNALLOWED_CHILD: " +
-                                    "component '$childId' (type=$childType) under " +
-                                    "parent '$id' (type=$componentType, " +
-                                    "catalogId=$catalogId); " +
-                                    "allowedChildren=$allowedChildren; child skipped."
-                            )
-                            catalogSkipIds.add(childId)
-                        }
-                    }
-                }
-            }
-        }
-
         for (id in sortedIds) {
             // Skip template components - they are only instantiated via ChildList expansion
             if (id in templateIds) continue
             // Skip Modal content subtrees - created lazily when the modal opens
             if (id in modalDeferredIds) continue
-            // PR-8: skip components whose catalog resolution failed under
-            // strict v1.0, or that violated allowedParents / allowedChildren.
-            if (id in catalogSkipIds) continue
+            if (graph != null && id !in graph.reachableIds) continue
 
             val compMap = idToComp[id] ?: continue
             val componentType = compMap["component"] as? String ?: continue
@@ -426,15 +507,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
 
             // Route to appropriate mapper based on component type
             val isKuiklyComponent = KuiklyComponentMapper.isKuiklyComponent(componentType)
-            val viewName = if (isKuiklyComponent) {
-                KuiklyComponentMapper.mapComponentName(componentType)
-            } else if (componentType == "TextField") {
-                // TextField viewName depends on variant: longText -> KRTextAreaView (multi-line)
-                val variant = compMap["variant"] as? String
-                A2UIComponentMapper.mapTextFieldViewName(variant)
-            } else {
-                A2UIComponentMapper.mapComponentName(componentType)
-            }
+            val viewName = resolveViewName(componentType, id)
 
             // Build props using the appropriate strategy
             val propertyPlan = planProperties(componentType, compMap, kuikly = isKuiklyComponent)
@@ -1008,7 +1081,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
                 // Remove old children that are no longer present
                 val newChildrenSet = newChildren.toSet()
                 for (oldChildId in oldChildren) {
-                    if (oldChildId !in newChildrenSet) {
+                    if (graph == null && oldChildId !in newChildrenSet) {
                         val oldChildTag = idToTag[oldChildId] ?: continue
                         messages.add(A2UIMessage(
                             type = A2UIMessageType.REMOVE_COMPONENT,
@@ -1032,12 +1105,17 @@ internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, An
 
             // Track current children for this component
             val currentChildren = getChildrenIds(compMap)
-            if (currentChildren.isNotEmpty()) {
+            if (graph != null || currentChildren.isNotEmpty()) {
                 idToChildren[id] = currentChildren
             }
         }
 
         if (_protocolVersion == A2UIProtocolVersion.V1_0) {
+            for (modalId in reopenModals) {
+                val opened = renderModalOpen(modalId)
+                if (opened.isEmpty()) interactions.setModalOpen(modalId, false)
+                messages.addAll(opened)
+            }
             messages.addAll(reconcileChildLists(surfaceId, messages))
         }
         return messages

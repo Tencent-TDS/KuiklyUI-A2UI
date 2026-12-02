@@ -15,7 +15,6 @@
 
 package com.tencent.kuikly.a2ui.render.android
 
-import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import java.util.concurrent.ConcurrentHashMap
@@ -49,6 +48,8 @@ object A2UIAndroidCustomFunctionRegistry {
     const val RETURN_TYPE_BOOLEAN = "boolean"
     const val RETURN_TYPE_NUMBER = "number"
     const val RETURN_TYPE_ARRAY = "array"
+    const val RETURN_TYPE_OBJECT = "object"
+    const val RETURN_TYPE_VALIDATION_RESULT = "validationResult"
     const val RETURN_TYPE_VOID = "void"
 
     const val INVOKE_MODE_SYNC = "sync"
@@ -62,11 +63,10 @@ object A2UIAndroidCustomFunctionRegistry {
         fun invoke(args: org.json.JSONObject): Any?
     }
 
-    /** name → handler. */
-    private val handlers: MutableMap<String, Handler> = ConcurrentHashMap()
+    private data class FunctionKey(val catalogId: String?, val name: String)
 
-    /** name → "returnType|invokeMode". */
-    private val descriptors: MutableMap<String, String> = ConcurrentHashMap()
+    private val handlers: MutableMap<FunctionKey, Handler> = ConcurrentHashMap()
+    private val descriptors: MutableMap<FunctionKey, String> = ConcurrentHashMap()
 
     /**
      * Listener notified when the process-global registry changes. Used by
@@ -83,7 +83,7 @@ object A2UIAndroidCustomFunctionRegistry {
 
     /** Snapshot of all currently-registered "name → spec" pairs. */
     fun snapshot(): List<Pair<String, String>> =
-        descriptors.entries.map { it.key to it.value }
+        descriptors.entries.map { it.key.name to it.value }
 
     fun addChangeListener(listener: ChangeListener) {
         listeners.add(listener)
@@ -100,8 +100,9 @@ object A2UIAndroidCustomFunctionRegistry {
     fun register(name: String, returnType: String, invokeMode: String, handler: Handler) {
         if (name.isEmpty()) return
         val spec = "$returnType|$invokeMode"
-        handlers[name] = handler
-        descriptors[name] = spec
+        val key = FunctionKey(null, name)
+        handlers[key] = handler
+        descriptors[key] = spec
         val snapshot = synchronized(listeners) { listeners.toList() }
         for (l in snapshot) l.onRegister(name, spec)
     }
@@ -111,19 +112,41 @@ object A2UIAndroidCustomFunctionRegistry {
         val definition = org.json.JSONObject(definitionJson)
         definition.put("catalogId", catalogId)
         definition.put("name", name)
+        val key = FunctionKey(catalogId, name)
+        require(definition.optString("invokeMode", "sync").lowercase() != INVOKE_MODE_ASYNC ||
+            (handler == null && !handlers.containsKey(key))) {
+            "Catalog async local functions require a completion/error protocol; register sync instead"
+        }
+        if (handler != null) handlers[key] = handler
+        definition.put("hasLocalImplementation", handlers.containsKey(key))
         val spec = definition.toString()
-        if (handler != null) handlers[name] = handler
-        descriptors["$catalogId::$name"] = spec
+        descriptors[key] = spec
         val snapshot = synchronized(listeners) { listeners.toList() }
         for (listener in snapshot) listener.onRegister(name, spec)
     }
 
     fun unregister(name: String) {
         if (name.isEmpty()) return
-        handlers.remove(name)
-        descriptors.remove(name)
+        handlers.remove(FunctionKey(null, name))
+        descriptors.remove(FunctionKey(null, name))
         val snapshot = synchronized(listeners) { listeners.toList() }
         for (l in snapshot) l.onUnregister(name)
+    }
+
+    fun unregisterCatalogFunction(name: String, catalogId: String) {
+        require(name.isNotBlank() && catalogId.isNotBlank())
+        val key = FunctionKey(catalogId, name)
+        handlers.remove(key)
+        descriptors.remove(key)
+        val payload = org.json.JSONObject().put("catalogId", catalogId).put("name", name).toString()
+        val snapshot = synchronized(listeners) { listeners.toList() }
+        for (listener in snapshot) listener.onUnregister(payload)
+    }
+
+    fun unregisterCatalog(catalogId: String) {
+        descriptors.keys.filter { it.catalogId == catalogId }.forEach {
+            unregisterCatalogFunction(it.name, catalogId)
+        }
     }
 
     /**
@@ -138,22 +161,31 @@ object A2UIAndroidCustomFunctionRegistry {
      * @return coerced return value for SYNC; `null` for ASYNC / missing / VOID.
      */
     fun invokeLocally(name: String, argsJson: String, spec: String): Any? {
-        val handler = handlers[name] ?: return null
+        val definition = if (spec.trimStart().startsWith("{")) {
+            try { org.json.JSONObject(spec) } catch (_: Exception) { return errorResult("Invalid native function spec") }
+        } else null
+        if (definition?.has("name") == true && definition.optString("name") != name) return errorResult("Native function name mismatch")
+        val catalogId = if (definition?.has("catalogId") == true) {
+            (definition.opt("catalogId") as? String)?.takeIf { it.isNotBlank() } ?: return errorResult("Invalid native function catalogId")
+        } else null
+        val handler = handlers[FunctionKey(catalogId, name)] ?: return errorResult("No native implementation for '$name'")
         val args = try {
             org.json.JSONObject(argsJson)
         } catch (e: Exception) {
             org.json.JSONObject()
         }
         val parts = spec.split("|")
-        val returnType = parts.getOrNull(0)?.lowercase() ?: RETURN_TYPE_STRING
-        val invokeMode = parts.getOrNull(1)?.lowercase() ?: INVOKE_MODE_SYNC
+        val returnType = (definition?.optString("returnType", RETURN_TYPE_STRING)
+            ?: parts.getOrNull(0) ?: RETURN_TYPE_STRING).lowercase()
+        val invokeMode = (definition?.optString("invokeMode", INVOKE_MODE_SYNC)
+            ?: parts.getOrNull(1) ?: INVOKE_MODE_SYNC).lowercase()
 
         if (returnType == RETURN_TYPE_VOID && invokeMode == INVOKE_MODE_ASYNC) {
             mainHandler.post {
                 try {
-                    handler.invoke(args)
+                    explicitError(handler.invoke(args))?.let { reportAsyncError(catalogId, name, it) }
                 } catch (e: Exception) {
-                    Log.e(TAG, "custom function '$name' threw", e)
+                    reportAsyncError(catalogId, name, e.message ?: e.javaClass.simpleName)
                 }
             }
             return null
@@ -166,18 +198,39 @@ object A2UIAndroidCustomFunctionRegistry {
                 is String -> raw
                 is Boolean -> raw
                 is Number -> raw
-                is List<*> -> {
-                    // Encode to JSON so the Kotlin coercion can treat it as an array literal.
-                    org.json.JSONArray(raw).toString()
-                }
-                else -> raw.toString()
+                is org.json.JSONObject -> raw.toString()
+                is org.json.JSONArray -> raw.toString()
+                is Map<*, *> -> org.json.JSONObject(raw).toString()
+                is List<*> -> org.json.JSONArray(raw).toString()
+                is Array<*> -> org.json.JSONArray(raw.toList()).toString()
+                else -> if (raw === org.json.JSONObject.NULL) null else raw.toString()
             }
         } catch (e: Exception) {
             Log.e(TAG, "custom function '$name' threw", e)
-            null
+            errorResult(e.message ?: e.javaClass.simpleName)
         }
     }
 
-    private val mainHandler = Handler(Looper.getMainLooper())
+    @Volatile
+    var functionErrorHandler: ((catalogId: String?, name: String, message: String) -> Unit)? = null
+
+    private fun errorResult(message: String): String =
+        org.json.JSONObject().put("__a2uiFunctionError", message).toString()
+
+    private fun reportAsyncError(catalogId: String?, name: String, message: String) {
+        Log.e(TAG, "custom function '$name' failed: $message")
+        try { functionErrorHandler?.invoke(catalogId, name, message) } catch (error: Exception) {
+            Log.e(TAG, "custom function error listener threw", error)
+        }
+    }
+
+    private fun explicitError(raw: Any?): String? = when (raw) {
+        is Map<*, *> -> raw["__a2uiFunctionError"] as? String
+        is org.json.JSONObject -> raw.opt("__a2uiFunctionError") as? String
+        is String -> try { org.json.JSONObject(raw).opt("__a2uiFunctionError") as? String } catch (_: Exception) { null }
+        else -> null
+    }
+
+    private val mainHandler = android.os.Handler(Looper.getMainLooper())
     private const val TAG = "A2UICustomFn"
 }

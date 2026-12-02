@@ -145,6 +145,22 @@ class A2UINativeManager extends KuiklyNativeManager {
     }
   }
 
+  registerCatalogViewInKmp(bindingJson: string): boolean {
+    const napi = Napi as Record<string, Object>;
+    const fn = napi['a2uiRegisterCatalogView'];
+    if (typeof fn !== 'function') return false;
+    (fn as (bindingJson: string) => void)(bindingJson);
+    return true;
+  }
+
+  unregisterCatalogViewInKmp(bindingJson: string): boolean {
+    const napi = Napi as Record<string, Object>;
+    const fn = napi['a2uiUnregisterCatalogView'];
+    if (typeof fn !== 'function') return false;
+    (fn as (bindingJson: string) => void)(bindingJson);
+    return true;
+  }
+
   // --- A2UI v1.0 RPC facade -------------------------------------------
   //
   // The following six wrappers mirror the ones above but target the RPC
@@ -259,9 +275,20 @@ class A2UINativeManager extends KuiklyNativeManager {
   invokeAgentFunctionInKmp(
     instanceId: string, surfaceId: string, name: string,
     argsJson: string, timeoutMs: number,
-    onComplete: (responseJson: string) => void
+    onComplete: (responseJson: string) => void,
+    catalogId: string | null = null
   ): string | null {
     const napi = Napi as Record<string, Object>;
+    if (catalogId !== null) {
+      const qualified = napi['a2uiInvokeAgentFunctionWithCatalog'];
+      if (typeof qualified !== 'function') return null;
+      const requestId = (qualified as (
+        instanceId: string, surfaceId: string, name: string,
+        argsJson: string, timeoutMs: number, catalogId: string,
+        onComplete: (responseJson: string) => void
+      ) => string)(instanceId, surfaceId, name, argsJson, timeoutMs, catalogId, onComplete);
+      return typeof requestId === 'string' && requestId.length > 0 ? requestId : null;
+    }
     const fn = napi['a2uiInvokeAgentFunction'];
     if (typeof fn !== 'function') {
       return null;

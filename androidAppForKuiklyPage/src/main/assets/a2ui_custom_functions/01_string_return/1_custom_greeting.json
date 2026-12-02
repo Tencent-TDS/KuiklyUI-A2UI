@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cf-str-1",
-        "catalogId": "custom_functions_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -37,10 +37,13 @@
             "id": "result",
             "component": "Text",
             "text": {
-              "@call": "formatString",
+              "@call": "getGreeting",
               "args": {
-                "value": "### ${getGreeting(name:${/userName})}"
-              }
+                "name": {
+                  "@path": "/userName"
+                }
+              },
+              "catalogId": "custom_functions_catalog_v1_0.json"
             }
           }
         ]

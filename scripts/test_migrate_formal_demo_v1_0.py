@@ -3,6 +3,7 @@ import json
 import unittest
 
 from migrate_formal_demo_v1_0 import SOURCE, TARGET, migrate_document, migrate_messages, markdown_heading
+from validate_v1_0_catalogs import CATALOGS_DIR, CUSTOM_COMPONENTS, CUSTOM_FUNCTIONS, build_catalog, bundled_kotlin, read_json, validate_references
 
 
 class FormalDemoMigrationTest(unittest.TestCase):
@@ -47,7 +48,22 @@ class FormalDemoMigrationTest(unittest.TestCase):
         self.assertEqual("numeric", button["@checks"][0]["condition"]["@call"])
         self.assertEqual(3, button["@checks"][0]["condition"]["args"]["min"])
         info = next(component for component in components if component["id"] == "info")
-        self.assertIn("${isVip(level:${/userLevel})}", info["text"]["args"]["value"])
+        self.assertEqual("isVip", info["text"]["@call"])
+        self.assertEqual("custom_functions_catalog_v1_0.json", info["text"]["catalogId"])
+
+    def test_custom_catalogs_are_explicit_leaf_overrides(self):
+        stream = [{"version": "v0.9", "createSurface": {"surfaceId": "test", "catalogId": "custom_components_catalog.json"}},
+                  {"version": "v0.9", "updateComponents": {"surfaceId": "test", "components": [
+                      {"id": "root", "component": "Column", "children": ["custom", "greeting"]},
+                      {"id": "custom", "component": "MyA2UIView", "text": "Custom"},
+                      {"id": "greeting", "component": "Text", "variant": "h3", "text": {"call": "getGreeting", "args": {"name": {"path": "/name"}}}}]}}]
+        new = migrate_messages(stream)
+        self.assertEqual("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", new[0]["createSurface"]["catalogId"])
+        components = new[1]["updateComponents"]["components"]
+        self.assertNotIn("@catalogId", components[0])
+        self.assertEqual("custom_components_catalog_v1_0.json", components[1]["@catalogId"])
+        self.assertEqual({"@call": "getGreeting", "catalogId": "custom_functions_catalog_v1_0.json", "args": {"name": {"@path": "/name"}}}, components[2]["text"])
+        self.assertNotIn("variant", components[2])
 
     def test_id_collisions_are_rejected(self):
         stream = [{"version": "v0.9", "updateComponents": {"surfaceId": "test", "components": [
@@ -62,6 +78,87 @@ class FormalDemoMigrationTest(unittest.TestCase):
         new = migrate_messages(stream)
         self.assertEqual("kuikly_a2ui_catalog_v1_0.json", new[0]["createSurface"]["catalogId"])
         self.assertEqual(stream[1]["updateComponents"]["components"][0]["styles"], new[1]["updateComponents"]["components"][0]["styles"])
+
+
+class CatalogMaterializationTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.basic = read_json(CATALOGS_DIR / "kuikly_a2ui_catalog_v1_0.json")
+        cls.products = {path.name: build_catalog(cls.basic, read_json(path), path.name)
+                        for path in CATALOGS_DIR.glob("*_v1_0.json")}
+
+    def test_extensions_are_independent_leaves_with_nonmatching_empty_unions(self):
+        components = self.products["custom_components_catalog_v1_0.json"]
+        functions = self.products["custom_functions_catalog_v1_0.json"]
+        self.assertEqual(set(CUSTOM_COMPONENTS), set(components["components"]))
+        self.assertEqual({}, components["functions"])
+        self.assertEqual({"not": {}}, components["$defs"]["anyFunction"])
+        self.assertEqual(set(CUSTOM_FUNCTIONS), set(functions["functions"]))
+        self.assertEqual({}, functions["components"])
+        self.assertEqual({"not": {}}, functions["$defs"]["anyComponent"])
+        self.assertEqual({"Weight", "anyComponent", "anyFunction"}, set(components["$defs"]))
+        self.assertEqual({"anyComponent", "anyFunction"}, set(functions["$defs"]))
+
+    def test_materialization_is_idempotent_and_does_not_mutate_inputs(self):
+        for filename, first in self.products.items():
+            with self.subTest(filename=filename):
+                original = copy.deepcopy(first)
+                self.assertEqual(first, build_catalog(self.basic, first, filename))
+                self.assertEqual(original, first)
+                self.assertEqual("1.0", first["protocolVersion"])
+                self.assertEqual(filename, first["catalogId"])
+                validate_references(first)
+
+    def test_side_effects_and_schema_only_rpc_have_renderer_only_permissions(self):
+        functions = self.products["custom_functions_catalog_v1_0.json"]["functions"]
+        self.assertEqual("rendererOnly", functions["fetchUser"]["allowedCallers"])
+        self.assertEqual("rendererOnly", functions["logEvent"]["allowedCallers"])
+        self.assertTrue(functions["logEvent"]["requiresUserActivation"])
+        self.assertEqual("object", functions["fetchUser"]["returnType"])
+        self.assertNotIn("native", functions["fetchUser"])
+        for name in set(CUSTOM_FUNCTIONS) - {"fetchUser", "logEvent"}:
+            self.assertEqual("rendererOrAgent", functions[name]["allowedCallers"])
+
+    def test_cross_catalog_and_missing_local_refs_are_rejected(self):
+        catalog = copy.deepcopy(self.products["custom_functions_catalog_v1_0.json"])
+        catalog["functions"]["getGreeting"]["properties"]["args"]["properties"]["name"] = {"$ref": "custom_components_catalog_v1_0.json#/$defs/Weight"}
+        with self.assertRaisesRegex(ValueError, "Cross-catalog"):
+            validate_references(catalog)
+        catalog["functions"]["getGreeting"]["properties"]["args"]["properties"]["name"] = {"$ref": "#/$defs/Missing"}
+        with self.assertRaises(KeyError):
+            validate_references(catalog)
+
+    def test_bundled_kotlin_roundtrips_exact_json_documents(self):
+        import re
+        catalogs = list(self.products.values())
+        source = bundled_kotlin(catalogs)
+        documents = []
+        current = []
+        for line in source.splitlines():
+            match = re.fullmatch(r'            (".*"),', line)
+            if match:
+                literal = match.group(1).replace("\\$", "$")
+                current.append(json.loads(literal))
+                self.assertLessEqual(len(current[-1]), 8000)
+            elif ').joinToString("")' in line:
+                documents.append(json.loads("".join(current)))
+                current = []
+        self.assertEqual(catalogs, documents)
+        self.assertEqual(source, bundled_kotlin(catalogs))
+        self.assertIn("val documents: List<String>", source)
+        self.assertIn("val basicDocuments: List<String> = listOf(kuiklyBasicDocument)", source)
+        self.assertIn("val extensionDocuments: List<String>", source)
+        self.assertIn("customComponentsDocument", source)
+        self.assertIn("customFunctionsDocument", source)
+
+    def test_common_types_are_generated_from_full_schema_without_native_metadata(self):
+        common = {"$id": "common_types.json", "$defs": {"DynamicString": {"type": "string"}}}
+        source = bundled_kotlin([], common)
+        self.assertIn("internal object A2UIBundledCommonTypes", source)
+        self.assertIn("val document: String", source)
+        self.assertIn('\\"DynamicString\\"', source)
+        self.assertIn("val basicDocuments: List<String> = listOf()", source)
+        self.assertIn("val extensionDocuments: List<String> = listOf()", source)
 
 
 if __name__ == "__main__":

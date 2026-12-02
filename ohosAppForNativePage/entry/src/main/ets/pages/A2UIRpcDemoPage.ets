@@ -14,6 +14,7 @@
  */
 
 import { router } from '@kit.ArkUI';
+import { A2UIDemoAssetUtil } from '../a2ui/A2UIDemoAssetUtil';
 import {
   A2UISurfaceView,
   A2UISurfaceViewController
@@ -136,7 +137,7 @@ struct A2UIRpcDemoPage {
    * tree, so we keep this deliberately tiny.
    */
   private readonly initialCreateSurfaceEnvelope: string = (
-    '{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ohos","catalogId":"custom_functions_catalog_v1_0.json"}}\n' +
+    '{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ohos","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}\n' +
     '{"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-native-ohos","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}\n'
   );
 
@@ -175,7 +176,8 @@ struct A2UIRpcDemoPage {
         // Fires on the ArkTS main thread, courtesy of the reverse
         // threadsafe-function in napi_init.cpp.
         this.onAgentFunctionResponse(responseJson);
-      }
+      },
+      'custom_functions_catalog_v1_0.json'
     );
     if (reqId === null) {
       this.log('! invoke returned null (instance unknown, stream not v1.0, or libkuikly_entry.so too old)');
@@ -405,6 +407,7 @@ struct A2UIRpcDemoPage {
             configJson: '{"protocolVersion":"1.0","strictV10":true}',
             onReady: (ctrl: A2UISurfaceViewController): void => {
               this.controller = ctrl;
+              ctrl.registerCatalog(A2UIDemoAssetUtil.readRawFileSync(getContext(this).resourceManager, 'a2ui_catalogs/custom_functions_catalog_v1_0.json'));
               this.instanceId = ctrl.getInstanceId();
               this.log(`[A2UI] controller ready, instanceId=${this.instanceId}`);
 

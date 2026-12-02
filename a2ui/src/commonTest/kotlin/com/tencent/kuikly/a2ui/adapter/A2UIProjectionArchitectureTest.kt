@@ -28,10 +28,11 @@ class A2UIProjectionArchitectureTest {
     private class Fixture {
         val model = A2UISurfaceModel()
         val decoder = A2UIProtocolDecoder { model.surfaceId }
-        val values = A2UIValueEngine(decoder)
+        val catalogs = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+        val values = A2UIValueEngine(decoder, catalogs)
         val reactive = A2UIReactiveEngine()
         val state = A2UIInteractionState()
-        val projection = A2UIComponentProjection(model, decoder, values, reactive, state)
+        val projection = A2UIComponentProjection(model, decoder, values, reactive, state, catalogs)
     }
 
     @Test
@@ -121,7 +122,7 @@ class A2UIProjectionArchitectureTest {
         val unsupported = mapOf("call" to "unknown", "args" to emptyMap<String, Any?>())
         assertEquals("", f.values.evaluate(unsupported, A2UIEvaluationContext(emptyMap()), false).value)
         assertNull(f.values.function(unsupported, A2UIEvaluationContext(emptyMap())))
-        assertEquals(unsupported, f.values.action(unsupported, A2UIEvaluationContext(emptyMap())))
+        assertNull(f.values.action(unsupported, A2UIEvaluationContext(emptyMap())))
     }
 
     @Test

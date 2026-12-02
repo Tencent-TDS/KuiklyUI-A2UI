@@ -80,11 +80,16 @@ class CustomComponentDemoViewController: UIViewController, UITableViewDataSource
     // MARK: - Custom Component Registration
 
     static func install() {
+        A2UISurfaceView.registerCustomRenderView(viewName: "A2UIWeb", creator: { A2UIWebView() },
+            measurer: { width, _ in A2UISurfaceView.A2UICustomViewSize(width: width, height: 240) })
+        A2UISurfaceView.registerCustomRenderView(viewName: "MyA2UIView", creator: { MyA2UIView() },
+            measurer: { width, _ in A2UISurfaceView.A2UICustomViewSize(width: width, height: 200) })
         // 1. A2UIWeb: A WKWebView component with "source" property.
         //    Measurer reports intrinsic size: width = parent cross-axis
         //    constraint, height = 240pt.
-        A2UISurfaceView.registerCustomRenderView(
-            viewName: "A2UIWeb",
+        A2UISurfaceView.registerCatalogRenderView(
+            catalogId: "custom_components_catalog_v1_0.json",
+            componentType: "A2UIWeb",
             creator: { A2UIWebView() },
             measurer: { constraintWidth, _ in
                 A2UISurfaceView.A2UICustomViewSize(width: constraintWidth, height: 240)
@@ -94,8 +99,9 @@ class CustomComponentDemoViewController: UIViewController, UITableViewDataSource
         // 2. MyA2UIView: A simple custom view with "text" and "textColor" properties.
         //    Measurer reports intrinsic size: width = parent cross-axis
         //    constraint, height = 200pt.
-        A2UISurfaceView.registerCustomRenderView(
-            viewName: "MyA2UIView",
+        A2UISurfaceView.registerCatalogRenderView(
+            catalogId: "custom_components_catalog_v1_0.json",
+            componentType: "MyA2UIView",
             creator: { MyA2UIView() },
             measurer: { constraintWidth, _ in
                 A2UISurfaceView.A2UICustomViewSize(width: constraintWidth, height: 200)

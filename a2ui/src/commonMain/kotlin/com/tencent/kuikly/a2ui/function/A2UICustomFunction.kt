@@ -30,9 +30,11 @@ enum class A2UIFunctionReturnType {
     NUMBER,
     ARRAY,
     OBJECT,
+    ANY,
+    VALIDATION_RESULT,
     VOID;
 
-    fun toWire(): String = name.lowercase()
+    fun toWire(): String = if (this == VALIDATION_RESULT) "validationResult" else name.lowercase()
 
     companion object {
         fun fromWire(s: String?): A2UIFunctionReturnType? = when (s?.lowercase()) {
@@ -41,6 +43,8 @@ enum class A2UIFunctionReturnType {
             "number", "int", "float", "double" -> NUMBER
             "array", "list" -> ARRAY
             "object" -> OBJECT
+            "any" -> ANY
+            "validationresult", "validation_result" -> VALIDATION_RESULT
             "void", "unit", "null", "none" -> VOID
             else -> null
         }
@@ -104,6 +108,9 @@ data class A2UICustomFunctionDescriptor(
     val argumentTypes: Map<String, String> = emptyMap(),
     val requiredArguments: Set<String> = emptySet(),
     val allowAdditionalArguments: Boolean = true,
+    val hasLocalImplementation: Boolean = false,
+    val implementationOnly: Boolean = false,
+    val argumentSchemaJson: String? = null,
 ) {
     fun validateArguments(args: Map<String, Any?>): String? {
         val missing = requiredArguments.firstOrNull { !args.containsKey(it) }
@@ -123,6 +130,8 @@ data class A2UICustomFunctionDescriptor(
                 "object" -> value is Map<*, *>
                 "array" -> value is List<*>
                 "null" -> value == null
+                "any" -> true
+                "validationResult" -> value is Map<*, *> && value["valid"] is Boolean
                 else -> false
             }
             if (!valid) return "Argument '$key' must be $type"
@@ -130,15 +139,22 @@ data class A2UICustomFunctionDescriptor(
         return null
     }
 
-    /**
-     * Encode the metadata into the wire format used across the Native ↔ Kotlin
-     * boundary: `"returnType|invokeMode"`, e.g. `"string|sync"`, `"void|async"`.
-     *
-     * NOTE: `catalogId` is intentionally NOT serialised here — it stays on
-     * the Kotlin side as a dispatch hint. The native handler table is still
-     * keyed by function name.
-     */
-    fun toSpec(): String = "${returnType.toWire()}|${invokeMode.toWire()}"
+    /** Catalog-qualified specs retain exact identity across the native boundary. */
+    fun toSpec(): String {
+        if (catalogId.isNullOrEmpty()) return "${returnType.toWire()}|${invokeMode.toWire()}"
+        val properties = JSONObject()
+        argumentTypes.forEach { (key, type) -> properties.put(key, JSONObject().put("type", type)) }
+        val required = com.tencent.kuikly.core.nvi.serialization.json.JSONArray()
+        requiredArguments.forEach { required.put(it) }
+        val args = argumentSchemaJson?.let { JSONObject(it) } ?: JSONObject().put("type", "object").put("properties", properties)
+            .put("required", required).put("additionalProperties", allowAdditionalArguments)
+        return JSONObject().put("name", name).put("catalogId", catalogId)
+            .put("returnType", returnType.toWire()).put("invokeMode", invokeMode.toWire())
+            .put("allowedCallers", allowedCallers ?: "rendererOnly")
+            .put("requiresUserActivation", requiresUserActivation)
+            .put("hasLocalImplementation", hasLocalImplementation).put("implementationOnly", implementationOnly)
+            .put("args", args).toString()
+    }
 
     companion object {
         /**
@@ -152,12 +168,11 @@ data class A2UICustomFunctionDescriptor(
                     val json = JSONObject(spec)
                     val rt = A2UIFunctionReturnType.fromWire(json.optString("returnType")) ?: return null
                     val catalog = json.optString("catalogId").takeIf { it.isNotBlank() } ?: return null
-                    val callers = json.optString("allowedCallers").takeIf {
+                    val callers = json.optString("allowedCallers", "rendererOnly").takeIf {
                         it in setOf("rendererOnly", "agentOnly", "rendererOrAgent")
                     } ?: return null
-                    val mode = if (rt == A2UIFunctionReturnType.VOID) {
-                        A2UIFunctionInvokeMode.fromWire(json.optString("invokeMode"))
-                    } else A2UIFunctionInvokeMode.SYNC
+                    val mode = if (rt == A2UIFunctionReturnType.VOID) A2UIFunctionInvokeMode.fromWire(json.optString("invokeMode"))
+                        else A2UIFunctionInvokeMode.SYNC
                     val functionProperties = json.optJSONObject("properties")
                     val schema = json.optJSONObject("args") ?: functionProperties?.optJSONObject("args")
                     val properties = schema?.optJSONObject("properties")
@@ -166,12 +181,19 @@ data class A2UICustomFunctionDescriptor(
                         val argument = properties.optJSONObject(key) ?: return null
                         val reference = argument.optString("\$ref")
                         val type = if (reference.isNotEmpty()) {
-                            when (reference) {
-                                "common_types.json#/\$defs/DynamicString" -> "string"
+                            when (reference.substringAfterLast('/')) {
+                                "DynamicString" -> "string"
+                                "DynamicNumber" -> "number"
+                                "DynamicInteger" -> "integer"
+                                "DynamicBoolean" -> "boolean"
+                                "DynamicObject" -> "object"
+                                "DynamicArray", "DynamicStringList" -> "array"
+                                "DynamicValue", "DynamicAny", "Any" -> "any"
+                                "ValidationResult", "DynamicValidationResult" -> "validationResult"
                                 else -> return null
                             }
-                        } else argument.optString("type")
-                        if (type !in setOf("string", "number", "integer", "boolean", "object", "array", "null")) return null
+                        } else argument.optString("type", "any")
+                        if (type !in setOf("string", "number", "integer", "boolean", "object", "array", "null", "any", "validationResult")) return null
                         types[key] = type
                     }
                     val required = mutableSetOf<String>()
@@ -190,7 +212,8 @@ data class A2UICustomFunctionDescriptor(
                     A2UICustomFunctionDescriptor(functionName, rt, mode, catalog, callers,
                         json.optBoolean("requiresUserActivation", false), types, required,
                         (schema?.optBoolean("additionalProperties", true) ?: true) &&
-                            (schema?.optBoolean("unevaluatedProperties", true) ?: true))
+                            (schema?.optBoolean("unevaluatedProperties", true) ?: true),
+                        json.optBoolean("hasLocalImplementation", false), json.optBoolean("implementationOnly", false), schema?.toString())
                 } catch (_: Throwable) {
                     null
                 }
@@ -274,9 +297,7 @@ object A2UICustomFunctionRegistry {
      * call-site `catalogId` at lookup time).
      */
     fun register(descriptor: A2UICustomFunctionDescriptor) {
-        if (descriptor.name in RESERVED_NAMES) {
-            return
-        }
+        if (descriptor.name.startsWith("@") || (descriptor.catalogId == null && descriptor.name in RESERVED_NAMES)) return
         functions[keyOf(descriptor.catalogId, descriptor.name)] = descriptor
     }
 
@@ -288,12 +309,9 @@ object A2UICustomFunctionRegistry {
      * can forward the catalog qualifier from `registerCustomFunction`.
      */
     fun register(name: String, spec: String, catalogId: String? = null): Boolean {
-        if (name in RESERVED_NAMES) {
-            return false
-        }
         val base = A2UICustomFunctionDescriptor.parseSpec(name, spec) ?: return false
-        if (base.name in RESERVED_NAMES) return false
         val desc = if (catalogId.isNullOrEmpty()) base else base.copy(catalogId = catalogId)
+        if (desc.name.startsWith("@") || (desc.catalogId == null && desc.name in RESERVED_NAMES)) return false
         functions[keyOf(desc.catalogId, desc.name)] = desc
         return true
     }
@@ -306,7 +324,7 @@ object A2UICustomFunctionRegistry {
      * leave `null` to remove the global/name-only descriptor.
      */
     fun unregister(name: String, catalogId: String? = null) {
-        if (name in RESERVED_NAMES) return
+        if (name.startsWith("@") || (catalogId == null && name in RESERVED_NAMES)) return
         functions.remove(keyOf(catalogId, name))
     }
 

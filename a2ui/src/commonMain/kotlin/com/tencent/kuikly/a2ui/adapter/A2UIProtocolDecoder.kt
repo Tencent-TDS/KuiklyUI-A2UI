@@ -25,12 +25,13 @@ internal data class A2UIDecodedEnvelope(val commands: List<A2UICommand>)
 
 internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
     private var _protocolVersion = A2UIProtocolDefaults.DEFAULT_VERSION
+    private var versionEstablished = false
     val protocolVersion get() = _protocolVersion
     var strictV10 = A2UIProtocolDefaults.STRICT_V10_BY_DEFAULT
     private var expectedProtocolVersion: A2UIProtocolVersion? = null
     private val currentSurfaceId get() = getSurfaceId()
     fun setExpectedProtocolVersion(version: A2UIProtocolVersion?) { expectedProtocolVersion = version }
-    fun reset() { _protocolVersion = A2UIProtocolDefaults.DEFAULT_VERSION; expectedProtocolVersion = null; reportedBareKeys.clear() }
+    fun reset() { _protocolVersion = A2UIProtocolDefaults.DEFAULT_VERSION; versionEstablished = false; expectedProtocolVersion = null; reportedBareKeys.clear() }
     internal fun readPathKey(map: Map<*, *>): String? = readMixinKey(map, "path")
 
     internal fun readCallKey(map: Map<*, *>): String? = readMixinKey(map, "call")
@@ -206,7 +207,7 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
                     )
                 }
             }
-            if (_protocolVersion != detected && currentSurfaceId.isNotEmpty()) {
+            if (versionEstablished && _protocolVersion != detected && currentSurfaceId.isNotEmpty()) {
                 // Mid-stream version switch is a protocol violation under
                 // v1.0 strict mode; under lenient mode we still honour the
                 // first version seen.
@@ -224,6 +225,7 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
             }
         }
 
+        versionEstablished = true
         // ---- Version-specific dispatch ------------------------------
         val out = when (_protocolVersion) {
             A2UIProtocolVersion.V1_0 -> convertMessageV10(rawMessage)

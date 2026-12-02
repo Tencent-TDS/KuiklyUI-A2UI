@@ -47,6 +47,7 @@ object A2UIBridgeManager {
 
     private val nativeBridgeMap = mutableMapOf<String, NativeBridge>()
     private val dslBridgeMap = mutableMapOf<String, A2UIDSLBridge>()
+    private val pendingCatalogs = mutableMapOf<String, MutableList<String>>()
     private val surfaceSizeMap = mutableMapOf<String, Pair<Float, Float>>()
     private val deviceSizeMap = mutableMapOf<String, Pair<Float, Float>>()
     private var isDidInit = false
@@ -238,6 +239,33 @@ object A2UIBridgeManager {
                 val name = arg1 as? String ?: return
                 A2UIIconRegistry.unregisterIcon(name)
             }
+            A2UIKotlinMethod.REGISTER_CATALOG -> {
+                val instanceId = arg0 as? String ?: return
+                val document = arg1 as? String ?: return
+                val bridge = dslBridgeMap[instanceId]
+                if (bridge != null) bridge.protocolAdapter?.registerCatalog(document) ?: bridge.catalogs.register(document)
+                else pendingCatalogs.getOrPut(instanceId) { mutableListOf() }.add(document)
+            }
+            A2UIKotlinMethod.REGISTER_CATALOG_VIEW -> {
+                val binding = arg1 as? String ?: return
+                val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(binding)
+                A2UICustomViewRegistry.registerCatalog(
+                    json.optString("catalogId"), json.optString("componentType"), json.optString("viewName"),
+                )
+            }
+            A2UIKotlinMethod.UNREGISTER_CATALOG -> {
+                val instanceId = arg0 as? String ?: return
+                val catalogId = arg1 as? String ?: return
+                val bridge = dslBridgeMap[instanceId]
+                if (bridge != null) bridge.protocolAdapter?.unregisterCatalog(catalogId) ?: bridge.catalogs.unregister(catalogId)
+                else pendingCatalogs[instanceId]?.removeAll {
+                    com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(it)?.get("catalogId") == catalogId
+                }
+            }
+            A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW -> {
+                val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(arg1 as? String ?: return)
+                A2UICustomViewRegistry.unregisterCatalog(json.optString("catalogId"), json.optString("componentType"))
+            }
         }
     }
 
@@ -275,6 +303,7 @@ object A2UIBridgeManager {
      * itself and only needs to publish the instance id → bridge mapping.
      */
     fun registerDslBridge(instanceId: String, bridge: A2UIDSLBridge) {
+        pendingCatalogs.remove(instanceId)?.forEach(bridge.catalogs::register)
         dslBridgeMap[instanceId] = bridge
         installRpcTransport(instanceId, bridge)
     }
@@ -515,8 +544,17 @@ object A2UIBridgeManager {
     private fun initInstance(instanceId: String, configJson: String?) {
         val nativeBridge = nativeBridgeMap[instanceId] ?: return
 
-        // Create DSL bridge with the NativeBridge
-        val dslBridge = A2UIDSLBridge(instanceId, nativeBridge)
+        val catalogs = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+        if (!configJson.isNullOrEmpty()) {
+            val config = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(configJson) as? Map<*, *>
+            val documents = config?.get("catalogs") as? List<*>
+            documents?.forEach { document ->
+                val json = if (document is String) document else com.tencent.kuikly.a2ui.adapter.A2UIJsonValue.buildJsonString(document)
+                catalogs.register(json)
+            }
+        }
+        pendingCatalogs.remove(instanceId)?.forEach(catalogs::register)
+        val dslBridge = A2UIDSLBridge(instanceId, nativeBridge, catalogs = catalogs)
         dslBridgeMap[instanceId] = dslBridge
 
         // Parse real screen size from the config (used to size full-screen overlays like Modal).
@@ -789,6 +827,8 @@ object A2UIBridgeManager {
     ): Boolean {
         // Quick check to avoid parsing non-functionCall actions
         if (!actionJson.contains("\"functionCall\"")) return false
+        val adapter = dslBridgeMap[instanceId]?.protocolAdapter
+        if (adapter?.executeFunctionAction(actionJson) == true) return true
 
         try {
             val actionObj = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(actionJson)

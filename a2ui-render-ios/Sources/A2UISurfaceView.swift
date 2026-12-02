@@ -313,6 +313,42 @@ internal enum A2UICustomFunctionRegistryBridge {
 }
 
 
+@objc protocol A2UICatalogRegistryBridgeProtocol {
+    @objc(registerCatalogViewJson:)
+    func registerView(bindingJson: String)
+    @objc(unregisterCatalogViewJson:)
+    func unregisterView(bindingJson: String)
+}
+
+internal enum A2UICatalogRegistryBridge {
+    static var shared: A2UICatalogRegistryBridgeProtocol? {
+        A2UIFrameworkClassResolver.resolveSharedSingleton(
+            objCName: "A2UICatalogRegistryBridge",
+            frameworkName: A2UISurfaceView.frameworkName,
+            as: A2UICatalogRegistryBridgeProtocol.self
+        )
+    }
+}
+
+@objc protocol A2UINativeRpcBridgeProtocol {
+    @objc(invokeInstanceId:surfaceId:name:argsJson:timeoutMs:onComplete:)
+    optional func invoke(instanceId: String, surfaceId: String, name: String,
+                         argsJson: String, timeoutMs: Int64, onComplete: @escaping (String) -> Void) -> String?
+    @objc(invokeWithCatalogInstanceId:surfaceId:name:argsJson:timeoutMs:catalogId:onComplete:)
+    optional func invokeWithCatalog(instanceId: String, surfaceId: String, name: String,
+                                    argsJson: String, timeoutMs: Int64, catalogId: String,
+                                    onComplete: @escaping (String) -> Void) -> String?
+}
+
+internal enum A2UINativeRpcBridge {
+    static var shared: A2UINativeRpcBridgeProtocol? {
+        A2UIFrameworkClassResolver.resolveSharedSingleton(
+            objCName: "A2UIRpcBridge", frameworkName: A2UISurfaceView.frameworkName,
+            as: A2UINativeRpcBridgeProtocol.self
+        )
+    }
+}
+
 /// iOS A2UI Surface View.
 /// This is the main entry point for embedding A2UI rendered content in an iOS application.
 ///
@@ -368,6 +404,8 @@ public class A2UISurfaceView: UIView {
     public static let returnTypeBoolean = "boolean"
     public static let returnTypeNumber  = "number"
     public static let returnTypeArray   = "array"
+    public static let returnTypeObject  = "object"
+    public static let returnTypeValidationResult = "validationResult"
     public static let returnTypeVoid    = "void"
 
     /// Invoke mode tokens.
@@ -390,9 +428,13 @@ public class A2UISurfaceView: UIView {
     ///     immediately.
     public typealias Handler = ([String: Any]) -> Any?
 
-    /// Global handler table.
-    private static var globalHandlers: [String: Handler] = [:]
-    private static var globalDescriptors: [String: String] = [:]
+    private struct FunctionKey: Hashable {
+        let catalogId: String?
+        let name: String
+    }
+
+    private static var globalHandlers: [FunctionKey: Handler] = [:]
+    private static var globalDescriptors: [FunctionKey: String] = [:]
     /// Thread guard for the two tables above.
     private static let handlersLock = NSLock()
 
@@ -519,8 +561,9 @@ public class A2UISurfaceView: UIView {
         guard !name.isEmpty else { return }
         let spec = "\(returnType)|\(invokeMode)"
         handlersLock.lock()
-        globalHandlers[name] = handler
-        globalDescriptors[name] = spec
+        let key = FunctionKey(catalogId: nil, name: name)
+        globalHandlers[key] = handler
+        globalDescriptors[key] = spec
         handlersLock.unlock()
         // 1) Push the descriptor to the KMP-side process-global registry so
         //    that the Kuikly-page embedded mode (`A2UISurfaceDSLView`, which
@@ -554,14 +597,45 @@ public class A2UISurfaceView: UIView {
               var definition = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
         definition["catalogId"] = catalogId
         definition["name"] = name
-        guard let specData = try? JSONSerialization.data(withJSONObject: definition),
-              let spec = String(data: specData, encoding: .utf8) else { return }
+        let key = FunctionKey(catalogId: catalogId, name: name)
         handlersLock.lock()
-        if let handler = handler { globalHandlers[name] = handler }
-        globalDescriptors["\(catalogId)::\(name)"] = spec
+        if (definition["invokeMode"] as? String)?.lowercased() == "async",
+           handler != nil || globalHandlers[key] != nil {
+            handlersLock.unlock()
+            print("[A2UI] Catalog async local functions require a completion/error protocol; register sync instead")
+            return
+        }
+        if let handler = handler { globalHandlers[key] = handler }
+        definition["hasLocalImplementation"] = globalHandlers[key] != nil
+        guard let specData = try? JSONSerialization.data(withJSONObject: definition),
+              let spec = String(data: specData, encoding: .utf8) else {
+            handlersLock.unlock()
+            return
+        }
+        globalDescriptors[key] = spec
         handlersLock.unlock()
         A2UICustomFunctionRegistryBridge.shared?.register(name: name, spec: spec)
         broadcastRegister(name: name, spec: spec)
+    }
+
+    @objc(registerCatalogFunctionImplementation:catalogId:handler:)
+    public static func registerCatalogFunctionImplementation(name: String, catalogId: String, handler: @escaping Handler) {
+        registerCatalogFunction(name: name, catalogId: catalogId,
+            definitionJson: "{\"returnType\":\"string\",\"invokeMode\":\"sync\",\"implementationOnly\":true}", handler: handler)
+    }
+
+    @objc(unregisterCatalogFunction:catalogId:)
+    public static func unregisterCatalogFunction(name: String, catalogId: String) {
+        guard !name.isEmpty, !catalogId.isEmpty,
+              let data = try? JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "name": name]),
+              let payload = String(data: data, encoding: .utf8) else { return }
+        let key = FunctionKey(catalogId: catalogId, name: name)
+        handlersLock.lock()
+        globalHandlers.removeValue(forKey: key)
+        globalDescriptors.removeValue(forKey: key)
+        handlersLock.unlock()
+        A2UICustomFunctionRegistryBridge.shared?.unregister(name: payload)
+        broadcastUnregister(name: payload)
     }
 
     /// Reverse of `registerCustomFunction`. Safe to call for names that
@@ -570,8 +644,9 @@ public class A2UISurfaceView: UIView {
     public static func unregisterCustomFunction(name: String) {
         guard !name.isEmpty else { return }
         handlersLock.lock()
-        globalHandlers.removeValue(forKey: name)
-        globalDescriptors.removeValue(forKey: name)
+        let key = FunctionKey(catalogId: nil, name: name)
+        globalHandlers.removeValue(forKey: key)
+        globalDescriptors.removeValue(forKey: key)
         handlersLock.unlock()
         // Mirror the two-way write in [registerCustomFunction] so both
         // hosting modes stay in sync when a function is dropped.
@@ -599,14 +674,14 @@ public class A2UISurfaceView: UIView {
 
     private static func snapshotDescriptors() -> [(String, String)] {
         handlersLock.lock()
-        let snapshot = globalDescriptors.map { ($0.key, $0.value) }
+        let snapshot = globalDescriptors.map { ($0.key.name, $0.value) }
         handlersLock.unlock()
         return snapshot
     }
 
-    private static func lookupHandler(name: String) -> Handler? {
+    private static func lookupHandler(name: String, catalogId: String?) -> Handler? {
         handlersLock.lock()
-        let h = globalHandlers[name]
+        let h = globalHandlers[FunctionKey(catalogId: catalogId, name: name)]
         handlersLock.unlock()
         return h
     }
@@ -625,12 +700,42 @@ public class A2UISurfaceView: UIView {
     /// dispatched to the main queue and this method returns `nil`
     /// immediately; all other handlers run inline (must return quickly
     /// to avoid stalling render/parse).
+    public static var customFunctionErrorHandler: ((String?, String, String) -> Void)?
+
+    private static func customFunctionErrorResult(_ message: String) -> String {
+        let data = try! JSONSerialization.data(withJSONObject: ["__a2uiFunctionError": message])
+        return String(data: data, encoding: .utf8)!
+    }
+
+    private static func explicitFunctionError(_ raw: Any?) -> String? {
+        if let object = raw as? [String: Any] { return object["__a2uiFunctionError"] as? String }
+        if let json = raw as? String,
+           let object = (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] {
+            return object["__a2uiFunctionError"] as? String
+        }
+        return nil
+    }
+
     internal static func invokeCustomFunctionLocallyStatic(
         name: String,
         argsJson: String,
         spec: String
     ) -> Any? {
-        guard let handler = lookupHandler(name: name) else { return nil }
+        var catalogId: String?
+        var definition: [String: Any]?
+        if spec.trimmingCharacters(in: .whitespacesAndNewlines).hasPrefix("{") {
+            guard let data = spec.data(using: .utf8),
+                  let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return customFunctionErrorResult("Invalid native function spec") }
+            if parsed["name"] != nil {
+                guard let declaredName = parsed["name"] as? String, declaredName == name else { return customFunctionErrorResult("Native function name mismatch") }
+            }
+            if parsed["catalogId"] != nil {
+                guard let id = parsed["catalogId"] as? String, !id.isEmpty else { return customFunctionErrorResult("Invalid native function catalogId") }
+                catalogId = id
+            }
+            definition = parsed
+        }
+        guard let handler = lookupHandler(name: name, catalogId: catalogId) else { return customFunctionErrorResult("No native implementation for '\(name)'") }
         let args: [String: Any]
         if let data = argsJson.data(using: .utf8),
            let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
@@ -639,12 +744,15 @@ public class A2UISurfaceView: UIView {
             args = [:]
         }
         let parts = spec.split(separator: "|")
-        let returnType = parts.count > 0 ? String(parts[0]).lowercased() : "string"
-        let invokeMode = parts.count > 1 ? String(parts[1]).lowercased() : "sync"
+        let returnType = ((definition?["returnType"] as? String) ?? (definition == nil && parts.count > 0 ? String(parts[0]) : "string")).lowercased()
+        let invokeMode = ((definition?["invokeMode"] as? String) ?? (definition == nil && parts.count > 1 ? String(parts[1]) : "sync")).lowercased()
 
         if returnType == "void" && invokeMode == "async" {
             DispatchQueue.main.async {
-                _ = handler(args)
+                if let message = explicitFunctionError(handler(args)) {
+                    print("[A2UI] custom function '\(name)' failed: \(message)")
+                    customFunctionErrorHandler?(catalogId, name, message)
+                }
             }
             return nil
         }
@@ -655,16 +763,22 @@ public class A2UISurfaceView: UIView {
             return nil
         case let s as String:
             return s
-        case let b as Bool:
-            return b
         case let n as NSNumber:
             return n
+        case let b as Bool:
+            return b
+        case let object as [String: Any]:
+            guard JSONSerialization.isValidJSONObject(object),
+                  let data = try? JSONSerialization.data(withJSONObject: object),
+                  let json = String(data: data, encoding: .utf8) else { return customFunctionErrorResult("Native function returned an invalid JSON value") }
+            return json
         case let arr as [Any]:
-            if let data = try? JSONSerialization.data(withJSONObject: arr, options: []),
-               let json = String(data: data, encoding: .utf8) {
-                return json
-            }
-            return "[]"
+            guard JSONSerialization.isValidJSONObject(arr),
+                  let data = try? JSONSerialization.data(withJSONObject: arr),
+                  let json = String(data: data, encoding: .utf8) else { return customFunctionErrorResult("Native function returned an invalid JSON value") }
+            return json
+        case is NSNull:
+            return nil
         case .some(let other):
             return "\(other)"
         }
@@ -864,6 +978,57 @@ public class A2UISurfaceView: UIView {
         // Mirror the immediate KMP-side write in [registerCustomRenderView].
         A2UICustomViewRegistryBridge.shared?.unregister(viewName: viewName)
         broadcastUnregisterCustomView(viewName: viewName)
+    }
+
+    private static var catalogViewBindings: [FunctionKey: String] = [:]
+
+    public static func catalogRenderViewName(catalogId: String, componentType: String) -> String {
+        precondition(!catalogId.isEmpty && !componentType.isEmpty)
+        func hex(_ value: String) -> String { value.utf8.map { String(format: "%02x", $0) }.joined() }
+        return "A2UICatalog_\(hex(catalogId))_\(hex(componentType))"
+    }
+
+    @discardableResult
+    public static func registerCatalogRenderView(
+        catalogId: String,
+        componentType: String,
+        creator: @escaping RenderViewCreator,
+        measurer: A2UICustomViewMeasurer? = nil
+    ) -> String {
+        let viewName = catalogRenderViewName(catalogId: catalogId, componentType: componentType)
+        registerCustomRenderView(viewName: viewName, creator: creator, measurer: measurer)
+        let data = try! JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "componentType": componentType, "viewName": viewName])
+        let binding = String(data: data, encoding: .utf8)!
+        viewCreatorsLock.lock()
+        catalogViewBindings[FunctionKey(catalogId: catalogId, name: componentType)] = binding
+        viewCreatorsLock.unlock()
+        A2UICatalogRegistryBridge.shared?.registerView(bindingJson: binding)
+        broadcastCatalogEvent(method: KotlinMethod.registerCatalogView, payload: binding)
+        return viewName
+    }
+
+    public static func unregisterCatalogRenderView(catalogId: String, componentType: String) {
+        viewCreatorsLock.lock()
+        let binding = catalogViewBindings.removeValue(forKey: FunctionKey(catalogId: catalogId, name: componentType))
+        viewCreatorsLock.unlock()
+        guard let binding = binding else { return }
+        unregisterCustomRenderView(viewName: catalogRenderViewName(catalogId: catalogId, componentType: componentType))
+        A2UICatalogRegistryBridge.shared?.unregisterView(bindingJson: binding)
+        broadcastCatalogEvent(method: KotlinMethod.unregisterCatalogView, payload: binding)
+    }
+
+    public static func unregisterCatalogFunctions(catalogId: String) {
+        handlersLock.lock()
+        let names = globalDescriptors.keys.filter { $0.catalogId == catalogId }.map { $0.name }
+        handlersLock.unlock()
+        for name in names { unregisterCatalogFunction(name: name, catalogId: catalogId) }
+    }
+
+    private static func broadcastCatalogEvent(method: Int, payload: String) {
+        liveSurfacesLock.lock()
+        let surfaces = liveSurfaces.allObjects
+        liveSurfacesLock.unlock()
+        for surface in surfaces { surface.dispatchCatalogEvent(method: method, payload: payload) }
     }
 
     /// Internal: look up a registered custom view creator.
@@ -1095,6 +1260,10 @@ public class A2UISurfaceView: UIView {
         static let registerCustomView = 12
         /// Reverse of registerCustomView.
         static let unregisterCustomView = 13
+        static let registerCatalog = 18
+        static let registerCatalogView = 19
+        static let unregisterCatalog = 20
+        static let unregisterCatalogView = 21
     }
 
     /// Last known view dimensions in points (for passing to Kotlin layer)
@@ -1152,6 +1321,58 @@ public class A2UISurfaceView: UIView {
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
         clipsToBounds = true
+    }
+
+    private var catalogDocuments: [String: String] = [:]
+    private let catalogDocumentsLock = NSLock()
+
+    public func registerCatalog(catalogJson: String) throws {
+        let data = Data(catalogJson.utf8)
+        guard let document = try JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let catalogId = document["catalogId"] as? String, !catalogId.isEmpty else {
+            throw NSError(domain: "A2UICatalog", code: 1, userInfo: [NSLocalizedDescriptionKey: "Catalog document requires catalogId"])
+        }
+        catalogDocumentsLock.lock()
+        catalogDocuments[catalogId] = catalogJson
+        catalogDocumentsLock.unlock()
+        dispatchCatalogEvent(method: KotlinMethod.registerCatalog, payload: catalogJson)
+    }
+
+    public func registerCatalogFile(url: URL) throws {
+        try registerCatalog(catalogJson: String(contentsOf: url, encoding: .utf8))
+    }
+
+    public func unregisterCatalog(catalogId: String) {
+        catalogDocumentsLock.lock()
+        catalogDocuments.removeValue(forKey: catalogId)
+        catalogDocumentsLock.unlock()
+        dispatchCatalogEvent(method: KotlinMethod.unregisterCatalog, payload: catalogId)
+    }
+
+    /// Invoke on the Kuikly Context Queue; explicit catalogs never fall back to the surface default.
+    @discardableResult
+    public func invokeAgentFunction(
+        surfaceId: String,
+        name: String,
+        argsJson: String,
+        timeoutMs: Int64 = 0,
+        catalogId: String? = nil,
+        onComplete: @escaping (String) -> Void
+    ) -> String? {
+        guard let bridge = A2UINativeRpcBridge.shared else { return nil }
+        if let catalogId = catalogId {
+            return bridge.invokeWithCatalog?(instanceId: instanceId, surfaceId: surfaceId, name: name,
+                argsJson: argsJson, timeoutMs: timeoutMs, catalogId: catalogId, onComplete: onComplete) ?? nil
+        }
+        return bridge.invoke?(instanceId: instanceId, surfaceId: surfaceId, name: name,
+            argsJson: argsJson, timeoutMs: timeoutMs, onComplete: onComplete) ?? nil
+    }
+
+    fileprivate func dispatchCatalogEvent(method: Int, payload: String) {
+        let id = instanceId
+        A2UIRenderHelper.perform(onContextQueue: { [weak self] in
+            self?.coreEntry?.callKotlinMethod(methodId: Int32(method), arg0: id, arg1: payload, arg2: nil)
+        })
     }
 
     /// Initialize the A2UI surface view.
@@ -1274,6 +1495,18 @@ public class A2UISurfaceView: UIView {
                 arg1: effectiveConfig,
                 arg2: nil
             )
+            self.catalogDocumentsLock.lock()
+            let documents = Array(self.catalogDocuments.values)
+            self.catalogDocumentsLock.unlock()
+            for document in documents {
+                self.coreEntry?.callKotlinMethod(methodId: Int32(KotlinMethod.registerCatalog), arg0: self.instanceId, arg1: document, arg2: nil)
+            }
+            Self.viewCreatorsLock.lock()
+            let bindings = Array(Self.catalogViewBindings.values)
+            Self.viewCreatorsLock.unlock()
+            for binding in bindings {
+                self.coreEntry?.callKotlinMethod(methodId: Int32(KotlinMethod.registerCatalogView), arg0: self.instanceId, arg1: binding, arg2: nil)
+            }
             // Replay every globally-registered custom function so this fresh
             // instance's Kotlin core learns about them.
             let snapshot = Self.snapshotDescriptors()
@@ -2122,49 +2355,7 @@ extension A2UISurfaceView {
     /// Queue. For SYNC handlers we invoke inline and return the raw value to
     /// Kotlin; for ASYNC void handlers we post to main queue and return nil.
     fileprivate func invokeCustomFunctionLocally(name: String, argsJson: String, spec: String) -> Any? {
-        guard let handler = A2UISurfaceView.lookupHandler(name: name) else { return nil }
-        let args: [String: Any]
-        if let data = argsJson.data(using: .utf8),
-           let parsed = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
-            args = parsed
-        } else {
-            args = [:]
-        }
-        let parts = spec.split(separator: "|")
-        let returnType = parts.count > 0 ? String(parts[0]).lowercased() : "string"
-        let invokeMode = parts.count > 1 ? String(parts[1]).lowercased() : "sync"
-
-        if returnType == "void" && invokeMode == "async" {
-            // Fire-and-forget on the main queue.
-            DispatchQueue.main.async {
-                _ = handler(args)
-            }
-            return nil
-        }
-
-        // SYNC path (also used for void|sync): execute inline.
-        // NOTE: handlers MUST return quickly; this call blocks the Kuikly
-        //       Context Queue that drives A2UI rendering.
-        let raw = handler(args)
-        switch raw {
-        case .none:
-            return nil
-        case let s as String:
-            return s
-        case let b as Bool:
-            return b
-        case let n as NSNumber:
-            return n
-        case let arr as [Any]:
-            // Encode arrays to JSON so the Kotlin coercer treats them as arrays.
-            if let data = try? JSONSerialization.data(withJSONObject: arr, options: []),
-               let json = String(data: data, encoding: .utf8) {
-                return json
-            }
-            return "[]"
-        case .some(let other):
-            return "\(other)"
-        }
+        Self.invokeCustomFunctionLocallyStatic(name: name, argsJson: argsJson, spec: spec)
     }
 
     // MARK: - Date/Time Picker

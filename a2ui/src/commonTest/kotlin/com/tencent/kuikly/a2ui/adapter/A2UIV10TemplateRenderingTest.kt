@@ -39,7 +39,10 @@ class A2UIV10TemplateRenderingTest {
         mapOf("id" to "item_name", "component" to "Text", "text" to mapOf("@path" to "name")),
         mapOf("id" to "item_price", "component" to "Text", "text" to mapOf("@path" to "price")),
     )
-    private fun adapter() = A2UIProtocolAdapter().apply { strictV10 = true }
+    private fun adapter() = A2UIProtocolAdapter().apply {
+        strictV10 = true
+        onProtocolError = { error("Unexpected protocol error: $it") }
+    }
     private fun create(adapter: A2UIProtocolAdapter, initial: Map<String, Any?>? = data, inline: List<Map<String, Any?>>? = null): List<A2UIMessage> {
         val payload = mutableMapOf<String, Any?>("surfaceId" to "cart", "catalogId" to catalog)
         if (initial != null) payload["dataModel"] = initial
@@ -195,7 +198,7 @@ class A2UIV10TemplateRenderingTest {
     @Test
     fun strictAbsolutePathsNeverFallbackToItemButLegacyAndLenientRemainCompatible() {
         val decoder = A2UIProtocolDecoder { "" }
-        val values = A2UIValueEngine(decoder)
+        val values = A2UIValueEngine(decoder, com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled())
         val context = A2UIEvaluationContext(emptyMap(), item = mapOf("name" to "item"))
         assertEquals("item", values.evaluate(mapOf("path" to "/name"), context, false).value)
         decoder.decode(mapOf("version" to "v1.0"))
@@ -213,7 +216,7 @@ class A2UIV10TemplateRenderingTest {
         val decoder = A2UIProtocolDecoder { "" }
         decoder.decode(mapOf("version" to "v1.0"))
         decoder.strictV10 = true
-        val values = A2UIValueEngine(decoder)
+        val values = A2UIValueEngine(decoder, com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled())
         val context = A2UIEvaluationContext(mapOf("offset" to 10), item = mapOf("offset" to 2), index = 3)
         fun index(offset: Any?): Any? = values.evaluate(mapOf("@call" to "@index", "args" to mapOf("offset" to offset)), context, false).value
         assertEquals("4", index(1))

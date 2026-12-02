@@ -33,6 +33,9 @@ targets:
       - path: Resources/a2ui_custom_functions
         type: folder
         buildPhase: resources
+      - path: Resources/a2ui_catalogs
+        type: folder
+        buildPhase: resources
       - path: Resources/a2ui_icons
         type: folder
         buildPhase: resources

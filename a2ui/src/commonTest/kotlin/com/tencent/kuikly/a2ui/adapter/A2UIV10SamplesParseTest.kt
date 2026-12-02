@@ -15,6 +15,9 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
+import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
+import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
 import com.tencent.kuikly.a2ui.parser.A2UIParseError
 import com.tencent.kuikly.a2ui.parser.A2UIStreamParser
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
@@ -26,7 +29,7 @@ import kotlin.test.assertTrue
 
 /**
  * PR-10 regression gate: feeds the five v1.0 sample streams that live
- * under [androidAppForTest/src/main/assets/a2ui_v10_tests] through the
+ * under `androidAppForTest/src/main/assets/v1_0/a2ui_v10_tests` through the
  * production [A2UIStreamParser] and asserts that:
  *
  *  * no [A2UIStreamParser.A2UIStreamListener.onError] fires
@@ -69,7 +72,14 @@ class A2UIV10SamplesParseTest {
      * convention, not something the parser itself understands.
      */
     private fun runSamplesThroughParser(envelopes: List<String>) {
-        val parser = A2UIStreamParser()
+        val catalogs = A2UICatalogRegistry.bundled()
+        if (envelopes.any { it.contains("custom_components_catalog_v1_0.json") }) {
+            catalogs.register(A2UIBundledCatalogs.customComponentsDocument)
+        }
+        if (envelopes.any { it.contains("custom_functions_catalog_v1_0.json") }) {
+            catalogs.register(A2UIBundledCatalogs.customFunctionsDocument)
+        }
+        val parser = A2UIStreamParser(catalogs)
         val listener = CollectingListener()
         parser.setListener(listener)
         val stream = envelopes.joinToString(prefix = "[", postfix = "]", separator = ",")
@@ -130,30 +140,27 @@ class A2UIV10SamplesParseTest {
                 """{"version":"1.0","createSurface":{"surfaceId":"pr6-s",""" +
                     """"catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",""" +
                     """"dataModel":{"status":"idle"}}}""",
-                """{"version":"1.0","callRendererFunction":{"surfaceId":"pr6-s",""" +
-                    """"requestId":"r-1","name":"openPage","args":{"route":"/p"},"timeoutMs":3000}}""",
-                """{"version":"1.0","agentFunctionResponse":{"surfaceId":"pr6-s",""" +
-                    """"requestId":"r-2","result":{"name":"Alice"}}}""",
+                """{"version":"1.0","callRendererFunction":{"surfaceId":"pr6-s","functionCallId":"demo_req_greeting_0001","callFunction":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":"Alice"}}}}""",
             )
         )
     }
 
     @Test
     fun pr8_multiCatalog_parsesWithoutError() {
-        runSamplesThroughParser(
-            listOf(
-                """{"version":"1.0","createSurface":{"surfaceId":"pr8-s",""" +
-                    """"catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",""" +
-                    """"dataModel":{"user":{"name":"A","totalScore":128}}}}""",
-                """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[""" +
-                    """{"id":"root","component":"Column","children":["b"]},""" +
-                    """{"id":"b","component":"A2UIBadge",""" +
-                    """"@catalogId":"https://a2ui.org/specification/v1_0/catalogs/custom_components/catalog.json",""" +
-                    """"label":{"@call":{"catalogId":"https://a2ui.org/specification/v1_0/catalogs/custom_functions/catalog.json",""" +
-                    """"name":"describeTier","args":{"score":{"@path":"/user/totalScore"}}}}}""" +
-                    """]}}""",
+        val catalogId = "custom_components_catalog_v1_0.json"
+        A2UICustomViewRegistry.registerCatalog(catalogId, "MyA2UIView", "SampleMyA2UIView")
+        A2UICustomViewRegistry.registerCatalog(catalogId, "A2UIWeb", "SampleA2UIWeb")
+        try {
+            runSamplesThroughParser(
+                listOf(
+                    """{"version":"1.0","createSurface":{"surfaceId":"pr8-s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"user":{"name":"Alice"}}}}""",
+                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"#6200EE"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
+                )
             )
-        )
+        } finally {
+            A2UICustomViewRegistry.unregisterCatalog(catalogId, "MyA2UIView")
+            A2UICustomViewRegistry.unregisterCatalog(catalogId, "A2UIWeb")
+        }
     }
 
     @Test
@@ -166,10 +173,10 @@ class A2UIV10SamplesParseTest {
                 """{"version":"1.0","updateComponents":{"surfaceId":"pr9-s","components":[""" +
                     """{"id":"root","component":"Column","children":["v","q","s","b"]},""" +
                     """{"id":"v","component":"Video","url":{"@path":"/videoUrl"},"posterUrl":{"@path":"/coverUrl"}},""" +
-                    """{"id":"q","component":"TextField","text":{"@path":"/searchQuery"},"placeholder":"ph"},""" +
+                    """{"id":"q","component":"TextField","value":{"@path":"/searchQuery"},"label":"Search","placeholder":"ph"},""" +
                     """{"id":"s","component":"Slider","value":{"@path":"/volume"},"min":0,"max":100,"steps":4},""" +
-                    """{"id":"b-t","component":"Text","text":"go"},""" +
-                    """{"id":"b","component":"Button","child":"b-t","action":{"event":{"name":"e",""" +
+                    """{"id":"b_t","component":"Text","text":"go"},""" +
+                    """{"id":"b","component":"Button","child":"b_t","action":{"event":{"name":"e",""" +
                     """"context":{"q":{"@path":"/searchQuery"}},"userMessage":{"@path":"/searchQuery"}}}}""" +
                     """]}}""",
             )
@@ -191,6 +198,8 @@ class A2UIV10SamplesParseTest {
     fun createSurface_readsSchemaFieldNames() {
         val adapter = A2UIProtocolAdapter()
         adapter.strictV10 = true
+        adapter.registerCatalog(A2UIBundledCatalogs.officialBasicDocument
+            .replace("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", "https://example.com/1.0/basic"))
         val messages = adapter.convertMessage(
             mapOf(
                 "version" to "1.0",

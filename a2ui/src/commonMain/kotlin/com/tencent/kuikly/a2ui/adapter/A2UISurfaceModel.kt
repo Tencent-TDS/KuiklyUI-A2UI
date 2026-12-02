@@ -15,7 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
-internal enum class A2UIUpdateOrigin { WIRE, BINDING, CHOICE }
+internal enum class A2UIUpdateOrigin { WIRE, BINDING, CHOICE, FUNCTION }
 
 internal data class A2UIDataChange(
     val paths: Set<String>,
@@ -61,6 +61,11 @@ internal class A2UISurfaceModel {
         batchParents = newParents.toMutableMap()
     }
 
+    fun replaceOriginalParents(newParents: Map<String, String>) {
+        parents.clear()
+        parents.putAll(newParents)
+    }
+
     fun read(path: String): Any? = A2UIDataPath.resolveNestedDataPath(values, path)
 
     fun write(path: String, value: Any?, origin: A2UIUpdateOrigin): A2UIDataChange {
@@ -76,12 +81,15 @@ internal class A2UISurfaceModel {
 
     fun clearData() { values.clear() }
 
-    /** Preserve the existing reset scope; definition/parent retention is not changed by extraction. */
     fun reset() {
         values.clear()
+        originalDefinitions.clear()
+        parents.clear()
+        batchParents.clear()
+        batchVariants.clear()
+        catalogs.clear()
         surfaceId = ""
         sendDataModel = false
         catalogId = null
-        catalogs.clear()
     }
 }

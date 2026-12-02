@@ -47,6 +47,23 @@ object A2UICustomViewRegistry {
      * [com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod].
      */
     private val viewNames: MutableSet<String> = mutableSetOf()
+    private val catalogBindings = mutableMapOf<Pair<String, String>, String>()
+
+    fun registerCatalog(catalogId: String, componentType: String, viewName: String) {
+        require(catalogId.isNotBlank() && componentType.isNotBlank() && viewName.isNotBlank())
+        val key = catalogId to componentType
+        require(catalogBindings[key] == null || catalogBindings[key] == viewName) { "Conflicting catalog component implementation" }
+        catalogBindings[key] = viewName
+        viewNames.add(viewName)
+    }
+
+    fun lookupCatalog(catalogId: String, componentType: String): String? =
+        catalogBindings[catalogId to componentType]
+
+    fun unregisterCatalog(catalogId: String, componentType: String) {
+        val viewName = catalogBindings.remove(catalogId to componentType) ?: return
+        if (viewName !in catalogBindings.values) viewNames.remove(viewName)
+    }
 
     /**
      * Register a custom viewName. No-op if [viewName] is blank.
@@ -83,5 +100,6 @@ object A2UICustomViewRegistry {
      */
     fun clearAll() {
         viewNames.clear()
+        catalogBindings.clear()
     }
 }

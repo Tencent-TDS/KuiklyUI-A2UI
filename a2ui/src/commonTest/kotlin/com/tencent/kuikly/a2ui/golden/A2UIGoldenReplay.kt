@@ -30,7 +30,17 @@ internal object A2UIGoldenReplay {
 
     fun run(case: A2UIGoldenCase, chunkSize: Int = Int.MAX_VALUE): Result {
         require(chunkSize > 0)
-        val parser = A2UIStreamParser()
+        val catalogs = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+        if (case.id.startsWith("v1_0.formal.extension.")) {
+            catalogs.register(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customFunctionsDocument)
+            catalogs.register(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customComponentsDocument)
+        }
+        val parser = A2UIStreamParser(catalogs)
+        val componentCatalog = "custom_components_catalog_v1_0.json"
+        if (case.id.startsWith("v1_0.formal.extension.")) {
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.registerCatalog(componentCatalog, "A2UIWeb", "GoldenA2UIWeb")
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.registerCatalog(componentCatalog, "MyA2UIView", "GoldenMyA2UIView")
+        }
         val host = if (case.id.startsWith("v1_0.formal.extension.") && case.sourcePath.startsWith("a2ui_custom_functions/")) {
             A2UIFormalGoldenHost(parser)
         } else null
@@ -38,6 +48,10 @@ internal object A2UIGoldenReplay {
             return replay(case, chunkSize, parser)
         } finally {
             host?.restore()
+            if (case.id.startsWith("v1_0.formal.extension.")) {
+                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.unregisterCatalog(componentCatalog, "A2UIWeb")
+                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.unregisterCatalog(componentCatalog, "MyA2UIView")
+            }
         }
     }
 

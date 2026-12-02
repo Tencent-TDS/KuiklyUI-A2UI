@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.demo.pages
 
+import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
 import com.tencent.kuikly.a2ui.dsl.embed.A2UISurface
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 import com.tencent.kuikly.core.annotations.Page
@@ -146,6 +147,12 @@ class A2UICaseListPager : Pager() {
                         A2UISurface {
                             attr {
                                 protocolConfig(A2UIProtocolVersion.V1_0, strict = true)
+                                if (case.messagesJson.contains("custom_components_catalog_v1_0.json")) {
+                                    registerCatalog(A2UIBundledCatalogs.customComponentsDocument)
+                                }
+                                if (case.messagesJson.contains("custom_functions_catalog_v1_0.json")) {
+                                    registerCatalog(A2UIBundledCatalogs.customFunctionsDocument)
+                                }
                                 marginBottom(4f)
                                 backgroundColor(Color.WHITE)
                                 borderRadius(6f)

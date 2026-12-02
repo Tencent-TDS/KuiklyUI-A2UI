@@ -15,6 +15,7 @@ class A2UIFormalRpcWireTest {
             A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","args":{"properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}}""")
             A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"object","allowedCallers":"agentOnly","args":{"properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}""")
             val adapter = A2UIProtocolAdapter()
+            adapter.catalogs.register(rpcTestCatalogDocument(catalog))
             adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
             adapter.strictV10 = true
             adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "rpc-demo", "catalogId" to catalog)))
@@ -35,7 +36,7 @@ class A2UIFormalRpcWireTest {
             assertEquals(3, emitted.size)
             assertTrue(emitted[0].contains("callAgentFunction"))
             assertTrue(emitted[1].contains("Hello, Ada!"))
-            assertTrue(emitted[2].contains("FUNCTION_NOT_ALLOWED"))
+            assertTrue(emitted[2].contains("INVALID_FUNCTION_CALL"))
             emitted.forEach { println("A2UI_FORMAL_RPC_WIRE\t$it") }
         } finally {
             previous.forEach { (name, descriptor) ->

@@ -27,6 +27,8 @@ import {
   A2UISurfaceViewListener
 } from '@kuikly-a2ui-open/render';
 
+import { A2UIDemoAssetUtil } from './A2UIDemoAssetUtil';
+
 export { A2UISurfaceView, A2UISurfaceViewController, A2UISurfaceViewListener };
 
 /**
@@ -76,6 +78,12 @@ export struct A2UISurface {
     }
 
     try {
+      for (const id of ['custom_components_catalog_v1_0.json', 'custom_functions_catalog_v1_0.json']) {
+        if (this.messages.includes(id)) {
+          const document = A2UIDemoAssetUtil.readRawFileSync(getContext(this).resourceManager, `a2ui_catalogs/${id}`);
+          ctrl.registerCatalog(document);
+        }
+      }
       const parsed = JSON.parse(this.messages) as Object;
       if (Array.isArray(parsed)) {
         for (const message of parsed as Object[]) {

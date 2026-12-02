@@ -761,7 +761,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                     if (componentType == "Icon" && propKey == "text" && propValue is A2UIValue.PathBinding && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = resolved
+                        props[propKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }
@@ -1010,7 +1010,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                     if (componentType == "Icon" && propKey == "text" && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = resolved
+                        props[propKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }

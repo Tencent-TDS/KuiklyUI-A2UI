@@ -250,7 +250,8 @@ class A2UISurfaceDSLView
         val bridge = A2UIDSLBridge(
             instanceId = instanceId,
             nativeBridge = null,
-            externalHost = this
+            externalHost = this,
+            catalogs = getViewAttr().catalogRegistry
         )
         wireBridgeCallbacks(bridge)
         bridge.initialize()
@@ -437,7 +438,8 @@ class A2UISurfaceDSLView
         val bridge = A2UIDSLBridge(
             instanceId = instanceId,
             nativeBridge = null,
-            externalHost = this
+            externalHost = this,
+            catalogs = getViewAttr().catalogRegistry
         )
         wireBridgeCallbacks(bridge)
         bridge.initialize()
@@ -494,6 +496,15 @@ class A2UISurfaceDSLView
 class A2UISurfaceAttr : DivAttr() {
     internal var expectedProtocolVersion: A2UIProtocolVersion? = null
     internal var strictProtocol: Boolean? = null
+    internal var catalogRegistry = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+
+    fun catalogs(registry: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry) {
+        catalogRegistry = registry
+    }
+
+    fun registerCatalog(documentJson: String) {
+        catalogRegistry.register(documentJson)
+    }
 
     fun protocolConfig(expectedProtocolVersion: A2UIProtocolVersion? = null, strict: Boolean? = null) {
         this.expectedProtocolVersion = expectedProtocolVersion

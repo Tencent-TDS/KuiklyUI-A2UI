@@ -16,7 +16,7 @@
 package com.tencent.kuikly.a2ui.demo.pages
 
 import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
-import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
+import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
 import com.tencent.kuikly.a2ui.dsl.embed.A2UISurface
 import com.tencent.kuikly.a2ui.dsl.embed.A2UISurfaceDSLView
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
@@ -125,8 +125,6 @@ class A2UIRpcDemoPager : Pager() {
 
     override fun created() {
         super.created()
-        A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","args":{"properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}}""")
-        A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"object","allowedCallers":"agentOnly","args":{"properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}""")
         // The RPC handler is installed on the A2UI
         // surface *after* its didInit completes, because
         // setRendererFunctionJsonHandler looks up the dslBridgeMap by
@@ -178,6 +176,7 @@ class A2UIRpcDemoPager : Pager() {
             A2UISurface {
                 attr {
                     protocolConfig(A2UIProtocolVersion.V1_0, strict = true)
+                    registerCatalog(A2UIBundledCatalogs.customFunctionsDocument)
                     marginBottom(10f)
                     backgroundColor(Color(0xFFF2F6FBL))
                     borderRadius(6f)
@@ -433,23 +432,23 @@ class A2UIRpcDemoPager : Pager() {
             name = "fetchUser",
             argsJson = args,
             timeoutMs = 5_000L,
-        ) { responseJson ->
-            // Fires on the dispatcher's thread when the mock agent replies
-            // (or on timeout / surface close).
-            log("← onComplete: $responseJson")
-            val resp = try {
-                JSONObject(responseJson)
-            } catch (_: Throwable) {
-                null
-            }
-            val result = resp?.optJSONObject("result")
-            val error = resp?.optJSONObject("error")
-            statusLine = when {
-                result != null -> "fetchUser result: $result"
-                error != null -> "fetchUser error: ${error.optString("code")}"
-                else -> "fetchUser: (empty response)"
-            }
-        }
+            onCompleteJson = { responseJson ->
+                log("← onComplete: $responseJson")
+                val resp = try {
+                    JSONObject(responseJson)
+                } catch (_: Throwable) {
+                    null
+                }
+                val result = resp?.optJSONObject("result")
+                val error = resp?.optJSONObject("error")
+                statusLine = when {
+                    result != null -> "fetchUser result: $result"
+                    error != null -> "fetchUser error: ${error.optString("code")}"
+                    else -> "fetchUser: (empty response)"
+                }
+            },
+            catalogId = "custom_functions_catalog_v1_0.json",
+        )
         if (reqId == null) {
             log("! invokeAgentFunctionJson returned null (instance unknown or stream not v1.0 yet)")
             statusLine = "invokeAgentFunction failed (null reqId)"
@@ -501,7 +500,7 @@ class A2UIRpcDemoPager : Pager() {
          * roundtrip, not the UI tree.
          */
         private const val INITIAL_CREATE_SURFACE_ENVELOPE: String =
-            """{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-surface","catalogId":"custom_functions_catalog_v1_0.json"}}
+            """{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-surface","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}
 {"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-surface","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}
 """
     }
