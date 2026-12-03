@@ -2,6 +2,10 @@
  * A2UI ohosApp entry - NAPI type declarations for libkuikly_entry.so
  */
 export const initKuikly: () => number;
+export const a2uiRegisterCustomFunction: (name: string, spec: string) => void;
+export const a2uiUnregisterCustomFunction: (nameOrBindingJson: string) => void;
+export const a2uiRegisterCatalogView: (bindingJson: string) => void;
+export const a2uiUnregisterCatalogView: (bindingJson: string) => void;
 
 // A2UI v1.0 bidirectional-RPC writers (native-page mode).
 //
@@ -14,6 +18,15 @@ export const initKuikly: () => number;
 // or stream still in v0.9 mode).
 export const a2uiRespondToRpc: (instanceId: string, surfaceId: string, requestId: string, resultJson: string) => void;
 export const a2uiFailRpc: (instanceId: string, surfaceId: string, requestId: string, code: string, message: string, detailsJson: string) => void;
+export const a2uiInvokeAgentFunctionWithCatalog: (
+    instanceId: string,
+    surfaceId: string,
+    name: string,
+    argsJson: string,
+    timeoutMs: number,
+    catalogId: string,
+    onComplete: (responseJson: string) => void
+) => string;
 export const a2uiInvokeAgentFunction: (
     instanceId: string,
     surfaceId: string,

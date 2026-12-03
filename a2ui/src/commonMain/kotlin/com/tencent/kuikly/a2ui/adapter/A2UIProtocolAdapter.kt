@@ -26,7 +26,7 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
 
 /** Public compatibility facade: composition, command ordering and stream lifecycle only. */
 class A2UIProtocolAdapter(
-    val catalogs: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled(),
+    val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
 ) {
     companion object {}
 
@@ -117,8 +117,8 @@ class A2UIProtocolAdapter(
         }
     }
 
-    fun registerCatalog(documentJson: String) {
-        catalogs.register(documentJson)
+    fun registerCatalog(catalogId: String, components: Set<String> = emptySet(), functions: Set<String> = emptySet()) {
+        catalogs.register(catalogId, components, functions)
     }
 
     fun unregisterCatalog(catalogId: String) {
@@ -126,8 +126,7 @@ class A2UIProtocolAdapter(
         catalogs.unregister(catalogId)
     }
 
-    fun getRendererCapabilities(includeInline: Boolean = false): Map<String, Any?> =
-        catalogs.capabilities(includeInline) { catalogId, name -> projection.hasComponentImplementation(catalogId, name) }
+    fun getRendererCapabilities(): Map<String, Any?> = catalogs.capabilities()
 
     internal fun reportProtocolError(code: String, message: String, errorSurfaceId: String? = model.surfaceId) {
         val payload = linkedMapOf<String, Any?>("code" to code, "message" to message)
@@ -177,11 +176,11 @@ class A2UIProtocolAdapter(
                     A2UICommandKind.AGENT_RESPONSE -> rpcAdapter.handleAgentFunctionResponse(command.payload)
                 }
             } catch (error: IllegalArgumentException) {
-                val detail = error.message ?: "Invalid catalog payload"
-                val code = listOf("INTEGRITY_ERROR", "UNALLOWED_PARENT", "UNALLOWED_CHILD").firstOrNull { detail.startsWith(it) } ?: "VALIDATION_FAILED"
+                val detail = error.message ?: "Unsupported A2UI capability"
+                val code = if (detail.startsWith("INTEGRITY_ERROR")) "INTEGRITY_ERROR" else "VALIDATION_FAILED"
                 reportProtocolError(code, detail, command.payload?.get("surfaceId") as? String)
             } catch (error: IllegalStateException) {
-                reportProtocolError("VALIDATION_FAILED", error.message ?: "Invalid catalog payload", command.payload?.get("surfaceId") as? String)
+                reportProtocolError("VALIDATION_FAILED", error.message ?: "A2UI runtime error", command.payload?.get("surfaceId") as? String)
             }
         }
         rpcDispatcher.tick()

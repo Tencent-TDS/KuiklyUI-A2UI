@@ -21,17 +21,18 @@ class A2UIActionDispatchTest {
 
     private fun registerLocalFunction(name: String, returnType: String) {
         assertTrue(A2UICustomFunctionRegistry.register(name,
-            """{"catalogId":"$customCatalog","name":"$name","returnType":"$returnType","invokeMode":"sync","allowedCallers":"rendererOnly","hasLocalImplementation":true,"implementationOnly":true}"""))
+            """{"catalogId":"$customCatalog","name":"$name","returnType":"$returnType","invokeMode":"sync","allowedCallers":"rendererOnly","hasLocalImplementation":true}"""))
     }
 
     private fun registerFunctionCatalog(adapter: A2UIProtocolAdapter) {
         val functions = listOf("dispatchVoid" to "void", "dispatchInner" to "string", "dispatchOuter" to "string", "dispatchScoped" to "string")
-        val members = functions.associate { (name, type) -> name to mapOf("type" to "object", "properties" to mapOf(
-            "@call" to mapOf("const" to name), "args" to mapOf("type" to "object", "additionalProperties" to true)),
-            "required" to listOf("@call", "args"), "returnType" to type, "allowedCallers" to "rendererOnly") }
-        adapter.catalogs.register(A2UIJsonValue.serializeToJson(mapOf("catalogId" to customCatalog, "protocolVersion" to "1.0",
-            "components" to emptyMap<String, Any?>(), "functions" to members, "\$defs" to mapOf(
-                "anyComponent" to mapOf("not" to emptyMap<String, Any?>()), "anyFunction" to mapOf("oneOf" to members.keys.map { mapOf("\$ref" to "#/functions/$it") }))))!!)
+        adapter.catalogs.register(customCatalog, functions = functions.map { it.first }.toSet())
+        functions.forEach { (name, type) ->
+            adapter.catalogs.registerFunction(com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor(
+                name, A2UICatalogTestFixtures.returnType(type), com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode.SYNC,
+                customCatalog, allowedCallers = "rendererOnly", hasLocalImplementation = false,
+            ))
+        }
     }
 
     private fun JSONObject.getString(key: String): String {
@@ -141,11 +142,9 @@ class A2UIActionDispatchTest {
             assertEquals(raw, adapter.getActionForTag(tag))
         }
         val adapter = adapter()
-        val errors = mutableListOf<Map<String, Any?>>()
-        adapter.onProtocolError = { errors.add(it) }
-        update(adapter, listOf(button(event(null))))
-        assertTrue(adapter.getActionTags().isEmpty())
-        assertEquals("VALIDATION_FAILED", errors.single()["code"])
+        val tag = mount(adapter, event(null))
+        assertNotNull(adapter.getActionForTag(tag))
+        assertNull(adapter.getDispatchActionForTag(tag))
     }
 
     @Test
@@ -161,11 +160,9 @@ class A2UIActionDispatchTest {
             assertEquals(raw, adapter.getActionForTag(tag))
         }
         val adapter = adapter()
-        val errors = mutableListOf<Map<String, Any?>>()
-        adapter.onProtocolError = { errors.add(it) }
-        update(adapter, listOf(button(mapOf("event" to mapOf("name" to "submit", "userMessage" to null)))))
-        assertTrue(adapter.getActionTags().isEmpty())
-        assertEquals("VALIDATION_FAILED", errors.single()["code"])
+        val tag = mount(adapter, mapOf("event" to mapOf("name" to "submit", "userMessage" to null)))
+        assertNotNull(adapter.getActionForTag(tag))
+        assertNull(adapter.getDispatchActionForTag(tag))
     }
 
     @Test
@@ -275,7 +272,8 @@ class A2UIActionDispatchTest {
             "name" to "select", "userMessage" to mapOf("@path" to "value"),
             "context" to mapOf("value" to mapOf("@path" to "value"), "root" to mapOf("@path" to "/rootValue"),
                 "index" to mapOf("@call" to "@index"), "offset" to mapOf("@call" to "@index", "args" to mapOf("offset" to 2)),
-                "formatted" to mapOf("@call" to "formatString", "args" to mapOf("value" to "\${value}/\${/rootValue}"))),
+                "formatted" to mapOf("@call" to "formatString", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+                    "args" to mapOf("value" to "\${value}/\${/rootValue}"))),
         )))
         assertEquals(2, tags.size)
         adapter.updateDataModelValue("rows/0/value", "latest-first")
@@ -381,7 +379,9 @@ class A2UIActionDispatchTest {
     fun dslFunctionCallRemainsLocallyInterceptable() {
         val instance = "dispatch-function-dsl"
         val adapter = adapter()
-        val tag = mount(adapter, mapOf("functionCall" to mapOf("@call" to "openUrl", "args" to mapOf("url" to "https://example.com"))))
+        val tag = mount(adapter, mapOf("functionCall" to mapOf("@call" to "openUrl",
+            "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+            "args" to mapOf("url" to "https://example.com"))))
         val bridge = A2UIDSLBridge(instance, null).apply { protocolAdapter = adapter }
         var intercepted = 0
         var forwarded = 0

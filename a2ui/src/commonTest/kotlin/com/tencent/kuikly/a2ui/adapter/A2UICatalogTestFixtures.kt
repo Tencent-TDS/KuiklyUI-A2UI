@@ -1,31 +1,50 @@
 package com.tencent.kuikly.a2ui.adapter
 
-import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
-import com.tencent.kuikly.a2ui.parser.SimpleJsonParser
+import com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode
+import com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType
 
 internal object A2UICatalogTestFixtures {
-    fun withFunctions(catalogId: String, functions: Map<String, String>): A2UICatalogRegistry {
-        val document = SimpleJsonParser.parse(A2UIBundledCatalogs.officialBasicDocument)!!.toMutableMap()
-        document["catalogId"] = catalogId
-        document["\$id"] = catalogId
-        @Suppress("UNCHECKED_CAST")
-        val definitions = (document["functions"] as Map<String, Any?>).toMutableMap()
-        functions.forEach { (name, returnType) ->
-            definitions[name] = mapOf(
-                "type" to "object", "returnType" to returnType, "allowedCallers" to "rendererOrAgent",
-                "properties" to mapOf("@call" to mapOf("const" to name), "args" to mapOf("type" to "object")),
-                "required" to listOf("@call", "args"),
-            )
+    val basicComponents = setOf(
+        "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card",
+        "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
+    )
+
+    fun withFunctions(catalogId: String, functions: Map<String, String>): A2UICapabilityRegistry =
+        A2UICapabilityRegistry.bundled().apply {
+            register(catalogId, components = basicComponents, functions = functions.keys)
+            basicComponents.forEach { name ->
+                A2UICustomViewRegistry.registerCatalog(catalogId, name, A2UIComponentMapper.mapComponentName(name))
+            }
+            functions.forEach { (name, type) ->
+                registerFunction(A2UICustomFunctionDescriptor(
+                    name, returnType(type), A2UIFunctionInvokeMode.SYNC, catalogId,
+                    allowedCallers = "rendererOrAgent", hasLocalImplementation = false,
+                ))
+            }
         }
-        document["functions"] = definitions
-        @Suppress("UNCHECKED_CAST")
-        val defs = (document["\$defs"] as Map<String, Any?>).toMutableMap()
-        defs["anyFunction"] = mapOf("oneOf" to definitions.keys.map { mapOf("\$ref" to "#/functions/$it") })
-        document["\$defs"] = defs
-        return A2UICatalogRegistry.bundled().apply { register(A2UIJsonValue.buildJsonString(document)) }
+
+    fun returnType(type: String): A2UIFunctionReturnType = when (type) {
+        "string" -> A2UIFunctionReturnType.STRING
+        "number" -> A2UIFunctionReturnType.NUMBER
+        "boolean" -> A2UIFunctionReturnType.BOOLEAN
+        "object" -> A2UIFunctionReturnType.OBJECT
+        "array" -> A2UIFunctionReturnType.ARRAY
+        "validationResult" -> A2UIFunctionReturnType.VALIDATION_RESULT
+        "void" -> A2UIFunctionReturnType.VOID
+        else -> A2UIFunctionReturnType.ANY
+    }
+
+    fun registerFormalFunctions(registry: A2UICapabilityRegistry) {
+        val catalogId = "custom_functions_catalog_v1_0.json"
+        mapOf("getGreeting" to "string", "formatPhone" to "string", "isVip" to "boolean",
+            "calculateDiscount" to "number", "logEvent" to "void", "buildSummary" to "string").forEach { (name, type) ->
+            registry.registerFunction(A2UICustomFunctionDescriptor(name, returnType(type), A2UIFunctionInvokeMode.SYNC,
+                catalogId, allowedCallers = "rendererOrAgent", hasLocalImplementation = false))
+        }
     }
 
     fun bindLocal(catalogId: String, name: String, spec: String) {

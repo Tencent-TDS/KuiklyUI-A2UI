@@ -23,10 +23,12 @@ import {
   KuiklyRenderBaseModule,
   KRAny,
   KuiklyRenderCallback,
-  KuiklyRenderBaseView
+  KuiklyRenderBaseView,
+  ViewsRegisterEntry
 } from '@kuikly-open/render';
 import { a2uiNativeManager } from './A2UINativeManager';
-import { promptAction, display } from '@kit.ArkUI';
+import { promptAction, display, ComponentContent } from '@kit.ArkUI';
+import { UIContext } from '@ohos.arkui.UIContext';
 import { common, Want } from '@kit.AbilityKit';
 
 /**
@@ -121,6 +123,23 @@ function customFunctionName(key: string): string {
  * Keyed by viewName → creator function.
  */
 const a2uiCustomViewCreators = new Map<string, KRRenderViewExportCreator>();
+
+@Builder
+function buildUnavailableA2UIView(_view: KuiklyRenderBaseView) {
+  Column() {}
+}
+
+class A2UIUnavailableRenderView extends KuiklyRenderBaseView {
+  createArkUIView(): ComponentContent<KuiklyRenderBaseView> {
+    return new ComponentContent<KuiklyRenderBaseView>(this.getUIContext() as UIContext,
+      wrapBuilder<[KuiklyRenderBaseView]>(buildUnavailableA2UIView), this);
+  }
+}
+
+function createRegisteredA2UIView(viewName: string): KuiklyRenderBaseView {
+  const creator = a2uiCustomViewCreators.get(viewName);
+  return creator ? creator() : new A2UIUnavailableRenderView();
+}
 
 /**
  * Size returned by an [A2UICustomViewMeasurer]. Width and height are
@@ -228,6 +247,7 @@ export function registerA2UICustomRenderView(
     return;
   }
   a2uiCustomViewCreators.set(viewName, creator);
+  ViewsRegisterEntry.registerViewCreator(viewName, (): KuiklyRenderBaseView => createRegisteredA2UIView(viewName));
   if (measurer) {
     a2uiCustomViewMeasurers.set(viewName, measurer);
   } else {
@@ -348,32 +368,54 @@ export function registerA2UICustomFunction(
 }
 
 export function registerA2UICatalogFunctionImplementation(
-  name: string,
   catalogId: string,
-  handler: A2UICustomFunctionHandler
+  name: string,
+  returnType: string,
+  invokeMode: string = 'sync',
+  handler: A2UICustomFunctionHandler,
+  allowedCallers: string | null = null,
+  requiresUserActivation: boolean = false
 ): void {
-  registerA2UICatalogFunction(name, catalogId,
-    '{"returnType":"string","invokeMode":"sync","implementationOnly":true}', handler);
+  registerA2UICatalogFunction(catalogId, name, returnType, invokeMode, handler,
+    allowedCallers, requiresUserActivation);
+}
+
+interface A2UICatalogFunctionSpec {
+  catalogId: string;
+  name: string;
+  returnType: string;
+  invokeMode: string;
+  allowedCallers?: string;
+  requiresUserActivation: boolean;
+  hasLocalImplementation: boolean;
 }
 
 export function registerA2UICatalogFunction(
-  name: string,
   catalogId: string,
-  definitionJson: string,
-  handler: A2UICustomFunctionHandler | null = null
+  name: string,
+  returnType: string,
+  invokeMode: string = 'sync',
+  handler: A2UICustomFunctionHandler | null = null,
+  allowedCallers: string | null = null,
+  requiresUserActivation: boolean = false,
+  hasLocalImplementation: boolean = false
 ): void {
-  if (name.length === 0 || catalogId.length === 0) return;
-  const definition = JSON.parse(definitionJson) as Record<string, Object>;
-  definition.catalogId = catalogId;
-  definition.name = name;
-  const key = customFunctionKey(name, catalogId);
-  if (typeof definition.invokeMode === 'string' && (definition.invokeMode as string).toLowerCase() === 'async' &&
-      (handler !== null || a2uiCustomFunctionHandlers.has(key))) {
-    throw new Error('Catalog async local functions require a completion/error protocol; register sync instead');
+  if (name.trim().length === 0 || catalogId.trim().length === 0) throw new Error('Catalog and function names must not be empty');
+  if (!['string', 'boolean', 'number', 'array', 'object', 'validationResult', 'void'].includes(returnType)) throw new Error('Invalid function return type');
+  if (invokeMode !== 'sync' && invokeMode !== 'async') throw new Error('Invalid function invoke mode');
+  if (handler !== null && invokeMode !== 'sync') throw new Error('Catalog async local functions require a completion/error protocol; register sync instead');
+  const descriptor: A2UICatalogFunctionSpec = {
+    catalogId: catalogId, name: name, returnType: returnType, invokeMode: invokeMode,
+    requiresUserActivation: requiresUserActivation, hasLocalImplementation: hasLocalImplementation || handler !== null
+  };
+  if (allowedCallers !== null) {
+    if (!['rendererOnly', 'agentOnly', 'rendererOrAgent'].includes(allowedCallers)) throw new Error('Invalid caller policy');
+    descriptor.allowedCallers = allowedCallers;
   }
+  const key = customFunctionKey(name, catalogId);
+  const spec = JSON.stringify(descriptor);
   if (handler !== null) a2uiCustomFunctionHandlers.set(key, handler);
-  definition.hasLocalImplementation = a2uiCustomFunctionHandlers.has(key);
-  const spec = JSON.stringify(definition);
+  else a2uiCustomFunctionHandlers.delete(key);
   a2uiCustomFunctionDescriptors.set(key, spec);
   a2uiNativeManager.registerA2UICustomFunctionInKmp(name, spec);
   for (const controller of a2uiLiveControllers) {
@@ -663,7 +705,11 @@ export interface A2UISurfaceViewListener {
  * inside a business Pager can resolve its custom viewNames.
  */
 export function snapshotA2UICustomViewCreators(): Map<string, KRRenderViewExportCreator> {
-  return new Map(a2uiCustomViewCreators);
+  const creators = new Map<string, KRRenderViewExportCreator>();
+  a2uiCustomViewCreators.forEach((_creator: KRRenderViewExportCreator, viewName: string) => {
+    creators.set(viewName, (): KuiklyRenderBaseView => createRegisteredA2UIView(viewName));
+  });
+  return creators;
 }
 
 /**
@@ -938,8 +984,6 @@ class A2UIEvent {
   static readonly REGISTER_ICON: string = 'a2ui_registerIcon';
   /** Unregister a custom Icon. Data payload: "name". */
   static readonly UNREGISTER_ICON: string = 'a2ui_unregisterIcon';
-  static readonly REGISTER_CATALOG: string = 'a2ui_registerCatalog';
-  static readonly UNREGISTER_CATALOG: string = 'a2ui_unregisterCatalog';
   static readonly REGISTER_CATALOG_VIEW: string = 'a2ui_registerCatalogView';
   static readonly UNREGISTER_CATALOG_VIEW: string = 'a2ui_unregisterCatalogView';
 }
@@ -1221,22 +1265,6 @@ export class A2UISurfaceViewController {
   /** Listener for surface events */
   private listener?: A2UISurfaceViewListener;
 
-  private catalogDocuments = new Map<string, string>();
-
-  registerCatalog(catalogJson: string): void {
-    const document = JSON.parse(catalogJson) as Record<string, Object>;
-    if (typeof document.catalogId !== 'string' || (document.catalogId as string).length === 0) {
-      throw new Error('Catalog document requires catalogId');
-    }
-    this.catalogDocuments.set(document.catalogId as string, catalogJson);
-    this.dispatchCatalogEvent(A2UIEvent.REGISTER_CATALOG, catalogJson);
-  }
-
-  unregisterCatalog(catalogId: string): void {
-    this.catalogDocuments.delete(catalogId);
-    this.dispatchCatalogEvent(A2UIEvent.UNREGISTER_CATALOG, catalogId);
-  }
-
   dispatchCatalogEvent(event: string, payload: string): void {
     if (this.isReady) this.sendEvent(event, payload);
   }
@@ -1463,9 +1491,6 @@ export class A2UISurfaceViewController {
       this.sendSurfaceSize();
     }
 
-    this.catalogDocuments.forEach((document: string) => {
-      this.sendEvent(A2UIEvent.REGISTER_CATALOG, document);
-    });
     a2uiCatalogViewBindings.forEach((binding: string) => {
       this.sendEvent(A2UIEvent.REGISTER_CATALOG_VIEW, binding);
     });
@@ -1786,7 +1811,7 @@ class A2UIViewDelegate extends IKuiklyViewDelegate {
     // Standard Kuikly views (KRView, KRImageView, KRRichTextView, etc.) are
     // registered by the C++ layer automatically; only custom views need to be
     // registered here via registerA2UICustomRenderView().
-    return new Map(a2uiCustomViewCreators);
+    return snapshotA2UICustomViewCreators();
   }
 
   getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {

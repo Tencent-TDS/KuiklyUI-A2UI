@@ -486,8 +486,7 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
         val messages = mutableListOf<A2UIMessage>()
         val modalDef = modalDefinitions[modalId] ?: return messages
         if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            val graph = prevalidateComponentGraph(emptyList<Any?>())
-            if (modalId !in graph.reachableIds || !hasCompleteTemplate(modalDef.contentId)) return messages
+            if (!isReachableFromRoot(modalId) || !hasCompleteTemplate(modalDef.contentId)) return messages
         }
 
         val surfaceId = currentSurfaceId

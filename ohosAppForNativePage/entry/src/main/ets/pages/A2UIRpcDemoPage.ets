@@ -14,10 +14,11 @@
  */
 
 import { router } from '@kit.ArkUI';
-import { A2UIDemoAssetUtil } from '../a2ui/A2UIDemoAssetUtil';
 import {
   A2UISurfaceView,
-  A2UISurfaceViewController
+  A2UISurfaceViewController,
+  registerA2UICatalogFunction,
+  unregisterA2UICatalogFunction
 } from '@kuikly-a2ui-open/render';
 
 interface GreetingArgs {
@@ -153,6 +154,8 @@ struct A2UIRpcDemoPage {
     // iOS demos.
     this.controller?.setRendererFunctionHandler(null);
     this.controller?.setRpcEnvelopeOutboundHandler(null);
+    unregisterA2UICatalogFunction('getGreeting', 'custom_functions_catalog_v1_0.json');
+    unregisterA2UICatalogFunction('fetchUser', 'custom_functions_catalog_v1_0.json');
     this.controller = null;
   }
 
@@ -407,7 +410,13 @@ struct A2UIRpcDemoPage {
             configJson: '{"protocolVersion":"1.0","strictV10":true}',
             onReady: (ctrl: A2UISurfaceViewController): void => {
               this.controller = ctrl;
-              ctrl.registerCatalog(A2UIDemoAssetUtil.readRawFileSync(getContext(this).resourceManager, 'a2ui_catalogs/custom_functions_catalog_v1_0.json'));
+              registerA2UICatalogFunction(
+                'custom_functions_catalog_v1_0.json', 'getGreeting', 'string', 'sync',
+                null, 'rendererOrAgent', false, true
+              );
+              registerA2UICatalogFunction(
+                'custom_functions_catalog_v1_0.json', 'fetchUser', 'object', 'sync', null, 'rendererOnly'
+              );
               this.instanceId = ctrl.getInstanceId();
               this.log(`[A2UI] controller ready, instanceId=${this.instanceId}`);
 

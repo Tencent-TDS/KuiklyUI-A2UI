@@ -30,10 +30,9 @@ internal object A2UIGoldenReplay {
 
     fun run(case: A2UIGoldenCase, chunkSize: Int = Int.MAX_VALUE): Result {
         require(chunkSize > 0)
-        val catalogs = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+        val catalogs = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
         if (case.id.startsWith("v1_0.formal.extension.")) {
-            catalogs.register(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customFunctionsDocument)
-            catalogs.register(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customComponentsDocument)
+            com.tencent.kuikly.a2ui.adapter.A2UICatalogTestFixtures.registerFormalFunctions(catalogs)
         }
         val parser = A2UIStreamParser(catalogs)
         val componentCatalog = "custom_components_catalog_v1_0.json"

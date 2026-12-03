@@ -34,26 +34,19 @@ import kotlin.test.assertTrue
  * The suite PINS the adapter to v1.0 via [A2UIProtocolAdapter.setExpectedProtocolVersion]
  * so there is no ambiguity about which dispatch branch fires.
  */
-internal fun rpcTestCatalogDocument(catalogId: String): String {
-    fun function(name: String, returnType: String = "any", callers: String = "rendererOrAgent",
-        properties: Map<String, Any?> = emptyMap(), required: List<String> = emptyList(), activation: Boolean = false): Map<String, Any?> =
-        mapOf("type" to "object", "properties" to mapOf("@call" to mapOf("const" to name),
-            "args" to mapOf("type" to "object", "properties" to properties, "required" to required, "additionalProperties" to false)),
-            "required" to listOf("@call", "args"), "returnType" to returnType, "allowedCallers" to callers,
-            "requiresUserActivation" to activation)
-    val functions = linkedMapOf(
-        "getGreeting" to function("getGreeting", "string", properties = mapOf("name" to mapOf("\$ref" to "common_types.json#/\$defs/DynamicString")), required = listOf("name")),
-        "fetchUser" to function("fetchUser", "object", "rendererOnly", mapOf("id" to mapOf("type" to "number")), listOf("id")),
-        "agentRpc" to function("agentRpc", "object", "agentOnly", mapOf("id" to mapOf("type" to "number")), listOf("id")),
-        "openPage" to function("openPage", properties = mapOf("path" to mapOf("type" to "string")), required = listOf("path")),
-        "trustedRpc" to function("trustedRpc", "void", "rendererOnly", activation = true),
-        "rendererOnlyRpc" to function("rendererOnlyRpc", "void", "rendererOnly"),
-    )
-    for (name in listOf("noop", "foo", "f", "slow", "hostFunction", "remote", "nullRpc")) functions[name] = function(name)
-    return A2UIJsonValue.serializeToJson(mapOf("catalogId" to catalogId, "protocolVersion" to "1.0",
-        "components" to emptyMap<String, Any?>(), "functions" to functions,
-        "\$defs" to mapOf("anyComponent" to mapOf("not" to emptyMap<String, Any?>()),
-            "anyFunction" to mapOf("oneOf" to functions.keys.map { mapOf("\$ref" to "#/functions/$it") }))))!!
+internal fun registerRpcTestCapabilities(registry: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry, catalogId: String) {
+    fun function(name: String, type: String = "any", callers: String = "rendererOrAgent", activation: Boolean = false) =
+        com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor(
+            name, A2UICatalogTestFixtures.returnType(type), com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode.SYNC,
+            catalogId, allowedCallers = callers, requiresUserActivation = activation,
+            hasLocalImplementation = name !in setOf("fetchUser", "foo", "slow", "remote", "nullRpc"),
+        )
+    val functions = listOf(
+        function("getGreeting", "string"), function("fetchUser", "object", "rendererOnly"),
+        function("agentRpc", "object", "agentOnly"), function("openPage"),
+        function("trustedRpc", "void", "rendererOnly", true), function("rendererOnlyRpc", "void", "rendererOnly"),
+    ) + listOf("noop", "foo", "f", "slow", "hostFunction", "remote", "nullRpc").map { function(it) }
+    functions.forEach(registry::registerFunction)
 }
 
 class A2UIProtocolAdapterRpcTest {
@@ -62,7 +55,7 @@ class A2UIProtocolAdapterRpcTest {
         val adapter = A2UIProtocolAdapter()
         adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
         adapter.strictV10 = strict
-        adapter.catalogs.register(rpcTestCatalogDocument("custom_functions_catalog_v1_0.json"))
+        registerRpcTestCapabilities(adapter.catalogs, "custom_functions_catalog_v1_0.json")
         // Seed a surface so wire-level surfaceId validation passes.
         // A minimal createSurface envelope is enough.
         adapter.convertMessage(
@@ -380,7 +373,7 @@ class A2UIProtocolAdapterRpcTest {
     }
 
     @Test
-    fun strict_catalogGate_rejectsAgentOnlyAndInvalidArgumentsOnRenderer() {
+    fun strict_catalogGate_rejectsWrongCallerButDoesNotValidateArgumentSchemas() {
         val adapter = newAdapter(strict = true)
         val sink = WireSink()
         adapter.emitWireMessage = sink.emitLambda
@@ -392,29 +385,36 @@ class A2UIProtocolAdapterRpcTest {
                     "catalogId" to "custom_functions_catalog_v1_0.json", "args" to args))))
         }
         call("fetchUser", mapOf("id" to 42), "wrong_direction")
+        assertFalse(called)
+        assertTrue(sink.envelopes.single().contains("INVALID_FUNCTION_CALL"))
+        val received = mutableListOf<Map<String, Any?>>()
+        adapter.onIncomingAgentCall = { received += it.args }
         call("getGreeting", mapOf("name" to 42), "wrong_type")
         call("getGreeting", emptyMap(), "missing_argument")
         call("getGreeting", mapOf("name" to "Ada", "extra" to true), "extra_argument")
-        assertFalse(called)
-        assertTrue(sink.envelopes.first().contains("INVALID_FUNCTION_CALL"))
-        assertTrue(sink.envelopes.drop(1).all { it.contains("INVALID_FUNCTION_CALL") })
-        assertTrue(sink.envelopes.all { !it.contains("surfaceId") })
+        assertEquals(listOf(mapOf("name" to 42), emptyMap(), mapOf("name" to "Ada", "extra" to true)), received)
+        assertEquals(1, sink.envelopes.size)
+        assertEquals(3, adapter.rpcDispatcher.pendingCountFor())
+        for (id in listOf("wrong_type", "missing_argument", "extra_argument")) adapter.respondToAgent("", id, "accepted")
         assertEquals(0, adapter.rpcDispatcher.pendingCountFor())
     }
 
     @Test
-    fun strict_catalogGate_outboundRejectsInvalidArgumentsWithoutWireOrPendingLeak() {
+    fun strict_catalogGate_outboundPassesArgumentsButRejectsWrongSurfaceWithoutPendingLeak() {
         val adapter = newAdapter(strict = true)
         val sink = WireSink()
         adapter.emitWireMessage = sink.emitLambda
         var code: String? = null
-        adapter.invokeAgentFunction("s1", "fetchUser", mapOf("id" to "42"), null) { code = it.error?.code }
-        assertEquals("INVALID_FUNCTION_CALL", code)
-        assertTrue(sink.envelopes.isEmpty())
+        val id = adapter.invokeAgentFunction("s1", "fetchUser", mapOf("id" to "42", "extra" to true), null) { code = it.error?.code }
+        assertNull(code)
+        assertEquals(1, sink.envelopes.size)
+        assertTrue(sink.envelopes.single().contains("\"id\":\"42\""))
+        adapter.convertMessage(officialReply(id, mapOf("arbitrary" to listOf(true, 7))))
         assertEquals(0, adapter.rpcDispatcher.pendingCountFor())
         adapter.invokeAgentFunction("other", "fetchUser", mapOf("id" to 42), null) { code = it.error?.code }
         assertEquals("INVALID_FUNCTION_CALL", code)
-        assertTrue(sink.envelopes.isEmpty())
+        assertEquals(1, sink.envelopes.size)
+        assertEquals(0, adapter.rpcDispatcher.pendingCountFor())
     }
 
     @Test
@@ -448,8 +448,8 @@ class A2UIProtocolAdapterRpcTest {
         assertEquals("snapshot_catalog.json", exported["catalogId"])
         assertEquals("snapshotRpc", exported["name"])
         assertEquals("sync", exported["invokeMode"])
-        assertNull(descriptor.validateArguments(mapOf("name" to "Ada")))
-        assertNotNull(descriptor.validateArguments(mapOf("name" to null)))
+        assertFalse(exported.containsKey("args"))
+        assertTrue(descriptor.hasLocalImplementation)
         assertFalse(A2UICustomFunctionRegistry.register("snapshotRpc", """{"catalogId":"snapshot_catalog.json","returnType":"string","allowedCallers":"invalid"}"""))
         A2UICustomFunctionRegistry.unregister("snapshotRpc", "snapshot_catalog.json")
     }
@@ -479,23 +479,17 @@ class A2UIProtocolAdapterRpcTest {
     private val basicCatalog = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 
     private fun withRpcCatalog(test: (A2UIProtocolAdapter, MutableList<Map<String, Any?>>) -> Unit) {
-        val previous = A2UICustomFunctionRegistry.lookupExact("getGreeting", rpcCatalog)
-        try {
-            assertTrue(A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"$rpcCatalog","type":"object","description":"Returns a greeting string for the supplied name without side effects.","returnType":"string","allowedCallers":"rendererOrAgent","properties":{"@call":{"const":"getGreeting"},"args":{"type":"object","properties":{"name":{"${'$'}ref":"common_types.json#/${'$'}defs/DynamicString"}},"required":["name"],"unevaluatedProperties":false}},"required":["@call","args"]}"""))
-            val adapter = A2UIProtocolAdapter()
-            adapter.catalogs.register(rpcTestCatalogDocument(rpcCatalog))
-            adapter.strictV10 = true
-            adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
-            adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
-                "surfaceId" to "s1", "catalogId" to basicCatalog,
-            )))
-            val emitted = mutableListOf<Map<String, Any?>>()
-            adapter.emitWireMessage = { emitted += com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(it)!! }
-            test(adapter, emitted)
-        } finally {
-            A2UICustomFunctionRegistry.unregister("getGreeting", rpcCatalog)
-            previous?.let(A2UICustomFunctionRegistry::register)
-        }
+        val adapter = A2UIProtocolAdapter()
+        registerRpcTestCapabilities(adapter.catalogs, rpcCatalog)
+        adapter.catalogs.registerFunction(adapter.catalogs.resolveFunction("getGreeting", rpcCatalog).copy(hasLocalImplementation = false))
+        adapter.strictV10 = true
+        adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
+        adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "s1", "catalogId" to basicCatalog,
+        )))
+        val emitted = mutableListOf<Map<String, Any?>>()
+        adapter.emitWireMessage = { emitted += com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(it)!! }
+        test(adapter, emitted)
     }
 
     private fun officialCall(id: String, catalog: String = rpcCatalog, name: String = "getGreeting",
@@ -509,29 +503,25 @@ class A2UIProtocolAdapterRpcTest {
         "agentFunctionResponse" to mapOf("functionCallId" to id, "value" to value))
 
     @Test
-    fun officialManifestRegistrationEnforcesResolvedStringAndUniqueArgument() = withRpcCatalog { adapter, emitted ->
-        val descriptor = A2UICustomFunctionRegistry.lookupExact("getGreeting", rpcCatalog)!!
-        assertEquals(mapOf("name" to "string"), descriptor.argumentTypes)
-        assertEquals(setOf("name"), descriptor.requiredArguments)
-        assertFalse(descriptor.allowAdditionalArguments)
+    fun exactFunctionRegistrationDoesNotValidateArgumentOrReturnSchemas() = withRpcCatalog { adapter, emitted ->
+        val descriptor = adapter.catalogs.resolveFunction("getGreeting", rpcCatalog)
+        adapter.catalogs.registerFunction(descriptor.copy(hasLocalImplementation = true))
         assertFalse(descriptor.requiresUserActivation)
-        assertNull(descriptor.validateArguments(mapOf("name" to "Ada")))
-        val invalid = listOf(emptyMap<String, Any?>(), mapOf("name" to 42),
+        val arguments = listOf(emptyMap<String, Any?>(), mapOf("name" to 42),
             mapOf("name" to mapOf("@path" to "/name")), mapOf("name" to "Ada", "extra" to true))
-        var executions = 0
-        adapter.onIncomingAgentCall = { executions++ }
-        invalid.forEachIndexed { index, args ->
-            assertNotNull(descriptor.validateArguments(args))
-            adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
-                "surfaceId" to "s1", "functionCallId" to "invalid-$index",
-                "callFunction" to mapOf("@call" to "getGreeting", "catalogId" to rpcCatalog, "args" to args),
-            )))
+        val received = mutableListOf<Map<String, Any?>>()
+        val arbitraryResult = mapOf("unexpected" to listOf(1, false))
+        adapter.onIncomingAgentCall = { request ->
+            received += request.args
+            adapter.respondToAgent("s1", request.requestId, result = arbitraryResult)
         }
-        assertEquals(0, executions)
-        assertEquals(invalid.size, emitted.size)
+        arguments.forEachIndexed { index, args -> adapter.convertMessage(officialCall("arbitrary-$index", args = args)) }
+        assertEquals(listOf(emptyMap(), mapOf("name" to 42), mapOf("name" to null), mapOf("name" to "Ada", "extra" to true)), received)
+        assertEquals(arguments.size, emitted.size)
         emitted.forEach {
             val payload = it["rendererFunctionResponse"] as Map<*, *>
-            assertEquals("INVALID_FUNCTION_CALL", (payload["error"] as Map<*, *>)["code"])
+            assertEquals(arbitraryResult, payload["value"])
+            assertFalse(payload.containsKey("error"))
         }
     }
 
@@ -557,6 +547,7 @@ class A2UIProtocolAdapterRpcTest {
 
     @Test
     fun strictIncomingCallbackKeepsCatalogAndCompletesRealNullOnce() = withRpcCatalog { adapter, emitted ->
+        adapter.catalogs.registerFunction(adapter.catalogs.resolveFunction("nullRpc", rpcCatalog).copy(hasLocalImplementation = true))
         val received = mutableListOf<A2UIRpcRequest>()
         adapter.onIncomingAgentCall = { received += it }
         adapter.convertMessage(officialCall("real-null", name = "nullRpc", args = emptyMap()))
@@ -589,7 +580,7 @@ class A2UIProtocolAdapterRpcTest {
     fun deleteSurfaceCancelsBothDirectionsAndRejectsLateReplies() = withRpcCatalog { adapter, emitted ->
         val completions = mutableListOf<com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse>()
         adapter.onIncomingAgentCall = {}
-        adapter.convertMessage(officialCall("agent-deleted"))
+        adapter.convertMessage(officialCall("agent-deleted", name = "hostFunction"))
         val id = adapter.invokeAgentFunction("s1", "getGreeting", mapOf("name" to "Ada"), null,
             onComplete = { completions += it }, catalogId = rpcCatalog)
         adapter.convertMessage(mapOf("version" to "1.0", "deleteSurface" to mapOf("surfaceId" to "other")))
@@ -617,7 +608,7 @@ class A2UIProtocolAdapterRpcTest {
     @Test
     fun resetCancelsPendingOnceWithOfficialWireResponse() = withRpcCatalog { adapter, emitted ->
         adapter.onIncomingAgentCall = {}
-        adapter.convertMessage(officialCall("reset"))
+        adapter.convertMessage(officialCall("reset", name = "hostFunction"))
         val completions = mutableListOf<com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse>()
         val id = adapter.invokeAgentFunction("s1", "getGreeting", mapOf("name" to "Ada"), null,
             onComplete = { completions += it }, catalogId = rpcCatalog)
@@ -634,7 +625,7 @@ class A2UIProtocolAdapterRpcTest {
     @Test
     fun strictTimeoutEmitsOfficialFailureAndDropsLateResponse() = withRpcCatalog { adapter, emitted ->
         adapter.onIncomingAgentCall = {}
-        adapter.convertMessage(officialCall("timeout"))
+        adapter.convertMessage(officialCall("timeout", name = "hostFunction"))
         val completions = mutableListOf<com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse>()
         val id = adapter.invokeAgentFunction("s1", "getGreeting", mapOf("name" to "Ada"), 1L,
             onComplete = { completions += it }, catalogId = rpcCatalog)
@@ -668,14 +659,15 @@ class A2UIProtocolAdapterRpcTest {
     }
 
     @Test
-    fun hostOutboundResponseIsValidatedAgainstCatalogReturnType() {
+    fun hostOutboundResponseIsPassedThroughWithoutCatalogReturnSchemaValidation() {
         val adapter = newAdapter()
         val sink = WireSink()
         adapter.emitWireMessage = sink.emitLambda
-        var code: String? = null
-        val id = adapter.invokeAgentFunction("s1", "fetchUser", mapOf("id" to 7), null) { code = it.error?.code }
+        var response: com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse? = null
+        val id = adapter.invokeAgentFunction("s1", "fetchUser", mapOf("id" to 7), null) { response = it }
         adapter.convertMessage(officialReply(id, "not an object"))
-        assertEquals("INVALID_FUNCTION_CALL", code)
+        assertEquals("not an object", response?.result)
+        assertNull(response?.error)
         assertEquals(0, adapter.rpcDispatcher.pendingCountFor())
     }
 }

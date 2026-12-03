@@ -43,10 +43,37 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcDispatcher
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogComponentDefinition
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogException
 
-internal data class A2UIValidatedComponentGraph(
+internal fun componentChildReferences(definition: Map<String, Any?>): List<String> {
+    val references = mutableListOf<String>()
+    when (val children = definition["children"]) {
+        is List<*> -> references.addAll(children.filterIsInstance<String>())
+        is Map<*, *> -> (children["componentId"] as? String)?.let(references::add)
+    }
+    (definition["child"] as? String)?.let(references::add)
+    when (definition["component"]) {
+        "Tabs" -> (definition["tabs"] as? List<*>)?.forEach { tab ->
+            ((tab as? Map<*, *>)?.get("child") as? String)?.let(references::add)
+        }
+        "Modal" -> {
+            (definition["trigger"] as? String)?.let(references::add)
+            (definition["content"] as? String)?.let(references::add)
+        }
+    }
+    return references.distinct()
+}
+
+internal fun A2UIComponentProjection.isReachableFromRoot(componentId: String): Boolean {
+    val seen = mutableSetOf<String>()
+    var id: String? = componentId
+    while (id != null && id in idToOriginalDef && seen.add(id)) {
+        if (id == "root") return true
+        id = originalChildToParent[id]
+    }
+    return false
+}
+
+internal data class A2UIComponentGraph(
     val definitions: Map<String, Map<String, Any?>>,
     val catalogIds: Map<String, String>,
     val parents: Map<String, String>,
@@ -54,51 +81,34 @@ internal data class A2UIValidatedComponentGraph(
     val reachableIds: Set<String>,
 )
 
-internal fun A2UIComponentProjection.prevalidateComponentGraph(
+internal fun A2UIComponentProjection.buildComponentGraph(
     batch: List<*>,
     defaultCatalogId: String? = currentCatalogId,
     existingDefinitions: Map<String, Map<String, Any?>> = idToOriginalDef,
-): A2UIValidatedComponentGraph {
+): A2UIComponentGraph {
     val definitions = existingDefinitions.toMutableMap()
-    val batchIds = mutableSetOf<String>()
     for (raw in batch) {
-        if (raw !is Map<*, *> || raw.keys.any { it !is String }) {
-            throw A2UICatalogException("Component must be an object with string keys")
-        }
         @Suppress("UNCHECKED_CAST")
-        val definition = raw as Map<String, Any?>
-        val id = definition["id"] as? String ?: throw A2UICatalogException("Component requires a string id")
-        if (id.isEmpty() || !batchIds.add(id)) throw A2UICatalogException("Invalid or duplicate component id '$id'")
+        val definition = raw as? Map<String, Any?> ?: continue
+        val id = definition["id"] as? String ?: continue
         definitions[id] = definition
     }
     val catalogIds = linkedMapOf<String, String>()
-    val members = linkedMapOf<String, A2UICatalogComponentDefinition>()
     val references = linkedMapOf<String, List<String>>()
     for ((id, definition) in definitions) {
-        if (definition.containsKey("@catalogId") && definition["@catalogId"] !is String) {
-            throw A2UICatalogException("Component '$id' @catalogId must be a string")
-        }
         val explicit = if (strictV10) definition["@catalogId"] as? String else readMixinKey(definition, "catalogId")
         val selected = catalogs.resolve(explicit, defaultCatalogId, _protocolVersion)
-        selected.validateComponent(definition, defaultCatalogId)?.let { throw A2UICatalogException("Component '$id': $it") }
-        val type = definition["component"] as? String ?: throw A2UICatalogException("Component '$id' requires component type")
-        val member = selected.component(type) ?: throw A2UICatalogException("Unknown component '$type' in '${selected.catalogId}'")
-        if (!hasComponentImplementation(selected.catalogId, type)) {
-            throw A2UICatalogException("Component '$type' has no implementation in '${selected.catalogId}'")
-        }
-        if (member.allowedParents?.contains("*") == true || member.allowedChildren?.contains("*") == true) {
-            throw A2UICatalogException("Component '$type' constraints cannot contain wildcard '*'")
-        }
-        catalogIds[id] = selected.catalogId
-        members[id] = member
-        references[id] = member.childReferences(definition)
+        val type = definition["component"] as? String ?: continue
+        require(hasComponentImplementation(selected, type)) { "Component '$type' has no implementation in '$selected'" }
+        catalogIds[id] = selected
+        references[id] = componentChildReferences(definition)
     }
     val parents = linkedMapOf<String, String>()
     val childOrder = linkedMapOf<String, Int>()
     fun attach(child: String, parent: String, index: Int) {
-        if (child == "root") throw A2UICatalogException("Canonical root cannot have a component parent")
+        if (child == "root") throw IllegalArgumentException("Canonical root cannot have a component parent")
         val previous = parents[child]
-        if (previous != null && previous != parent) throw A2UICatalogException("Component '$child' has multiple parents '$previous' and '$parent'")
+        if (previous != null && previous != parent) throw IllegalArgumentException("Component '$child' has multiple parents '$previous' and '$parent'")
         parents[child] = parent
         childOrder[child] = index
     }
@@ -111,44 +121,33 @@ internal fun A2UIComponentProjection.prevalidateComponentGraph(
         val trigger = definition["trigger"] as? String ?: continue
         if (parents[trigger] == null) attach(trigger, id, 0)
     }
-    for ((id, member) in members) {
-        val parentType = parents[id]?.let { definitions[it]?.get("component") as? String }
-            ?: if (id == "root") "Surface" else null
-        val allowedParents = member.allowedParents
-        if (parentType != null && allowedParents != null && parentType !in allowedParents) {
-            throw A2UICatalogException("UNALLOWED_PARENT: component '$id' under '$parentType'")
-        }
-        val allowedChildren = member.allowedChildren
-        if (allowedChildren != null) {
-            for (child in references[id].orEmpty()) {
-                val childType = definitions[child]?.get("component") as? String ?: continue
-                if (childType !in allowedChildren) throw A2UICatalogException("UNALLOWED_CHILD: component '$child' under '$id'")
-            }
-        }
-    }
     val complete = mutableSetOf<String>()
     val visiting = mutableSetOf<String>()
     fun checkCycle(id: String) {
         if (id in complete) return
-        if (!visiting.add(id)) throw A2UICatalogException("Component reference cycle at '$id'")
+        if (!visiting.add(id)) throw IllegalArgumentException("Component reference cycle at '$id'")
         references[id].orEmpty().filter { it in definitions }.forEach(::checkCycle)
         visiting.remove(id)
         complete.add(id)
     }
     definitions.keys.forEach(::checkCycle)
+    val childrenByParent = parents.entries.groupBy({ it.value }, { it.key })
     val reachable = mutableSetOf<String>()
     fun visit(id: String) {
         if (id !in definitions || !reachable.add(id)) return
-        parents.filterValues { it == id }.keys.forEach(::visit)
+        childrenByParent[id].orEmpty().forEach(::visit)
     }
     visit("root")
-    return A2UIValidatedComponentGraph(definitions, catalogIds, parents, childOrder, reachable)
+    return A2UIComponentGraph(definitions, catalogIds, parents, childOrder, reachable)
 }
 
-internal fun A2UIComponentProjection.handleUpdateComponents(data: Map<String, Any?>): List<A2UIMessage> {
+internal fun A2UIComponentProjection.handleUpdateComponents(
+    data: Map<String, Any?>,
+    preparedGraph: A2UIComponentGraph? = null,
+): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: currentSurfaceId
         val batch = data["components"] as? List<*> ?: return emptyList()
-        val graph = if (_protocolVersion == A2UIProtocolVersion.V1_0) prevalidateComponentGraph(batch) else null
+        val graph = if (_protocolVersion == A2UIProtocolVersion.V1_0) preparedGraph ?: buildComponentGraph(batch) else null
         val components: List<*> = graph?.definitions?.values?.toList() ?: batch
 
         val messages = mutableListOf<A2UIMessage>()

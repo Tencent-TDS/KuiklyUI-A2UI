@@ -284,18 +284,35 @@ class A2UISurfaceView @JvmOverloads constructor(
 
         @JvmStatic
         @JvmOverloads
-        fun registerCatalogFunction(name: String, catalogId: String, definitionJson: String, handler: Handler? = null) {
-            ensureCustomFunctionListenerInstalled()
-            A2UIAndroidCustomFunctionRegistry.registerCatalog(name, catalogId, definitionJson,
-                handler?.let { callback -> A2UIAndroidCustomFunctionRegistry.Handler { args -> callback.invoke(args) } })
+        fun registerCatalogFunctionImplementation(
+            catalogId: String,
+            name: String,
+            returnType: String,
+            invokeMode: String = INVOKE_MODE_SYNC,
+            allowedCallers: String? = null,
+            requiresUserActivation: Boolean = false,
+            handler: Handler
+        ) {
+            registerCatalogFunction(catalogId, name, returnType, invokeMode,
+                allowedCallers, requiresUserActivation, handler = handler)
         }
 
-        /** Binds an implementation only; schemas and return types come from the instance catalog. */
         @JvmStatic
-        fun registerCatalogFunctionImplementation(name: String, catalogId: String, handler: Handler) {
-            val binding = org.json.JSONObject().put("returnType", "string")
-                .put("invokeMode", "sync").put("implementationOnly", true).toString()
-            registerCatalogFunction(name, catalogId, binding, handler)
+        @JvmOverloads
+        fun registerCatalogFunction(
+            catalogId: String,
+            name: String,
+            returnType: String,
+            invokeMode: String = INVOKE_MODE_SYNC,
+            allowedCallers: String? = null,
+            requiresUserActivation: Boolean = false,
+            hasLocalImplementation: Boolean = false,
+            handler: Handler? = null
+        ) {
+            ensureCustomFunctionListenerInstalled()
+            A2UIAndroidCustomFunctionRegistry.registerCatalogFunction(
+                catalogId, name, returnType, invokeMode, allowedCallers, requiresUserActivation, hasLocalImplementation,
+                handler?.let { callback -> A2UIAndroidCustomFunctionRegistry.Handler { args -> callback.invoke(args) } })
         }
 
         @JvmStatic
@@ -728,29 +745,6 @@ class A2UISurfaceView @JvmOverloads constructor(
 
     // region A2UI public API
 
-    private val catalogDocuments = java.util.concurrent.ConcurrentHashMap<String, String>()
-
-    /** Registers the complete catalog document; may be called before init. */
-    fun registerCatalog(catalogJson: String) {
-        val document = org.json.JSONObject(catalogJson)
-        val catalogId = (document.opt("catalogId") as? String)?.takeIf { it.isNotBlank() }
-            ?: throw IllegalArgumentException("Catalog document requires catalogId")
-        catalogDocuments[catalogId] = catalogJson
-        dispatchCatalogEvent(A2UIKotlinMethod.REGISTER_CATALOG, catalogJson)
-    }
-
-    fun registerCatalogFile(file: java.io.File) = registerCatalog(file.readText(Charsets.UTF_8))
-
-    fun registerCatalogAsset(assetPath: String) {
-        context.assets.open(assetPath).bufferedReader(Charsets.UTF_8).use { registerCatalog(it.readText()) }
-    }
-
-    /** Removes this instance's catalog contract, leaving process-global handlers intact. */
-    fun unregisterCatalog(catalogId: String) {
-        catalogDocuments.remove(catalogId)
-        dispatchCatalogEvent(A2UIKotlinMethod.UNREGISTER_CATALOG, catalogId)
-    }
-
     private fun dispatchCatalogEvent(method: Int, payload: String) {
         val entry = coreEntry ?: return
         KuiklyRenderCoreContextScheduler.scheduleTask {
@@ -829,9 +823,6 @@ class A2UISurfaceView @JvmOverloads constructor(
         // Initialize the Kotlin A2UI instance on context thread
         KuiklyRenderCoreContextScheduler.scheduleTask {
             entry.callKotlinMethod(A2UIKotlinMethod.INIT, instanceId, effectiveConfig, null)
-            for (document in catalogDocuments.values) {
-                entry.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG, instanceId, document, null)
-            }
             for (binding in catalogViewBindings.values) {
                 entry.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG_VIEW, instanceId, binding, null)
             }
@@ -1427,7 +1418,8 @@ class A2UISurfaceView @JvmOverloads constructor(
         // is a plain map.put; safe to call after init. We no longer forward
         // any shadow creator — intrinsic size flows through the measurer /
         // Module channel instead (see [A2UIBridgeModule.calculateCustomViewSize]).
-        renderExportInstance.renderViewExport(viewName, entry.creator, null)
+        renderExportInstance.renderViewExport(viewName,
+            { context -> A2UIAndroidCustomViewRegistry.createRegisteredView(viewName, context) }, null)
         val core = coreEntry ?: return
         KuiklyRenderCoreContextScheduler.scheduleTask {
             core.callKotlinMethod(
@@ -1439,14 +1431,7 @@ class A2UISurfaceView @JvmOverloads constructor(
         }
     }
 
-    /**
-     * Companion to [dispatchRegisterCustomView]. Note: the native
-     * [IKuiklyRenderExport] does not expose a public "remove" operation, so
-     * factories previously installed via [dispatchRegisterCustomView] stay in
-     * the map (unregister-after-use is best-effort). We still forward the
-     * KMP-side unregister so newly-created surfaces treat the name as unknown
-     * again.
-     */
+    /** Installed native factories resolve the current registry; forward the matching core removal. */
     private fun dispatchUnregisterCustomView(viewName: String) {
         val core = coreEntry ?: return
         KuiklyRenderCoreContextScheduler.scheduleTask {
@@ -1522,7 +1507,8 @@ class A2UISurfaceView @JvmOverloads constructor(
             // intrinsic size through [A2UIBridgeModule.calculateCustomViewSize]
             // backed by the registered `measurer`.
             for ((name, entry) in A2UIAndroidCustomViewRegistry.snapshot()) {
-                renderViewExport(name, entry.creator, null)
+                renderViewExport(name,
+                    { context -> A2UIAndroidCustomViewRegistry.createRegisteredView(name, context) }, null)
             }
         }
     }

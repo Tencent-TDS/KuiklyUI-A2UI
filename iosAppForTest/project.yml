@@ -30,9 +30,6 @@ targets:
       - path: Resources/v1_0
         type: folder
         buildPhase: resources
-      - path: Resources/a2ui_catalogs
-        type: folder
-        buildPhase: resources
     settings:
       base:
         INFOPLIST_FILE: Resources/Info.plist

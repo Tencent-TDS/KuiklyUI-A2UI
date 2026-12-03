@@ -12,10 +12,10 @@ class A2UIFormalRpcWireTest {
         val catalog = "custom_functions_catalog_v1_0.json"
         val previous = listOf("getGreeting", "fetchUser").associateWith { A2UICustomFunctionRegistry.lookupExact(it, catalog) }
         try {
-            A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","args":{"properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}}""")
-            A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"object","allowedCallers":"agentOnly","args":{"properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}""")
+            A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","hasLocalImplementation":true}""")
+            A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"object","allowedCallers":"rendererOnly","hasLocalImplementation":false}""")
             val adapter = A2UIProtocolAdapter()
-            adapter.catalogs.register(rpcTestCatalogDocument(catalog))
+            registerRpcTestCapabilities(adapter.catalogs, catalog)
             adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
             adapter.strictV10 = true
             adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "rpc-demo", "catalogId" to catalog)))

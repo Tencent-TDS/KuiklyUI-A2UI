@@ -1,7 +1,7 @@
 package com.tencent.kuikly.a2ui.adapter
 
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogException
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
 import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
@@ -13,8 +13,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class A2UICatalogIdentityIntegrationTest {
-    private fun registry(): A2UICatalogRegistry = A2UICatalogRegistry().apply {
-        register("""{"catalogId":"test","protocolVersion":"1.0","components":{"Text":{"type":"object","properties":{"component":{"const":"Text"},"text":{"type":"string"}},"required":["component","text"]}},"functions":{},"${'$'}defs":{"anyComponent":{"oneOf":[{"${'$'}ref":"#/components/Text"}]},"anyFunction":{"not":{}}}}""")
+    private fun registry(): A2UICapabilityRegistry = A2UICapabilityRegistry().apply {
+        register("test", components = setOf("Text"))
+        A2UICustomViewRegistry.registerCatalog("test", "Text", "KRRichTextView")
     }
 
     private fun create(catalogId: String? = "test") = mapOf(
@@ -83,17 +84,13 @@ class A2UICatalogIdentityIntegrationTest {
         assertEquals(1, errors.size)
     }
 
-    private class GraphFixture(
-        textConstraint: String = "",
-        columnConstraint: String = "",
-        val catalogId: String = "graph",
-    ) {
-        val registry = A2UICatalogRegistry().apply {
-            register("""{"catalogId":"$catalogId","protocolVersion":"1.0","components":{
-                "Column":{"type":"object","properties":{"component":{"const":"Column"},"children":{"${'$'}ref":"common_types.json#/${'$'}defs/ChildList"},"slot":{"${'$'}ref":"common_types.json#/${'$'}defs/Child"}},"required":["component"]$columnConstraint},
-                "Text":{"type":"object","properties":{"component":{"const":"Text"},"text":{"type":"string"}},"required":["component","text"]$textConstraint},
-                "Modal":{"type":"object","properties":{"component":{"const":"Modal"},"trigger":{"${'$'}ref":"common_types.json#/${'$'}defs/Child"},"content":{"${'$'}ref":"common_types.json#/${'$'}defs/Child"}},"required":["component","trigger","content"]}
-            },"functions":{},"${'$'}defs":{"anyComponent":{"oneOf":[{"${'$'}ref":"#/components/Column"},{"${'$'}ref":"#/components/Text"},{"${'$'}ref":"#/components/Modal"}]},"anyFunction":{"not":{}}}}""")
+    private class GraphFixture(val catalogId: String = OFFICIAL_BASIC_CATALOG_ID) {
+        val registry = A2UICapabilityRegistry.bundled().apply {
+            register(catalogId, components = setOf("Column", "Text", "Modal"))
+            if (catalogId != OFFICIAL_BASIC_CATALOG_ID) {
+                A2UICustomViewRegistry.registerCatalog(catalogId, "Column", "KRView")
+                A2UICustomViewRegistry.registerCatalog(catalogId, "Modal", "KRView")
+            }
         }
         val model = A2UISurfaceModel().apply { this.catalogId = this@GraphFixture.catalogId }
         val decoder = A2UIProtocolDecoder { model.surfaceId }.apply {
@@ -116,9 +113,9 @@ class A2UICatalogIdentityIntegrationTest {
             f.text("root") + mapOf("component" to "Missing"),
             f.text("root") + mapOf("@catalogId" to "missing"),
             f.text("root") + mapOf("@catalogId" to ""),
-            f.text("root") + mapOf("text" to 7),
+
         )) {
-            assertFailsWith<A2UICatalogException> { f.update(definition) }
+            assertFailsWith<IllegalArgumentException> { f.update(definition) }
             assertTrue(f.model.definitions.isEmpty())
             assertTrue(f.model.componentCatalogs.isEmpty())
             assertTrue(f.projection.idToTag.isEmpty())
@@ -127,19 +124,18 @@ class A2UICatalogIdentityIntegrationTest {
         assertEquals(1, f.update(f.text("root")).single { it.type == A2UIMessageType.CREATE_COMPONENT }.tag)
     }
 
-    @Test fun nullConstraintsAreUnconstrainedButEmptyConstraintsDeny() {
-        val unrestricted = GraphFixture()
-        assertEquals(2, unrestricted.update(unrestricted.column(children = listOf("text")), unrestricted.text()).count { it.type == A2UIMessageType.CREATE_COMPONENT })
-        val noParents = GraphFixture(textConstraint = ",\"allowedParents\":[]")
-        assertFailsWith<A2UICatalogException> { noParents.update(noParents.column(children = listOf("text")), noParents.text()) }
-        assertTrue(noParents.model.definitions.isEmpty())
-        val noChildren = GraphFixture(columnConstraint = ",\"allowedChildren\":[]")
-        assertFailsWith<A2UICatalogException> { noChildren.update(noChildren.column(children = listOf("text")), noChildren.text()) }
-        assertTrue(noChildren.projection.idToTag.isEmpty())
+    @Test fun componentPropertiesAreNotSchemaValidated() {
+        val f = GraphFixture()
+        val created = f.update(f.column(children = listOf("text")), f.text() + mapOf(
+            "text" to 7, "unknownProperty" to mapOf("arbitrary" to listOf(true, 3)),
+            "allowedParents" to emptyList<String>(),
+        ))
+        assertEquals(2, created.count { it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(7, f.model.definitions.getValue("text")["text"])
     }
 
     @Test fun pendingNonRootDoesNotPretendToHaveSurfaceParent() {
-        val f = GraphFixture(textConstraint = ",\"allowedParents\":[\"Column\"]")
+        val f = GraphFixture()
         assertTrue(f.update(f.text()).isEmpty())
         assertFalse(f.projection.isMaterialized("text"))
         assertTrue(f.model.definitions.containsKey("text"))
@@ -149,9 +145,9 @@ class A2UICatalogIdentityIntegrationTest {
         assertEquals("root", f.model.originalParents["text"])
     }
 
-    @Test fun laterChildUsesPersistentParentAndSchemaDrivenSlot() {
-        val f = GraphFixture(textConstraint = ",\"allowedParents\":[\"Column\"]")
-        f.update(f.column() + mapOf("slot" to "text"))
+    @Test fun laterChildUsesPersistentParentAndChildList() {
+        val f = GraphFixture()
+        f.update(f.column(children = listOf("text")))
         val child = f.update(f.text()).single { it.type == A2UIMessageType.CREATE_COMPONENT }
         assertEquals(f.projection.idToTag["root"], child.parentTag)
         assertEquals("root", f.model.currentParents["text"])
@@ -159,7 +155,7 @@ class A2UICatalogIdentityIntegrationTest {
     }
 
     @Test fun reparentRemovesOldPlacementAndRecreatesUnderNewParent() {
-        val f = GraphFixture(textConstraint = ",\"allowedParents\":[\"Column\"]")
+        val f = GraphFixture()
         f.update(f.column(children = listOf("left", "right")), f.column("left", listOf("text")), f.column("right"), f.text())
         val textTag = f.projection.idToTag.getValue("text")
         val moved = f.update(f.column("left"), f.column("right", listOf("text")))
@@ -173,15 +169,11 @@ class A2UICatalogIdentityIntegrationTest {
         assertFalse(f.projection.isMaterialized("text"))
     }
 
-    @Test fun invalidParentCannotRenderDescendantsAndCannotReplaceValidGraph() {
-        val f = GraphFixture(columnConstraint = ",\"allowedParents\":[\"Surface\"]")
-        assertFailsWith<A2UICatalogException> {
-            f.update(f.column(children = listOf("parent")), f.column("parent", listOf("text")), f.text())
-        }
-        assertTrue(f.projection.idToTag.isEmpty())
+    @Test fun cycleCannotReplaceValidGraph() {
+        val f = GraphFixture()
         f.update(f.column(children = listOf("text")), f.text())
         val previous = f.model.definitions.toMap()
-        assertFailsWith<A2UICatalogException> { f.update(f.column(children = listOf("root"))) }
+        assertFailsWith<IllegalArgumentException> { f.update(f.column(children = listOf("root"))) }
         assertEquals(previous, f.model.definitions)
         assertEquals("root", f.model.originalParents["text"])
     }
@@ -205,10 +197,10 @@ class A2UICatalogIdentityIntegrationTest {
 
     @Test fun unboundCatalogComponentDoesNotFallbackToGlobalName() {
         val f = GraphFixture()
-        f.registry.register("""{"catalogId":"unbound","protocolVersion":"1.0","components":{"Widget":{"type":"object","properties":{"component":{"const":"Widget"}},"required":["component"]}},"functions":{},"${'$'}defs":{"anyComponent":{"oneOf":[{"${'$'}ref":"#/components/Widget"}]},"anyFunction":{"not":{}}}}""")
+        f.registry.register("unbound", components = setOf("Widget"))
         A2UICustomViewRegistry.register("Widget")
         try {
-            assertFailsWith<A2UICatalogException> {
+            assertFailsWith<IllegalArgumentException> {
                 f.update(mapOf("id" to "root", "component" to "Widget", "@catalogId" to "unbound"))
             }
             assertTrue(f.projection.idToTag.isEmpty())
@@ -222,22 +214,22 @@ class A2UICatalogIdentityIntegrationTest {
         val f = GraphFixture()
         f.model.catalogId = "previous"
         f.model.rememberDefinition("old", mapOf("id" to "old", "component" to "Missing"))
-        val graph = f.projection.prevalidateComponentGraph(listOf(f.column()), f.catalogId, emptyMap())
+        val graph = f.projection.buildComponentGraph(listOf(f.column()), f.catalogId, emptyMap())
         assertEquals(setOf("root"), graph.definitions.keys)
         assertEquals("previous", f.model.catalogId)
         assertEquals(setOf("old"), f.model.definitions.keys)
         assertTrue(f.projection.idToTag.isEmpty())
-        assertFailsWith<A2UICatalogException> {
-            f.projection.prevalidateComponentGraph(listOf(f.column(children = listOf("root"))), f.catalogId, emptyMap())
+        assertFailsWith<IllegalArgumentException> {
+            f.projection.buildComponentGraph(listOf(f.column(children = listOf("root"))), f.catalogId, emptyMap())
         }
         assertEquals(setOf("old"), f.model.definitions.keys)
     }
 
-    @Test fun templateConstraintsAreValidatedBeforeAnyInstanceOrRootIsAllocated() {
-        val f = GraphFixture(textConstraint = ",\"allowedParents\":[]")
+    @Test fun unknownTemplateCapabilityFailsBeforeAnyInstanceOrRootIsAllocated() {
+        val f = GraphFixture()
         f.model.write("items", listOf(mapOf("value" to "one")), A2UIUpdateOrigin.WIRE)
-        assertFailsWith<A2UICatalogException> {
-            f.update(f.column() + mapOf("children" to mapOf("path" to "/items", "componentId" to "template")), f.text("template"))
+        assertFailsWith<IllegalArgumentException> {
+            f.update(f.column() + mapOf("children" to mapOf("path" to "/items", "componentId" to "template")), f.text("template") + mapOf("component" to "Missing"))
         }
         assertTrue(f.projection.idToTag.isEmpty())
         assertTrue(f.projection.childListBindings.isEmpty())
@@ -272,12 +264,12 @@ class A2UICatalogIdentityIntegrationTest {
         assertTrue(oldTags.none(f.projection.materialization::contains))
     }
 
-    @Test fun modalContentConstraintsRejectBeforeAnyTagIsAllocated() {
-        val f = GraphFixture(textConstraint = ",\"allowedParents\":[\"Column\"]")
-        assertFailsWith<A2UICatalogException> {
+    @Test fun unknownModalContentCapabilityRejectsBeforeAnyTagIsAllocated() {
+        val f = GraphFixture()
+        assertFailsWith<IllegalArgumentException> {
             f.update(f.column(children = listOf("modal")),
                 mapOf("id" to "modal", "component" to "Modal", "trigger" to "trigger", "content" to "content"),
-                f.text("trigger"), f.text("content"))
+                f.text("trigger"), f.text("content") + mapOf("component" to "Missing"))
         }
         assertTrue(f.model.definitions.isEmpty())
         assertTrue(f.projection.idToTag.isEmpty())

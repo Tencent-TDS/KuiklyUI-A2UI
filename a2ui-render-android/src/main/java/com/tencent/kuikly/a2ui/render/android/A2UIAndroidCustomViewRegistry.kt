@@ -151,13 +151,8 @@ object A2UIAndroidCustomViewRegistry {
     fun unregister(viewName: String) {
         if (viewName.isEmpty()) return
         entries.remove(viewName) ?: return
-        // Note: we intentionally do NOT try to remove the factory from
-        // previously-installed exports. IKuiklyRenderExport does not expose
-        // a public "remove" operation, and any surfaces already using the
-        // view would fault mid-render. Unregister-after-use is best-effort:
-        // it prevents future register cycles from re-inserting the entry
-        // and it forwards the KMP-side unregister so newly-created surfaces
-        // treat the name as unknown again.
+        // Installed factories resolve entries on each creation; removing the
+        // entry disables the implementation without disrupting existing views.
         val listenerSnapshot = synchronized(listeners) { listeners.toList() }
         for (l in listenerSnapshot) l.onUnregister(viewName)
     }
@@ -219,12 +214,16 @@ object A2UIAndroidCustomViewRegistry {
 
     // endregion
 
+    fun createRegisteredView(viewName: String, context: Context): IKuiklyRenderViewExport =
+        entries[viewName]?.creator?.invoke(context)
+            ?: com.tencent.kuikly.core.render.android.expand.component.KRView(context)
+
     private fun installEntry(export: IKuiklyRenderExport, name: String, entry: Entry) {
         // IKuiklyRenderExport is a plain map wrapper: put is safe to call at
         // any time and lookups by createRenderView are per-request.
         // Duplicated puts simply replace the previous factory. We no longer
         // forward any shadow creator — intrinsic size now flows through the
         // measurer / Module channel instead.
-        export.renderViewExport(name, entry.creator, null)
+        export.renderViewExport(name, { context -> createRegisteredView(name, context) }, null)
     }
 }

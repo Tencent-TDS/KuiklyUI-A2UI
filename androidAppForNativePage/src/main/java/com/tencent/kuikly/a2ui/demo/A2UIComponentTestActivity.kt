@@ -255,11 +255,6 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             cardContainer.addView(surfaceView)
             container.addView(cardContainer)
 
-            for (id in listOf("custom_components_catalog_v1_0.json", "custom_functions_catalog_v1_0.json")) {
-                if (messagesArray.toString().contains(id)) {
-                    surfaceView.registerCatalogAsset("a2ui_catalogs/$id")
-                }
-            }
             surfaceView.init("{\"debug\":true,\"protocolVersion\":\"1.0\",\"strictV10\":true}")
             surfaceView.setListener(object : A2UISurfaceViewListener {
                 override fun onAction(surfaceId: String, tag: Int, action: String, params: String?) {

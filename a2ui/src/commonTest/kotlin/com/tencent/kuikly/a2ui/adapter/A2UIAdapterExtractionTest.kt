@@ -32,7 +32,7 @@ class A2UIAdapterExtractionTest {
     private fun createSurface(adapter: A2UIProtocolAdapter, id: String) {
         adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
         adapter.strictV10 = true
-        adapter.catalogs.register(rpcTestCatalogDocument("extraction_test_catalog_v1_0.json"))
+        registerRpcTestCapabilities(adapter.catalogs, "extraction_test_catalog_v1_0.json")
         adapter.convertMessage(mapOf(
             "version" to "1.0",
             "createSurface" to mapOf(

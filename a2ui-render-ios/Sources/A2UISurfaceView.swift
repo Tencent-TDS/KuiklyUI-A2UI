@@ -585,43 +585,52 @@ public class A2UISurfaceView: UIView {
         broadcastRegister(name: name, spec: spec)
     }
 
-    @objc(registerCatalogFunction:catalogId:definitionJson:handler:)
-    public static func registerCatalogFunction(
-        name: String,
+    @objc(registerCatalogFunctionImplementation:name:returnType:invokeMode:allowedCallers:requiresUserActivation:handler:)
+    public static func registerCatalogFunctionImplementation(
         catalogId: String,
-        definitionJson: String,
+        name: String,
+        returnType: String,
+        invokeMode: String = "sync",
+        allowedCallers: String? = nil,
+        requiresUserActivation: Bool = false,
+        handler: @escaping Handler
+    ) {
+        registerCatalogFunction(catalogId: catalogId, name: name, returnType: returnType,
+            invokeMode: invokeMode, allowedCallers: allowedCallers,
+            requiresUserActivation: requiresUserActivation, handler: handler)
+    }
+
+    @objc(registerCatalogFunction:name:returnType:invokeMode:allowedCallers:requiresUserActivation:hasLocalImplementation:handler:)
+    public static func registerCatalogFunction(
+        catalogId: String,
+        name: String,
+        returnType: String,
+        invokeMode: String = "sync",
+        allowedCallers: String? = nil,
+        requiresUserActivation: Bool = false,
+        hasLocalImplementation: Bool = false,
         handler: Handler? = nil
     ) {
-        guard !name.isEmpty, !catalogId.isEmpty,
-              let data = definitionJson.data(using: .utf8),
-              var definition = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return }
-        definition["catalogId"] = catalogId
-        definition["name"] = name
+        precondition(!name.isEmpty && !catalogId.isEmpty)
+        precondition(["string", "boolean", "number", "array", "object", "validationResult", "void"].contains(returnType))
+        precondition(invokeMode == "sync" || invokeMode == "async")
+        precondition(handler == nil || invokeMode == "sync", "Catalog async local functions require a completion/error protocol; register sync instead")
+        var descriptor: [String: Any] = ["catalogId": catalogId, "name": name,
+            "returnType": returnType, "invokeMode": invokeMode,
+            "requiresUserActivation": requiresUserActivation, "hasLocalImplementation": hasLocalImplementation || handler != nil]
+        if let allowedCallers = allowedCallers {
+            precondition(["rendererOnly", "agentOnly", "rendererOrAgent"].contains(allowedCallers))
+            descriptor["allowedCallers"] = allowedCallers
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: descriptor),
+              let spec = String(data: data, encoding: .utf8) else { return }
         let key = FunctionKey(catalogId: catalogId, name: name)
         handlersLock.lock()
-        if (definition["invokeMode"] as? String)?.lowercased() == "async",
-           handler != nil || globalHandlers[key] != nil {
-            handlersLock.unlock()
-            print("[A2UI] Catalog async local functions require a completion/error protocol; register sync instead")
-            return
-        }
-        if let handler = handler { globalHandlers[key] = handler }
-        definition["hasLocalImplementation"] = globalHandlers[key] != nil
-        guard let specData = try? JSONSerialization.data(withJSONObject: definition),
-              let spec = String(data: specData, encoding: .utf8) else {
-            handlersLock.unlock()
-            return
-        }
+        globalHandlers[key] = handler
         globalDescriptors[key] = spec
         handlersLock.unlock()
         A2UICustomFunctionRegistryBridge.shared?.register(name: name, spec: spec)
         broadcastRegister(name: name, spec: spec)
-    }
-
-    @objc(registerCatalogFunctionImplementation:catalogId:handler:)
-    public static func registerCatalogFunctionImplementation(name: String, catalogId: String, handler: @escaping Handler) {
-        registerCatalogFunction(name: name, catalogId: catalogId,
-            definitionJson: "{\"returnType\":\"string\",\"invokeMode\":\"sync\",\"implementationOnly\":true}", handler: handler)
     }
 
     @objc(unregisterCatalogFunction:catalogId:)
@@ -1260,9 +1269,7 @@ public class A2UISurfaceView: UIView {
         static let registerCustomView = 12
         /// Reverse of registerCustomView.
         static let unregisterCustomView = 13
-        static let registerCatalog = 18
         static let registerCatalogView = 19
-        static let unregisterCatalog = 20
         static let unregisterCatalogView = 21
     }
 
@@ -1321,32 +1328,6 @@ public class A2UISurfaceView: UIView {
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
         clipsToBounds = true
-    }
-
-    private var catalogDocuments: [String: String] = [:]
-    private let catalogDocumentsLock = NSLock()
-
-    public func registerCatalog(catalogJson: String) throws {
-        let data = Data(catalogJson.utf8)
-        guard let document = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let catalogId = document["catalogId"] as? String, !catalogId.isEmpty else {
-            throw NSError(domain: "A2UICatalog", code: 1, userInfo: [NSLocalizedDescriptionKey: "Catalog document requires catalogId"])
-        }
-        catalogDocumentsLock.lock()
-        catalogDocuments[catalogId] = catalogJson
-        catalogDocumentsLock.unlock()
-        dispatchCatalogEvent(method: KotlinMethod.registerCatalog, payload: catalogJson)
-    }
-
-    public func registerCatalogFile(url: URL) throws {
-        try registerCatalog(catalogJson: String(contentsOf: url, encoding: .utf8))
-    }
-
-    public func unregisterCatalog(catalogId: String) {
-        catalogDocumentsLock.lock()
-        catalogDocuments.removeValue(forKey: catalogId)
-        catalogDocumentsLock.unlock()
-        dispatchCatalogEvent(method: KotlinMethod.unregisterCatalog, payload: catalogId)
     }
 
     /// Invoke on the Kuikly Context Queue; explicit catalogs never fall back to the surface default.
@@ -1495,12 +1476,6 @@ public class A2UISurfaceView: UIView {
                 arg1: effectiveConfig,
                 arg2: nil
             )
-            self.catalogDocumentsLock.lock()
-            let documents = Array(self.catalogDocuments.values)
-            self.catalogDocumentsLock.unlock()
-            for document in documents {
-                self.coreEntry?.callKotlinMethod(methodId: Int32(KotlinMethod.registerCatalog), arg0: self.instanceId, arg1: document, arg2: nil)
-            }
             Self.viewCreatorsLock.lock()
             let bindings = Array(Self.catalogViewBindings.values)
             Self.viewCreatorsLock.unlock()

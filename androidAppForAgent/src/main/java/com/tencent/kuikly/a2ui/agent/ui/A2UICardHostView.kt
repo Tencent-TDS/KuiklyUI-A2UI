@@ -281,8 +281,13 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     post { if (generation == currentGeneration) onOpenLink?.invoke(url) }
                 }
             })
-            if (rpcEnabled) A2UISurfaceView.registerCatalogFunction("getGreeting", RpcCall.CATALOG_ID,
-                """{"type":"object","description":"Returns a greeting string for the supplied name without side effects.","returnType":"string","allowedCallers":"rendererOrAgent","properties":{"@call":{"const":"getGreeting"},"args":{"type":"object","properties":{"name":{"${'$'}ref":"common_types.json#/${'$'}defs/DynamicString"}},"required":["name"],"unevaluatedProperties":false}},"required":["@call","args"]}""", null)
+            if (rpcEnabled) A2UISurfaceView.registerCatalogFunction(
+                catalogId = RpcCall.CATALOG_ID,
+                name = "getGreeting",
+                returnType = A2UISurfaceView.RETURN_TYPE_STRING,
+                allowedCallers = "rendererOrAgent",
+                hasLocalImplementation = true
+            )
             view.init("""{"protocolVersion":"1.0","strictV10":true}""")
             card.replay.forEach(view::writeStream)
             rpcBinding?.let { binding ->

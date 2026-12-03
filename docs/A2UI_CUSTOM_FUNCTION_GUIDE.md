@@ -1,6 +1,37 @@
 # A2UI 自定义函数使用指南
 
-## 概述
+## 当前 1.0 接入：能力注册与精确实现
+
+客户端不加载或解析 Catalog JSON，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 是服务端生成和离线严格测试材料，不是客户端资源；客户端只维护实例能力成员名与精确函数实现。这替代此前 JSON-only 客户端方案。
+
+1. 加载消息流前，在原生侧调用一次 `registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = sync, handler)`。精确注册自动建立对应 catalog ID/函数名能力映射，无需逐个 `A2UISurfaceView` 重复注册成员名。接口不接受 schema；`returnType` 仅本地 native 返回值解码元数据，不是 1.0 wire 字段，也不用于 args/返回值契约校验。handler 接收已解析参数，平台类型沿用各端桥接。
+2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = emptySet(), functions = setOf("getGreeting", "formatPhone"))`；它不替代 handler 或远端路由注册。
+3. surface 仍使用基础默认 ID，自定义函数逐次写自身 `catalogId`，不能只注册旧 name-only `registerCustomFunction` 期待自动跨 catalog 执行。
+4. 无本地 handler 的远端能力使用显式 `registerCatalogFunction` 注册，执行描述的 `hasLocalImplementation = false`，不靠仅加入名字集合自动路由，也不加载 schema-only 文档。本地调用权限、可信用户激活、异步完成/错误和 RPC 关联仍保持，不从 Catalog JSON 加载或由 wire 字段提升权限。
+
+直接属性表达式示例：
+
+```json
+{
+  "id": "greeting",
+  "component": "Text",
+  "text": {
+    "@call": "getGreeting",
+    "catalogId": "custom_functions_catalog_v1_0.json",
+    "args": { "name": { "@path": "/userName" } }
+  }
+}
+```
+
+`formatString` 插值函数沿用外层 catalog，不能用 `${...}` 调用另一 functions-only catalog；使用带显式 `catalogId` 的直接或嵌套函数表达式。1.0 `@checks` 使用 `ValidationResult` 语义，`isVip` 的 Boolean 结果不等同于校验结果。路径/嵌套表达式解析、循环/深度保护、失败 check 不放行与生命周期清理继续保留；schema 默认值与参数合法性由服务端生成和离线测试保证，不在客户端补验。
+
+离线契约参考 [`catalogs/custom_functions_catalog_v1_0.json`](../catalogs/custom_functions_catalog_v1_0.json)，含七个自定义函数；`python3 scripts/validate_v1_0_catalogs.py --check --self-test` 保持严格正负校验，只物化根目录 JSON，不再生成 Kotlin Catalog 或平台 `a2ui_catalogs` 资源。核心 `getRendererCapabilities()` 无参数、无 `includeInline`，当前握手只导出 `1.0.supportedCatalogIds`；成员名保存在本地能力映射，不携带 Catalog 文档。
+
+## 历史 v0.9 示例与平台 handler 参考
+
+以下 name-only 全局注册、Boolean checks、跨基础函数插值与 `extends` 示例属于旧 v0.9 接入，不是现行 1.0 API/契约。handler 参数取值和平台类型可参考；当前精确注册、异步支持及权限以平台源码为准，不能用旧异步表证明新接口跨端完成回调。
+
+### 历史概述
 
 A2UI 自定义函数（Custom Function）是 A2UI v0.9 协议的扩展能力，允许客户端注册自定义的业务逻辑函数，供 JSON 协议中的组件属性绑定和 Action 触发时调用。
 

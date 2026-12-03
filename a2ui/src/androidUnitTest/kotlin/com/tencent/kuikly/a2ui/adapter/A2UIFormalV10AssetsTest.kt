@@ -75,7 +75,6 @@ class A2UIFormalV10AssetsTest {
             val envelopes = JSONObject(asset.readText()).optJSONArray("messages")!!
             val output = mutableListOf<A2UIMessage>()
             val parser = A2UIStreamParser()
-            parser.protocolAdapter.registerCatalog(com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs.customFunctionsDocument)
             parser.protocolAdapter.strictV10 = true
             parser.protocolAdapter.customFunctionInvoker = { name, args, _ ->
                 check(name == "isVip")

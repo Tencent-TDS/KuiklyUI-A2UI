@@ -79,7 +79,20 @@ public fun a2uiRegisterCustomFunction(name: String, spec: String) {
 }
 
 public fun a2uiUnregisterCustomFunction(name: String) {
-    A2UICustomFunctionRegistry.unregister(name)
+    if (name.trimStart().startsWith("{")) {
+        val binding = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(name)
+        A2UICustomFunctionRegistry.unregister(binding.optString("name"), binding.optString("catalogId"))
+    } else {
+        A2UICustomFunctionRegistry.unregister(name)
+    }
+}
+
+public fun a2uiRegisterCatalogView(bindingJson: String) {
+    A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG_VIEW, "", bindingJson, null)
+}
+
+public fun a2uiUnregisterCatalogView(bindingJson: String) {
+    A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW, "", bindingJson, null)
 }
 
 public fun a2uiRegisterCustomView(viewName: String) {

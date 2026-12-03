@@ -60,6 +60,13 @@ object A2UICustomViewRegistry {
     fun lookupCatalog(catalogId: String, componentType: String): String? =
         catalogBindings[catalogId to componentType]
 
+    fun catalogIds(): Set<String> = catalogBindings.keys.mapTo(linkedSetOf()) { it.first }
+
+    fun hasCatalog(catalogId: String): Boolean = catalogBindings.keys.any { it.first == catalogId }
+
+    fun registeredComponents(catalogId: String): Set<String> =
+        catalogBindings.keys.filter { it.first == catalogId }.mapTo(linkedSetOf()) { it.second }
+
     fun unregisterCatalog(catalogId: String, componentType: String) {
         val viewName = catalogBindings.remove(catalogId to componentType) ?: return
         if (viewName !in catalogBindings.values) viewNames.remove(viewName)

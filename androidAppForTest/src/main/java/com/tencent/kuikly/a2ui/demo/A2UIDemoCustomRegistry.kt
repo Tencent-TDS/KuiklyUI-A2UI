@@ -57,6 +57,6 @@ internal object A2UIDemoCustomRegistry {
 
     private fun registerDemoFunction(name: String, returnType: String, handler: (org.json.JSONObject) -> Any?) {
         A2UISurfaceView.registerCustomFunction(name, returnType) { args -> handler(args) }
-        A2UISurfaceView.registerCatalogFunctionImplementation(name, "custom_functions_catalog_v1_0.json") { args -> handler(args) }
+        A2UISurfaceView.registerCatalogFunctionImplementation("custom_functions_catalog_v1_0.json", name, returnType) { args -> handler(args) }
     }
 }

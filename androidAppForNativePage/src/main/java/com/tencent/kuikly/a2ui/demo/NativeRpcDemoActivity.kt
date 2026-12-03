@@ -111,9 +111,16 @@ class NativeRpcDemoActivity : AppCompatActivity() {
             mainHandler.post { onOutboundEnvelope(envelopeJson) }
         }
 
+        A2UISurfaceView.registerCatalogFunction(
+            "custom_functions_catalog_v1_0.json", "getGreeting", A2UISurfaceView.RETURN_TYPE_STRING,
+            allowedCallers = "rendererOrAgent", hasLocalImplementation = true
+        )
+        A2UISurfaceView.registerCatalogFunction(
+            "custom_functions_catalog_v1_0.json", "fetchUser", A2UISurfaceView.RETURN_TYPE_OBJECT,
+            allowedCallers = "rendererOnly"
+        )
         // 2) Boot the surface and install the inbound RPC handler. The
         //    JSON handler stays alive for the whole activity.
-        surfaceView.registerCatalogAsset("a2ui_catalogs/custom_functions_catalog_v1_0.json")
         surfaceView.init("{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
         A2UIBridgeManager.setRendererFunctionJsonHandler(surfaceView.instanceId) { requestJson ->
             // Same thread note as above.
@@ -133,6 +140,8 @@ class NativeRpcDemoActivity : AppCompatActivity() {
         // into a torn-down activity. Harmless if the surface is already
         // destroyed (the bridge map lookup will be a no-op).
         A2UIBridgeManager.setRendererFunctionJsonHandler(surfaceView.instanceId, null)
+        A2UISurfaceView.unregisterCatalogFunction("getGreeting", "custom_functions_catalog_v1_0.json")
+        A2UISurfaceView.unregisterCatalogFunction("fetchUser", "custom_functions_catalog_v1_0.json")
         super.onDestroy()
     }
 

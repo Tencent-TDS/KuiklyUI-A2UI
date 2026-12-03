@@ -24,7 +24,9 @@ class A2UIActionBridgeDispatchTest {
         adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
             "surfaceId" to "native-real", "components" to listOf(
                 mapOf("id" to "root", "component" to "Button", "child" to "label", "action" to mapOf(
-                    "functionCall" to mapOf("@call" to name, "args" to mapOf((if (name == "openUrl") "url" else "value") to mapOf("@path" to "/value"))),
+                    "functionCall" to mapOf("@call" to name,
+                        "catalogId" to if (name == "openUrl") com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID else catalogId,
+                        "args" to mapOf((if (name == "openUrl") "url" else "value") to mapOf("@path" to "/value"))),
                 )),
                 mapOf("id" to "label", "component" to "Text", "text" to "Run"),
             ),

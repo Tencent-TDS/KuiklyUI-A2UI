@@ -1,9 +1,11 @@
 import copy
 import json
+from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from migrate_formal_demo_v1_0 import SOURCE, TARGET, migrate_document, migrate_messages, markdown_heading
-from validate_v1_0_catalogs import CATALOGS_DIR, CUSTOM_COMPONENTS, CUSTOM_FUNCTIONS, build_catalog, bundled_kotlin, read_json, validate_references
+from validate_v1_0_catalogs import CATALOGS_DIR, CUSTOM_COMPONENTS, CUSTOM_FUNCTIONS, build_catalog, materialize_catalogs, read_json, validate_references
 
 
 class FormalDemoMigrationTest(unittest.TestCase):
@@ -128,37 +130,30 @@ class CatalogMaterializationTest(unittest.TestCase):
         with self.assertRaises(KeyError):
             validate_references(catalog)
 
-    def test_bundled_kotlin_roundtrips_exact_json_documents(self):
-        import re
-        catalogs = list(self.products.values())
-        source = bundled_kotlin(catalogs)
-        documents = []
-        current = []
-        for line in source.splitlines():
-            match = re.fullmatch(r'            (".*"),', line)
-            if match:
-                literal = match.group(1).replace("\\$", "$")
-                current.append(json.loads(literal))
-                self.assertLessEqual(len(current[-1]), 8000)
-            elif ').joinToString("")' in line:
-                documents.append(json.loads("".join(current)))
-                current = []
-        self.assertEqual(catalogs, documents)
-        self.assertEqual(source, bundled_kotlin(catalogs))
-        self.assertIn("val documents: List<String>", source)
-        self.assertIn("val basicDocuments: List<String> = listOf(kuiklyBasicDocument)", source)
-        self.assertIn("val extensionDocuments: List<String>", source)
-        self.assertIn("customComponentsDocument", source)
-        self.assertIn("customFunctionsDocument", source)
+    def test_materialize_only_writes_root_offline_catalog_products(self):
+        with patch.object(Path, "read_text", return_value="stale"), \
+                patch.object(Path, "mkdir", autospec=True) as mkdir, \
+                patch.object(Path, "write_text", autospec=True) as write:
+            materialize_catalogs()
+        expected = {CATALOGS_DIR / filename for filename in self.products}
+        self.assertEqual(expected, {call.args[0] for call in write.call_args_list})
+        self.assertEqual(len(expected), write.call_count)
+        self.assertEqual({CATALOGS_DIR}, {call.args[0] for call in mkdir.call_args_list})
+        for call in write.call_args_list:
+            self.assertEqual(self.products[call.args[0].name], json.loads(call.args[1]))
+            self.assertEqual({"encoding": "utf-8"}, call.kwargs)
 
-    def test_common_types_are_generated_from_full_schema_without_native_metadata(self):
-        common = {"$id": "common_types.json", "$defs": {"DynamicString": {"type": "string"}}}
-        source = bundled_kotlin([], common)
-        self.assertIn("internal object A2UIBundledCommonTypes", source)
-        self.assertIn("val document: String", source)
-        self.assertIn('\\"DynamicString\\"', source)
-        self.assertIn("val basicDocuments: List<String> = listOf()", source)
-        self.assertIn("val extensionDocuments: List<String> = listOf()", source)
+    def test_check_only_reads_root_catalog_products_without_writing(self):
+        read_text = Path.read_text
+        with patch.object(Path, "read_text", autospec=True, side_effect=read_text) as read, \
+                patch.object(Path, "mkdir", autospec=True) as mkdir, \
+                patch.object(Path, "write_text", autospec=True) as write:
+            materialize_catalogs(check=True)
+        self.assertEqual({CATALOGS_DIR / filename for filename in self.products},
+                         {call.args[0] for call in read.call_args_list})
+        self.assertEqual(len(self.products), read.call_count)
+        mkdir.assert_not_called()
+        write.assert_not_called()
 
 
 if __name__ == "__main__":

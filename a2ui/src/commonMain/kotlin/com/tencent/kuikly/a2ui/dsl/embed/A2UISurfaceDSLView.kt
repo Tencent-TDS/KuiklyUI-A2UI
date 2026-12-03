@@ -496,14 +496,14 @@ class A2UISurfaceDSLView
 class A2UISurfaceAttr : DivAttr() {
     internal var expectedProtocolVersion: A2UIProtocolVersion? = null
     internal var strictProtocol: Boolean? = null
-    internal var catalogRegistry = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+    internal var catalogRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
 
-    fun catalogs(registry: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry) {
+    fun catalogs(registry: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry) {
         catalogRegistry = registry
     }
 
-    fun registerCatalog(documentJson: String) {
-        catalogRegistry.register(documentJson)
+    fun registerCatalog(catalogId: String, components: Set<String> = emptySet(), functions: Set<String> = emptySet()) {
+        catalogRegistry.register(catalogId, components, functions)
     }
 
     fun protocolConfig(expectedProtocolVersion: A2UIProtocolVersion? = null, strict: Boolean? = null) {

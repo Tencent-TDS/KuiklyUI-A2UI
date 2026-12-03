@@ -1,300 +1,163 @@
-/*
- * Tencent is pleased to support the open source community by making KuiklyUI
- * available.
- * Copyright (C) 2025 Tencent. All rights reserved.
- * Licensed under the License of KuiklyUI;
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- * https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/LICENSE
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package com.tencent.kuikly.a2ui.function
 
+import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
+import com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
-import kotlin.test.assertNull
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/**
- * Unit tests for PR-8 multi-catalog support in
- * [A2UICustomFunctionRegistry] and [A2UICatalogDescriptorRegistry].
- *
- * These registries are the Kotlin-only scaffolding that lets
- * [com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter] resolve
- * `@catalogId` per component and `funcCall["catalogId"]` per
- * FunctionCall site WITHOUT dragging a JSON-schema parser into
- * commonMain. Keeping the tests at the registry level means we can
- * exercise the lookup fall-back rules deterministically, without
- * standing up a full adapter / surface.
- */
 class A2UICatalogMultiplexTest {
-
-    @BeforeTest
-    fun setup() {
+    @BeforeTest fun setup() {
         A2UICustomFunctionRegistry.clearAll()
-        A2UICatalogDescriptorRegistry.clearAll()
+        A2UICustomViewRegistry.clearAll()
     }
 
-    @AfterTest
-    fun teardown() {
+    @AfterTest fun teardown() {
         A2UICustomFunctionRegistry.clearAll()
-        A2UICatalogDescriptorRegistry.clearAll()
+        A2UICustomViewRegistry.clearAll()
     }
 
-    // ------------------------------------------------------------------
-    //  A2UICustomFunctionRegistry \u2014 catalogId-aware lookup
-    // ------------------------------------------------------------------
-
-    @Test
-    fun customFunction_catalogQualifiedLookupTakesPrecedence() {
-        // Register the SAME function name under two different catalogs.
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "formatPhone",
-                returnType = A2UIFunctionReturnType.STRING,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = "custom_functions_catalog_v1_0.json"
-            )
-        )
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "formatPhone",
-                returnType = A2UIFunctionReturnType.BOOLEAN,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = "legacy_catalog.json"
-            )
-        )
-
-        // Exact catalog-qualified hit returns the matching descriptor.
-        val hit1 = A2UICustomFunctionRegistry.lookup(
-            "formatPhone", "custom_functions_catalog_v1_0.json"
-        )
-        assertEquals(A2UIFunctionReturnType.STRING, hit1?.returnType)
-
-        val hit2 = A2UICustomFunctionRegistry.lookup(
-            "formatPhone", "legacy_catalog.json"
-        )
-        assertEquals(A2UIFunctionReturnType.BOOLEAN, hit2?.returnType)
+    @Test fun customFunction_catalogQualifiedLookupTakesPrecedence() {
+        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
+            "formatPhone", A2UIFunctionReturnType.STRING, A2UIFunctionInvokeMode.SYNC, "a"))
+        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
+            "formatPhone", A2UIFunctionReturnType.BOOLEAN, A2UIFunctionInvokeMode.SYNC, "b"))
+        assertEquals(A2UIFunctionReturnType.STRING, A2UICustomFunctionRegistry.lookupExact("formatPhone", "a")?.returnType)
+        assertEquals(A2UIFunctionReturnType.BOOLEAN, A2UICustomFunctionRegistry.lookupExact("formatPhone", "b")?.returnType)
     }
 
-    @Test
-    fun customFunction_unqualifiedLookupFallsBackToGlobal() {
-        // Global descriptor (catalogId == null) + a catalog-qualified one
-        // for the same name. A lookup WITHOUT a catalogId MUST reach the
-        // global descriptor (not the catalog-qualified one).
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "logEvent",
-                returnType = A2UIFunctionReturnType.VOID,
-                invokeMode = A2UIFunctionInvokeMode.ASYNC,
-                catalogId = null
-            )
-        )
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "logEvent",
-                returnType = A2UIFunctionReturnType.STRING,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = "custom_functions_catalog_v1_0.json"
-            )
-        )
-
-        val globalHit = A2UICustomFunctionRegistry.lookup("logEvent")
-        assertEquals(A2UIFunctionReturnType.VOID, globalHit?.returnType)
+    @Test fun customFunction_unqualifiedLookupFallsBackToGlobalForLegacy() {
+        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
+            "logEvent", A2UIFunctionReturnType.VOID, A2UIFunctionInvokeMode.ASYNC))
+        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
+            "logEvent", A2UIFunctionReturnType.STRING, A2UIFunctionInvokeMode.SYNC, "a"))
+        assertEquals(A2UIFunctionReturnType.VOID, A2UICustomFunctionRegistry.lookup("logEvent")?.returnType)
     }
 
-    @Test
-    fun customFunction_qualifiedLookupFallsBackToGlobalWhenCatalogMisses() {
-        // Only a global descriptor is registered.
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "getGreeting",
-                returnType = A2UIFunctionReturnType.STRING,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = null
-            )
-        )
-
-        // Looking up with a catalogId that has nothing registered must
-        // still find the global descriptor (fallback rule).
-        val hit = A2UICustomFunctionRegistry.lookup(
-            "getGreeting", "some_other_catalog.json"
-        )
-        assertEquals(A2UIFunctionReturnType.STRING, hit?.returnType)
+    @Test fun customFunction_qualifiedLegacyLookupDoesNotAffectExactCapabilities() {
+        assertTrue(A2UICustomFunctionRegistry.register("getGreeting", "string|sync"))
+        assertNotNull(A2UICustomFunctionRegistry.lookup("getGreeting", "a"))
+        assertNull(A2UICustomFunctionRegistry.lookupExact("getGreeting", "a"))
+        val registry = A2UICapabilityRegistry().apply { register("a") }
+        assertFailsWith<IllegalArgumentException> { registry.resolveFunction("getGreeting", "a") }
     }
 
-    @Test
-    fun customFunction_wireSpecRegisterOverloadAcceptsCatalogId() {
-        assertTrue(
-            A2UICustomFunctionRegistry.register(
-                name = "calculateDiscount",
-                spec = "number|sync",
-                catalogId = "custom_functions_catalog_v1_0.json"
-            )
-        )
-        val hit = A2UICustomFunctionRegistry.lookup(
-            "calculateDiscount", "custom_functions_catalog_v1_0.json"
-        )
-        assertEquals(A2UIFunctionReturnType.NUMBER, hit?.returnType)
-        assertEquals("custom_functions_catalog_v1_0.json", hit?.catalogId)
+    @Test fun customFunction_wireSpecRegisterOverloadAcceptsCatalogId() {
+        assertTrue(A2UICustomFunctionRegistry.register("calculateDiscount", "number|sync", "a"))
+        val hit = assertNotNull(A2UICustomFunctionRegistry.lookupExact("calculateDiscount", "a"))
+        assertEquals(A2UIFunctionReturnType.NUMBER, hit.returnType)
+        assertEquals("a", hit.catalogId)
+        assertTrue(hit.hasLocalImplementation)
     }
 
-    @Test
-    fun customFunction_builtinNamesAreScopedAndSystemNamesRemainReserved() {
+    @Test fun customFunction_builtinNamesAreScopedAndSystemNamesRemainReserved() {
         assertFalse(A2UICustomFunctionRegistry.register("openUrl", "void|sync"))
-        assertTrue(A2UICustomFunctionRegistry.register("openUrl", "void|sync", "some_catalog.json"))
-        assertNotNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "some_catalog.json"))
-        assertFalse(A2UICustomFunctionRegistry.register("@index", "number|sync", "some_catalog.json"))
-        A2UICustomFunctionRegistry.unregister("openUrl", "some_catalog.json")
-        assertNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "some_catalog.json"))
+        assertTrue(A2UICustomFunctionRegistry.register("openUrl", "void|sync", "a"))
+        assertNotNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "a"))
+        assertFalse(A2UICustomFunctionRegistry.register("@index", "number|sync", "a"))
+        A2UICustomFunctionRegistry.unregister("openUrl", "a")
+        assertNull(A2UICustomFunctionRegistry.lookupExact("openUrl", "a"))
     }
 
-    @Test
-    fun customFunction_unregisterRespectsCatalogQualifier() {
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "formatPhone",
-                returnType = A2UIFunctionReturnType.STRING,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = null
-            )
-        )
-        A2UICustomFunctionRegistry.register(
-            A2UICustomFunctionDescriptor(
-                name = "formatPhone",
-                returnType = A2UIFunctionReturnType.BOOLEAN,
-                invokeMode = A2UIFunctionInvokeMode.SYNC,
-                catalogId = "custom_functions_catalog_v1_0.json"
-            )
-        )
-
-        // Unregister ONLY the catalog-qualified one.
-        A2UICustomFunctionRegistry.unregister(
-            "formatPhone", "custom_functions_catalog_v1_0.json"
-        )
-
-        // Qualified lookup now falls back to the global descriptor.
-        val hit = A2UICustomFunctionRegistry.lookup(
-            "formatPhone", "custom_functions_catalog_v1_0.json"
-        )
-        assertEquals(A2UIFunctionReturnType.STRING, hit?.returnType)
-        // Qualified unregister must NOT remove the global one.
-        assertEquals(
-            A2UIFunctionReturnType.STRING,
-            A2UICustomFunctionRegistry.lookup("formatPhone")?.returnType
-        )
+    @Test fun customFunction_unregisterRespectsCatalogQualifier() {
+        assertTrue(A2UICustomFunctionRegistry.register("formatPhone", "string|sync"))
+        assertTrue(A2UICustomFunctionRegistry.register("formatPhone", "boolean|sync", "a"))
+        A2UICustomFunctionRegistry.unregister("formatPhone", "a")
+        assertNull(A2UICustomFunctionRegistry.lookupExact("formatPhone", "a"))
+        assertEquals(A2UIFunctionReturnType.STRING, A2UICustomFunctionRegistry.lookup("formatPhone")?.returnType)
     }
 
-    // ------------------------------------------------------------------
-    //  A2UICatalogDescriptorRegistry \u2014 allowedParents / allowedChildren
-    // ------------------------------------------------------------------
-
-    @Test
-    fun componentConstraint_normalisationDropsEmptyLists() {
-        val raw = A2UIComponentConstraint(
-            allowedParents = emptyList(),
-            allowedChildren = listOf("Button")
+    @Test fun bridgeCommandsRegisterAndUnregisterExactCatalogWithoutAffectingOtherBindings() {
+        val registry = A2UICapabilityRegistry.bundled()
+        val name = "sharedBridgeFunction"
+        val first = "bridge:a"
+        val second = "bridge:b"
+        fun supportedIds(): List<*> = (registry.capabilities()["1.0"] as Map<*, *>)["supportedCatalogIds"] as List<*>
+        fun register(spec: String) = A2UIBridgeManager.callKotlinMethod(
+            A2UIKotlinMethod.REGISTER_CUSTOM_FUNCTION, "bridge-test", name, spec,
         )
-        val norm = raw.normalised()
-        assertNull(norm.allowedParents)
-        assertEquals(listOf("Button"), norm.allowedChildren)
+        register("number|sync")
+        register("""{"catalogId":"$first","name":"$name","returnType":"string","hasLocalImplementation":true}""")
+        register("""{"catalogId":"$second","name":"$name","returnType":"boolean","hasLocalImplementation":true}""")
+        assertEquals(A2UIFunctionReturnType.NUMBER, A2UICustomFunctionRegistry.lookup(name)?.returnType)
+        assertEquals(A2UIFunctionReturnType.STRING, registry.resolveFunction(name, first).returnType)
+        assertEquals(A2UIFunctionReturnType.BOOLEAN, registry.resolveFunction(name, second).returnType)
+        assertTrue(first in supportedIds())
+        assertTrue(second in supportedIds())
+
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.UNREGISTER_CUSTOM_FUNCTION,
+            "bridge-test", """{"name":"$name","catalogId":"$first"}""", null)
+        assertNull(A2UICustomFunctionRegistry.lookupExact(name, first))
+        assertFailsWith<IllegalArgumentException> { registry.resolveFunction(name, first) }
+        assertEquals(A2UIFunctionReturnType.BOOLEAN, registry.resolveFunction(name, second).returnType)
+        assertEquals(A2UIFunctionReturnType.NUMBER, A2UICustomFunctionRegistry.lookup(name)?.returnType)
+        assertFalse(first in supportedIds())
+        assertTrue(second in supportedIds())
+
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.UNREGISTER_CUSTOM_FUNCTION, "bridge-test", name, null)
+        assertNull(A2UICustomFunctionRegistry.lookup(name))
+        assertEquals(A2UIFunctionReturnType.BOOLEAN, registry.resolveFunction(name, second).returnType)
+        assertTrue(second in supportedIds())
     }
 
-    @Test
-    fun catalogDescriptor_lookupPrefersCatalogQualifiedEntry() {
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(
-                allowedParents = listOf("Surface", "Row", "Column", "Card", "Modal")
-            ),
-            catalogId = "custom_components_catalog_v1_0.json"
-        )
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(
-                allowedParents = listOf("Surface") // global stricter default
-            ),
-            catalogId = null
-        )
-
-        val qualified = A2UICatalogDescriptorRegistry.lookup(
-            "A2UIWeb", "custom_components_catalog_v1_0.json"
-        )
-        assertEquals(
-            listOf("Surface", "Row", "Column", "Card", "Modal"),
-            qualified?.allowedParents
-        )
-
-        val global = A2UICatalogDescriptorRegistry.lookup("A2UIWeb")
-        assertEquals(listOf("Surface"), global?.allowedParents)
+    @Test fun bundledCapabilitiesAdvertiseOnlyBasicIdsAndNoInlineCatalogs() {
+        val registry = A2UICapabilityRegistry.bundled()
+        val capabilities = registry.capabilities()["1.0"] as Map<*, *>
+        assertEquals(setOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID),
+            (capabilities["supportedCatalogIds"] as List<*>).toSet())
+        assertEquals(setOf("supportedCatalogIds"), capabilities.keys)
+        val components = setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card",
+            "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput")
+        val functions = setOf("required", "regex", "length", "numeric", "email", "and", "or", "not",
+            "formatString", "formatNumber", "formatCurrency", "formatDate", "pluralize", "openUrl")
+        assertEquals(18, components.size)
+        assertEquals(14, functions.size)
+        for (id in listOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID)) {
+            assertTrue(components.all { registry.supportsComponent(id, it) })
+            assertTrue(functions.all { registry.isBuiltinFunction(id, it) })
+            assertFalse(registry.supportsComponent(id, "Missing"))
+        }
     }
 
-    @Test
-    fun catalogDescriptor_lookupFallsBackToGlobalWhenCatalogMisses() {
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "MyA2UIView",
-            constraint = A2UIComponentConstraint(allowedChildren = listOf("Text")),
-            catalogId = null
-        )
-        val hit = A2UICatalogDescriptorRegistry.lookup(
-            "MyA2UIView", "unknown_catalog.json"
-        )
-        assertEquals(listOf("Text"), hit?.allowedChildren)
+    @Test fun globalExactNativeRegistrationsAreVisibleToExistingAndNewRegistries() {
+        val existing = A2UICapabilityRegistry.bundled()
+        A2UICustomViewRegistry.registerCatalog("native", "Widget", "NativeWidget")
+        assertTrue(A2UICustomFunctionRegistry.register("label", "string|sync", "native"))
+        for (registry in listOf(existing, A2UICapabilityRegistry.bundled())) {
+            assertEquals("native", registry.resolve("native", null, A2UIProtocolVersion.V1_0))
+            assertTrue(registry.supportsComponent("native", "Widget"))
+            assertTrue(registry.resolveFunction("label", "native").hasLocalImplementation)
+            val ids = (registry.capabilities()["1.0"] as Map<*, *>)["supportedCatalogIds"] as List<*>
+            assertTrue("native" in ids)
+        }
     }
 
-    @Test
-    fun catalogDescriptor_registerEmptyConstraintRemovesExistingEntry() {
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(allowedParents = listOf("Surface")),
-            catalogId = null
-        )
-        // Overwriting with an empty constraint is treated as "no constraint".
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(),
-            catalogId = null
-        )
-        assertNull(A2UICatalogDescriptorRegistry.lookup("A2UIWeb"))
+    @Test fun explicitUnknownAndBlankIdsNeverUseDefaultOrOnlyRegisteredCatalog() {
+        val registry = A2UICapabilityRegistry().apply { register("a", components = setOf("Widget")) }
+        assertFailsWith<IllegalArgumentException> { registry.resolve("missing", "a", A2UIProtocolVersion.V1_0) }
+        assertFailsWith<IllegalArgumentException> { registry.resolve("", "a", A2UIProtocolVersion.V1_0) }
+        assertFailsWith<IllegalArgumentException> { registry.resolve(null, null, A2UIProtocolVersion.V1_0) }
+        assertEquals("a", registry.resolve(null, "a", A2UIProtocolVersion.V1_0))
     }
 
-    @Test
-    fun catalogDescriptor_unregisterIsIsolatedAcrossCatalogs() {
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(allowedParents = listOf("Row")),
-            catalogId = "custom_components_catalog_v1_0.json"
-        )
-        A2UICatalogDescriptorRegistry.register(
-            componentType = "A2UIWeb",
-            constraint = A2UIComponentConstraint(allowedParents = listOf("Surface")),
-            catalogId = null
-        )
-
-        A2UICatalogDescriptorRegistry.unregister(
-            "A2UIWeb", "custom_components_catalog_v1_0.json"
-        )
-
-        // Catalog-qualified lookup now falls through to the global entry.
-        assertEquals(
-            listOf("Surface"),
-            A2UICatalogDescriptorRegistry.lookup(
-                "A2UIWeb", "custom_components_catalog_v1_0.json"
-            )?.allowedParents
-        )
-        // Global entry untouched.
-        assertEquals(
-            listOf("Surface"),
-            A2UICatalogDescriptorRegistry.lookup("A2UIWeb")?.allowedParents
-        )
+    @Test fun namesOnlyFunctionNeedsImplementationAndBuiltinsAreBasicOnly() {
+        val registry = A2UICapabilityRegistry.bundled().apply { register("custom", functions = setOf("formatNumber")) }
+        assertFailsWith<IllegalArgumentException> { registry.resolveFunction("formatNumber", "custom") }
+        registry.registerFunction(A2UICustomFunctionDescriptor("formatNumber", A2UIFunctionReturnType.STRING,
+            A2UIFunctionInvokeMode.SYNC, "custom", hasLocalImplementation = false))
+        assertFalse(registry.resolveFunction("formatNumber", "custom").hasLocalImplementation)
+        assertFalse(registry.isBuiltinFunction("custom", "formatNumber"))
+        assertTrue(registry.isBuiltinFunction(OFFICIAL_BASIC_CATALOG_ID, "formatNumber"))
     }
 }

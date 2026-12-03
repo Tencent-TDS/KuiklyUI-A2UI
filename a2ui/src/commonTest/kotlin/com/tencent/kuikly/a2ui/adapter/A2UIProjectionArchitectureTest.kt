@@ -28,7 +28,7 @@ class A2UIProjectionArchitectureTest {
     private class Fixture {
         val model = A2UISurfaceModel()
         val decoder = A2UIProtocolDecoder { model.surfaceId }
-        val catalogs = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled()
+        val catalogs = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
         val values = A2UIValueEngine(decoder, catalogs)
         val reactive = A2UIReactiveEngine()
         val state = A2UIInteractionState()

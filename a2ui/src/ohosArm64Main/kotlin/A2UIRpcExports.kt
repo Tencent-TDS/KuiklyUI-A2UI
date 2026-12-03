@@ -88,6 +88,30 @@ public fun a2uiInvokeAgentFunction(
     }
 }
 
+@OptIn(ExperimentalForeignApi::class)
+public fun a2uiInvokeAgentFunctionWithCatalog(
+    instanceId: String,
+    surfaceId: String,
+    name: String,
+    argsJson: String,
+    timeoutMs: Long,
+    catalogId: String,
+    callbackCtx: COpaquePointer?,
+    onComplete: CPointer<CFunction<(COpaquePointer?, CPointer<ByteVar>?) -> Unit>>?
+): String? = A2UIBridgeManager.invokeAgentFunctionJson(
+    instanceId = instanceId,
+    surfaceId = surfaceId,
+    name = name,
+    argsJson = argsJson.takeIf { it.isNotEmpty() },
+    timeoutMs = timeoutMs.takeIf { it > 0L },
+    catalogId = catalogId,
+    onCompleteJson = { responseJson ->
+        if (onComplete != null) memScoped {
+            onComplete.invoke(callbackCtx, responseJson.cstr.ptr)
+        }
+    }
+)
+
 /** Shares the callback thread, borrowed-buffer and context ownership contract above. */
 @OptIn(ExperimentalForeignApi::class)
 public fun a2uiSetRendererFunctionHandler(

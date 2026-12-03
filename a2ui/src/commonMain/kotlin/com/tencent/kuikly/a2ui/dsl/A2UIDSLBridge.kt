@@ -106,7 +106,7 @@ class A2UIDSLBridge(
      *   happens through the Module channel in this mode.
      */
     private val externalHost: A2UIHost? = null,
-    val catalogs: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled(),
+    val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
 ) {
     /** The A2UIPager instance created internally (legacy path only) */
     private var pager: A2UIPager? = null

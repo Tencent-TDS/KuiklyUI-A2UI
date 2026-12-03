@@ -15,8 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
-import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
 import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
 import com.tencent.kuikly.a2ui.parser.A2UIParseError
 import com.tencent.kuikly.a2ui.parser.A2UIStreamParser
@@ -72,12 +71,9 @@ class A2UIV10SamplesParseTest {
      * convention, not something the parser itself understands.
      */
     private fun runSamplesThroughParser(envelopes: List<String>) {
-        val catalogs = A2UICatalogRegistry.bundled()
-        if (envelopes.any { it.contains("custom_components_catalog_v1_0.json") }) {
-            catalogs.register(A2UIBundledCatalogs.customComponentsDocument)
-        }
+        val catalogs = A2UICapabilityRegistry.bundled()
         if (envelopes.any { it.contains("custom_functions_catalog_v1_0.json") }) {
-            catalogs.register(A2UIBundledCatalogs.customFunctionsDocument)
+            A2UICatalogTestFixtures.registerFormalFunctions(catalogs)
         }
         val parser = A2UIStreamParser(catalogs)
         val listener = CollectingListener()
@@ -198,8 +194,7 @@ class A2UIV10SamplesParseTest {
     fun createSurface_readsSchemaFieldNames() {
         val adapter = A2UIProtocolAdapter()
         adapter.strictV10 = true
-        adapter.registerCatalog(A2UIBundledCatalogs.officialBasicDocument
-            .replace("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", "https://example.com/1.0/basic"))
+        adapter.registerCatalog("https://example.com/1.0/basic", components = A2UICatalogTestFixtures.basicComponents)
         val messages = adapter.convertMessage(
             mapOf(
                 "version" to "1.0",

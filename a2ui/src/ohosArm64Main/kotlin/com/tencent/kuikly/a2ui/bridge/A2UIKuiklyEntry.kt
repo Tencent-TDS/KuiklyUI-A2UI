@@ -25,9 +25,44 @@ import com.tencent.kuikly.core.nvi.NativeBridge
 import com.tencent.kuikly.core.utils.toKRRenderCValue
 import com.tencent.kuikly.core.utils.toAny
 import com.tencent.kuikly.core.utils.asString
+import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.staticCFunction
+import kotlinx.cinterop.toKString
 import kotlin.experimental.ExperimentalNativeApi
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
+@CName("a2uiRegisterCatalogView")
+fun a2uiRegisterCatalogView(bindingJson: CPointer<ByteVar>?) {
+    val binding = bindingJson?.toKString() ?: return
+    com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+        com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.REGISTER_CATALOG_VIEW, "", binding, null)
+}
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
+@CName("a2uiUnregisterCatalogView")
+fun a2uiUnregisterCatalogView(bindingJson: CPointer<ByteVar>?) {
+    val binding = bindingJson?.toKString() ?: return
+    com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+        com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW, "", binding, null)
+}
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
+@CName("a2uiRegisterCustomFunction")
+fun a2uiRegisterCustomFunction(name: CPointer<ByteVar>?, spec: CPointer<ByteVar>?) {
+    val functionName = name?.toKString() ?: return
+    val descriptor = spec?.toKString() ?: return
+    com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry.register(functionName, descriptor)
+}
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
+@CName("a2uiUnregisterCustomFunction")
+fun a2uiUnregisterCustomFunction(name: CPointer<ByteVar>?) {
+    val payload = name?.toKString() ?: return
+    com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+        com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.UNREGISTER_CUSTOM_FUNCTION, "", payload, null)
+}
 
 /**
  * A2UI Kuikly Entry for HarmonyOS (OHOS).

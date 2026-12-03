@@ -85,7 +85,7 @@ export function installA2UIDemoCustomRegistry(): void {
 
 function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
   registerA2UICustomFunction(name, returnType, invokeMode, handler);
-  registerA2UICatalogFunctionImplementation(name, 'custom_functions_catalog_v1_0.json', handler);
+  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
 }
 
 @Builder

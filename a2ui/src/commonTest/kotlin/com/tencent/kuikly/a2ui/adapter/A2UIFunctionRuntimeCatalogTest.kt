@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.adapter
 
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
 import com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode
@@ -17,27 +18,16 @@ import kotlin.test.assertTrue
 class A2UIFunctionRuntimeCatalogTest {
     @AfterTest fun cleanup() = A2UICustomFunctionRegistry.clearAll()
 
-    private fun definition(name: String, type: String, callers: String = "rendererOrAgent", activation: Boolean = false): Map<String, Any?> = mapOf(
-        "type" to "object", "properties" to mapOf(
-            "@call" to mapOf("const" to name),
-            "args" to mapOf("type" to "object", "additionalProperties" to true),
-        ), "required" to listOf("@call", "args"), "returnType" to type,
-        "allowedCallers" to callers, "requiresUserActivation" to activation,
-    )
+    private fun definition(name: String, type: String, callers: String = "rendererOrAgent", activation: Boolean = false) =
+        A2UICustomFunctionDescriptor(name, A2UICatalogTestFixtures.returnType(type), A2UIFunctionInvokeMode.SYNC,
+            allowedCallers = callers, requiresUserActivation = activation, hasLocalImplementation = false)
 
-    private fun registry(vararg catalogs: Pair<String, List<Map<String, Any?>>>): A2UICatalogRegistry {
-        val result = A2UICatalogRegistry()
-        catalogs.forEach { (id, functions) ->
-            val members = functions.associateBy { ((it["properties"] as Map<*, *>)["@call"] as Map<*, *>)["const"] as String }
-            val document = mapOf("catalogId" to id, "protocolVersion" to "1.0", "components" to emptyMap<String, Any?>(),
-                "functions" to members, "\$defs" to mapOf("anyComponent" to mapOf("not" to emptyMap<String, Any?>()),
-                    "anyFunction" to mapOf("oneOf" to members.keys.map { mapOf("\$ref" to "#/functions/$it") })))
-            result.register(A2UIJsonValue.serializeToJson(document)!!)
+    private fun registry(vararg catalogs: Pair<String, List<A2UICustomFunctionDescriptor>>): A2UICapabilityRegistry =
+        A2UICapabilityRegistry.bundled().apply {
+            catalogs.forEach { (id, functions) -> functions.forEach { registerFunction(it.copy(catalogId = id)) } }
         }
-        return result
-    }
 
-    private fun engine(registry: A2UICatalogRegistry): A2UIValueEngine {
+    private fun engine(registry: A2UICapabilityRegistry): A2UIValueEngine {
         val decoder = A2UIProtocolDecoder { "" }
         decoder.decode(mapOf("version" to "1.0"))
         return A2UIValueEngine(decoder, registry)
@@ -46,9 +36,9 @@ class A2UIFunctionRuntimeCatalogTest {
     private fun call(name: String, args: Map<String, Any?> = emptyMap(), catalog: String? = null): Map<String, Any?> =
         linkedMapOf<String, Any?>("@call" to name, "args" to args).apply { if (catalog != null) put("catalogId", catalog) }
 
-    private fun local(name: String, id: String, type: A2UIFunctionReturnType, implementationOnly: Boolean = false) {
+    private fun local(name: String, id: String, type: A2UIFunctionReturnType, activation: Boolean = false) {
         A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(name, type, A2UIFunctionInvokeMode.SYNC,
-            catalogId = id, hasLocalImplementation = true, implementationOnly = implementationOnly))
+            catalogId = id, requiresUserActivation = activation, hasLocalImplementation = true))
     }
 
     @Test fun typedResultsAndArgumentsStayStructuredWithoutGlobalFallback() {
@@ -70,36 +60,43 @@ class A2UIFunctionRuntimeCatalogTest {
         assertNull(values.evaluateFunction(call("echo", catalog = "unknown"), context))
     }
 
-    @Test fun builtinsAndChecksUseCatalogPermissionAndActivationGates() {
+    @Test fun customBuiltinNamesUseExactImplementationPermissionAndActivationGates() {
         val values = engine(registry("a" to listOf(definition("required", "boolean", "agentOnly"),
             definition("formatNumber", "string", "rendererOnly", true))))
+        values.agentFunctionInvoker = { _, _, _, _, complete -> complete(Result.success(true)) }
+        local("formatNumber", "a", A2UIFunctionReturnType.STRING, activation = true)
+        values.customFunctionInvoker = { _, _, _ -> "custom:12" }
         val context = A2UIEvaluationContext(emptyMap(), catalogId = "a")
         assertFalse(values.check(call("required", mapOf("value" to "present")), context))
+        values.check(call("required", mapOf("value" to "present")), context.copy(caller = "agent"))
         assertTrue(values.check(call("required", mapOf("value" to "present")), context.copy(caller = "agent")))
         assertNull(values.evaluateFunction(call("formatNumber", mapOf("value" to 12)), context))
-        assertEquals("12", values.evaluateFunction(call("formatNumber", mapOf("value" to 12)), context.copy(userActivated = true)))
+        assertEquals("custom:12", values.evaluateFunction(call("formatNumber", mapOf("value" to 12)), context.copy(userActivated = true)))
+        assertEquals("12", values.evaluateFunction(call("formatNumber", mapOf("value" to 12), OFFICIAL_BASIC_CATALOG_ID), context))
         assertFalse(values.check(call("unknown"), context))
     }
 
     @Test fun inlineInterpolationUsesOuterCatalogButNormalNestedCallUsesSurfaceDefault() {
-        val functions = listOf(definition("label", "string"), definition("echo", "string"), definition("formatString", "string"))
+        val functions = listOf(definition("label", "string"), definition("echo", "string"))
         val values = engine(registry("a" to functions, "b" to functions))
         for (id in listOf("a", "b")) { local("label", id, A2UIFunctionReturnType.STRING); local("echo", id, A2UIFunctionReturnType.STRING) }
+        local("label", OFFICIAL_BASIC_CATALOG_ID, A2UIFunctionReturnType.STRING)
         values.customFunctionInvoker = { name, args, spec ->
             if (name == "label") SimpleJsonParser.parse(spec)?.get("catalogId") else SimpleJsonParser.parse(args)?.get("value")
         }
         val context = A2UIEvaluationContext(emptyMap(), catalogId = "a")
-        assertEquals("b", values.evaluateFunction(call("formatString", mapOf("value" to "\${label()}"), "b"), context))
+        assertEquals(OFFICIAL_BASIC_CATALOG_ID, values.evaluateFunction(call("formatString", mapOf("value" to "\${label()}"), OFFICIAL_BASIC_CATALOG_ID), context))
         assertEquals("a", values.evaluateFunction(call("echo", mapOf("value" to call("label")), "b"), context))
     }
 
-    @Test fun schemaOnlyAgentCacheSeparatesPendingResolvedFailedSurfaceCatalogAndArgs() {
+    @Test fun remoteAgentCacheSeparatesPendingResolvedFailedSurfaceCatalogAndArgs() {
         val functions = listOf(definition("remote", "object"))
         val values = engine(registry("a" to functions, "b" to functions))
         val completions = mutableListOf<(Result<Any?>) -> Unit>()
         var nativeCalls = 0
         values.customFunctionInvoker = { _, _, _ -> nativeCalls++; emptyMap<String, Any?>() }
-        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor("remote", A2UIFunctionReturnType.OBJECT, A2UIFunctionInvokeMode.SYNC, "a"))
+        A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor("remote", A2UIFunctionReturnType.OBJECT,
+            A2UIFunctionInvokeMode.SYNC, "a", allowedCallers = "rendererOrAgent", hasLocalImplementation = false))
         values.agentFunctionInvoker = { _, _, _, _, complete -> completions += complete }
         val refreshed = mutableListOf<String>()
         values.onAsyncValueChanged = { refreshed += it }
@@ -134,7 +131,7 @@ class A2UIFunctionRuntimeCatalogTest {
         assertTrue(activation.isEmpty())
         repeat(2) { assertNull(values.prepareFunctionAction(call("act"), context.copy(userActivated = true))) }
         assertEquals(listOf(true, true), activation)
-        local("act", "a", A2UIFunctionReturnType.STRING, implementationOnly = true)
+        local("act", "a", A2UIFunctionReturnType.NUMBER, activation = true)
         var calls = 0
         values.customFunctionInvoker = { _, _, spec -> calls++; assertEquals("number", SimpleJsonParser.parse(spec)?.get("returnType")); 9 }
         val prepared = values.prepareFunctionAction(call("act"), context.copy(userActivated = true))

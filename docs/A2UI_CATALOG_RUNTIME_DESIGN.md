@@ -1,6 +1,91 @@
-# A2UI 1.0 Catalog 运行时设计与迁移
+# A2UI 1.0 Catalog 能力映射设计与迁移
 
-## 范围与规范依据
+## 现行设计：客户端只维护能力映射
+
+2026-12-02 用户明确替代此前 JSON-only 客户端方案。客户端不加载或解析 Catalog 文档，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 保留给服务端生成、离线物化和严格测试，不是客户端资源目录。本文后半段保存旧方案与真实验收历史，不作为现行实现要求；已批准 Golden 接受记录保持有效，不以此次架构迁移重置或自动接受基线。
+
+### 身份与能力
+
+客户端内部使用实例级 `capability/A2UICapabilityRegistry`。原生精确注册会自动映射其 catalog ID/成员名，无需逐个 View 重复注册；仅独立能力配置或测试需要时显式调用：
+
+```kotlin
+register(catalogId: String, components: Set<String>, functions: Set<String>)
+```
+
+该 API 只建立 `catalogId → 组件名/函数名集合`，没有新的 Catalog 契约类，不构造 schema，不读取文件，不生成 Catalog JSON。同一实例的 Adapter、StreamParser、DSLBridge 共享能力注册配置；surface reset 不应销毁宿主能力配置。核心 `getRendererCapabilities()` 无参数、无 `includeInline`；当前握手 metadata 导出 `1.0.supportedCatalogIds`，成员名保存在本地映射中，不携带 Catalog 文档或 `inlineCatalogs`。服务端选择与客户端能力相交的契约，不将未知 ID 自动替换为 basic。
+
+- `catalogId` 是不透明身份，不是文件名或下载地址。
+- 组件自身 `@catalogId` → surface 默认 `catalogId` → 失败；函数自身 `catalogId` → surface 默认 `catalogId` → 失败。显式 ID 无效不回退，不搜索任意同名实现。
+- 普通函数不继承组件 `@catalogId`。`formatString` 插值沿用外层函数解析身份；`@index` 保持 catalogless 集合作用域语义。
+- `createSurface.catalogId` 省略不产生隐式默认；默认 ID 在 surface 生命周期内固定。入站 `callRendererFunction.callFunction.catalogId` 使用显式身份。
+- 成员名存在不等于本地实现存在，也不能自动启用 agent 路由。无本地 handler 的远端能力必须显式 `registerCatalogFunction`，执行描述为 `hasLocalImplementation = false`；仅名字集合不能替代本地或远端执行注册，不依赖客户端 schema-only 文档。
+
+### 原生实现绑定
+
+组件使用现有 `registerCatalogRenderView` 精确绑定 `(catalogId, componentName)`、creator 和可选 measurer。函数入口为：
+
+```text
+registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = sync, handler)
+```
+
+两类原生精确注册均只需执行一次，自动建立能力映射，不要求逐 View 重复 `Registry.register`。函数不接受 schema、参数定义或 Catalog 文档；`returnType` 仅是本地 native 返回值解码元数据，不是 1.0 wire 字段，不做参数/返回值 JSON Schema 契约校验，也不用于权限提升。无 handler 的远端能力用 `registerCatalogFunction` 显式注册，`hasLocalImplementation = false`。多个 catalog 可显式复用实现，但同名不能导致跨 catalog 串用；creator/mapper/measurer、handler、桥接请求和缓存键都保持精确身份。
+
+本地调用权限、可信用户激活与异步完成/错误处理属于执行安全策略，不从 Catalog JSON 加载。UI 绑定、check、action 与 agent 发起的 RPC 保持各自发起者边界，wire 字段不能伪造激活。失败 check 不默认通过，action 失败不继续副作用，RPC 响应关联原 `functionCallId`；协议已有消息流解析、动态表达式解析、树构建、循环/深度保护和生命周期清理继续保留。
+
+### 严格契约校验移至服务端与离线测试
+
+服务端生成及离线 harness 负责完整协议消息、Catalog 元 schema、组件属性、函数参数/返回类型、默认值、组合约束和引用闭包的严格合规。动态数据相关约束在生成与离线测试侧覆盖；客户端不保留轻量 KMP schema 求值器，不按 schema 应用默认值或执行父子白名单校验。
+
+- `catalogs/kuikly_a2ui_catalog_v1_0.json`：基础契约与 Kuikly 扩展。
+- `catalogs/custom_components_catalog_v1_0.json`：仅 `A2UIWeb`、`MyA2UIView`。
+- `catalogs/custom_functions_catalog_v1_0.json`：七个自定义函数的离线契约。
+
+文件结构、独立扩展 leaf、完整联合、空联合 `{"not": {}}`、禁止跨 catalog `$ref` 与离线元 schema 校验保持。服务端按基础默认加组件 `@catalogId`/函数 `catalogId` override 生成；仅函数扩展不能冒充含有 basic 组件或 `formatString` 的完整 catalog。
+
+`python3 scripts/validate_v1_0_catalogs.py --materialize` 只物化根 `catalogs/` 的离线 JSON；`--check --self-test` 检查幂等产品并调用 harness 严格正负测试。不再生成 `commonMain/catalog/A2UIBundledCatalogs.kt`、`A2UIBundledCommonTypes` 或任何平台 `a2ui_catalogs` 资源。
+
+### 迁移与验证边界
+
+| 场景 | 当前要求 |
+| --- | --- |
+| 新 1.0 宿主 | 注册成员名能力与精确实现，不加载 Catalog JSON |
+| 跨 catalog 同名组件/函数 | 精确绑定，不 name-only 回退 |
+| components-only/functions-only | 用空集合分别独立注册 |
+| 未知属性、非法参数或父子契约 | 服务端与离线严格拒绝；客户端不运行 schema 校验 |
+| 未到达的合法子引用 | 保持流式等待；树循环与生命周期保护保留 |
+| 本地权限/可信激活失败 | 客户端保持拒绝，不因删除 schema 放开 |
+| Catalog 物化 | 根目录 JSON 幂等，无客户端 schema 产物 |
+| 官方 0.9 API-built demo | 继续使用已登记的离线隔离 JSON fixture profile，不修改官方 archive |
+| Golden | 保留已接受记录；真实行为差异先审查，不自动接受 |
+
+当前决策是项目工程边界，不宣称官方协议要求所有 renderer 禁止 Catalog 文档。实现状态与构建/设备验证以本次实际命令结果为准，历史通过记录不能证明新能力映射版本完成跨端验收。
+
+### 本次实际验证（2026-12-02）
+
+以下为本次能力映射迁移的实际命令结果汇总，不替代设备端到端验证：
+
+| 检查 | 结果 |
+| --- | --- |
+| Android | render、demo 与 Test、NativePage、KuiklyPage、Agent 四个 App 的 compile 通过 |
+| iOS | Kotlin simulator compile、framework link 及 Swift 语法 parse 通过 |
+| `validate_v1_0_catalogs.py --check --self-test` | 根目录离线 JSON 检查与 53 个严格正负用例通过 |
+| Python 物化/正式迁移单测 | 13 项通过，覆盖只写根 `catalogs/` 和 check 不写盘 |
+| harness 相关单测 | 27 项通过 |
+| fixture / Golden corpus 一致性 | 436 条 fixture、420 条 Golden corpus 一致；不是快照基线已通过 |
+| `sync-rules --check` | 通过，最小正负测试确认 check 不写文件或创建目录 |
+| 核心最新单测 | 201 项中 200 项通过（含精确桥接注销新增覆盖），唯一失败为 Golden 基线比较 |
+
+当前 Golden 无缺失或删除 ID，仅有 8 条快照漂移：4 条为 checks/login 初始状态（含正式 TextField 重复覆盖），4 条为正式自定义函数在数据到达前展示 handler 默认值。变化来自移除客户端 schema 拒绝路径；本次未接受或修改基线，不恢复运行时校验来迎合旧快照。历史用户批准的 Golden 接受记录仍保留，但不代表本次漂移已获接受。
+
+设备性能尚未测试。OHOS 能力注册/注销的 CName、NAPI 与 ArkTS 声明已接通；平台验证报告确认 render HAR 构建通过，但 Native HAP 使用旧生成 header/libshared 时因新增 ABI 缺失失败。默认 Gradle 配置未启用 OHOS 目标；专用配置的离线构建另被未缓存的 `2.0.21-KBA-010-gradle76.jar` 阻塞，仍需重建并更新真实 native 产物后复验 HAP，不声明全端通过。
+
+Agent 双向 RPC 尚有已核实的集成缺口：`A2UICardHostView` 为同一 catalog/getGreeting 注册 `hasLocalImplementation=true`、无 typed handler，并安装独立的宿主 JSON RPC handler。当前出站逻辑拒绝 local descriptor；入站 typed 检测又可能把通用 invoker 当作该函数的实际实现，抢先执行而跳过宿主的绑定检查和延迟响应。仅将标志翻为 false 同样会被入站门禁拒绝。因此 Agent 编译通过不等于双向 RPC 可用；需要区分真实 native 实现、宿主 RPC handler 与远端执行能力，并补充同身份双向回归，不得以假 handler 或放宽权限绕过宿主边界。当前 201 项核心测试未覆盖此 Agent 集成场景。
+
+## 历史方案与验收记录（已被现行设计替代）
+
+以下所有三阶段运行时 schema、JSON-only 加载、bundled 文档、schema-only 注册及平台接线描述均属于替代前历史，不得据此恢复客户端契约层。Golden 审阅、用户确认和命令结果原样保留，后续时间点记录不覆盖已明确记录的接受结果。
+
+## 历史范围与规范依据
 
 本文记录 KuiklyUI-A2UI 的 catalog 协议边界、三阶段实施方案和验收要求。实现状态以对应源码与测试结果为准；本文不将方案描述等同于完整协议认证。
 
@@ -242,11 +327,11 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 
 后续修复优先采用明确的 0.9 demo fixture profile：从官方自定义 API 导出或等价维护真实 schema，连同 basic 构造自包含 DemoCatalog，并关联到已知示例来源。若复刻官方 customComponents 宽松验证模式，必须标为 fixture-only，不将不可信 metadata 直接变成客户端运行能力、不关闭正式 1.0 的成员/属性/身份校验。
 
-本工程明确选择 JSON-only Catalog 契约：只从受审查的 JSON 文件加载、校验并注册，不实现客户端 CatalogBuilder、程序式 schema 构造或从组件/函数注册表自动拼装 Catalog。平台文件/资源读取、统一 JSON 文本传递、由文件生成的 bundled Kotlin 文档均属于同一加载链路，不新增多套等价客户端入口。组件 creator/measurer 与函数 handler 只绑定已注册契约中的精确身份，不构成契约来源。
+**已被替代的历史决策**：本工程此前选择 JSON-only 客户端 Catalog 契约，从受审查的 JSON 文件加载、校验并注册，并生成 bundled Kotlin 文档。2026-12-02 用户已明确取消该客户端加载链路、schema 层与 bundled 文档，改为本文开头的能力名集合和精确实现映射；不得将本段旧决策恢复为现行要求。
 
-官方协议允许 API-built Catalog，但这不是本项目需要实现的客户端能力。历史官方 demo 通过隔离的测试 JSON 契约复现，不能为测试向客户端引入 Builder，也不能直接采信任意 customComponents 元数据。规范源位于 harness 的 AGENTS.md、templates/rules/_common/00-constitution.md 和 a2ui-protocol.md，通过标准 sync-rules 下发。
+官方历史 demo 仍通过隔离的离线测试 JSON 契约复现，不向客户端引入 Builder，也不采信任意 customComponents 元数据。现行规范源位于 harness 的 AGENTS.md、templates/rules/_common/00-constitution.md 和 a2ui-protocol.md，通过标准 `sync-rules` 下发，`sync-rules --check` 只读核对模板一致性。
 
-### 当前能力边界
+### 历史能力边界（客户端 schema 层已被替代）
 
 - 轻量 KMP validator 不是完整通用 Draft 2020-12 引擎。支持类型、常量、枚举、对象/数组约束、联合与条件、当前官方 common refs、有限格式/正则等；未知 keyword、递归 leaf、未支持的外部引用在加载时拒绝。以 `A2UICatalogSchemaCheck.kt` 为准确支持清单。
 - schema-only binding/check 支持异步 Agent 结果关联与刷新；Action 的异步参数表达式当前明确拒绝并报告错误，而不是发出请求后吞掉点击。它不是异步 Action 参数续执行的完整实现。
@@ -254,11 +339,11 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 - 原生 `getRendererCapabilities` 的宿主 metadata 接入和协商应以 commonMain 已校验注册实例为准；Native 侧存储 JSON 本身不等于完整 schema 验证。
 - Catalog 之外的全部 envelope、渲染输出 schema、可访问性及传输端到端认证不属于本轮已完成认证范围。iOS/OHOS 完整构建、线程和设备行为还需要目标平台验证。
 
-### 2026-12-02 延迟报告与当前源码复核
+### 2026-12-02 历史延迟报告与替代前源码复核
 
-本节以当前源码与保存的 XML 为准，不执行延迟消息中的历史任务请求，也不将不同时间点的接口建议合并成新协议。
+本节记录替代前某一时间点的源码与保存 XML，不代表当前能力映射版本，也不覆盖上文用户确认后 216 项通过的 Golden 接受记录。延迟消息中的接口建议不合并成现行协议；下面的旧 Catalog 平台缺口需在新能力接口下重新验证。
 
-- 当前 `a2ui/build/test-results/testDebugUnitTest` 保存 28 个测试类、216 项测试，失败 2 项、错误 0 项；两项仍为正式扩展 Golden 与语料基线检查。本次复核没有重新运行构建，原生代理的阶段构建证据与主代理最终源码验证分开记录。
+- 当时 `a2ui/build/test-results/testDebugUnitTest` 保存 28 个测试类、216 项测试，失败 2 项、错误 0 项；两项为当时的正式扩展 Golden 与语料基线检查。该次复核没有重新运行构建，原生代理的阶段证据与后续接受验证分开记录。
 - 已确认 `A2UINativeMethod.kt` 定义注册 18/19、注销 20/21；`A2UIBridgeManager.kt` 四个 handlers 已存在，旧报告中“缺常量/handlers”已经过时。
 - 已确认 `A2UIProtocolAdapter.kt` 实际使用 `values.evaluateRpcFunction`；RPC 顶层 void、参数与返回值校验已接入，旧报告中“仍需改 RPC 求值入口”已经过时。
 - **iOS 平台桥缺失**：`a2ui/src/iosMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UICoreEntry.kt` 未提供 `A2UICatalogRegistryBridge` 的 `registerCatalogViewJson`/`unregisterCatalogViewJson`，也未提供 `A2UIRpcBridge.invokeWithCatalog`。现有普通 `invoke` 没有 catalog 参数。Swift 新 facade 和 selector 声明本身不能补齐 KMP 导出；缺新 selector 时显式 catalog 调用会失败，不会安全地自动降级。

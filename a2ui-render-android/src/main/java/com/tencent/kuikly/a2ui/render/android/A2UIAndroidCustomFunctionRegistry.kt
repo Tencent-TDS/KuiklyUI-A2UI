@@ -107,19 +107,31 @@ object A2UIAndroidCustomFunctionRegistry {
         for (l in snapshot) l.onRegister(name, spec)
     }
 
-    fun registerCatalog(name: String, catalogId: String, definitionJson: String, handler: Handler? = null) {
+    fun registerCatalogFunction(
+        catalogId: String,
+        name: String,
+        returnType: String,
+        invokeMode: String = INVOKE_MODE_SYNC,
+        allowedCallers: String? = null,
+        requiresUserActivation: Boolean = false,
+        hasLocalImplementation: Boolean = false,
+        handler: Handler? = null
+    ) {
         require(name.isNotBlank() && catalogId.isNotBlank())
-        val definition = org.json.JSONObject(definitionJson)
-        definition.put("catalogId", catalogId)
-        definition.put("name", name)
-        val key = FunctionKey(catalogId, name)
-        require(definition.optString("invokeMode", "sync").lowercase() != INVOKE_MODE_ASYNC ||
-            (handler == null && !handlers.containsKey(key))) {
+        require(returnType in setOf(RETURN_TYPE_STRING, RETURN_TYPE_BOOLEAN, RETURN_TYPE_NUMBER,
+            RETURN_TYPE_ARRAY, RETURN_TYPE_OBJECT, RETURN_TYPE_VALIDATION_RESULT, RETURN_TYPE_VOID))
+        require(invokeMode == INVOKE_MODE_SYNC || invokeMode == INVOKE_MODE_ASYNC)
+        require(handler == null || invokeMode == INVOKE_MODE_SYNC) {
             "Catalog async local functions require a completion/error protocol; register sync instead"
         }
-        if (handler != null) handlers[key] = handler
-        definition.put("hasLocalImplementation", handlers.containsKey(key))
-        val spec = definition.toString()
+        val descriptor = org.json.JSONObject().put("catalogId", catalogId).put("name", name)
+            .put("returnType", returnType).put("invokeMode", invokeMode)
+            .put("requiresUserActivation", requiresUserActivation).put("hasLocalImplementation", hasLocalImplementation || handler != null)
+        require(allowedCallers == null || allowedCallers in setOf("rendererOnly", "agentOnly", "rendererOrAgent"))
+        if (allowedCallers != null) descriptor.put("allowedCallers", allowedCallers)
+        val key = FunctionKey(catalogId, name)
+        if (handler != null) handlers[key] = handler else handlers.remove(key)
+        val spec = descriptor.toString()
         descriptors[key] = spec
         val snapshot = synchronized(listeners) { listeners.toList() }
         for (listener in snapshot) listener.onRegister(name, spec)

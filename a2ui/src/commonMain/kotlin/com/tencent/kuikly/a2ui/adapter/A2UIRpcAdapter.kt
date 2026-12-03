@@ -15,8 +15,9 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogFunctionDefinition
-import com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
+import com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcDispatcher
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
@@ -33,7 +34,7 @@ internal class A2UIRpcAdapter(
     private val getEmitWireMessage: () -> ((String) -> Unit)?,
     private val serializeToJson: (Any?) -> String?,
     private val getCatalogId: () -> String? = { null },
-    private val catalogs: A2UICatalogRegistry,
+    private val catalogs: A2UICapabilityRegistry,
     private val evaluateArguments: ((args: Map<String, Any?>, surfaceId: String, defaultCatalogId: String?) -> Map<String, Any?>)? = null,
     private val getDataModelValue: ((path: String, surfaceId: String) -> Any?)? = null,
     private val evaluateRendererFunction: ((request: A2UIRpcRequest) -> Any?)? = null,
@@ -46,8 +47,7 @@ internal class A2UIRpcAdapter(
     private val emitWireMessage: ((String) -> Unit)? get() = getEmitWireMessage()
     private val closedSurfaceIds = mutableSetOf<String>()
     private val rendererCallSurfaces = mutableMapOf<String, String>()
-    private val incomingFunctions = mutableMapOf<String, A2UICatalogFunctionDefinition>()
-    private val rendererFunctions = mutableMapOf<String, A2UICatalogFunctionDefinition>()
+    private val incomingFunctions = mutableMapOf<String, A2UICustomFunctionDescriptor>()
 
     fun markSurfaceClosed(surfaceId: String) { closedSurfaceIds += surfaceId }
     fun markSurfaceOpen(surfaceId: String) { closedSurfaceIds -= surfaceId }
@@ -117,20 +117,11 @@ internal class A2UIRpcAdapter(
 
     /** Handle an incoming `agentFunctionResponse` envelope (reply to renderer-originated call). */
     fun handleAgentFunctionResponse(payload: Map<String, Any?>?) {
-        var resp = parseRpcResponse(
+        val resp = parseRpcResponse(
             payload = payload,
             direction = A2UIRpcRequest.Direction.RENDERER_TO_AGENT,
             envelopeKey = "agentFunctionResponse",
         ) ?: return
-        if (resp.isSuccess) {
-            val function = rendererFunctions[resp.requestId]
-            val error = try { function?.validateReturn(resp.result) } catch (t: Throwable) {
-                t.message ?: "RPC return validation failed"
-            }
-            if (error != null) {
-                resp = A2UIRpcResponse.failure(resp.direction, resp.surfaceId, resp.requestId, invalidFunctionCall(error))
-            }
-        }
         val entry = rpcDispatcher.onIncomingAgentResponse(resp) ?: return
         try {
             entry.onComplete?.invoke(resp)
@@ -164,12 +155,7 @@ internal class A2UIRpcAdapter(
     /** Emit a host result for an earlier request; no-op after timeout. */
     fun respondToAgent(surfaceId: String, requestId: String, result: Any?) {
         val function = incomingFunctions[requestId]
-        val error = function?.validateReturn(result)
-        if (error != null) {
-            failAgentRequest(surfaceId, requestId, invalidFunctionCall(error))
-            return
-        }
-        val normalizedResult = if (function?.returnType == "void" && result == Unit) null else result
+        val normalizedResult = if (function?.returnType == A2UIFunctionReturnType.VOID && result == Unit) null else result
         val resp = rpcDispatcher.completeAgentCall(surfaceId, requestId, normalizedResult) ?: return
         emitRendererFunctionResponse(resp)
     }
@@ -194,14 +180,13 @@ internal class A2UIRpcAdapter(
         catalogId: String? = null,
         trustedUserActivation: Boolean = false,
     ): String {
-        var req = rpcDispatcher.beginRendererCall(
+        val req = rpcDispatcher.beginRendererCall(
             surfaceId = surfaceId,
             name = name,
             args = args,
             timeoutMs = timeoutMs,
             onComplete = { response ->
                 rendererCallSurfaces.remove(response.requestId)
-                rendererFunctions.remove(response.requestId)
                 onComplete(response)
             },
         ).copy(catalogId = catalogId ?: if (surfaceId.isEmpty()) null else getCatalogId())
@@ -212,7 +197,7 @@ internal class A2UIRpcAdapter(
                     invalidFunctionCall("System functions cannot be routed to the agent")
                 surfaceId.isEmpty() || currentSurfaceId.isEmpty() || surfaceId != currentSurfaceId ||
                     surfaceId in closedSurfaceIds -> invalidFunctionCall("RPC surfaceId must identify the active surface")
-                else -> validateCatalogCall(name, req.catalogId, args, A2UIRpcRequest.Direction.RENDERER_TO_AGENT,
+                else -> validateCatalogCall(name, req.catalogId, A2UIRpcRequest.Direction.RENDERER_TO_AGENT,
                     trustedUserActivation = trustedUserActivation)
             }
             if (error != null) {
@@ -221,12 +206,10 @@ internal class A2UIRpcAdapter(
             }
             try {
                 val function = catalogs.resolveFunction(name, req.catalogId!!, _protocolVersion)
-                if (hasRendererFunction?.invoke(function.catalogId, name) == true) {
+                if (function.hasLocalImplementation || catalogs.isBuiltinFunction(req.catalogId!!, name)) {
                     completeRejectedRendererCall(req, invalidFunctionCall("Locally implemented functions must execute on the renderer"))
                     return req.requestId
                 }
-                req = req.copy(args = function.prepareArguments(args))
-                rendererFunctions[req.requestId] = function
             } catch (t: Throwable) {
                 completeRejectedRendererCall(req, invalidFunctionCall(t.message ?: "Invalid RPC arguments"))
                 return req.requestId
@@ -441,16 +424,20 @@ internal class A2UIRpcAdapter(
 
     private fun executeValidatedRendererCall(request: A2UIRpcRequest) {
         val defaultCatalogId = if (request.surfaceId.isEmpty()) null else getCatalogId()
-        val permissionError = validateCatalogCall(request.name, request.catalogId, request.args, request.direction,
-            validateArguments = false)
+        val permissionError = validateCatalogCall(request.name, request.catalogId, request.direction)
         if (permissionError != null) {
             failAgentRequest(request.surfaceId, request.requestId, permissionError)
             return
         }
-        val rawArgs = prepareStaticArguments(request.name, request.catalogId!!, request.args, defaultCatalogId, 0)
-        val preflightError = validateRawFunctionArguments(request.name, request.catalogId,
-            rawArgs, defaultCatalogId) ?: preflightNestedArguments(rawArgs, defaultCatalogId, 0) ?:
-            preflightFormatString(request.name, request.catalogId, rawArgs, 0)
+        val descriptor = catalogs.resolveFunction(request.name, request.catalogId!!, _protocolVersion)
+        if (!descriptor.hasLocalImplementation && !catalogs.isBuiltinFunction(request.catalogId!!, request.name)) {
+            failAgentRequest(request.surfaceId, request.requestId,
+                invalidFunctionCall("Function '${request.name}' is not implemented on the renderer"))
+            return
+        }
+        val rawArgs = request.args
+        val preflightError = preflightNestedArguments(rawArgs, defaultCatalogId, 0) ?:
+            preflightFormatString(request.name, request.catalogId!!, rawArgs, 0)
         if (preflightError != null) {
             failAgentRequest(request.surfaceId, request.requestId, preflightError)
             return
@@ -468,9 +455,8 @@ internal class A2UIRpcAdapter(
                     throw IllegalArgumentException("Typed RPC argument evaluator is not installed")
                 } else rawArgs
             val function = catalogs.resolveFunction(request.name, request.catalogId!!, _protocolVersion)
-            val preparedArgs = function.prepareArguments(resolvedArgs)
             incomingFunctions[request.requestId] = function
-            val resolvedRequest = request.copy(args = preparedArgs)
+            val resolvedRequest = request.copy(args = resolvedArgs)
             if (hasTypedImplementation && evaluateRendererFunction != null) {
                 respondToAgent(request.surfaceId, request.requestId, evaluateRendererFunction.invoke(resolvedRequest))
             } else if (handler != null) {
@@ -482,47 +468,6 @@ internal class A2UIRpcAdapter(
         } catch (t: Throwable) {
             failAgentRequest(request.surfaceId, request.requestId,
                 invalidFunctionCall(t.message ?: "RPC function evaluation failed"))
-        }
-    }
-
-    private fun prepareStaticArguments(
-        name: String,
-        catalogId: String,
-        args: Map<String, Any?>,
-        defaultCatalogId: String?,
-        depth: Int,
-    ): Map<String, Any?> {
-        if (depth > 64) throw IllegalArgumentException("RPC argument nesting exceeds maximum depth 64")
-        val catalog = catalogs.resolve(catalogId, null, _protocolVersion)
-        val function = catalogs.resolveFunction(name, catalogId, _protocolVersion)
-        @Suppress("UNCHECKED_CAST")
-        val defaults = catalog.engine.arguments(function.argsSchema, args) as? Map<String, Any?>
-            ?: throw IllegalArgumentException("RPC arguments must be an object")
-        @Suppress("UNCHECKED_CAST")
-        return prepareStaticValue(defaults, defaultCatalogId, depth + 1) as Map<String, Any?>
-    }
-
-    private fun prepareStaticValue(value: Any?, defaultCatalogId: String?, depth: Int): Any? {
-        if (depth > 64) throw IllegalArgumentException("RPC argument nesting exceeds maximum depth 64")
-        return when (value) {
-            is Map<*, *> -> {
-                if (value.keys.any { it !is String }) throw IllegalArgumentException("RPC object keys must be strings")
-                @Suppress("UNCHECKED_CAST")
-                val raw = value as Map<String, Any?>
-                if (raw.containsKey("@call")) {
-                    val name = raw["@call"] as? String ?: throw IllegalArgumentException("Nested @call must be a string")
-                    val catalogId = if (raw.containsKey("catalogId")) raw["catalogId"] as? String else defaultCatalogId
-                    if (catalogId.isNullOrBlank()) throw IllegalArgumentException("Nested function catalogId is required")
-                    if (raw.containsKey("args") && raw["args"] !is Map<*, *>) {
-                        throw IllegalArgumentException("Nested function args must be an object")
-                    }
-                    @Suppress("UNCHECKED_CAST")
-                    val args = raw["args"] as? Map<String, Any?> ?: emptyMap()
-                    raw + ("args" to prepareStaticArguments(name, catalogId, args, defaultCatalogId, depth + 1))
-                } else raw.mapValues { prepareStaticValue(it.value, defaultCatalogId, depth + 1) }
-            }
-            is List<*> -> value.map { prepareStaticValue(it, defaultCatalogId, depth + 1) }
-            else -> value
         }
     }
 
@@ -561,11 +506,9 @@ internal class A2UIRpcAdapter(
                     }
                     @Suppress("UNCHECKED_CAST")
                     val args = rawArgs as? Map<String, Any?> ?: emptyMap()
-                    validateCatalogCall(name, catalogId, args, A2UIRpcRequest.Direction.AGENT_TO_RENDERER,
-                        validateArguments = false)?.let { return it }
+                    validateCatalogCall(name, catalogId, A2UIRpcRequest.Direction.AGENT_TO_RENDERER)?.let { return it }
                     val function = catalogs.resolveFunction(name, catalogId!!, _protocolVersion)
-                    if (function.returnType == "void") return invalidFunctionCall("Void function '$name' cannot be an RPC argument")
-                    validateRawFunctionArguments(name, catalogId, args, defaultCatalogId)?.let { return it }
+                    if (function.returnType == A2UIFunctionReturnType.VOID) return invalidFunctionCall("Void function '$name' cannot be an RPC argument")
                     preflightFormatString(name, catalogId, args, depth + 1)?.let { return it }
                     if (hasRendererFunction?.invoke(catalogId, name) != true) {
                         return invalidFunctionCall("No synchronous local handler for nested function '$name'")
@@ -586,30 +529,13 @@ internal class A2UIRpcAdapter(
         }
     }
 
-    private fun validateRawFunctionArguments(
-        name: String,
-        catalogId: String,
-        args: Map<String, Any?>,
-        defaultCatalogId: String?,
-    ): A2UIRpcError? {
-        val catalog = catalogs.resolve(catalogId, null, _protocolVersion)
-        val function = catalogs.resolveFunction(name, catalogId, _protocolVersion)
-        val schema = mapOf(
-            "allOf" to listOf(mapOf("\$ref" to "common_types.json#/\$defs/FunctionCommon"), function.schema),
-            "unevaluatedProperties" to false,
-        )
-        val call = mapOf("@call" to name, "catalogId" to catalogId, "args" to args)
-        return catalog.engine.error(schema, call, caller = "agent", userActivated = false,
-            defaultFunctionCatalogId = defaultCatalogId)?.let(::invalidFunctionCall)
-    }
-
     private fun preflightFormatString(
         name: String,
         catalogId: String,
         args: Map<String, Any?>,
         depth: Int,
     ): A2UIRpcError? {
-        if (name != "formatString") return null
+        if (name != "formatString" || !catalogs.isBuiltinFunction(catalogId, name)) return null
         if (depth > 64) return invalidFunctionCall("RPC interpolation nesting exceeds maximum depth 64")
         val template = args["value"] as? String ?: return null
         var index = 0
@@ -628,8 +554,7 @@ internal class A2UIRpcAdapter(
                 continue
             }
             val expression = template.substring(index + 2, end)
-            val value = prepareStaticValue(parseStaticInterpolation(expression, catalogId, depth + 1),
-                catalogId, depth + 1)
+            val value = parseStaticInterpolation(expression, catalogId, depth + 1)
             preflightNestedArguments(value, catalogId, depth + 1)?.let { return it }
             index = end + 1
         }
@@ -660,25 +585,14 @@ internal class A2UIRpcAdapter(
     private fun validateCatalogCall(
         name: String,
         catalogId: String?,
-        args: Map<String, Any?>,
         direction: A2UIRpcRequest.Direction,
-        validateArguments: Boolean = true,
         trustedUserActivation: Boolean = false,
     ): A2UIRpcError? {
         if (catalogId.isNullOrBlank()) return invalidFunctionCall("RPC catalogId is required")
         return try {
             val descriptor = catalogs.resolveFunction(name, catalogId, _protocolVersion)
-            val allowed = when (direction) {
-                A2UIRpcRequest.Direction.AGENT_TO_RENDERER -> descriptor.allowedCallers in setOf("agentOnly", "rendererOrAgent")
-                A2UIRpcRequest.Direction.RENDERER_TO_AGENT -> descriptor.allowedCallers in setOf("rendererOnly", "rendererOrAgent")
-            }
-            when {
-                !allowed -> invalidFunctionCall("Function '$name' is not allowed for this RPC caller")
-                descriptor.requiresUserActivation && (direction == A2UIRpcRequest.Direction.AGENT_TO_RENDERER ||
-                    !trustedUserActivation) -> invalidFunctionCall("Function '$name' requires trusted user activation")
-                validateArguments -> descriptor.validateArguments(args)?.let(::invalidFunctionCall)
-                else -> null
-            }
+            val caller = if (direction == A2UIRpcRequest.Direction.AGENT_TO_RENDERER) "agent" else "renderer"
+            descriptor.permissionError(caller, caller == "renderer" && trustedUserActivation)?.let(::invalidFunctionCall)
         } catch (t: IllegalArgumentException) {
             invalidFunctionCall(t.message ?: "Invalid RPC catalog or function")
         }

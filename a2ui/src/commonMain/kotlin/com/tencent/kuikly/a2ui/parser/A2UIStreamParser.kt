@@ -42,7 +42,7 @@ import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
  * progressive/incremental rendering.
  */
 class A2UIStreamParser(
-    catalogs: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry = com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry.bundled(),
+    catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
 ) {
 
     private val buffer = StringBuilder()

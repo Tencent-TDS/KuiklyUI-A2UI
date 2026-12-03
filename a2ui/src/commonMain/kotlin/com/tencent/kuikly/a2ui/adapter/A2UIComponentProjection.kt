@@ -51,7 +51,7 @@ internal class A2UIComponentProjection(
     internal val values: A2UIValueEngine,
     internal val reactive: A2UIReactiveEngine,
     internal val interactions: A2UIInteractionState,
-    internal val catalogs: com.tencent.kuikly.a2ui.catalog.A2UICatalogRegistry,
+    internal val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry,
 ) {
     internal val idToOriginalDef get() = model.definitions
     internal val originalChildToParent get() = model.originalParents
@@ -126,19 +126,20 @@ internal class A2UIComponentProjection(
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
         if (_protocolVersion != A2UIProtocolVersion.V1_0) return null
         val explicit = readMixinKey(map, "catalogId")
-        return catalogs.resolve(explicit, model.catalogId, _protocolVersion).catalogId
+        return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
     }
 
     internal fun hasComponentImplementation(catalogId: String, componentType: String): Boolean =
-        componentType in BASIC_COMPONENTS ||
-            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null
+        catalogs.supportsComponent(catalogId, componentType) &&
+            ((catalogId == com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID ||
+                catalogId == com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID) && componentType in BASIC_COMPONENTS ||
+                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null)
 
     internal fun resolveViewName(componentType: String, componentId: String): String {
         if (_protocolVersion == A2UIProtocolVersion.V1_0) {
             val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
-            require(selected.components.containsKey(componentType)) { "Unknown component '$componentType' in '${selected.catalogId}'" }
-            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected.catalogId, componentType)?.let { return it }
-            require(componentType in BASIC_COMPONENTS) { "Component '$componentType' has no implementation in '${selected.catalogId}'" }
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
+            require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
         }
         return if (componentType == "TextField") A2UIComponentMapper.mapTextFieldViewName(componentVariantCache[componentId])
         else if (KuiklyComponentMapper.isKuiklyComponent(componentType)) KuiklyComponentMapper.mapComponentName(componentType)
@@ -566,14 +567,10 @@ internal class A2UIComponentProjection(
     internal fun handleCreateSurfaceV10(data: Map<String, Any?>): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: return emptyList()
         val catalogId = data["catalogId"] as? String
-        run {
-            require(currentSurfaceId.isEmpty()) { "INTEGRITY_ERROR: surface '$currentSurfaceId' already exists" }
-            require(!data.containsKey("catalogId") || catalogId != null) { "catalogId must be a string" }
-            if (catalogId != null) catalogs.resolve(catalogId, null, _protocolVersion)
-            require(!data.containsKey("components") || data["components"] is List<*>) { "components must be an array" }
-            (data["components"] as? List<*>)?.let {
-                prevalidateComponentGraph(it, defaultCatalogId = catalogId, existingDefinitions = emptyMap())
-            }
+        require(currentSurfaceId.isEmpty()) { "INTEGRITY_ERROR: surface '$currentSurfaceId' already exists" }
+        if (catalogId != null) catalogs.resolve(catalogId, null, _protocolVersion)
+        val inlineGraph = (data["components"] as? List<*>)?.let {
+            buildComponentGraph(it, defaultCatalogId = catalogId, existingDefinitions = emptyMap())
         }
         currentSurfaceId = surfaceId
         sendDataModel = data["sendDataModel"] as? Boolean ?: false
@@ -611,7 +608,7 @@ internal class A2UIComponentProjection(
                 "surfaceId" to surfaceId,
                 "components" to inlineComponents
             )
-            messages.addAll(handleUpdateComponents(wrapped))
+            messages.addAll(handleUpdateComponents(wrapped, inlineGraph))
         }
 
         return messages

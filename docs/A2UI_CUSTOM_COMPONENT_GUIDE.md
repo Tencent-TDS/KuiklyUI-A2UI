@@ -1,6 +1,34 @@
 # A2UI 自定义组件使用指南
 
-## 概述
+## 当前 1.0 接入：能力注册与精确实现
+
+客户端只维护 `catalogId → 组件名/函数名集合` 与精确原生实现，不加载或解析 Catalog JSON，不运行 schema/属性/参数契约校验，也不打包 bundled schema。根 `catalogs/` 仅供服务端生成与离线严格测试；自定义属性必须在该侧满足契约，不是无限制 wire 字段。此设计替代旧 JSON-only 客户端加载方案。
+
+1. 在加载消息流前，在原生侧调用一次 `registerCatalogRenderView`，精确绑定 `(catalogId, componentName)` 的 creator 和可选 measurer。该注册自动建立对应 catalog ID/组件名能力映射，无需逐个 `A2UISurfaceView` 重复注册成员名；不传 schema，不读取 Catalog 文件。creator/measurer 类型和逻辑尺寸单位沿用平台实现。
+2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = setOf("A2UIWeb", "MyA2UIView"), functions = emptySet())`；名字集合不替代原生 creator/measurer 注册。
+3. surface 默认使用 basic catalog，自定义组件逐项写 `@catalogId`。不要将仅自定义组件的 catalog 当成含有 `Text`/`Column` 的基础目录。
+4. 核心 `getRendererCapabilities()` 无参数、无 `includeInline`，当前握手导出 `1.0.supportedCatalogIds`，成员名保存在本地能力映射，不发送文档。没有精确注册的组件不能因“未知名称”自动成为可用自定义能力；不同 catalog 同名组件不串用。
+
+消息示例：
+
+```json
+{
+  "id": "web",
+  "component": "A2UIWeb",
+  "@catalogId": "custom_components_catalog_v1_0.json",
+  "source": "https://example.com/"
+}
+```
+
+尺寸仍走 `A2UIBridgeModule.calculateCustomViewSize` 与可信原生 resize 通道；消息流解析、树构建/循环保护、流式引用等待、挂载/删除与生命周期清理保持，删除 schema 校验不意味着删除运行安全保护。
+
+离线契约参考 [`catalogs/custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json)；用 `python3 scripts/validate_v1_0_catalogs.py --check --self-test` 严格校验。该脚本不再生成 Kotlin Catalog 或平台 `a2ui_catalogs` 资源。
+
+## 历史 v0.9 示例与平台实现参考
+
+以下 name-only 注册、`version: "v0.9"` 消息与 `extends` 文档为旧接入参考，不是当前 1.0 API/契约。1.0 不使用下文全局未知组件推断，不靠客户端文件加载注册能力；原生视图、measurer 与单位说明仍可参考，准确 API 以当前平台源码为准。
+
+### 历史概述
 
 A2UI 自定义组件（Custom Component）是 A2UI 协议的扩展能力，允许业务层注册新的原生 UI 组件，并在 JSON 协议中直接引用。任何不在 A2UI v0.9 标准组件列表中的 `"component"` 名称，都会自动被识别为自定义组件。
 

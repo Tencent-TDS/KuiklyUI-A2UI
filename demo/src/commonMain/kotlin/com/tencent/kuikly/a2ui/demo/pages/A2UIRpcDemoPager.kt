@@ -16,7 +16,10 @@
 package com.tencent.kuikly.a2ui.demo.pages
 
 import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
-import com.tencent.kuikly.a2ui.catalog.A2UIBundledCatalogs
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
+import com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode
+import com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType
 import com.tencent.kuikly.a2ui.dsl.embed.A2UISurface
 import com.tencent.kuikly.a2ui.dsl.embed.A2UISurfaceDSLView
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
@@ -176,7 +179,12 @@ class A2UIRpcDemoPager : Pager() {
             A2UISurface {
                 attr {
                     protocolConfig(A2UIProtocolVersion.V1_0, strict = true)
-                    registerCatalog(A2UIBundledCatalogs.customFunctionsDocument)
+                    catalogs(A2UICapabilityRegistry.bundled().apply {
+                        registerFunction(A2UICustomFunctionDescriptor("getGreeting", A2UIFunctionReturnType.STRING,
+                            A2UIFunctionInvokeMode.SYNC, "custom_functions_catalog_v1_0.json", allowedCallers = "rendererOrAgent"))
+                        registerFunction(A2UICustomFunctionDescriptor("fetchUser", A2UIFunctionReturnType.OBJECT,
+                            A2UIFunctionInvokeMode.SYNC, "custom_functions_catalog_v1_0.json", hasLocalImplementation = false))
+                    })
                     marginBottom(10f)
                     backgroundColor(Color(0xFFF2F6FBL))
                     borderRadius(6f)

@@ -186,7 +186,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
 
     private func registerDemoFunction(name: String, returnType: String, invokeMode: String, handler: @escaping A2UISurfaceView.Handler) {
         A2UISurfaceView.registerCustomFunction(name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
-        A2UISurfaceView.registerCatalogFunctionImplementation(name: name, catalogId: "custom_functions_catalog_v1_0.json", handler: handler)
+        A2UISurfaceView.registerCatalogFunctionImplementation(catalogId: "custom_functions_catalog_v1_0.json", name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
     }
 
     private func unregisterCustomFunctions() {

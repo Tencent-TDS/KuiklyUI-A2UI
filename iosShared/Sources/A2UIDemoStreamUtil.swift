@@ -29,18 +29,6 @@ import OpenKuiklyA2UIIOSRender
 /// that unpacking so demos don't have to repeat it.
 enum A2UIDemoStreamUtil {
 
-    static func registerReferencedCatalogs(_ surfaceView: A2UISurfaceView, _ messagesJson: String) {
-        for id in ["custom_components_catalog_v1_0.json", "custom_functions_catalog_v1_0.json"] where messagesJson.contains(id) {
-            guard let root = Bundle.main.resourceURL else { return }
-            let url = root.appendingPathComponent("a2ui_catalogs").appendingPathComponent(id)
-            do {
-                try surfaceView.registerCatalogFile(url: url)
-            } catch {
-                NSLog("[A2UIDemoStreamUtil] catalog registration failed: \(error.localizedDescription)")
-            }
-        }
-    }
-
     /// Unpack a demo-style JSON-array of A2UI envelopes and feed each envelope
     /// into `surfaceView` via `A2UISurfaceView.writeStream(_:)`.
     ///
@@ -56,7 +44,6 @@ enum A2UIDemoStreamUtil {
     static func writeMessages(_ surfaceView: A2UISurfaceView, _ jsonArrayOrObject: String) {
         let trimmed = jsonArrayOrObject.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty { return }
-        registerReferencedCatalogs(surfaceView, jsonArrayOrObject)
 
         guard let firstChar = trimmed.first else { return }
 
