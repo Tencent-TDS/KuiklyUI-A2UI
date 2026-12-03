@@ -95,7 +95,7 @@ class A2UIGoldenTest {
         val baseline = A2UIGoldenBaseline.snapshots
         val ids = A2UIGoldenCorpus.cases.map { it.id }
         assertEquals(ids.size, ids.toSet().size, "语料 id 重复")
-        assertEquals(ids.toSet(), baseline.keys, "语料与基线的 id 集合必须精确一致")
+        val removed = baseline.keys - ids.toSet()
         val drifted = mutableListOf<String>()
         val missing = mutableListOf<String>()
 
@@ -115,15 +115,14 @@ class A2UIGoldenTest {
         }
 
         assertTrue(
-            missing.isEmpty(),
-            "${missing.size} 条语料在基线里没有对应快照，请运行 ka2ui golden --accept：\n" +
-                missing.take(20).joinToString("\n"),
-        )
-        assertTrue(
-            drifted.isEmpty(),
-            "${drifted.size} 条语料的消息流发生变化。如果这是预期的行为变更，" +
-                "请人工核对 diff 后运行 ka2ui golden --accept 更新基线：" +
-                drifted.joinToString("").take(6000),
+            missing.isEmpty() && removed.isEmpty() && drifted.isEmpty(),
+            buildString {
+                append("Golden 验收失败：${missing.size} 条缺少基线、${removed.size} 条基线语料缺失、${drifted.size} 条快照漂移。\n")
+                if (missing.isNotEmpty()) append("缺少基线：\n${missing.sorted().joinToString("\n")}\n")
+                if (removed.isNotEmpty()) append("基线语料缺失：\n${removed.sorted().joinToString("\n")}\n")
+                if (drifted.isNotEmpty()) append("共有语料快照差异：${drifted.joinToString("")}\n")
+                append("先修复缺失归档和真实行为错误，再审阅预期差异；不得直接接受基线以消除失败。")
+            },
         )
     }
 

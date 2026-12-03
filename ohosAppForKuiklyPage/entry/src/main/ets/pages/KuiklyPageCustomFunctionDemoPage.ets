@@ -14,7 +14,12 @@
  */
 
 import { router, promptAction } from '@kit.ArkUI';
-import { registerA2UICustomFunction, unregisterA2UICustomFunction } from '@kuikly-a2ui-open/render';
+import { registerA2UICustomFunction, unregisterA2UICustomFunction, registerA2UICatalogFunctionImplementation, unregisterA2UICatalogFunction, A2UICustomFunctionHandler } from '@kuikly-a2ui-open/render';
+
+function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
+  registerA2UICustomFunction(name, returnType, invokeMode, handler);
+  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
+}
 
 /**
  * KuiklyPageCustomFunctionDemoPage — custom-function demo list page.
@@ -113,14 +118,14 @@ struct KuiklyPageCustomFunctionDemoPage {
 
   aboutToAppear(): void {
     // 1. getGreeting(name) → String
-    registerA2UICustomFunction('getGreeting', 'string', 'sync',
+    registerDemoFunction('getGreeting', 'string', 'sync',
       (args: Record<string, Object>): Object | null => {
         const name: string = args['name'] != null ? String(args['name']) : 'World';
         return `Hello, ${name}!`;
       });
 
     // 2. formatPhone(phone) → String — split "13800001234" → "138-0000-1234"
-    registerA2UICustomFunction('formatPhone', 'string', 'sync',
+    registerDemoFunction('formatPhone', 'string', 'sync',
       (args: Record<string, Object>): Object | null => {
         const phone: string = args['phone'] != null ? String(args['phone']) : '';
         if (phone.length === 11) {
@@ -130,14 +135,14 @@ struct KuiklyPageCustomFunctionDemoPage {
       });
 
     // 3. isVip(level) → Boolean
-    registerA2UICustomFunction('isVip', 'boolean', 'sync',
+    registerDemoFunction('isVip', 'boolean', 'sync',
       (args: Record<string, Object>): Object | null => {
         const level: number = args['level'] != null ? Number(args['level']) : 0;
         return level >= 3;
       });
 
     // 4. calculateDiscount(price, rate) → Number, rounded to 2 decimals
-    registerA2UICustomFunction('calculateDiscount', 'number', 'sync',
+    registerDemoFunction('calculateDiscount', 'number', 'sync',
       (args: Record<string, Object>): Object | null => {
         const price: number = args['price'] != null ? Number(args['price']) : 0;
         const rate: number = args['rate'] != null ? Number(args['rate']) : 1;
@@ -145,7 +150,7 @@ struct KuiklyPageCustomFunctionDemoPage {
       });
 
     // 5. logEvent(event, data) → Void — show a toast to prove the call landed
-    registerA2UICustomFunction('logEvent', 'void', 'sync',
+    registerDemoFunction('logEvent', 'void', 'sync',
       (args: Record<string, Object>): Object | null => {
         const event: string = args['event'] != null ? String(args['event']) : '';
         const data: string = args['data'] != null ? String(args['data']) : '';
@@ -155,7 +160,7 @@ struct KuiklyPageCustomFunctionDemoPage {
       });
 
     // 6. buildSummary(name, count, status) → String
-    registerA2UICustomFunction('buildSummary', 'string', 'sync',
+    registerDemoFunction('buildSummary', 'string', 'sync',
       (args: Record<string, Object>): Object | null => {
         const name: string = args['name'] != null ? String(args['name']) : 'Unknown';
         const count: number = args['count'] != null ? Number(args['count']) : 0;
@@ -168,6 +173,7 @@ struct KuiklyPageCustomFunctionDemoPage {
     // Clean up so entering other demo pages doesn't inherit these overrides.
     CUSTOM_FUNCTION_NAMES.forEach((name: string): void => {
       unregisterA2UICustomFunction(name);
+      unregisterA2UICatalogFunction(name, 'custom_functions_catalog_v1_0.json');
     });
   }
 

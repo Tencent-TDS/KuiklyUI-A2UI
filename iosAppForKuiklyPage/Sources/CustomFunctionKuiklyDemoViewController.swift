@@ -115,7 +115,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
         // Same 6 functions as the native-variant VC in iosShared —
         // the KuiklyPage rendering path exercises them through
         // KRA2UICustomFunctionRegistry.
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "getGreeting",
             returnType: A2UISurfaceView.returnTypeString,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -124,7 +124,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
             return "Hello, \(name)!"
         }
 
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "formatPhone",
             returnType: A2UISurfaceView.returnTypeString,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -139,7 +139,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
             return phone
         }
 
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "isVip",
             returnType: A2UISurfaceView.returnTypeBoolean,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -148,7 +148,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
             return level >= 3
         }
 
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "calculateDiscount",
             returnType: A2UISurfaceView.returnTypeNumber,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -159,7 +159,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
             return NSNumber(value: result)
         }
 
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "logEvent",
             returnType: A2UISurfaceView.returnTypeVoid,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -170,7 +170,7 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
             return nil
         }
 
-        A2UISurfaceView.registerCustomFunction(
+        registerDemoFunction(
             name: "buildSummary",
             returnType: A2UISurfaceView.returnTypeString,
             invokeMode: A2UISurfaceView.invokeModeSync
@@ -184,7 +184,13 @@ final class CustomFunctionKuiklyDemoViewController: UIViewController,
         print("✅ [CustomFunctionKuikly] All custom functions registered")
     }
 
+    private func registerDemoFunction(name: String, returnType: String, invokeMode: String, handler: @escaping A2UISurfaceView.Handler) {
+        A2UISurfaceView.registerCustomFunction(name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
+        A2UISurfaceView.registerCatalogFunctionImplementation(catalogId: "custom_functions_catalog_v1_0.json", name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
+    }
+
     private func unregisterCustomFunctions() {
+        A2UISurfaceView.unregisterCatalogFunctions(catalogId: "custom_functions_catalog_v1_0.json")
         A2UISurfaceView.unregisterCustomFunction(name: "getGreeting")
         A2UISurfaceView.unregisterCustomFunction(name: "formatPhone")
         A2UISurfaceView.unregisterCustomFunction(name: "isVip")

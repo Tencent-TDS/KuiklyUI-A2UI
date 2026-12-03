@@ -163,7 +163,7 @@ class A2UIPr9SmallFieldsTest {
                     "surfaceId" to "s1",
                     "components" to listOf(
                         mapOf(
-                            "id" to "btn-1",
+                            "id" to "root",
                             "component" to "Button",
                             "child" to "btn-1-text",
                             "action" to mapOf(

@@ -10,6 +10,10 @@ SOURCE = ROOT / "androidAppForTest/src/main/assets/v0_9"
 TARGET = ROOT / "androidAppForKuiklyPage/src/main/assets"
 BASIC = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 STYLE_CATALOG = "kuikly_a2ui_catalog_v1_0.json"
+CUSTOM_COMPONENT_CATALOG = "custom_components_catalog_v1_0.json"
+CUSTOM_FUNCTION_CATALOG = "custom_functions_catalog_v1_0.json"
+CUSTOM_COMPONENTS = {"A2UIWeb", "MyA2UIView"}
+CUSTOM_FUNCTIONS = {"getGreeting", "formatPhone", "isVip", "calculateDiscount", "logEvent", "buildSummary", "fetchUser"}
 CATALOGS = {
     "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json": BASIC,
     "custom_components_catalog.json": "custom_components_catalog_v1_0.json",
@@ -35,6 +39,8 @@ def migrate_dynamic(value):
             result["args"] = migrate_dynamic(value["args"])
         if "catalogId" in value:
             result["catalogId"] = CATALOGS.get(value["catalogId"], value["catalogId"])
+        if result["@call"] in CUSTOM_FUNCTIONS:
+            result["catalogId"] = CUSTOM_FUNCTION_CATALOG
         return result
     return {key: migrate_dynamic(item) for key, item in value.items()}
 
@@ -45,6 +51,8 @@ def markdown_heading(value, level):
         return prefix + value
     if isinstance(value, dict) and set(value) == {"@path"}:
         return {"@call": "formatString", "args": {"value": prefix + "${" + value["@path"] + "}"}}
+    if isinstance(value, dict) and value.get("@call") in CUSTOM_FUNCTIONS:
+        return migrate_dynamic(value)
     if isinstance(value, dict) and value.get("@call") == "formatString" and isinstance(value.get("args", {}).get("value"), str):
         result = copy.deepcopy(value)
         result["args"]["value"] = prefix + result["args"]["value"]
@@ -96,6 +104,8 @@ def migrate_messages(messages):
                 raise ValueError("Theme demo requires explicit redesign")
             old_catalog = surface.get("catalogId", BASIC)
             surface["catalogId"] = CATALOGS.get(old_catalog, old_catalog)
+            if surface["catalogId"] in {CUSTOM_COMPONENT_CATALOG, CUSTOM_FUNCTION_CATALOG}:
+                surface["catalogId"] = BASIC
             if surface["catalogId"] == BASIC and any("styles" in c for c in components_by_surface.get(surface["surfaceId"], [])):
                 surface["catalogId"] = STYLE_CATALOG
             if "dataModel" in surface:
@@ -129,6 +139,8 @@ def migrate_messages(messages):
                 component[field] = migrate_dynamic(component[field])
             if "@catalogId" in component:
                 component["@catalogId"] = CATALOGS.get(component["@catalogId"], component["@catalogId"])
+            if component["component"] in CUSTOM_COMPONENTS:
+                component["@catalogId"] = CUSTOM_COMPONENT_CATALOG
             if "tabs" in component:
                 for tab in component["tabs"]:
                     tab["child"] = mapping.get(tab["child"], tab["child"].replace("-", "_"))
@@ -190,6 +202,21 @@ def migrate_document(document):
             for component in message.get("updateComponents", {}).get("components", []):
                 if component["component"] == "TextField":
                     component["label"] = "Email (email via @checks)" if component["id"] == "tf_checks" else "Email (regex via @checks)"
+    reviewed_templates = {
+        "test-col-template": {"li": {"@path": "text"}},
+        "test-row-template": {"tag": {"@path": "label"}},
+        "test-list-template": {"nm": {"@call": "formatString", "args": {"value": "##### ${name}"}}, "sub": {"@path": "role"}},
+    }
+    for message in result["messages"]:
+        update = message.get("updateComponents", {})
+        reviewed = reviewed_templates.get(update.get("surfaceId"), {})
+        for component in update.get("components", []):
+            if component["id"] in reviewed:
+                component["text"] = copy.deepcopy(reviewed[component["id"]])
+            if update.get("surfaceId") == "test-list-template" and component["id"] == "avatar":
+                component["url"] = {"@path": "avatar"}
+            if update.get("surfaceId") == "cf-num-1" and component["id"] == "price":
+                component["text"] = {"@call": "calculateDiscount", "args": {"price": {"@path": "/originalPrice"}, "rate": {"@path": "/discountRate"}}, "catalogId": CUSTOM_FUNCTION_CATALOG}
     if any(message.get("createSurface", {}).get("surfaceId") == "cf-bool-1" for message in result["messages"]):
         result["name"] = "自定义函数返回 Boolean 与标准 ValidationResult 校验"
         result["description"] = "isVip 返回 Boolean 并响应 userLevel 更新；按钮使用官方 numeric ValidationResult 校验同一 VIP 阈值，不将 Boolean 函数冒充 CheckFunctionCall。"
@@ -200,13 +227,39 @@ def migrate_document(document):
                 elif component["id"] == "title":
                     component["text"] = "isVip(level) → Boolean；numeric → ValidationResult"
                 elif component["id"] == "info":
-                    component["text"] = {"@call": "formatString", "args": {"value": "当前 userLevel = ${/userLevel}，isVip 返回 ${isVip(level:${/userLevel})}"}}
+                    component["text"] = {"@call": "isVip", "catalogId": CUSTOM_FUNCTION_CATALOG, "args": {"level": {"@path": "/userLevel"}}}
     return result
+
+
+def sync_catalog_examples(check: bool = False) -> None:
+    targets = (
+        ROOT / "androidAppForNativePage/src/main/assets",
+        ROOT / "iosAppForNativePage/Resources", ROOT / "iosAppForKuiklyPage/Resources",
+        ROOT / "ohosAppForNativePage/entry/src/main/resources/rawfile",
+        ROOT / "ohosAppForKuiklyPage/entry/src/main/resources/rawfile",
+    )
+    files = [file for directory in ("a2ui_custom_components", "a2ui_custom_functions")
+             for file in sorted((TARGET / directory).rglob("*.json"))]
+    products = [(source, target / source.relative_to(TARGET)) for target in targets for source in files]
+    test_source = ROOT / "androidAppForTest/src/main/assets/v1_0/a2ui_v10_tests"
+    for target in (ROOT / "iosAppForTest/Resources/v1_0/a2ui_v10_tests", ROOT / "ohosAppForTest/entry/src/main/resources/rawfile/v1_0/a2ui_v10_tests"):
+        for name in ("03_pr6_rpc_bidirectional.json", "04_pr8_multi_catalog.json"):
+            products.append((test_source / name, target / name))
+    for source, target in products:
+        text = source.read_text(encoding="utf-8")
+        current = target.read_text(encoding="utf-8") if target.is_file() else None
+        if check and current != text:
+            raise ValueError(f"Catalog demo copy is stale: {target}")
+        if not check and current != text:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(text, encoding="utf-8")
+    print(f"{len(products)} catalog demo copies {'checked' if check else 'synchronized'} without deleting unrelated assets")
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--sync", action="store_true", help="copy only custom catalog demos and the two reviewed 1.0 test demos, without deletes")
     args = parser.parse_args()
     total = 0
     for directory in ("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions"):
@@ -220,6 +273,8 @@ def main():
                 target.write_text(text, encoding="utf-8")
             total += 1
     print(f"{total} formal demo assets migrated to explicit 1.0")
+    if args.sync:
+        sync_catalog_examples(check=args.check)
 
 
 if __name__ == "__main__":

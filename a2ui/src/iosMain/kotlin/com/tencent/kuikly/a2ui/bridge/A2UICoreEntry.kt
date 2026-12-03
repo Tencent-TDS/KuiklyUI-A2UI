@@ -340,6 +340,25 @@ class A2UICustomFunctionRegistryBridge private constructor() {
     }
 }
 
+@OptIn(ExperimentalObjCName::class)
+@ObjCName("A2UICatalogRegistryBridge")
+class A2UICatalogRegistryBridge private constructor() {
+    @ObjCName("registerCatalogView")
+    fun registerCatalogView(json: String) {
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG_VIEW, "", json, null)
+    }
+
+    @ObjCName("unregisterCatalogView")
+    fun unregisterCatalogView(json: String) {
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW, "", json, null)
+    }
+
+    companion object {
+        @ObjCName("shared")
+        val shared: A2UICatalogRegistryBridge = A2UICatalogRegistryBridge()
+    }
+}
+
 /**
  * ObjC-facing bridge that lets the iOS Swift/ObjC layer push a native
  * date/time picker result back into the KMP `A2UIBridgeManager`.
@@ -533,6 +552,27 @@ class A2UIRpcBridge private constructor() {
             argsJson = argsJson.takeIf { it.isNotEmpty() },
             timeoutMs = timeoutMs.takeIf { it > 0L },
             onCompleteJson = onComplete,
+        )
+    }
+
+    @ObjCName("invokeWithCatalog")
+    fun invokeWithCatalog(
+        instanceId: String,
+        surfaceId: String,
+        name: String,
+        argsJson: String,
+        timeoutMs: Long,
+        catalogId: String,
+        onComplete: (String) -> Unit,
+    ): String? {
+        return A2UIBridgeManager.invokeAgentFunctionJson(
+            instanceId = instanceId,
+            surfaceId = surfaceId,
+            name = name,
+            argsJson = argsJson.takeIf { it.isNotEmpty() },
+            timeoutMs = timeoutMs.takeIf { it > 0L },
+            onCompleteJson = onComplete,
+            catalogId = catalogId,
         )
     }
 

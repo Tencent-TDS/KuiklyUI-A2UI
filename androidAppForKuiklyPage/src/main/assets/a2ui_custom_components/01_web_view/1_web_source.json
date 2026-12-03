@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cc-web-1",
-        "catalogId": "custom_components_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -43,7 +43,8 @@
           {
             "id": "webContainer",
             "component": "A2UIWeb",
-            "source": "https://framework.tds.qq.com/"
+            "source": "https://framework.tds.qq.com/",
+            "@catalogId": "custom_components_catalog_v1_0.json"
           }
         ]
       }

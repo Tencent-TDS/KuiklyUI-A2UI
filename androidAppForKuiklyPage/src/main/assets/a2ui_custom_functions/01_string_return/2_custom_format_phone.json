@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cf-str-2",
-        "catalogId": "custom_functions_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -37,10 +37,13 @@
             "id": "phone",
             "component": "Text",
             "text": {
-              "@call": "formatString",
+              "@call": "formatPhone",
               "args": {
-                "value": "#### ${formatPhone(phone:${/rawPhone})}"
-              }
+                "phone": {
+                  "@path": "/rawPhone"
+                }
+              },
+              "catalogId": "custom_functions_catalog_v1_0.json"
             }
           }
         ]

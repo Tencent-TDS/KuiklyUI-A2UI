@@ -215,8 +215,13 @@ object A2UIBridgeManager {
                 A2UICustomFunctionRegistry.register(name, spec)
             }
             A2UIKotlinMethod.UNREGISTER_CUSTOM_FUNCTION -> {
-                val name = arg1 as? String ?: return
-                A2UICustomFunctionRegistry.unregister(name)
+                val payload = arg1 as? String ?: return
+                if (payload.trimStart().startsWith("{")) {
+                    val binding = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(payload)
+                    A2UICustomFunctionRegistry.unregister(binding.optString("name"), binding.optString("catalogId"))
+                } else {
+                    A2UICustomFunctionRegistry.unregister(payload)
+                }
             }
             A2UIKotlinMethod.REGISTER_CUSTOM_VIEW -> {
                 // instanceId (arg0) is ignored: registration is process-global.
@@ -237,6 +242,17 @@ object A2UIBridgeManager {
                 // instanceId (arg0) is ignored: registration is process-global.
                 val name = arg1 as? String ?: return
                 A2UIIconRegistry.unregisterIcon(name)
+            }
+            A2UIKotlinMethod.REGISTER_CATALOG_VIEW -> {
+                val binding = arg1 as? String ?: return
+                val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(binding)
+                A2UICustomViewRegistry.registerCatalog(
+                    json.optString("catalogId"), json.optString("componentType"), json.optString("viewName"),
+                )
+            }
+            A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW -> {
+                val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(arg1 as? String ?: return)
+                A2UICustomViewRegistry.unregisterCatalog(json.optString("catalogId"), json.optString("componentType"))
             }
         }
     }
@@ -515,8 +531,8 @@ object A2UIBridgeManager {
     private fun initInstance(instanceId: String, configJson: String?) {
         val nativeBridge = nativeBridgeMap[instanceId] ?: return
 
-        // Create DSL bridge with the NativeBridge
-        val dslBridge = A2UIDSLBridge(instanceId, nativeBridge)
+        val catalogs = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
+        val dslBridge = A2UIDSLBridge(instanceId, nativeBridge, catalogs = catalogs)
         dslBridgeMap[instanceId] = dslBridge
 
         // Parse real screen size from the config (used to size full-screen overlays like Modal).
@@ -789,6 +805,8 @@ object A2UIBridgeManager {
     ): Boolean {
         // Quick check to avoid parsing non-functionCall actions
         if (!actionJson.contains("\"functionCall\"")) return false
+        val adapter = dslBridgeMap[instanceId]?.protocolAdapter
+        if (adapter?.executeFunctionAction(actionJson) == true) return true
 
         try {
             val actionObj = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(actionJson)

@@ -25,15 +25,17 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
 
 /** Public compatibility facade: composition, command ordering and stream lifecycle only. */
-class A2UIProtocolAdapter {
+class A2UIProtocolAdapter(
+    val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
+) {
     companion object {}
 
     private val model = A2UISurfaceModel()
     private val decoder = A2UIProtocolDecoder { model.surfaceId }
-    private val values = A2UIValueEngine(decoder)
+    private val values = A2UIValueEngine(decoder, catalogs)
     private val reactive = A2UIReactiveEngine()
     private val interactionState = A2UIInteractionState()
-    private val projection = A2UIComponentProjection(model, decoder, values, reactive, interactionState)
+    private val projection = A2UIComponentProjection(model, decoder, values, reactive, interactionState, catalogs)
     internal var actionClock: () -> Long = com.tencent.kuikly.core.datetime.DateTime::currentTimestamp
     private val interactions = A2UIInteractionController(model, decoder, values, projection, interactionState) { actionClock() }
 
@@ -64,41 +66,129 @@ class A2UIProtocolAdapter {
         getEmitWireMessage = { emitWireMessage },
         serializeToJson = A2UIJsonValue::serializeToJson,
         getCatalogId = { model.catalogId },
+        catalogs = catalogs,
+        getDataModelValue = { path, surfaceId -> if (surfaceId == model.surfaceId) model.read(path.removePrefix("/")) else null },
+        evaluateArguments = { args, surfaceId, _ ->
+            @Suppress("UNCHECKED_CAST")
+            args.mapValues { (_, value) ->
+                val resolved = values.dispatchActionValue(value, A2UIEvaluationContext(
+                    if (surfaceId == model.surfaceId) model.data else emptyMap(),
+                    catalogId = if (surfaceId == model.surfaceId) model.catalogId else null,
+                    caller = "agent", surfaceId = surfaceId,
+                ))
+                if (resolved == null && value is Map<*, *> && value.containsKey("@call"))
+                    throw IllegalArgumentException("RPC argument expression failed")
+                resolved
+            }
+        },
+        evaluateRendererFunction = { request ->
+            values.evaluateRpcFunction(mapOf("@call" to request.name, "catalogId" to request.catalogId, "args" to request.args),
+                A2UIEvaluationContext(if (request.surfaceId == model.surfaceId) model.data else emptyMap(),
+                    catalogId = if (request.surfaceId == model.surfaceId) model.catalogId else null,
+                    caller = "agent", surfaceId = request.surfaceId, argsResolved = true))
+        },
+        hasRendererFunction = { catalogId, name -> values.hasLocalFunction(name, catalogId) },
     )
+
+    var onProtocolError: ((Map<String, Any?>) -> Unit)? = null
+    var onAsyncMessages: ((List<A2UIMessage>) -> Unit)? = null
+    private var converting = false
+    private var pendingFunctionRefresh = false
+
+    private fun refreshFunctionValues(): List<A2UIMessage> {
+        if (model.surfaceId.isEmpty()) return emptyList()
+        val change = A2UIDataChange(emptySet(), A2UIUpdateOrigin.FUNCTION)
+        return projection.commitBatch(A2UIProjectionBatch(projection.refreshBindingValue(change)))
+    }
+
+    init {
+        values.onAsyncValueChanged = {
+            if (converting) pendingFunctionRefresh = true
+            else onAsyncMessages?.invoke(refreshFunctionValues())
+        }
+        values.onFunctionError = { message -> reportProtocolError("EXPRESSION_ERROR", message) }
+        values.agentFunctionInvoker = { name, args, catalogId, activated, complete ->
+            if (emitWireMessage == null) complete(Result.failure(IllegalStateException("Agent transport is not installed")))
+            else rpcAdapter.invokeAgentFunction(surfaceId = model.surfaceId, name = name, args = args, catalogId = catalogId,
+                timeoutMs = null, trustedUserActivation = activated, onComplete = { response ->
+                if (response.error != null) complete(Result.failure(IllegalStateException(response.error.message)))
+                else complete(Result.success(response.result))
+            })
+        }
+    }
+
+    fun registerCatalog(catalogId: String, components: Set<String> = emptySet(), functions: Set<String> = emptySet()) {
+        catalogs.register(catalogId, components, functions)
+    }
+
+    fun unregisterCatalog(catalogId: String) {
+        require(model.surfaceId.isEmpty()) { "Catalogs cannot be unregistered while a surface is active" }
+        catalogs.unregister(catalogId)
+    }
+
+    fun getRendererCapabilities(): Map<String, Any?> = catalogs.capabilities()
+
+    internal fun reportProtocolError(code: String, message: String, errorSurfaceId: String? = model.surfaceId) {
+        val payload = linkedMapOf<String, Any?>("code" to code, "message" to message)
+        if (!errorSurfaceId.isNullOrEmpty()) payload["surfaceId"] = errorSurfaceId
+        onProtocolError?.invoke(payload)
+        emitWireMessage?.invoke(A2UIJsonValue.buildJsonString(mapOf("version" to "1.0", "error" to payload)))
+    }
 
     fun setExpectedProtocolVersion(version: A2UIProtocolVersion?) = decoder.setExpectedProtocolVersion(version)
 
     fun convertMessage(rawMessage: Map<String, Any?>): List<A2UIMessage> {
         val envelope = decoder.decode(rawMessage) ?: return emptyList()
+        converting = true
         val messages = mutableListOf<A2UIMessage>()
         for (command in envelope.commands) {
-            when (command.kind) {
-                A2UICommandKind.CREATE -> command.payload?.let {
-                    messages.addAll(projection.handleCreateSurface(it))
-                    if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceOpen(model.surfaceId)
-                }
-                A2UICommandKind.DELETE -> command.payload?.let { payload ->
-                    val deletedId = payload["surfaceId"] as? String
-                    if (!deletedId.isNullOrEmpty() && deletedId == model.surfaceId &&
-                        (!strictV10 || payload.keys.all { it == "surfaceId" })) {
-                        rpcAdapter.markSurfaceClosed(deletedId)
-                        rpcDispatcher.cancelAll(deletedId)
-                        projection.reset()
-                        interactions.reset()
-                        model.reset()
-                        reactive.reset()
-                        messages += A2UIMessage(type = A2UIMessageType.DESTROY_SURFACE, surfaceId = deletedId)
+            try {
+                if (protocolVersion == A2UIProtocolVersion.V1_0 && strictV10 &&
+                    command.kind in setOf(A2UICommandKind.COMPONENTS, A2UICommandKind.DATA)) {
+                    require(model.surfaceId.isNotEmpty() && command.payload?.get("surfaceId") == model.surfaceId) {
+                        "INTEGRITY_ERROR: update requires an active matching surface"
                     }
                 }
-                A2UICommandKind.COMPONENTS -> command.payload?.let { messages.addAll(projection.handleUpdateComponents(it)) }
-                A2UICommandKind.DATA -> command.payload?.let { messages.addAll(projection.handleUpdateDataModel(it, messages)) }
-                A2UICommandKind.CALL_RENDERER -> rpcAdapter.handleCallRendererFunction(command.payload)
-                A2UICommandKind.RENDERER_RESPONSE -> rpcAdapter.handleRendererFunctionResponse(command.payload)
-                A2UICommandKind.CALL_AGENT -> rpcAdapter.handleCallAgentFunctionIncoming(command.payload)
-                A2UICommandKind.AGENT_RESPONSE -> rpcAdapter.handleAgentFunctionResponse(command.payload)
+                when (command.kind) {
+                    A2UICommandKind.CREATE -> command.payload?.let {
+                        messages.addAll(projection.handleCreateSurface(it))
+                        if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceOpen(model.surfaceId)
+                    }
+                    A2UICommandKind.DELETE -> command.payload?.let { payload ->
+                        val deletedId = payload["surfaceId"] as? String
+                        if (!deletedId.isNullOrEmpty() && deletedId == model.surfaceId &&
+                            (!strictV10 || payload.keys.all { it == "surfaceId" })) {
+                            rpcAdapter.markSurfaceClosed(deletedId)
+                            values.clearAsyncValues(deletedId)
+                            rpcDispatcher.cancelAll(deletedId)
+                            projection.reset()
+                            interactions.reset()
+                            model.reset()
+                            reactive.reset()
+                            messages += A2UIMessage(type = A2UIMessageType.DESTROY_SURFACE, surfaceId = deletedId)
+                        }
+                    }
+                    A2UICommandKind.COMPONENTS -> command.payload?.let { messages.addAll(projection.handleUpdateComponents(it)) }
+                    A2UICommandKind.DATA -> command.payload?.let { messages.addAll(projection.handleUpdateDataModel(it, messages)) }
+                    A2UICommandKind.CALL_RENDERER -> rpcAdapter.handleCallRendererFunction(command.payload)
+                    A2UICommandKind.RENDERER_RESPONSE -> rpcAdapter.handleRendererFunctionResponse(command.payload)
+                    A2UICommandKind.CALL_AGENT -> rpcAdapter.handleCallAgentFunctionIncoming(command.payload)
+                    A2UICommandKind.AGENT_RESPONSE -> rpcAdapter.handleAgentFunctionResponse(command.payload)
+                }
+            } catch (error: IllegalArgumentException) {
+                val detail = error.message ?: "Unsupported A2UI capability"
+                val code = if (detail.startsWith("INTEGRITY_ERROR")) "INTEGRITY_ERROR" else "VALIDATION_FAILED"
+                reportProtocolError(code, detail, command.payload?.get("surfaceId") as? String)
+            } catch (error: IllegalStateException) {
+                reportProtocolError("VALIDATION_FAILED", error.message ?: "A2UI runtime error", command.payload?.get("surfaceId") as? String)
             }
         }
         rpcDispatcher.tick()
+        converting = false
+        if (pendingFunctionRefresh) {
+            pendingFunctionRefresh = false
+            messages.addAll(refreshFunctionValues())
+        }
         return projection.commitBatch(A2UIProjectionBatch(messages))
     }
 
@@ -113,6 +203,9 @@ class A2UIProtocolAdapter {
 
     fun reset() {
         if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceClosed(model.surfaceId)
+        values.clearAsyncValues()
+        pendingFunctionRefresh = false
+        converting = false
         rpcDispatcher.cancelAll(surfaceId = null)
         projection.reset()
         interactions.reset()
@@ -128,6 +221,14 @@ class A2UIProtocolAdapter {
 
     /** Resolves live event values and returns the v1 callback envelope; functionCall stays top-level. */
     fun getDispatchActionForTag(tag: Int): String? = interactions.getDispatchActionForTag(tag)
+
+    internal fun executeFunctionAction(actionJson: String): Boolean {
+        if (protocolVersion != A2UIProtocolVersion.V1_0) return false
+        val call = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actionJson)?.get("functionCall") as? Map<*, *> ?: return false
+        values.executeAction(call, A2UIEvaluationContext(model.data, catalogId = model.catalogId,
+            caller = "renderer", userActivated = true, surfaceId = model.surfaceId, argsResolved = true))
+        return true
+    }
 
     fun getActionTags(): Set<Int> = interactions.getActionTags()
     fun getDataModelSnapshot(): String = A2UIJsonValue.buildJsonString(model.data)

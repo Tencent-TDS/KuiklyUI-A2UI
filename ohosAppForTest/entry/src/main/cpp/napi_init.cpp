@@ -39,6 +39,7 @@
 
 #include "napi/native_api.h"
 #include "thirdparty/biz_entry/libshared_api.h"
+#include <string>
 
 // ============================================================
 // NAPI entry point
@@ -59,10 +60,61 @@ static napi_value InitKuikly(napi_env env, napi_callback_info info) {
     return result;
 }
 
+static bool GetStringArg(napi_env env, napi_value value, std::string& output) {
+    size_t size = 0;
+    if (napi_get_value_string_utf8(env, value, nullptr, 0, &size) != napi_ok) return false;
+    output.resize(size + 1);
+    if (napi_get_value_string_utf8(env, value, &output[0], size + 1, &size) != napi_ok) return false;
+    output.resize(size);
+    return true;
+}
+
+static napi_value A2UIRegisterCatalogView(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    std::string binding;
+    if (argc >= 1 && GetStringArg(env, argv[0], binding)) a2uiRegisterCatalogView(binding.c_str());
+    return nullptr;
+}
+
+static napi_value A2UIUnregisterCatalogView(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    std::string binding;
+    if (argc >= 1 && GetStringArg(env, argv[0], binding)) a2uiUnregisterCatalogView(binding.c_str());
+    return nullptr;
+}
+
+static napi_value A2UIRegisterCustomFunction(napi_env env, napi_callback_info info) {
+    size_t argc = 2;
+    napi_value argv[2];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    std::string name, spec;
+    if (argc >= 2 && GetStringArg(env, argv[0], name) && GetStringArg(env, argv[1], spec)) {
+        a2uiRegisterCustomFunction(name.c_str(), spec.c_str());
+    }
+    return nullptr;
+}
+
+static napi_value A2UIUnregisterCustomFunction(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    std::string name;
+    if (argc >= 1 && GetStringArg(env, argv[0], name)) a2uiUnregisterCustomFunction(name.c_str());
+    return nullptr;
+}
+
 EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
     napi_property_descriptor desc[] = {
         {"initKuikly", nullptr, InitKuikly, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiRegisterCatalogView", nullptr, A2UIRegisterCatalogView, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiUnregisterCatalogView", nullptr, A2UIUnregisterCatalogView, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiRegisterCustomFunction", nullptr, A2UIRegisterCustomFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiUnregisterCustomFunction", nullptr, A2UIUnregisterCustomFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;

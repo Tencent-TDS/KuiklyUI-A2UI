@@ -42,6 +42,7 @@
 
 #include <cstdlib>  // malloc / free used by A2UI registry writers below
 #include <cstring>  // strdup / memcpy for the RPC callback bridge below
+#include <string>
 
 // ============================================================
 // NAPI entry point
@@ -86,6 +87,32 @@ static char* GetStringArg(napi_env env, napi_value value) {
         return NULL;
     }
     return buf;
+}
+
+static napi_value A2UIRegisterCatalogView(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) return nullptr;
+    char* binding = GetStringArg(env, argv[0]);
+    if (binding) {
+        libshared_symbols()->kotlin.root.a2uiRegisterCatalogView(binding);
+        free(binding);
+    }
+    return nullptr;
+}
+
+static napi_value A2UIUnregisterCatalogView(napi_env env, napi_callback_info info) {
+    size_t argc = 1;
+    napi_value argv[1];
+    napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
+    if (argc < 1) return nullptr;
+    char* binding = GetStringArg(env, argv[0]);
+    if (binding) {
+        libshared_symbols()->kotlin.root.a2uiUnregisterCatalogView(binding);
+        free(binding);
+    }
+    return nullptr;
 }
 
 static napi_value A2UIRegisterCustomFunction(napi_env env, napi_callback_info info) {
@@ -380,13 +407,18 @@ extern "C" void RpcCompletionTrampoline(void* ctx, const char* json) {
 // Returns the Kotlin-side requestId string, or "" on synchronous dispatch
 // failure (unknown instance / stream still v0.9).
 static napi_value A2UIInvokeAgentFunction(napi_env env, napi_callback_info info) {
-    size_t argc = 6;
-    napi_value argv[6];
+    size_t argc = 7;
+    napi_value argv[7];
     napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr);
-    if (argc < 6) {
-        napi_value empty;
-        napi_create_string_utf8(env, "", 0, &empty);
-        return empty;
+    napi_value empty;
+    napi_create_string_utf8(env, "", 0, &empty);
+    if (argc < 6) return empty;
+    std::string catalogId;
+    if (argc == 7) {
+        char* catalog = GetStringArg(env, argv[5]);
+        if (catalog) catalogId = catalog;
+        free(catalog);
+        if (catalogId.empty()) return empty;
     }
     char* instanceId = GetStringArg(env, argv[0]);
     char* surfaceId  = GetStringArg(env, argv[1]);
@@ -425,7 +457,7 @@ static napi_value A2UIInvokeAgentFunction(napi_env env, napi_callback_info info)
                             NAPI_AUTO_LENGTH, &asyncResName);
     napi_status st = napi_create_threadsafe_function(
         env,
-        argv[5],              // js_callback
+        argv[argc == 7 ? 6 : 5], // js_callback
         nullptr,              // async_resource
         asyncResName,         // async_resource_name
         0,                    // max_queue_size (unlimited)
@@ -445,14 +477,13 @@ static napi_value A2UIInvokeAgentFunction(napi_env env, napi_callback_info info)
     }
 
     // Hand the holder pointer to Kotlin along with the trampoline fn.
-    const char* reqId = libshared_symbols()->kotlin.root.a2uiInvokeAgentFunction(
-        instanceId,
-        surfaceId,
-        name,
-        argsJson,
-        (long)timeoutD,
-        (void*)holder,
-        reinterpret_cast<void*>(&RpcCompletionTrampoline));
+    const char* reqId = argc == 7
+        ? libshared_symbols()->kotlin.root.a2uiInvokeAgentFunctionWithCatalog(
+            instanceId, surfaceId, name, argsJson, (long)timeoutD, catalogId.c_str(),
+            (void*)holder, reinterpret_cast<void*>(&RpcCompletionTrampoline))
+        : libshared_symbols()->kotlin.root.a2uiInvokeAgentFunction(
+            instanceId, surfaceId, name, argsJson, (long)timeoutD,
+            (void*)holder, reinterpret_cast<void*>(&RpcCompletionTrampoline));
 
     if (reqId) {
         napi_create_string_utf8(env, reqId, NAPI_AUTO_LENGTH, &retVal);
@@ -478,6 +509,8 @@ EXTERN_C_START
 static napi_value Init(napi_env env, napi_value exports) {
     napi_property_descriptor desc[] = {
         {"initKuikly", nullptr, InitKuikly, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiRegisterCatalogView", nullptr, A2UIRegisterCatalogView, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiUnregisterCatalogView", nullptr, A2UIUnregisterCatalogView, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiRegisterCustomFunction", nullptr, A2UIRegisterCustomFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiUnregisterCustomFunction", nullptr, A2UIUnregisterCustomFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiRegisterCustomView", nullptr, A2UIRegisterCustomView, nullptr, nullptr, nullptr, napi_default, nullptr},
@@ -489,6 +522,7 @@ static napi_value Init(napi_env env, napi_value exports) {
         {"a2uiRespondToRpc", nullptr, A2UIRespondToRpc, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiFailRpc", nullptr, A2UIFailRpc, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiInvokeAgentFunction", nullptr, A2UIInvokeAgentFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiInvokeAgentFunctionWithCatalog", nullptr, A2UIInvokeAgentFunction, nullptr, nullptr, nullptr, napi_default, nullptr},
     };
     napi_define_properties(env, exports, sizeof(desc) / sizeof(desc[0]), desc);
     return exports;

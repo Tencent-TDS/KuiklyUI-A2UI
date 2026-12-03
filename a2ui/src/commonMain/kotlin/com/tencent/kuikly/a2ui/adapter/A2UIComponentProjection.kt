@@ -51,6 +51,7 @@ internal class A2UIComponentProjection(
     internal val values: A2UIValueEngine,
     internal val reactive: A2UIReactiveEngine,
     internal val interactions: A2UIInteractionState,
+    internal val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry,
 ) {
     internal val idToOriginalDef get() = model.definitions
     internal val originalChildToParent get() = model.originalParents
@@ -83,7 +84,7 @@ internal class A2UIComponentProjection(
     internal fun context(item: Map<String, Any?>? = null): A2UIEvaluationContext {
         val initial = pendingProperties?.initialValues.orEmpty()
         val data = if (initial.isEmpty()) model.data else model.data + initial
-        return A2UIEvaluationContext(data, item, currentTemplateIndex, model.catalogId)
+        return A2UIEvaluationContext(data, item, currentTemplateIndex, model.catalogId, surfaceId = model.surfaceId)
     }
 
     internal fun resolveValue(value: Any?, componentId: String? = null): Any? {
@@ -105,7 +106,7 @@ internal class A2UIComponentProjection(
         values.evaluate(value, context(item), false).value
 
     internal fun resolveRelativePath(path: String, item: Map<String, Any?>): Any? =
-        A2UIEvaluationWorker(context(item), decoder, values.customFunctionInvoker).resolveRelativePath(path, item)
+        A2UIEvaluationWorker(context(item), decoder, values.customFunctionInvoker, values).resolveRelativePath(path, item)
 
     internal fun evaluateFunctionCall(call: Map<*, *>): String? = values.function(call, context())
 
@@ -124,8 +125,32 @@ internal class A2UIComponentProjection(
     internal fun extractDataPaths(value: Any?) = values.paths(value)
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
         if (_protocolVersion != A2UIProtocolVersion.V1_0) return null
-        return readMixinKey(map, "catalogId")?.takeIf { it.isNotEmpty() } ?: model.catalogId
+        val explicit = readMixinKey(map, "catalogId")
+        return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
     }
+
+    internal fun hasComponentImplementation(catalogId: String, componentType: String): Boolean =
+        catalogs.supportsComponent(catalogId, componentType) &&
+            ((catalogId == com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID ||
+                catalogId == com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID) && componentType in BASIC_COMPONENTS ||
+                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null)
+
+    internal fun resolveViewName(componentType: String, componentId: String): String {
+        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
+            val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
+            require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
+        }
+        return if (componentType == "TextField") A2UIComponentMapper.mapTextFieldViewName(componentVariantCache[componentId])
+        else if (KuiklyComponentMapper.isKuiklyComponent(componentType)) KuiklyComponentMapper.mapComponentName(componentType)
+        else A2UIComponentMapper.mapComponentName(componentType)
+    }
+
+    private val BASIC_COMPONENTS = setOf(
+        "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal",
+        "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
+    )
+
     internal fun registerChecks(id: String, checks: List<*>) {
         val paths = checks.filterIsInstance<Map<*, *>>().flatMap { extractDataPaths(it["condition"]) }.toSet()
         val draft = pendingProperties
@@ -245,7 +270,7 @@ internal class A2UIComponentProjection(
     internal val currentTemplateIndex: Int?
         get() = templateIndexStack.lastOrNull()
     fun refreshBindingValue(change: A2UIDataChange): List<A2UIMessage> {
-        val key = change.paths.first()
+        val key = change.paths.firstOrNull().orEmpty()
 
         // Re-evaluate bindings that depend on this key. Path dependents are registered
         // under the ROOT data key (getRootDataKey), e.g. a Text bound to "/event/name" is
@@ -344,12 +369,7 @@ internal class A2UIComponentProjection(
                 continue
             }
 
-            val viewName = if (componentType == "TextField") {
-                val variant = originalDef["variant"] as? String
-                A2UIComponentMapper.mapTextFieldViewName(variant)
-            } else {
-                A2UIComponentMapper.mapComponentName(componentType)
-            }
+            val viewName = resolveViewName(componentType, compId)
 
             val updatedProps = mutableMapOf<String, Any?>()
             val skipKeys = bindingSkipKeys()
@@ -370,7 +390,8 @@ internal class A2UIComponentProjection(
                 if (mapped != null) {
                     val (mappedKey, mappedValue) = mapped
                     if (mappedKey.isNotEmpty()) {
-                        updatedProps[mappedKey] = resolveValue(mappedValue, compId)
+                        val resolved = resolveValue(mappedValue, compId)
+                        updatedProps[mappedKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && mappedKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }
@@ -429,7 +450,7 @@ internal class A2UIComponentProjection(
                             type = A2UIMessageType.UPDATE_COMPONENT,
                             surfaceId = currentSurfaceId,
                             tag = btnTag,
-                            viewName = A2UIComponentMapper.mapComponentName(componentType),
+                            viewName = resolveViewName(componentType, compId),
                             props = visualProps
                         ))
                     }
@@ -470,12 +491,7 @@ internal class A2UIComponentProjection(
                             messages[idx] = existingMsg.copy(props = mutableProps)
                         }
                     } else {
-                        val variant = originalDef["variant"] as? String
-                        val viewName = if (componentType == "TextField") {
-                            A2UIComponentMapper.mapTextFieldViewName(variant)
-                        } else {
-                            A2UIComponentMapper.mapComponentName(componentType)
-                        }
+                        val viewName = resolveViewName(componentType, compId)
                         messages.add(A2UIMessage(
                             type = A2UIMessageType.UPDATE_COMPONENT,
                             surfaceId = currentSurfaceId,
@@ -550,24 +566,14 @@ internal class A2UIComponentProjection(
      */
     internal fun handleCreateSurfaceV10(data: Map<String, Any?>): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: return emptyList()
-        currentSurfaceId = surfaceId
-
-        // sendDataModel semantics unchanged from v0.9.
-        sendDataModel = data["sendDataModel"] as? Boolean ?: false
-
-        // ---- catalogId -----------------------------------------------
-        // Per A2UI v1.0 spec (§createSurface), the surface-level catalog
-        // field is `catalogId` — a plain string identifier, not a
-        // resolvable URI. No aliases, no `catalogs` allow-list: the field
-        // set is exactly `surfaceId, catalogId, sendDataModel,
-        // components, dataModel, metadata`.
         val catalogId = data["catalogId"] as? String
-
-        // ---- PR-8: expose the resolved catalogId to downstream handlers
-        //      (handleUpdateComponents / evaluateFunctionCall /
-        //      evaluateFunctionCallWithScope). Any catalogId the server
-        //      attaches to a component / FunctionCall site is trusted as
-        //      sent.
+        require(currentSurfaceId.isEmpty()) { "INTEGRITY_ERROR: surface '$currentSurfaceId' already exists" }
+        if (catalogId != null) catalogs.resolve(catalogId, null, _protocolVersion)
+        val inlineGraph = (data["components"] as? List<*>)?.let {
+            buildComponentGraph(it, defaultCatalogId = catalogId, existingDefinitions = emptyMap())
+        }
+        currentSurfaceId = surfaceId
+        sendDataModel = data["sendDataModel"] as? Boolean ?: false
         currentCatalogId = catalogId
         model.clearCatalogs()
 
@@ -602,7 +608,7 @@ internal class A2UIComponentProjection(
                 "surfaceId" to surfaceId,
                 "components" to inlineComponents
             )
-            messages.addAll(handleUpdateComponents(wrapped))
+            messages.addAll(handleUpdateComponents(wrapped, inlineGraph))
         }
 
         return messages
@@ -813,7 +819,7 @@ internal class A2UIComponentProjection(
                 continue
             }
 
-            val viewName = A2UIComponentMapper.mapComponentName(componentType)
+            val viewName = resolveViewName(componentType, compId)
 
             // Re-evaluate properties that use data bindings (path references and function calls)
             val updatedProps = mutableMapOf<String, Any?>()
@@ -929,12 +935,7 @@ internal class A2UIComponentProjection(
             val originalDef = idToOriginalDef[compId] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
-            val viewName = if (componentType == "TextField") {
-                val variant = originalDef["variant"] as? String
-                A2UIComponentMapper.mapTextFieldViewName(variant)
-            } else {
-                A2UIComponentMapper.mapComponentName(componentType)
-            }
+            val viewName = resolveViewName(componentType, compId)
 
             // PR-5: see note above — only .errorMessage is consumed here.
             val errorMessage = evaluateChecksForComponent(compId).errorMessage

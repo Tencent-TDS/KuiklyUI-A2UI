@@ -45,6 +45,7 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
 
 internal fun A2UIComponentProjection.getChildrenIds(compMap: Map<String, Any?>): List<String> {
+        if (_protocolVersion == A2UIProtocolVersion.V1_0) return componentChildReferences(compMap)
         val result = mutableListOf<String>()
         val children = compMap["children"]
         val child = compMap["child"] as? String
@@ -135,9 +136,9 @@ internal fun A2UIComponentProjection.expandChildListBindings(
     pendingParentTags: Set<Int> = emptySet(),
 ): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
-
         for ((parentId, binding) in childListBindings) {
             if (onlyParents != null && parentId !in onlyParents) continue
+            if (_protocolVersion == A2UIProtocolVersion.V1_0 && !isReachableFromRoot(parentId)) continue
             // Modal content is created lazily when the modal opens. Its parent already
             // owns a tag, but there is no view for it yet, so expanding now would make
             // the applier fall back to the surface root and render the list outside
@@ -416,7 +417,7 @@ internal fun A2UIComponentProjection.instantiateSubtree(
         instanceScopePath[instanceId] = scopePath
         tagToComponentName[instanceTag] = componentType
 
-        val viewName = A2UIComponentMapper.mapComponentName(componentType)
+        val viewName = resolveViewName(componentType, originalId)
         val propertyPlan = planProperties(componentType, compDef, instanceId = instanceId, item = itemData, scopePath = scopePath)
         val props = commitProperties(propertyPlan)
 
@@ -580,6 +581,10 @@ internal fun A2UIComponentProjection.collectTemplateTree(
         if (templateId in result) return
         val compMap = idToComp[templateId] ?: return
         result.add(templateId)
+        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
+            getChildrenIds(compMap).forEach { collectTemplateTree(it, idToComp, childToParent, result) }
+            return
+        }
 
         // Collect children of this template
         val children = compMap["children"]

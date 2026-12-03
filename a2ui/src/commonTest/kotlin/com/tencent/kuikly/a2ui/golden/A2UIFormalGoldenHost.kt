@@ -23,7 +23,7 @@ internal class A2UIFormalGoldenHost(parser: A2UIStreamParser) {
     init {
         types.forEach { (name, type) ->
             A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
-                name, type, A2UIFunctionInvokeMode.SYNC, catalog, "rendererOrAgent",
+                name, type, A2UIFunctionInvokeMode.SYNC, catalog, "rendererOrAgent", hasLocalImplementation = true,
             ))
         }
         parser.protocolAdapter.customFunctionInvoker = { name, argsJson, _ ->

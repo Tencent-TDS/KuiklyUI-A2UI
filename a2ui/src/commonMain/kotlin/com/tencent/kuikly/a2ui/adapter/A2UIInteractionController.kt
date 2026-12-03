@@ -66,7 +66,7 @@ internal class A2UIInteractionController(
 
     fun getActionForTag(tag: Int): String? {
         val action = state.action(tag) ?: return null
-        val context = A2UIEvaluationContext(model.data, catalogId = model.catalogId)
+        val context = A2UIEvaluationContext(model.data, catalogId = model.catalogId, surfaceId = model.surfaceId)
         return A2UIJsonValue.serializeToJson(values.action(action, context))
     }
 
@@ -79,17 +79,13 @@ internal class A2UIInteractionController(
             @Suppress("UNCHECKED_CAST")
             (model.read(registration.scopePath.removePrefix("/")) as? Map<String, Any?>) ?: return null
         } else null
-        val context = A2UIEvaluationContext(model.data, item, registration.templateIndex, model.catalogId)
+        val context = A2UIEvaluationContext(model.data, item, registration.templateIndex, model.catalogId,
+            caller = "renderer", userActivated = true, surfaceId = model.surfaceId)
         val functionCall = action["functionCall"] as? Map<*, *>
-        if (functionCall != null) {
-            val resolved = action.entries.associate { (key, value) ->
-                key.toString() to if (key == "functionCall") {
-                    functionCall.entries.associate { (callKey, callValue) ->
-                        callKey.toString() to if (callKey == "args") values.dispatchActionValue(callValue, context) else callValue
-                    }
-                } else values.dispatchActionValue(value, context)
-            }
-            return A2UIJsonValue.serializeToJson(resolved)
+        if (action.containsKey("functionCall")) {
+            if (functionCall == null) return null
+            val resolvedCall = values.prepareFunctionAction(functionCall, context) ?: return null
+            return A2UIJsonValue.serializeToJson(linkedMapOf("functionCall" to resolvedCall))
         }
         val event = action["event"] as? Map<*, *> ?: action
         val name = event["name"] as? String ?: return null

@@ -16,7 +16,9 @@
 import { router } from '@kit.ArkUI';
 import {
   A2UISurfaceView,
-  A2UISurfaceViewController
+  A2UISurfaceViewController,
+  registerA2UICatalogFunction,
+  unregisterA2UICatalogFunction
 } from '@kuikly-a2ui-open/render';
 
 interface GreetingArgs {
@@ -136,7 +138,7 @@ struct A2UIRpcDemoPage {
    * tree, so we keep this deliberately tiny.
    */
   private readonly initialCreateSurfaceEnvelope: string = (
-    '{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ohos","catalogId":"custom_functions_catalog_v1_0.json"}}\n' +
+    '{"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ohos","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}\n' +
     '{"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-native-ohos","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}\n'
   );
 
@@ -152,6 +154,8 @@ struct A2UIRpcDemoPage {
     // iOS demos.
     this.controller?.setRendererFunctionHandler(null);
     this.controller?.setRpcEnvelopeOutboundHandler(null);
+    unregisterA2UICatalogFunction('getGreeting', 'custom_functions_catalog_v1_0.json');
+    unregisterA2UICatalogFunction('fetchUser', 'custom_functions_catalog_v1_0.json');
     this.controller = null;
   }
 
@@ -175,7 +179,8 @@ struct A2UIRpcDemoPage {
         // Fires on the ArkTS main thread, courtesy of the reverse
         // threadsafe-function in napi_init.cpp.
         this.onAgentFunctionResponse(responseJson);
-      }
+      },
+      'custom_functions_catalog_v1_0.json'
     );
     if (reqId === null) {
       this.log('! invoke returned null (instance unknown, stream not v1.0, or libkuikly_entry.so too old)');
@@ -405,6 +410,13 @@ struct A2UIRpcDemoPage {
             configJson: '{"protocolVersion":"1.0","strictV10":true}',
             onReady: (ctrl: A2UISurfaceViewController): void => {
               this.controller = ctrl;
+              registerA2UICatalogFunction(
+                'custom_functions_catalog_v1_0.json', 'getGreeting', 'string', 'sync',
+                null, 'rendererOrAgent', false, true
+              );
+              registerA2UICatalogFunction(
+                'custom_functions_catalog_v1_0.json', 'fetchUser', 'object', 'sync', null, 'rendererOnly'
+              );
               this.instanceId = ctrl.getInstanceId();
               this.log(`[A2UI] controller ready, instanceId=${this.instanceId}`);
 

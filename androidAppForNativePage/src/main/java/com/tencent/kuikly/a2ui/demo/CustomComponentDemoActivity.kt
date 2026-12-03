@@ -34,8 +34,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.function.A2UICatalogDescriptorRegistry
-import com.tencent.kuikly.a2ui.function.A2UIComponentConstraint
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidCustomViewRegistry
 import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 import com.tencent.kuikly.core.render.android.export.IKuiklyRenderViewExport
@@ -95,22 +93,17 @@ class CustomComponentDemoActivity : AppCompatActivity() {
         private const val TITLE_SUFFIX = "自定义组件"
 
         fun install() {
-            A2UICatalogDescriptorRegistry.register(
+            A2UISurfaceView.registerCatalogRenderView(
+                catalogId = "custom_components_catalog_v1_0.json",
                 componentType = "A2UIWeb",
-                constraint = A2UIComponentConstraint(
-                    allowedParents = listOf("Surface", "Row", "Column", "Card", "Modal")
-                ),
-                catalogId = "custom_components_catalog_v1_0.json"
-            )
-            A2UISurfaceView.registerCustomRenderView(
-                viewName = "A2UIWeb",
                 creator = { context -> A2UIWebView(context) },
                 measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { cwDp, _ ->
                     SizeF(cwDp, 240f)
                 }
             )
-            A2UISurfaceView.registerCustomRenderView(
-                viewName = "MyA2UIView",
+            A2UISurfaceView.registerCatalogRenderView(
+                catalogId = "custom_components_catalog_v1_0.json",
+                componentType = "MyA2UIView",
                 creator = { context -> MyA2UIView(context) },
                 measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { cwDp, _ ->
                     SizeF(cwDp, 200f)

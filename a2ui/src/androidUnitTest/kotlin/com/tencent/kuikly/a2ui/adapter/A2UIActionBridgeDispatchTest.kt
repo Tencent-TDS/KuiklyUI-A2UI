@@ -14,15 +14,19 @@ import kotlin.test.assertFalse
 class A2UIActionBridgeDispatchTest {
     private fun assertLocalDispatch(name: String, nativeMethod: Int) {
         val instance = "action-bridge-$name"
-        val adapter = A2UIProtocolAdapter()
+        val catalogId = "test:bridge-actions"
+        val adapter = A2UIProtocolAdapter(A2UICatalogTestFixtures.withFunctions(catalogId, mapOf("actionBridgeVoid" to "void")))
+        A2UICatalogTestFixtures.bindLocal(catalogId, "actionBridgeVoid", "void|sync")
         adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
-            "surfaceId" to "native-real", "catalogId" to "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "surfaceId" to "native-real", "catalogId" to catalogId,
             "dataModel" to mapOf("value" to "before"),
         )))
         adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
             "surfaceId" to "native-real", "components" to listOf(
-                mapOf("id" to "button", "component" to "Button", "child" to "label", "action" to mapOf(
-                    "functionCall" to mapOf("@call" to name, "args" to mapOf("value" to mapOf("@path" to "/value"))),
+                mapOf("id" to "root", "component" to "Button", "child" to "label", "action" to mapOf(
+                    "functionCall" to mapOf("@call" to name,
+                        "catalogId" to if (name == "openUrl") com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID else catalogId,
+                        "args" to mapOf((if (name == "openUrl") "url" else "value") to mapOf("@path" to "/value"))),
                 )),
                 mapOf("id" to "label", "component" to "Text", "text" to "Run"),
             ),
@@ -37,6 +41,10 @@ class A2UIActionBridgeDispatchTest {
             }
         }
         val bridge = A2UIDSLBridge(instance, native).apply { protocolAdapter = adapter }
+        adapter.customFunctionInvoker = { function, args, spec ->
+            native.toNative(if (function == "openUrl") A2UINativeMethod.EXECUTE_FUNCTION_CALL else A2UINativeMethod.INVOKE_CUSTOM_FUNCTION,
+                instance, function, args, spec, null, null)
+        }
         var forwarded = 0
         A2UIBridgeManager.registerNativeBridge(instance, native)
         A2UIBridgeManager.registerDslBridge(instance, bridge)
@@ -44,13 +52,14 @@ class A2UIActionBridgeDispatchTest {
             bridge.onAction = { _, _, action ->
                 if (!A2UIBridgeManager.tryHandleFunctionCall(instance, action)) forwarded++
             }
-            adapter.updateDataModelValue("value", "latest")
+            val latest = if (name == "openUrl") "https://a2ui.org/latest" else "latest"
+            adapter.updateDataModelValue("value", latest)
             bridge.handleViewClick(adapter.getActionTags().single())
             val execution = commands.filter { it.first == nativeMethod }.single()
             assertEquals(name, execution.second[1])
-            assertEquals("latest", JSONObject(execution.second[2] as String).optString("value"))
+            assertEquals(latest, JSONObject(execution.second[2] as String).optString(if (name == "openUrl") "url" else "value"))
             assertEquals(1, commands.count { it.first == nativeMethod })
-            assertEquals(1, commands.count { it.first == A2UINativeMethod.FLUSH_UI_TASKS })
+            assertEquals(0, commands.count { it.first == A2UINativeMethod.FLUSH_UI_TASKS })
             assertEquals(0, forwarded)
             assertFalse(commands.any { it.first == A2UINativeMethod.ACTION_CALLBACK })
         } finally {

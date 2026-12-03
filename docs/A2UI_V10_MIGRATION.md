@@ -200,8 +200,12 @@ v1.0 允许同一 surface 在不同组件 / 不同 `@call` 调用点切换 catal
 }
 ```
 
-- **lookup 规则**：优先 `catalogId + name` 精确命中，再 fallback 到 `name only` global 注册表。
-- **组合约束**：若宿主在 `A2UICatalogDescriptorRegistry` 注册过 `allowedParents` / `allowedChildren`，renderer 会在 CREATE 时做结构校验；违反的单组件 skip，其余照常 render。
+- **lookup 规则**：组件自身 `@catalogId` → surface 默认 `catalogId` → 失败；函数自身 `catalogId` → surface 默认 `catalogId` → 失败。1.0 使用精确 `(catalogId, name)`，显式 ID 无效不回退，禁止 `name only` global fallback；普通函数不继承组件的 catalog override。
+- **客户端能力**：实例级 `capability/A2UICapabilityRegistry.register(catalogId, components: Set<String>, functions: Set<String>)` 只建立 ID 到成员名集合的映射，不建立 Catalog 契约类、不加载或解析文档、不执行 schema/属性/参数契约校验、不生成 bundled schema。原生组件用 `registerCatalogRenderView` 精确绑定；函数用 `registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = sync, handler)`，不接受 schema，`returnType` 仅 native 解码。
+- **能力导出**：核心入口 `getRendererCapabilities()` 无参数、无 `includeInline`；导出 `1.0.supportedCatalogIds`，不携带 Catalog 文档或 `inlineCatalogs`，内部成员名映射不是新的传输契约对象。
+- **组合约束**：根 `catalogs/` 仅供服务端生成和离线严格测试，父子组合、属性与参数合法性由该侧保证。旧客户端父子约束描述库及其 CREATE 阶段按契约跳过组件的策略已删除；不要恢复运行时约束库。消息流解析、树构建/循环保护、生命周期和本地调用权限/可信激活仍保留。
+
+以上现行能力映射设计替代此前 JSON-only 客户端加载/校验方案；完整边界见 [`A2UI_CATALOG_RUNTIME_DESIGN.md`](A2UI_CATALOG_RUNTIME_DESIGN.md)。历史 Golden 接受结果不因本次架构迁移重置。
 
 ## 8. 迁移 checklist（下发侧）
 

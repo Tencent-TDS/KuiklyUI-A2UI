@@ -16,6 +16,7 @@
 import com.tencent.kuikly.a2ui.bridge.a2uiRespondToRpc as respondToRpc
 import com.tencent.kuikly.a2ui.bridge.a2uiFailRpc as failRpc
 import com.tencent.kuikly.a2ui.bridge.a2uiInvokeAgentFunction as invokeAgentFunction
+import com.tencent.kuikly.a2ui.bridge.a2uiInvokeAgentFunctionWithCatalog as invokeAgentFunctionWithCatalog
 import com.tencent.kuikly.a2ui.bridge.a2uiSetRendererFunctionHandler as setRendererFunctionHandler
 import com.tencent.kuikly.a2ui.bridge.a2uiRemoveRendererFunctionHandler as removeRendererFunctionHandler
 import kotlinx.cinterop.ByteVar
@@ -42,6 +43,14 @@ public fun a2uiInvokeAgentFunction(
     timeoutMs: Long, callbackCtx: COpaquePointer?,
     onComplete: CPointer<CFunction<(COpaquePointer?, CPointer<ByteVar>?) -> Unit>>?
 ): String? = invokeAgentFunction(instanceId, surfaceId, name, argsJson, timeoutMs, callbackCtx, onComplete)
+
+@OptIn(ExperimentalForeignApi::class)
+public fun a2uiInvokeAgentFunctionWithCatalog(
+    instanceId: String, surfaceId: String, name: String, argsJson: String,
+    timeoutMs: Long, catalogId: String, callbackCtx: COpaquePointer?,
+    onComplete: CPointer<CFunction<(COpaquePointer?, CPointer<ByteVar>?) -> Unit>>?
+): String? = invokeAgentFunctionWithCatalog(instanceId, surfaceId, name, argsJson,
+    timeoutMs, catalogId, callbackCtx, onComplete)
 
 @OptIn(ExperimentalForeignApi::class)
 public fun a2uiSetRendererFunctionHandler(

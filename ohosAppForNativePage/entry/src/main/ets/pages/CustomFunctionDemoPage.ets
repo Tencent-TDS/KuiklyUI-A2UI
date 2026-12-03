@@ -14,7 +14,7 @@
  */
 
 import { router } from '@kit.ArkUI';
-import { registerA2UICustomFunction, registerA2UICatalogFunction, A2UICustomFunctionHandler } from '@kuikly-a2ui-open/render';
+import { registerA2UICustomFunction, registerA2UICatalogFunctionImplementation, A2UICustomFunctionHandler } from '@kuikly-a2ui-open/render';
 
 export function installCustomFunctionDemo(): void {
   registerDemoFunction('getGreeting', 'string', 'sync', (args) => {
@@ -49,45 +49,11 @@ export function installCustomFunctionDemo(): void {
     const status = (args['status'] as string) ?? 'unknown';
     return `项目「${name}」当前状态: ${status}，共 ${count} 个任务`;
   });
-  registerA2UICatalogFunction(
-    'fetchUser',
-    'custom_functions_catalog_v1_0.json',
-    '{"returnType":"object","invokeMode":"sync","allowedCallers":"agentOnly","args":{"type":"object","properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}',
-    null
-  );
 }
 
 function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
-  let argsSchema: string;
-  switch (name) {
-    case 'getGreeting':
-      argsSchema = '{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}';
-      break;
-    case 'formatPhone':
-      argsSchema = '{"type":"object","properties":{"phone":{"type":"string"}},"required":["phone"],"additionalProperties":false}';
-      break;
-    case 'isVip':
-      argsSchema = '{"type":"object","properties":{"level":{"type":"number"}},"required":["level"],"additionalProperties":false}';
-      break;
-    case 'calculateDiscount':
-      argsSchema = '{"type":"object","properties":{"price":{"type":"number"},"rate":{"type":"number"}},"required":["price","rate"],"additionalProperties":false}';
-      break;
-    case 'logEvent':
-      argsSchema = '{"type":"object","properties":{"event":{"type":"string"},"data":{"type":"string"}},"required":["event"],"additionalProperties":false}';
-      break;
-    case 'buildSummary':
-      argsSchema = '{"type":"object","properties":{"name":{"type":"string"},"count":{"type":"number"},"status":{"type":"string"}},"required":["name","count","status"],"additionalProperties":false}';
-      break;
-    default:
-      throw new Error(`Unknown custom demo function: ${name}`);
-  }
   registerA2UICustomFunction(name, returnType, invokeMode, handler);
-  registerA2UICatalogFunction(
-    name,
-    'custom_functions_catalog_v1_0.json',
-    `{"returnType":"${returnType}","invokeMode":"${invokeMode}","allowedCallers":"rendererOrAgent","requiresUserActivation":false,"args":${argsSchema}}`,
-    handler
-  );
+  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
 }
 
 /**

@@ -105,7 +105,8 @@ class A2UIDSLBridge(
      *   (e.g. `A2UISurfaceDSLView`) owns the pager lifecycle. All platform dispatch
      *   happens through the Module channel in this mode.
      */
-    private val externalHost: A2UIHost? = null
+    private val externalHost: A2UIHost? = null,
+    val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
 ) {
     /** The A2UIPager instance created internally (legacy path only) */
     private var pager: A2UIPager? = null
@@ -411,7 +412,7 @@ class A2UIDSLBridge(
         }
 
         // Create stream parser
-        streamParser = A2UIStreamParser()
+        streamParser = A2UIStreamParser(catalogs)
         protocolAdapter = streamParser?.protocolAdapter
 
         // Wire the protocol adapter's expression-time custom function invoker.
@@ -421,6 +422,10 @@ class A2UIDSLBridge(
         // See A2UINativeMethod.INVOKE_CUSTOM_FUNCTION for the wire contract.
         protocolAdapter?.customFunctionInvoker = { name, argsJson, spec ->
             invokeCustomFunctionOnNative(name, argsJson, spec)
+        }
+        protocolAdapter?.onAsyncMessages = { messages ->
+            messages.forEach(::handleMessage)
+            applier?.performLayout()
         }
 
         // Set up stream parser listener
@@ -621,6 +626,17 @@ class A2UIDSLBridge(
      *       VOID descriptors; VOID functions never reach expression paths.
      */
     private fun invokeCustomFunctionOnNative(name: String, argsJson: String, spec: String): Any? {
+        if (name == "openUrl") {
+            if (externalHost == null) {
+                val transport = nativeBridge ?: error("Native function transport is not installed")
+                transport.toNative(A2UINativeMethod.EXECUTE_FUNCTION_CALL, instanceId, name, argsJson, null, null, null)
+            } else {
+                com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.dispatchToA2UIBridgeModule(
+                    externalHost.hostPagerId, "executeFunctionCall", "$name\n$argsJson", 1,
+                )
+            }
+            return null
+        }
         return if (externalHost == null) {
             // Native-page: direct per-surface NativeBridge round-trip.
             // `nativeBridge` is contractually non-null in this mode (see
@@ -636,8 +652,8 @@ class A2UIDSLBridge(
                     null,
                     null
                 )
-            } catch (_: Exception) {
-                null
+            } catch (error: Exception) {
+                throw IllegalStateException("Native function '$name' failed", error)
             }
         } else {
             // Kuikly-page-embedded: standard Module channel. Payload shape

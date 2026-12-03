@@ -6,7 +6,7 @@
       "version": "1.0",
       "createSurface": {
         "surfaceId": "cf-num-1",
-        "catalogId": "custom_functions_catalog_v1_0.json"
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
       }
     },
     {
@@ -51,10 +51,16 @@
             "id": "price",
             "component": "Text",
             "text": {
-              "@call": "formatString",
+              "@call": "calculateDiscount",
               "args": {
-                "value": "### ${calculateDiscount(price:${/originalPrice}, rate:${/discountRate})}"
-              }
+                "price": {
+                  "@path": "/originalPrice"
+                },
+                "rate": {
+                  "@path": "/discountRate"
+                }
+              },
+              "catalogId": "custom_functions_catalog_v1_0.json"
             }
           }
         ]

@@ -176,12 +176,6 @@ class CustomFunctionDemoActivity : AppCompatActivity() {
                 val status = args.optString("status", "unknown")
                 "项目「$name」当前状态: $status，共 $count 个任务"
             }
-            A2UISurfaceView.registerCatalogFunction(
-                name = "fetchUser",
-                catalogId = "custom_functions_catalog_v1_0.json",
-                definitionJson = """{"returnType":"object","invokeMode":"sync","allowedCallers":"agentOnly","args":{"type":"object","properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}""",
-                handler = null
-            )
             Log.i(TAG, "All custom functions registered")
         }
 
@@ -191,21 +185,8 @@ class CustomFunctionDemoActivity : AppCompatActivity() {
             invokeMode: String,
             handler: (org.json.JSONObject) -> Any?
         ) {
-            val argsSchema = when (name) {
-                "getGreeting" -> """{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}"""
-                "formatPhone" -> """{"type":"object","properties":{"phone":{"type":"string"}},"required":["phone"],"additionalProperties":false}"""
-                "isVip" -> """{"type":"object","properties":{"level":{"type":"number"}},"required":["level"],"additionalProperties":false}"""
-                "calculateDiscount" -> """{"type":"object","properties":{"price":{"type":"number"},"rate":{"type":"number"}},"required":["price","rate"],"additionalProperties":false}"""
-                "logEvent" -> """{"type":"object","properties":{"event":{"type":"string"},"data":{"type":"string"}},"required":["event"],"additionalProperties":false}"""
-                "buildSummary" -> """{"type":"object","properties":{"name":{"type":"string"},"count":{"type":"number"},"status":{"type":"string"}},"required":["name","count","status"],"additionalProperties":false}"""
-                else -> error("Unknown custom demo function: $name")
-            }
             A2UISurfaceView.registerCustomFunction(name, returnType, invokeMode) { args -> handler(args) }
-            A2UISurfaceView.registerCatalogFunction(
-                name = name,
-                catalogId = "custom_functions_catalog_v1_0.json",
-                definitionJson = """{"returnType":"$returnType","invokeMode":"$invokeMode","allowedCallers":"rendererOrAgent","requiresUserActivation":false,"args":$argsSchema}"""
-            ) { args -> handler(args) }
+            A2UISurfaceView.registerCatalogFunctionImplementation("custom_functions_catalog_v1_0.json", name, returnType, invokeMode) { args -> handler(args) }
         }
     }
 

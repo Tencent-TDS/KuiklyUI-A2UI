@@ -1,6 +1,6 @@
 {
   "name": "PR-6 Bidirectional RPC",
-  "description": "A2UI v1.0 bidirectional RPC showcase. The agent (1) renders a button whose action is 'callAgentFunction:fetchUser' and (2) immediately asks the renderer to run 'openUrl' via callRendererFunction. In the matching test harness, the host inspects both envelopes and replies with rendererFunctionResponse / agentFunctionResponse to close each loop.",
+  "description": "A2UI 1.0 bidirectional RPC: a basic surface button explicitly invokes schema-only fetchUser in the custom function catalog; its renderer-originated call is forwarded to the agent. The agent also calls getGreeting, which allows rendererOrAgent. The host supplies matching responses during the interactive roundtrip.",
   "messages": [
     {
       "version": "1.0",
@@ -20,7 +20,7 @@
           {
             "id": "root",
             "component": "Column",
-            "children": ["title", "status-line", "fetch-btn"]
+            "children": ["title", "status_line", "fetch_btn"]
           },
           {
             "id": "title",
@@ -29,22 +29,26 @@
             "text": "PR-6 bidirectional RPC"
           },
           {
-            "id": "status-line",
+            "id": "status_line",
             "component": "Text",
-            "text": {
-              "@path": "/status"
-            }
+            "text": {"@path": "/status"}
           },
           {
-            "id": "fetch-btn-text",
+            "id": "fetch_btn_text",
             "component": "Text",
             "text": "Fetch user from agent"
           },
           {
-            "id": "fetch-btn",
+            "id": "fetch_btn",
             "component": "Button",
-            "child": "fetch-btn-text",
-            "action": {"event":{"name":"fetchUser","context":{"id":42}}}
+            "child": "fetch_btn_text",
+            "action": {
+              "functionCall": {
+                "@call": "fetchUser",
+                "catalogId": "custom_functions_catalog_v1_0.json",
+                "args": {"id": 42}
+              }
+            }
           }
         ]
       }
@@ -53,23 +57,11 @@
       "version": "1.0",
       "callRendererFunction": {
         "surfaceId": "pr6-rpc-surface",
-        "functionCallId": "demo-req-openpage-0001",
+        "functionCallId": "demo_req_greeting_0001",
         "callFunction": {
-          "@call": "openUrl",
-          "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
-          "args": {
-            "url": "https://a2ui.org/profile"
-          }
-        }
-      }
-    },
-    {
-      "version": "1.0",
-      "agentFunctionResponse": {
-        "functionCallId": "demo-req-fetchuser-reply-0001",
-        "value": {
-          "name": "Alice",
-          "level": "gold"
+          "@call": "getGreeting",
+          "catalogId": "custom_functions_catalog_v1_0.json",
+          "args": {"name": "Alice"}
         }
       }
     }

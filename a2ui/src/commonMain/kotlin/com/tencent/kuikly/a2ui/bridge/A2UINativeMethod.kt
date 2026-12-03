@@ -202,4 +202,8 @@ object A2UIKotlinMethod {
      * args: instanceId (unused), name.
      */
     const val UNREGISTER_ICON = 15
+
+    /** Bind a catalog component to a native render name. args: instanceId, bindingJson. */
+    const val REGISTER_CATALOG_VIEW = 19
+    const val UNREGISTER_CATALOG_VIEW = 21
 }

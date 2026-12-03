@@ -189,7 +189,7 @@ class A2UIRpcDemoViewController: UIViewController {
     /// component. The demo's point is the RPC roundtrip, not the UI
     /// tree, so we keep this deliberately tiny.
     private static let initialCreateSurfaceEnvelope: String = """
-    {"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ios","catalogId":"custom_functions_catalog_v1_0.json"}}
+    {"version":"1.0","createSurface":{"surfaceId":"rpc-demo-native-ios","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}}
     {"version":"1.0","updateComponents":{"surfaceId":"rpc-demo-native-ios","components":[{"id":"root","component":"Column","children":["hint"]},{"id":"hint","component":"Text","text":"Tap a button below to trigger an RPC."}]}}
     """
 
@@ -240,6 +240,14 @@ class A2UIRpcDemoViewController: UIViewController {
             }
         }
 
+        A2UISurfaceView.registerCatalogFunction(
+            catalogId: "custom_functions_catalog_v1_0.json", name: "getGreeting", returnType: "string",
+            allowedCallers: "rendererOrAgent", hasLocalImplementation: true
+        )
+        A2UISurfaceView.registerCatalogFunction(
+            catalogId: "custom_functions_catalog_v1_0.json", name: "fetchUser", returnType: "object",
+            allowedCallers: "rendererOnly"
+        )
         // Bootstrap the Kotlin core for this surface.
         surfaceView.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
 
@@ -264,6 +272,8 @@ class A2UIRpcDemoViewController: UIViewController {
         // Prevent late Kotlin dispatcher callbacks from firing into a
         // torn-down VC. Idempotent — safe to call with a nil bridge.
         A2UIRpcBridgeAccessor.shared?.removeHandler(instanceId: surfaceView.instanceId)
+        A2UISurfaceView.unregisterCatalogFunction(name: "getGreeting", catalogId: "custom_functions_catalog_v1_0.json")
+        A2UISurfaceView.unregisterCatalogFunction(name: "fetchUser", catalogId: "custom_functions_catalog_v1_0.json")
     }
 
     // MARK: - Inbound: mock agent → renderer
@@ -351,19 +361,18 @@ class A2UIRpcDemoViewController: UIViewController {
     // MARK: - Outbound: renderer → agent
 
     @objc private func invokeAgentFetchUser() {
-        guard let bridge = rpcBridge else {
+        guard rpcBridge != nil else {
             setStatus("A2UIRpcBridge not available")
             return
         }
-        let instanceId = surfaceView.instanceId
         let argsJson = "{\"id\":42}"
         setStatus("Host -> invokeAgentFunction fetchUser")
-        let reqId = bridge.invoke(
-            instanceId: instanceId,
+        let reqId = surfaceView.invokeAgentFunction(
             surfaceId: surfaceId,
             name: "fetchUser",
             argsJson: argsJson,
-            timeoutMs: 5_000
+            timeoutMs: 5_000,
+            catalogId: "custom_functions_catalog_v1_0.json"
         ) { [weak self] responseJson in
             // Fires on the dispatcher's thread (Kuikly Context Queue).
             // Hop to main for UI work.

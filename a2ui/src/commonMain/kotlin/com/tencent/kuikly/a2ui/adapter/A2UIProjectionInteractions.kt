@@ -266,7 +266,7 @@ internal fun A2UIComponentProjection.renderChoiceSelection(
             val compDef = idToOriginalDef[compId] ?: continue
             val compTag = idToTag[compId] ?: continue
             val compType = compDef["component"] as? String ?: continue
-            val compViewName = A2UIComponentMapper.mapComponentName(compType)
+            val compViewName = resolveViewName(compType, getOriginalComponentId(compId))
 
             val updatedProps = mutableMapOf<String, Any?>()
             val skipKeys = bindingSkipKeys()
@@ -485,6 +485,9 @@ internal fun A2UIComponentProjection.getTabsIdForHeaderTag(headerTag: Int): Stri
 internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val modalDef = modalDefinitions[modalId] ?: return messages
+        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
+            if (!isReachableFromRoot(modalId) || !hasCompleteTemplate(modalDef.contentId)) return messages
+        }
 
         val surfaceId = currentSurfaceId
         val createdTags = mutableListOf<Pair<Int, Int>>()
@@ -669,15 +672,7 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
         tagToComponentName[tag] = componentType
 
         val isKuiklyComponent = KuiklyComponentMapper.isKuiklyComponent(componentType)
-        val viewName = if (isKuiklyComponent) {
-            KuiklyComponentMapper.mapComponentName(componentType)
-        } else if (componentType == "TextField") {
-            // TextField viewName depends on variant: longText -> KRTextAreaView (multi-line)
-            val variant = def["variant"] as? String
-            A2UIComponentMapper.mapTextFieldViewName(variant)
-        } else {
-            A2UIComponentMapper.mapComponentName(componentType)
-        }
+        val viewName = resolveViewName(componentType, compId)
         val propertyPlan = planProperties(componentType, def, kuikly = isKuiklyComponent)
         val props = commitProperties(propertyPlan)
 
@@ -864,7 +859,8 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
             createdTags.add(tag to parentTag)
         }
 
-        val children = getChildrenIds(def)
+        val inlineTemplateId = getInlineChildListBinding(def)?.second
+        val children = getChildrenIds(def).filter { it != inlineTemplateId }
         for ((childIndex, childId) in children.withIndex()) {
             buildModalContentSubtree(childId, tag, childIndex, surfaceId, createdTags, messages)
         }

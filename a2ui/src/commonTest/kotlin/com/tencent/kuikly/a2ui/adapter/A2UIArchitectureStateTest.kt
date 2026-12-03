@@ -66,7 +66,7 @@ class A2UIArchitectureStateTest {
     }
 
     @Test
-    fun resetRetainsOnlyTheExistingCompatibilityScope() {
+    fun resetClearsSurfaceFactsButPreservesHostTheme() {
         val model = A2UISurfaceModel()
         model.rememberDefinition("text", mapOf("component" to "Text"))
         model.rememberCatalog("text", "catalog")
@@ -79,6 +79,8 @@ class A2UIArchitectureStateTest {
         assertEquals("", model.surfaceId)
         assertFalse(model.sendDataModel)
         assertEquals("#123456", model.primaryColor)
-        assertTrue(model.definitions.containsKey("text"))
+        assertTrue(model.definitions.isEmpty())
+        assertTrue(model.originalParents.isEmpty())
+        assertTrue(model.currentParents.isEmpty())
     }
 }

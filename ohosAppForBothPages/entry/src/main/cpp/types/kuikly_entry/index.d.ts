@@ -6,7 +6,9 @@ export const initKuikly: () => number;
 // A2UI registry writers (Kuikly-page mode) — forward straight into the
 // KMP-side global registries via api->kotlin.root.a2ui…() in napi_init.cpp.
 export const a2uiRegisterCustomFunction: (name: string, spec: string) => void;
-export const a2uiUnregisterCustomFunction: (name: string) => void;
+export const a2uiUnregisterCustomFunction: (nameOrBindingJson: string) => void;
+export const a2uiRegisterCatalogView: (bindingJson: string) => void;
+export const a2uiUnregisterCatalogView: (bindingJson: string) => void;
 export const a2uiRegisterCustomView: (viewName: string) => void;
 export const a2uiUnregisterCustomView: (viewName: string) => void;
 export const a2uiRegisterIcon: (name: string, uri: string) => void;
@@ -28,6 +30,15 @@ export const a2uiNotifyCustomViewResize: (pagerId: string, nativeRef: number, wi
 // synchronous dispatch failure (unknown instance / stream still v0.9).
 export const a2uiRespondToRpc: (instanceId: string, surfaceId: string, requestId: string, resultJson: string) => void;
 export const a2uiFailRpc: (instanceId: string, surfaceId: string, requestId: string, code: string, message: string, detailsJson: string) => void;
+export const a2uiInvokeAgentFunctionWithCatalog: (
+    instanceId: string,
+    surfaceId: string,
+    name: string,
+    argsJson: string,
+    timeoutMs: number,
+    catalogId: string,
+    onComplete: (responseJson: string) => void
+) => string;
 export const a2uiInvokeAgentFunction: (
     instanceId: string,
     surfaceId: string,

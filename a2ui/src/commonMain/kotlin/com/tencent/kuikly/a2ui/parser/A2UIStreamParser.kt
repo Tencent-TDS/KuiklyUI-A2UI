@@ -41,7 +41,9 @@ import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
  * Messages are emitted as soon as they are fully parsed, enabling
  * progressive/incremental rendering.
  */
-class A2UIStreamParser {
+class A2UIStreamParser(
+    catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled(),
+) {
 
     private val buffer = StringBuilder()
     private var listener: A2UIStreamListener? = null
@@ -52,7 +54,7 @@ class A2UIStreamParser {
     private var streamStarted = false
 
     /** Protocol adapter for standard v0.9 format */
-    val protocolAdapter = A2UIProtocolAdapter()
+    val protocolAdapter = A2UIProtocolAdapter(catalogs)
 
     /** Whether we've detected the message format */
     private var formatDetected = false

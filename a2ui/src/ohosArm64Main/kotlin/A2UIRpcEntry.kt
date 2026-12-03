@@ -44,6 +44,14 @@ public fun a2uiInvokeAgentFunction(
 ): String? = invokeAgentFunction(instanceId, surfaceId, name, argsJson, timeoutMs, callbackCtx, onComplete)
 
 @OptIn(ExperimentalForeignApi::class)
+public fun a2uiInvokeAgentFunctionWithCatalog(
+    instanceId: String, surfaceId: String, name: String, argsJson: String,
+    timeoutMs: Long, catalogId: String, callbackCtx: COpaquePointer?,
+    onComplete: CPointer<CFunction<(COpaquePointer?, CPointer<ByteVar>?) -> Unit>>?
+): String? = com.tencent.kuikly.a2ui.bridge.a2uiInvokeAgentFunctionWithCatalog(
+    instanceId, surfaceId, name, argsJson, timeoutMs, catalogId, callbackCtx, onComplete)
+
+@OptIn(ExperimentalForeignApi::class)
 public fun a2uiSetRendererFunctionHandler(
     instanceId: String, callbackCtx: COpaquePointer?,
     onCall: CPointer<CFunction<(COpaquePointer?, CPointer<ByteVar>?) -> Unit>>?

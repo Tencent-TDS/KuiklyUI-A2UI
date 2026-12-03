@@ -182,12 +182,6 @@ class CustomFunctionDemoViewController: UIViewController, UITableViewDataSource,
             return "项目「\(name)」当前状态: \(status)，共 \(count) 个任务"
         }
 
-        A2UISurfaceView.registerCatalogFunction(
-            name: "fetchUser",
-            catalogId: "custom_functions_catalog_v1_0.json",
-            definitionJson: #"{"returnType":"object","invokeMode":"sync","allowedCallers":"agentOnly","args":{"type":"object","properties":{"id":{"type":"number"}},"required":["id"],"additionalProperties":false}}"#,
-            handler: nil
-        )
         print("[CustomFunction] All custom functions registered")
     }
 
@@ -197,30 +191,8 @@ class CustomFunctionDemoViewController: UIViewController, UITableViewDataSource,
         invokeMode: String,
         handler: @escaping A2UISurfaceView.Handler
     ) {
-        let argsSchema: String
-        switch name {
-        case "getGreeting":
-            argsSchema = #"{"type":"object","properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}"#
-        case "formatPhone":
-            argsSchema = #"{"type":"object","properties":{"phone":{"type":"string"}},"required":["phone"],"additionalProperties":false}"#
-        case "isVip":
-            argsSchema = #"{"type":"object","properties":{"level":{"type":"number"}},"required":["level"],"additionalProperties":false}"#
-        case "calculateDiscount":
-            argsSchema = #"{"type":"object","properties":{"price":{"type":"number"},"rate":{"type":"number"}},"required":["price","rate"],"additionalProperties":false}"#
-        case "logEvent":
-            argsSchema = #"{"type":"object","properties":{"event":{"type":"string"},"data":{"type":"string"}},"required":["event"],"additionalProperties":false}"#
-        case "buildSummary":
-            argsSchema = #"{"type":"object","properties":{"name":{"type":"string"},"count":{"type":"number"},"status":{"type":"string"}},"required":["name","count","status"],"additionalProperties":false}"#
-        default:
-            preconditionFailure("Unknown custom demo function: \(name)")
-        }
         A2UISurfaceView.registerCustomFunction(name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
-        A2UISurfaceView.registerCatalogFunction(
-            name: name,
-            catalogId: "custom_functions_catalog_v1_0.json",
-            definitionJson: #"{"returnType":"\#(returnType)","invokeMode":"\#(invokeMode)","allowedCallers":"rendererOrAgent","requiresUserActivation":false,"args":\#(argsSchema)}"#,
-            handler: handler
-        )
+        A2UISurfaceView.registerCatalogFunctionImplementation(catalogId: "custom_functions_catalog_v1_0.json", name: name, returnType: returnType, invokeMode: invokeMode, handler: handler)
     }
 
     // MARK: - Table View Setup

@@ -22,8 +22,8 @@ import {
   KuiklyRenderCallback
 } from '@kuikly-open/render';
 import {
-  registerA2UICustomRenderView,
-  unregisterA2UICustomRenderView,
+  registerA2UICatalogRenderView,
+  unregisterA2UICatalogRenderView,
   A2UICustomViewSize
 } from '@kuikly-a2ui-open/render';
 
@@ -31,7 +31,7 @@ import {
  * KuiklyPageCustomComponentDemoPage — custom render-view demo list page.
  *
  * Mirrors [CustomComponentDemoActivity] on Android. Registers two custom
- * render views globally through `registerA2UICustomRenderView` on appear,
+ * render views globally through `registerA2UICatalogRenderView` on appear,
  * unregisters on disappear. Tapping an entry navigates to
  * `A2UIComponentTestPage` with `rootDir=a2ui_custom_components`.
  *
@@ -79,7 +79,7 @@ const GROUPS: ComponentGroup[] = [
     new ComponentEntry(
       '01_web_view',
       'A2UIWeb → WebView',
-      '自定义 WebView 组件，支持 source 属性加载网页。演示通过 registerA2UICustomRenderView 注册自定义组件。',
+      '自定义 WebView 组件，支持 source 属性加载网页。演示通过 registerA2UICatalogRenderView 注册自定义组件。',
       '#E91E63'
     )
   ]),
@@ -98,12 +98,14 @@ const GROUPS: ComponentGroup[] = [
 struct KuiklyPageCustomComponentDemoPage {
 
   aboutToAppear(): void {
-    registerA2UICustomRenderView(
+    registerA2UICatalogRenderView(
+      'custom_components_catalog_v1_0.json',
       'A2UIWeb',
       (): KuiklyRenderBaseView => new A2UIWebRenderView(),
       (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 240 })
     );
-    registerA2UICustomRenderView(
+    registerA2UICatalogRenderView(
+      'custom_components_catalog_v1_0.json',
       'MyA2UIView',
       (): KuiklyRenderBaseView => new MyA2UIRenderView(),
       (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 200 })
@@ -111,8 +113,8 @@ struct KuiklyPageCustomComponentDemoPage {
   }
 
   aboutToDisappear(): void {
-    unregisterA2UICustomRenderView('A2UIWeb');
-    unregisterA2UICustomRenderView('MyA2UIView');
+    unregisterA2UICatalogRenderView('custom_components_catalog_v1_0.json', 'A2UIWeb');
+    unregisterA2UICatalogRenderView('custom_components_catalog_v1_0.json', 'MyA2UIView');
   }
 
   private openTest(entry: ComponentEntry): void {

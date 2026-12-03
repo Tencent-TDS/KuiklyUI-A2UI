@@ -30,9 +30,11 @@ enum class A2UIFunctionReturnType {
     NUMBER,
     ARRAY,
     OBJECT,
+    ANY,
+    VALIDATION_RESULT,
     VOID;
 
-    fun toWire(): String = name.lowercase()
+    fun toWire(): String = if (this == VALIDATION_RESULT) "validationResult" else name.lowercase()
 
     companion object {
         fun fromWire(s: String?): A2UIFunctionReturnType? = when (s?.lowercase()) {
@@ -41,6 +43,8 @@ enum class A2UIFunctionReturnType {
             "number", "int", "float", "double" -> NUMBER
             "array", "list" -> ARRAY
             "object" -> OBJECT
+            "any" -> ANY
+            "validationresult", "validation_result" -> VALIDATION_RESULT
             "void", "unit", "null", "none" -> VOID
             else -> null
         }
@@ -90,55 +94,36 @@ data class A2UICustomFunctionDescriptor(
      * functions coming from different catalogs (see PR-8 of the v1.0
      * upgrade). `null` means "global / no catalog" — the pre-PR-8 behaviour.
      *
-     * Lookup rules in [A2UICustomFunctionRegistry]:
-     *   * If the FunctionCall site supplies a `catalogId`, we first try
-     *     the exact `(catalogId, name)` descriptor.
-     *   * If that misses, we fall back to the name-only descriptor
-     *     (registered with `catalogId == null`). This preserves v0.9
-     *     call sites and allows a catalog to shadow a global function
-     *     without disturbing other catalogs.
+     * Legacy v0.9 [A2UICustomFunctionRegistry.lookup] first tries an exact
+     * `(catalogId, name)` descriptor, then falls back to the global name.
+     * Protocol v1.0 uses [A2UICustomFunctionRegistry.lookupExact] only and
+     * never falls back across catalog identities.
      */
     val catalogId: String? = null,
     val allowedCallers: String? = null,
     val requiresUserActivation: Boolean = false,
-    val argumentTypes: Map<String, String> = emptyMap(),
-    val requiredArguments: Set<String> = emptySet(),
-    val allowAdditionalArguments: Boolean = true,
+    val hasLocalImplementation: Boolean = true,
 ) {
-    fun validateArguments(args: Map<String, Any?>): String? {
-        val missing = requiredArguments.firstOrNull { !args.containsKey(it) }
-        if (missing != null) return "Missing required argument '$missing'"
-        if (!allowAdditionalArguments) {
-            val unknown = args.keys.firstOrNull { it !in argumentTypes }
-            if (unknown != null) return "Unknown argument '$unknown'"
+    fun permissionError(caller: String, userActivated: Boolean): String? {
+        if (caller !in setOf("renderer", "agent")) return "Unknown caller '$caller'"
+        val allowed = allowedCallers ?: "rendererOnly"
+        if (allowed !in setOf("rendererOnly", "agentOnly", "rendererOrAgent")) return "Unknown caller policy '$allowed'"
+        if (allowed == "rendererOnly" && caller != "renderer" || allowed == "agentOnly" && caller != "agent") {
+            return "Caller '$caller' is not allowed for '$name'"
         }
-        for ((key, type) in argumentTypes) {
-            if (!args.containsKey(key)) continue
-            val value = args[key]
-            val valid = when (type) {
-                "string" -> value is String
-                "number" -> value is Number && value.toDouble().isFinite()
-                "integer" -> value is Number && value.toDouble().isFinite() && value.toDouble() % 1.0 == 0.0
-                "boolean" -> value is Boolean
-                "object" -> value is Map<*, *>
-                "array" -> value is List<*>
-                "null" -> value == null
-                else -> false
-            }
-            if (!valid) return "Argument '$key' must be $type"
-        }
+        if (requiresUserActivation && !userActivated) return "Function '$name' requires user activation"
         return null
     }
 
-    /**
-     * Encode the metadata into the wire format used across the Native ↔ Kotlin
-     * boundary: `"returnType|invokeMode"`, e.g. `"string|sync"`, `"void|async"`.
-     *
-     * NOTE: `catalogId` is intentionally NOT serialised here — it stays on
-     * the Kotlin side as a dispatch hint. The native handler table is still
-     * keyed by function name.
-     */
-    fun toSpec(): String = "${returnType.toWire()}|${invokeMode.toWire()}"
+    /** Catalog-qualified specs retain exact identity across the native boundary. */
+    fun toSpec(): String {
+        if (catalogId.isNullOrEmpty()) return "${returnType.toWire()}|${invokeMode.toWire()}"
+        return JSONObject().put("name", name).put("catalogId", catalogId)
+            .put("returnType", returnType.toWire()).put("invokeMode", invokeMode.toWire())
+            .put("allowedCallers", allowedCallers ?: "rendererOnly")
+            .put("requiresUserActivation", requiresUserActivation)
+            .put("hasLocalImplementation", hasLocalImplementation).toString()
+    }
 
     companion object {
         /**
@@ -151,46 +136,17 @@ data class A2UICustomFunctionDescriptor(
                 return try {
                     val json = JSONObject(spec)
                     val rt = A2UIFunctionReturnType.fromWire(json.optString("returnType")) ?: return null
-                    val catalog = json.optString("catalogId").takeIf { it.isNotBlank() } ?: return null
-                    val callers = json.optString("allowedCallers").takeIf {
+                    val catalog = json.optString("catalogId").takeIf { it.isNotBlank() }
+                    val callers = json.optString("allowedCallers", "rendererOnly").takeIf {
                         it in setOf("rendererOnly", "agentOnly", "rendererOrAgent")
                     } ?: return null
-                    val mode = if (rt == A2UIFunctionReturnType.VOID) {
-                        A2UIFunctionInvokeMode.fromWire(json.optString("invokeMode"))
-                    } else A2UIFunctionInvokeMode.SYNC
-                    val functionProperties = json.optJSONObject("properties")
-                    val schema = json.optJSONObject("args") ?: functionProperties?.optJSONObject("args")
-                    val properties = schema?.optJSONObject("properties")
-                    val types = mutableMapOf<String, String>()
-                    properties?.keys()?.forEach { key ->
-                        val argument = properties.optJSONObject(key) ?: return null
-                        val reference = argument.optString("\$ref")
-                        val type = if (reference.isNotEmpty()) {
-                            when (reference) {
-                                "common_types.json#/\$defs/DynamicString" -> "string"
-                                else -> return null
-                            }
-                        } else argument.optString("type")
-                        if (type !in setOf("string", "number", "integer", "boolean", "object", "array", "null")) return null
-                        types[key] = type
-                    }
-                    val required = mutableSetOf<String>()
-                    val requiredArray = schema?.optJSONArray("required")
-                    if (requiredArray != null) {
-                        for (i in 0 until requiredArray.length()) {
-                            val key = requiredArray.optString(i) ?: return null
-                            if (key !in types) return null
-                            required += key
-                        }
-                    }
+                    val mode = if (rt == A2UIFunctionReturnType.VOID) A2UIFunctionInvokeMode.fromWire(json.optString("invokeMode"))
+                        else A2UIFunctionInvokeMode.SYNC
                     val functionName = json.optString("name", name)
-                    if (name != functionName && name != "$catalog::$functionName") return null
-                    val declaredCall = functionProperties?.optJSONObject("@call")?.optString("const")
-                    if (!declaredCall.isNullOrEmpty() && declaredCall != functionName) return null
+                    if (functionName.isBlank() || name != functionName && (catalog == null || name != "$catalog::$functionName")) return null
                     A2UICustomFunctionDescriptor(functionName, rt, mode, catalog, callers,
-                        json.optBoolean("requiresUserActivation", false), types, required,
-                        (schema?.optBoolean("additionalProperties", true) ?: true) &&
-                            (schema?.optBoolean("unevaluatedProperties", true) ?: true))
+                        json.optBoolean("requiresUserActivation", false),
+                        json.optBoolean("hasLocalImplementation", true))
                 } catch (_: Throwable) {
                     null
                 }
@@ -255,14 +211,11 @@ object A2UICustomFunctionRegistry {
      * same platform's UI thread in practice, so no extra locking is added
      * here — keeping this KMP-friendly (no `synchronized`).
      */
-    private val functions: MutableMap<String, A2UICustomFunctionDescriptor> = mutableMapOf()
+    private val functions: MutableMap<Pair<String?, String>, A2UICustomFunctionDescriptor> = mutableMapOf()
 
-    /**
-     * Build the internal map key from `(catalogId, name)`. `null` catalogId
-     * means "global / no catalog" and keys to the bare name.
-     */
-    private fun keyOf(catalogId: String?, name: String): String =
-        if (catalogId.isNullOrEmpty()) name else "$catalogId::$name"
+    /** Exact identity is independent of separators in either catalog ID or name. */
+    private fun keyOf(catalogId: String?, name: String): Pair<String?, String> =
+        catalogId?.takeIf { it.isNotEmpty() } to name
 
     /**
      * Register (or replace) a custom function's metadata. Reserved names are
@@ -274,9 +227,7 @@ object A2UICustomFunctionRegistry {
      * call-site `catalogId` at lookup time).
      */
     fun register(descriptor: A2UICustomFunctionDescriptor) {
-        if (descriptor.name in RESERVED_NAMES) {
-            return
-        }
+        if (descriptor.name.startsWith("@") || (descriptor.catalogId == null && descriptor.name in RESERVED_NAMES)) return
         functions[keyOf(descriptor.catalogId, descriptor.name)] = descriptor
     }
 
@@ -288,12 +239,9 @@ object A2UICustomFunctionRegistry {
      * can forward the catalog qualifier from `registerCustomFunction`.
      */
     fun register(name: String, spec: String, catalogId: String? = null): Boolean {
-        if (name in RESERVED_NAMES) {
-            return false
-        }
         val base = A2UICustomFunctionDescriptor.parseSpec(name, spec) ?: return false
-        if (base.name in RESERVED_NAMES) return false
         val desc = if (catalogId.isNullOrEmpty()) base else base.copy(catalogId = catalogId)
+        if (desc.name.startsWith("@") || (desc.catalogId == null && desc.name in RESERVED_NAMES)) return false
         functions[keyOf(desc.catalogId, desc.name)] = desc
         return true
     }
@@ -306,7 +254,7 @@ object A2UICustomFunctionRegistry {
      * leave `null` to remove the global/name-only descriptor.
      */
     fun unregister(name: String, catalogId: String? = null) {
-        if (name in RESERVED_NAMES) return
+        if (name.startsWith("@") || (catalogId == null && name in RESERVED_NAMES)) return
         functions.remove(keyOf(catalogId, name))
     }
 
@@ -314,11 +262,9 @@ object A2UICustomFunctionRegistry {
      * Look up a registered function by name. Returns `null` for unknown or
      * reserved names.
      *
-     * v1.0: when a FunctionCall site supplies a [catalogId], we first try
-     * the exact catalog-qualified descriptor; if that misses, we fall back
-     * to the global (name-only) descriptor. This keeps v0.9 call sites
-     * working while letting a v1.0 catalog shadow a global function
-     * surgically.
+     * Legacy v0.9 compatibility lookup: try a supplied [catalogId] first,
+     * then fall back to the global name-only descriptor. Protocol v1.0
+     * resolves functions exclusively through [lookupExact], without fallback.
      */
     fun lookup(name: String, catalogId: String? = null): A2UICustomFunctionDescriptor? {
         if (name in RESERVED_NAMES) {
@@ -330,13 +276,15 @@ object A2UICustomFunctionRegistry {
             if (exact != null) return exact
         }
         // 2) Fall back to the global/name-only descriptor.
-        return functions[name]
+        return functions[keyOf(null, name)]
     }
 
     fun lookupExact(name: String, catalogId: String): A2UICustomFunctionDescriptor? =
         functions[keyOf(catalogId, name)]?.takeIf { it.catalogId == catalogId }
 
     fun hasCatalog(catalogId: String): Boolean = functions.values.any { it.catalogId == catalogId }
+
+    fun descriptors(): List<A2UICustomFunctionDescriptor> = functions.values.toList()
 
     /**
      * Test whether the given name refers to a reserved (built-in) A2UI function.
@@ -348,7 +296,9 @@ object A2UICustomFunctionRegistry {
     /**
      * Snapshot of all registered function names — mainly for diagnostics.
      */
-    fun registeredNames(): Set<String> = functions.keys.toSet()
+    fun registeredNames(): Set<String> = functions.keys.map { (catalogId, name) ->
+        if (catalogId == null) name else "$catalogId::$name"
+    }.toSet()
 
     /**
      * Clear all registered functions. Primarily used by tests.

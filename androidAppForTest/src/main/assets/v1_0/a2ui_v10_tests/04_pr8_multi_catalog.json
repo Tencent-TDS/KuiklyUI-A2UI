@@ -1,6 +1,6 @@
 {
   "name": "PR-8 Multi-Catalog Composition",
-  "description": "A2UI v1.0 multi-catalog composition. catalogId points at the basic catalog, while two individual components opt into a custom catalog via the @catalogId component mixin. Demonstrates that lookup disambiguates custom functions / component descriptors per catalog with fallback to the global (name-only) scope.",
+  "description": "A2UI 1.0 multi-catalog composition: the surface defaults to basic; MyA2UIView and A2UIWeb explicitly select the custom component leaf catalog, while getGreeting explicitly selects the custom function leaf catalog. No global name fallback or cross-catalog interpolation is used.",
   "messages": [
     {
       "version": "1.0",
@@ -23,31 +23,30 @@
           {
             "id": "root",
             "component": "Column",
-            "children": ["name-line", "custom-badge", "web-embed"]
+            "children": ["name_line", "custom_view", "web_embed"]
           },
           {
-            "id": "name-line",
+            "id": "name_line",
             "component": "Text",
             "variant": "body",
             "text": {
-              "@path": "/user/name"
+              "@call": "getGreeting",
+              "catalogId": "custom_functions_catalog_v1_0.json",
+              "args": {"name": {"@path": "/user/name"}}
             }
           },
           {
-            "id": "custom-badge",
-            "component": "A2UIBadge",
-            "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/custom_components/catalog.json",
-            "label": {
-              "@call": "describeTier",
-              "catalogId": "https://a2ui.org/specification/v1_0/catalogs/custom_functions/catalog.json",
-              "args": {"score":{"@path":"/user/totalScore"}}
-            }
+            "id": "custom_view",
+            "component": "MyA2UIView",
+            "@catalogId": "custom_components_catalog_v1_0.json",
+            "text": "Explicit custom component catalog",
+            "textColor": "#6200EE"
           },
           {
-            "id": "web-embed",
+            "id": "web_embed",
             "component": "A2UIWeb",
-            "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/custom_components/catalog.json",
-            "url": "https://a2ui.org"
+            "@catalogId": "custom_components_catalog_v1_0.json",
+            "source": "https://a2ui.org"
           }
         ]
       }
