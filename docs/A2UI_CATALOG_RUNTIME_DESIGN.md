@@ -75,7 +75,11 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 | `sync-rules --check` | 通过，最小正负测试确认 check 不写文件或创建目录 |
 | 核心最新单测 | 201 项中 200 项通过（含精确桥接注销新增覆盖），唯一失败为 Golden 基线比较 |
 
-当前 Golden 无缺失或删除 ID，仅有 8 条快照漂移：4 条为 checks/login 初始状态（含正式 TextField 重复覆盖），4 条为正式自定义函数在数据到达前展示 handler 默认值。变化来自移除客户端 schema 拒绝路径；本次未接受或修改基线，不恢复运行时校验来迎合旧快照。历史用户批准的 Golden 接受记录仍保留，但不代表本次漂移已获接受。
+2026-12-02 验收时 Golden 无缺失或删除 ID，仅有 8 条快照漂移：4 条为 checks/login 状态（含正式 TextField 重复覆盖），4 条为正式自定义函数在数据到达前展示 handler 默认值。当时未接受或修改基线，不恢复运行时校验来迎合旧快照。
+
+2026-12-03，用户明确要求“使用当前结果覆盖旧基线”。执行 `A2UI_USE_SOURCE=true node bin/ka2ui.mjs golden --accept` 重新采集并更新全部 420 条参考快照，实际只有上述 8 条发生变化，输入语料和 0.9 兼容锁均未改变。随后 `./gradlew :a2ui:testDebugUnitTest -Pa2ui.useSource=true --console=plain` 的 201 项全部通过（失败、错误、跳过均为 0），其中 Golden 5 项全部通过；`fixtures --check` 的 436 条和 `golden --check` 的 420 条一致性检查通过，临时采集文件已自动删除。
+
+完整基线 diff 还包括表单错误提示隐藏、按钮 `touchEnable` 由 0 变 1，以及 `advanced-form-validator`/`login-form` 的 register/login action 从 null 变为可分派事件；不能只将这些变化描述为初始颜色/透明度变化。此次按用户决定接受当前行为，不表示表单校验语义、Agent 双向 RPC 或设备端问题已修复。历史批准和验收记录继续保留。
 
 设备性能尚未测试。OHOS 能力注册/注销的 CName、NAPI 与 ArkTS 声明已接通；平台验证报告确认 render HAR 构建通过，但 Native HAP 使用旧生成 header/libshared 时因新增 ABI 缺失失败。默认 Gradle 配置未启用 OHOS 目标；专用配置的离线构建另被未缓存的 `2.0.21-KBA-010-gradle76.jar` 阻塞，仍需重建并更新真实 native 产物后复验 HAP，不声明全端通过。
 

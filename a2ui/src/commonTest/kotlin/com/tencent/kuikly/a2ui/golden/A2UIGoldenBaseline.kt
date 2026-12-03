@@ -22561,7 +22561,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__textFieldBindingPath" = "email"
     "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
+    "border" = "1 solid 4291611852"
     "borderRadius" = "4"
     "height" = 44
     "padding" = 8
@@ -22572,9 +22572,11 @@ internal object A2UIGoldenBaseline {
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
+    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "Please enter a valid email address"
+    "opacity" = 0.0
+    "text" = ""
 #7 createComponent surface="test-tf-regexp" tag=8 parent=2 index=1 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -22803,7 +22805,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__textFieldBindingPath" = "formData/email"
     "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
+    "border" = "1 solid 4291611852"
     "borderRadius" = "4"
     "height" = 44
     "padding" = 8
@@ -22813,9 +22815,11 @@ internal object A2UIGoldenBaseline {
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
+    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "Invalid email format"
+    "opacity" = 0.0
+    "text" = ""
 #8 createComponent surface="gallery-advanced-validator" tag=13 parent=2 index=2 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -22910,19 +22914,21 @@ internal object A2UIGoldenBaseline {
     "borderWidth" = "1"
     "flexDirection" = "row"
     "justifyContent" = "center"
-    "opacity" = 0.4
+    "opacity" = 1.0
     "padding" = 10
     "paddingLeft" = 16
     "paddingRight" = 16
-    "touchEnable" = 0
+    "touchEnable" = 1
 #21 createComponent surface="gallery-advanced-validator" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
+    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "You must agree to terms AND provide either Email or Phone, plus a Zip code."
+    "opacity" = 0.0
+    "text" = ""
 #22 createComponent surface="gallery-advanced-validator" tag=8 parent=9 index=0 view="KRRichTextView"
   props:
     "color" = "4279900698"
@@ -22976,7 +22982,7 @@ internal object A2UIGoldenBaseline {
     "opacity" = 0.0
     "text" = ""
 #state dataModel "{\"now\":\"2025-12-15T12:00:00Z\",\"formData\":{\"email\":\"\",\"phone\":\"\",\"zip\":\"\",\"agree\":false}}"
-#state actions {"9": null}
+#state actions {"9": "{\"event\":{\"name\":\"register\",\"context\":{\"data\":{\"email\":\"\",\"phone\":\"\",\"zip\":\"\",\"agree\":false}}}}"}
 """,
         """v1_0.examples.calendar-day""" to """#0 createSurface surface="gallery-calendar-day"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
@@ -25637,19 +25643,21 @@ internal object A2UIGoldenBaseline {
     "borderWidth" = "1"
     "flexDirection" = "row"
     "justifyContent" = "center"
-    "opacity" = 0.4
+    "opacity" = 1.0
     "padding" = 10
     "paddingLeft" = 16
     "paddingRight" = 16
-    "touchEnable" = 0
+    "touchEnable" = 1
 #16 createComponent surface="gallery-login-form" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
+    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "Please fix errors before signing in"
+    "opacity" = 0.0
+    "text" = ""
 #17 createComponent surface="gallery-login-form" tag=8 parent=9 index=0 view="KRRichTextView"
   props:
     "color" = "4279900698"
@@ -25723,20 +25731,20 @@ internal object A2UIGoldenBaseline {
     "text" = "Email is required"
 #29 updateComponent surface="gallery-login-form" tag=22 view="KRRichTextView"
   props:
-    "height" = NaN
-    "opacity" = 1.0
-    "text" = "Please fix errors before signing in"
+    "height" = 0.0
+    "opacity" = 0.0
+    "text" = ""
 #30 updateComponent surface="gallery-login-form" tag=9 view="KRView"
   props:
-    "opacity" = 0.4
-    "touchEnable" = 0
+    "opacity" = 1.0
+    "touchEnable" = 1
 #31 updateComponent surface="gallery-login-form" tag=20 view="KRRichTextView"
   props:
     "height" = NaN
     "opacity" = 1.0
     "text" = "Password is required"
 #state dataModel "{\"email\":\"\",\"password\":\"\"}"
-#state actions {"14": "{\"event\":{\"name\":\"signup\",\"context\":{}}}", "9": null}
+#state actions {"14": "{\"event\":{\"name\":\"signup\",\"context\":{}}}", "9": "{\"event\":{\"name\":\"login\",\"context\":{\"email\":\"\"}}}"}
 """,
         """v1_0.examples.markdown-text""" to """#0 createSurface surface="gallery-markdown-text"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
@@ -34807,7 +34815,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__textFieldBindingPath" = "email"
     "alignSelf" = "stretch"
-    "border" = "1 solid 4292030255"
+    "border" = "1 solid 4291611852"
     "borderRadius" = "4"
     "height" = 44
     "padding" = 8
@@ -34818,9 +34826,11 @@ internal object A2UIGoldenBaseline {
     "alignSelf" = "stretch"
     "color" = "#D32F2F"
     "fontSize" = 12.0
+    "height" = 0.0
     "marginLeft" = 4.0
     "marginTop" = 4.0
-    "text" = "Please enter a valid email address"
+    "opacity" = 0.0
+    "text" = ""
 #7 createComponent surface="test-tf-regexp" tag=8 parent=2 index=1 view="KRView"
   props:
     "alignSelf" = "stretch"
@@ -35005,7 +35015,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "Hello, World!"
 #5 updateData surface="cf-str-1"
   data:
     "userName" = "Kuikly"
@@ -35156,7 +35166,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "false"
 #9 updateData surface="cf-bool-1"
   data:
     "userLevel" = 5
@@ -35260,7 +35270,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "0.0"
 #7 updateData surface="cf-num-1"
   data:
     "discountRate" = 0.7
@@ -35358,7 +35368,7 @@ internal object A2UIGoldenBaseline {
     "color" = "4279900698"
     "fontSize" = 16.0
     "margin" = 8
-    "text" = ""
+    "text" = "项目「Unknown」当前状态: unknown，共 0 个任务"
 #5 updateData surface="cf-args-1"
   data:
     "project" = {"name": "KuiklyUI", "status": "active", "taskCount": 42}
