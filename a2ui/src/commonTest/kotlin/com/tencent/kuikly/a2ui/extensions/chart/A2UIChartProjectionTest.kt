@@ -27,6 +27,19 @@ class A2UIChartProjectionTest {
         assertFalse(catalogs.supportsComponent(OFFICIAL_BASIC_CATALOG_ID, "Chart"))
     }
 
+    @Test fun animationOptionsRemainStructuredAndRemovedOptionsResetToStatic() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter)
+        val options = mapOf("animation" to mapOf("enabled" to true, "durationMs" to 400, "animateDataChange" to true))
+        fun definition(withOptions: Boolean): Map<String, Any?> = mapOf("id" to "root", "component" to "Chart", "type" to "line", "chartData" to emptyList<Any?>()) +
+            if (withOptions) mapOf("options" to options) else emptyMap()
+        fun update(withOptions: Boolean) = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(definition(withOptions))))))
+        val created = assertNotNull(update(true).firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(options, created.props?.get("options"))
+        val changed = assertNotNull(update(false).firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertEquals(emptyMap<String, Any?>(), changed.props?.get("options"))
+    }
+
     @Test fun structuredBindingUpdatesAndDeletionKeepStableChartIdentity() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)

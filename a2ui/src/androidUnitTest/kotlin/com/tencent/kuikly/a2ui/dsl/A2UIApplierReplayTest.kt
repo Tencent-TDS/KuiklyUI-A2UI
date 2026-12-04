@@ -42,6 +42,7 @@ import kotlin.test.assertTrue
 class A2UIApplierReplayTest {
     private class Recorder : NativeBridge.NativeBridgeDelegate {
         val trace = mutableListOf<String>()
+        val frameCallbacks = mutableListOf<Pair<String, String>>()
         private val callbackIds = linkedMapOf<String, Int>()
         private val refs = linkedMapOf<Int, Int>()
         fun ref(value: Int): String = if (value < 0) "root:$value" else "ref-${refs.getOrPut(value) { refs.size }}"
@@ -59,6 +60,7 @@ class A2UIApplierReplayTest {
             }
             if (methodId == NativeMethod.SET_TIMEOUT) {
                 val callback = args[2] as String
+                if ((arg1 as? Number)?.toInt() == 16) frameCallbacks.add((arg0 as String) to callback)
                 args[2] = "callback-${callbackIds.getOrPut(callback) { callbackIds.size }}"
             }
             if (methodId == NativeMethod.CALL_VIEW_METHOD || methodId == NativeMethod.CALL_MODULE_METHOD) {
@@ -431,6 +433,109 @@ class A2UIApplierReplayTest {
                 execution.layout()
                 execution.remove(1)
                 assertEquals(null, execution.registry.getView(1))
+            }
+        }
+    }
+
+    @Test
+    fun builtinChartAnimationIsConfiguredBeforeMountAndWaitsForData() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val slices = listOf(mapOf("label" to "A", "value" to 10))
+                val series = listOf(mapOf("name" to "S", "points" to listOf(mapOf("x" to 0, "y" to 10))))
+                val radar = mapOf("dimensions" to listOf(mapOf("label" to "A", "maxValue" to 100), mapOf("label" to "B", "maxValue" to 100), mapOf("label" to "C", "maxValue" to 100)),
+                    "series" to listOf(mapOf("name" to "S", "values" to listOf(10, 20, 30))))
+                val options = mapOf("animation" to mapOf("enabled" to true, "durationMs" to 400, "animateDataChange" to true))
+                for ((index, type) in com.tencent.kuikly.a2ui.extensions.chart.A2UIChartData.types.withIndex()) {
+                    val tag = index + 1
+                    val data: Any = when (type) { "pie", "doughnut" -> slices; "radar" -> radar; else -> series }
+                    execution.create(tag, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                        props = mapOf("width" to 320, "height" to 240, "type" to type, "chartData" to null, "options" to options))
+                    val container = execution.registry.getView(tag) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                    assertTrue(container.getSubviews().isEmpty())
+                    execution.update(tag, mapOf("chartData" to data))
+                    val child = container.getSubviews().single()
+                    val config = when (child) {
+                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.pie.PieChartView -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> child.getViewAttr().animation
+                        else -> error("Unexpected chart")
+                    }
+                    assertTrue(config.enabled)
+                    assertTrue(config.animateDataChange)
+                    assertEquals(400, config.durationMs)
+                    assertEquals(when (type) {
+                        "pie", "doughnut" -> com.tencent.kuiklybase.chart.core.animation.ChartAnimationMode.RADIAL_SWEEP
+                        "radar" -> com.tencent.kuiklybase.chart.core.animation.ChartAnimationMode.RADAR_GROW
+                        else -> com.tencent.kuiklybase.chart.core.animation.ChartAnimationMode.Y_GROW
+                    }, config.mode)
+                    execution.update(tag, mapOf("chartData" to data, "title" to "Same data"))
+                    assertTrue(child === container.getSubviews().single())
+                    execution.layout()
+                    execution.update(tag, mapOf("chartData" to null))
+                    assertTrue(container.getSubviews().isEmpty())
+                    execution.update(tag, mapOf("chartData" to data))
+                    assertTrue(child !== container.getSubviews().single())
+                    execution.update(tag, mapOf("options" to null))
+                    val staticChild = container.getSubviews().single()
+                    val staticConfig = when (staticChild) {
+                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> staticChild.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.pie.PieChartView -> staticChild.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> staticChild.getViewAttr().animation
+                        else -> error("Unexpected chart")
+                    }
+                    assertTrue(!staticConfig.enabled)
+                    assertTrue(!staticConfig.animateDataChange)
+                    execution.update(tag, mapOf("chartData" to null))
+                    assertTrue(staticChild === container.getSubviews().single())
+                    execution.remove(tag)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun builtinChartAnimationFrameTimersReplayOnceAndStopOnClear() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val data = listOf(mapOf("label" to "A", "value" to 10))
+                execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                    props = mapOf("width" to 320, "height" to 240, "type" to "pie", "chartData" to data))
+                execution.layout()
+                assertTrue(recorder.frameCallbacks.isEmpty())
+                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                execution.layout()
+                assertTrue(recorder.frameCallbacks.isNotEmpty(), "Animated canvas must schedule real frame callbacks")
+                val initialCount = recorder.frameCallbacks.size
+                execution.update(1, mapOf("chartData" to data))
+                execution.layout()
+                assertEquals(initialCount, recorder.frameCallbacks.size)
+                val nextData = listOf(mapOf("label" to "A", "value" to 30))
+                execution.update(1, mapOf("chartData" to nextData))
+                execution.layout()
+                assertEquals(initialCount + 1, recorder.frameCallbacks.size)
+                val (pagerId, callback) = recorder.frameCallbacks.last()
+                com.tencent.kuikly.core.global.GlobalFunctions.invokeFunction(pagerId, callback)
+                assertEquals(initialCount + 2, recorder.frameCallbacks.size)
+                val pending = recorder.frameCallbacks.toList()
+                execution.update(1, mapOf("chartData" to null))
+                val stoppedCount = recorder.frameCallbacks.size
+                pending.forEach { (pager, ref) -> com.tencent.kuikly.core.global.GlobalFunctions.invokeFunction(pager, ref) }
+                assertEquals(stoppedCount, recorder.frameCallbacks.size)
+                execution.update(1, mapOf("chartData" to data))
+                execution.layout()
+                assertTrue(recorder.frameCallbacks.size > stoppedCount)
+                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000))))
+                execution.layout()
+                val entranceOnlyCount = recorder.frameCallbacks.size
+                execution.update(1, mapOf("chartData" to nextData))
+                execution.layout()
+                assertEquals(entranceOnlyCount, recorder.frameCallbacks.size)
+                val restored = recorder.frameCallbacks.toList()
+                execution.remove(1)
+                val removedCount = recorder.frameCallbacks.size
+                restored.forEach { (pager, ref) -> com.tencent.kuikly.core.global.GlobalFunctions.invokeFunction(pager, ref) }
+                assertEquals(removedCount, recorder.frameCallbacks.size)
             }
         }
     }

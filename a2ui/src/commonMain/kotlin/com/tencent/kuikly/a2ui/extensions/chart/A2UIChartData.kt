@@ -79,6 +79,7 @@ internal data class A2UIChartOptions(
     val horizontal: Boolean = false,
     val ringWidth: Float = 40f,
     val centerText: String = "",
+    val animation: A2UIChartAnimationOptions = A2UIChartAnimationOptions(),
 ) {
     companion object {
         fun from(value: Any?): A2UIChartOptions {
@@ -94,6 +95,7 @@ internal data class A2UIChartOptions(
                 horizontal = options["horizontal"] as? Boolean ?: false,
                 ringWidth = (options["ringWidth"] as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f } ?: 40f,
                 centerText = options["centerText"] as? String ?: "",
+                animation = A2UIChartAnimationOptions.from(options["animation"]),
             )
         }
     }
