@@ -9,8 +9,8 @@
 
 ## Chart 后续能力
 
-- [ ] 确认公开仓库可解析的 Chart 发布版本。当前 Android 与 iOS Simulator ARM64 使用经批准发布的 MavenLocal 产物验证通过；OHOS 产物与链接、iOS 真机 ARM64 链接仍待验证。
-- [ ] 验证真机绘制、点击命中区域、release 包及原生链接产物的体积增量。已完成 Android 真实 Core 生命周期/action 回归与 iOS Simulator ARM64 framework 链接，Core 仍为 2.30.0。
+- [x] 确认公开仓库 Chart 1.4.0 发布产物：Android/iOS 使用 `1.4.0-2.1.21`，OHOS 使用 `1.4.0-2.0.21-KBA-010`，仓库为 `https://mirrors.tencent.com/repository/maven/kuikly-open/`。隔离 MavenLocal 验证了 Android 全量单测、iOS ARM64/Simulator ARM64 framework 链接和 OHOS ARM64 shared library 编译链接。
+- [ ] 验证真机绘制、点击命中区域、release 包及原生链接产物的体积增量。已完成公开产物的 Android 真实 Core 生命周期/action 回归、iOS 两个 ARM64 target 和 OHOS ARM64 链接，Core 仍为 2.30.0；链接通过不等于设备视觉验收。
 - [ ] 定义稳定的选点结果绑定与原始数据 ID 映射，避免图例过滤后的底层索引被误认为原始索引。
 - [x] 支持雷达图：维度与系列对象、顶层绑定、动态数据与维度更新、清空、图例和标准点击 action 已实现并验证。
 - [ ] 评估视口控制、选择双向绑定和本地下钻，只有完成实现和验证后才加入 catalog。

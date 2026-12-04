@@ -4,13 +4,14 @@
 
 Chart 是 KuiklyUI-A2UI 内置组件，契约加入现有 `kuikly_a2ui_catalog_v1_0.json`，业务不需要调用注册接口。官方 catalog 不变。
 
-使用 [KuiklyChart](https://github.com/etkmao/KuiklyChart) 的 Maven/KMP 产物，不复制图表源码、不加入外部源码子工程。README 与发布脚本约定：
+使用 [KuiklyChart](https://github.com/etkmao/KuiklyChart) 的公开 Maven/KMP 产物，不复制图表源码、不加入外部源码子工程，也不需要自行发布到 MavenLocal。默认版本：
 
-- Android/iOS：`com.tencent.kuiklybase:KuiklyChart:1.2.1-2.1.21`。
-- OHOS：`com.tencent.kuiklybase:KuiklyChart:1.2.1-2.0.21-KBA-010`。
-- 消费仓库：`https://mirrors.tencent.com/nexus/repository/maven-tencent/`。
+- Android/iOS：`com.tencent.kuiklybase:KuiklyChart:1.4.0-2.1.21`。
+- OHOS：`com.tencent.kuiklybase:KuiklyChart:1.4.0-2.0.21-KBA-010`。
+- 消费仓库：`https://mirrors.tencent.com/repository/maven/kuikly-open/`。
+- 可通过 `-PkuiklyChart.version=<完整发布版本>` 覆盖；版本必须包含对应 Kotlin 工具链后缀，不使用裸版本 `1.4.0`。
 
-图表源码依赖 Kuikly Core 2.15.0，而本 SDK 默认使用 2.30.0；必须通过真实产物解析、编译和平台链接验证兼容性。存在本地构建产物不等于带后缀版本已经远端发布。若远端产物不可用，应明确报告依赖阻塞，不能静默切换为源码或替代绘图库。
+远端元数据及实际 Android AAR、iOS/OHOS klib 均已核实。产物 POM 依赖 Kuikly Core 2.15.0，而本 SDK 默认使用 2.30.0；本次 Android、iOS ARM64/Simulator ARM64、OHOS ARM64 的真实编译或链接均通过，Core 实际解析保持 2.30.0。不同 Core 版本仍需重新验证兼容性。若远端产物不可用，应明确报告依赖阻塞，不能静默切换为源码或替代绘图库。
 
 ## 2. 支持范围
 
@@ -96,9 +97,10 @@ KuiklyChart 接收 `() -> ObservableList<T>`。适配器拥有响应式数据列
 - 契约叶子单写源位于 harness 的 `contracts/catalogs/kuikly-chart-definition.json`。它是构建输入，不是新 catalog；生成脚本将其物化到现有 Kuikly catalog，客户端不加载这些 JSON。
 - `options` 支持 showLegend、showGrid、showXAxis、showYAxis、smooth、showPoints、stacked、horizontal、ringWidth、centerText。showLegend 对七种图表均有效；showGrid/showXAxis/showYAxis 用于直角坐标图；smooth/showPoints 用于折线或面积图；stacked/horizontal 用于柱状图；ringWidth/centerText 用于饼/环形。showPoints 未设置时保留各图表自己的默认值。雷达本期不开放额外网格、轴、主题或交互配置。
 - `id` 字段为后续稳定选择映射预留；本期 action 不附加选点数据，业务可在标准 event context 放置自己的上下文。
-- 已通过包含雷达的 Android SDK 编译及真实 Core 回放、iOS Simulator ARM64 Kotlin 编译及 Debug framework 链接。Core 依赖实际解析保持 2.30.0。
-- 已通过 SDK 全量 213 个单测（包含 Chart 模板相对绑定、雷达嵌套对象更新及删除、真实 Core 七类型切换、维度变化、配置重建和 action 禁用保护）、Chart 6 个严格离线测试、现有 53 个 schema self-test，以及生成链路 13 个 Python 回归。未重新接受 Golden 基线。
-- README 推荐坐标在公开仓库实际解析失败。经批准，使用本地图表仓库发布到 MavenLocal 的 KMP/Android/iOSSimulatorArm64 产物完成验证；SDK 依然是 Maven 产物依赖。其他开发者/CI 仍需要可获取的公开产物，或自行发布本机产物。可使用 `-PkuiklyChart.version=<兼容版本>` 明确指定其他已发布版本。
-- OHOS 依赖配置已同步，但尚未验证 OHOS 产物解析与链接；真机视觉、点击命中区域和 release 体积仍需验证。
+- 已切换到公开发布的 Chart 1.4.0，Android/iOS 与 OHOS 两条构建通道的版本、Chart 专用仓库同步更新，保留 `kuiklyChart.version` 覆盖参数。
+- 通过 `-Dmaven.repo.local=<不存在的工作区目录>` 隔离 MavenLocal；Gradle `--info` 日志确认 Android AAR、iOS ARM64/Simulator ARM64 klib、OHOS ARM64 klib 实际从公开 `kuikly-open` 仓库下载，不再依赖此前本机发布的 1.2.1。
+- 公开产物验证通过：Android SDK 全量 213 个单测及演示编译、iOS ARM64 与 Simulator ARM64 Debug framework 编译链接、OHOS ARM64 SDK shared library 编译链接。OHOS 使用已安装 Gradle 8.0 与 Kotlin 2.0.21-KBA-010，复用已有 DevEco sysroot 配置，未改 wrapper 或修补系统工具链；Android/iOS 使用 Kotlin 2.1.21。Core 实际解析保持 2.30.0。
+- 之前已通过 Chart 6 个严格离线测试、现有 53 个 schema self-test，以及生成链路 13 个 Python 回归。本次仅调整产物版本及仓库，不修改 catalog 或图表适配实现，不重新接受 Golden 基线。
+- 三端产物依赖及上述 SDK 链接不再阻塞；真机视觉、点击命中区域和 release 体积仍需验证，未宣称设备渲染或应用打包验收通过。
 - Python 脚本全量回归存在一个历史缺失 fixture：`androidAppForTest/src/main/assets/v0_9/a2ui_examples/04_weather-current.json`。本次不补造该文件或放宽测试。
 - 共享演示页面为 `A2UIChartDemoPager`，路由 `A2UIChartDemo`；Android Kuikly Page 主菜单新增“内置 Chart 图表”入口。演示无需注册 SDK 组件。
