@@ -3,10 +3,17 @@ package com.tencent.kuikly.a2ui.extensions.chart
 import com.tencent.kuiklybase.chart.model.ChartDataPoint
 import com.tencent.kuiklybase.chart.model.ChartSeries
 import com.tencent.kuiklybase.chart.model.ChartSlice
+import com.tencent.kuiklybase.chart.model.RadarDimension
+import com.tencent.kuiklybase.chart.model.RadarSeries
+
+internal data class A2UIRadarData(
+    val dimensions: List<RadarDimension> = emptyList(),
+    val series: List<RadarSeries> = emptyList(),
+)
 
 internal object A2UIChartData {
     private val palette = listOf(0xFF5470C6L, 0xFF91CC75L, 0xFFFAC858L, 0xFFEE6666L, 0xFF73C0DEL, 0xFF3BA272L)
-    val types = setOf("pie", "doughnut", "line", "area", "bar", "scatter")
+    val types = setOf("pie", "doughnut", "line", "area", "bar", "scatter", "radar")
 
     fun slices(value: Any?): List<ChartSlice> = (value as? List<*>)?.mapIndexedNotNull { index, entry ->
         val item = entry as? Map<*, *> ?: return@mapIndexedNotNull null
@@ -28,6 +35,28 @@ internal object A2UIChartData {
         }
         ChartSeries(name, points, color(item["color"]) ?: palette[index % palette.size])
     }.orEmpty()
+
+    fun radar(value: Any?): A2UIRadarData {
+        val data = value as? Map<*, *> ?: return A2UIRadarData()
+        val rawDimensions = data["dimensions"] as? List<*> ?: return A2UIRadarData()
+        if (rawDimensions.size < 3) return A2UIRadarData()
+        val dimensions = rawDimensions.map { raw ->
+            val dimension = raw as? Map<*, *> ?: return A2UIRadarData()
+            val label = dimension["label"] as? String ?: return A2UIRadarData()
+            val maxValue = number(dimension["maxValue"])?.takeIf { it > 0f } ?: return A2UIRadarData()
+            RadarDimension(label, maxValue)
+        }
+        val series = (data["series"] as? List<*>)?.mapIndexedNotNull { index, raw ->
+            val item = raw as? Map<*, *> ?: return@mapIndexedNotNull null
+            val name = item["name"] as? String ?: return@mapIndexedNotNull null
+            val rawValues = item["values"] as? List<*> ?: return@mapIndexedNotNull null
+            if (rawValues.size != dimensions.size) return@mapIndexedNotNull null
+            val values = rawValues.map { number(it)?.takeIf { it >= 0f } }
+            if (values.any { it == null }) return@mapIndexedNotNull null
+            RadarSeries(name, values.filterNotNull(), color(item["color"]) ?: palette[index % palette.size])
+        }.orEmpty()
+        return A2UIRadarData(dimensions, series)
+    }
 
     fun color(value: Any?): Long? {
         val hex = (value as? String)?.takeIf { it.startsWith("#") }?.drop(1) ?: return null

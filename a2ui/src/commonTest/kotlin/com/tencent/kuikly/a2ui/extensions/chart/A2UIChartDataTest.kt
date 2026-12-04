@@ -42,6 +42,34 @@ class A2UIChartDataTest {
         )))).single().points.isEmpty())
     }
 
+    @Test fun radarPreservesDimensionOrderSeriesValuesAndColors() {
+        val data = A2UIChartData.radar(mapOf(
+            "dimensions" to listOf(mapOf("label" to "A", "maxValue" to 100), mapOf("label" to "B", "maxValue" to 80), mapOf("label" to "C", "maxValue" to 60)),
+            "series" to listOf(mapOf("name" to "S", "values" to listOf(90, 40, 75), "color" to "#123456")),
+        ))
+        assertEquals(listOf("A", "B", "C"), data.dimensions.map { it.label })
+        assertEquals(listOf(100f, 80f, 60f), data.dimensions.map { it.maxValue })
+        assertEquals(listOf(90f, 40f, 75f), data.series.single().values)
+        assertEquals(0xFF123456L, data.series.single().color)
+        assertEquals("S", data.series.single().name)
+    }
+
+    @Test fun radarRejectsInvalidDimensionsAndDoesNotShiftMismatchedValues() {
+        assertEquals(A2UIRadarData(), A2UIChartData.radar(null))
+        assertEquals(A2UIRadarData(), A2UIChartData.radar(""))
+        assertEquals(A2UIRadarData(), A2UIChartData.radar(emptyList<Any>()))
+        val dimensions = listOf(mapOf("label" to "A", "maxValue" to 100), mapOf("label" to "B", "maxValue" to 80), mapOf("label" to "C", "maxValue" to 60))
+        for (invalid in listOf(dimensions.take(2), dimensions + mapOf("label" to "D", "maxValue" to 0), dimensions + mapOf("label" to "D", "maxValue" to Double.NaN))) {
+            assertEquals(A2UIRadarData(), A2UIChartData.radar(mapOf("dimensions" to invalid, "series" to emptyList<Any>())))
+        }
+        for (values in listOf(listOf(1, 2), listOf(1, 2, 3, 4), listOf(-1, 2, 3), listOf(1, Double.NaN, 3))) {
+            val data = A2UIChartData.radar(mapOf("dimensions" to dimensions, "series" to listOf(mapOf("name" to "S", "values" to values))))
+            assertEquals(3, data.dimensions.size)
+            assertTrue(data.series.isEmpty())
+        }
+        assertTrue(A2UIChartData.radar(mapOf("dimensions" to dimensions, "series" to emptyList<Any>())).series.isEmpty())
+    }
+
     @Test fun optionsHaveTypeSpecificPointDefaultsAndSupportReset() {
         assertNull(A2UIChartOptions.from(emptyMap<String, Any?>()).showPoints)
         assertEquals(A2UIChartOptions(), A2UIChartOptions.from(null))

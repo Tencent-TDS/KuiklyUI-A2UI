@@ -135,7 +135,7 @@ class A2UIDemoActivity : AppCompatActivity() {
 
         contentLayout.addView(createDemoEntry(
             title = "内置 Chart 图表",
-            description = "无需注册，使用 Kuikly catalog 展示六种图表与标准 action",
+            description = "无需注册，使用 Kuikly catalog 展示七种图表（含雷达图）与标准 action",
             iconText = "Chart",
             color = "#5470C6"
         ) {

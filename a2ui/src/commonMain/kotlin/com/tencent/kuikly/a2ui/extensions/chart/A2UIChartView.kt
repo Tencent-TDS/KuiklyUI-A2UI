@@ -15,11 +15,15 @@ import com.tencent.kuiklybase.chart.line.LineChartView
 import com.tencent.kuiklybase.chart.model.ChartSeries
 import com.tencent.kuiklybase.chart.model.ChartSlice
 import com.tencent.kuiklybase.chart.pie.PieChartView
+import com.tencent.kuiklybase.chart.radar.RadarChartView
+import com.tencent.kuiklybase.chart.model.RadarSeries
 import com.tencent.kuiklybase.chart.scatter.ScatterChartView
 
 internal class A2UIChartView : DivView(), A2UIExtensionView {
     private val series by observableList<ChartSeries>()
     private val slices by observableList<ChartSlice>()
+    private val radarSeries by observableList<RadarSeries>()
+    private var radarData = A2UIRadarData()
     private var chartType = "line"
     private var title = ""
     private var options = A2UIChartOptions()
@@ -43,6 +47,17 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         if ("chartData" in props) {
             val nextSeries = A2UIChartData.series(props["chartData"])
             val nextSlices = A2UIChartData.slices(props["chartData"])
+            val nextRadar = A2UIChartData.radar(props["chartData"])
+            if (nextRadar != radarData) {
+                radarData = nextRadar
+                (chart as? RadarChartView)?.let {
+                    it.getViewAttr().dimensions.clear()
+                    it.getViewAttr().dimensions.addAll(nextRadar.dimensions)
+                    it.selection = null
+                }
+                radarSeries.clear()
+                radarSeries.addAll(nextRadar.series)
+            }
             if (series.toList() != nextSeries) {
                 series.clear()
                 series.addAll(nextSeries)
@@ -63,6 +78,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         when (val current = chart) {
             is CartesianChartView<*> -> current.getViewAttr().title = title
             is PieChartView -> current.getViewAttr().title = title
+            is RadarChartView -> current.getViewAttr().title = title
         }
     }
 
@@ -76,6 +92,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
             "area" -> AreaChartView { series }
             "bar" -> BarChartView { series }
             "scatter" -> ScatterChartView { series }
+            "radar" -> RadarChartView { radarSeries }
             else -> LineChartView { series }
         }
         chart = next
@@ -118,6 +135,14 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                         centerText = ctx.options.centerText
                     }
                     next.event { sliceClick { _, _ -> ctx.action?.invoke() } }
+                }
+                is RadarChartView -> {
+                    next.attr {
+                        this.title = ctx.title
+                        legend.show = ctx.options.showLegend
+                        dimensions.addAll(ctx.radarData.dimensions)
+                    }
+                    next.event { radarClick { _, _, _ -> ctx.action?.invoke() } }
                 }
             }
         })

@@ -809,7 +809,7 @@
     },
     "Chart": {
       "type": "object",
-      "description": "SDK built-in KuiklyChart. Default height: 240 logical units. Binds complete chartData arrays using @path. action fires on a data point or slice click.",
+      "description": "SDK built-in KuiklyChart. Default height: 240 logical units. Binds complete chartData arrays or radar objects using @path. action fires on a data point, slice or radar dimension click. Professional stock and advanced charts are not supported.",
       "properties": {
         "component": {
           "const": "Chart"
@@ -822,7 +822,8 @@
             "line",
             "area",
             "bar",
-            "scatter"
+            "scatter",
+            "radar"
           ]
         },
         "title": {
@@ -842,6 +843,9 @@
               "items": {
                 "$ref": "#/$defs/ChartSeries"
               }
+            },
+            {
+              "$ref": "#/$defs/ChartRadarData"
             },
             {
               "$ref": "common_types.json#/$defs/DataBinding"
@@ -897,19 +901,45 @@
         }
       },
       "else": {
-        "properties": {
-          "chartData": {
-            "oneOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/ChartSeries"
+        "if": {
+          "properties": {
+            "type": {
+              "const": "radar"
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "properties": {
+            "chartData": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ChartRadarData"
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
                 }
-              },
-              {
-                "$ref": "common_types.json#/$defs/DataBinding"
-              }
-            ]
+              ]
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "chartData": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/ChartSeries"
+                  }
+                },
+                {
+                  "$ref": "common_types.json#/$defs/DataBinding"
+                }
+              ]
+            }
           }
         }
       }
@@ -2507,6 +2537,74 @@
       "required": [
         "name",
         "points"
+      ],
+      "additionalProperties": false
+    },
+    "ChartRadarDimension": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "maxValue": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [
+        "label",
+        "maxValue"
+      ],
+      "additionalProperties": false
+    },
+    "ChartRadarSeries": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "description": "Values follow dimensions order and must have the same length; runtime ignores mismatched series. Values above maxValue are clamped when drawn."
+        },
+        "color": {
+          "$ref": "#/$defs/ChartColor"
+        }
+      },
+      "required": [
+        "name",
+        "values"
+      ],
+      "additionalProperties": false
+    },
+    "ChartRadarData": {
+      "type": "object",
+      "properties": {
+        "dimensions": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/ChartRadarDimension"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ChartRadarSeries"
+          }
+        }
+      },
+      "required": [
+        "dimensions",
+        "series"
       ],
       "additionalProperties": false
     },

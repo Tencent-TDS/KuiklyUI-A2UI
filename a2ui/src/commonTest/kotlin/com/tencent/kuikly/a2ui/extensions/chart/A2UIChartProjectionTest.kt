@@ -62,6 +62,27 @@ class A2UIChartProjectionTest {
         assertEquals(280, created.props?.get("width"))
     }
 
+    @Test fun radarObjectBindingTracksNestedUpdatesAndDeletion() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter)
+        val radar = mapOf("dimensions" to listOf(mapOf("label" to "A", "maxValue" to 100), mapOf("label" to "B", "maxValue" to 100), mapOf("label" to "C", "maxValue" to 100)),
+            "series" to listOf(mapOf("name" to "S", "values" to listOf(10, 20, 30))))
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/radar", "value" to radar)))
+        val messages = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(
+            mapOf("id" to "root", "component" to "Chart", "type" to "radar", "chartData" to mapOf("@path" to "/radar")),
+        )))))
+        val created = assertNotNull(messages.firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(radar, created.props?.get("chartData"))
+        val next = listOf(mapOf("name" to "S", "values" to listOf(30, 40, 50)))
+        val updates = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/radar/series", "value" to next))))
+        val changed = assertNotNull(updates.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertEquals(next, (changed.props?.get("chartData") as Map<*, *>)["series"])
+        assertTrue(updates.none { it.type == A2UIMessageType.CREATE_COMPONENT })
+        val deletion = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/radar", "value" to null))))
+        val cleared = assertNotNull(deletion.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertEquals(A2UIRadarData(), A2UIChartData.radar(cleared.props?.get("chartData")))
+    }
+
     @Test fun chartTemplatesKeepStructuredRelativeDataAndDefaultLayout() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
