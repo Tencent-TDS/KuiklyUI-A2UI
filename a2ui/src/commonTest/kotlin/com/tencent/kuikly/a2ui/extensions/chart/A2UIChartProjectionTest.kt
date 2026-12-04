@@ -1,0 +1,81 @@
+package com.tencent.kuikly.a2ui.extensions.chart
+
+import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.protocol.A2UIMessage
+import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class A2UIChartProjectionTest {
+    private fun create(adapter: A2UIProtocolAdapter, catalog: String = KUIKLY_BASIC_CATALOG_ID) =
+        adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "s", "catalogId" to catalog)))
+
+    private fun flatten(messages: List<A2UIMessage>): List<A2UIMessage> = messages.flatMap { message ->
+        if (message.type == A2UIMessageType.BATCH_UPDATE) flatten(message.messages.orEmpty()) else listOf(message)
+    }
+
+    @Test fun chartIsBundledOnlyInKuiklyCatalog() {
+        val catalogs = A2UICapabilityRegistry.bundled()
+        assertTrue(catalogs.supportsComponent(KUIKLY_BASIC_CATALOG_ID, "Chart"))
+        assertTrue(KUIKLY_BASIC_CATALOG_ID in ((catalogs.capabilities()["1.0"] as Map<*, *>)["supportedCatalogIds"] as List<*>))
+        assertFalse(catalogs.supportsComponent(OFFICIAL_BASIC_CATALOG_ID, "Chart"))
+    }
+
+    @Test fun structuredBindingUpdatesAndDeletionKeepStableChartIdentity() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter)
+        val initial = listOf(mapOf("label" to "A", "value" to 10))
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data", "value" to initial)))
+        val messages = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "s", "components" to listOf(mapOf("id" to "root", "component" to "Chart", "type" to "pie", "chartData" to mapOf("@path" to "/data"))),
+        ))))
+        val created = assertNotNull(messages.firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(A2UIChartExtension.VIEW_NAME, created.viewName)
+        assertEquals(240f, created.props?.get("height"))
+        assertEquals(initial, created.props?.get("chartData"))
+        val next = listOf(mapOf("label" to "B", "value" to 20))
+        val update = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data", "value" to next))))
+        assertEquals(next, assertNotNull(update.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT }, "Expected Chart update, got $update").props?.get("chartData"))
+        assertTrue(update.none { it.type == A2UIMessageType.CREATE_COMPONENT })
+        val removed = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data", "value" to null))))
+        val cleared = assertNotNull(removed.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertTrue(cleared.props.orEmpty().containsKey("chartData"))
+        assertTrue(A2UIChartData.slices(cleared.props?.get("chartData")).isEmpty())
+    }
+
+    @Test fun explicitStylesOverrideDefaultsAndCatalogOverrideSelectsChart() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter, OFFICIAL_BASIC_CATALOG_ID)
+        val messages = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "s", "components" to listOf(mapOf("id" to "root", "component" to "Chart", "@catalogId" to KUIKLY_BASIC_CATALOG_ID,
+                "type" to "bar", "chartData" to emptyList<Any?>(), "styles" to mapOf("height" to 320, "width" to 280))),
+        ))))
+        val created = assertNotNull(messages.firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(A2UIChartExtension.VIEW_NAME, created.viewName)
+        assertEquals(320, created.props?.get("height"))
+        assertEquals(280, created.props?.get("width"))
+    }
+
+    @Test fun chartTemplatesKeepStructuredRelativeDataAndDefaultLayout() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter)
+        val slices = listOf(mapOf("label" to "A", "value" to 12))
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/items", "value" to listOf(mapOf("data" to slices)))))
+        val messages = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "s", "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to mapOf("path" to "/items", "componentId" to "chart")),
+                mapOf("id" to "chart", "component" to "Chart", "type" to "pie", "chartData" to mapOf("@path" to "data")),
+            ),
+        ))))
+        val chart = assertNotNull(messages.firstOrNull { it.viewName == A2UIChartExtension.VIEW_NAME && it.type == A2UIMessageType.CREATE_COMPONENT })
+        assertEquals(slices, chart.props?.get("chartData"))
+        assertEquals(240f, chart.props?.get("height"))
+        assertEquals("stretch", chart.props?.get("alignSelf"))
+    }
+}

@@ -69,7 +69,8 @@ class A2UICapabilityRegistry {
         for ((id, names) in catalogs) {
             val nonEmpty = names.components.isNotEmpty() || names.functions.isNotEmpty()
             val componentsImplemented = names.components.all { name ->
-                id in BASIC_IDS && name in BASIC_COMPONENTS || A2UICustomViewRegistry.lookupCatalog(id, name) != null
+                id in BASIC_IDS && name in BASIC_COMPONENTS || A2UICustomViewRegistry.lookupCatalog(id, name) != null ||
+                    com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(id, name) != null
             }
             val functionsImplemented = names.functions.all { name ->
                 isBuiltinFunction(id, name) || (id to name) in functionDescriptors ||
@@ -115,6 +116,8 @@ class A2UICapabilityRegistry {
 
         fun bundled(): A2UICapabilityRegistry = A2UICapabilityRegistry().apply {
             BASIC_IDS.forEach { catalogs[it] = BASIC_NAMES }
+            register(KUIKLY_BASIC_CATALOG_ID,
+                components = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.componentNames(KUIKLY_BASIC_CATALOG_ID))
         }
     }
 }

@@ -128,6 +128,7 @@ class A2UIApplierReplayTest {
         }
         fun layout() { if (old != null) old.performLayout() else current!!.performLayout() }
         fun destroy() { if (old != null) old.destroy() else current!!.destroy() }
+        fun installClickCallback(callback: (Int) -> Unit) { current!!.onViewClick = callback }
         fun installCallbacks(label: String) {
             val input: (Int, String, String) -> Unit = { tag, key, value -> recorder.trace.add("$label:input:$tag:$key:$value") }
             val choice: (Int, String, String) -> Unit = { tag, parent, option -> recorder.trace.add("$label:choice:$tag:$parent:$option") }
@@ -367,6 +368,41 @@ class A2UIApplierReplayTest {
             val view = execution.registry.getView(1) as A2UISliderView
             view.getViewEvent().progressDidChangedHandlerFn?.invoke(0.31f)
             assertTrue(recorder.trace.contains("late:slider:1:range:14.0"))
+        }
+    }
+
+    @Test
+    fun builtinChartMountsUpdatesSwitchesAndDestroysWithRealCore() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val data = listOf(mapOf("label" to "A", "value" to 10))
+                execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                    props = mapOf("width" to 320, "height" to 240, "type" to "pie", "title" to "Initial", "chartData" to data))
+                val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                val pie = container.getSubviews().single() as com.tencent.kuiklybase.chart.pie.PieChartView
+                assertEquals("Initial", pie.getViewAttr().title)
+                var clicks = 0
+                execution.installClickCallback { tag -> assertEquals(1, tag); clicks++ }
+                execution.update(1, mapOf("touchEnable" to 1))
+                pie.getViewEvent().onSliceClick?.invoke(com.tencent.kuiklybase.chart.model.ChartSlice("A", 10f, 0xFF5470C6L), 0)
+                assertEquals(1, clicks)
+                execution.update(1, mapOf("touchEnable" to 0))
+                pie.getViewEvent().onSliceClick?.invoke(com.tencent.kuiklybase.chart.model.ChartSlice("A", 10f, 0xFF5470C6L), 0)
+                assertEquals(1, clicks)
+                execution.update(1, mapOf("chartData" to listOf(mapOf("label" to "B", "value" to 20)), "title" to "Updated"))
+                assertTrue(pie === container.getSubviews().single())
+                assertEquals("Updated", pie.getViewAttr().title)
+                execution.update(1, mapOf("chartData" to null))
+                assertTrue(pie === container.getSubviews().single())
+                val series = listOf(mapOf("name" to "S", "points" to listOf(mapOf("x" to 0, "y" to 1))))
+                for (type in listOf("line", "area", "bar", "scatter", "doughnut")) {
+                    execution.update(1, mapOf("type" to type, "chartData" to if (type == "doughnut") data else series))
+                    assertEquals(1, container.getSubviews().size)
+                    execution.layout()
+                }
+                execution.remove(1)
+                assertEquals(null, execution.registry.getView(1))
+            }
         }
     }
 }

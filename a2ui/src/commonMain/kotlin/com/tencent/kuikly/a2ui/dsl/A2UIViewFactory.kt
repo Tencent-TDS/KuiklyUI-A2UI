@@ -38,6 +38,7 @@ import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
 internal object A2UIViewFactory {
     fun create(viewName: String): DeclarativeBaseView<*, *> {
+        com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.create(viewName)?.let { return it }
         return when (viewName) {
             "KRView", "View" -> DivView()
             "KRRichTextView", "KRGradientRichTextView", "RichText", "Text" -> RichTextView()

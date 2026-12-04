@@ -73,6 +73,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
     fun apply(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         applyCommonProps(view, props)
         when (view) {
+            is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView -> view.applyExtensionProps(props)
             is RichTextView -> text.apply(view, props)
             is InputView -> controls.applyTextFieldProps(view, props)
             is TextAreaView -> controls.applyTextAreaProps(view, props)

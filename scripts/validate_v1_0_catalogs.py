@@ -137,6 +137,10 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
             definition.setdefault("properties", {})["styles"] = {"$ref": f"#/$defs/{style}"}
         catalog["components"]["Icon"]["properties"]["name"]["oneOf"][0].pop("enum", None)
         catalog["components"]["Icon"]["properties"]["size"] = {"type": "number", "minimum": 0}
+        chart = read_json(ROOT.parent / "ka2ui-harness/contracts/catalogs/kuikly-chart-definition.json")
+        catalog["components"].update(copy.deepcopy(chart["components"]))
+        catalog["$defs"].update(copy.deepcopy(chart["$defs"]))
+        catalog["description"] += " Includes SDK built-in Chart components."
     elif filename == "custom_components_catalog_v1_0.json":
         catalog["description"] = "A2UI 1.0 custom component leaf catalog: A2UIWeb and MyA2UIView. Basic components and functions are not included."
         for name in CUSTOM_COMPONENTS:

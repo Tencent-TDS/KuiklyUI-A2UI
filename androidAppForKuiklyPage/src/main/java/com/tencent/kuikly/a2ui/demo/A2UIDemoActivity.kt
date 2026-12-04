@@ -134,6 +134,15 @@ class A2UIDemoActivity : AppCompatActivity() {
         })
 
         contentLayout.addView(createDemoEntry(
+            title = "内置 Chart 图表",
+            description = "无需注册，使用 Kuikly catalog 展示六种图表与标准 action",
+            iconText = "Chart",
+            color = "#5470C6"
+        ) {
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UIChartDemo"))
+        })
+
+        contentLayout.addView(createDemoEntry(
             title = "RPC 回路 Demo",
             description = "演示 A2UI v1.0 双向 RPC：Agent → Renderer 本地处理 openPage，Renderer → Agent 发起 fetchUser 并由 Mock Agent 应答",
             iconText = "🔁",

@@ -133,11 +133,13 @@ internal class A2UIComponentProjection(
         catalogs.supportsComponent(catalogId, componentType) &&
             ((catalogId == com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID ||
                 catalogId == com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID) && componentType in BASIC_COMPONENTS ||
-                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null)
+                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null ||
+                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) != null)
 
     internal fun resolveViewName(componentType: String, componentId: String): String {
         if (_protocolVersion == A2UIProtocolVersion.V1_0) {
             val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
+            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType)?.let { return it.viewName }
             com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
             require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
         }
@@ -285,6 +287,15 @@ internal class A2UIComponentProjection(
             val originalDef = idToOriginalDef[compId] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            val extension = componentCatalogIds[compId]?.let {
+                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
+            }
+            if (extension != null) {
+                val props = commitProperties(planProperties(componentType, originalDef))
+                messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
+                    surfaceId = currentSurfaceId, tag = tag, viewName = extension.viewName, props = props))
+                continue
+            }
 
             // Special handling for ChoicePicker: re-render options with new selection state
             if (componentType == "ChoicePicker" && choicePickerChipTags.containsKey(compId)) {
@@ -736,6 +747,15 @@ internal class A2UIComponentProjection(
             val originalDef = idToOriginalDef[compId] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            val extension = componentCatalogIds[compId]?.let {
+                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
+            }
+            if (extension != null) {
+                val props = commitProperties(planProperties(componentType, originalDef))
+                messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
+                    surfaceId = currentSurfaceId, tag = tag, viewName = extension.viewName, props = props))
+                continue
+            }
 
             // Special handling for ChoicePicker: re-render options with new selection state
             if (componentType == "ChoicePicker" && choicePickerChipTags.containsKey(compId)) {

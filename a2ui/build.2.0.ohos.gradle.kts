@@ -78,6 +78,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
+                implementation("com.tencent.kuiklybase:KuiklyChart:${providers.gradleProperty("kuiklyChart.version").getOrElse("1.2.1-2.0.21-KBA-010")}")
                 api(KuiklyDep.core(project))
             }
         }
