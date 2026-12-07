@@ -737,7 +737,8 @@ internal class A2UIComponentProjection(
         }
 
         // Re-evaluate bindings that depend on changed keys
-        val changedKeys = valueAsMap?.keys ?: setOf(path?.removePrefix("/") ?: "")
+        val changedKeys = if (path != null && path != "/") setOf(path.removePrefix("/"))
+            else valueAsMap?.keys ?: setOf("")
         // Path dependents are registered under the ROOT data key (getRootDataKey), so a
         // change to a nested key like "event/name" must also resolve the root key "event".
         val impact = reactive.impact(A2UIDataChange(changedKeys.toSet(), A2UIUpdateOrigin.WIRE))

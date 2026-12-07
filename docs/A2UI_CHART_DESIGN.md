@@ -6,10 +6,11 @@ Chart 是 KuiklyUI-A2UI 内置组件，契约加入现有 `kuikly_a2ui_catalog_v
 
 使用 [KuiklyChart](https://github.com/etkmao/KuiklyChart) 的公开 Maven/KMP 产物，不复制图表源码、不加入外部源码子工程，也不需要自行发布到 MavenLocal。默认版本：
 
-- Android/iOS：`com.tencent.kuiklybase:KuiklyChart:1.4.0-2.1.21`。
-- OHOS：`com.tencent.kuiklybase:KuiklyChart:1.4.0-2.0.21-KBA-010`。
+- Android/iOS：`com.tencent.kuiklybase:KuiklyChart:1.4.1-2.1.21`。
+- OHOS：`com.tencent.kuiklybase:KuiklyChart:1.4.1-2.0.21-KBA-010`。
 - 消费仓库：`https://mirrors.tencent.com/repository/maven/kuikly-open/`。
-- 可通过 `-PkuiklyChart.version=<完整发布版本>` 覆盖；版本必须包含对应 Kotlin 工具链后缀，不使用裸版本 `1.4.0`。
+- 可通过 `-PkuiklyChart.version=<完整发布版本>` 覆盖；版本必须包含对应 Kotlin 工具链后缀，不使用裸版本 `1.4.1`。
+- 2026-12-07 已升级公开 1.4.1。远端 source JAR 已确认包含零进度首帧、依赖收集后启动及交互 finish 修复。隔离 MavenLocal 验证了 222 个 SDK 单测（禁用构建缓存重跑）、Android Demo 编译、iOS ARM64/Simulator ARM64 framework 链接和 OHOS ARM64 shared library 链接。下文 1.4.0/临时版本的说明为升级前历史记录，不再代表当前默认依赖。
 
 远端元数据及实际 Android AAR、iOS/OHOS klib 均已核实。产物 POM 依赖 Kuikly Core 2.15.0，而本 SDK 默认使用 2.30.0；本次 Android、iOS ARM64/Simulator ARM64、OHOS ARM64 的真实编译或链接均通过，Core 实际解析保持 2.30.0。不同 Core 版本仍需重新验证兼容性。若远端产物不可用，应明确报告依赖阻塞，不能静默切换为源码或替代绘图库。
 
@@ -144,11 +145,22 @@ KuiklyChart 接收 `() -> ObservableList<T>`。适配器拥有响应式数据列
 
 ### 已发布上游行为限制
 
-本次核实了远端 Android 1.4.0 source JAR 的真实动画 API、ChartAnimator 与图表调用路径；不是仅依赖本地源码。依赖保持公开 Maven 1.4.0，不复制源码、不改外部仓库。
+已核实远端 Android 1.4.0 source JAR 的真实动画 API。2026-12-07 经用户授权直接修复外部 `KuiklyChart_etk` 仓库，源码修复与已发布产物必须区分：SDK 默认仍使用公开 1.4.0，本地修改不会自动进入远端产物。
 
-- 首帧问题尚未在 A2UI 修复：上游进度初值为 1，start 不立即通知进度 0，而在约 16ms 后推进。可能首帧显示完整图，下一帧才生长；需要上游修正并发布，A2UI 不读取私有字段或遮盖 Canvas。
-- 交互打断问题尚未修复：直角坐标图 touchDown 会取消播放并保留中间进度，而命中主要基于最终数据几何。不能宣称动画中点击一定落到最终态；建议上游提供取消并完成的公开/内部一致语义。
+- 首帧源码已修复：进度初值为 0，ChartAnimator.start 同步输出 0。图表回放延后到 Core 依赖收集结束后执行，避免在 Canvas 观察闭包内写进度丢失订阅；无需额外首帧定时器。
+- 触摸取消源码已修复：新增 ChartAnimator.finish 停止调度并输出最终进度，直角图触摸或视口交互取消改为 finish，绘制落到最终几何。卸载仍使用静默 dispose。
+- 帧泵增加独立 running 和 generation 检查，避免 onProgress 内重播、取消或销毁后旧轮继续调度。
+- 上述修复已用隔离本机 Maven 版本 `1.4.0-a2ui-animationfix-2.1.21` 验证 A2UI 回归及 iOS Simulator ARM64 framework 链接；未发布远端、未覆盖 1.4.0。正式生效需要上游发布修复版，再更新 SDK 的完整产物版本，不能宣称当前公开 1.4.0 已包含源码修复。
 - 不开放 initialDelayMs、X_REVEAL、FADE 或 OVERSHOOT。延迟虽有字段但发布实现未消费；其他模式需要逐图验证，当前契约不作承诺。也不提供动画完成事件或业务重播/取消函数。
 - 动画期间标题/尺寸更新、连续流式重播、后台或离屏行为、系统减弱动态效果和真实点击仍需设备验收。可由宿主下发 enabled=false 关闭；未自动接入平台减弱动态效果开关。
 
-上述上游修复和真机验收是剩余待办，不影响本期保守配置及自动模式可用，但不代表已消除动画视觉/交互边缘问题。
+上游源码修复已完成，正式产物发布和真机验收仍是待办；不能把本机源码验证当作公开 1.4.0 已修复。
+
+## 9. 雷达 Demo 刷新修复（2026-12-07）
+
+- 根因之一：写入 `/radar` 对象后，依赖失效错误使用对象内部 `dimensions`、`series` 键，而非实际写入路径，导致绑定 `@path: /radar` 的组件没有收到 UPDATE_COMPONENT。现按非根写入路径失效绑定，根对象替换仍按根键失效；保留既有 UPDATE_DATA 消息形状，未修改或重新接受 Golden 基线。
+- 根因之二：Demo 初始五维，而更新按钮写入了三维对象。数据模型变化没有立即刷新，动画开关重新投影/重建后才暴露三维，造成开关像是修改了维度。
+- 修复后更新按钮只写 `/radar/series` 的五维值；清空只清空系列，保留维度；动画开关仅写组件 options，不写数据模型。因此开关不会改变维度或数据，动画关闭时数据仍更新，但不重播。
+- 回归覆盖整个 `/radar` 对象替换、嵌套系列更新、动画配置更新不写数据、同实例雷达值变化触发真实 Canvas 重绘与一次重播、重复数据不重播、关闭动画仍保留五维。
+- A2UI 默认公开 1.4.0 与上游临时修复产物两种依赖模式均通过 222 个 SDK 单测、Android Demo 编译和 iOS Simulator ARM64 framework 链接；此次未重新运行 OHOS 或设备视觉验收。
+- 上游动画相关 71 个单测与 iOS Simulator ARM64 Kotlin 编译通过。上游全量 309 个单测中，未改动的股票指标白名单测试 `stockPaneSlots_exposeExactIndicatorWhitelists` 失败；不修改该无关测试或宣称全量通过。

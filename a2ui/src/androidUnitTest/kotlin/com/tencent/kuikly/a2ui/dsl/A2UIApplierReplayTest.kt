@@ -539,4 +539,38 @@ class A2UIApplierReplayTest {
             }
         }
     }
+
+    @Test
+    fun radarValuesUpdateDrawsAndReplaysWithoutChangingDimensionsOrRebuilding() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val dimensions = (1..5).map { mapOf("label" to "D$it", "maxValue" to 100) }
+                fun data(value: Int) = mapOf("dimensions" to dimensions,
+                    "series" to listOf(mapOf("name" to "S", "values" to listOf(value, 80, 75, 70, 65))))
+                execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                    props = mapOf("width" to 320, "height" to 260, "type" to "radar", "chartData" to data(20),
+                        "options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                execution.layout()
+                val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                val child = container.getSubviews().single() as com.tencent.kuiklybase.chart.radar.RadarChartView
+                val timers = recorder.frameCallbacks.size
+                assertTrue(timers > 0)
+                val before = recorder.trace.size
+                execution.update(1, mapOf("chartData" to data(90)))
+                assertTrue(child === container.getSubviews().single())
+                assertEquals(5, child.getViewAttr().dimensions.size)
+                assertTrue(recorder.trace.drop(before).any { it.startsWith("native:${NativeMethod.CALL_VIEW_METHOD}:") }, "Radar data update must redraw without an extra layout")
+                assertEquals(timers + 1, recorder.frameCallbacks.size, "Radar data update must replay once")
+                execution.update(1, mapOf("chartData" to data(90)))
+                assertEquals(timers + 1, recorder.frameCallbacks.size)
+                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to false))))
+                val staticRadar = container.getSubviews().single() as com.tencent.kuiklybase.chart.radar.RadarChartView
+                assertEquals(5, staticRadar.getViewAttr().dimensions.size)
+                assertEquals((1..5).map { "D$it" }, staticRadar.getViewAttr().dimensions.map { it.label })
+                execution.layout()
+                assertEquals(timers + 1, recorder.frameCallbacks.size)
+                execution.remove(1)
+            }
+        }
+    }
 }

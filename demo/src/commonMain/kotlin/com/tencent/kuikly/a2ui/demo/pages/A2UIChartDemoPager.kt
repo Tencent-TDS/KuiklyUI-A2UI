@@ -76,15 +76,16 @@ class A2UIChartDemoPager : Pager() {
         val value = 10 + revision % 5 * 5
         surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"/slices","value":[{"label":"产品 A","value":$value},{"label":"产品 B","value":30},{"label":"产品 C","value":20}]}}""")
         surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"/series","value":[{"name":"销量","points":[{"x":0,"y":$value},{"x":1,"y":25},{"x":2,"y":18},{"x":3,"y":32}]}]}}""")
-        surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"/radar","value":{"dimensions":[{"label":"性能","maxValue":100},{"label":"稳定性","maxValue":100},{"label":"兼容性","maxValue":100}],"series":[{"name":"方案 A","values":[$value,80,75]},{"name":"方案 B","values":[75,60,85]}]}}}""")
+        surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"/radar/series","value":[{"name":"方案 A","values":[$value,70,90,80,75]},{"name":"方案 B","values":[75,90,80,70,85]}]}}""")
         surface?.finishStream()
         lastAction = "数据已更新；更新动画是重播入场，不是旧值插值"
     }
 
     private fun clearData() {
-        for (path in listOf("/slices", "/series", "/radar")) {
+        for (path in listOf("/slices", "/series")) {
             surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"$path","value":null}}""")
         }
+        surface?.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"charts","path":"/radar/series","value":[]}}""")
         surface?.finishStream()
         lastAction = "数据已清空；点更新数据重新填充"
     }

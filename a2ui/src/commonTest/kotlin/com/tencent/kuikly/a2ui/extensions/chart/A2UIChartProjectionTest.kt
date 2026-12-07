@@ -91,6 +91,16 @@ class A2UIChartProjectionTest {
         val changed = assertNotNull(updates.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
         assertEquals(next, (changed.props?.get("chartData") as Map<*, *>)["series"])
         assertTrue(updates.none { it.type == A2UIMessageType.CREATE_COMPONENT })
+        val replacement = radar + mapOf("series" to listOf(mapOf("name" to "S", "values" to listOf(70, 80, 90))))
+        val replaced = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/radar", "value" to replacement))))
+        assertEquals(replacement, assertNotNull(replaced.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT }).props?.get("chartData"))
+        assertTrue(replaced.none { it.type == A2UIMessageType.CREATE_COMPONENT })
+        val toggled = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(
+            mapOf("id" to "root", "component" to "Chart", "type" to "radar", "chartData" to mapOf("@path" to "/radar"),
+                "options" to mapOf("animation" to mapOf("enabled" to false))),
+        )))))
+        assertEquals(replacement, assertNotNull(toggled.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT }).props?.get("chartData"))
+        assertTrue(toggled.none { it.type == A2UIMessageType.UPDATE_DATA })
         val deletion = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/radar", "value" to null))))
         val cleared = assertNotNull(deletion.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT })
         assertEquals(A2UIRadarData(), A2UIChartData.radar(cleared.props?.get("chartData")))
