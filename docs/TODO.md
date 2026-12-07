@@ -27,3 +27,14 @@
 - [x] 修复 `/radar` 对象更新使用内部 keys 而非写入 path 导致绑定漏刷；Demo 更新只写五维系列、清空保留维度，动画开关不写数据。补充同实例雷达 Canvas/重播回归。
 - [ ] 上游将雷达维度纳入动画变化检测；目前只有系列变化保证按配置重播，单独维度变化不作重播承诺。
 - [ ] 验证三端动画首帧、连续流式更新、播放中点击/尺寸变化、离屏/后台和系统减弱动态效果。已通过三端 SDK 编译链接和真实 Core 帧调度/卸载测试，不等于真机视觉与交互验收。
+
+## Table 首版与后续
+
+- [x] 保存 `A2UI_TABLE_DESIGN.md`，以 harness Table leaf 为单写源合入现有 Kuikly catalog，官方和 Icon 定义不变。
+- [x] 共享文本/数值/布尔单元格、统一列宽、固定/随体表头、横纵滚动、空态、增量数据复用及配置重建滚动恢复。
+- [x] 单多选、唯一非空 rowKey、selectedRowKeys 路径回写、模板 scope、写后 context.table、标准 functionCall 和移除/reset保护；不增加公开 Applier 方法。
+- [x] Table Demo 及三端 KuiklyPage 导航入口；235 个 SDK 测试、12 个 Chart/Table leaf测试、61 个严格 schema 用例和7个 catalog物化测试通过。Android Demo、iOS ARM64/Simulator ARM64 Demo框架、OHOS SDK共享库通过。
+- [ ] 补齐 OHOS Demo 构建依赖：当前离线缺少 `core-ksp:2.30.0-2.0.21-ohos`，Demo 尚未链接；SDK OHOS 链接已通过。
+- [ ] 修正 harness 已有独立 stream 测试的非法 fixture：函数专属 catalog 直接使用 Text 而无组件 catalog override；当前失败未通过放宽门禁或重置基线消除。
+- [ ] 真机验收三端嵌套滚动手势、命中区域、字体缩放、长文本截断、尺寸变化及大输入成本；iOS Swift/OHOS ArkTS 宿主尚未做完整应用构建。
+- 排序、分页、冻结列、合并、编辑、富模板及二维虚拟化不属于首版，新增前单独设计并验证。

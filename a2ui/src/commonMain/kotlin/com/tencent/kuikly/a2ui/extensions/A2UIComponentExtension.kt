@@ -13,6 +13,8 @@ internal data class A2UIComponentExtension(
     val viewName: String,
     val defaultProps: Map<String, Any?>,
     val creator: () -> DeclarativeBaseView<*, *>,
+    val writableProperties: Set<String> = emptySet(),
+    val interactionNamespace: String? = null,
 )
 
 internal object A2UIExtensionRegistry {

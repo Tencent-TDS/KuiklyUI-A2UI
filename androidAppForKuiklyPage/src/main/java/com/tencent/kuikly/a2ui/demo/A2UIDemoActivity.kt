@@ -143,6 +143,15 @@ class A2UIDemoActivity : AppCompatActivity() {
         })
 
         contentLayout.addView(createDemoEntry(
+            title = "内置 Table 表格",
+            description = "固定表头、横纵滚动、单多选与绑定回写，无需业务注册",
+            iconText = "Table",
+            color = "#5470C6"
+        ) {
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UITableDemo"))
+        })
+
+        contentLayout.addView(createDemoEntry(
             title = "RPC 回路 Demo",
             description = "演示 A2UI v1.0 双向 RPC：Agent → Renderer 本地处理 openPage，Renderer → Agent 发起 fetchUser 并由 Mock Agent 应答",
             iconText = "🔁",

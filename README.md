@@ -41,6 +41,7 @@ Inside the Kuikly A2UI core SDK, the pipeline plugs directly into the Kuikly DSL
 - **Multiple page-integration modes**: can be embedded either as a native View (`A2UISurfaceView`) into an Activity / UIViewController / ArkTS page, or as a DSL component (`A2UISurface { }`) into a Kuikly Pager; both can co-exist in a single app
 - **Custom function extension**: client-registered business functions can be invoked from property bindings and Actions in the JSON protocol ([guide](docs/A2UI_CUSTOM_FUNCTION_GUIDE.md))
 - **Built-in Chart**: pie, doughnut, line, area, bar, scatter, and radar charts via KuiklyChart, with structured data bindings, standard Actions, and opt-in entrance animation via `options.animation` (data updates can replay entrance, not interpolate old-to-new values); no business registration required. Professional stock and advanced charts are not supported ([design](docs/A2UI_CHART_DESIGN.md))
+- **Built-in Table**: lightweight text/number/boolean cells, shared column widths, fixed headers, horizontal/vertical scrolling, single/multiple row selection, writable selection bindings, and standard Actions; no business registration or extra dependency required. Sorting, pagination, editing, rich cell templates, and virtualization are not included ([design](docs/A2UI_TABLE_DESIGN.md)).
 - **Custom component extension**: client-registered native custom components (WebView, maps, business-specific charts, …) can be referenced directly from the JSON protocol and participate in FlexBox layout ([guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md))
 - **Custom Icon image extension**: clients can substitute business images for the default character rendering with no server-side JSON changes ([guide](docs/A2UI_CUSTOM_ICON_GUIDE.md))
 - **Content-driven sizing**: container height is determined automatically from content layout (WRAP_CONTENT semantics)
@@ -53,7 +54,7 @@ Within a single A2UI Surface you can **freely mix** three kinds of components, e
 | Component family | Purpose | Examples |
 |---|---|---|
 | **A2UI protocol standard components (with the Kuikly `styles` extension)** | AI-generated, cross-platform standard protocol | `Text` / `Image` / `Button` / `Card` / `Column` / `Row` / `Tabs` / ... |
-| **SDK built-in extensions** | Common capabilities installed automatically in the Kuikly catalog | `Chart` (including radar) |
+| **SDK built-in extensions** | Common capabilities installed automatically in the Kuikly catalog | `Chart` (including radar) / `Table` |
 | **Business custom components** | Platform-specific or business-specific capabilities such as WebView / maps | `A2UIWeb` / `A2UIMap` / custom chart views |
 
 Standard components describe business semantics through the A2UI v0.9 / v1.0 spec (`component` / `text` / `align` / `justify` / `action`, …) and optionally expose Kuikly's native presentation layer via the `styles` field. Both protocol versions are supported concurrently inside a single stream; see the [v1.0 migration guide](docs/A2UI_V10_MIGRATION.md) for the agent-side payload differences. Business custom components hold platform-native capabilities and participate in FlexBox layout through the Shadow mechanism — see the [custom component guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) for details.

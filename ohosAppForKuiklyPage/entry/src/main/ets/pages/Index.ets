@@ -118,6 +118,14 @@ struct Index {
           ))
 
           this.DemoEntry(new DemoEntryParams(
+            '内置 Table 表格',
+            '固定表头、横纵滚动、单多选与绑定回写，无需业务注册',
+            'Table',
+            '#5470C6',
+            () => { router.pushUrl({ url: 'pages/KuiklyPageCardDemoPage', params: { pageName: 'A2UITableDemo' } }); }
+          ))
+
+          this.DemoEntry(new DemoEntryParams(
             '自定义函数示例',
             '注册 string/boolean/number/void 返回类型的自定义函数，验证表达式求值、check 条件、action 触发',
             '⚡',

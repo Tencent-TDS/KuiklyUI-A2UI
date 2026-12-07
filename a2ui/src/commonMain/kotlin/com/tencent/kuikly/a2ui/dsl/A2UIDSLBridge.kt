@@ -540,6 +540,7 @@ class A2UIDSLBridge(
                 val props = message.props
 
                 applier.createComponent(tag, viewName, parentTag, index, props)
+                bindExtensionInteraction(tag)
             }
 
             A2UIMessageType.UPDATE_COMPONENT -> {
@@ -548,6 +549,7 @@ class A2UIDSLBridge(
                 val props = message.props ?: return
 
                 applier.updateComponent(tag, viewName, props)
+                bindExtensionInteraction(tag)
             }
 
             A2UIMessageType.REMOVE_COMPONENT -> {
@@ -576,6 +578,30 @@ class A2UIDSLBridge(
             else -> {
                 // Other message types (ACTION, EVENT, etc.) handled by existing mechanism
             }
+        }
+    }
+
+    private fun bindExtensionInteraction(tag: Int) {
+        val activeHost = host ?: return
+        val view = activeHost.registry.getView(tag) ?: return
+        val interactive = view as? com.tencent.kuikly.a2ui.extensions.A2UIExtensionInteractionView ?: return
+        val adapter = protocolAdapter ?: return
+        val binding = adapter.extensionBindingForTag(tag)
+        if (binding == null) {
+            interactive.bindExtensionInteraction(null)
+            return
+        }
+        interactive.bindExtensionInteraction handler@{ event ->
+            if (protocolAdapter !== adapter || activeHost.registry.getView(tag) !== view) return@handler
+            val update = adapter.updateExtensionBinding(tag, binding, event.updates) ?: return@handler
+            update.messages.forEach(::handleMessage)
+            if (update.messages.isNotEmpty()) applier?.performLayout()
+            val dispatchBinding = adapter.extensionBindingForTag(tag) ?: return@handler
+            update.changedPaths.forEach { path -> onDataModelChanged?.invoke(adapter.getDataModelSnapshot(), path) }
+            if (protocolAdapter !== adapter || activeHost.registry.getView(tag) !== view) return@handler
+            if (adapter.extensionBindingForTag(tag) !== dispatchBinding) return@handler
+            val action = adapter.getExtensionDispatchAction(tag, binding.namespace, event.details) ?: return@handler
+            onAction?.invoke(adapter.surfaceId, tag, action)
         }
     }
 

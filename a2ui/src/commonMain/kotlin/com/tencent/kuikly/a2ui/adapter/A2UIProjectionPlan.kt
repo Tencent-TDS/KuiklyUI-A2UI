@@ -29,6 +29,7 @@ internal data class A2UIProjectionPlan(
     val disabledActions: Map<Int, Boolean>,
     val checks: Map<String, A2UICheckRegistration>,
     val initialValues: Map<String, Any?>,
+    val extensionBindings: Map<Int, A2UIExtensionBindingRegistration?>,
 )
 
 internal class A2UIProjectionDraft {
@@ -39,11 +40,12 @@ internal class A2UIProjectionDraft {
     val disabledActions = linkedMapOf<Int, Boolean>()
     val checks = linkedMapOf<String, A2UICheckRegistration>()
     val initialValues = linkedMapOf<String, Any?>()
+    val extensionBindings = linkedMapOf<Int, A2UIExtensionBindingRegistration?>()
 
     fun finish(props: Map<String, Any?>) = A2UIProjectionPlan(
         props.toMap(), pathDependencies.mapValues { it.value.toSet() },
         functionDependencies.mapValues { it.value.toSet() }, definitions.toMap(),
-        actions.toMap(), disabledActions.toMap(), checks.toMap(), initialValues.toMap(),
+        actions.toMap(), disabledActions.toMap(), checks.toMap(), initialValues.toMap(), extensionBindings.toMap(),
     )
 }
 
@@ -72,6 +74,17 @@ internal fun A2UIComponentProjection.planProperties(
                 definition["action"], componentId, scopePath,
                 if (item != null) currentTemplateIndex else null,
             )
+            val catalogId = resolveComponentCatalogId(definition)
+            val extension = catalogId?.let { com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType) }
+            draft.extensionBindings[tag] = extension?.interactionNamespace?.let { namespace ->
+                val paths = extension.writableProperties.mapNotNull { property ->
+                    val spec = definition[property] as? Map<*, *> ?: return@mapNotNull null
+                    val path = readPathKey(spec)?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                    val effective = if (path.startsWith("/")) path else if (scopePath.isNotEmpty()) "${scopePath.trimEnd('/')}/$path" else "/$path"
+                    property to effective.removePrefix("/")
+                }.toMap()
+                A2UIExtensionBindingRegistration(renderedId, namespace, paths)
+            }
         }
         return draft.finish(props)
     } finally {
@@ -84,6 +97,7 @@ internal fun A2UIComponentProjection.commitProperties(plan: A2UIProjectionPlan):
     plan.functionDependencies.forEach { (id, paths) -> paths.forEach { reactive.registerFunction(id, it) } }
     plan.definitions.forEach { (id, definition) -> model.rememberDefinition(id, definition) }
     plan.actions.forEach { (tag, action) -> interactions.registerAction(tag, action) }
+    plan.extensionBindings.forEach { (tag, binding) -> interactions.registerExtensionBinding(tag, binding) }
     plan.disabledActions.forEach { (tag, disabled) -> interactions.setDisabled(tag, disabled) }
     plan.initialValues.forEach { (path, value) -> model.write(path, value, A2UIUpdateOrigin.BINDING) }
     plan.checks.forEach { (id, registration) -> reactive.registerChecks(id, registration.rules, registration.paths) }
@@ -146,5 +160,8 @@ internal class A2UIMaterializationState {
 
 internal fun A2UIComponentProjection.commitBatch(batch: A2UIProjectionBatch): List<A2UIMessage> {
     materialization.commit(batch)
+    if (batch.messages.any { it.type == A2UIMessageType.REMOVE_COMPONENT }) {
+        interactions.removeUnmountedExtensionBindings(materialization::contains)
+    }
     return batch.messages
 }
