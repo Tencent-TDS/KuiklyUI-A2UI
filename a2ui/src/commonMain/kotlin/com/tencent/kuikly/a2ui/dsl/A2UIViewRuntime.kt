@@ -35,7 +35,8 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
         host.registry.register(tag, view)
         val parent = host.registry.getContainer(if (parentTag < 0) rootTag else parentTag) ?: host.rootContainer
         val childIndex = if (index >= 0) index else -1
-        if (hasProps && (view is CheckBoxView || view is DateTimeInputView)) {
+        if (hasProps && (view is CheckBoxView || view is DateTimeInputView ||
+                view is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView)) {
             parent.addChild(view, { applyInitial(view) }, childIndex)
         } else {
             parent.addChild(view, {}, childIndex)

@@ -72,6 +72,7 @@ kotlin {
         val commonMain by getting {
             dependencies {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
+                implementation("com.tencent.kuiklybase:KuiklyChart:${providers.gradleProperty("kuiklyChart.version").getOrElse("1.4.1-2.1.21")}")
                 api(KuiklyDep.core(project))
             }
         }

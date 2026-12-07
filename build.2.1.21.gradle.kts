@@ -29,6 +29,10 @@ allprojects {
         mavenCentral()
         mavenLocal()
         maven {
+            url = uri("https://mirrors.tencent.com/repository/maven/kuikly-open/")
+            content { includeGroup("com.tencent.kuiklybase") }
+        }
+        maven {
             url = uri("https://mirrors.tencent.com/repository/maven-tencent/")
         }
     }

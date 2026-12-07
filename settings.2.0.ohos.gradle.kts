@@ -15,6 +15,10 @@ pluginManagement {
 dependencyResolutionManagement {
     repositories {
         mavenLocal()
+        maven {
+            url = uri("https://mirrors.tencent.com/repository/maven/kuikly-open/")
+            content { includeGroup("com.tencent.kuiklybase") }
+        }
         google()
         gradlePluginPortal()
         mavenCentral()

@@ -159,6 +159,10 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
         // Determine if this is the root component (no parent in childToParent)
         val id = compMap["id"] as? String
         val isRoot = id != null && !childToParentCache.containsKey(id)
+        val extension = resolveComponentCatalogId(compMap)?.let {
+            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
+        }
+        extension?.defaultProps?.let(props::putAll)
 
         // Apply component-specific default layout props per implementation guide
         when (componentType) {
@@ -966,6 +970,9 @@ internal fun A2UIComponentProjection.computeScopedProperties(
     ): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
         val id = compMap["id"] as? String
+        resolveComponentCatalogId(compMap)?.let {
+            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
+        }?.defaultProps?.let(props::putAll)
 
         // Apply component-specific default layout props (same as buildProps)
         applyDefaultLayoutProps(componentType, props, instanceId)

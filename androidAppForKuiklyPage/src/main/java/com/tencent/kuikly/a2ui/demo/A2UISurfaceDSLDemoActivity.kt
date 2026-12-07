@@ -102,7 +102,7 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
                 // Must match the value on `@Page("A2UISurfaceDemo")` declared
                 // in :demo/…/A2UISurfaceDemoPager.kt. KSP registers this
                 // string into the generated PagerRoute at compile time.
-                pageName = PAGE_NAME,
+                pageName = intent.getStringExtra("a2uiPageName") ?: PAGE_NAME,
                 pageData = emptyMap(),
                 size = Size(container.width, container.height),
                 assetsPath = null
