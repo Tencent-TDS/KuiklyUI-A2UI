@@ -222,12 +222,6 @@ class A2UIProtocolAdapter(
     /** Resolves live event values and returns the v1 callback envelope; functionCall stays top-level. */
     fun getDispatchActionForTag(tag: Int): String? = interactions.getDispatchActionForTag(tag)
 
-    internal fun extensionBindingForTag(tag: Int): A2UIExtensionBindingRegistration? = interactions.extensionBindingForTag(tag)
-    internal fun updateExtensionBinding(tag: Int, binding: A2UIExtensionBindingRegistration, updates: Map<String, Any?>): A2UIExtensionBindingUpdate? =
-        interactions.updateExtensionBinding(tag, binding, updates)
-    internal fun getExtensionDispatchAction(tag: Int, namespace: String, details: Map<String, Any?>): String? =
-        interactions.getDispatchActionForTag(tag, namespace, details)
-
     internal fun executeFunctionAction(actionJson: String): Boolean {
         if (protocolVersion != A2UIProtocolVersion.V1_0) return false
         val call = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actionJson)?.get("functionCall") as? Map<*, *> ?: return false

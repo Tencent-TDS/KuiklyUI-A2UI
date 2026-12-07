@@ -969,34 +969,17 @@
             {
               "type": "array",
               "items": {
-                "type": "object"
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
               }
             },
             {
               "$ref": "common_types.json#/$defs/DataBinding"
             }
-          ]
-        },
-        "rowKey": {
-          "type": "string",
-          "minLength": 1,
-          "default": "id"
-        },
-        "selectedRowKeys": {
-          "oneOf": [
-            {
-              "type": "array",
-              "items": {
-                "type": "string",
-                "minLength": 1
-              },
-              "uniqueItems": true
-            },
-            {
-              "$ref": "common_types.json#/$defs/DataBinding"
-            }
           ],
-          "description": "Stable string row keys. Path bindings are writable. Click details are added to action.context.table as rowKey and selectedRowKeys."
+          "description": "String cells in column order. Missing cells use emptyCellText; extra cells are ignored. No row objects, type conversion or selection."
         },
         "options": {
           "$ref": "#/$defs/TableOptions"
@@ -2779,16 +2762,8 @@
     "TableColumn": {
       "type": "object",
       "properties": {
-        "key": {
-          "type": "string",
-          "minLength": 1
-        },
         "title": {
           "type": "string"
-        },
-        "field": {
-          "type": "string",
-          "minLength": 1
         },
         "width": {
           "type": "number",
@@ -2804,19 +2779,9 @@
             "end"
           ],
           "default": "start"
-        },
-        "type": {
-          "type": "string",
-          "enum": [
-            "text",
-            "number",
-            "boolean"
-          ],
-          "default": "text"
         }
       },
       "required": [
-        "key",
         "title"
       ],
       "additionalProperties": false
@@ -2858,15 +2823,6 @@
           "type": "boolean",
           "default": false
         },
-        "selectionMode": {
-          "type": "string",
-          "enum": [
-            "none",
-            "single",
-            "multiple"
-          ],
-          "default": "none"
-        },
         "emptyText": {
           "type": "string",
           "default": "暂无数据"
@@ -2879,9 +2835,6 @@
           "$ref": "#/$defs/TableColor"
         },
         "stripeColor": {
-          "$ref": "#/$defs/TableColor"
-        },
-        "selectedRowColor": {
           "$ref": "#/$defs/TableColor"
         }
       },

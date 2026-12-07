@@ -45,7 +45,7 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                 ),
                 A2UIDemoEntry(
                     title: "内置 Table 表格",
-                    description: "固定表头、横纵滚动、单多选与绑定回写，无需业务注册",
+                    description: "字符串单元格、固定表头、横纵滚动与通用 action，无需业务注册",
                     icon: "Table",
                     color: UIColor(red: 0.33, green: 0.44, blue: 0.78, alpha: 1.0),
                     build: { A2UISurfaceDSLDemoViewController(pageName: "A2UITableDemo") }

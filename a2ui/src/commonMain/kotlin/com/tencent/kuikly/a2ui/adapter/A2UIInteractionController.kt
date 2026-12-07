@@ -29,17 +29,6 @@ internal class A2UIInteractionState {
     private val disabledActions = mutableMapOf<Int, Boolean>()
     private val selectedTabs = mutableMapOf<String, Int>()
     private val openModals = mutableSetOf<String>()
-    private val extensionBindings = mutableMapOf<Int, A2UIExtensionBindingRegistration>()
-
-    fun registerExtensionBinding(tag: Int, binding: A2UIExtensionBindingRegistration?) {
-        if (binding == null) extensionBindings.remove(tag)
-        else if (extensionBindings[tag] != binding) extensionBindings[tag] = binding
-    }
-    fun extensionBinding(tag: Int): A2UIExtensionBindingRegistration? = extensionBindings[tag]
-    fun removeUnmountedExtensionBindings(isMounted: (Int) -> Boolean) {
-        extensionBindings.keys.filterNot(isMounted).forEach(extensionBindings::remove)
-    }
-
     fun registerAction(tag: Int, action: A2UIActionRegistration) {
         if (action.value == null) actions.remove(tag) else actions[tag] = action
     }
@@ -57,7 +46,6 @@ internal class A2UIInteractionState {
     fun reset() {
         actions.clear()
         disabledActions.clear()
-        extensionBindings.clear()
     }
 }
 
@@ -81,7 +69,7 @@ internal class A2UIInteractionController(
         return A2UIJsonValue.serializeToJson(values.action(action, context))
     }
 
-    fun getDispatchActionForTag(tag: Int, namespace: String? = null, details: Map<String, Any?> = emptyMap()): String? {
+    fun getDispatchActionForTag(tag: Int): String? {
         val registration = state.registration(tag) ?: return null
         if (model.surfaceId.isEmpty() || !projection.materialization.contains(tag)) return null
         if (projection.idToTag.values.none { it == tag }) return null
@@ -111,7 +99,7 @@ internal class A2UIInteractionController(
             "surfaceId" to model.surfaceId,
             "sourceComponentId" to registration.componentId,
             "timestamp" to formatActionTimestamp(clock()),
-            "context" to if (namespace == null) resolvedContext else resolvedContext + mapOf(namespace to details),
+            "context" to resolvedContext,
         )
         if (userMessage != null) {
             payload["userMessage"] = userMessage
@@ -120,24 +108,6 @@ internal class A2UIInteractionController(
     }
 
     fun getActionTags(): Set<Int> = state.actionTags()
-
-    fun extensionBindingForTag(tag: Int): A2UIExtensionBindingRegistration? {
-        val binding = state.extensionBinding(tag) ?: return null
-        return binding.takeIf { model.surfaceId.isNotEmpty() && projection.materialization.contains(tag) && projection.idToTag[it.renderedId] == tag }
-    }
-
-    fun updateExtensionBinding(tag: Int, binding: A2UIExtensionBindingRegistration, updates: Map<String, Any?>): A2UIExtensionBindingUpdate? {
-        if (extensionBindingForTag(tag) !== binding) return null
-        val messages = mutableListOf<A2UIMessage>()
-        val changed = mutableListOf<String>()
-        for ((property, value) in updates) {
-            val path = binding.paths[property] ?: continue
-            if (model.read(path) == value) continue
-            messages += updateDataModelValue(path, value)
-            changed += path
-        }
-        return A2UIExtensionBindingUpdate(messages, changed)
-    }
 
     fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> {
         val change = model.write(key, value, A2UIUpdateOrigin.BINDING)

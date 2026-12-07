@@ -15,8 +15,8 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class A2UITableProjectionTest {
-    private val columns = listOf(mapOf("key" to "name", "title" to "Name", "width" to 160))
-    private val rows = listOf(mapOf("id" to "a", "name" to "A"), mapOf("id" to "b", "name" to "B"))
+    private val columns = listOf(mapOf("title" to "Name", "width" to 160))
+    private val rows = listOf(listOf("A"), listOf("B"))
     private fun create(adapter: A2UIProtocolAdapter, catalog: String = KUIKLY_BASIC_CATALOG_ID) {
         adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "s", "catalogId" to catalog)))
     }
@@ -26,7 +26,6 @@ class A2UITableProjectionTest {
     private fun data(adapter: A2UIProtocolAdapter, path: String, value: Any?) = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to path, "value" to value))))
     private fun components(adapter: A2UIProtocolAdapter, definitions: List<Map<String, Any?>>) = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to definitions))))
     private fun table(extra: Map<String, Any?> = emptyMap()): Map<String, Any?> = mapOf("id" to "root", "component" to "Table", "columns" to columns, "rows" to rows) + extra
-    private fun snapshot(adapter: A2UIProtocolAdapter) = assertNotNull(SimpleJsonParser.parse(adapter.getDataModelSnapshot()))
 
     @Test fun bundledCatalogIsolationAndExplicitStyles() {
         val catalogs = A2UICapabilityRegistry.bundled()
@@ -38,6 +37,8 @@ class A2UITableProjectionTest {
         assertEquals(A2UITableExtension.VIEW_NAME, created.viewName)
         assertEquals(240, created.props?.get("height"))
         assertEquals(280, created.props?.get("width"))
+        assertFalse(created.props.orEmpty().containsKey("rowKey"))
+        assertFalse(created.props.orEmpty().containsKey("selectedRowKeys"))
     }
 
     @Test fun fullArrayBindingsTrackNestedUpdatesAndClearWithoutRecreation() {
@@ -48,102 +49,81 @@ class A2UITableProjectionTest {
         val created = components(adapter, listOf(table(mapOf("columns" to mapOf("@path" to "/columns"), "rows" to mapOf("@path" to "/rows"))))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
         assertEquals(320f, created.props?.get("height"))
         assertEquals(rows, created.props?.get("rows"))
-        val update = data(adapter, "/rows/0/name", "Updated")
+        val update = data(adapter, "/rows/0/0", "Updated")
         assertTrue(update.none { it.type == A2UIMessageType.CREATE_COMPONENT })
         val refreshed = update.first { it.type == A2UIMessageType.UPDATE_COMPONENT }
-        assertEquals("Updated", ((refreshed.props?.get("rows") as List<*>)[0] as Map<*, *>)["name"])
-        assertTrue(A2UITableData.rows(data(adapter, "/rows", null).first { it.type == A2UIMessageType.UPDATE_COMPONENT }.props?.get("rows"), A2UITableData.columns(columns), "id", "—").isEmpty())
+        assertEquals("Updated", ((refreshed.props?.get("rows") as List<*>)[0] as List<*>)[0])
+        val renamed = data(adapter, "/columns/0/title", "Renamed").first { it.type == A2UIMessageType.UPDATE_COMPONENT }
+        assertEquals("Renamed", ((renamed.props?.get("columns") as List<*>)[0] as Map<*, *>)["title"])
+        assertTrue(A2UITableData.rows(data(adapter, "/rows", null).first { it.type == A2UIMessageType.UPDATE_COMPONENT }.props?.get("rows"), columns.size, "—").isEmpty())
     }
 
-    @Test fun selectionWritesWithoutActionAndOnlyToDeclaredBinding() {
-        val adapter = A2UIProtocolAdapter()
-        create(adapter)
-        data(adapter, "/selected", emptyList<String>())
-        val created = components(adapter, listOf(table(mapOf("selectedRowKeys" to mapOf("@path" to "/selected"), "options" to mapOf("selectionMode" to "multiple"))))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        val binding = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        val update = assertNotNull(adapter.updateExtensionBinding(created.tag, binding, mapOf("selectedRowKeys" to listOf("a"), "rows" to emptyList<Any?>())))
-        assertEquals(listOf("selected"), update.changedPaths)
-        assertEquals(listOf("a"), snapshot(adapter)["selected"])
-        assertNull(snapshot(adapter)["rows"])
-        assertNull(adapter.getExtensionDispatchAction(created.tag, binding.namespace, mapOf("rowKey" to "a")))
-        assertTrue(adapter.extensionBindingForTag(created.tag) === binding)
-        assertNotNull(adapter.updateExtensionBinding(created.tag, binding, mapOf("selectedRowKeys" to listOf("b"))))
-        assertEquals(listOf("b"), snapshot(adapter)["selected"])
-    }
-
-    @Test fun eventReadsWrittenModelAndDetailsStayInTableNamespace() {
+    @Test fun standardEventReadsLatestModelWithoutWritingOrInjectingDetails() {
         val adapter = A2UIProtocolAdapter()
         adapter.actionClock = { 0L }
         create(adapter)
-        data(adapter, "/selected", emptyList<String>())
-        val action = mapOf("event" to mapOf("name" to "selected", "context" to mapOf("selection" to mapOf("@path" to "/selected"), "table" to mapOf("rowKey" to "stale"), "business" to "kept")))
-        val created = components(adapter, listOf(table(mapOf("selectedRowKeys" to mapOf("@path" to "/selected"), "action" to action)))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        val binding = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        assertNotNull(adapter.updateExtensionBinding(created.tag, binding, mapOf("selectedRowKeys" to listOf("a"))))
-        val details = mapOf("rowKey" to "a", "selectedRowKeys" to listOf("a"), "surfaceId" to "not-envelope")
-        val json = assertNotNull(SimpleJsonParser.parse(assertNotNull(adapter.getExtensionDispatchAction(created.tag, binding.namespace, details))))
-        val event = json["action"] as Map<*, *>
+        data(adapter, "/rows", rows)
+        val action = mapOf("event" to mapOf("name" to "tableClicked", "context" to mapOf("rows" to mapOf("@path" to "/rows"), "table" to "business-value")))
+        val created = components(adapter, listOf(table(mapOf("action" to action)))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
+        data(adapter, "/rows/0/0", "Updated")
+        val before = adapter.getDataModelSnapshot()
+        val event = assertNotNull(SimpleJsonParser.parse(assertNotNull(adapter.getDispatchActionForTag(created.tag))))["action"] as Map<*, *>
         assertEquals("s", event["surfaceId"])
         assertEquals("root", event["sourceComponentId"])
         assertNotNull(event["timestamp"])
         val context = event["context"] as Map<*, *>
-        assertEquals(listOf("a"), context["selection"])
-        assertEquals("kept", context["business"])
-        assertEquals(details, context["table"])
+        assertEquals(listOf(listOf("Updated"), listOf("B")), context["rows"])
+        assertEquals("business-value", context["table"])
+        assertEquals(before, adapter.getDataModelSnapshot())
     }
 
-    @Test fun templateSelectionUsesItemScopeAndOriginalActionIdentity() {
+    @Test fun templateRowsAndActionUseLiveItemScope() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
-        data(adapter, "/items", listOf(mapOf("rows" to rows, "selected" to emptyList<String>())))
+        data(adapter, "/items", listOf(mapOf("rows" to rows, "label" to "original")))
         val definitions = listOf(mapOf("id" to "root", "component" to "Column", "children" to mapOf("path" to "/items", "componentId" to "table")),
-            table(mapOf("id" to "table", "rows" to mapOf("@path" to "rows"), "selectedRowKeys" to mapOf("@path" to "selected"), "action" to mapOf("event" to mapOf("name" to "selected", "context" to mapOf("selection" to mapOf("@path" to "selected")))))))
+            table(mapOf("id" to "table", "rows" to mapOf("@path" to "rows"), "action" to mapOf("event" to mapOf("name" to "tableClicked", "context" to mapOf("label" to mapOf("@path" to "label")))))))
         val created = components(adapter, definitions).first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == A2UITableExtension.VIEW_NAME }
-        val binding = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        assertEquals(mapOf("selectedRowKeys" to "items/0/selected"), binding.paths)
-        assertNotNull(adapter.updateExtensionBinding(created.tag, binding, mapOf("selectedRowKeys" to listOf("b"))))
-        assertNull(snapshot(adapter)["selected"])
-        assertEquals(listOf("b"), ((snapshot(adapter)["items"] as List<*>)[0] as Map<*, *>)["selected"])
-        val current = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        assertEquals(binding.paths, current.paths)
-        val event = assertNotNull(SimpleJsonParser.parse(assertNotNull(adapter.getExtensionDispatchAction(created.tag, current.namespace, mapOf("rowKey" to "b")))))["action"] as Map<*, *>
+        assertEquals(rows, created.props?.get("rows"))
+        val refreshed = data(adapter, "/items/0/label", "latest")
+        val current = refreshed.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == A2UITableExtension.VIEW_NAME }
+        assertNull(adapter.getDispatchActionForTag(created.tag))
+        assertEquals(rows, current.props?.get("rows"))
+        val event = assertNotNull(SimpleJsonParser.parse(assertNotNull(adapter.getDispatchActionForTag(current.tag))))["action"] as Map<*, *>
         assertEquals("table", event["sourceComponentId"])
-        assertEquals(listOf("b"), (event["context"] as Map<*, *>)["selection"])
+        assertEquals("latest", (event["context"] as Map<*, *>)["label"])
     }
 
-    @Test fun functionActionKeepsTopLevelShapeAndExecutesExactlyOnceWithWrittenData() {
+    @Test fun functionActionKeepsTopLevelShapeAndExecutesExactlyOnce() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
-        data(adapter, "/selected", emptyList<String>())
-        val action = mapOf("functionCall" to mapOf("@call" to "openUrl", "args" to mapOf("url" to mapOf("@call" to "formatString", "args" to mapOf("value" to "https://example.com/${'$'}{/selected/0}")))))
-        val created = components(adapter, listOf(table(mapOf("selectedRowKeys" to mapOf("@path" to "/selected"), "action" to action)))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        val binding = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        assertNotNull(adapter.updateExtensionBinding(created.tag, binding, mapOf("selectedRowKeys" to listOf("b"))))
+        data(adapter, "/url", "https://example.com/table")
+        val action = mapOf("functionCall" to mapOf("@call" to "openUrl", "args" to mapOf("url" to mapOf("@path" to "/url"))))
+        val created = components(adapter, listOf(table(mapOf("action" to action)))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
         var calls = 0
         adapter.customFunctionInvoker = { name, args, _ ->
             assertEquals("openUrl", name)
-            assertEquals("https://example.com/b", assertNotNull(SimpleJsonParser.parse(args))["url"])
+            assertEquals("https://example.com/table", assertNotNull(SimpleJsonParser.parse(args))["url"])
             calls++
             null
         }
-        val dispatched = assertNotNull(adapter.getExtensionDispatchAction(created.tag, binding.namespace, mapOf("rowKey" to "b")))
+        val dispatched = assertNotNull(adapter.getDispatchActionForTag(created.tag))
         assertEquals(setOf("functionCall"), assertNotNull(SimpleJsonParser.parse(dispatched)).keys)
         assertEquals(0, calls)
         assertTrue(adapter.executeFunctionAction(dispatched))
         assertEquals(1, calls)
     }
 
-    @Test fun literalSelectionHasNoWritePathAndResetRejectsOldBinding() {
+    @Test fun noActionAndCancelledActionDoNotDispatchAndResetClearsState() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
-        val created = components(adapter, listOf(table(mapOf("selectedRowKeys" to listOf("a"))))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        val old = assertNotNull(adapter.extensionBindingForTag(created.tag))
-        assertTrue(old.paths.isEmpty())
-        assertTrue(assertNotNull(adapter.updateExtensionBinding(created.tag, old, mapOf("selectedRowKeys" to listOf("b")))).changedPaths.isEmpty())
-        adapter.reset()
-        assertNull(adapter.updateExtensionBinding(created.tag, old, mapOf("selectedRowKeys" to listOf("b"))))
-        create(adapter)
+        val created = components(adapter, listOf(table())).first { it.type == A2UIMessageType.CREATE_COMPONENT }
+        assertNull(adapter.getDispatchActionForTag(created.tag))
+        components(adapter, listOf(table(mapOf("action" to mapOf("event" to mapOf("name" to "clicked"))))))
+        assertNotNull(adapter.getDispatchActionForTag(created.tag))
         components(adapter, listOf(table()))
-        assertNull(adapter.updateExtensionBinding(created.tag, old, mapOf("selectedRowKeys" to listOf("b"))))
+        assertNull(adapter.getDispatchActionForTag(created.tag))
+        adapter.reset()
+        assertNull(adapter.getDispatchActionForTag(created.tag))
     }
 }

@@ -1,7 +1,5 @@
 package com.tencent.kuikly.a2ui.extensions.table
 
-import com.tencent.kuikly.a2ui.extensions.A2UIExtensionInteraction
-import com.tencent.kuikly.a2ui.extensions.A2UIExtensionInteractionView
 import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
 import com.tencent.kuikly.core.base.Border
 import com.tencent.kuikly.core.base.BorderStyle
@@ -17,14 +15,12 @@ import com.tencent.kuikly.core.views.ScrollerEvent
 import com.tencent.kuikly.core.views.ScrollerView
 import com.tencent.kuikly.core.views.TextView
 
-internal class A2UITableView : DivView(), A2UIExtensionView, A2UIExtensionInteractionView, IPagerLayoutEventObserver {
+internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventObserver {
     private var columns = emptyList<A2UITableColumn>()
-    private var rows = emptyList<A2UITableRow>()
+    private var rows = emptyList<List<String>>()
     private var rawRows: Any? = null
-    private var rowKey = "id"
-    private var selected = emptyList<String>()
     private var options = A2UITableOptions()
-    private var interaction: ((A2UIExtensionInteraction) -> Unit)? = null
+    private var action: (() -> Unit)? = null
     private var mounted = false
     private var horizontal: ScrollerView<ScrollerAttr, ScrollerEvent>? = null
     private var body: ScrollerView<ScrollerAttr, ScrollerEvent>? = null
@@ -78,7 +74,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, A2UIExtensionIntera
     override fun willRemoveFromParentView() {
         mounted = false
         generation++
-        interaction = null
+        action = null
         getPager().removePagerLayoutEventObserver(this)
         super.willRemoveFromParentView()
     }
@@ -86,37 +82,18 @@ internal class A2UITableView : DivView(), A2UIExtensionView, A2UIExtensionIntera
     override fun applyExtensionProps(props: Map<String, Any?>) {
         val nextColumns = if ("columns" in props) A2UITableData.columns(props["columns"]) else columns
         val nextOptions = if ("options" in props) A2UITableOptions.from(props["options"]) else options
-        val nextKey = if ("rowKey" in props) (props["rowKey"] as? String)?.takeIf(String::isNotEmpty) ?: "id" else rowKey
         if ("rows" in props) rawRows = props["rows"]
-        val nextRows = A2UITableData.rows(rawRows, nextColumns, nextKey, nextOptions.emptyCellText)
-        val structural = nextColumns != columns || nextOptions != options || nextRows.map { it.key } != rows.map { it.key } || nextRows.size != rows.size
+        val nextRows = A2UITableData.rows(rawRows, nextColumns.size, nextOptions.emptyCellText)
+        val structural = nextColumns != columns || nextOptions != options || nextRows.size != rows.size
         columns = nextColumns
         options = nextOptions
-        rowKey = nextKey
         rows = nextRows
-        if ("selectedRowKeys" in props) selected = A2UITableData.selected(props["selectedRowKeys"])
-        val validKeys = rows.mapNotNull { it.key }.toSet()
-        selected = selected.filter { it in validKeys }
-        if (options.selectionMode == "single") selected = selected.take(1)
         if (mounted) {
             if (structural) rebuild() else updateRows()
         }
     }
 
-    override fun bindExtensionAction(action: (() -> Unit)?) = Unit
-    override fun bindExtensionInteraction(handler: ((A2UIExtensionInteraction) -> Unit)?) { interaction = handler }
-
-    internal fun selectRow(key: String) {
-        if (!mounted || rows.none { it.key == key }) return
-        selected = when (options.selectionMode) {
-            "single" -> if (key in selected) emptyList() else listOf(key)
-            "multiple" -> if (key in selected) selected - key else selected + key
-            else -> selected
-        }
-        updateRows()
-        val updates = if (options.selectionMode == "none") emptyMap() else mapOf("selectedRowKeys" to selected.toList())
-        interaction?.invoke(A2UIExtensionInteraction(mapOf("rowKey" to key, "selectedRowKeys" to selected.toList()), updates))
-    }
+    override fun bindExtensionAction(action: (() -> Unit)?) { this.action = action }
 
     private fun <T : DeclarativeBaseView<*, *>> attach(parent: ViewContainer<*, *>, child: T, init: T.() -> Unit = {}): T {
         parent.addChild(child, init)
@@ -158,10 +135,10 @@ internal class A2UITableView : DivView(), A2UIExtensionView, A2UIExtensionIntera
             rows.forEach { row ->
                 val rowView = attach(body!!, DivView()) {
                     attr { flexDirectionRow(); width(ctx.tableWidth()); height(ctx.options.rowHeight) }
-                    if (row.key != null) event { click { if (ctx.generation == currentGeneration) ctx.selectRow(row.key) } }
+                    event { click { if (ctx.mounted && ctx.generation == currentGeneration) ctx.action?.invoke() } }
                 }
                 val cells = columns.mapIndexed { cellIndex, column ->
-                    addCell(rowView, column, options.rowHeight, row.cells[cellIndex])
+                    addCell(rowView, column, options.rowHeight, row[cellIndex])
                 }
                 rowViews.add(RowView(rowView, cells))
             }
@@ -204,13 +181,9 @@ internal class A2UITableView : DivView(), A2UIExtensionView, A2UIExtensionIntera
     private fun updateRows() {
         rowViews.forEachIndexed { index, holder ->
             val row = rows.getOrNull(index) ?: return@forEachIndexed
-            val background = when {
-                row.key != null && row.key in selected -> options.selectedColor
-                options.striped && index % 2 == 1 -> options.stripeColor
-                else -> 0xFFFFFFFFL
-            }
+            val background = if (options.striped && index % 2 == 1) options.stripeColor else 0xFFFFFFFFL
             holder.view.getViewAttr().backgroundColor(Color(background))
-            holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row.cells[cellIndex]) }
+            holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row[cellIndex]) }
         }
     }
 

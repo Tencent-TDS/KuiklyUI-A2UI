@@ -31,9 +31,9 @@
 ## Table 首版与后续
 
 - [x] 保存 `A2UI_TABLE_DESIGN.md`，以 harness Table leaf 为单写源合入现有 Kuikly catalog，官方和 Icon 定义不变。
-- [x] 共享文本/数值/布尔单元格、统一列宽、固定/随体表头、横纵滚动、空态、增量数据复用及配置重建滚动恢复。
-- [x] 单多选、唯一非空 rowKey、selectedRowKeys 路径回写、模板 scope、写后 context.table、标准 functionCall 和移除/reset保护；不增加公开 Applier 方法。
-- [x] Table Demo 及三端 KuiklyPage 导航入口；235 个 SDK 测试、12 个 Chart/Table leaf测试、61 个严格 schema 用例和7个 catalog物化测试通过。Android Demo、iOS ARM64/Simulator ARM64 Demo框架、OHOS SDK共享库通过。
+- [x] 按 AI 生成需求精简：列仅 `title/width/align`，行改二维字符串数组；保留展示 options/styles/weight、顶层绑定和标准 action。
+- [x] 删除 `rowKey/selectedRowKeys`、列 `key/field/type`、`selectionMode/selectedRowColor`，移除全部选择和专属回写接口；保留统一列宽、固定/随体表头、横纵滚动、空态、按位置复用及滚动恢复。
+- [x] Table Demo 及三端导航文案同步；236 个 SDK 测试、46 个契约/生成包装/架构测试、65 个严格 schema 用例和7个物化测试通过。Android Demo、iOS ARM64/Simulator ARM64 Demo框架、OHOS SDK共享库通过。
 - [ ] 补齐 OHOS Demo 构建依赖：当前离线缺少 `core-ksp:2.30.0-2.0.21-ohos`，Demo 尚未链接；SDK OHOS 链接已通过。
 - [ ] 修正 harness 已有独立 stream 测试的非法 fixture：函数专属 catalog 直接使用 Text 而无组件 catalog override；当前失败未通过放宽门禁或重置基线消除。
 - [ ] 真机验收三端嵌套滚动手势、命中区域、字体缩放、长文本截断、尺寸变化及大输入成本；iOS Swift/OHOS ArkTS 宿主尚未做完整应用构建。

@@ -578,9 +578,9 @@ class A2UIApplierReplayTest {
     fun builtinTableSharesColumnWidthsKeepsViewportAndReusesRows() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, recorder ->
-                val columns = listOf(mapOf("key" to "name", "title" to "Name", "width" to 400),
-                    mapOf("key" to "amount", "title" to "Amount", "width" to 200, "type" to "number"))
-                val rows = (0..29).map { mapOf("id" to "r$it", "name" to "Row $it", "amount" to it) }
+                val columns = listOf(mapOf("title" to "Name", "width" to 400),
+                    mapOf("title" to "Amount", "width" to 200, "align" to "end"))
+                val rows = (0..29).map { listOf("Row $it", "$it") }
                 execution.create(1, com.tencent.kuikly.a2ui.extensions.table.A2UITableExtension.VIEW_NAME,
                     props = mapOf("width" to 320, "height" to 220, "columns" to columns, "rows" to rows))
                 val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
@@ -598,7 +598,7 @@ class A2UIApplierReplayTest {
                 assertEquals(1320f, body.realContainerView().flexNode.layoutFrame.height)
                 assertEquals(listOf(400f, 200f), header.getSubviews().map { it.flexNode.layoutFrame.width })
                 assertEquals(listOf(400f, 200f), firstRow.getSubviews().map { it.flexNode.layoutFrame.width })
-                execution.update(1, mapOf("rows" to rows.map { it + mapOf("name" to "Updated") }))
+                execution.update(1, mapOf("rows" to rows.map { listOf("Updated", it[1]) }))
                 assertTrue(horizontal === table.getSubviews().single())
                 assertTrue(firstRow === body.realContainerView().getSubviews()[0])
                 val text = (firstRow.getSubviews()[0] as DivView).getSubviews()[0] as com.tencent.kuikly.core.views.TextView
@@ -634,7 +634,7 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun builtinTableSelectionWritesBeforeActionAndUnbindsOnRemoval() {
+    fun builtinTableStandardActionDoesNotWriteDataAndUnbindsOnRemoval() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, _ ->
                 val bridge = A2UIDSLBridge(execution.host.hostPagerId, null, execution.host)
@@ -642,12 +642,12 @@ class A2UIApplierReplayTest {
                 val adapter = assertNotNull(bridge.protocolAdapter)
                 val notifications = mutableListOf<String>()
                 val actions = mutableListOf<String>()
-                bridge.onDataModelChanged = { json, path -> notifications.add(path); assertTrue(json.contains("\"selected\"")) }
+                bridge.onDataModelChanged = { _, path -> notifications.add(path) }
                 bridge.onAction = { surface, _, json -> assertEquals("s", surface); actions.add(json) }
-                fun definition(mode: String, action: Boolean): String = """{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Table","columns":[{"key":"name","title":"Name","width":400}],"rows":{"@path":"/rows"},"selectedRowKeys":{"@path":"/selected"},"options":{"selectionMode":"$mode"},"styles":{"height":220}${if (action) ",\"action\":{\"event\":{\"name\":\"selected\",\"context\":{\"written\":{\"@path\":\"/selected\"}}}}" else ""}}]}}"""
+                fun definition(action: Boolean): String = """{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Table","columns":[{"title":"Name","width":400}],"rows":{"@path":"/rows"},"styles":{"height":220}${if (action) ",\"action\":{\"event\":{\"name\":\"tableClicked\",\"context\":{\"rows\":{\"@path\":\"/rows\"}}}}" else ""}}]}}"""
                 bridge.writeStream("""{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"kuikly_a2ui_catalog_v1_0.json"}}""")
-                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/","value":{"rows":[{"id":"a","name":"A"},{"id":"b","name":"B"}],"selected":[]}}}""")
-                bridge.writeStream(definition("multiple", false))
+                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/","value":{"rows":[["A"],["B"]]}}}""")
+                bridge.writeStream(definition(false))
                 bridge.finishStream()
                 val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
                 fun row(index: Int): DivView {
@@ -656,39 +656,42 @@ class A2UIApplierReplayTest {
                     val body = content.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
                     return body.realContainerView().getSubviews()[index] as DivView
                 }
+                val before = adapter.getDataModelSnapshot()
                 row(0).onFireEvent("click", JSONObject())
-                assertEquals(listOf("selected"), notifications)
+                assertTrue(notifications.isEmpty())
                 assertTrue(actions.isEmpty())
-                assertEquals(listOf("a"), com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(adapter.getDataModelSnapshot())?.get("selected"))
-                bridge.writeStream(definition("multiple", true))
-                bridge.finishStream()
-                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/selected","value":["a"]}}""")
+                bridge.writeStream(definition(true))
                 bridge.finishStream()
                 row(1).onFireEvent("click", JSONObject())
-                assertEquals(2, notifications.size)
+                assertTrue(notifications.isEmpty())
                 assertEquals(1, actions.size)
                 val event = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actions.single())?.get("action") as Map<*, *>
                 val context = event["context"] as Map<*, *>
-                assertEquals(listOf("a", "b"), context["written"])
-                assertEquals("b", (context["table"] as Map<*, *>)["rowKey"])
+                assertEquals(listOf(listOf("A"), listOf("B")), context["rows"])
+                assertEquals(null, context["table"])
+                assertEquals(before, adapter.getDataModelSnapshot())
                 row(0).onFireEvent("click", JSONObject())
-                assertEquals(listOf("b"), com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(adapter.getDataModelSnapshot())?.get("selected"))
-                bridge.writeStream(definition("single", true))
+                assertEquals(2, actions.size)
+                bridge.writeStream(definition(false))
                 bridge.finishStream()
                 row(0).onFireEvent("click", JSONObject())
-                assertEquals(listOf("a"), com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(adapter.getDataModelSnapshot())?.get("selected"))
+                assertEquals(2, actions.size)
+                bridge.writeStream(definition(true))
+                bridge.finishStream()
                 val stale = row(0)
                 val count = actions.size
-                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/rows","value":[{"id":"a","name":"Duplicate A"},{"id":"a","name":"Duplicate B"}]}}""")
+                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/rows","value":[["Updated"]]}}""")
                 bridge.finishStream()
                 stale.onFireEvent("click", JSONObject())
-                row(0).onFireEvent("click", JSONObject())
-                table.selectRow("a")
                 assertEquals(count, actions.size)
+                val current = row(0)
+                current.onFireEvent("click", JSONObject())
+                assertEquals(count + 1, actions.size)
+                assertTrue(notifications.isEmpty())
                 bridge.writeStream("""{"version":"1.0","deleteSurface":{"surfaceId":"s"}}""")
                 stale.onFireEvent("click", JSONObject())
-                table.selectRow("a")
-                assertEquals(count, actions.size)
+                current.onFireEvent("click", JSONObject())
+                assertEquals(count + 1, actions.size)
                 assertEquals(null, execution.registry.getView(1))
                 bridge.destroy()
             }

@@ -115,6 +115,14 @@ class CatalogMaterializationTest(unittest.TestCase):
         product = self.products["kuikly_a2ui_catalog_v1_0.json"]
         source = read_json(CATALOGS_DIR.parents[1] / "ka2ui-harness/contracts/catalogs/kuikly-table-definition.json")
         self.assertEqual(source["components"]["Table"], product["components"]["Table"])
+        props = product["components"]["Table"]["properties"]
+        self.assertNotIn("rowKey", props)
+        self.assertNotIn("selectedRowKeys", props)
+        self.assertEqual({"type": "array", "items": {"type": "string"}}, props["rows"]["oneOf"][0]["items"])
+        self.assertEqual({"title", "width", "align"}, set(product["$defs"]["TableColumn"]["properties"]))
+        self.assertEqual(["title"], product["$defs"]["TableColumn"]["required"])
+        self.assertNotIn("selectionMode", product["$defs"]["TableOptions"]["properties"])
+        self.assertNotIn("selectedRowColor", product["$defs"]["TableOptions"]["properties"])
         for name, definition in source["$defs"].items():
             self.assertEqual(definition, product["$defs"][name])
         self.assertEqual(1, product["$defs"]["anyComponent"]["oneOf"].count({"$ref": "#/components/Table"}))

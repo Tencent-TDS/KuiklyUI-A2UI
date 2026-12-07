@@ -8,8 +8,7 @@ internal object A2UITableExtension {
     val descriptor = A2UIComponentExtension(
         catalogId = KUIKLY_BASIC_CATALOG_ID, name = "Table", viewName = VIEW_NAME,
         defaultProps = mapOf("height" to 320f, "alignSelf" to "stretch", "columns" to emptyList<Any?>(),
-            "rows" to emptyList<Any?>(), "rowKey" to "id", "selectedRowKeys" to emptyList<String>(),
-            "options" to emptyMap<String, Any?>(), "touchEnable" to 1),
-        creator = { A2UITableView() }, writableProperties = setOf("selectedRowKeys"), interactionNamespace = "table",
+            "rows" to emptyList<Any?>(), "options" to emptyMap<String, Any?>(), "touchEnable" to 0),
+        creator = { A2UITableView() },
     )
 }

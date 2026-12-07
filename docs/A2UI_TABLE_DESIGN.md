@@ -4,7 +4,7 @@
 
 Table 是 SDK 自动安装的共享 Kotlin 扩展，加入现有 `kuikly_a2ui_catalog_v1_0.json`，官方 catalog 原样保留。实现独立放在 `extensions/table/`，复用 Core 2.30.0 的文本、布局和 Scroller，不增加第三方依赖，不使用三端各自的原生 Table。
 
-首版支持文本/数值/布尔单元格、统一列宽、固定表头、横纵滚动、稳定行选择、选择绑定写回及标准 action。排序、分页、冻结列、合并单元格、可编辑单元格、富 A2UI cellTemplate、二维虚拟化不在首版。
+首版面向 AI 生成：列只定义标题、宽度和对齐，行使用二维字符串数组，按数组位置对应。不需要行对象、列标识或数据类型声明，不支持行选择及选择回写。保留统一列宽、固定表头、横纵滚动、展示配置、顶层绑定及标准 action。排序、分页、冻结列、合并单元格、可编辑单元格、富 A2UI cellTemplate、二维虚拟化不在首版。
 
 ## 属性
 
@@ -12,35 +12,33 @@ Table 是 SDK 自动安装的共享 Kotlin 扩展，加入现有 `kuikly_a2ui_ca
 |---|---|---|
 | component | Table | 固定组件名 |
 | columns | 必填数组或 @path | 列的顺序即显示顺序 |
-| rows | 必填对象数组或 @path | 原始行数据 |
-| rowKey | id | 行直接字段名；交互需要唯一非空字符串 |
-| selectedRowKeys | 空字符串数组或 @path | 受控选择；只有路径规格可回写 |
+| rows | 必填二维字符串数组或 @path | 每行的单元格按列顺序对应 |
 | options | 对象 | 表格内部配置 |
 | styles | Kuikly 通用样式 | 外层宽高、边距、背景；默认高度320、宽度拉伸 |
 | weight | 基础布局权重 | 不作为列宽 |
-| action | 标准 A2UI action | 行点击触发一次 |
+| action | 标准 A2UI action | 行区域点击触发一次，不改变数据或生成行详情 |
 
-列定义：`key`、`title` 必填，`field` 默认同 key；`width` 默认120逻辑单位；`align` 为 start/center/end；`type` 为 text/number/boolean，默认text。field 仅取行的直接字段，不混用根数据路径或点号语法。重复列 key 不重复安装。
+列定义仅保留：`title` 必填；`width` 默认120逻辑单位，范围24..2000；`align` 为 start/center/end，默认start。允许重复或空标题，位置就是列顺序，不使用 `key`、`field` 或 `type`。
 
-options：showHeader=true、fixedHeader=true、rowHeight=44、headerHeight=44、cellPadding=8、bordered=true、striped=false、selectionMode=none/single/multiple（默认none）、emptyText=暂无数据、emptyCellText=—；支持 headerBackgroundColor、stripeColor、selectedRowColor 三个 #RRGGBB/#AARRGGBB 颜色。列宽范围24..2000，行高/表头高24..200，padding范围0..32；垂直 padding 会进一步限制以保留文本空间。single 模式仅高亮首个有效选中 key。
+options：showHeader=true、fixedHeader=true、rowHeight=44、headerHeight=44、cellPadding=8、bordered=true、striped=false、emptyText=暂无数据、emptyCellText=—；保留 headerBackgroundColor、stripeColor 两个 #RRGGBB/#AARRGGBB 颜色。行高/表头高范围24..200，padding范围0..32；垂直 padding 会进一步限制以保留文本空间。删除 selectionMode 和 selectedRowColor。
 
-缺失/null/复杂对象/数组显示 emptyCellText；0、false 不当作空值。文本单行截断，不根据最长文本扫描列宽。不存在 formatter 脚本或递归嵌套表达式求值；支持整个 columns/rows/selectedRowKeys 的顶层绑定。
+`rows` 例如 `[["苹果", "12", "有货"], ["香蕉", "0", "缺货"]]`。合法空字符串、`"0"`、`"false"` 原样展示；不自动转换数字或布尔值。缺少单元格用 emptyCellText 填充，超出列数的单元格忽略。严格 schema 拒绝对象行和非字符串单元格；SDK 对无效行跳过，对无效单元格用占位文字兜底，不执行其中的表达式。文本单行截断，不根据最长文本扫描列宽。保留整个 columns/rows 的顶层绑定。
 
 ## 布局与数据
 
 一个横向 Scroller 包含共享宽度的表头和有界纵向 Scroller。fixedHeader=true 时表头放在纵向表体之外，false 时随表体滚动。表头及每行复用同一列宽模型；不为每行建立横向滚动源，不复用会自动覆盖 viewport 高度的 A2UIScrollerView。
 
-外层 Table 保持稳定。同 key 序列的数据更新复用行节点，仅更新文本和选中背景；行顺序/列/结构配置变化可重建内部行或布局。不修改原始 rows。普通数据更新尽量保留滚动位置；配置重建的滚动恢复按实际 Core API 验证。清空保留表头/布局并展示空提示。完整投影提供默认值，局部宽高更新不能误清数据。
+外层 Table 保持稳定。列和配置不变且行数相同的数据更新按位置复用行节点，仅更新文本和条纹背景；列、配置或行数变化重建内部布局。不修改原始 rows。普通数据更新保留滚动位置；配置重建按实际 Core API 恢复并限幅滚动偏移。清空保留表头/布局并展示空提示。完整投影提供默认值，局部宽高更新不能误清数据。
 
 首版全量创建当前输入行的 Kotlin/文本节点，复杂度 O(行×列)，适用于小中型表格，不宣称万行或二维虚拟化；业务应分页下发。三端嵌套手势、实际命中和设备表现仍需验收。
 
 ## 交互与绑定
 
-新增可选的内部共享扩展交互接口，不改变 Chart 的旧点击接口，不新增公开 Applier 方法或构造器。扩展描述声明可写属性与事件命名空间。投影登记真实行选择绑定路径（相对路径合并模板 scope），不能从解析后的数组反推路径；无 action 时也允许选中写回。
+保留现有 `A2UIExtensionView.bindExtensionAction` 通用点击接口，不新增公开 Applier 方法。配置 action 时行区域点击触发一次标准 action；未配置时只展示，点击不写模型、不产生选择或事件。不自动附加 `context.table` 或行信息，业务提供的 action context 原样按标准求值。
 
-行点击验证稳定 rowKey，再更新本地选择，写回 selectedRowKeys 绑定，然后通过原 action 求值/权限/可信激活链分派。事件详情放在 `context.table`，含 rowKey 和 selectedRowKeys，不覆盖 surfaceId、sourceComponentId、timestamp 或其他顶层字段；静态 action context.table 以本次详情为准。functionCall 保持原顶层调用结构和权限控制，读取写后模型，不添加 event envelope 或重复调用。
+`event` 保留标准 envelope、surfaceId、sourceComponentId 和 timestamp；functionCall 保持顶层调用形状及原权限/可信激活链。事件参数在点击时读取实时模型和模板 item scope，不执行由单元格内容提供的表达式。
 
-无效/重复 rowKey 的行可以展示，但不参与稳定行交互，不以 index 代替业务身份。外部选择更新不主动发 action，删除行会消除其本地高亮。移除、reset、tag复用必须清除旧绑定和回调。模板中的选择路径按其实际 item scope 写回，不写入根同名字段。
+顶层 columns/rows 路径绑定沿用既有属性投影。模板数据变化按现有 ChildList 机制重建受影响实例，新实例使用正确作用域，旧 tag 不再分派。内部行重建有代次保护，卸载清空 action 和布局监听。所有行选择状态、选择高亮、选择回写及其独占扩展交互基础设施均已删除。
 
 ## 使用示例
 
@@ -49,16 +47,14 @@ options：showHeader=true、fixedHeader=true、rowHeight=44、headerHeight=44、
   "id": "orders",
   "component": "Table",
   "columns": [
-    { "key": "name", "title": "名称", "width": 160 },
-    { "key": "amount", "title": "数量", "type": "number", "align": "end", "width": 100 },
-    { "key": "active", "title": "启用", "type": "boolean", "width": 100 }
+    { "title": "名称", "width": 160 },
+    { "title": "数量", "align": "end", "width": 100 },
+    { "title": "启用", "align": "center", "width": 100 }
   ],
-  "rows": { "@path": "/orders" },
-  "rowKey": "id",
-  "selectedRowKeys": { "@path": "/selection" },
-  "options": { "striped": true, "selectionMode": "multiple" },
+  "rows": [["产品 A", "12", "true"], ["产品 B", "0", "false"]],
+  "options": { "striped": true, "fixedHeader": true, "rowHeight": 44, "headerHeight": 48 },
   "styles": { "height": 320 },
-  "action": { "event": { "name": "rowSelected" } }
+  "action": { "event": { "name": "tableClicked" } }
 }
 ```
 
@@ -66,25 +62,25 @@ surface 使用 Kuikly catalog 时无需业务注册；官方 catalog 下需组�
 
 ## 验收与后续
 
-契约单写源放在 harness 的 `contracts/catalogs/kuikly-table-definition.json`，物化到已有 catalog；不是新 catalog 身份。覆盖官方隔离、完整对象绑定、嵌套更新、清空、列宽/表头/滚动、单多选、无 action 写回、scope、写后 context、函数权限、恰好一次分派、reset和移除。继续通过原 Golden 与公共 JVM 签名测试，不接受新基线消除回归。
+契约单写源放在 harness 的 `contracts/catalogs/kuikly-table-definition.json`，物化到已有 catalog；不是新 catalog 身份。覆盖官方隔离、字符串矩阵及顶层绑定、二维嵌套更新、清空、列宽/表头/滚动、模板 scope、通用 action 不写模型、函数权限、恰好一次分派、reset和移除。继续通过原 Golden 与公共 JVM 签名测试，不接受新基线消除回归。
 
-### 2026-12-07 实施结果
+### 2026-12-07 精简实施结果
 
-- 已实现 `extensions/table/` 的数据转换、默认布局、固定/随体表头、单一横向滚动源、有界纵向表体、尺寸更新、稳定行复用与空态。配置重建通过 Pager 布局结束回调恢复并限幅滚动位置；真实 Core 回归验证 native contentOffset 调用。
-- 已自动安装 Table。扩展描述声明 `writableProperties` 和 `interactionNamespace`；属性规划/提交保存原始路径和 scope，Bridge 直接绑定内部可选交互接口，不新增公开 Applier API，也不把回调或 schema 放进协议 JSON。选择回写依赖刷新后求值标准 action，重入 reset/旧视图和旧行代次均被阻止。
-- 嵌套数据回写按路径复制 Map/List，避免 JVM 不可变列表被误判为 MutableList 以及修改输入数据；相关模板选择、原有数据路径及 Golden 回归通过。
-- 新增共享 `A2UITableDemo` 页面及 Android/iOS/OHOS KuiklyPage 列表入口。演示24行、横纵滚动、数据更新、清空、单多选与写后 action。未修改 SDK 或 Chart 发行版本。
+- 保留 `extensions/table/` 默认布局、固定/随体表头、单一横向滚动源、有界纵向表体、尺寸更新和空态。行数据变为字符串矩阵，行数相同按位置复用文本节点；配置重建通过 Pager 布局结束回调恢复并限幅滚动位置。
+- 删除列 `key/field/type`、Table `rowKey/selectedRowKeys`、options `selectionMode/selectedRowColor`，以及它们独占的选择状态、写回注册、扩展交互类型和 Bridge 接线；未删除任何展示配置、顶层绑定或标准 action。
+- Table 使用原有通用 action 回调，不注入行详情或回写模型。保留已有嵌套 Map/List 路径复制逻辑，兼容二维字符串数组单元格更新和模板数据变化。
+- 同步共享 `A2UITableDemo` 与三端入口文案，演示24行字符串数据、横纵滚动、更新、清空及通用 action。原对象行/选择协议不再兼容，严格 schema 明确拒绝；SDK 或 Chart 发行版本和依赖未变。
 
 ### 已执行验证
 
 | 验证 | 结果 |
 |---|---|
-| SDK Android 全量单测（禁用构建缓存） | 235通过，0失败/跳过；包含原 Golden、公共 JVM API、Chart及Table回归 |
-| 真实 Core Table | 固定/随体表头、列宽对齐、有界高度、行复用、滚动恢复、单多选、无 action 回写、写后 context、重复 key/旧节点/卸载保护通过 |
-| Chart/Table leaf 严格契约 | 12通过；其中4组Table正反例 |
-| 离线严格 schema | 61正反例通过，包含Table、官方隔离及既有Icon用例 |
-| catalog物化 | 7测试通过；Table leaf/defs与单写源一致、只登记一次、Icon保持不变 |
-| 契约包装与架构组合回归 | 独立运行契约/生成包装/架构46测试全部通过；包含protocol-gates的组合52中51通过，1个既有独立stream测试使用函数专属catalog直接创建Text导致失败 |
+| SDK Android 全量单测（禁用构建缓存） | 236通过，0失败/跳过；包含原 Golden、公共 JVM API、Chart及精简Table回归 |
+| 真实 Core Table | 固定/随体表头、列宽对齐、有界高度、按位置复用、滚动恢复、无 action/标准 action 不写模型、action取消、旧行及卸载保护通过 |
+| Chart/Table leaf 严格契约 | 12通过；其中4组Table正反例，覆盖旧字段/对象行/非字符串单元格拒绝 |
+| 离线严格 schema | 65正反例通过，包含Table、官方隔离及既有Icon用例 |
+| catalog物化 | 7测试通过；精简Table leaf/defs与单写源一致、只登记一次、Icon保持不变 |
+| 契约包装与架构回归 | 46测试全部通过；历史protocol-gates组合曾52中51通过，函数专属catalog直接创建Text的既有非法fixture本轮未修改或重跑 |
 | Android | SDK、Demo及KuiklyPage应用Kotlin编译通过 |
 | iOS | 包含SDK/Table Demo的ARM64、Simulator ARM64 `A2UIDemo` CocoaPods框架编译链接通过 |
 | OHOS | SDK ARM64 shared library编译链接通过（JDK17、Gradle8、Kotlin2.0.21-KBA-010）；Demo离线KSP依赖缺失，未完成链接 |

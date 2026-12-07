@@ -144,7 +144,7 @@ class A2UIDemoActivity : AppCompatActivity() {
 
         contentLayout.addView(createDemoEntry(
             title = "内置 Table 表格",
-            description = "固定表头、横纵滚动、单多选与绑定回写，无需业务注册",
+            description = "字符串单元格、固定表头、横纵滚动与通用 action，无需业务注册",
             iconText = "Table",
             color = "#5470C6"
         ) {

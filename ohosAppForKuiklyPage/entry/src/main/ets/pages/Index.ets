@@ -119,7 +119,7 @@ struct Index {
 
           this.DemoEntry(new DemoEntryParams(
             '内置 Table 表格',
-            '固定表头、横纵滚动、单多选与绑定回写，无需业务注册',
+            '字符串单元格、固定表头、横纵滚动与通用 action，无需业务注册',
             'Table',
             '#5470C6',
             () => { router.pushUrl({ url: 'pages/KuiklyPageCardDemoPage', params: { pageName: 'A2UITableDemo' } }); }
