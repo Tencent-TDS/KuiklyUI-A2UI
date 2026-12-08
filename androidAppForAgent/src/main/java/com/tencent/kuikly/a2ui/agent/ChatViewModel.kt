@@ -13,6 +13,7 @@ import com.tencent.kuikly.a2ui.agent.data.ChatUiState
 import com.tencent.kuikly.a2ui.agent.data.MessagePart
 import com.tencent.kuikly.a2ui.agent.data.SyncRequired
 import com.tencent.kuikly.a2ui.agent.data.RendererBinding
+import com.tencent.kuikly.a2ui.agent.data.RendererProfile
 import com.tencent.kuikly.a2ui.agent.data.RpcCall
 import com.tencent.kuikly.a2ui.agent.data.RpcDelivery
 import com.tencent.kuikly.a2ui.agent.ui.A2UICardHostView
@@ -46,6 +47,15 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private var foreground = false
     private var needsSnapshot = true
     private var sessionId = preferences.getString("session", "").orEmpty()
+    init {
+        if (sessionId.isNotEmpty()) {
+            val restored = runCatching { RendererProfile.fromId(preferences.getString("profile", "").orEmpty()) }.getOrNull()
+            if (restored == null) {
+                sessionId = ""
+                preferences.edit().remove("session").remove("profile").apply()
+            } else store = ChatStateStore(sessionId, restored)
+        }
+    }
     private data class Submission(val key: String, val body: JSONObject, val text: String?, val action: Boolean = false)
     private var pending: Submission? = null
     private data class BoundRenderer(val binding: RendererBinding, val host: WeakReference<A2UICardHostView>,
@@ -273,7 +283,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         preferences.edit().putString("base", config.baseUrl).putString("routes", config.routesJson).apply()
         if (changed || newSession || state.value.offline) {
             sessionId = ""
-            preferences.edit().remove("session").apply()
+            preferences.edit().remove("session").remove("profile").apply()
             store = ChatStateStore()
             pending = null
             mutableState.value = ChatUiState()
@@ -294,9 +304,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                     mutableState.update { it.copy(connected = false, connectionLabel = if (retries == 0) "连接中…" else "正在重新连接…") }
                     if (sessionId.isEmpty()) {
                         val result = transport.createSession()
-                        require(result.getJSONObject("capabilities").getString("protocolVersion") == "1.0" && result.getJSONObject("capabilities").getString("id") == "basic-v1")
-                        sessionId = result.getString("sessionId")
-                        preferences.edit().putString("session", sessionId).apply()
+                        store.confirmSession(result, RendererProfile.KUIKLY)
+                        sessionId = store.sessionId
+                        preferences.edit().putString("session", sessionId).putString("profile", store.profile.id).apply()
                         needsSnapshot = true
                     }
                     if (needsSnapshot || store.sessionId.isEmpty()) {

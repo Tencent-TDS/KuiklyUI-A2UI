@@ -21,8 +21,11 @@ class AgentServiceIntegrationTest {
         val api = AgentApiClient(connection)
         val store = ChatStateStore()
         try {
-            val session = api.createSession().getString("sessionId")
+            val response = api.createSession()
+            store.confirmSession(response, RendererProfile.KUIKLY)
+            val session = store.sessionId
             store.snapshot(api.snapshot(session))
+            assertEquals(RendererProfile.KUIKLY, store.profile)
             val opened = CompletableDeferred<Unit>()
             val collector = launch {
                 api.events(session, store.cursor) { opened.complete(Unit) }.collect { store.consume(it) }

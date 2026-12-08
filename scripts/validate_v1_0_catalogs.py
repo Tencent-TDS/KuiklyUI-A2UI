@@ -116,6 +116,7 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
         catalog[key] = extension[key]
     catalog["protocolVersion"] = "1.0"
     if styled:
+        catalog["instructions"] = basic["instructions"].replace(basic["catalogId"], catalog["catalogId"])
         catalog["description"] = "Materialized official A2UI 1.0 basic catalog with optional Kuikly styles, merged closed text-style leaves, and registered custom Icon names and sizes."
         common = copy.deepcopy(extension["$defs"]["KuiklyCommonStyles"])
         text = copy.deepcopy(extension["$defs"]["KuiklyTextStyles"])

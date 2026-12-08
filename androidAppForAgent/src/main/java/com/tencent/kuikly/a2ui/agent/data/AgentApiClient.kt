@@ -30,11 +30,9 @@ class AgentApiClient(val connection: AgentConnection) {
     private val streamClient = client.newBuilder().readTimeout(0, TimeUnit.SECONDS)
         .callTimeout(0, TimeUnit.SECONDS).build()
 
-    suspend fun createSession(): JSONObject = request("sessions", body = JSONObject().put("client", JSONObject()
+    suspend fun createSession(profile: RendererProfile = RendererProfile.KUIKLY): JSONObject = request("sessions", body = JSONObject().put("client", JSONObject()
         .put("platform", "android").put("sdkVersion", "agent-demo-1.0")
-        .put("profileId", UiStateDocument.PROFILE_ID).put("a2uiRendererCapabilities", JSONObject()
-            .put("1.0", JSONObject().put("supportedCatalogIds", org.json.JSONArray()
-                .put("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json").put(RpcCall.CATALOG_ID))))))
+        .put("profileId", profile.id).put("a2uiRendererCapabilities", profile.capabilities())))
 
     suspend fun snapshot(sessionId: String): JSONObject = request("snapshot", parameters = arrayOf("sessionId" to sessionId))
     suspend fun submit(sessionId: String, body: JSONObject, key: String): JSONObject = request(

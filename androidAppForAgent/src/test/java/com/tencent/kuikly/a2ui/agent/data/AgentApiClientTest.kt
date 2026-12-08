@@ -32,7 +32,11 @@ class AgentApiClientTest {
         val request = server.takeRequest(3, TimeUnit.SECONDS)!!
         val client = JSONObject(request.body.readUtf8()).getJSONObject("client")
         assertEquals("android", client.getString("platform"))
-        assertEquals("basic-v1", client.getString("profileId"))
+        assertEquals("kuikly-v1", client.getString("profileId"))
+        val ids = client.getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").getJSONArray("supportedCatalogIds")
+        assertEquals(setOf(RendererProfile.BASIC.catalogId, RendererProfile.KUIKLY.catalogId, RpcCall.CATALOG_ID),
+            (0 until ids.length()).map { ids.getString(it) }.toSet())
+        assertFalse(client.getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").has("inlineCatalogs"))
         assertEquals("test-only", request.getHeader("X-Demo-Header"))
     }
     @Test fun submissionRetriesReuseSameIdempotencyKey() = runBlocking {
@@ -287,7 +291,7 @@ class AgentApiClientTest {
         assertEquals("DELETE", server.takeRequest(3, TimeUnit.SECONDS)!!.method)
     }
 
-    @Test fun legacyConnectionGetsPublicRpcDefaultsAndSessionAdvertisesBothCatalogs() = runBlocking {
+    @Test fun connectionGetsPublicRpcDefaultsAndSessionAdvertisesImplementedCatalogs() = runBlocking {
         val legacy = JSONObject(routes()).apply { AgentConnection.DEFAULT_ROUTES.keys.filter { it != "actions" }.forEach { remove(it) } }
         val connection = AgentConnection(server.url("/").toString(), legacy.toString())
         connection.validate(true)
@@ -297,6 +301,7 @@ class AgentApiClientTest {
         api.createSession()
         val supported = JSONObject(server.takeRequest(3, TimeUnit.SECONDS)!!.body.readUtf8()).getJSONObject("client")
             .getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").getJSONArray("supportedCatalogIds")
-        assertEquals(2, supported.length()); assertEquals(RpcCall.CATALOG_ID, supported.getString(1))
+        assertEquals(setOf(RendererProfile.BASIC.catalogId, RendererProfile.KUIKLY.catalogId, RpcCall.CATALOG_ID),
+            (0 until supported.length()).map { supported.getString(it) }.toSet())
     }
 }

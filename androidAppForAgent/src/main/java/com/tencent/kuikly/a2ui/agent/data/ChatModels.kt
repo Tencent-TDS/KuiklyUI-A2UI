@@ -25,17 +25,18 @@ data class ChatMessage(
 data class CardDocument(
     val id: String, val surfaceId: String, val revision: Int,
     val status: String, val editable: Boolean, val replay: List<String>,
-    val incrementalEnvelopes: List<String> = emptyList()
+    val incrementalEnvelopes: List<String> = emptyList(),
+    val profile: RendererProfile = RendererProfile.BASIC
 ) {
     companion object {
-        fun parse(json: JSONObject): CardDocument {
+        fun parse(json: JSONObject, profile: RendererProfile = RendererProfile.BASIC): CardDocument {
             val replay = json.getJSONArray("replayMessages").objects().map { it.toString() }
             val status = json.getString("status")
             val revision = json.getInt("revision")
             if ((status == "ready") != (revision > 0) || (status != "ready" && replay.isNotEmpty())) throw SyncRequired()
-            UiStateDocument.restore(replay)
+            UiStateDocument.restore(replay, profile)
             return CardDocument(json.getString("cardId"), json.getString("surfaceId"), revision,
-                status, json.getBoolean("editable"), replay)
+                status, json.getBoolean("editable"), replay, profile = profile)
         }
     }
 }
@@ -54,7 +55,7 @@ data class RendererCardAction(
         require(action.opt("name") == "submit_form" && action.opt("surfaceId") == surfaceId)
         val source = action.opt("sourceComponentId") as? String
         require(!source.isNullOrBlank())
-        val declared = UiStateDocument.restore(card.replay).getJSONObject("surfaces")
+        val declared = UiStateDocument.restore(card.replay, card.profile).getJSONObject("surfaces")
             .getJSONObject(surfaceId).getJSONObject("components").getJSONObject(source)
         require(declared.opt("component") == "Button")
         val declaredEvent = declared.getJSONObject("action").getJSONObject("event")
