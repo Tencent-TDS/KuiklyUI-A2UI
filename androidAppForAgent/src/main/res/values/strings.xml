@@ -13,4 +13,19 @@
     <string name="input_hint">发送消息…</string>
     <string name="send">发送</string>
     <string name="edit_card_version">修改所选卡片 · v%1$d</string>
+    <string name="quick_prompts_description">快捷示例，左右滑动查看更多，点击直接发送</string>
+    <string-array name="quick_prompts">
+        <item>给个折线图示例</item>
+        <item>给个柱状图示例</item>
+        <item>给个面积图示例</item>
+        <item>给个饼图示例</item>
+        <item>给个环形图示例</item>
+        <item>给个散点图示例</item>
+        <item>给个雷达图示例</item>
+        <item>给个课程表示例</item>
+        <item>给个复杂的多条折线图的示例</item>
+        <item>给个徒手健身周计划</item>
+        <item>来几句卷飞的鸡汤</item>
+        <item>来个一周餐食安排可Tab切换着看</item>
+    </string-array>
 </resources>

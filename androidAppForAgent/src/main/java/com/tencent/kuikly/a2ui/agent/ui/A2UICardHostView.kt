@@ -2,6 +2,7 @@ package com.tencent.kuikly.a2ui.agent.ui
 
 import android.content.Context
 import android.graphics.Color
+import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.EditText
@@ -39,6 +40,12 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     var onRendererRpcHandled: ((String) -> Unit)? = null
     var deferRendererRpcResponses: Boolean = false
     private var rpcStatus: TextView? = null
+    private var rpcDebugControls: LinearLayout? = null
+    var rpcDebugEnabled: Boolean = false
+        set(value) {
+            field = value
+            rpcDebugControls?.visibility = if (value) VISIBLE else GONE
+        }
     private var rpcButtons = emptyList<Button>()
     private val deferredRpcResponses = linkedMapOf<String, () -> Unit>()
 
@@ -158,7 +165,10 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     }
 
     private fun rpcControls(): LinearLayout = LinearLayout(context).apply {
+        rpcDebugControls = this
+        visibility = if (rpcDebugEnabled) VISIBLE else GONE
         orientation = LinearLayout.VERTICAL
+        setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(12))
         val input = EditText(context).apply {
             hint = "RPC name"; setText("World"); isSingleLine = true
             contentDescription = "RPC name"
@@ -193,7 +203,8 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
 
     init {
         minimumHeight = context.dp(44)
-        setPadding(context.dp(12), context.dp(12), context.dp(12), context.dp(12))
+        val contentInset = context.dp(0)
+        setPadding(contentInset, contentInset, contentInset, contentInset)
         background = context.bubble(Color.WHITE, Color.rgb(230, 235, 232))
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) onContentResize?.invoke()
@@ -234,9 +245,12 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     "ready" -> "Surface 已删除；已提交状态可恢复"
                     else -> "正在生成卡片…"
                 }
+                minimumHeight = this@A2UICardHostView.minimumHeight
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
                 setTextColor(muted)
                 textSize = 14f
-            })
+            }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
             return
         }
         val currentGeneration = generation
@@ -306,6 +320,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
         rpcBinding = null
         rpcReady = false
         rpcStatus = null
+        rpcDebugControls = null
         rpcButtons = emptyList()
         deferredRpcResponses.clear()
         surface?.rpcEnvelopeOutboundHandler = null

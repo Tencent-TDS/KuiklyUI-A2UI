@@ -1,12 +1,16 @@
 package com.tencent.kuikly.a2ui.agent
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -76,11 +80,15 @@ class AIChatActivity : AppCompatActivity() {
         })
         binding.input.background = bubble(Color.rgb(245, 247, 246))
         binding.input.doAfterTextChanged { updateSend() }
+        setupQuickPrompts()
         binding.input.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEND) { send(); true } else false
         }
         binding.send.setOnClickListener {
-            if (shownState.activeRunId != null) model.cancelRun() else send()
+            if (shownState.activeRunId != null) {
+                hideKeyboard()
+                model.cancelRun()
+            } else send()
         }
         binding.settings.setOnClickListener { confirmLeavingTask { showSettings() } }
         binding.newSession.setOnClickListener { confirmLeavingTask {
@@ -99,6 +107,32 @@ class AIChatActivity : AppCompatActivity() {
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { model.state.collect(::render) }
+        }
+    }
+
+    private fun setupQuickPrompts() {
+        val prompts = resources.getStringArray(R.array.quick_prompts)
+        prompts.forEachIndexed { index, prompt ->
+            val chip = Button(this).apply {
+                text = prompt
+                textSize = 12f
+                isAllCaps = false
+                isSingleLine = true
+                minWidth = 0
+                minimumWidth = 0
+                gravity = Gravity.CENTER
+                setTextColor(green)
+                setPadding(dp(12), 0, dp(12), 0)
+                backgroundTintList = null
+                background = RippleDrawable(ColorStateList.valueOf(Color.rgb(222, 239, 229)),
+                    bubble(Color.WHITE, Color.rgb(218, 229, 222), radius = 10), null)
+                stateListAnimator = null
+                elevation = dp(1).toFloat()
+                setOnClickListener { send(prompt) }
+            }
+            binding.quickPrompts.addView(chip, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, dp(36)
+            ).apply { marginEnd = if (index < prompts.lastIndex) dp(6) else 0 })
         }
     }
 
@@ -141,9 +175,16 @@ class AIChatActivity : AppCompatActivity() {
         binding.send.background = bubble(if (binding.send.isEnabled) green else Color.rgb(173, 200, 184))
     }
 
-    private fun send() {
-        if (model.send(binding.input.text.toString())) {
-            binding.input.text.clear()
+    private fun hideKeyboard() {
+        binding.root.isFocusableInTouchMode = true
+        binding.root.requestFocus()
+        WindowCompat.getInsetsController(window, binding.input)?.hide(WindowInsetsCompat.Type.ime())
+    }
+
+    private fun send(text: String = binding.input.text.toString()) {
+        hideKeyboard()
+        if (model.send(text)) {
+            if (text == binding.input.text.toString()) binding.input.text.clear()
             followBottom = true
             binding.jumpBottom.visibility = View.GONE
             scrollBottom()

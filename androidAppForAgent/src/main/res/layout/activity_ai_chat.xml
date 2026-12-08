@@ -26,7 +26,14 @@
         <TextView android:id="@+id/editLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="13sp" android:textColor="#3B6650" />
         <Button android:id="@+id/clearTarget" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:text="@string/cancel" android:textSize="12sp" android:background="?attr/selectableItemBackground" />
     </LinearLayout>
-    <LinearLayout android:id="@+id/composer" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:gravity="bottom" android:padding="10dp" android:background="#FFFFFF">
+    <HorizontalScrollView android:id="@+id/quickPromptsScroll" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:scrollbars="none" android:clipToPadding="false"
+        android:requiresFadingEdge="horizontal" android:fadingEdgeLength="24dp"
+        android:paddingTop="4dp" android:paddingBottom="4dp" android:contentDescription="@string/quick_prompts_description">
+        <LinearLayout android:id="@+id/quickPrompts" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" />
+    </HorizontalScrollView>
+    <LinearLayout android:id="@+id/composer" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="64dp" android:gravity="bottom" android:padding="8dp" android:background="#FFFFFF">
         <EditText android:id="@+id/input" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="44dp" android:maxLines="4" android:maxLength="4000" android:inputType="textCapSentences|textMultiLine" android:imeOptions="actionSend" android:hint="@string/input_hint" android:importantForAutofill="no" android:textSize="16sp" android:textColor="#233029" android:textColorHint="#97A099" android:padding="12dp" />
         <Button android:id="@+id/send" android:layout_width="72dp" android:layout_height="44dp" android:layout_marginStart="10dp" android:minWidth="0dp" android:text="@string/send" android:textSize="14sp" android:textColor="#FFFFFF" />
     </LinearLayout>

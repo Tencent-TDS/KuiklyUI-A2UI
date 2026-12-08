@@ -29,9 +29,17 @@ class ChatMessageAdapter(
     fun submit(state: ChatUiState) {
         val next = buildList {
             state.messages.forEach { message ->
+                val assistant = message.role == "assistant"
+                val hasReadyCard = message.parts.any { state.cards[it.cardId]?.status == "ready" }
+                val hasFailureText = message.status == "failed" && message.parts.any { !it.text.isNullOrBlank() }
                 message.parts.forEachIndexed { index, part ->
+                    val card = state.cards[part.cardId]
+                    if (assistant && message.status == "completed" && hasReadyCard &&
+                        part.text?.trim() in setOf("已生成卡片", "已更新所选卡片")) return@forEachIndexed
+                    if (assistant && hasFailureText && card?.status == "failed" &&
+                        card.revision == 0 && card.replay.isEmpty()) return@forEachIndexed
                     add(Row("${message.id}:$index", message.role == "user", part.text,
-                        part.cardId?.let { state.cards[it] }, message.status, message.createdAt, state.sessionId))
+                        card, message.status, message.createdAt, state.sessionId))
                 }
             }
             if (!state.uncertainRequest) state.pendingText?.let { add(Row("pending", true, it, null, "sending", "")) }
@@ -51,7 +59,7 @@ class ChatMessageAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder = Holder(LinearLayout(parent.context).apply {
         orientation = LinearLayout.VERTICAL
         layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        setPadding(context.dp(16), context.dp(5), context.dp(16), context.dp(7))
+        setPadding(context.dp(8), context.dp(5), context.dp(8), context.dp(7))
     })
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(rows[position])
     override fun onViewRecycled(holder: Holder) { holder.release(); super.onViewRecycled(holder) }
@@ -69,8 +77,15 @@ class ChatMessageAdapter(
 
         fun bind(row: Row) {
             root.gravity = if (row.user) Gravity.END else Gravity.START
-            val available = root.resources.displayMetrics.widthPixels - root.context.dp(32)
-            val width = (available * if (row.card != null) .88f else .76f).toInt()
+            val parent = root.parent as? ViewGroup
+            val available = (parent?.let { it.width - it.paddingLeft - it.paddingRight }?.takeIf { it > 0 }
+                ?: root.resources.displayMetrics.widthPixels) - root.paddingLeft - root.paddingRight
+            val width = if (row.user) (available * if (row.card != null) .88f else .76f).toInt()
+                else ViewGroup.LayoutParams.MATCH_PARENT
+            content.layoutParams = LinearLayout.LayoutParams(
+                if (row.user) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
             if (row.card != null && bound?.card?.id == row.card.id && cardHost != null) {
                 cardHost?.connectRpc(rpcModel, row.sessionId)
                 cardHost?.bind(row.card)
@@ -93,12 +108,15 @@ class ChatMessageAdapter(
                         text = row.text.orEmpty()
                         textSize = 16f
                         setTextColor(ink)
-                        maxWidth = width
+                        if (row.user) maxWidth = width
                         setTextIsSelectable(true)
                         setPadding(context.dp(12), context.dp(10), context.dp(12), context.dp(10))
                         background = context.bubble(if (row.user) Color.rgb(181, 235, 172) else Color.WHITE,
                             if (row.user) null else Color.rgb(230, 235, 232))
-                    }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                    }, LinearLayout.LayoutParams(
+                        if (row.user) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ))
                 }
             }
             bound = row
