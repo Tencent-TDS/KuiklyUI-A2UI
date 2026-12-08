@@ -1,0 +1,75 @@
+{
+  "name": "饼图原始复现（动画开启）",
+  "description": "固定回放出现中心 100% 和四个图例、但没有扇区的原始消息。保留完整组件树、240 高度和 800ms 动画，不依赖服务端或模型。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "7e9074a9-4c08-47a5-8bd9-ecf33dfd2585",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json",
+        "components": [
+          {
+            "id": "chart",
+            "component": "Chart",
+            "type": "pie",
+            "title": "销售占比",
+            "chartData": [
+              { "label": "电子产品", "value": 42, "color": "#3A6DF0" },
+              { "label": "服装", "value": 26, "color": "#7A3FD8" },
+              { "label": "食品", "value": 18, "color": "#F2994A" },
+              { "label": "家居", "value": 14, "color": "#27AE60" }
+            ],
+            "options": {
+              "showLegend": true,
+              "centerText": "100%",
+              "animation": {
+                "enabled": true,
+                "mode": "auto",
+                "durationMs": 800,
+                "easing": "easeOut"
+              }
+            },
+            "styles": { "height": 240 }
+          },
+          {
+            "id": "chartCard",
+            "component": "Card",
+            "child": "chartColumn",
+            "styles": {
+              "borderRadius": 12,
+              "padding": 12,
+              "backgroundColor": "#FFFFFF",
+              "boxShadow": { "offsetX": 0, "offsetY": 2, "radius": 8, "color": "#1A000000" }
+            }
+          },
+          {
+            "id": "chartColumn",
+            "component": "Column",
+            "children": ["chart"],
+            "align": "stretch"
+          },
+          {
+            "id": "root",
+            "component": "Column",
+            "children": ["title", "subtitle", "chartCard"],
+            "styles": { "padding": 16 }
+          },
+          {
+            "id": "subtitle",
+            "component": "Text",
+            "text": "各品类销售占比",
+            "variant": "caption",
+            "styles": { "fontSize": 13, "color": "#6B7280", "marginTop": 4, "marginBottom": 12 }
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "饼图示例",
+            "styles": { "fontSize": 20, "fontWeight": "bold", "color": "#1F2937" }
+          }
+        ],
+        "dataModel": {}
+      }
+    }
+  ]
+}
