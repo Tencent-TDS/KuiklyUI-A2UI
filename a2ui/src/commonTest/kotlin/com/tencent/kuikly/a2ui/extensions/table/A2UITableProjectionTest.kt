@@ -41,13 +41,23 @@ class A2UITableProjectionTest {
         assertFalse(created.props.orEmpty().containsKey("selectedRowKeys"))
     }
 
+    @Test fun removingExplicitHeightPublishesAutoHeightWithoutRecreation() {
+        val adapter = A2UIProtocolAdapter()
+        create(adapter)
+        components(adapter, listOf(table(mapOf("styles" to mapOf("height" to 220)))))
+        val update = components(adapter, listOf(table())).first { it.type == A2UIMessageType.UPDATE_COMPONENT }
+        assertTrue(update.props.orEmpty().containsKey("height"))
+        assertNull(update.props?.get("height"))
+    }
+
     @Test fun fullArrayBindingsTrackNestedUpdatesAndClearWithoutRecreation() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
         data(adapter, "/columns", columns)
         data(adapter, "/rows", rows)
         val created = components(adapter, listOf(table(mapOf("columns" to mapOf("@path" to "/columns"), "rows" to mapOf("@path" to "/rows"))))).first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        assertEquals(320f, created.props?.get("height"))
+        assertTrue(created.props.orEmpty().containsKey("height"))
+        assertNull(created.props?.get("height"))
         assertEquals(rows, created.props?.get("rows"))
         val update = data(adapter, "/rows/0/0", "Updated")
         assertTrue(update.none { it.type == A2UIMessageType.CREATE_COMPONENT })

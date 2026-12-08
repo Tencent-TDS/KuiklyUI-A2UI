@@ -65,10 +65,22 @@ class A2UITableDemoPager : Pager() {
 
     private fun rowsMessage(): String {
         val rows = (1..24).joinToString(",") { index ->
-            """["产品 $index","${index + revision}","${index % 3 != 0}","第 $revision 轮数据 · 固定列宽，不根据内容自动测量"]"""
+            """["产品 $index","${index + revision}","${index % 3 != 0}","第 $revision 轮数据 · 列宽按父宽自适应"]"""
         }
         return """{"version":"1.0","updateDataModel":{"surfaceId":"tables","path":"/rows","value":[$rows]}}"""
     }
 
-    private fun components(): String = """{"version":"1.0","updateComponents":{"surfaceId":"tables","components":[{"id":"root","component":"Column","align":"stretch","children":["hint","orders"]},{"id":"hint","component":"Text","text":"字符串单元格按列顺序对应，无需 key、field 或类型声明","styles":{"fontSize":14,"marginBottom":8}},{"id":"orders","component":"Table","columns":[{"title":"名称","width":160},{"title":"数量","align":"end","width":100},{"title":"启用","align":"center","width":100},{"title":"备注","width":280}],"rows":{"@path":"/rows"},"options":{"fixedHeader":true,"striped":true},"styles":{"height":320},"action":{"event":{"name":"tableClicked","context":{"demo":"stringTable"}}}}]}}"""
+    private fun components(): String = """
+        {"version":"1.0","updateComponents":{"surfaceId":"tables","components":[
+          {"id":"root","component":"Column","align":"stretch","children":["shortHint","short","narrowHint","narrow","remainderHint","remainder","longHint","orders"]},
+          {"id":"shortHint","component":"Text","text":"短表：省略宽度、对齐和行高，2行内容总高132","styles":{"fontSize":14,"marginBottom":8}},
+          {"id":"short","component":"Table","columns":[{"title":"名称"},{"title":"数量","type":"number"},{"title":"启用","type":"boolean"}],"rows":[["苹果","12","true"],["香蕉","0","false"]],"styles":{"marginBottom":16}},
+          {"id":"narrowHint","component":"Text","text":"窄表：容器宽180，3列各至少80，横向滚动；仅1行总高88","styles":{"fontSize":14,"marginBottom":8}},
+          {"id":"narrow","component":"Table","columns":[{"title":"名称"},{"title":"数量","type":"number"},{"title":"启用","type":"boolean"}],"rows":[["苹果","12","true"]],"styles":{"width":180,"marginBottom":16}},
+          {"id":"remainderHint","component":"Text","text":"余量均分：容器宽240，指定60/100后实际列宽100/140","styles":{"fontSize":14,"marginBottom":8}},
+          {"id":"remainder","component":"Table","columns":[{"title":"项目","width":60},{"title":"数量","width":100,"type":"number"}],"rows":[["苹果","12"]],"styles":{"width":240,"marginBottom":16}},
+          {"id":"longHint","component":"Text","text":"长表：24行内容，默认限高320，表体滚动；清空后自动收缩","styles":{"fontSize":14,"marginBottom":8}},
+          {"id":"orders","component":"Table","columns":[{"title":"名称"},{"title":"数量","type":"number"},{"title":"启用","type":"boolean"},{"title":"备注"}],"rows":{"@path":"/rows"},"options":{"striped":true},"action":{"event":{"name":"tableClicked","context":{"demo":"adaptiveTable"}}}}
+        ]}}
+    """.trimIndent()
 }

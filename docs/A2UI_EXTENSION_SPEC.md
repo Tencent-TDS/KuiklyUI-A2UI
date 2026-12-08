@@ -8,7 +8,7 @@
 - 通用、体积可控、无业务依赖且跨端可用的能力由 SDK 内置。业务专属能力由宿主通过 SDK 注册接口安装，并使用业务自己的 catalog ID。
 - 业务使用内置能力时不需要额外注册；SDK 在初始化阶段完成安装。
 - 内置 Chart 支持饼、环形、折线、面积、柱状、散点和雷达七种图表，通过 `options.animation` 显式启用入场动画及可选数据更新重播；默认保持静态。专业股票及高级图表不支持；支持范围、动画限制和数据契约见 `A2UI_CHART_DESIGN.md`。
-- 内置 Table 采用共享 Core 文本及 Scroller：列仅包含 `title/width/align`，行采用按列顺序对应的二维字符串数组；保留统一列宽、固定表头、横纵滚动、展示配置、顶层绑定和标准 action。不再支持行选择、选择回写、行对象或 `key/field/type`。首版无排序、分页、编辑、富单元格模板和虚拟化，见 `A2UI_TABLE_DESIGN.md`。
+- 内置 Table 采用共享 Core 文本及 Scroller：列 `title` 必填，`width/align/type` 可选，行采用二维字符串数组。未指定宽度按父容器实际可用宽均分且自动列至少80；表宽不足时全列均分余量；未指定对齐按 text/number/boolean 默认左/右/中对齐。默认行高44，内容不足320时收缩，否则表体滚动，`minColumnWidth/maxHeight` 可选覆盖。保留表头、展示配置、顶层绑定和标准 action；无行选择、选择回写、行对象或 `key/field`。首版无排序、分页、编辑、富模板和虚拟化，详见 `A2UI_TABLE_DESIGN.md`。
 
 ## 2. 契约与身份
 

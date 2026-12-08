@@ -26,8 +26,11 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
     private var body: ScrollerView<ScrollerAttr, ScrollerEvent>? = null
     private var content: DivView? = null
     private val rowViews = mutableListOf<RowView>()
-    private var viewportHeight = 320f
+    private val columnCells = mutableListOf<Pair<Int, DivView>>()
+    private var viewportHeight = 88f
     private var viewportWidth = 0f
+    private var fixedHeight: Float? = null
+    private var columnWidths = emptyList<Float>()
     private var offsetX = 0f
     private var offsetY = 0f
     private var restoreScroll = false
@@ -46,8 +49,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
 
     override fun layoutFrameDidChanged(frame: Frame) {
         super.layoutFrameDidChanged(frame)
-        if (frame.height.isFinite()) viewportHeight = frame.height.coerceAtLeast(0f)
-        if (frame.width.isFinite()) viewportWidth = frame.width.coerceAtLeast(0f)
+        acceptViewport(frame)
         updateViewport()
     }
 
@@ -55,8 +57,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
 
     override fun onPagerCalculateLayoutFinish() {
         val frame = horizontal?.flexNode?.layoutFrame ?: return
-        if (frame.height.isFinite()) viewportHeight = frame.height.coerceAtLeast(0f)
-        if (frame.width.isFinite()) viewportWidth = frame.width.coerceAtLeast(0f)
+        acceptViewport(frame)
         updateViewport()
     }
 
@@ -88,6 +89,12 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         columns = nextColumns
         options = nextOptions
         rows = nextRows
+        if ("height" in props) fixedHeight = (props["height"] as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f }
+        val nextHeight = fixedHeight ?: A2UITableData.contentHeight(rows.size, columns.isNotEmpty(), options).coerceAtMost(options.maxHeight)
+        if (nextHeight != viewportHeight) restoreScroll = true
+        viewportHeight = nextHeight
+        getViewAttr().height(viewportHeight)
+        columnWidths = A2UITableData.widths(columns, viewportWidth, options.minColumnWidth)
         if (mounted) {
             if (structural) rebuild() else updateRows()
         }
@@ -112,6 +119,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         val currentGeneration = ++generation
         horizontal?.let { remove(this, it) }
         rowViews.clear()
+        columnCells.clear()
         header = null
         emptyView = null
         horizontal = attach(this, ScrollerView<ScrollerAttr, ScrollerEvent>()) {
@@ -138,7 +146,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
                     event { click { if (ctx.mounted && ctx.generation == currentGeneration) ctx.action?.invoke() } }
                 }
                 val cells = columns.mapIndexed { cellIndex, column ->
-                    addCell(rowView, column, options.rowHeight, row[cellIndex])
+                    addCell(rowView, cellIndex, column, options.rowHeight, row[cellIndex])
                 }
                 rowViews.add(RowView(rowView, cells))
             }
@@ -154,26 +162,27 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
             attr { flexDirectionRow(); width(ctx.tableWidth()); height(ctx.options.headerHeight); backgroundColor(Color(ctx.options.headerColor)) }
         }
         header = next
-        columns.forEach { column ->
-            addCell(next, column, options.headerHeight, column.title).getViewAttr().fontWeightSemiBold()
+        columns.forEachIndexed { index, column ->
+            addCell(next, index, column, options.headerHeight, column.title).getViewAttr().fontWeightSemiBold()
         }
     }
 
-    private fun addCell(parent: DivView, column: A2UITableColumn, cellHeight: Float, value: String): TextView {
+    private fun addCell(parent: DivView, index: Int, column: A2UITableColumn, cellHeight: Float, value: String): TextView {
         val ctx = this
         val cell = attach(parent, DivView()) {
             attr {
-                width(column.width); height(cellHeight)
+                width(ctx.columnWidths[index]); height(cellHeight)
                 padding(ctx.options.cellPadding.coerceAtMost((cellHeight - 16f).coerceAtLeast(0f) / 2f))
                 justifyContentCenter()
                 if (ctx.options.bordered) border(Border(0.5f, BorderStyle.SOLID, Color(0xFFE5E7EBL)))
                 touchEnable(false)
             }
         }
+        columnCells.add(index to cell)
         return attach(cell, TextView()) {
             attr {
                 text(value); lines(1); fontSize(14f); color(Color(0xFF262626L)); touchEnable(false); alignSelf(FlexAlign.STRETCH)
-                when (column.align) { "center" -> textAlignCenter(); "end" -> textAlignRight(); else -> textAlignLeft() }
+                when (column.resolvedAlign) { "center" -> textAlignCenter(); "end" -> textAlignRight(); else -> textAlignLeft() }
             }
         }
     }
@@ -187,7 +196,17 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         }
     }
 
-    private fun tableWidth(): Float = columns.sumOf { it.width.toDouble() }.toFloat().coerceAtLeast(viewportWidth)
+    private fun acceptViewport(frame: Frame) {
+        if (frame.height.isFinite()) viewportHeight = frame.height.coerceAtLeast(0f)
+        if (frame.width.isFinite()) viewportWidth = frame.width.coerceAtLeast(0f)
+        val nextWidths = A2UITableData.widths(columns, viewportWidth, options.minColumnWidth)
+        if (nextWidths != columnWidths) {
+            columnWidths = nextWidths
+            restoreScroll = true
+        }
+    }
+
+    private fun tableWidth(): Float = columnWidths.sum().coerceAtLeast(viewportWidth)
     private fun bodyHeight(): Float = (viewportHeight - if (options.showHeader && options.fixedHeader) options.headerHeight else 0f).coerceAtLeast(0f)
     private fun updateViewport() {
         content?.getViewAttr()?.height(viewportHeight)
@@ -197,5 +216,6 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         header?.getViewAttr()?.width(tableWidth())
         emptyView?.getViewAttr()?.width(tableWidth())
         rowViews.forEach { it.view.getViewAttr().width(tableWidth()) }
+        columnCells.forEach { (index, cell) -> cell.getViewAttr().width(columnWidths[index]) }
     }
 }

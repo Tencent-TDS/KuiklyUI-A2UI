@@ -1,13 +1,16 @@
 package com.tencent.kuikly.a2ui.extensions.table
 
-internal data class A2UITableColumn(val title: String, val width: Float, val align: String)
+internal data class A2UITableColumn(val title: String, val width: Float? = null, val align: String? = null, val type: String = "text") {
+    val resolvedAlign: String get() = align ?: when (type) { "number" -> "end"; "boolean" -> "center"; else -> "start" }
+}
 
 internal object A2UITableData {
     fun columns(value: Any?): List<A2UITableColumn> = (value as? List<*>)?.mapNotNull { raw ->
         val item = raw as? Map<*, *> ?: return@mapNotNull null
         val title = item["title"] as? String ?: return@mapNotNull null
-        A2UITableColumn(title, bounded(item["width"], 120f, 24f, 2000f),
-            (item["align"] as? String)?.takeIf { it in setOf("start", "center", "end") } ?: "start")
+        A2UITableColumn(title, (item["width"] as? Number)?.toFloat()?.takeIf { it.isFinite() && it in 24f..2000f },
+            (item["align"] as? String)?.takeIf { it in setOf("start", "center", "end") },
+            (item["type"] as? String)?.takeIf { it in setOf("text", "number", "boolean") } ?: "text")
     }.orEmpty()
 
     fun rows(value: Any?, columnCount: Int, empty: String): List<List<String>> =
@@ -15,6 +18,19 @@ internal object A2UITableData {
             val cells = raw as? List<*> ?: return@mapNotNull null
             List(columnCount) { index -> cells.getOrNull(index) as? String ?: empty }
         }.orEmpty()
+
+    fun widths(columns: List<A2UITableColumn>, availableWidth: Float, minColumnWidth: Float): List<Float> {
+        if (columns.isEmpty()) return emptyList()
+        val parentWidth = availableWidth.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f
+        val automaticWidth = (parentWidth / columns.size).coerceAtLeast(minColumnWidth)
+        val base = columns.map { it.width ?: automaticWidth }
+        val remainder = (parentWidth - base.sum()).coerceAtLeast(0f) / columns.size
+        return base.map { it + remainder }
+    }
+
+    fun contentHeight(rowCount: Int, hasColumns: Boolean, options: A2UITableOptions): Float =
+        (if (options.showHeader) options.headerHeight else 0f) +
+            (if (rowCount == 0 || !hasColumns) 1 else rowCount) * options.rowHeight
 
     fun bounded(value: Any?, default: Float, min: Float, max: Float): Float = (value as? Number)?.toFloat()?.takeIf { it.isFinite() && it in min..max } ?: default
     fun color(value: Any?, default: Long): Long {
@@ -31,6 +47,7 @@ internal data class A2UITableOptions(
     val bordered: Boolean = true, val striped: Boolean = false,
     val emptyText: String = "暂无数据", val emptyCellText: String = "—",
     val headerColor: Long = 0xFFF3F4F6L, val stripeColor: Long = 0xFFF9FAFBL,
+    val minColumnWidth: Float = 80f, val maxHeight: Float = 320f,
 ) {
     companion object {
         fun from(value: Any?): A2UITableOptions {
@@ -40,7 +57,8 @@ internal data class A2UITableOptions(
                 A2UITableData.bounded(map["rowHeight"],44f,24f,200f), A2UITableData.bounded(map["headerHeight"],44f,24f,200f),
                 A2UITableData.bounded(map["cellPadding"],8f,0f,32f), map["bordered"] as? Boolean ?: true, map["striped"] as? Boolean ?: false,
                 map["emptyText"] as? String ?: "暂无数据", map["emptyCellText"] as? String ?: "—",
-                A2UITableData.color(map["headerBackgroundColor"],0xFFF3F4F6L), A2UITableData.color(map["stripeColor"],0xFFF9FAFBL))
+                A2UITableData.color(map["headerBackgroundColor"],0xFFF3F4F6L), A2UITableData.color(map["stripeColor"],0xFFF9FAFBL),
+                A2UITableData.bounded(map["minColumnWidth"],80f,24f,2000f), A2UITableData.bounded(map["maxHeight"],320f,24f,10000f))
         }
     }
 }

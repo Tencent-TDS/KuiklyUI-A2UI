@@ -2769,7 +2769,7 @@
           "type": "number",
           "minimum": 24,
           "maximum": 2000,
-          "default": 120
+          "description": "Optional base width. Omitted widths share the available parent width with a minColumnWidth floor. Any positive remaining width is shared equally by all columns."
         },
         "align": {
           "type": "string",
@@ -2778,7 +2778,17 @@
             "center",
             "end"
           ],
-          "default": "start"
+          "description": "Optional override. Defaults by type: text=start, number=end, boolean=center, for both header and cells."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "text",
+            "number",
+            "boolean"
+          ],
+          "default": "text",
+          "description": "Alignment hint only; row cells are still strings and are not converted."
         }
       },
       "required": [
@@ -2814,6 +2824,20 @@
           "minimum": 0,
           "maximum": 32,
           "default": 8
+        },
+        "minColumnWidth": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 2000,
+          "default": 80,
+          "description": "Minimum automatically assigned column width; explicit column widths remain authoritative base widths."
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 10000,
+          "default": 320,
+          "description": "Maximum content-driven table height including header. Short tables shrink; tall bodies scroll. Explicit styles.height selects fixed-height mode."
         },
         "bordered": {
           "type": "boolean",

@@ -25,16 +25,51 @@ class A2UITableDataTest {
     @Test fun columnsKeepDuplicateTitlesAndApplyDisplayDefaults() {
         val parsed = A2UITableData.columns(listOf(mapOf("title" to "Name"), mapOf("title" to "Name", "width" to 160, "align" to "end"), mapOf("title" to "")))
         assertEquals(listOf("Name", "Name", ""), parsed.map { it.title })
-        assertEquals(120f, parsed[0].width)
-        assertEquals("start", parsed[0].align)
+        assertEquals(null, parsed[0].width)
+        assertEquals(null, parsed[0].align)
+        assertEquals("start", parsed[0].resolvedAlign)
         assertEquals(160f, parsed[1].width)
         assertEquals("end", parsed[1].align)
     }
 
     @Test fun columnBoundsAndAlignmentParseConservatively() {
         val parsed = A2UITableData.columns(listOf(mapOf("title" to "A", "width" to 23, "align" to "left"), mapOf("title" to "B", "width" to 2000, "align" to "center")))
-        assertEquals(A2UITableColumn("A", 120f, "start"), parsed[0])
+        assertEquals(A2UITableColumn("A"), parsed[0])
         assertEquals(A2UITableColumn("B", 2000f, "center"), parsed[1])
+    }
+
+    @Test fun typeHintsSetDefaultAlignmentButExplicitAlignWins() {
+        val parsed = A2UITableData.columns(listOf(mapOf("title" to "Text"), mapOf("title" to "Number", "type" to "number"),
+            mapOf("title" to "Boolean", "type" to "boolean"), mapOf("title" to "Override", "type" to "number", "align" to "start")))
+        assertEquals(listOf("start", "end", "center", "start"), parsed.map { it.resolvedAlign })
+        assertEquals(listOf(listOf("12", "false", "")), A2UITableData.rows(listOf(listOf("12", "false", "")), 3, "—"))
+    }
+
+    @Test fun widthsShareParentRespectMinimumAndDistributePositiveRemainder() {
+        val automatic = List(3) { A2UITableColumn("$it") }
+        assertEquals(listOf(100f, 100f, 100f), A2UITableData.widths(automatic, 300f, 80f))
+        assertEquals(listOf(80f, 80f, 80f), A2UITableData.widths(automatic, 180f, 80f))
+        assertEquals(listOf(100f, 140f), A2UITableData.widths(listOf(A2UITableColumn("A", 60f), A2UITableColumn("B", 100f)), 240f, 80f))
+        assertEquals(listOf(200f, 160f), A2UITableData.widths(listOf(A2UITableColumn("A", 200f), A2UITableColumn("B")), 320f, 80f))
+        assertEquals(listOf(140f, 260f), A2UITableData.widths(listOf(A2UITableColumn("A", 80f), A2UITableColumn("B")), 400f, 80f))
+        assertEquals(listOf(80f, 80f, 80f), A2UITableData.widths(automatic, 0f, 80f))
+        assertEquals(emptyList(), A2UITableData.widths(emptyList(), 300f, 80f))
+    }
+
+    @Test fun heightUsesDefaultsAndIncludesHeaderAndEmptyBody() {
+        val defaults = A2UITableOptions()
+        assertEquals(132f, A2UITableData.contentHeight(2, true, defaults))
+        assertEquals(88f, A2UITableData.contentHeight(0, true, defaults))
+        assertEquals(88f, A2UITableData.contentHeight(50, false, defaults))
+        assertEquals(320f, A2UITableData.contentHeight(8, true, defaults).coerceAtMost(defaults.maxHeight))
+        assertEquals(88f, A2UITableData.contentHeight(2, true, defaults.copy(showHeader = false)))
+        assertEquals(320f, defaults.maxHeight)
+        assertEquals(80f, defaults.minColumnWidth)
+        val options = A2UITableOptions.from(mapOf("maxHeight" to 160, "minColumnWidth" to 100, "rowHeight" to 32))
+        assertEquals(160f, options.maxHeight)
+        assertEquals(100f, options.minColumnWidth)
+        assertEquals(32f, options.rowHeight)
+        assertEquals(320f, A2UITableOptions.from(mapOf("maxHeight" to -1)).maxHeight)
     }
 
     @Test fun optionsRetainDisplayFlagsBoundsAndColors() {

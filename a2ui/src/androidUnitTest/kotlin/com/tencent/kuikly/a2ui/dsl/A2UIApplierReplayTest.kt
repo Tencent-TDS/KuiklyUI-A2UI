@@ -575,6 +575,78 @@ class A2UIApplierReplayTest {
     }
 
     @Test
+    fun builtinTableAdaptsNarrowWidthShortHeightTypesAndParentResize() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val columns = listOf(mapOf("title" to "Name"), mapOf("title" to "Count", "type" to "number"), mapOf("title" to "Active", "type" to "boolean"))
+                execution.create(9, "KRView", props = mapOf("width" to 300, "alignItems" to "stretch"))
+                execution.create(1, "A2UIBuiltinTable", parent = 9, props = mapOf("columns" to columns, "rows" to listOf(listOf("A", "12", "false"), listOf("B", "0", "true"))))
+                execution.create(10, "KRView", parent = 9, props = mapOf("height" to 20))
+                execution.layout()
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                fun content(): DivView = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                fun headerWidths(): List<Float> = (content().getSubviews()[0] as DivView).getSubviews().map { it.flexNode.layoutFrame.width }
+                fun dataRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
+                assertEquals(132f, table.flexNode.layoutFrame.height)
+                assertEquals(132f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
+                assertEquals(88f, body().flexNode.layoutFrame.height)
+                assertEquals(listOf(100f, 100f, 100f), headerWidths())
+                assertEquals(headerWidths(), dataRow().getSubviews().map { it.flexNode.layoutFrame.width })
+                fun alignments(view: DivView): List<Any?> = view.getSubviews().map { (it as DivView).getSubviews().single().getViewAttr().getProp("textAlign") }
+                assertEquals(listOf("left", "right", "center"), alignments(content().getSubviews()[0] as DivView))
+                assertEquals(listOf("left", "right", "center"), alignments(dataRow()))
+                val sameRow = dataRow()
+                execution.update(9, mapOf("width" to 180))
+                execution.layout()
+                assertEquals(240f, content().flexNode.layoutFrame.width)
+                assertEquals(listOf(80f, 80f, 80f), headerWidths())
+                assertTrue(dataRow() === sameRow)
+                execution.update(9, mapOf("width" to 450))
+                execution.layout()
+                assertEquals(listOf(150f, 150f, 150f), headerWidths())
+                execution.update(1, mapOf("columns" to listOf(mapOf("title" to "Name", "width" to 60), mapOf("title" to "Count", "width" to 100, "type" to "number", "align" to "start")), "width" to 240))
+                execution.layout()
+                assertEquals(listOf(100f, 140f), headerWidths())
+                assertEquals(240f, content().flexNode.layoutFrame.width)
+                assertEquals(listOf("left", "left"), alignments(dataRow()))
+                execution.update(1, mapOf("columns" to listOf(mapOf("title" to "Name", "width" to 80), mapOf("title" to "Count", "type" to "number"))))
+                execution.layout()
+                assertEquals(listOf(100f, 140f), headerWidths())
+                execution.update(1, mapOf("rows" to List(20) { listOf("Row $it", "$it") }))
+                execution.layout()
+                assertEquals(320f, table.flexNode.layoutFrame.height)
+                assertEquals(276f, body().flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
+                execution.layout()
+                assertEquals(88f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("height" to 220))
+                execution.layout()
+                assertEquals(220f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to listOf(listOf("Still fixed", "1"))))
+                execution.layout()
+                assertEquals(220f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("height" to null, "options" to mapOf("showHeader" to false, "maxHeight" to 100, "rowHeight" to 32)))
+                execution.layout()
+                assertEquals(32f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to emptyList<Any?>()))
+                execution.layout()
+                assertEquals(32f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to List(10) { listOf("A", "1") }, "options" to mapOf("fixedHeader" to false, "rowHeight" to 32, "headerHeight" to 40, "maxHeight" to 160, "minColumnWidth" to 140)))
+                execution.layout()
+                assertEquals(160f, table.flexNode.layoutFrame.height)
+                val scrollingContent = content().getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                assertEquals(160f, scrollingContent.flexNode.layoutFrame.height)
+                val scrollingHeader = scrollingContent.realContainerView().getSubviews()[0] as DivView
+                assertEquals(listOf(90f, 150f), scrollingHeader.getSubviews().map { it.flexNode.layoutFrame.width })
+                execution.remove(1, parent = 9)
+                execution.remove(10, parent = 9)
+                execution.remove(9)
+            }
+        }
+    }
+
+    @Test
     fun builtinTableSharesColumnWidthsKeepsViewportAndReusesRows() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, recorder ->

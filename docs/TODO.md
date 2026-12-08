@@ -31,9 +31,10 @@
 ## Table 首版与后续
 
 - [x] 保存 `A2UI_TABLE_DESIGN.md`，以 harness Table leaf 为单写源合入现有 Kuikly catalog，官方和 Icon 定义不变。
-- [x] 按 AI 生成需求精简：列仅 `title/width/align`，行改二维字符串数组；保留展示 options/styles/weight、顶层绑定和标准 action。
-- [x] 删除 `rowKey/selectedRowKeys`、列 `key/field/type`、`selectionMode/selectedRowColor`，移除全部选择和专属回写接口；保留统一列宽、固定/随体表头、横纵滚动、空态、按位置复用及滚动恢复。
-- [x] Table Demo 及三端导航文案同步；236 个 SDK 测试、46 个契约/生成包装/架构测试、65 个严格 schema 用例和7个物化测试通过。Android Demo、iOS ARM64/Simulator ARM64 Demo框架、OHOS SDK共享库通过。
+- [x] AI 生成友好：只要求列 title 与字符串矩阵，width/align/type/行高均可省略；恢复可选 type 默认整列 text左/number右/boolean中对齐，显式align优先。
+- [x] 自动列均分实际父宽且至少80，表宽不足时全列均分余量；默认行高44，短表按内容收缩，长表限高320滚动，可通过 minColumnWidth/maxHeight 覆盖，显式styles.height保留固定模式。
+- [x] 删除行选择、rowKey/selectedRowKeys、列key/field、selectionMode/selectedRowColor；保留展示 options/styles/weight、顶层绑定、标准 action、统一列宽、表头、横纵滚动与按位置复用。
+- [x] Demo 构造短表、窄表、指定宽度不足父宽、长表四例；241 个 SDK 测试、46 个契约/生成包装/架构测试、70 个严格 schema 用例及7个物化测试通过。Android Demo、iOS ARM64/Simulator ARM64 Demo框架、OHOS SDK共享库通过。
 - [ ] 补齐 OHOS Demo 构建依赖：当前离线缺少 `core-ksp:2.30.0-2.0.21-ohos`，Demo 尚未链接；SDK OHOS 链接已通过。
 - [ ] 修正 harness 已有独立 stream 测试的非法 fixture：函数专属 catalog 直接使用 Text 而无组件 catalog override；当前失败未通过放宽门禁或重置基线消除。
 - [ ] 真机验收三端嵌套滚动手势、命中区域、字体缩放、长文本截断、尺寸变化及大输入成本；iOS Swift/OHOS ArkTS 宿主尚未做完整应用构建。
