@@ -44,6 +44,13 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                     build: { A2UISurfaceDSLDemoViewController() }
                 ),
                 A2UIDemoEntry(
+                    title: "内置 Table 表格",
+                    description: "字符串单元格、固定表头、横纵滚动与通用 action，无需业务注册",
+                    icon: "Table",
+                    color: UIColor(red: 0.33, green: 0.44, blue: 0.78, alpha: 1.0),
+                    build: { A2UISurfaceDSLDemoViewController(pageName: "A2UITableDemo") }
+                ),
+                A2UIDemoEntry(
                     title: "自定义函数示例",
                     description: "注册 string/boolean/number/void 返回类型的自定义函数，验证表达式求值、check 条件、action 触发",
                     icon: "⚡",

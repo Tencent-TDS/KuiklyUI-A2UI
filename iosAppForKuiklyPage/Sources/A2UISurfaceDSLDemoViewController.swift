@@ -39,7 +39,17 @@ import OpenKuiklyA2UIIOSRender
 ///    of the VC.
 final class A2UISurfaceDSLDemoViewController: UIViewController {
 
-    private static let pageName = "A2UISurfaceDemo"
+    private let pageName: String
+
+    init(pageName: String = "A2UISurfaceDemo") {
+        self.pageName = pageName
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        pageName = "A2UISurfaceDemo"
+        super.init(coder: coder)
+    }
 
     private var delegator: KuiklyRenderViewControllerBaseDelegator?
     private let container = UIView()
@@ -60,7 +70,7 @@ final class A2UISurfaceDSLDemoViewController: UIViewController {
         // `createPager("A2UISurfaceDemo")` crashes with
         // `PagerNotFoundException` on the context thread.
         A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
+            pageName: pageName,
             frameworkName: "A2UIDemo"
         )
 
@@ -112,7 +122,7 @@ final class A2UISurfaceDSLDemoViewController: UIViewController {
 
     private func setupDelegator() {
         let d = KuiklyRenderViewControllerBaseDelegator(
-            pageName: Self.pageName,
+            pageName: pageName,
             pageData: [:]
         )
         d.delegate = self

@@ -111,6 +111,29 @@ class CatalogMaterializationTest(unittest.TestCase):
                 self.assertEqual(filename, first["catalogId"])
                 validate_references(first)
 
+    def test_table_leaf_matches_source_and_does_not_change_icon(self):
+        product = self.products["kuikly_a2ui_catalog_v1_0.json"]
+        source = read_json(CATALOGS_DIR.parents[1] / "ka2ui-harness/contracts/catalogs/kuikly-table-definition.json")
+        self.assertEqual(source["components"]["Table"], product["components"]["Table"])
+        props = product["components"]["Table"]["properties"]
+        self.assertNotIn("rowKey", props)
+        self.assertNotIn("selectedRowKeys", props)
+        self.assertEqual({"type": "array", "items": {"type": "string"}}, props["rows"]["oneOf"][0]["items"])
+        self.assertEqual({"title", "width", "align", "type"}, set(product["$defs"]["TableColumn"]["properties"]))
+        self.assertNotIn("default", product["$defs"]["TableColumn"]["properties"]["width"])
+        self.assertNotIn("default", product["$defs"]["TableColumn"]["properties"]["align"])
+        self.assertEqual(80, product["$defs"]["TableOptions"]["properties"]["minColumnWidth"]["default"])
+        self.assertEqual(320, product["$defs"]["TableOptions"]["properties"]["maxHeight"]["default"])
+        self.assertEqual(["title"], product["$defs"]["TableColumn"]["required"])
+        self.assertNotIn("selectionMode", product["$defs"]["TableOptions"]["properties"])
+        self.assertNotIn("selectedRowColor", product["$defs"]["TableOptions"]["properties"])
+        for name, definition in source["$defs"].items():
+            self.assertEqual(definition, product["$defs"][name])
+        self.assertEqual(1, product["$defs"]["anyComponent"]["oneOf"].count({"$ref": "#/components/Table"}))
+        self.assertEqual(self.basic["components"]["Icon"], product["components"]["Icon"])
+        self.assertNotIn("Table", self.products["custom_components_catalog_v1_0.json"]["components"])
+        self.assertNotIn("Table", self.products["custom_functions_catalog_v1_0.json"]["components"])
+
     def test_side_effects_and_schema_only_rpc_have_renderer_only_permissions(self):
         functions = self.products["custom_functions_catalog_v1_0.json"]["functions"]
         self.assertEqual("rendererOnly", functions["fetchUser"]["allowedCallers"])

@@ -29,7 +29,6 @@ internal class A2UIInteractionState {
     private val disabledActions = mutableMapOf<Int, Boolean>()
     private val selectedTabs = mutableMapOf<String, Int>()
     private val openModals = mutableSetOf<String>()
-
     fun registerAction(tag: Int, action: A2UIActionRegistration) {
         if (action.value == null) actions.remove(tag) else actions[tag] = action
     }

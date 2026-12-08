@@ -43,6 +43,12 @@ import {
 struct KuiklyPageCardDemoPage {
   @State ready: boolean = true;
   private controller: KRNativeRenderController | null = null;
+  private pageName: string = 'A2UISurfaceDemo';
+
+  aboutToAppear(): void {
+    const params = router.getParams() as Record<string, string>;
+    if (params && params.pageName === 'A2UITableDemo') this.pageName = params.pageName;
+  }
 
   /** Wrap a fresh empty delegate; `wrap()` handles A2UI-specific plumbing. */
   private delegate = A2UIKuiklyRenderViewSupport.wrap();
@@ -85,7 +91,7 @@ struct KuiklyPageCardDemoPage {
       Stack() {
         if (this.ready) {
           Kuikly({
-            pageName: 'A2UISurfaceDemo',
+            pageName: this.pageName,
             pageData: {},
             delegate: this.delegate,
             nativeManager: a2uiNativeManager,

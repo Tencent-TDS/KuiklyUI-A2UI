@@ -100,7 +100,7 @@ class A2UIApplierReplayTest {
         }
     }
 
-    private class Execution(host: A2UIHost, legacy: Boolean, private val recorder: Recorder) {
+    private class Execution(val host: A2UIHost, legacy: Boolean, private val recorder: Recorder) {
         private val old = if (legacy) A2UILegacyApplier(host) else null
         private val current = if (legacy) null else A2UIApplier(host)
         val registry = host.registry
@@ -570,6 +570,202 @@ class A2UIApplierReplayTest {
                 execution.layout()
                 assertEquals(timers + 1, recorder.frameCallbacks.size)
                 execution.remove(1)
+            }
+        }
+    }
+
+    @Test
+    fun builtinTableAdaptsNarrowWidthShortHeightTypesAndParentResize() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val columns = listOf(mapOf("title" to "Name"), mapOf("title" to "Count", "type" to "number"), mapOf("title" to "Active", "type" to "boolean"))
+                execution.create(9, "KRView", props = mapOf("width" to 300, "alignItems" to "stretch"))
+                execution.create(1, "A2UIBuiltinTable", parent = 9, props = mapOf("columns" to columns, "rows" to listOf(listOf("A", "12", "false"), listOf("B", "0", "true"))))
+                execution.create(10, "KRView", parent = 9, props = mapOf("height" to 20))
+                execution.layout()
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                fun content(): DivView = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                fun headerWidths(): List<Float> = (content().getSubviews()[0] as DivView).getSubviews().map { it.flexNode.layoutFrame.width }
+                fun dataRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
+                assertEquals(132f, table.flexNode.layoutFrame.height)
+                assertEquals(132f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
+                assertEquals(88f, body().flexNode.layoutFrame.height)
+                assertEquals(listOf(100f, 100f, 100f), headerWidths())
+                assertEquals(headerWidths(), dataRow().getSubviews().map { it.flexNode.layoutFrame.width })
+                fun alignments(view: DivView): List<Any?> = view.getSubviews().map { (it as DivView).getSubviews().single().getViewAttr().getProp("textAlign") }
+                assertEquals(listOf("left", "right", "center"), alignments(content().getSubviews()[0] as DivView))
+                assertEquals(listOf("left", "right", "center"), alignments(dataRow()))
+                val sameRow = dataRow()
+                execution.update(9, mapOf("width" to 180))
+                execution.layout()
+                assertEquals(240f, content().flexNode.layoutFrame.width)
+                assertEquals(listOf(80f, 80f, 80f), headerWidths())
+                assertTrue(dataRow() === sameRow)
+                execution.update(9, mapOf("width" to 450))
+                execution.layout()
+                assertEquals(listOf(150f, 150f, 150f), headerWidths())
+                execution.update(1, mapOf("columns" to listOf(mapOf("title" to "Name", "width" to 60), mapOf("title" to "Count", "width" to 100, "type" to "number", "align" to "start")), "width" to 240))
+                execution.layout()
+                assertEquals(listOf(100f, 140f), headerWidths())
+                assertEquals(240f, content().flexNode.layoutFrame.width)
+                assertEquals(listOf("left", "left"), alignments(dataRow()))
+                execution.update(1, mapOf("columns" to listOf(mapOf("title" to "Name", "width" to 80), mapOf("title" to "Count", "type" to "number"))))
+                execution.layout()
+                assertEquals(listOf(100f, 140f), headerWidths())
+                execution.update(1, mapOf("rows" to List(20) { listOf("Row $it", "$it") }))
+                execution.layout()
+                assertEquals(320f, table.flexNode.layoutFrame.height)
+                assertEquals(276f, body().flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
+                execution.layout()
+                assertEquals(88f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("height" to 220))
+                execution.layout()
+                assertEquals(220f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to listOf(listOf("Still fixed", "1"))))
+                execution.layout()
+                assertEquals(220f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("height" to null, "options" to mapOf("showHeader" to false, "maxHeight" to 100, "rowHeight" to 32)))
+                execution.layout()
+                assertEquals(32f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to emptyList<Any?>()))
+                execution.layout()
+                assertEquals(32f, table.flexNode.layoutFrame.height)
+                execution.update(1, mapOf("rows" to List(10) { listOf("A", "1") }, "options" to mapOf("fixedHeader" to false, "rowHeight" to 32, "headerHeight" to 40, "maxHeight" to 160, "minColumnWidth" to 140)))
+                execution.layout()
+                assertEquals(160f, table.flexNode.layoutFrame.height)
+                val scrollingContent = content().getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                assertEquals(160f, scrollingContent.flexNode.layoutFrame.height)
+                val scrollingHeader = scrollingContent.realContainerView().getSubviews()[0] as DivView
+                assertEquals(listOf(90f, 150f), scrollingHeader.getSubviews().map { it.flexNode.layoutFrame.width })
+                execution.remove(1, parent = 9)
+                execution.remove(10, parent = 9)
+                execution.remove(9)
+            }
+        }
+    }
+
+    @Test
+    fun builtinTableSharesColumnWidthsKeepsViewportAndReusesRows() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val columns = listOf(mapOf("title" to "Name", "width" to 400),
+                    mapOf("title" to "Amount", "width" to 200, "align" to "end"))
+                val rows = (0..29).map { listOf("Row $it", "$it") }
+                execution.create(1, com.tencent.kuikly.a2ui.extensions.table.A2UITableExtension.VIEW_NAME,
+                    props = mapOf("width" to 320, "height" to 220, "columns" to columns, "rows" to rows))
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                execution.layout()
+                val horizontal = table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                val content = horizontal.realContainerView().getSubviews().single() as DivView
+                val header = content.getSubviews()[0] as DivView
+                val body = content.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                val firstRow = body.realContainerView().getSubviews()[0] as DivView
+                assertEquals(320f, horizontal.flexNode.layoutFrame.width)
+                assertEquals(220f, horizontal.flexNode.layoutFrame.height)
+                assertEquals(600f, content.flexNode.layoutFrame.width)
+                assertEquals(44f, header.flexNode.layoutFrame.height)
+                assertEquals(176f, body.flexNode.layoutFrame.height)
+                assertEquals(1320f, body.realContainerView().flexNode.layoutFrame.height)
+                assertEquals(listOf(400f, 200f), header.getSubviews().map { it.flexNode.layoutFrame.width })
+                assertEquals(listOf(400f, 200f), firstRow.getSubviews().map { it.flexNode.layoutFrame.width })
+                execution.update(1, mapOf("rows" to rows.map { listOf("Updated", it[1]) }))
+                assertTrue(horizontal === table.getSubviews().single())
+                assertTrue(firstRow === body.realContainerView().getSubviews()[0])
+                val text = (firstRow.getSubviews()[0] as DivView).getSubviews()[0] as com.tencent.kuikly.core.views.TextView
+                assertEquals("Updated", text.getViewAttr().getProp("text"))
+                execution.update(1, mapOf("height" to 260))
+                execution.layout()
+                assertEquals(216f, body.flexNode.layoutFrame.height)
+                horizontal.onFireEvent("scroll", JSONObject().apply { put("offsetX", 180); put("offsetY", 0) })
+                body.onFireEvent("scroll", JSONObject().apply { put("offsetX", 0); put("offsetY", 120) })
+                val scrollStart = recorder.trace.size
+                execution.update(1, mapOf("options" to mapOf("striped" to true)))
+                execution.layout()
+                val restored = recorder.trace.drop(scrollStart)
+                assertTrue(restored.any { it.contains("|contentOffset|180.0 0.0 0") })
+                assertTrue(restored.any { it.contains("|contentOffset|0.0 120.0 0") })
+                execution.update(1, mapOf("rows" to emptyList<Any?>()))
+                execution.layout()
+                val emptyContent = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                assertEquals(2, emptyContent.getSubviews().size)
+                val emptyBody = emptyContent.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                assertEquals(1, emptyBody.realContainerView().getSubviews().size)
+                execution.update(1, mapOf("columns" to columns, "rows" to rows, "options" to mapOf("fixedHeader" to false)))
+                execution.layout()
+                val unfixedContent = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                assertEquals(1, unfixedContent.getSubviews().size)
+                val unfixedBody = unfixedContent.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                assertEquals(31, unfixedBody.realContainerView().getSubviews().size)
+                assertEquals(260f, unfixedBody.flexNode.layoutFrame.height)
+                execution.remove(1)
+                assertEquals(null, execution.registry.getView(1))
+            }
+        }
+    }
+
+    @Test
+    fun builtinTableStandardActionDoesNotWriteDataAndUnbindsOnRemoval() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val bridge = A2UIDSLBridge(execution.host.hostPagerId, null, execution.host)
+                bridge.initialize()
+                val adapter = assertNotNull(bridge.protocolAdapter)
+                val notifications = mutableListOf<String>()
+                val actions = mutableListOf<String>()
+                bridge.onDataModelChanged = { _, path -> notifications.add(path) }
+                bridge.onAction = { surface, _, json -> assertEquals("s", surface); actions.add(json) }
+                fun definition(action: Boolean): String = """{"version":"1.0","updateComponents":{"surfaceId":"s","components":[{"id":"root","component":"Table","columns":[{"title":"Name","width":400}],"rows":{"@path":"/rows"},"styles":{"height":220}${if (action) ",\"action\":{\"event\":{\"name\":\"tableClicked\",\"context\":{\"rows\":{\"@path\":\"/rows\"}}}}" else ""}}]}}"""
+                bridge.writeStream("""{"version":"1.0","createSurface":{"surfaceId":"s","catalogId":"kuikly_a2ui_catalog_v1_0.json"}}""")
+                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/","value":{"rows":[["A"],["B"]]}}}""")
+                bridge.writeStream(definition(false))
+                bridge.finishStream()
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                fun row(index: Int): DivView {
+                    val horizontal = table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                    val content = horizontal.realContainerView().getSubviews().single() as DivView
+                    val body = content.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                    return body.realContainerView().getSubviews()[index] as DivView
+                }
+                val before = adapter.getDataModelSnapshot()
+                row(0).onFireEvent("click", JSONObject())
+                assertTrue(notifications.isEmpty())
+                assertTrue(actions.isEmpty())
+                bridge.writeStream(definition(true))
+                bridge.finishStream()
+                row(1).onFireEvent("click", JSONObject())
+                assertTrue(notifications.isEmpty())
+                assertEquals(1, actions.size)
+                val event = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actions.single())?.get("action") as Map<*, *>
+                val context = event["context"] as Map<*, *>
+                assertEquals(listOf(listOf("A"), listOf("B")), context["rows"])
+                assertEquals(null, context["table"])
+                assertEquals(before, adapter.getDataModelSnapshot())
+                row(0).onFireEvent("click", JSONObject())
+                assertEquals(2, actions.size)
+                bridge.writeStream(definition(false))
+                bridge.finishStream()
+                row(0).onFireEvent("click", JSONObject())
+                assertEquals(2, actions.size)
+                bridge.writeStream(definition(true))
+                bridge.finishStream()
+                val stale = row(0)
+                val count = actions.size
+                bridge.writeStream("""{"version":"1.0","updateDataModel":{"surfaceId":"s","path":"/rows","value":[["Updated"]]}}""")
+                bridge.finishStream()
+                stale.onFireEvent("click", JSONObject())
+                assertEquals(count, actions.size)
+                val current = row(0)
+                current.onFireEvent("click", JSONObject())
+                assertEquals(count + 1, actions.size)
+                assertTrue(notifications.isEmpty())
+                bridge.writeStream("""{"version":"1.0","deleteSurface":{"surfaceId":"s"}}""")
+                stale.onFireEvent("click", JSONObject())
+                current.onFireEvent("click", JSONObject())
+                assertEquals(count + 1, actions.size)
+                assertEquals(null, execution.registry.getView(1))
+                bridge.destroy()
             }
         }
     }

@@ -145,7 +145,6 @@ internal object A2UIDataPath {
             val child: Any = if (nextIsIndex) {
                 // Ensure child is a MutableList
                 when (existing) {
-                    is MutableList<*> -> existing
                     is List<*> -> existing.toMutableList()
                     else -> mutableListOf<Any?>()
                 }
@@ -153,7 +152,6 @@ internal object A2UIDataPath {
                 // Ensure child is a MutableMap
                 @Suppress("UNCHECKED_CAST")
                 when (existing) {
-                    is MutableMap<*, *> -> existing as MutableMap<String, Any?>
                     is Map<*, *> -> (existing as Map<String, Any?>).toMutableMap()
                     else -> mutableMapOf<String, Any?>()
                 }
