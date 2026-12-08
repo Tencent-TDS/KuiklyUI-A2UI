@@ -9,14 +9,43 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class A2UIChartAnimationOptionsTest {
-    @Test fun defaultsDoNotActivateAnimationOrUpdateReplay() {
-        val options = A2UIChartAnimationOptions.from(null)
-        assertFalse(options.isActive)
-        assertFalse(options.animateDataChange)
+    @Test fun defaultsActivateEntranceAndDataChangeReplayForAllTypes() {
+        for (options in listOf(A2UIChartAnimationOptions(), A2UIChartAnimationOptions.from(null), A2UIChartAnimationOptions.from(emptyMap<String, Any?>()))) {
+            assertTrue(options.isActive)
+            assertTrue(options.animateDataChange)
+            for (type in A2UIChartData.types) {
+                val config = ChartAnimationConfig()
+                options.applyTo(config, type)
+                assertTrue(config.enabled)
+                assertEquals(when (type) {
+                    "pie", "doughnut" -> ChartAnimationMode.RADIAL_SWEEP
+                    "radar" -> ChartAnimationMode.RADAR_GROW
+                    else -> ChartAnimationMode.Y_GROW
+                }, config.mode)
+                assertEquals(800, config.durationMs)
+                assertEquals(ChartEasing.EASE_OUT, config.easing)
+                assertTrue(config.animateDataChange)
+            }
+        }
+    }
+
+    @Test fun partialOptionsKeepDefaultsAndExplicitFalseOverridesThem() {
+        val partial = A2UIChartAnimationOptions.from(mapOf("durationMs" to 400))
+        assertTrue(partial.isActive)
+        assertTrue(partial.animateDataChange)
+        assertEquals(400, partial.durationMs)
+        val disabled = A2UIChartAnimationOptions.from(mapOf("enabled" to false))
+        assertFalse(disabled.isActive)
+        val disabledConfig = ChartAnimationConfig()
+        disabled.applyTo(disabledConfig, "pie")
+        assertFalse(disabledConfig.enabled)
+        assertEquals(ChartAnimationMode.NONE, disabledConfig.mode)
+        val entranceOnly = A2UIChartAnimationOptions.from(mapOf("animateDataChange" to false))
+        assertTrue(entranceOnly.isActive)
+        assertFalse(entranceOnly.animateDataChange)
         val config = ChartAnimationConfig()
-        options.applyTo(config, "line")
-        assertFalse(config.enabled)
-        assertEquals(ChartAnimationMode.NONE, config.mode)
+        entranceOnly.applyTo(config, "pie")
+        assertTrue(config.enabled)
         assertFalse(config.animateDataChange)
     }
 
@@ -63,7 +92,11 @@ class A2UIChartAnimationOptionsTest {
         val options = A2UIChartOptions.from(value)
         assertTrue(options.animation.isActive)
         assertEquals(options, A2UIChartOptions.from(value))
-        assertFalse(A2UIChartOptions.from(null).animation.isActive)
-        assertFalse(A2UIChartOptions.from(emptyMap<String, Any?>()).animation.isActive)
+        for (value in listOf(null, emptyMap<String, Any?>(), mapOf("animation" to emptyMap<String, Any?>()), mapOf("showLegend" to false))) {
+            val defaults = A2UIChartOptions.from(value).animation
+            assertTrue(defaults.isActive)
+            assertTrue(defaults.animateDataChange)
+        }
+        assertFalse(A2UIChartOptions.from(mapOf("animation" to mapOf("enabled" to false))).animation.isActive)
     }
 }

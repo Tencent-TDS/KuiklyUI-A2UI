@@ -5,11 +5,11 @@ import com.tencent.kuiklybase.chart.core.animation.ChartAnimationMode
 import com.tencent.kuiklybase.chart.core.animation.ChartEasing
 
 internal data class A2UIChartAnimationOptions(
-    val enabled: Boolean = false,
+    val enabled: Boolean = true,
     val mode: String = "auto",
     val durationMs: Int = 800,
     val easing: ChartEasing = ChartEasing.EASE_OUT,
-    val animateDataChange: Boolean = false,
+    val animateDataChange: Boolean = true,
 ) {
     val isActive: Boolean get() = enabled && mode == "auto" && durationMs > 0
 
@@ -33,7 +33,7 @@ internal data class A2UIChartAnimationOptions(
             val duration = (options["durationMs"] as? Number)?.toDouble()
                 ?.takeIf { it.isFinite() && it in 0.0..10000.0 && it % 1.0 == 0.0 }?.toInt() ?: 800
             return A2UIChartAnimationOptions(
-                enabled = options["enabled"] as? Boolean ?: false,
+                enabled = options["enabled"] as? Boolean ?: true,
                 mode = when (val mode = options["mode"]) {
                     null -> "auto"
                     "auto", "none" -> mode as String
@@ -46,7 +46,7 @@ internal data class A2UIChartAnimationOptions(
                     "easeInOut" -> ChartEasing.EASE_IN_OUT
                     else -> ChartEasing.EASE_OUT
                 },
-                animateDataChange = options["animateDataChange"] as? Boolean ?: false,
+                animateDataChange = options["animateDataChange"] as? Boolean ?: true,
             )
         }
     }

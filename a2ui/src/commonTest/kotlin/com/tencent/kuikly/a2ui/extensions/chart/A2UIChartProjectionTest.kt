@@ -27,7 +27,7 @@ class A2UIChartProjectionTest {
         assertFalse(catalogs.supportsComponent(OFFICIAL_BASIC_CATALOG_ID, "Chart"))
     }
 
-    @Test fun animationOptionsRemainStructuredAndRemovedOptionsResetToStatic() {
+    @Test fun animationOptionsRemainStructuredAndRemovedOptionsResetToDefaults() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
         val options = mapOf("animation" to mapOf("enabled" to true, "durationMs" to 400, "animateDataChange" to true))

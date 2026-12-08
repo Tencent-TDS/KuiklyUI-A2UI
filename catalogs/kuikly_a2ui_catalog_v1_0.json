@@ -2669,11 +2669,11 @@
     },
     "ChartAnimationOptions": {
       "type": "object",
-      "description": "Explicit opt-in entrance animation. Data changes replay entrance, not old-to-new interpolation. auto uses Y_GROW for Cartesian, RADIAL_SWEEP for pie/doughnut and RADAR_GROW for radar. Initial empty data waits for a renderable snapshot; clearing active animated data removes the inner chart and cancels its timer. Refill starts a new entrance lifecycle.",
+      "description": "Entrance animation and data-change replay are enabled by default, including when animation options are omitted. Set enabled=false to disable all animation or animateDataChange=false to disable only data-change replay. Data changes replay entrance, not old-to-new interpolation. auto uses Y_GROW for Cartesian, RADIAL_SWEEP for pie/doughnut and RADAR_GROW for radar. Initial empty data waits for a renderable snapshot; clearing active animated data removes the inner chart and cancels its timer. Refill starts a new entrance lifecycle.",
       "properties": {
         "enabled": {
           "type": "boolean",
-          "default": false
+          "default": true
         },
         "mode": {
           "type": "string",
@@ -2701,7 +2701,7 @@
         },
         "animateDataChange": {
           "type": "boolean",
-          "default": false
+          "default": true
         }
       },
       "additionalProperties": false

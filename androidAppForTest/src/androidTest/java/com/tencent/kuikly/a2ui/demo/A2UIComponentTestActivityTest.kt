@@ -71,6 +71,11 @@ class A2UIComponentTestActivityTest {
     }
 
     @Test
+    fun pieWithoutAnimationOptionsDrawsAllFourSectors() {
+        assertPieSectorsRender("v1_0/a2ui_chart_repro/original", omitAnimation = true)
+    }
+
+    @Test
     @Suppress("DEPRECATION")
     fun standaloneTimersUsePagerContextAndRespectCancellationAndDestroy() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -122,7 +127,7 @@ class A2UIComponentTestActivityTest {
         }
     }
 
-    private fun assertPieSectorsRender(directory: String) {
+    private fun assertPieSectorsRender(directory: String, omitAnimation: Boolean = false) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val colors = listOf("#3A6DF0", "#7A3FD8", "#F2994A", "#27AE60").map(Color::parseColor)
@@ -133,6 +138,24 @@ class A2UIComponentTestActivityTest {
             putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "饼图像素回归")
         }
         ActivityScenario.launch<A2UIComponentTestActivity>(intent).use { scenario ->
+            if (omitAnimation) {
+                val wire = JSONObject(context.assets.open("$directory/1_pie_original.json").bufferedReader().use { it.readText() })
+                    .getJSONArray("messages").getJSONObject(0)
+                wire.getJSONObject("createSurface").getJSONArray("components").getJSONObject(0)
+                    .getJSONObject("options").remove("animation")
+                instrumentation.waitForIdleSync()
+                scenario.onActivity { activity ->
+                    val previous = descendants(activity.window.decorView).filterIsInstance<A2UISurfaceView>().single()
+                    val parent = previous.parent as ViewGroup
+                    val index = parent.indexOfChild(previous)
+                    val replacement = A2UISurfaceView(activity).apply { layoutParams = previous.layoutParams }
+                    parent.removeView(previous)
+                    parent.addView(replacement, index)
+                    replacement.init()
+                    replacement.writeStream(wire.toString())
+                    replacement.finishStream()
+                }
+            }
             var counts = List(colors.size) { 0 }
             var dimensions = "not laid out"
             repeat(60) {
