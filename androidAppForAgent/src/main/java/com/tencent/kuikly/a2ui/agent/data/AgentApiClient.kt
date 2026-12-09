@@ -23,7 +23,9 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 class AgentApiClient(val connection: AgentConnection) {
+    private val httpTrace = AgentHttpTrace()
     private val client = OkHttpClient.Builder()
+        .addInterceptor(httpTrace).eventListenerFactory(httpTrace)
         .connectTimeout(10, TimeUnit.SECONDS).readTimeout(35, TimeUnit.SECONDS)
         .callTimeout(40, TimeUnit.SECONDS).retryOnConnectionFailure(false)
         .followRedirects(false).followSslRedirects(false).build()
@@ -74,8 +76,9 @@ class AgentApiClient(val connection: AgentConnection) {
     ))
 
     private fun builder(key: String, parameters: Array<out Pair<String, String>>, query: String = ""): Request.Builder =
-        Request.Builder().url(connection.url(key, *parameters) + query).apply {
-            if (connection.headerName.isNotEmpty() && connection.headerValue.isNotEmpty()) {
+        Request.Builder().url(connection.url(key, *parameters) + query)
+            .tag(HttpTraceRoute::class.java, HttpTraceRoute(key)).apply {
+            if (key != "health" && connection.headerName.isNotEmpty() && connection.headerValue.isNotEmpty()) {
                 header(connection.headerName, connection.headerValue)
             }
         }
@@ -93,13 +96,14 @@ class AgentApiClient(val connection: AgentConnection) {
         continuation.invokeOnCancellation { call.cancel() }
         call.enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
-                if (continuation.isActive) continuation.resumeWithException(AgentFailure("NETWORK_ERROR", true))
+                if (continuation.isActive) continuation.resumeWithException(AgentFailure("NETWORK_ERROR", true, networkKind = networkFailureKind(e)))
             }
             override fun onResponse(call: Call, response: Response) {
                 response.use {
                     try {
-                        val json = JSONObject(response.body?.string().orEmpty())
-                        if (!response.isSuccessful) throw parseFailure(response.code, json)
+                        val body = response.body?.string().orEmpty()
+                        if (!response.isSuccessful) throw parseFailure(response.code, runCatching { JSONObject(body) }.getOrNull())
+                        val json = JSONObject(body)
                         if (expectedStatus != null && response.code != expectedStatus) throw AgentFailure("INVALID_RESPONSE", false, response.code)
                         if (continuation.isActive) continuation.resume(json)
                     } catch (e: Exception) {
@@ -130,14 +134,31 @@ class AgentApiClient(val connection: AgentConnection) {
             override fun onClosed(eventSource: EventSource) { close(AgentFailure("STREAM_CLOSED", true)) }
             override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
                 val failure = response?.use {
-                    try { parseFailure(it.code, JSONObject(it.body?.string().orEmpty())) }
-                    catch (_: Exception) { AgentFailure("STREAM_ERROR", it.code >= 500, it.code) }
-                } ?: AgentFailure("NETWORK_ERROR", true)
+                    if (!it.isSuccessful) parseFailure(it.code, runCatching { JSONObject(it.body?.string().orEmpty()) }.getOrNull())
+                    else if (it.header("Content-Type")?.substringBefore(';')?.trim() != "text/event-stream")
+                        AgentFailure("INVALID_SSE_CONTENT_TYPE", false, it.code)
+                    else AgentFailure("STREAM_ERROR", true, it.code, networkFailureKind(t))
+                } ?: AgentFailure("NETWORK_ERROR", true, networkKind = networkFailureKind(t))
                 close(failure)
             }
         })
         awaitClose { source.cancel() }
     }.buffer(Channel.UNLIMITED)
+
+    suspend fun probeConnection(): ConnectionProbe {
+        val health = try {
+            request("health")
+            ConnectionDiagnostic("健康检查", httpStatus = 200)
+        } catch (e: AgentFailure) { ConnectionDiagnostic("健康检查", e.code, e.httpStatus, e.networkKind) }
+        val auth = try {
+            snapshot("00000000-0000-4000-8000-000000000000")
+            ConnectionDiagnostic("只读鉴权探测", "UNEXPECTED_TEST_SESSION")
+        } catch (e: AgentFailure) {
+            ConnectionDiagnostic("只读鉴权探测", if (e.httpStatus == 404 && e.code == "NOT_FOUND")
+                "TEST_SESSION_NOT_FOUND" else e.code, e.httpStatus, e.networkKind)
+        }
+        return ConnectionProbe(health, auth)
+    }
 
     fun close() {
         client.dispatcher.cancelAll()
@@ -145,8 +166,8 @@ class AgentApiClient(val connection: AgentConnection) {
         client.connectionPool.evictAll()
     }
 
-    private fun parseFailure(status: Int, json: JSONObject): AgentFailure {
-        val error = json.optJSONObject("error")
+    private fun parseFailure(status: Int, json: JSONObject?): AgentFailure {
+        val error = json?.optJSONObject("error")
         return AgentFailure(error?.optString("code") ?: "HTTP_ERROR", status == 408 || status >= 500 ||
             error?.optBoolean("retryable") == true, status)
     }

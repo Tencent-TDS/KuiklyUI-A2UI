@@ -30,8 +30,10 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tencent.kuikly.a2ui.agent.data.AgentConnection
+import com.tencent.kuikly.a2ui.agent.data.AgentApiClient
 import com.tencent.kuikly.a2ui.agent.data.ChatUiState
 import com.tencent.kuikly.a2ui.agent.databinding.ActivityAiChatBinding
+import com.tencent.kuikly.a2ui.agent.ui.ChatHistoryLayoutManager
 import com.tencent.kuikly.a2ui.agent.ui.ChatMessageAdapter
 import com.tencent.kuikly.a2ui.agent.ui.bubble
 import com.tencent.kuikly.a2ui.agent.ui.dp
@@ -51,7 +53,7 @@ class AIChatActivity : AppCompatActivity() {
     private var bottomScrollTask: Runnable? = null
 
     private inline fun trace(event: () -> String) {
-        if (BuildConfig.DEBUG) Log.d("A2UIChatTrace", "activity=${System.identityHashCode(this)} send=$sendTraceId ${event()}")
+        if (BuildConfig.DEBUG && Log.isLoggable("A2UIChatTrace", Log.DEBUG)) Log.d("A2UIChatTrace", "activity=${System.identityHashCode(this)} send=$sendTraceId ${event()}")
     }
 
     private fun viewportTrace(): String = "rows=${if (::adapter.isInitialized) adapter.itemCount else -1} " +
@@ -82,7 +84,7 @@ class AIChatActivity : AppCompatActivity() {
             }
             insets
         }
-        manager = LinearLayoutManager(this).apply { stackFromEnd = true }
+        manager = ChatHistoryLayoutManager(this).apply { stackFromEnd = true }
         adapter = ChatMessageAdapter(
             onEdit = { model.selectCard(it); binding.input.requestFocus() },
             onResize = {
@@ -96,17 +98,26 @@ class AIChatActivity : AppCompatActivity() {
         binding.messages.layoutManager = manager
         binding.messages.adapter = adapter
         binding.messages.itemAnimator = null
+        binding.messages.setItemViewCacheSize(12)
+        adapter.enableHistoryPreload(binding.cardPreload)
         binding.messages.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                adapter.setScrolling(newState != RecyclerView.SCROLL_STATE_IDLE)
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) followBottom = false
+            }
+
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (recyclerView.scrollState == RecyclerView.SCROLL_STATE_DRAGGING) {
                     followBottom = !recyclerView.canScrollVertically(1)
                     binding.jumpBottom.visibility = if (followBottom) View.GONE else View.VISIBLE
                 }
+                adapter.preloadHistory(dy)
                 trace { "list.scrolled dx=$dx dy=$dy scrollState=${recyclerView.scrollState} ${viewportTrace()}" }
             }
         })
         binding.messages.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
             trace { "list.layout old=${oldRight - oldLeft}x${oldBottom - oldTop} new=${right - left}x${bottom - top} ${viewportTrace()}" }
+            adapter.preloadHistory()
             if (followBottom && (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
                 scrollBottom("list_size")
             }
@@ -123,6 +134,7 @@ class AIChatActivity : AppCompatActivity() {
                 model.cancelRun()
             } else send()
         }
+        binding.connection.setOnClickListener { showConnectionDiagnostics() }
         binding.settings.setOnClickListener { confirmLeavingTask { showSettings() } }
         binding.newSession.setOnClickListener { confirmLeavingTask {
             runCatching { model.connect(model.connection, newSession = true) }
@@ -194,7 +206,9 @@ class AIChatActivity : AppCompatActivity() {
             "noticeChanged=${shownState.notice != state.notice} targetChanged=${shownState.selectedCardId != state.selectedCardId} " +
             "connected=${state.connected} posting=${state.posting} running=${state.activeRunId != null} ${viewportTrace()}" }
         shownState = state
-        binding.connection.text = state.connectionLabel
+        binding.connection.text = model.connectionPresets.statusLabel(model.connection, state)
+        binding.connection.setTextColor(if (state.connected) green else Color.rgb(126, 134, 129))
+        binding.connection.contentDescription = "${binding.connection.text}，点击查看连接诊断"
         binding.notice.text = state.notice
         binding.notice.visibility = if (state.notice == null) View.GONE else View.VISIBLE
         binding.emptyState.visibility = if (state.messages.isEmpty() && state.pendingText == null) View.VISIBLE else View.GONE
@@ -288,6 +302,56 @@ class AIChatActivity : AppCompatActivity() {
             .setNegativeButton("返回", null).setPositiveButton("继续") { _, _ -> action() }.show()
     }
 
+    private fun showConnectionDiagnostics() {
+        val config = model.connection
+        val diagnostic = model.state.value.connectionDiagnostic
+        val details = buildString {
+            append(model.connectionPresets.statusLabel(config, model.state.value))
+            append("\n地址：${config.baseUrl}")
+            append("\n鉴权：${if (config.headerName.isNotBlank() && config.headerValue.isNotBlank()) "已配置（不显示令牌）" else "未配置"}")
+            append("\n最近阶段：${diagnostic.summary}\n")
+            listOf("sessions", "snapshot", "events").forEach { route ->
+                val path = runCatching { org.json.JSONObject(config.routesJson).optString(route) }.getOrDefault("未配置")
+                append("\n$route：$path")
+            }
+            append("\n\n${diagnostic.advice}")
+        }
+        val text = TextView(this).apply {
+            setText(details)
+            textSize = 13f
+            setPadding(dp(20), dp(12), dp(20), dp(16))
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("连接诊断")
+            .setView(ScrollView(this).apply { addView(text) })
+            .setNegativeButton("关闭", null)
+            .setNeutralButton("连接设置") { _, _ -> confirmLeavingTask { showSettings() } }
+            .setPositiveButton("检查连接", null).create()
+        var probeJob: kotlinx.coroutines.Job? = null
+        dialog.setOnShowListener {
+            val button = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            button.setOnClickListener {
+                button.isEnabled = false
+                text.text = "$details\n\n正在从手机执行只读健康和鉴权检查…"
+                probeJob = lifecycleScope.launch {
+                    val client = AgentApiClient(config)
+                    try {
+                        config.validate(BuildConfig.DEBUG)
+                        val result = client.probeConnection()
+                        if (dialog.isShowing) text.text = "$details\n\n${result.text}"
+                    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                    catch (_: Exception) {
+                        if (dialog.isShowing) text.text = "$details\n\n检查未完成，请核对服务地址及路由配置。"
+                    } finally {
+                        client.close()
+                        if (dialog.isShowing) button.isEnabled = true
+                    }
+                }
+            }
+        }
+        dialog.setOnDismissListener { probeJob?.cancel() }
+        dialog.show()
+    }
+
     private fun showSettings() {
         val form = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), dp(12)) }
         fun field(label: String, value: String, multiline: Boolean = false, secret: Boolean = false): EditText {
@@ -310,19 +374,49 @@ class AIChatActivity : AppCompatActivity() {
         val base = field("服务地址", config.baseUrl)
         val routes = field("路由 JSON（参数：{sessionId}、{runId}、{cardId}）", config.routesJson.ifBlank { AgentConnection.emptyRoutes() }, multiline = true)
         val headerName = field("本次请求头名称（可选）", config.headerName)
-        val headerValue = field("本次请求头值（不保存、不写入构建）", config.headerValue, secret = true)
+        val headerValue = field("本次请求头值（不写入应用偏好）", config.headerValue, secret = true)
+        var authEndpoint = config.baseUrl
+        base.doAfterTextChanged {
+            val endpoint = it.toString().trim()
+            if (!com.tencent.kuikly.a2ui.agent.data.AgentConnectionPresets.sameEndpoint(endpoint, authEndpoint)) {
+                headerName.text.clear()
+                headerValue.text.clear()
+                authEndpoint = endpoint
+            }
+        }
         form.addView(TextView(this).apply {
-            text = "地址和路由可由 local.properties 的 agent.baseUrl、agent.routes 预设。请求头仅本次进程有效。"
+            text = (if (BuildConfig.DEBUG)
+                "云端服务默认自动连接；本地开发使用 127.0.0.1:3000，真机访问电脑需 adb reverse tcp:3000 tcp:3000。切到本地不携带云端令牌。"
+            else "云端服务默认自动连接；Release 仅允许 HTTPS，不支持本地 HTTP 连接。") +
+                " 默认鉴权来自本机构建配置，固定令牌会包含在 APK 中，仅用于内部验证。"
             textSize = 12f
             setTextColor(Color.GRAY)
             setPadding(0, dp(12), 0, 0)
         })
         val dialog = AlertDialog.Builder(this).setTitle("连接设置").setView(ScrollView(this).apply { addView(form) })
             .setNegativeButton("取消", null).setPositiveButton("连接", null).create()
+        val presets = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun preset(label: String, connection: AgentConnection, enabled: Boolean = true) {
+            presets.addView(Button(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(green)
+                isEnabled = enabled
+                setOnClickListener {
+                    runCatching { model.connect(connection) }.onSuccess {
+                        followBottom = true
+                        dialog.dismiss()
+                    }.onFailure { base.error = it.message ?: "配置无效" }
+                }
+            }, LinearLayout.LayoutParams(0, dp(48), 1f))
+        }
+        preset("云端服务", model.connectionPresets.cloud())
+        preset("本地开发", model.connectionPresets.local(), BuildConfig.DEBUG)
+        form.addView(presets, 0)
         dialog.setOnShowListener {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val updated = AgentConnection(base.text.toString().trim(), routes.text.toString().trim(),
-                    headerName.text.toString().trim(), headerValue.text.toString())
+                val updated = model.connectionPresets.authorize(AgentConnection(base.text.toString().trim(), routes.text.toString().trim(),
+                    headerName.text.toString().trim(), headerValue.text.toString()))
                 runCatching { model.connect(updated) }.onSuccess { dialog.dismiss() }
                     .onFailure { base.error = it.message ?: "配置无效" }
             }

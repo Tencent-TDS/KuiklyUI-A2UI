@@ -1,16 +1,19 @@
 package com.tencent.kuikly.a2ui.agent
 
 import android.app.Application
+import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.tencent.kuikly.a2ui.agent.data.AcceptedChatMessage
 import com.tencent.kuikly.a2ui.agent.data.AgentApiClient
 import com.tencent.kuikly.a2ui.agent.data.AgentConnection
+import com.tencent.kuikly.a2ui.agent.data.AgentConnectionPresets
 import com.tencent.kuikly.a2ui.agent.data.AgentFailure
 import com.tencent.kuikly.a2ui.agent.data.CardDocument
 import com.tencent.kuikly.a2ui.agent.data.ChatMessage
 import com.tencent.kuikly.a2ui.agent.data.ChatStateStore
 import com.tencent.kuikly.a2ui.agent.data.ChatUiState
+import com.tencent.kuikly.a2ui.agent.data.ConnectionDiagnostic
 import com.tencent.kuikly.a2ui.agent.data.MessagePart
 import com.tencent.kuikly.a2ui.agent.data.SyncRequired
 import com.tencent.kuikly.a2ui.agent.data.RendererBinding
@@ -34,10 +37,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private val preferences = application.getSharedPreferences("agent_connection", 0)
     private val mutableState = MutableStateFlow(ChatUiState())
     val state = mutableState.asStateFlow()
-    var connection = AgentConnection(
-        preferences.getString("base", BuildConfig.AGENT_BASE_URL).orEmpty(),
-        preferences.getString("routes", BuildConfig.AGENT_ROUTES).orEmpty()
-    )
+    val connectionPresets = AgentConnectionPresets(BuildConfig.AGENT_BASE_URL, BuildConfig.AGENT_ROUTES, BuildConfig.AGENT_AUTH_TOKEN)
+    var connection = connectionPresets.restore(preferences.getString("base", null),
+        preferences.getString("routes", null), preferences.getString("environment", null))
         private set
     private var store = ChatStateStore()
     private var api: AgentApiClient? = null
@@ -49,6 +51,13 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private var needsSnapshot = true
     private var sessionId = preferences.getString("session", "").orEmpty()
     init {
+        val savedBase = preferences.getString("base", null)
+        if (savedBase != null && !AgentConnectionPresets.sameEndpoint(savedBase, connection.baseUrl)) {
+            sessionId = ""
+            preferences.edit().remove("session").remove("profile").apply()
+        }
+        preferences.edit().putString("base", connection.baseUrl).putString("routes", connection.routesJson)
+            .putString("environment", connectionPresets.environment(connection)).apply()
         if (sessionId.isNotEmpty()) {
             val restored = runCatching { RendererProfile.fromId(preferences.getString("profile", "").orEmpty()) }.getOrNull()
             if (restored == null) {
@@ -254,6 +263,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         mutableState.update { it.copy(rpcCalls = store.rpcCalls, sessionId = store.sessionId) }
     }
 
+    private fun connectionProgress(diagnostic: ConnectionDiagnostic, label: String? = null) {
+        mutableState.update { it.copy(connectionDiagnostic = diagnostic, connectionLabel = label ?: it.connectionLabel) }
+        if (BuildConfig.DEBUG) Log.d("A2UIConnection", "environment=${connectionPresets.environment(connection)} " +
+            "${diagnostic.summary} authConfigured=${connection.headerName.isNotBlank() && connection.headerValue.isNotBlank()}")
+    }
+
     fun foreground(active: Boolean) {
         foreground = active
         if (!active) {
@@ -264,14 +279,19 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         if (state.value.offline) return
         if (api == null) {
             runCatching { connection.validate(BuildConfig.DEBUG) }.onSuccess { api = AgentApiClient(connection) }
-                .onFailure { mutableState.update { it.copy(notice = "请先在设置中配置服务地址和路由；也可以离线预览卡片。") }; return }
+                .onFailure {
+                    connectionProgress(ConnectionDiagnostic("配置校验", "INVALID_CONFIGURATION"), "配置无效")
+                    mutableState.update { it.copy(notice = "服务配置无效，点击左上角查看连接诊断或打开设置。") }
+                    return
+                }
         }
         subscribe()
     }
 
     fun connect(config: AgentConnection, newSession: Boolean = false) {
         config.validate(BuildConfig.DEBUG)
-        val changed = config.baseUrl != connection.baseUrl || config.routesJson != connection.routesJson
+        val changed = config.baseUrl != connection.baseUrl || config.routesJson != connection.routesJson ||
+            config.headerName != connection.headerName || config.headerValue != connection.headerValue
         streamJob?.cancel(); submitJob?.cancel(); historyJob?.cancel(); cancelJob?.cancel()
         rpcJobs.values.toList().forEach { it.cancel() }; rpcJobs.clear()
         rpcDeliveryJobs.values.toList().forEach { it.cancel() }; rpcDeliveryJobs.clear()
@@ -282,7 +302,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         api?.close()
         connection = config
         api = AgentApiClient(config)
-        preferences.edit().putString("base", config.baseUrl).putString("routes", config.routesJson).apply()
+        preferences.edit().putString("base", config.baseUrl).putString("routes", config.routesJson)
+            .putString("environment", connectionPresets.environment(config)).apply()
         if (changed || newSession || state.value.offline) {
             sessionId = ""
             preferences.edit().remove("session").remove("profile").apply()
@@ -292,7 +313,9 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             mutableState.value = ChatUiState()
         }
         needsSnapshot = true
-        mutableState.update { it.copy(posting = false,
+        mutableState.update { it.copy(posting = false, connected = false,
+            connectionDiagnostic = ConnectionDiagnostic("${connectionPresets.environmentLabel(config)}配置已就绪"),
+            connectionLabel = if (foreground) "连接中…" else "连接已暂停",
             pendingText = pending?.text ?: acceptedMessage?.pendingText(store.sessionId, store.messages), uncertainRequest = pending != null,
             notice = if (pending != null) "发送结果待确认，连接后点此安全重试。" else null, offline = false) }
         if (foreground) subscribe()
@@ -304,9 +327,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         streamJob = viewModelScope.launch {
             var retries = 0
             while (foreground && api === transport) {
+                var phase = "连接准备"
                 try {
                     mutableState.update { it.copy(connected = false, connectionLabel = if (retries == 0) "连接中…" else "正在重新连接…") }
                     if (sessionId.isEmpty()) {
+                        phase = "创建会话"
+                        connectionProgress(ConnectionDiagnostic(phase), "$phase…")
                         val result = transport.createSession()
                         store.confirmSession(result, RendererProfile.KUIKLY)
                         sessionId = store.sessionId
@@ -314,14 +340,19 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                         needsSnapshot = true
                     }
                     if (needsSnapshot || store.sessionId.isEmpty()) {
+                        phase = "同步会话快照"
+                        connectionProgress(ConnectionDiagnostic(phase), "$phase…")
                         store.snapshot(transport.snapshot(sessionId))
                         needsSnapshot = false
                         publish()
                     }
+                    phase = "订阅事件流"
+                    connectionProgress(ConnectionDiagnostic(phase), "$phase…")
                     transport.events(sessionId, store.cursor) {
                         viewModelScope.launch {
                             if (api === transport && foreground) {
-                                mutableState.update { it.copy(connected = true, connectionLabel = "已连接 · A2UI 1.0", notice = if (pending != null) it.notice else null) }
+                                connectionProgress(ConnectionDiagnostic("事件流已打开", httpStatus = 200), "已连接 · A2UI 1.0")
+                                mutableState.update { it.copy(connected = true, notice = if (pending != null) it.notice else null) }
                                 renderers.values.toList().forEach { queryRpc(it.binding) }
                             }
                         }
@@ -343,17 +374,18 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (e: CancellationException) { throw e }
                 catch (e: Exception) {
                     mutableState.update { it.copy(connected = false, connectionLabel = "连接已断开") }
-                    val code = (e as? AgentFailure)?.code
-                    if (store.hasPendingCommit || e is SyncRequired || code == "EVENT_CURSOR_EXPIRED" || code == "INVALID_CURSOR") {
-                        needsSnapshot = true
-                    } else if (e is AgentFailure && !e.retryable) {
-                        mutableState.update { it.copy(notice = failureText(e.code)) }
-                        break
-                    } else if (e !is AgentFailure) {
-                        mutableState.update { it.copy(notice = "服务响应无法解析，请检查服务和路由配置。") }
-                        break
-                    }
-                    delay(minOf(1000L * (1L shl minOf(retries++, 4)), 15000L))
+                    val failure = e as? AgentFailure
+                    val code = failure?.code
+                    val synchronize = store.hasPendingCommit || e is SyncRequired || code == "EVENT_CURSOR_EXPIRED" || code == "INVALID_CURSOR"
+                    val retry = synchronize || failure?.retryable == true
+                    val waitMillis = minOf(1000L * (1L shl minOf(retries++, 4)), 15000L)
+                    val diagnostic = ConnectionDiagnostic(phase, code ?: "INVALID_RESPONSE", failure?.httpStatus ?: 0,
+                        failure?.networkKind, if (retry) (waitMillis / 1000).toInt() else null)
+                    connectionProgress(diagnostic, "连接已断开")
+                    mutableState.update { it.copy(notice = "${diagnostic.summary}。点击左上角查看诊断。") }
+                    if (synchronize) needsSnapshot = true
+                    if (!retry) break
+                    delay(waitMillis)
                 }
             }
         }

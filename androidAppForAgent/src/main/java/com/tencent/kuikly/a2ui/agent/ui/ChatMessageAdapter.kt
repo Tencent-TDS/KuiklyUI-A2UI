@@ -28,9 +28,67 @@ class ChatMessageAdapter(
         val sessionId: String = "")
     private var rows = emptyList<Row>()
     private var submitTraceId = 0
+    private val cardHolders = linkedSetOf<Holder>()
+    private val heightCache = ChatCardHeightCache()
+    private var displayedSession: String? = null
+    private var recycler: RecyclerView? = null
+    private var preloader: ChatHistoryPreloader? = null
+    private var releasing = false
+
+    fun enableHistoryPreload(staging: ChatHistoryPreloadView) {
+        preloader?.stop()
+        val list = recycler ?: return
+        preloader = ChatHistoryPreloader(list, staging, { rows },
+            { cardHolders.mapNotNull { it.boundKey }.toSet() }, ::createCardHost)
+        preloadHistory()
+    }
+
+    fun preloadHistory(dy: Int = 0) { preloader?.request(dy) }
+
+    fun setScrolling(value: Boolean) {
+        if (!value) preloadHistory()
+    }
+
+    fun releaseAll() {
+        releasing = true
+        cardHolders.toList().forEach { it.release() }
+        preloader?.clear()
+        heightCache.clear()
+        releasing = false
+    }
+
+    private fun createCardHost(row: Row): A2UICardHostView = A2UICardHostView(recycler!!.context).apply {
+        configureHost(this, row)
+        connectRpc(rpcModel, row.sessionId)
+        bind(row.card!!)
+    }
+
+    private fun configureHost(host: A2UICardHostView, row: Row) {
+        host.retainSurfaceOnDetach = true
+        host.renderingDeferred = false
+        host.onContentResize = { if (host.parent !is ChatHistoryPreloadView && host.isAttachedToWindow) onResize() }
+        host.onAction = onAction
+        host.onOpenLink = onLink
+        val card = row.card ?: return
+        host.cachedContentHeight = { width -> heightCache.get(row.sessionId, card, width) }
+        host.onContentMeasured = { width, height -> heightCache.put(row.sessionId, card, width, height) }
+    }
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        super.onAttachedToRecyclerView(recyclerView)
+        recycler = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        releaseAll()
+        preloader?.stop()
+        preloader = null
+        recycler = null
+        super.onDetachedFromRecyclerView(recyclerView)
+    }
 
     private inline fun trace(event: () -> String) {
-        if (BuildConfig.DEBUG) Log.d("A2UIChatTrace", "adapter=${System.identityHashCode(this)} submit=$submitTraceId ${event()}")
+        if (BuildConfig.DEBUG && Log.isLoggable("A2UIChatTrace", Log.DEBUG)) Log.d("A2UIChatTrace", "adapter=${System.identityHashCode(this)} submit=$submitTraceId ${event()}")
     }
 
     init {
@@ -52,6 +110,10 @@ class ChatMessageAdapter(
     }
 
     fun submit(state: ChatUiState): Boolean {
+        if (displayedSession != state.sessionId) {
+            releaseAll()
+            displayedSession = state.sessionId
+        }
         val next = buildList {
             state.messages.forEach { message ->
                 val assistant = message.role == "assistant"
@@ -77,7 +139,7 @@ class ChatMessageAdapter(
             trace { "diff.unchanged" }
             return false
         }
-        if (BuildConfig.DEBUG) {
+        if (BuildConfig.DEBUG && Log.isLoggable("A2UIChatTrace", Log.DEBUG)) {
             val oldByKey = old.associateBy { it.key }
             next.forEach { row ->
                 val previous = oldByKey[row.key]
@@ -102,6 +164,7 @@ class ChatMessageAdapter(
         rows = next
         diff.dispatchUpdatesTo(this)
         trace { "diff.end rows=${rows.size}" }
+        preloader?.prune()
         return true
     }
 
@@ -120,6 +183,7 @@ class ChatMessageAdapter(
     override fun onViewAttachedToWindow(holder: Holder) {
         super.onViewAttachedToWindow(holder)
         trace { "holder.attached holder=${System.identityHashCode(holder)} position=${holder.bindingAdapterPosition}" }
+        preloadHistory()
     }
     override fun onViewDetachedFromWindow(holder: Holder) {
         trace { "holder.detached holder=${System.identityHashCode(holder)} position=${holder.bindingAdapterPosition}" }
@@ -128,7 +192,9 @@ class ChatMessageAdapter(
 
     inner class Holder(private val root: LinearLayout) : RecyclerView.ViewHolder(root) {
         private var cardHost: A2UICardHostView? = null
+        internal val host: A2UICardHostView? get() = cardHost
         private var bound: Row? = null
+        internal val boundKey: String? get() = bound?.key
         private val content = LinearLayout(root.context).apply { orientation = LinearLayout.VERTICAL }
         private val meta = TextView(root.context).apply { textSize = 11f; setTextColor(muted); setPadding(0, context.dp(5), 0, 0) }
 
@@ -146,6 +212,7 @@ class ChatMessageAdapter(
             root.gravity = if (row.user) Gravity.END else Gravity.START
             val parent = root.parent as? ViewGroup
             val available = (parent?.let { it.width - it.paddingLeft - it.paddingRight }?.takeIf { it > 0 }
+                ?: recycler?.let { it.width - it.paddingLeft - it.paddingRight }?.takeIf { it > 0 }
                 ?: root.resources.displayMetrics.widthPixels) - root.paddingLeft - root.paddingRight
             val width = if (row.user) (available * if (row.card != null) .88f else .76f).toInt()
                 else ViewGroup.LayoutParams.MATCH_PARENT
@@ -155,20 +222,20 @@ class ChatMessageAdapter(
             )
             if (row.card != null && bound?.card?.id == row.card.id && cardHost != null) {
                 cardHost?.connectRpc(rpcModel, row.sessionId)
+                cardHost?.configure(row)
                 cardHost?.bind(row.card)
                 cardHost?.layoutParams?.width = width
             } else {
                 release()
                 content.removeAllViews()
                 if (row.card != null) {
-                    val host = A2UICardHostView(root.context).apply {
-                        onContentResize = onResize
-                        this.onAction = this@ChatMessageAdapter.onAction
-                        onOpenLink = onLink
+                    val host = (preloader?.take(row, available) ?: A2UICardHostView(root.context)).apply {
+                        configure(row)
                         connectRpc(rpcModel, row.sessionId)
                         bind(row.card)
                     }
                     cardHost = host
+                    cardHolders.add(this)
                     content.addView(host, LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.WRAP_CONTENT))
                 } else {
                     content.addView(TextView(root.context).apply {
@@ -208,10 +275,26 @@ class ChatMessageAdapter(
             if (edit) meta.setPadding(0, root.context.dp(8), 0, root.context.dp(8))
         }
 
+        private fun A2UICardHostView.configure(row: Row) { configureHost(this, row) }
+
         fun release() {
             trace { "holder.release holder=${System.identityHashCode(this)} key=${bound?.key} card=${bound?.card?.id} " +
                 "host=${cardHost?.let { System.identityHashCode(it) }} attached=${root.isAttachedToWindow}" }
-            cardHost?.releaseSurface()
+            cardHolders.remove(this)
+            cardHost?.let { host ->
+                val row = bound
+                val retained = !releasing && row != null && rows.any { it.key == row.key && it.card?.revision == row.card?.revision } &&
+                    preloader?.keep(row, host) == true
+                if (!retained) {
+                    host.onContentResize = null
+                    host.onAction = null
+                    host.onOpenLink = null
+                    host.onContentMeasured = null
+                    host.cachedContentHeight = null
+                    host.releaseSurface()
+                }
+            }
+            content.removeAllViews()
             cardHost = null
             bound = null
         }

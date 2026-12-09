@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger
 class ChatSendHandoffTest {
     @Test fun acceptedSubmissionStaysVisibleUntilSnapshotContainsItsUserMessage() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        context.getSharedPreferences("agent_connection", 0).edit().clear().commit()
+        disableExternalAgentForTest()
         val includeUser = AtomicBoolean(false)
         val submissions = AtomicInteger()
         val capabilities = JSONObject().put("id", RendererProfile.KUIKLY.id)

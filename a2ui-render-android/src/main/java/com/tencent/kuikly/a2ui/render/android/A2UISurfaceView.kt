@@ -1008,9 +1008,12 @@ class A2UISurfaceView @JvmOverloads constructor(
 
     // endregion
 
+    /** Hosts disabling automatic teardown must call destroy() when the view is permanently released. */
+    var destroyOnDetach: Boolean = true
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        if (isInitialized) {
+        if (destroyOnDetach && isInitialized) {
             destroy()
         }
     }

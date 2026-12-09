@@ -20,6 +20,7 @@
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/empty_description" android:textSize="13sp" android:textColor="#89938D" android:layout_marginTop="10dp" />
             <Button android:id="@+id/offlineDemo" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginTop="22dp" android:text="@string/offline_preview" android:textColor="#138A55" android:background="?attr/selectableItemBackground" />
         </LinearLayout>
+        <com.tencent.kuikly.a2ui.agent.ui.ChatHistoryPreloadView android:id="@+id/cardPreload" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="invisible" android:importantForAccessibility="noHideDescendants" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" />
         <Button android:id="@+id/jumpBottom" android:layout_width="wrap_content" android:layout_height="44dp" android:layout_gravity="bottom|center_horizontal" android:layout_marginBottom="8dp" android:text="@string/latest_messages" android:textColor="#138A55" android:visibility="gone" />
     </FrameLayout>
     <LinearLayout android:id="@+id/editTarget" android:layout_width="match_parent" android:layout_height="40dp" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:background="#EAF4EE" android:visibility="gone">

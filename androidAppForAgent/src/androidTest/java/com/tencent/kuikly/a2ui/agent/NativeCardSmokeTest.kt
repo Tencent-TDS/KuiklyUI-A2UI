@@ -48,15 +48,15 @@ import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class NativeCardSmokeTest {
+    @org.junit.After fun resetConnection() { clearExternalAgentTestConfig() }
+
     private val richTextGetter by lazy {
         KRRichTextView::class.java.getMethod("getText\$com_tencent_kuikly_open_core_render_android_release")
     }
 
     private fun nativeRichText(view: KRRichTextView): String = richTextGetter.invoke(view) as String
 
-    @Before fun clearSession() {
-        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("agent_connection", 0).edit().clear().commit()
-    }
+    @Before fun clearSession() { disableExternalAgentForTest() }
 
     @Test fun quickPromptsPreserveDraftAndClearInputFocusWhenOffline() {
         val expected = listOf("给个折线图示例", "给个柱状图示例", "给个面积图示例", "给个饼图示例",
@@ -391,6 +391,45 @@ class NativeCardSmokeTest {
                 parent.addView(host, index, params)
             }
             awaitRenderedText(scenario)
+        }
+    }
+
+    @Test fun retainedFormKeepsInputAndRpcRegistrationAcrossTemporaryDetach() {
+        val callback = AtomicReference<RendererCardAction?>()
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var host: A2UICardHostView
+            lateinit var parent: android.widget.LinearLayout
+            var instance: String? = null
+            val card = formCard()
+            scenario.onActivity { activity ->
+                val model = ViewModelProvider(activity)[ChatViewModel::class.java]
+                host = A2UICardHostView(activity).apply {
+                    retainSurfaceOnDetach = true
+                    onAction = callback::set
+                    connectRpc(model, "retained-form")
+                    bind(card)
+                }
+                parent = android.widget.LinearLayout(activity).apply { addView(host) }
+                activity.setContentView(parent)
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                descendants(host).filterIsInstance<EditText>().first().setText("离屏前未提交的输入")
+                instance = descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId
+                val binding = host.rpcBinding!!
+                parent.removeView(host)
+                assertFalse(host.isAttachedToWindow)
+                host.rpcRegistered(binding)
+                assertTrue(host.rpcReady)
+                assertEquals(binding, host.rpcBinding)
+                parent.addView(host)
+                assertEquals(instance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                assertEquals("离屏前未提交的输入", descendants(host).filterIsInstance<EditText>().first().text.toString())
+            }
+            tapSubmit(scenario, host)
+            awaitCallback(callback, scenario)
+            assertNativeAction(callback.get()!!, card, "离屏前未提交的输入")
+            scenario.onActivity { host.releaseSurface(); assertNull(host.rpcBinding) }
         }
     }
 

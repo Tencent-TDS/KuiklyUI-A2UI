@@ -146,12 +146,14 @@ data class ChatUiState(
     val loadingHistory: Boolean = false, val offline: Boolean = false,
     val uncertainRequest: Boolean = false,
     val sessionId: String = "", val rpcCalls: Map<String, RpcCall> = emptyMap(),
-    val rpcNotice: String? = null, val uncertainRpc: Boolean = false
+    val rpcNotice: String? = null, val uncertainRpc: Boolean = false,
+    val connectionDiagnostic: ConnectionDiagnostic = ConnectionDiagnostic()
 )
 
 internal fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 internal fun JSONObject.nullableString(key: String): String? = if (isNull(key)) null else getString(key)
 class SyncRequired : IllegalStateException("会话状态需要重新同步")
-class AgentFailure(val code: String, val retryable: Boolean, val httpStatus: Int = 0) : Exception(code) {
+class AgentFailure(val code: String, val retryable: Boolean, val httpStatus: Int = 0,
+    val networkKind: String? = null) : Exception(code) {
     val submissionUncertain: Boolean get() = httpStatus == 0 || httpStatus == 408 || httpStatus >= 500
 }

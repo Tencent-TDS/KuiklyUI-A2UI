@@ -21,14 +21,11 @@ android {
         versionCode = 1
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "AGENT_BASE_URL", "\"\"")
-        buildConfigField("String", "AGENT_ROUTES", "\"\"")
+        buildConfigField("String", "AGENT_BASE_URL", configString("agent.baseUrl"))
+        buildConfigField("String", "AGENT_ROUTES", configString("agent.routes"))
+        buildConfigField("String", "AGENT_AUTH_TOKEN", configString("agent.authToken"))
     }
     buildTypes {
-        getByName("debug") {
-            buildConfigField("String", "AGENT_BASE_URL", configString("agent.baseUrl"))
-            buildConfigField("String", "AGENT_ROUTES", configString("agent.routes"))
-        }
         getByName("release") { isMinifyEnabled = false }
     }
     buildFeatures { viewBinding = true; buildConfig = true }
@@ -59,6 +56,7 @@ dependencies {
     androidTestImplementation("androidx.test:core:1.5.0")
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 }
 
 tasks.withType<Test>().configureEach {
