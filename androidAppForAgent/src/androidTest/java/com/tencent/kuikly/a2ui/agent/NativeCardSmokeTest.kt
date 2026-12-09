@@ -29,6 +29,7 @@ import com.tencent.kuikly.a2ui.agent.data.UiStateDocument
 import com.tencent.kuikly.a2ui.agent.ui.A2UICardHostView
 import com.tencent.kuikly.a2ui.agent.ui.ChatMessageAdapter
 import com.tencent.kuikly.a2ui.agent.ui.dp
+import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 import com.tencent.kuikly.core.render.android.expand.component.KRRichTextView
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -165,6 +166,95 @@ class NativeCardSmokeTest {
                         }
                     }
                 }
+            }
+        }
+    }
+
+    @Test fun cardPartIndexChangesReuseHostAndUnchangedRowsDoNotNotify() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var list: RecyclerView
+            lateinit var adapter: ChatMessageAdapter
+            lateinit var host: A2UICardHostView
+            val card = formCard()
+            val pendingCard = card.copy(revision = 0, status = "pending", editable = false, replay = emptyList())
+            val message = ChatMessage("message", 1, "assistant", "running", "run",
+                listOf(MessagePart(cardId = card.id)), "")
+            val initial = ChatUiState(sessionId = "session", messages = listOf(message), cards = mapOf(card.id to pendingCard))
+            val completed = initial.copy(messages = listOf(message.copy(status = "completed",
+                parts = listOf(MessagePart(text = "已生成卡片"), MessagePart(cardId = card.id)))), cards = mapOf(card.id to card))
+            var inserted = 0
+            var removed = 0
+            var changed = 0
+            var sdkInstance: String? = null
+            scenario.onActivity { activity ->
+                adapter = ChatMessageAdapter(onEdit = {}, onResize = {}, onAction = {}, onLink = {})
+                adapter.submit(initial)
+                adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+                    override fun onItemRangeInserted(positionStart: Int, itemCount: Int) { inserted += itemCount }
+                    override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) { removed += itemCount }
+                    override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) { changed += itemCount }
+                })
+                list = RecyclerView(activity).apply {
+                    layoutManager = LinearLayoutManager(activity).apply { stackFromEnd = true }
+                    itemAnimator = null
+                    this.adapter = adapter
+                }
+                activity.setContentView(list)
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity {
+                host = descendants(list).filterIsInstance<A2UICardHostView>().single()
+                assertTrue(adapter.submit(completed))
+                assertEquals(0, inserted)
+                assertEquals(0, removed)
+                assertEquals(1, changed)
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                assertSame(host, descendants(list).filterIsInstance<A2UICardHostView>().single())
+                sdkInstance = descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId
+                assertNotNull(sdkInstance)
+                assertFalse(adapter.submit(completed.copy(posting = true, notice = "状态提示")))
+                assertEquals(1, changed)
+                assertTrue(adapter.submit(completed.copy(cards = mapOf(card.id to card.copy(editable = !card.editable)))))
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity {
+                assertSame(host, descendants(list).filterIsInstance<A2UICardHostView>().single())
+                assertEquals(0, inserted)
+                assertEquals(0, removed)
+                assertEquals(2, changed)
+                assertEquals(sdkInstance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                list.adapter = null
+            }
+        }
+    }
+
+    @Test fun repeatedJumpToBottomKeepsRenderedCardInstance() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { ViewModelProvider(it)[ChatViewModel::class.java].offlinePreview() }
+            lateinit var host: A2UICardHostView
+            var instance: String? = null
+            val deadline = SystemClock.elapsedRealtime() + 5000
+            while (SystemClock.elapsedRealtime() < deadline && instance == null) {
+                scenario.onActivity { activity ->
+                    descendants(activity.findViewById(R.id.messages)).filterIsInstance<A2UICardHostView>().firstOrNull()?.let {
+                        host = it
+                        if (descendants(it).any { node -> node is KRRichTextView }) {
+                            instance = descendants(it).filterIsInstance<A2UISurfaceView>().single().instanceId
+                        }
+                    }
+                }
+                if (instance == null) Thread.sleep(50)
+            }
+            assertNotNull(instance)
+            scenario.onActivity { activity -> repeat(5) { activity.findViewById<View>(R.id.jumpBottom).performClick() } }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                assertSame(host, descendants(activity.findViewById(R.id.messages)).filterIsInstance<A2UICardHostView>().single())
+                assertEquals(instance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                val list = activity.findViewById<RecyclerView>(R.id.messages)
+                assertFalse(list.canScrollVertically(1))
             }
         }
     }

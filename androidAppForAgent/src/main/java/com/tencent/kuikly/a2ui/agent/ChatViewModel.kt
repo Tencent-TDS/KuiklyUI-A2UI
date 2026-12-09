@@ -3,6 +3,7 @@ package com.tencent.kuikly.a2ui.agent
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.tencent.kuikly.a2ui.agent.data.AcceptedChatMessage
 import com.tencent.kuikly.a2ui.agent.data.AgentApiClient
 import com.tencent.kuikly.a2ui.agent.data.AgentConnection
 import com.tencent.kuikly.a2ui.agent.data.AgentFailure
@@ -58,6 +59,7 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     }
     private data class Submission(val key: String, val body: JSONObject, val text: String?, val action: Boolean = false)
     private var pending: Submission? = null
+    private var acceptedMessage: AcceptedChatMessage? = null
     private data class BoundRenderer(val binding: RendererBinding, val host: WeakReference<A2UICardHostView>,
         val registration: Job)
     private data class RpcSubmission(val binding: RendererBinding, val body: String, val key: String,
@@ -286,10 +288,12 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             preferences.edit().remove("session").remove("profile").apply()
             store = ChatStateStore()
             pending = null
+            acceptedMessage = null
             mutableState.value = ChatUiState()
         }
         needsSnapshot = true
-        mutableState.update { it.copy(posting = false, pendingText = pending?.text, uncertainRequest = pending != null,
+        mutableState.update { it.copy(posting = false,
+            pendingText = pending?.text ?: acceptedMessage?.pendingText(store.sessionId, store.messages), uncertainRequest = pending != null,
             notice = if (pending != null) "发送结果待确认，连接后点此安全重试。" else null, offline = false) }
         if (foreground) subscribe()
     }
@@ -358,7 +362,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     fun send(text: String): Boolean {
         val prompt = text.trim()
         val current = state.value
-        if (prompt.isEmpty() || prompt.length > 4000 || !current.connected || current.activeRunId != null || pending != null) return false
+        if (prompt.isEmpty() || prompt.length > 4000 || !current.connected || current.activeRunId != null ||
+            pending != null || acceptedMessage != null) return false
         val body = JSONObject().put("operation", if (current.selectedCardId == null) "create_card" else "update_card").put("prompt", prompt)
         current.selectedCardId?.let { id ->
             val card = store.cards[id]
@@ -381,7 +386,8 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
             return false
         }
         val current = state.value
-        if (!current.connected || current.offline || current.activeRunId != null || pending != null || current.posting || api == null) {
+        if (!current.connected || current.offline || current.activeRunId != null || pending != null ||
+            acceptedMessage != null || current.posting || api == null) {
             mutableState.update { it.copy(notice = "请等待服务连接或当前任务完成后再提交卡片。") }
             return false
         }
@@ -398,18 +404,21 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
     private fun postPending() {
         val submission = pending ?: return
         val transport = api ?: return
+        val submittedSessionId = sessionId
         mutableState.update { it.copy(posting = true) }
         submitJob = viewModelScope.launch {
             try {
-                val result = if (submission.action) transport.submitAction(sessionId, submission.body, submission.key)
-                    else transport.submit(sessionId, submission.body, submission.key)
+                val result = if (submission.action) transport.submitAction(submittedSessionId, submission.body, submission.key)
+                    else transport.submit(submittedSessionId, submission.body, submission.key)
+                if (api !== transport || sessionId != submittedSessionId || pending !== submission) return@launch
                 if (submission.action && result.opt("operation") != "update_card") throw AgentFailure("INVALID_RESPONSE", false)
                 store.confirmRun(result)
+                acceptedMessage = submission.text?.let { AcceptedChatMessage(submittedSessionId, result.getString("runId"), it) }
                 pending = null
-                mutableState.update { it.copy(posting = false, pendingText = null, uncertainRequest = false, notice = null) }
-                publish()
+                publish(submissionAccepted = true)
             } catch (e: CancellationException) { throw e }
             catch (e: Exception) {
+                if (api !== transport || sessionId != submittedSessionId || pending !== submission) return@launch
                 val failure = e as? AgentFailure
                 val uncertain = failure == null || failure.submissionUncertain
                 if (!uncertain) pending = null
@@ -457,16 +466,25 @@ class ChatViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun publish() {
-        mutableState.update { it.copy(messages = store.messages, cards = store.cards,
+    private fun publish(submissionAccepted: Boolean = false) {
+        val messages = store.messages
+        val cards = store.cards
+        val acceptedText = acceptedMessage?.pendingText(store.sessionId, messages)
+        if (acceptedText == null) acceptedMessage = null
+        mutableState.update { it.copy(messages = messages, cards = cards,
             sessionId = store.sessionId, rpcCalls = store.rpcCalls,
             activeRunId = store.activeRunId, canLoadHistory = store.canLoadHistory,
-            selectedCardId = it.selectedCardId?.takeIf { id -> store.cards[id]?.editable == true }) }
+            pendingText = pending?.text ?: acceptedText,
+            posting = if (submissionAccepted) false else it.posting,
+            uncertainRequest = if (submissionAccepted) false else it.uncertainRequest,
+            notice = if (submissionAccepted) null else it.notice,
+            selectedCardId = it.selectedCardId?.takeIf { id -> cards[id]?.editable == true }) }
     }
 
     fun offlinePreview() {
-        if (state.value.activeRunId != null || state.value.posting || pending != null) return
+        if (state.value.activeRunId != null || state.value.posting || pending != null || acceptedMessage != null) return
         streamJob?.cancel()
+        acceptedMessage = null
         val surfaceId = UUID.randomUUID().toString()
         val cardId = UUID.randomUUID().toString()
         val envelope = JSONObject().put("version", "1.0").put("createSurface", JSONObject()

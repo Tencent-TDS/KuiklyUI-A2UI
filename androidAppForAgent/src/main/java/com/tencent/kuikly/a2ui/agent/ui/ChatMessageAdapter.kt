@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.agent.ui
 
 import android.graphics.Color
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.tencent.kuikly.a2ui.agent.BuildConfig
 import com.tencent.kuikly.a2ui.agent.data.CardDocument
 import com.tencent.kuikly.a2ui.agent.data.ChatUiState
 import com.tencent.kuikly.a2ui.agent.data.RendererCardAction
@@ -25,8 +27,31 @@ class ChatMessageAdapter(
     data class Row(val key: String, val user: Boolean, val text: String?, val card: CardDocument?, val status: String, val time: String,
         val sessionId: String = "")
     private var rows = emptyList<Row>()
+    private var submitTraceId = 0
 
-    fun submit(state: ChatUiState) {
+    private inline fun trace(event: () -> String) {
+        if (BuildConfig.DEBUG) Log.d("A2UIChatTrace", "adapter=${System.identityHashCode(this)} submit=$submitTraceId ${event()}")
+    }
+
+    init {
+        if (BuildConfig.DEBUG) registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+            override fun onChanged() { trace { "diff.notify.all" } }
+            override fun onItemRangeInserted(positionStart: Int, itemCount: Int) {
+                trace { "diff.notify.insert start=$positionStart count=$itemCount" }
+            }
+            override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) {
+                trace { "diff.notify.remove start=$positionStart count=$itemCount" }
+            }
+            override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) {
+                trace { "diff.notify.change start=$positionStart count=$itemCount" }
+            }
+            override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) {
+                trace { "diff.notify.move from=$fromPosition to=$toPosition count=$itemCount" }
+            }
+        })
+    }
+
+    fun submit(state: ChatUiState): Boolean {
         val next = buildList {
             state.messages.forEach { message ->
                 val assistant = message.role == "assistant"
@@ -38,13 +63,36 @@ class ChatMessageAdapter(
                         part.text?.trim() in setOf("已生成卡片", "已更新所选卡片")) return@forEachIndexed
                     if (assistant && hasFailureText && card?.status == "failed" &&
                         card.revision == 0 && card.replay.isEmpty()) return@forEachIndexed
-                    add(Row("${message.id}:$index", message.role == "user", part.text,
+                    val partKey = part.cardId?.let { "card:$it" } ?: "text:$index"
+                    add(Row("${state.sessionId}:${message.id}:$partKey", message.role == "user", part.text,
                         card, message.status, message.createdAt, state.sessionId))
                 }
             }
             if (!state.uncertainRequest) state.pendingText?.let { add(Row("pending", true, it, null, "sending", "")) }
         }
         val old = rows
+        submitTraceId++
+        trace { "diff.begin old=${old.size} new=${next.size} rowsEqual=${old == next}" }
+        if (old == next) {
+            trace { "diff.unchanged" }
+            return false
+        }
+        if (BuildConfig.DEBUG) {
+            val oldByKey = old.associateBy { it.key }
+            next.forEach { row ->
+                val previous = oldByKey[row.key]
+                if (previous != null && previous != row) trace {
+                    "diff.row.changed key=${row.key} card=${row.card?.id} " +
+                        "textChanged=${previous.text != row.text} statusChanged=${previous.status != row.status} " +
+                        "timeChanged=${previous.time != row.time} sessionChanged=${previous.sessionId != row.sessionId} " +
+                        "cardChanged=${previous.card != row.card} revision=${previous.card?.revision}->${row.card?.revision} " +
+                        "editable=${previous.card?.editable}->${row.card?.editable} " +
+                        "replayChanged=${previous.card?.replay != row.card?.replay} " +
+                        "incrementalChanged=${previous.card?.incrementalEnvelopes != row.card?.incrementalEnvelopes} " +
+                        "profileChanged=${previous.card?.profile != row.card?.profile}"
+                }
+            }
+        }
         val diff = DiffUtil.calculateDiff(object : DiffUtil.Callback() {
             override fun getOldListSize() = old.size
             override fun getNewListSize() = next.size
@@ -53,6 +101,8 @@ class ChatMessageAdapter(
         })
         rows = next
         diff.dispatchUpdatesTo(this)
+        trace { "diff.end rows=${rows.size}" }
+        return true
     }
 
     override fun getItemCount() = rows.size
@@ -62,7 +112,19 @@ class ChatMessageAdapter(
         setPadding(context.dp(8), context.dp(5), context.dp(8), context.dp(7))
     })
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(rows[position])
-    override fun onViewRecycled(holder: Holder) { holder.release(); super.onViewRecycled(holder) }
+    override fun onViewRecycled(holder: Holder) {
+        trace { "holder.recycled holder=${System.identityHashCode(holder)} position=${holder.bindingAdapterPosition}" }
+        holder.release()
+        super.onViewRecycled(holder)
+    }
+    override fun onViewAttachedToWindow(holder: Holder) {
+        super.onViewAttachedToWindow(holder)
+        trace { "holder.attached holder=${System.identityHashCode(holder)} position=${holder.bindingAdapterPosition}" }
+    }
+    override fun onViewDetachedFromWindow(holder: Holder) {
+        trace { "holder.detached holder=${System.identityHashCode(holder)} position=${holder.bindingAdapterPosition}" }
+        super.onViewDetachedFromWindow(holder)
+    }
 
     inner class Holder(private val root: LinearLayout) : RecyclerView.ViewHolder(root) {
         private var cardHost: A2UICardHostView? = null
@@ -76,6 +138,11 @@ class ChatMessageAdapter(
         }
 
         fun bind(row: Row) {
+            trace { "holder.bind holder=${System.identityHashCode(this)} key=${row.key} oldKey=${bound?.key} " +
+                "card=${row.card?.id} revision=${row.card?.revision} rowEqual=${bound == row} " +
+                "reuse=${row.card != null && bound?.card?.id == row.card.id && cardHost != null} " +
+                "host=${cardHost?.let { System.identityHashCode(it) }} attached=${root.isAttachedToWindow} " +
+                "position=$bindingAdapterPosition" }
             root.gravity = if (row.user) Gravity.END else Gravity.START
             val parent = root.parent as? ViewGroup
             val available = (parent?.let { it.width - it.paddingLeft - it.paddingRight }?.takeIf { it > 0 }
@@ -141,6 +208,12 @@ class ChatMessageAdapter(
             if (edit) meta.setPadding(0, root.context.dp(8), 0, root.context.dp(8))
         }
 
-        fun release() { cardHost?.releaseSurface(); cardHost = null; bound = null }
+        fun release() {
+            trace { "holder.release holder=${System.identityHashCode(this)} key=${bound?.key} card=${bound?.card?.id} " +
+                "host=${cardHost?.let { System.identityHashCode(it) }} attached=${root.isAttachedToWindow}" }
+            cardHost?.releaseSurface()
+            cardHost = null
+            bound = null
+        }
     }
 }

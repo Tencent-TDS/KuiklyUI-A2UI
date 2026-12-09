@@ -22,6 +22,11 @@ data class ChatMessage(
     }
 }
 
+internal data class AcceptedChatMessage(val sessionId: String, val runId: String, val text: String) {
+    fun pendingText(currentSessionId: String, messages: List<ChatMessage>): String? =
+        text.takeIf { currentSessionId == sessionId && messages.none { it.role == "user" && it.runId == runId } }
+}
+
 data class CardDocument(
     val id: String, val surfaceId: String, val revision: Int,
     val status: String, val editable: Boolean, val replay: List<String>,

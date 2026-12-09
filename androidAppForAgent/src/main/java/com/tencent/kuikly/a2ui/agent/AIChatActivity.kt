@@ -7,6 +7,7 @@ import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -44,6 +45,22 @@ class AIChatActivity : AppCompatActivity() {
     private lateinit var manager: LinearLayoutManager
     private var followBottom = true
     private var shownState = ChatUiState()
+    private var sendTraceId = 0
+    private var scrollTraceId = 0
+    private var renderTraceId = 0
+    private var bottomScrollTask: Runnable? = null
+
+    private inline fun trace(event: () -> String) {
+        if (BuildConfig.DEBUG) Log.d("A2UIChatTrace", "activity=${System.identityHashCode(this)} send=$sendTraceId ${event()}")
+    }
+
+    private fun viewportTrace(): String = "rows=${if (::adapter.isInitialized) adapter.itemCount else -1} " +
+        "visible=${if (::manager.isInitialized) manager.findFirstVisibleItemPosition() else -1}.." +
+        "${if (::manager.isInitialized) manager.findLastVisibleItemPosition() else -1} " +
+        "size=${binding.messages.width}x${binding.messages.height} children=${binding.messages.childCount} " +
+        "paddingBottom=${binding.root.paddingBottom} follow=$followBottom " +
+        "ime=${ViewCompat.getRootWindowInsets(binding.root)?.isVisible(WindowInsetsCompat.Type.ime())} " +
+        "inputFocus=${binding.input.hasFocus()}"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,14 +72,23 @@ class AIChatActivity : AppCompatActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
-            if (followBottom) scrollBottom()
+            trace { "insets.apply imeBottom=${ime.bottom} barsBottom=${bars.bottom} ${viewportTrace()}" }
+            val bottom = maxOf(bars.bottom, ime.bottom)
+            val paddingChanged = view.paddingLeft != bars.left || view.paddingTop != bars.top ||
+                view.paddingRight != bars.right || view.paddingBottom != bottom
+            if (paddingChanged) {
+                view.setPadding(bars.left, bars.top, bars.right, bottom)
+                if (followBottom) scrollBottom("insets")
+            }
             insets
         }
         manager = LinearLayoutManager(this).apply { stackFromEnd = true }
         adapter = ChatMessageAdapter(
             onEdit = { model.selectCard(it); binding.input.requestFocus() },
-            onResize = { if (followBottom) scrollBottom() },
+            onResize = {
+                trace { "card.resize ${viewportTrace()}" }
+                if (followBottom) scrollBottom("card_resize")
+            },
             onAction = { model.submitAction(it) },
             onLink = ::openLink,
             rpcModel = model
@@ -76,13 +102,20 @@ class AIChatActivity : AppCompatActivity() {
                     followBottom = !recyclerView.canScrollVertically(1)
                     binding.jumpBottom.visibility = if (followBottom) View.GONE else View.VISIBLE
                 }
+                trace { "list.scrolled dx=$dx dy=$dy scrollState=${recyclerView.scrollState} ${viewportTrace()}" }
             }
         })
+        binding.messages.addOnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+            trace { "list.layout old=${oldRight - oldLeft}x${oldBottom - oldTop} new=${right - left}x${bottom - top} ${viewportTrace()}" }
+            if (followBottom && (right - left != oldRight - oldLeft || bottom - top != oldBottom - oldTop)) {
+                scrollBottom("list_size")
+            }
+        }
         binding.input.background = bubble(Color.rgb(245, 247, 246))
         binding.input.doAfterTextChanged { updateSend() }
         setupQuickPrompts()
         binding.input.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEND) { send(); true } else false
+            if (actionId == EditorInfo.IME_ACTION_SEND) { send(source = "ime"); true } else false
         }
         binding.send.setOnClickListener {
             if (shownState.activeRunId != null) {
@@ -99,7 +132,7 @@ class AIChatActivity : AppCompatActivity() {
         binding.offlineDemo.setOnClickListener { model.offlinePreview() }
         binding.loadHistory.setOnClickListener { followBottom = false; model.loadHistory() }
         binding.clearTarget.setOnClickListener { model.selectCard(null) }
-        binding.jumpBottom.setOnClickListener { followBottom = true; binding.jumpBottom.visibility = View.GONE; scrollBottom() }
+        binding.jumpBottom.setOnClickListener { followBottom = true; binding.jumpBottom.visibility = View.GONE; scrollBottom("jump_button") }
         binding.notice.setOnClickListener {
             if (shownState.uncertainRequest) model.retryPending()
             else if (shownState.offline || model.connection.baseUrl.isBlank()) showSettings()
@@ -128,7 +161,7 @@ class AIChatActivity : AppCompatActivity() {
                     bubble(Color.WHITE, Color.rgb(218, 229, 222), radius = 10), null)
                 stateListAnimator = null
                 elevation = dp(1).toFloat()
-                setOnClickListener { send(prompt) }
+                setOnClickListener { send(prompt, "quick:$index") }
             }
             binding.quickPrompts.addView(chip, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, dp(36)
@@ -143,13 +176,23 @@ class AIChatActivity : AppCompatActivity() {
 
     override fun onStart() { super.onStart(); model.foreground(true) }
     override fun onStop() { model.foreground(false); super.onStop() }
-    override fun onDestroy() { binding.messages.adapter = null; super.onDestroy() }
+    override fun onDestroy() {
+        bottomScrollTask?.let { binding.messages.removeCallbacks(it) }
+        bottomScrollTask = null
+        binding.messages.adapter = null
+        super.onDestroy()
+    }
 
     private fun render(state: ChatUiState) {
         val oldFirst = manager.findFirstVisibleItemPosition()
         val oldOffset = manager.findViewByPosition(oldFirst)?.top ?: 0
         val oldCount = adapter.itemCount
         val wasLoading = shownState.loadingHistory
+        val renderId = ++renderTraceId
+        trace { "state.render id=$renderId messagesChanged=${shownState.messages != state.messages} " +
+            "cardsChanged=${shownState.cards != state.cards} pendingChanged=${shownState.pendingText != state.pendingText} " +
+            "noticeChanged=${shownState.notice != state.notice} targetChanged=${shownState.selectedCardId != state.selectedCardId} " +
+            "connected=${state.connected} posting=${state.posting} running=${state.activeRunId != null} ${viewportTrace()}" }
         shownState = state
         binding.connection.text = state.connectionLabel
         binding.notice.text = state.notice
@@ -160,10 +203,11 @@ class AIChatActivity : AppCompatActivity() {
         binding.loadHistory.text = if (state.loadingHistory) "加载中…" else "加载更早消息"
         binding.editTarget.visibility = if (state.selectedCardId != null) View.VISIBLE else View.GONE
         binding.editLabel.text = getString(R.string.edit_card_version, state.cards[state.selectedCardId]?.revision ?: 0)
-        adapter.submit(state)
+        val rowsChanged = adapter.submit(state)
         if (wasLoading && adapter.itemCount > oldCount && oldFirst >= 0) {
+            trace { "history.restore id=$renderId position=${oldFirst + adapter.itemCount - oldCount} offset=$oldOffset" }
             manager.scrollToPositionWithOffset(oldFirst + adapter.itemCount - oldCount, oldOffset)
-        } else if (followBottom) scrollBottom()
+        } else if (followBottom && rowsChanged) scrollBottom("state:$renderId")
         updateSend()
     }
 
@@ -171,39 +215,70 @@ class AIChatActivity : AppCompatActivity() {
         val running = shownState.activeRunId != null
         binding.send.text = if (running) "停止" else "发送"
         binding.send.isEnabled = if (running) shownState.connected else shownState.connected && !shownState.posting &&
-            !shownState.uncertainRequest && !binding.input.text.isNullOrBlank()
+            !shownState.uncertainRequest && shownState.pendingText == null && !binding.input.text.isNullOrBlank()
         binding.send.background = bubble(if (binding.send.isEnabled) green else Color.rgb(173, 200, 184))
     }
 
     private fun hideKeyboard() {
+        trace { "keyboard.hide.begin ${viewportTrace()}" }
         binding.root.isFocusableInTouchMode = true
         binding.root.requestFocus()
         WindowCompat.getInsetsController(window, binding.input)?.hide(WindowInsetsCompat.Type.ime())
+        trace { "keyboard.hide.requested ${viewportTrace()}" }
     }
 
-    private fun send(text: String = binding.input.text.toString()) {
+    private fun send(text: String = binding.input.text.toString(), source: String = "send_button") {
+        val sendId = ++sendTraceId
+        trace { "send.begin id=$sendId source=$source connected=${shownState.connected} " +
+            "posting=${shownState.posting} running=${shownState.activeRunId != null} ${viewportTrace()}" }
         hideKeyboard()
-        if (model.send(text)) {
+        val accepted = model.send(text)
+        trace { "send.result id=$sendId accepted=$accepted ${viewportTrace()}" }
+        if (accepted) {
             if (text == binding.input.text.toString()) binding.input.text.clear()
             followBottom = true
             binding.jumpBottom.visibility = View.GONE
-            scrollBottom()
+            scrollBottom("send:$sendId")
         }
     }
 
-    private fun scrollBottom() {
-        binding.messages.post {
-            if (!followBottom || adapter.itemCount == 0 || isDestroyed) return@post
-            val last = adapter.itemCount - 1
-            manager.scrollToPosition(last)
-            binding.messages.post {
-                if (!followBottom || isDestroyed) return@post
-                manager.findViewByPosition(last)?.let {
-                    val overflow = it.bottom - (binding.messages.height - binding.messages.paddingBottom)
-                    if (overflow > 0) binding.messages.scrollBy(0, overflow)
+    private fun scrollBottom(source: String) {
+        val scrollId = ++scrollTraceId
+        trace { "scroll.request id=$scrollId source=$source ${viewportTrace()}" }
+        if (bottomScrollTask != null) {
+            trace { "scroll.coalesced id=$scrollId" }
+            return
+        }
+        val task = object : Runnable {
+            override fun run() {
+                val list = binding.messages
+                if (!followBottom || adapter.itemCount == 0 || isDestroyed || !list.isAttachedToWindow) {
+                    bottomScrollTask = null
+                    trace { "scroll.skip id=$scrollId ${viewportTrace()}" }
+                    return
                 }
+                if (list.isLayoutRequested || list.hasPendingAdapterUpdates() || list.isComputingLayout) {
+                    trace { "scroll.defer id=$scrollId stage=layout" }
+                    list.postOnAnimation(this)
+                    return
+                }
+                val last = adapter.itemCount - 1
+                val lastView = manager.findViewByPosition(last)
+                if (lastView == null) {
+                    trace { "scroll.position id=$scrollId last=$last ${viewportTrace()}" }
+                    manager.scrollToPosition(last)
+                    list.postOnAnimation(this)
+                    return
+                }
+                bottomScrollTask = null
+                val overflow = manager.getDecoratedBottom(lastView) - (list.height - list.paddingBottom)
+                trace { "scroll.overflow id=$scrollId amount=$overflow ${viewportTrace()}" }
+                if (overflow > 0) list.scrollBy(0, overflow)
+                else trace { "scroll.skip id=$scrollId reason=already_at_bottom" }
             }
         }
+        bottomScrollTask = task
+        binding.messages.postOnAnimation(task)
     }
 
     private fun confirmLeavingTask(action: () -> Unit) {
