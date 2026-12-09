@@ -395,7 +395,7 @@ class A2UIApplierReplayTest {
                 assertTrue(pie === container.getSubviews().single())
                 assertEquals("Updated", pie.getViewAttr().title)
                 execution.update(1, mapOf("chartData" to null))
-                assertTrue(pie === container.getSubviews().single())
+                assertTrue(container.getSubviews().isEmpty(), "Default animated chart must unmount on empty data")
                 val series = listOf(mapOf("name" to "S", "points" to listOf(mapOf("x" to 0, "y" to 1))))
                 for (type in listOf("line", "area", "bar", "scatter", "doughnut")) {
                     execution.update(1, mapOf("type" to type, "chartData" to if (type == "doughnut") data else series))
@@ -423,8 +423,7 @@ class A2UIApplierReplayTest {
                 assertEquals(null, radar.selection)
                 execution.layout()
                 execution.update(1, mapOf("chartData" to null))
-                assertTrue(radar === container.getSubviews().single())
-                assertTrue(radar.getViewAttr().dimensions.isEmpty())
+                assertTrue(container.getSubviews().isEmpty(), "Default animated radar must unmount on empty data")
                 execution.update(1, mapOf("chartData" to radarData, "options" to mapOf("showLegend" to false)))
                 val rebuilt = container.getSubviews().single() as com.tencent.kuiklybase.chart.radar.RadarChartView
                 assertTrue(radar !== rebuilt)
@@ -477,15 +476,20 @@ class A2UIApplierReplayTest {
                     execution.update(tag, mapOf("chartData" to data))
                     assertTrue(child !== container.getSubviews().single())
                     execution.update(tag, mapOf("options" to null))
-                    val staticChild = container.getSubviews().single()
-                    val staticConfig = when (staticChild) {
-                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> staticChild.getViewAttr().animation
-                        is com.tencent.kuiklybase.chart.pie.PieChartView -> staticChild.getViewAttr().animation
-                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> staticChild.getViewAttr().animation
+                    val defaultChild = container.getSubviews().single()
+                    val defaultConfig = when (defaultChild) {
+                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> defaultChild.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.pie.PieChartView -> defaultChild.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> defaultChild.getViewAttr().animation
                         else -> error("Unexpected chart")
                     }
-                    assertTrue(!staticConfig.enabled)
-                    assertTrue(!staticConfig.animateDataChange)
+                    assertTrue(defaultConfig.enabled)
+                    assertTrue(defaultConfig.animateDataChange)
+                    assertEquals(800, defaultConfig.durationMs)
+                    execution.update(tag, mapOf("chartData" to null))
+                    assertTrue(container.getSubviews().isEmpty())
+                    execution.update(tag, mapOf("chartData" to data, "options" to mapOf("animation" to mapOf("enabled" to false))))
+                    val staticChild = container.getSubviews().single()
                     execution.update(tag, mapOf("chartData" to null))
                     assertTrue(staticChild === container.getSubviews().single())
                     execution.remove(tag)
@@ -502,8 +506,15 @@ class A2UIApplierReplayTest {
                 execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
                     props = mapOf("width" to 320, "height" to 240, "type" to "pie", "chartData" to data))
                 execution.layout()
-                assertTrue(recorder.frameCallbacks.isEmpty())
-                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                assertTrue(recorder.frameCallbacks.isNotEmpty(), "Default animation must schedule real frame callbacks")
+                val defaultCount = recorder.frameCallbacks.size
+                execution.update(1, mapOf("chartData" to data))
+                execution.layout()
+                assertEquals(defaultCount, recorder.frameCallbacks.size, "Repeated default data must not replay")
+                execution.update(1, mapOf("chartData" to listOf(mapOf("label" to "A", "value" to 20))))
+                execution.layout()
+                assertEquals(defaultCount + 1, recorder.frameCallbacks.size, "Data changes must replay by default")
+                execution.update(1, mapOf("chartData" to data, "options" to mapOf("animation" to mapOf("durationMs" to 10000))))
                 execution.layout()
                 assertTrue(recorder.frameCallbacks.isNotEmpty(), "Animated canvas must schedule real frame callbacks")
                 val initialCount = recorder.frameCallbacks.size
@@ -525,7 +536,7 @@ class A2UIApplierReplayTest {
                 execution.update(1, mapOf("chartData" to data))
                 execution.layout()
                 assertTrue(recorder.frameCallbacks.size > stoppedCount)
-                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000))))
+                execution.update(1, mapOf("options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to false))))
                 execution.layout()
                 val entranceOnlyCount = recorder.frameCallbacks.size
                 execution.update(1, mapOf("chartData" to nextData))

@@ -4,15 +4,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 internal object UiStateDocument {
-    const val PROFILE_ID = "basic-v1"
     const val MAX_MESSAGE_BYTES = 65536
     const val MAX_DOCUMENT_BYTES = 1048576
     const val MAX_COMPONENTS = 512
     const val MAX_MESSAGES = 64
-    private const val BASIC_CATALOG = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
     private val messageTypes = listOf("createSurface", "updateComponents", "updateDataModel", "deleteSurface")
-    private val components = setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput")
-    private val functions = setOf("@index", "required", "regex", "length", "numeric", "email", "formatString", "formatNumber", "formatCurrency", "formatDate", "pluralize", "openUrl", "and", "or", "not")
 
     fun empty(): JSONObject = JSONObject().put("surfaces", JSONObject())
 
@@ -25,24 +21,32 @@ internal object UiStateDocument {
         return type
     }
 
-    fun apply(document: JSONObject, envelopes: List<JSONObject>, wire: Boolean = true): JSONObject {
+    fun apply(document: JSONObject, envelopes: List<JSONObject>, wire: Boolean = true,
+        profile: RendererProfile = RendererProfile.BASIC): JSONObject {
         if (envelopes.size > MAX_MESSAGES) throw SyncRequired()
         val next = JSONObject(document.toString())
         val surfaces = next.getJSONObject("surfaces")
+        surfaces.keys().forEach { profile.requireCatalog(surfaces.getJSONObject(it).getString("catalogId")) }
         envelopes.forEach { envelope ->
             val type = validateMessage(envelope, wire)
             val body = envelope.getJSONObject(type)
             val id = body.getString("surfaceId")
+            if (type != "createSurface" && body.has("catalogId")) {
+                val surface = surfaces.optJSONObject(id) ?: throw SyncRequired()
+                if (body.getString("catalogId") != surface.getString("catalogId")) throw SyncRequired()
+            }
             when (type) {
                 "createSurface" -> {
-                    if (surfaces.has(id) || body.optString("catalogId", BASIC_CATALOG) != BASIC_CATALOG) throw SyncRequired()
-                    val surface = JSONObject().put("surfaceId", id).put("components", JSONObject())
+                    if (surfaces.has(id)) throw SyncRequired()
+                    val catalogId = if (body.has("catalogId")) body.getString("catalogId") else profile.catalogId
+                    profile.requireCatalog(catalogId)
+                    val surface = JSONObject().put("surfaceId", id).put("catalogId", catalogId).put("components", JSONObject())
                         .put("dataModel", body.optJSONObject("dataModel")?.let { JSONObject(it.toString()) } ?: JSONObject())
-                    listOf("catalogId", "sendDataModel", "metadata").forEach { key -> if (body.has(key)) surface.put(key, body.get(key)) }
-                    if (body.has("components")) mergeComponents(surface, body.getJSONArray("components"))
+                    listOf("sendDataModel", "metadata").forEach { key -> if (body.has(key)) surface.put(key, body.get(key)) }
+                    if (body.has("components")) mergeComponents(surface, body.getJSONArray("components"), profile)
                     surfaces.put(id, surface)
                 }
-                "updateComponents" -> mergeComponents(surfaces.optJSONObject(id) ?: throw SyncRequired(), body.getJSONArray("components"))
+                "updateComponents" -> mergeComponents(surfaces.optJSONObject(id) ?: throw SyncRequired(), body.getJSONArray("components"), profile)
                 "updateDataModel" -> {
                     val surface = surfaces.optJSONObject(id) ?: throw SyncRequired()
                     updateData(surface, body.optString("path", "/"), body.get("value"))
@@ -55,26 +59,32 @@ internal object UiStateDocument {
         return next
     }
 
-    private fun mergeComponents(surface: JSONObject, updates: JSONArray) {
+    private fun mergeComponents(surface: JSONObject, updates: JSONArray, profile: RendererProfile) {
+        profile.requireCatalog(surface.getString("catalogId"))
         if (updates.length() !in 1..MAX_COMPONENTS) throw SyncRequired()
         val stored = surface.getJSONObject("components")
         val seen = mutableSetOf<String>()
         updates.objects().forEach { component ->
             val id = component.getString("id")
-            if (id.isBlank() || !seen.add(id) || component.getString("component") !in components || component.has("styles")) throw SyncRequired()
-            validateFunctions(component)
+            val name = component.getString("component")
+            if (id.isBlank() || !seen.add(id) || !profile.supportsComponent(name) ||
+                (!profile.styles && (component.has("styles") || (name == "Icon" && component.has("size"))))) throw SyncRequired()
+            validateFunctions(component, profile)
             stored.put(id, JSONObject(component.toString()))
         }
     }
 
-    private fun validateFunctions(value: Any) {
+    private fun validateFunctions(value: Any, profile: RendererProfile) {
         when (value) {
             is JSONObject -> {
-                if (value.has("@call") && ((value.getString("@call") != "@index" && value.getString("@call") !in functions) || value.optString("catalogId", BASIC_CATALOG) != BASIC_CATALOG)) throw SyncRequired()
-                if (value.has("@catalogId") && value.getString("@catalogId") != BASIC_CATALOG) throw SyncRequired()
-                value.keys().forEach { validateFunctions(value.get(it)) }
+                if (value.has("@call")) {
+                    if (!profile.supportsFunction(value.getString("@call"))) throw SyncRequired()
+                    if (value.has("catalogId")) profile.requireCatalog(value.getString("catalogId"))
+                }
+                if (value.has("@catalogId")) profile.requireCatalog(value.getString("@catalogId"))
+                value.keys().forEach { validateFunctions(value.get(it), profile) }
             }
-            is JSONArray -> (0 until value.length()).forEach { validateFunctions(value.get(it)) }
+            is JSONArray -> (0 until value.length()).forEach { validateFunctions(value.get(it), profile) }
         }
     }
 
@@ -142,10 +152,10 @@ internal object UiStateDocument {
         }.toList().also { if (it.size > MAX_MESSAGES) throw SyncRequired() }
     }
 
-    fun restore(replay: List<String>): JSONObject {
+    fun restore(replay: List<String>, profile: RendererProfile = RendererProfile.BASIC): JSONObject {
         if (JSONArray(replay.map(::JSONObject)).toString().toByteArray(Charsets.UTF_8).size > MAX_DOCUMENT_BYTES) throw SyncRequired()
         val messages = replay.map(::JSONObject)
         if (messages.any { validateMessage(it, wire = false) != "createSurface" }) throw SyncRequired()
-        return apply(empty(), messages, wire = false)
+        return apply(empty(), messages, wire = false, profile = profile)
     }
 }

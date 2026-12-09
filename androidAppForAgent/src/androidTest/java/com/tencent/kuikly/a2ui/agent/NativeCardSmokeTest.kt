@@ -5,8 +5,12 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -16,11 +20,16 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.tencent.kuikly.a2ui.agent.data.AgentApiClient
 import com.tencent.kuikly.a2ui.agent.data.AgentConnection
 import com.tencent.kuikly.a2ui.agent.data.CardDocument
+import com.tencent.kuikly.a2ui.agent.data.ChatMessage
 import com.tencent.kuikly.a2ui.agent.data.ChatStateStore
 import com.tencent.kuikly.a2ui.agent.data.ChatUiState
+import com.tencent.kuikly.a2ui.agent.data.MessagePart
 import com.tencent.kuikly.a2ui.agent.data.RendererCardAction
 import com.tencent.kuikly.a2ui.agent.data.UiStateDocument
 import com.tencent.kuikly.a2ui.agent.ui.A2UICardHostView
+import com.tencent.kuikly.a2ui.agent.ui.ChatMessageAdapter
+import com.tencent.kuikly.a2ui.agent.ui.dp
+import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 import com.tencent.kuikly.core.render.android.expand.component.KRRichTextView
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -39,14 +48,325 @@ import java.util.concurrent.atomic.AtomicReference
 
 @RunWith(AndroidJUnit4::class)
 class NativeCardSmokeTest {
+    @org.junit.After fun resetConnection() { clearExternalAgentTestConfig() }
+
     private val richTextGetter by lazy {
         KRRichTextView::class.java.getMethod("getText\$com_tencent_kuikly_open_core_render_android_release")
     }
 
     private fun nativeRichText(view: KRRichTextView): String = richTextGetter.invoke(view) as String
 
-    @Before fun clearSession() {
-        InstrumentationRegistry.getInstrumentation().targetContext.getSharedPreferences("agent_connection", 0).edit().clear().commit()
+    @Before fun clearSession() { disableExternalAgentForTest() }
+
+    @Test fun quickPromptsPreserveDraftAndClearInputFocusWhenOffline() {
+        val expected = listOf("给个折线图示例", "给个柱状图示例", "给个面积图示例", "给个饼图示例",
+            "给个环形图示例", "给个散点图示例", "给个雷达图示例", "给个课程表示例", "给个复杂的多条折线图的示例",
+            "给个徒手健身周计划", "来几句卷飞的鸡汤", "来个一周餐食安排可Tab切换着看")
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val prompts = activity.findViewById<ViewGroup>(R.id.quickPrompts)
+                val input = activity.findViewById<EditText>(R.id.input)
+                val model = ViewModelProvider(activity)[ChatViewModel::class.java]
+                model.offlinePreview()
+                val before = model.state.value
+                val draft = "尚未发送的草稿"
+                input.setText(draft)
+                assertEquals(expected.size, prompts.childCount)
+                expected.forEachIndexed { index, text ->
+                    val chip = prompts.getChildAt(index) as TextView
+                    assertEquals(text, chip.text.toString())
+                    input.requestFocus()
+                    assertTrue(input.hasFocus())
+                    assertTrue(chip.performClick())
+                    assertEquals(draft, input.text.toString())
+                    assertFalse(input.hasFocus())
+                    assertEquals(before, model.state.value)
+                }
+                val scroll = activity.findViewById<View>(R.id.quickPromptsScroll)
+                val composer = activity.findViewById<View>(R.id.composer)
+                assertTrue(scroll.bottom <= composer.top)
+            }
+        }
+    }
+
+    @Test fun quickPromptAndImeSendDismissKeyboard() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { ViewModelProvider(it)[ChatViewModel::class.java].offlinePreview() }
+            fun awaitKeyboard(visible: Boolean) {
+                val deadline = SystemClock.elapsedRealtime() + 5000
+                while (SystemClock.elapsedRealtime() < deadline) {
+                    var matches = false
+                    scenario.onActivity { activity ->
+                        matches = ViewCompat.getRootWindowInsets(activity.findViewById(R.id.root))
+                            ?.isVisible(WindowInsetsCompat.Type.ime()) == visible
+                    }
+                    if (matches) return
+                    Thread.sleep(50)
+                }
+                fail("Keyboard visibility did not become $visible")
+            }
+            listOf(false, true).forEach { quickPrompt ->
+                scenario.onActivity { activity ->
+                    val input = activity.findViewById<EditText>(R.id.input)
+                    input.setText("待发送消息")
+                    input.requestFocus()
+                    WindowCompat.getInsetsController(activity.window, input)?.show(WindowInsetsCompat.Type.ime())
+                }
+                awaitKeyboard(true)
+                scenario.onActivity { activity ->
+                    if (quickPrompt) activity.findViewById<ViewGroup>(R.id.quickPrompts).getChildAt(0).performClick()
+                    else activity.findViewById<EditText>(R.id.input).onEditorAction(EditorInfo.IME_ACTION_SEND)
+                    assertFalse(activity.findViewById<EditText>(R.id.input).hasFocus())
+                }
+                awaitKeyboard(false)
+            }
+        }
+    }
+
+    @Test fun assistantBubblesUseEqualInsetsAtDifferentWidthsAndOnReuse() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val card = CardDocument("layout-card", "layout-surface", 0, "running", false, emptyList())
+                val state = ChatUiState(messages = listOf(
+                    ChatMessage("user", 1, "user", "completed", "", listOf(MessagePart(text = "简短消息")), ""),
+                    ChatMessage("reply", 2, "assistant", "completed", "", listOf(MessagePart(text = "AI 回复")), ""),
+                    ChatMessage("card", 3, "assistant", "running", "", listOf(MessagePart(cardId = card.id)), "")
+                ), cards = mapOf(card.id to card))
+                val adapter = ChatMessageAdapter(onEdit = {}, onResize = {}, onAction = {}, onLink = {})
+                adapter.submit(state)
+                val parent = android.widget.LinearLayout(activity).apply {
+                    orientation = android.widget.LinearLayout.VERTICAL
+                    setPadding(activity.dp(3), 0, activity.dp(3), 0)
+                }
+                val holders = (0 until adapter.itemCount).map { index ->
+                    adapter.onCreateViewHolder(parent, 0).also {
+                        parent.addView(it.itemView)
+                        adapter.onBindViewHolder(it, index)
+                    }
+                }
+                listOf(360, 240).forEach { width ->
+                    holders.forEachIndexed { index, holder -> adapter.onBindViewHolder(holder, index) }
+                    val measuredWidth = activity.dp(width)
+                    parent.measure(View.MeasureSpec.makeMeasureSpec(measuredWidth, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                    parent.layout(0, 0, measuredWidth, parent.measuredHeight)
+                    holders.forEachIndexed { index, holder ->
+                        val row = holder.itemView as ViewGroup
+                        val content = row.getChildAt(0) as ViewGroup
+                        val bubble = content.getChildAt(0)
+                        assertEquals(activity.dp(8), row.paddingLeft)
+                        assertEquals(activity.dp(8), row.paddingRight)
+                        assertEquals(row.width - row.paddingRight, content.right)
+                        if (index > 0) {
+                            assertEquals(row.paddingLeft, content.left)
+                            assertEquals(row.width - row.paddingLeft - row.paddingRight, bubble.width)
+                        } else assertTrue(content.left > row.paddingLeft)
+                        if (bubble is A2UICardHostView) {
+                            assertEquals(0, bubble.paddingLeft + bubble.paddingTop + bubble.paddingRight + bubble.paddingBottom)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun cardPartIndexChangesReuseHostAndUnchangedRowsDoNotNotify() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var list: RecyclerView
+            lateinit var adapter: ChatMessageAdapter
+            lateinit var host: A2UICardHostView
+            val card = formCard()
+            val pendingCard = card.copy(revision = 0, status = "pending", editable = false, replay = emptyList())
+            val message = ChatMessage("message", 1, "assistant", "running", "run",
+                listOf(MessagePart(cardId = card.id)), "")
+            val initial = ChatUiState(sessionId = "session", messages = listOf(message), cards = mapOf(card.id to pendingCard))
+            val completed = initial.copy(messages = listOf(message.copy(status = "completed",
+                parts = listOf(MessagePart(text = "已生成卡片"), MessagePart(cardId = card.id)))), cards = mapOf(card.id to card))
+            var inserted = 0
+            var removed = 0
+            var changed = 0
+            var sdkInstance: String? = null
+            scenario.onActivity { activity ->
+                adapter = ChatMessageAdapter(onEdit = {}, onResize = {}, onAction = {}, onLink = {})
+                adapter.submit(initial)
+                adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
+                    override fun onItemRangeInserted(positionStart: Int, itemCount: Int) { inserted += itemCount }
+                    override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) { removed += itemCount }
+                    override fun onItemRangeChanged(positionStart: Int, itemCount: Int, payload: Any?) { changed += itemCount }
+                })
+                list = RecyclerView(activity).apply {
+                    layoutManager = LinearLayoutManager(activity).apply { stackFromEnd = true }
+                    itemAnimator = null
+                    this.adapter = adapter
+                }
+                activity.setContentView(list)
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity {
+                host = descendants(list).filterIsInstance<A2UICardHostView>().single()
+                assertTrue(adapter.submit(completed))
+                assertEquals(0, inserted)
+                assertEquals(0, removed)
+                assertEquals(1, changed)
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                assertSame(host, descendants(list).filterIsInstance<A2UICardHostView>().single())
+                sdkInstance = descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId
+                assertNotNull(sdkInstance)
+                assertFalse(adapter.submit(completed.copy(posting = true, notice = "状态提示")))
+                assertEquals(1, changed)
+                assertTrue(adapter.submit(completed.copy(cards = mapOf(card.id to card.copy(editable = !card.editable)))))
+            }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity {
+                assertSame(host, descendants(list).filterIsInstance<A2UICardHostView>().single())
+                assertEquals(0, inserted)
+                assertEquals(0, removed)
+                assertEquals(2, changed)
+                assertEquals(sdkInstance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                list.adapter = null
+            }
+        }
+    }
+
+    @Test fun repeatedJumpToBottomKeepsRenderedCardInstance() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { ViewModelProvider(it)[ChatViewModel::class.java].offlinePreview() }
+            lateinit var host: A2UICardHostView
+            var instance: String? = null
+            val deadline = SystemClock.elapsedRealtime() + 5000
+            while (SystemClock.elapsedRealtime() < deadline && instance == null) {
+                scenario.onActivity { activity ->
+                    descendants(activity.findViewById(R.id.messages)).filterIsInstance<A2UICardHostView>().firstOrNull()?.let {
+                        host = it
+                        if (descendants(it).any { node -> node is KRRichTextView }) {
+                            instance = descendants(it).filterIsInstance<A2UISurfaceView>().single().instanceId
+                        }
+                    }
+                }
+                if (instance == null) Thread.sleep(50)
+            }
+            assertNotNull(instance)
+            scenario.onActivity { activity -> repeat(5) { activity.findViewById<View>(R.id.jumpBottom).performClick() } }
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+            scenario.onActivity { activity ->
+                assertSame(host, descendants(activity.findViewById(R.id.messages)).filterIsInstance<A2UICardHostView>().single())
+                assertEquals(instance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                val list = activity.findViewById<RecyclerView>(R.id.messages)
+                assertFalse(list.canScrollVertically(1))
+            }
+        }
+    }
+
+    @Test fun loadingCardHintIsVerticallyCenteredWithoutAddingSurfaceInsets() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var host: A2UICardHostView
+            scenario.onActivity { activity ->
+                host = A2UICardHostView(activity).apply {
+                    bind(CardDocument("loading", "surface", 0, "running", false, emptyList()))
+                }
+                activity.setContentView(android.widget.LinearLayout(activity).apply {
+                    addView(host, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+                })
+                host.measure(View.MeasureSpec.makeMeasureSpec(activity.dp(320), View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+                host.layout(0, 0, host.measuredWidth, host.measuredHeight)
+                val hint = host.getChildAt(0) as TextView
+                assertEquals("正在生成卡片…", hint.text.toString())
+                assertEquals(android.view.Gravity.CENTER_VERTICAL, hint.gravity and android.view.Gravity.VERTICAL_GRAVITY_MASK)
+                assertEquals(host.minimumHeight, hint.minimumHeight)
+                assertEquals(host.height, hint.height)
+                assertEquals(0, hint.top)
+                assertEquals(0, host.paddingLeft + host.paddingTop + host.paddingRight + host.paddingBottom)
+                host.bind(formCard())
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                assertFalse(descendants(host).filterIsInstance<TextView>().any { it.text.toString() == "正在生成卡片…" })
+                assertEquals(0, host.paddingLeft + host.paddingTop + host.paddingRight + host.paddingBottom)
+            }
+        }
+    }
+
+    @Test fun redundantCardHintsAreFilteredWithoutHidingContentOrFailureDetails() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val ready = formCard()
+                val failed = ready.copy(revision = 0, status = "failed", editable = false, replay = emptyList())
+                fun checkRows(status: String, text: String?, card: CardDocument?, expectedText: List<String>,
+                    expectedCards: Int, role: String = "assistant") {
+                    val parts = buildList {
+                        text?.let { add(MessagePart(text = it)) }
+                        card?.let { add(MessagePart(cardId = it.id)) }
+                    }
+                    val state = ChatUiState(messages = listOf(ChatMessage("message", 1, role, status, "run", parts, "")),
+                        cards = card?.let { mapOf(it.id to it) }.orEmpty())
+                    val adapter = ChatMessageAdapter(onEdit = {}, onResize = {}, onAction = {}, onLink = {})
+                    adapter.submit(state)
+                    assertEquals(expectedText.size + expectedCards, adapter.itemCount)
+                    val parent = android.widget.LinearLayout(activity)
+                    val texts = mutableListOf<String>()
+                    var cards = 0
+                    repeat(adapter.itemCount) { index ->
+                        val holder = adapter.onCreateViewHolder(parent, 0)
+                        parent.addView(holder.itemView)
+                        adapter.onBindViewHolder(holder, index)
+                        val content = (holder.itemView as ViewGroup).getChildAt(0) as ViewGroup
+                        when (val bubble = content.getChildAt(0)) {
+                            is A2UICardHostView -> cards++
+                            is TextView -> texts.add(bubble.text.toString())
+                        }
+                    }
+                    assertEquals(expectedText, texts)
+                    assertEquals(expectedCards, cards)
+                    assertEquals(parts, state.messages.single().parts)
+                }
+                checkRows("completed", "已生成卡片", ready, emptyList(), 1)
+                checkRows("completed", "已更新所选卡片", ready, emptyList(), 1)
+                checkRows("completed", "这是图表的详细分析", ready, listOf("这是图表的详细分析"), 1)
+                val sources = "已生成卡片\n参考来源：\nhttps://example.com"
+                checkRows("completed", sources, ready, listOf(sources), 1)
+                checkRows("completed", "已生成卡片", null, listOf("已生成卡片"), 0)
+                checkRows("completed", "已生成卡片", ready, listOf("已生成卡片"), 1, role = "user")
+                checkRows("failed", "图表数据格式无效，请修改后重试", failed, listOf("图表数据格式无效，请修改后重试"), 0)
+                checkRows("failed", null, failed, emptyList(), 1)
+                checkRows("failed", "更新失败，原卡片保持不变", ready, listOf("更新失败，原卡片保持不变"), 1)
+            }
+        }
+    }
+
+    @Test fun rpcDebugControlsAreHiddenByDefaultAndCanBeEnabled() {
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var host: A2UICardHostView
+            scenario.onActivity { activity ->
+                val model = ViewModelProvider(activity)[ChatViewModel::class.java]
+                model.offlinePreview()
+                host = A2UICardHostView(activity).apply {
+                    connectRpc(model, "layout-test")
+                    bind(formCard())
+                }
+                activity.setContentView(host)
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                val input = descendants(host).first { it.contentDescription == "RPC name" }
+                assertFalse(host.rpcDebugEnabled)
+                assertEquals(View.GONE, (input.parent as View).visibility)
+                assertNotNull(host.rpcBinding)
+                host.rpcDebugEnabled = true
+                assertEquals(View.VISIBLE, (input.parent as View).visibility)
+                host.recoverRpcRuntime()
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                val input = descendants(host).first { it.contentDescription == "RPC name" }
+                assertEquals(View.VISIBLE, (input.parent as View).visibility)
+                host.rpcDebugEnabled = false
+                assertEquals(View.GONE, (input.parent as View).visibility)
+                assertNotNull(host.rpcBinding)
+            }
+        }
     }
 
     @Test fun previewUsesNativeRendererAndSurvivesRecreation() {
@@ -71,6 +391,45 @@ class NativeCardSmokeTest {
                 parent.addView(host, index, params)
             }
             awaitRenderedText(scenario)
+        }
+    }
+
+    @Test fun retainedFormKeepsInputAndRpcRegistrationAcrossTemporaryDetach() {
+        val callback = AtomicReference<RendererCardAction?>()
+        ActivityScenario.launch(AIChatActivity::class.java).use { scenario ->
+            lateinit var host: A2UICardHostView
+            lateinit var parent: android.widget.LinearLayout
+            var instance: String? = null
+            val card = formCard()
+            scenario.onActivity { activity ->
+                val model = ViewModelProvider(activity)[ChatViewModel::class.java]
+                host = A2UICardHostView(activity).apply {
+                    retainSurfaceOnDetach = true
+                    onAction = callback::set
+                    connectRpc(model, "retained-form")
+                    bind(card)
+                }
+                parent = android.widget.LinearLayout(activity).apply { addView(host) }
+                activity.setContentView(parent)
+            }
+            awaitForm(scenario, host)
+            scenario.onActivity {
+                descendants(host).filterIsInstance<EditText>().first().setText("离屏前未提交的输入")
+                instance = descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId
+                val binding = host.rpcBinding!!
+                parent.removeView(host)
+                assertFalse(host.isAttachedToWindow)
+                host.rpcRegistered(binding)
+                assertTrue(host.rpcReady)
+                assertEquals(binding, host.rpcBinding)
+                parent.addView(host)
+                assertEquals(instance, descendants(host).filterIsInstance<A2UISurfaceView>().single().instanceId)
+                assertEquals("离屏前未提交的输入", descendants(host).filterIsInstance<EditText>().first().text.toString())
+            }
+            tapSubmit(scenario, host)
+            awaitCallback(callback, scenario)
+            assertNativeAction(callback.get()!!, card, "离屏前未提交的输入")
+            scenario.onActivity { host.releaseSurface(); assertNull(host.rpcBinding) }
         }
     }
 
@@ -666,8 +1025,8 @@ class RpcSmokeTest {
                     scenario.onActivity { activity ->
                         val model = ViewModelProvider(activity)[ChatViewModel::class.java]
                         val root = android.widget.LinearLayout(activity).apply { orientation = android.widget.LinearLayout.VERTICAL }
-                        first = A2UICardHostView(activity).apply { connectRpc(model, initial.sessionId); bind(firstCard) }
-                        second = A2UICardHostView(activity).apply { connectRpc(model, initial.sessionId); bind(secondCard) }
+                        first = A2UICardHostView(activity).apply { rpcDebugEnabled = true; connectRpc(model, initial.sessionId); bind(firstCard) }
+                        second = A2UICardHostView(activity).apply { rpcDebugEnabled = true; connectRpc(model, initial.sessionId); bind(secondCard) }
                         root.addView(first); root.addView(second)
                         activity.setContentView(root)
                     }

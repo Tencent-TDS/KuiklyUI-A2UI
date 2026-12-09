@@ -1008,9 +1008,12 @@ class A2UISurfaceView @JvmOverloads constructor(
 
     // endregion
 
+    /** Hosts disabling automatic teardown must call destroy() when the view is permanently released. */
+    var destroyOnDetach: Boolean = true
+
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
-        if (isInitialized) {
+        if (destroyOnDetach && isInitialized) {
             destroy()
         }
     }
@@ -1204,7 +1207,21 @@ class A2UISurfaceView @JvmOverloads constructor(
                         }
                     }
                     A2UINativeMethod.SET_TIMEOUT -> {
-                        // Timeout handling - not yet needed in A2UI
+                        val pagerId = arg0 as? String ?: return null
+                        val delay = (arg1 as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null
+                        val callbackRef = arg2 as? String ?: return null
+                        val entry = coreEntry ?: return null
+                        KuiklyRenderCoreContextScheduler.scheduleTask(delay.coerceAtLeast(0.0).toLong()) {
+                            if (!isInitialized || coreEntry !== entry) return@scheduleTask
+                            com.tencent.kuikly.core.manager.BridgeManager.callKotlinMethod(
+                                com.tencent.kuikly.core.manager.KotlinMethod.FIRE_CALLBACK,
+                                pagerId,
+                                callbackRef,
+                                null
+                            )
+                            entry.callKotlinMethod(A2UIKotlinMethod.LAYOUT_VIEW, instanceId, null, null)
+                            flushUITasks()
+                        }
                     }
                     A2UINativeMethod.CALL_SHADOW_METHOD -> {
                         val tag = (arg1 as? Number)?.toInt() ?: return null

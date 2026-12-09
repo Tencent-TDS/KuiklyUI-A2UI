@@ -101,22 +101,22 @@ KuiklyChart 接收 `() -> ObservableList<T>`。适配器拥有响应式数据列
 - 已切换到公开发布的 Chart 1.4.0，Android/iOS 与 OHOS 两条构建通道的版本、Chart 专用仓库同步更新，保留 `kuiklyChart.version` 覆盖参数。
 - 通过 `-Dmaven.repo.local=<不存在的工作区目录>` 隔离 MavenLocal；Gradle `--info` 日志确认 Android AAR、iOS ARM64/Simulator ARM64 klib、OHOS ARM64 klib 实际从公开 `kuikly-open` 仓库下载，不再依赖此前本机发布的 1.2.1。
 - 动画适配后公开产物验证通过：Android SDK 全量 221 个单测及交互演示编译、iOS ARM64 与 Simulator ARM64 Debug framework 编译链接、OHOS ARM64 SDK shared library 编译链接。OHOS 使用已安装 Gradle 8.0 与 Kotlin 2.0.21-KBA-010，复用已有 DevEco sysroot 配置，未改 wrapper 或修补系统工具链；Android/iOS 使用 Kotlin 2.1.21。Core 实际解析保持 2.30.0。
-- Chart 8 个严格离线测试、现有 53 个 schema self-test、生成链路 13 个 Python 回归通过。真实 Core 回放验证了默认无动画帧调度、重复数据不重播、数据变化一次重播、清空和移除后旧帧回调失效。未重新接受 Golden 基线。
+- Chart 8 个严格离线测试、现有 53 个 schema self-test、生成链路 13 个 Python 回归通过。真实 Core 回放覆盖动画帧调度、重复数据不重播、数据变化一次重播、清空和移除后旧帧回调失效；默认值现已改为入场与数据更新重播均开启。未重新接受 Golden 基线。
 - 三端产物依赖及上述 SDK 链接不再阻塞；真机视觉、点击命中区域和 release 体积仍需验证，未宣称设备渲染或应用打包验收通过。
 - Python 脚本全量回归存在一个历史缺失 fixture：`androidAppForTest/src/main/assets/v0_9/a2ui_examples/04_weather-current.json`。本次不补造该文件或放宽测试。
-- 共享演示页面为 `A2UIChartDemoPager`，路由 `A2UIChartDemo`；Android Kuikly Page 主菜单的“内置 Chart 图表”入口展示七类图表，提供动画开关、更新数据和清空数据按钮。演示显式开启入场及更新重播，SDK 默认仍为静态，业务无需注册。
+- 共享演示页面为 `A2UIChartDemoPager`，路由 `A2UIChartDemo`；Android Kuikly Page 主菜单的“内置 Chart 图表”入口展示七类图表，提供动画开关、更新数据和清空数据按钮。演示显式开启入场及更新重播；SDK 缺省同样开启，业务无需注册。
 
 ## 8. 动画契约与适配（2026-12-04）
 
-动画通过 `options.animation` 显式开启，使用已发布 KuiklyChart 1.4.0 的 `ChartAnimationConfig`。适配代码仅位于 `extensions/chart/`，不新增基础渲染分支、扩展函数、播放完成 action 或客户端帧泵。
+动画默认开启，缺省 `options`、`options.animation` 或其中的布尔字段均启用入场动画和数据更新重播；显式 `false` 优先于默认值。通过 `options.animation` 覆盖配置，复用 KuiklyChart 的 `ChartAnimationConfig`。适配代码仅位于 `extensions/chart/`，不新增基础渲染分支、扩展函数、播放完成 action 或客户端帧泵。
 
 | 字段 | 默认值 | 约束与语义 |
 |---|---|---|
-| `enabled` | `false` | 兼容旧消息，缺省不播放 |
+| `enabled` | `true` | 缺省播放入场动画；显式 false 关闭全部动画 |
 | `mode` | `auto` | 仅支持 `auto` 和 `none`；不透传所有上游枚举 |
 | `durationMs` | `800` | 0～10000 的整数，0 表示无动画 |
 | `easing` | `easeOut` | `linear`、`easeIn`、`easeOut`、`easeInOut` |
-| `animateDataChange` | `false` | 显式开启时，数据变化重播入场；不是旧值到新值插值 |
+| `animateDataChange` | `true` | 数据变化默认重播入场；显式 false 仅关闭更新重播；不是旧值到新值插值 |
 
 在已有 Chart 的 options 中配置：
 
@@ -140,7 +140,7 @@ KuiklyChart 接收 `() -> ObservableList<T>`。适配器拥有响应式数据列
 - 动画配置先在子图初始化闭包内应用，早于 created/body。options 或 type 改变先卸载旧图，再发布新数据和创建新图，避免旧图先接收新数据而短暂起播。配置变化本期沿用重建语义，不承诺播放中热更新。
 - 仅更新数据保持同类型内部图表；雷达维度与系列分别更新响应式字段，清理旧选择。仅修改维度而系列不变，底层 1.4.0 不保证重播；不以重建节点伪造维度更新动画，也不承诺两份字段的跨字段原子提交。
 - 主动动画首次没有有效数据时，仅保留 A2UI 容器，不创建内部图表。饼/环形需要至少一个正数值，直角图需要至少一个有效点，雷达需要有效维度与至少一个系列。后续清空卸载内部图表并取消调度；再次填充启动新的入场，即使 animateDataChange=false。这是新生命周期，不是数据更新重播。
-- 静态模式保留原来的空图行为。默认情况下未添加动画配置不会改变首期显示方式。
+- 显式关闭动画的静态模式保留空图行为。默认动画模式首次空数据只保留容器，填充有效数据后才创建内部图表并播放入场。
 - 移除整个 Chart 或 surface 交由 KuiklyChart 的 viewWillUnload 释放 animator。已通过真实 Canvas/16ms 回调测试，未采用猜测时长的额外定时器。
 
 ### 已发布上游行为限制

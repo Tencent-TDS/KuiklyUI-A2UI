@@ -22,20 +22,26 @@ data class ChatMessage(
     }
 }
 
+internal data class AcceptedChatMessage(val sessionId: String, val runId: String, val text: String) {
+    fun pendingText(currentSessionId: String, messages: List<ChatMessage>): String? =
+        text.takeIf { currentSessionId == sessionId && messages.none { it.role == "user" && it.runId == runId } }
+}
+
 data class CardDocument(
     val id: String, val surfaceId: String, val revision: Int,
     val status: String, val editable: Boolean, val replay: List<String>,
-    val incrementalEnvelopes: List<String> = emptyList()
+    val incrementalEnvelopes: List<String> = emptyList(),
+    val profile: RendererProfile = RendererProfile.BASIC
 ) {
     companion object {
-        fun parse(json: JSONObject): CardDocument {
+        fun parse(json: JSONObject, profile: RendererProfile = RendererProfile.BASIC): CardDocument {
             val replay = json.getJSONArray("replayMessages").objects().map { it.toString() }
             val status = json.getString("status")
             val revision = json.getInt("revision")
             if ((status == "ready") != (revision > 0) || (status != "ready" && replay.isNotEmpty())) throw SyncRequired()
-            UiStateDocument.restore(replay)
+            UiStateDocument.restore(replay, profile)
             return CardDocument(json.getString("cardId"), json.getString("surfaceId"), revision,
-                status, json.getBoolean("editable"), replay)
+                status, json.getBoolean("editable"), replay, profile = profile)
         }
     }
 }
@@ -54,7 +60,7 @@ data class RendererCardAction(
         require(action.opt("name") == "submit_form" && action.opt("surfaceId") == surfaceId)
         val source = action.opt("sourceComponentId") as? String
         require(!source.isNullOrBlank())
-        val declared = UiStateDocument.restore(card.replay).getJSONObject("surfaces")
+        val declared = UiStateDocument.restore(card.replay, card.profile).getJSONObject("surfaces")
             .getJSONObject(surfaceId).getJSONObject("components").getJSONObject(source)
         require(declared.opt("component") == "Button")
         val declaredEvent = declared.getJSONObject("action").getJSONObject("event")
@@ -140,12 +146,14 @@ data class ChatUiState(
     val loadingHistory: Boolean = false, val offline: Boolean = false,
     val uncertainRequest: Boolean = false,
     val sessionId: String = "", val rpcCalls: Map<String, RpcCall> = emptyMap(),
-    val rpcNotice: String? = null, val uncertainRpc: Boolean = false
+    val rpcNotice: String? = null, val uncertainRpc: Boolean = false,
+    val connectionDiagnostic: ConnectionDiagnostic = ConnectionDiagnostic()
 )
 
 internal fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
 internal fun JSONObject.nullableString(key: String): String? = if (isNull(key)) null else getString(key)
 class SyncRequired : IllegalStateException("会话状态需要重新同步")
-class AgentFailure(val code: String, val retryable: Boolean, val httpStatus: Int = 0) : Exception(code) {
+class AgentFailure(val code: String, val retryable: Boolean, val httpStatus: Int = 0,
+    val networkKind: String? = null) : Exception(code) {
     val submissionUncertain: Boolean get() = httpStatus == 0 || httpStatus == 408 || httpStatus >= 500
 }

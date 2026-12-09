@@ -3,9 +3,23 @@ package com.tencent.kuikly.a2ui.agent.data
 import org.json.JSONArray
 import org.json.JSONObject
 
-class ChatStateStore {
-    var sessionId: String = ""
+class ChatStateStore(initialSessionId: String = "", initialProfile: RendererProfile? = null) {
+    init {
+        require(initialSessionId.isEmpty() == (initialProfile == null))
+    }
+    var sessionId: String = initialSessionId
         private set
+    private var negotiatedProfile: RendererProfile? = initialProfile
+    val profile: RendererProfile get() = negotiatedProfile ?: RendererProfile.BASIC
+
+    fun confirmSession(json: JSONObject, requested: RendererProfile) {
+        val nextSession = json.getString("sessionId")
+        val nextProfile = RendererProfile.parse(json.getJSONObject("capabilities"))
+        if (nextSession.isBlank() || nextProfile != requested ||
+            (sessionId.isNotEmpty() && (nextSession != sessionId || nextProfile != negotiatedProfile))) throw SyncRequired()
+        sessionId = nextSession
+        negotiatedProfile = nextProfile
+    }
     var cursor: Long = 0
         private set
     var activeRunId: String? = null
@@ -74,18 +88,19 @@ class ChatStateStore {
         val nextSession = json.getString("sessionId")
         val nextCursor = json.getLong("lastEventId")
         val nextRun = json.nullableString("activeRunId")
-        val capability = json.getJSONObject("capabilities")
-        if (capability.getString("id") != UiStateDocument.PROFILE_ID || capability.getString("protocolVersion") != "1.0") throw SyncRequired()
+        val nextProfile = RendererProfile.parse(json.getJSONObject("capabilities"))
+        if (nextSession.isBlank() || (sessionId.isNotEmpty() && (sessionId != nextSession || negotiatedProfile != nextProfile))) throw SyncRequired()
         val messageJson = json.getJSONArray("messages").objects()
         val cardJson = json.getJSONArray("cards").objects()
         if (messageJson.any { it.getString("sessionId") != nextSession } || cardJson.any { it.getString("sessionId") != nextSession }) throw SyncRequired()
         val allMessages = messageJson.map(ChatMessage::parse).sortedBy { it.ordinal }
-        val allCards = cardJson.map(CardDocument::parse)
+        val allCards = cardJson.map { CardDocument.parse(it, nextProfile) }
         val recent = json.getJSONArray("recentCardIds")
         val nextRecent = (0 until recent.length()).map { recent.getString(it) }
         if (sessionId != nextSession) rpcMap.clear()
         rpcDeliveries.clear()
         sessionId = nextSession
+        negotiatedProfile = nextProfile
         cursor = nextCursor
         activeRunId = nextRun
         pendingCommit = null
@@ -123,7 +138,7 @@ class ChatStateStore {
                 messageMap[message.id] = message
                 message.parts.mapNotNull { it.cardId }.forEach { cardId ->
                     if (cardId !in cardMap) cardMap[cardId] = CardDocument(
-                        cardId, event.getString("surfaceId"), 0, "pending", false, emptyList()
+                        cardId, event.getString("surfaceId"), 0, "pending", false, emptyList(), profile = profile
                     )
                 }
             }
@@ -170,11 +185,11 @@ class ChatStateStore {
             pendingCommit = completed
             return
         }
-        val document = UiStateDocument.apply(UiStateDocument.restore(old.replay), completed.messages)
+        val document = UiStateDocument.apply(UiStateDocument.restore(old.replay, profile), completed.messages, profile = profile)
         if (completed.replaced && (document.getJSONObject("surfaces").length() != 1 || !document.getJSONObject("surfaces").has(surfaceId))) throw SyncRequired()
         val replay = UiStateDocument.replay(document)
         cardMap[id] = CardDocument(id, surfaceId, revision, "ready", true, replay,
-            if (completed.replaced || base == 0) emptyList() else completed.messages.map { it.toString() })
+            if (completed.replaced || base == 0) emptyList() else completed.messages.map { it.toString() }, profile)
         pendingCommit = null
         if (base == 0) {
             recentCards.remove(id)

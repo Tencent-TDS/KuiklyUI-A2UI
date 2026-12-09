@@ -2,11 +2,14 @@ package com.tencent.kuikly.a2ui.agent.ui
 
 import android.content.Context
 import android.graphics.Color
+import android.util.Log
+import android.view.Gravity
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.EditText
 import android.widget.Button
 import android.widget.LinearLayout
+import com.tencent.kuikly.a2ui.agent.BuildConfig
 import com.tencent.kuikly.a2ui.agent.ChatViewModel
 import com.tencent.kuikly.a2ui.agent.data.RendererBinding
 import com.tencent.kuikly.a2ui.agent.data.RpcCall
@@ -24,6 +27,13 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     private var surface: A2UISurfaceView? = null
     private var renderedIdentity: Triple<String, String, Int>? = null
     private var generation = 0
+    var retainSurfaceOnDetach: Boolean = false
+    var renderingDeferred: Boolean = false
+    private var retainable = false
+    private var waitingForRender = false
+    val hasRenderedContent: Boolean get() = (surface?.childCount ?: 0) > 0 && height > minimumHeight
+    var cachedContentHeight: ((Int) -> Int)? = null
+    var onContentMeasured: ((Int, Int) -> Unit)? = null
     var onContentResize: (() -> Unit)? = null
     var onAction: ((RendererCardAction) -> Unit)? = null
     var onOpenLink: ((String) -> Unit)? = null
@@ -39,19 +49,35 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     var onRendererRpcHandled: ((String) -> Unit)? = null
     var deferRendererRpcResponses: Boolean = false
     private var rpcStatus: TextView? = null
+    private var rpcDebugControls: LinearLayout? = null
+    var rpcDebugEnabled: Boolean = false
+        set(value) {
+            field = value
+            rpcDebugControls?.visibility = if (value) VISIBLE else GONE
+        }
     private var rpcButtons = emptyList<Button>()
     private val deferredRpcResponses = linkedMapOf<String, () -> Unit>()
 
+    private inline fun trace(event: () -> String) {
+        if (BuildConfig.DEBUG && Log.isLoggable("A2UIChatTrace", Log.DEBUG)) Log.d("A2UIChatTrace", "host=${System.identityHashCode(this)} " +
+            "card=${document?.id} revision=${document?.revision} status=${document?.status} " +
+            "generation=$generation rendered=$renderedIdentity sdk=${surface?.instanceId} " +
+            "attached=$isAttachedToWindow size=${width}x$height bounds=$top..$bottom " +
+            "surfaceChildren=${surface?.childCount ?: 0} ${event()}")
+    }
+
     fun connectRpc(model: ChatViewModel?, sessionId: String) {
         if (rpcModel === model && rpcSessionId == sessionId) return
+        trace { "rpc.connect.changed modelChanged=${rpcModel !== model} sessionChanged=${rpcSessionId != sessionId}" }
         releaseSurface()
         rpcModel = model
         rpcSessionId = sessionId
     }
 
     fun rpcRegistered(binding: RendererBinding) {
-        if (rpcBinding != binding || !isAttachedToWindow) return
+        if (rpcBinding != binding || surface == null || !binding.matches(document)) return
         rpcReady = true
+        trace { "rpc.registered" }
         rpcButtons.forEach { it.isEnabled = true }
         rpcStatus?.text = "RPC 已就绪 · getGreeting(name)"
     }
@@ -66,6 +92,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
         .put("nativeChildCount", surface?.childCount ?: 0).put("renderedIdentity", renderedIdentity?.toString())
 
     fun recoverRpcRuntime() {
+        trace { "rpc.recover" }
         releaseSurface()
         if (isAttachedToWindow) render()
     }
@@ -81,7 +108,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     }
 
     fun deliverRpc(delivery: RpcDelivery): Boolean {
-        if (rpcBinding != delivery.binding || !delivery.binding.matches(document) || !isAttachedToWindow) return false
+        if (rpcBinding != delivery.binding || !delivery.binding.matches(document)) return false
         val view = surface ?: return false
         view.writeStream(delivery.envelope)
         return true
@@ -90,13 +117,13 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     fun invokeAgentGreeting(name: String, timeoutMs: Long = 10000): Boolean {
         val binding = rpcBinding ?: return false
         val view = surface ?: return false
-        if (!rpcReady || !isAttachedToWindow || !binding.matches(document) || name.isBlank() || name.trim().length > 200) return false
+        if (!rpcReady || !isAttachedToWindow || !isShown || !binding.matches(document) || name.isBlank() || name.trim().length > 200) return false
         val args = JSONObject().put("name", name.trim()).toString()
         view.runOnContextThread {
             val requestId = A2UIBridgeManager.invokeAgentFunctionJson(instanceId = view.instanceId, surfaceId = binding.surfaceId,
                 name = "getGreeting", argsJson = args, timeoutMs = timeoutMs, catalogId = RpcCall.CATALOG_ID,
                 onCompleteJson = { response -> post {
-                    if (rpcBinding == binding && surface === view && isAttachedToWindow) {
+                    if (rpcBinding == binding && surface === view && binding.matches(document)) {
                         val result = runCatching { JSONObject(response) }.getOrNull()
                         rpcStatus?.text = if (result?.has("result") == true) result.get("result").toString()
                             else "RPC ${result?.optJSONObject("error")?.optString("code") ?: "INVALID_RESPONSE"}"
@@ -104,7 +131,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     }
                 } })
             post {
-                if (rpcBinding == binding && surface === view && isAttachedToWindow) {
+                if (rpcBinding == binding && surface === view && binding.matches(document)) {
                     if (requestId == null) rpcUnavailable("RPC SDK 实例尚未就绪，未发出调用")
                     onRpcInvocationStarted?.invoke(requestId)
                 }
@@ -115,7 +142,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
 
     private fun installRpc(view: A2UISurfaceView, binding: RendererBinding) {
         view.rpcEnvelopeOutboundHandler = { envelope -> post {
-            if (rpcBinding == binding && surface === view && isAttachedToWindow && binding.matches(document)) {
+            if (rpcBinding == binding && surface === view && binding.matches(document)) {
                 onRpcEnvelopeOutbound?.invoke(envelope)
                 rpcModel?.forwardRpc(binding, envelope)
             }
@@ -138,7 +165,7 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     }
                 }
                 post {
-                    if (rpcBinding == binding && surface === view && isAttachedToWindow && binding.matches(document)) {
+                    if (rpcBinding == binding && surface === view && binding.matches(document)) {
                         onRendererRpcHandled?.invoke(requestJson)
                         if (deferRendererRpcResponses) deferredRpcResponses[id] = respond else respond()
                     }
@@ -158,7 +185,10 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
     }
 
     private fun rpcControls(): LinearLayout = LinearLayout(context).apply {
+        rpcDebugControls = this
+        visibility = if (rpcDebugEnabled) VISIBLE else GONE
         orientation = LinearLayout.VERTICAL
+        setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(12))
         val input = EditText(context).apply {
             hint = "RPC name"; setText("World"); isSingleLine = true
             contentDescription = "RPC name"
@@ -193,40 +223,81 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
 
     init {
         minimumHeight = context.dp(44)
-        setPadding(context.dp(12), context.dp(12), context.dp(12), context.dp(12))
+        val contentInset = context.dp(0)
+        setPadding(contentInset, contentInset, contentInset, contentInset)
         background = context.bubble(Color.WHITE, Color.rgb(230, 235, 232))
         addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) onContentResize?.invoke()
+            trace { "host.layout oldBounds=$oldTop..$oldBottom newBounds=$top..$bottom heightChanged=${bottom - top != oldBottom - oldTop}" }
+            if ((surface?.childCount ?: 0) > 0) onContentMeasured?.invoke(width, height)
+            if (bottom - top != oldBottom - oldTop && isAttachedToWindow) onContentResize?.invoke()
         }
     }
 
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        if (document?.status == "ready" && (surface?.childCount ?: 0) == 0 &&
+            MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+            val cachedHeight = cachedContentHeight?.invoke(measuredWidth)?.takeIf { it > 0 }
+                ?: if (retainSurfaceOnDetach) context.resources.displayMetrics.heightPixels / 2 else 0
+            if (cachedHeight > measuredHeight) setMeasuredDimension(measuredWidth,
+                resolveSize(cachedHeight, heightMeasureSpec))
+        }
+    }
+
+    fun resumeRendering() {
+        renderingDeferred = false
+        if (waitingForRender && isAttachedToWindow) render()
+    }
+
     fun bind(card: CardDocument) {
+        trace { "host.bind nextCard=${card.id} nextRevision=${card.revision} documentEqual=${document == card}" }
+        if (document?.id != card.id || document?.revision != card.revision || document?.replay != card.replay) {
+            retainable = retainSurfaceOnDetach && ChatCardRetention.canRetain(card)
+        }
         document = card
+        surface?.destroyOnDetach = !retainable
         if (isAttachedToWindow) render()
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        trace { "host.attached" }
         render()
     }
 
     override fun onDetachedFromWindow() {
-        releaseSurface()
+        trace { "host.detached retained=$retainable" }
+        if (!retainable) releaseSurface()
         super.onDetachedFromWindow()
     }
 
     private fun render() {
         val card = document ?: return
         val identity = Triple(card.id, card.surfaceId, card.revision)
-        if (renderedIdentity == identity && surface != null) return
+        if (renderedIdentity == identity && surface != null) {
+            trace { "surface.reuse" }
+            return
+        }
+        if (renderingDeferred && card.replay.isNotEmpty()) {
+            if (!waitingForRender) {
+                releaseSurface()
+                waitingForRender = true
+            }
+            trace { "surface.deferred" }
+            return
+        }
         val previous = renderedIdentity
         if (rpcModel == null && surface != null && previous?.first == card.id && previous.second == card.surfaceId && previous.third + 1 == card.revision && card.incrementalEnvelopes.isNotEmpty()) {
+            trace { "surface.incremental count=${card.incrementalEnvelopes.size}" }
             card.incrementalEnvelopes.forEach { surface?.writeStream(it) }
             renderedIdentity = identity
             return
         }
+        trace { "surface.rebuild identityChanged=${renderedIdentity != identity} surfaceMissing=${surface == null} " +
+            "replayCount=${card.replay.size} rpcModelPresent=${rpcModel != null}" }
         releaseSurface()
         if (card.replay.isEmpty()) {
+            trace { "surface.placeholder" }
             addView(TextView(context).apply {
                 text = when (card.status) {
                     "failed" -> "卡片生成失败"
@@ -234,15 +305,19 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     "ready" -> "Surface 已删除；已提交状态可恢复"
                     else -> "正在生成卡片…"
                 }
+                minimumHeight = this@A2UICardHostView.minimumHeight
+                gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
                 setTextColor(muted)
                 textSize = 14f
-            })
+            }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
             return
         }
         val currentGeneration = generation
-        val view = A2UISurfaceView(context)
+        val view = A2UISurfaceView(context).apply { destroyOnDetach = !retainable }
         surface = view
         renderedIdentity = identity
+        trace { "surface.created" }
         val rpcEnabled = rpcModel != null && rpcSessionId.isNotEmpty() && card.status == "ready"
         if (rpcEnabled) rpcBinding = RendererBinding(UUID.randomUUID().toString(), rpcSessionId,
             card.id, card.surfaceId, card.revision)
@@ -256,7 +331,8 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
             view.setListener(object : A2UISurfaceViewListener {
                 override fun onError(message: String) {
                     post {
-                        if (generation == currentGeneration && isAttachedToWindow) {
+                        trace { "surface.error callbackGeneration=$currentGeneration accepted=${generation == currentGeneration && isAttachedToWindow}" }
+                        if (generation == currentGeneration) {
                             releaseSurface()
                             addView(TextView(context).apply {
                                 text = "卡片暂时无法显示，请重新连接恢复"
@@ -271,14 +347,14 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                     val clickedIdentity = Triple(clickedCard.id, clickedCard.surfaceId, clickedCard.revision)
                     val event = RendererCardAction(clickedCard.id, clickedCard.revision, surfaceId, tag, action, params)
                     post {
-                        if (generation == currentGeneration && isAttachedToWindow && renderedIdentity == clickedIdentity &&
+                        if (generation == currentGeneration && isAttachedToWindow && isShown && renderedIdentity == clickedIdentity &&
                             document?.id == event.cardId && document?.revision == event.baseCardRevision) {
                             this@A2UICardHostView.onAction?.invoke(event)
                         }
                     }
                 }
                 override fun onOpenUrl(url: String) {
-                    post { if (generation == currentGeneration) onOpenLink?.invoke(url) }
+                    post { if (generation == currentGeneration && isAttachedToWindow && isShown) onOpenLink?.invoke(url) }
                 }
             })
             if (rpcEnabled) A2UISurfaceView.registerCatalogFunction(
@@ -288,30 +364,37 @@ class A2UICardHostView(context: Context) : FrameLayout(context) {
                 allowedCallers = "rendererOrAgent",
                 hasLocalImplementation = true
             )
+            trace { "surface.init.begin" }
             view.init("""{"protocolVersion":"1.0","strictV10":true}""")
+            trace { "surface.replay.begin count=${card.replay.size}" }
             card.replay.forEach(view::writeStream)
+            trace { "surface.replay.submitted count=${card.replay.size}" }
             rpcBinding?.let { binding ->
                 installRpc(view, binding)
                 rpcModel?.attachRpcHost(this, binding)
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            trace { "surface.init.failed exception=${e.javaClass.simpleName}" }
             releaseSurface()
             addView(TextView(context).apply { text = "卡片初始化失败"; setTextColor(muted) })
         }
     }
 
     fun releaseSurface() {
+        trace { "surface.release.begin" }
         generation++
         rpcBinding?.let { rpcModel?.releaseRpcHost(it) }
         rpcBinding = null
         rpcReady = false
         rpcStatus = null
+        rpcDebugControls = null
         rpcButtons = emptyList()
         deferredRpcResponses.clear()
         surface?.rpcEnvelopeOutboundHandler = null
         surface?.destroy()
         surface = null
         renderedIdentity = null
+        waitingForRender = false
         removeAllViews()
     }
 }

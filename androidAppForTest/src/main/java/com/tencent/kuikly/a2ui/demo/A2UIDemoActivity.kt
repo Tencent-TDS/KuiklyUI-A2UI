@@ -114,6 +114,25 @@ class A2UIDemoActivity : AppCompatActivity() {
                 putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0")
             })
         })
+        contentLayout.addView(createSectionHeader("图表问题复现"))
+        for ((directory, title, description) in listOf(
+            Triple("original", "饼图原始复现（动画开启）", "完整回放原始 JSON：四项销售数据、240 高度、800ms 动画和中心 100%；不依赖后台"),
+            Triple("no_animation", "饼图单变量对照（动画关闭）", "只关闭动画，其余 JSON 完全相同；与原始复现页分开渲染")
+        )) {
+            contentLayout.addView(createDemoEntry(
+                title = title,
+                description = description,
+                iconText = "Pie",
+                color = "#3A6DF0"
+            ) {
+                startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
+                    putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_chart_repro/$directory")
+                    putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
+                    putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, title)
+                    putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "固定 JSON 回放")
+                })
+            })
+        }
         scrollView.addView(contentLayout)
         rootLayout.addView(scrollView)
 

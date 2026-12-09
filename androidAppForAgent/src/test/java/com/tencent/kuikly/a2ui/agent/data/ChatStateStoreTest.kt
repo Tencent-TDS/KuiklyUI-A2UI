@@ -9,7 +9,7 @@ import org.junit.Test
 class ChatStateStoreTest {
     private lateinit var store: ChatStateStore
     private fun snapshot() = JSONObject().put("sessionId", "session").put("lastEventId", 0)
-        .put("capabilities", JSONObject().put("id", "basic-v1").put("protocolVersion", "1.0"))
+        .put("capabilities", JSONObject().put("id", "basic-v1").put("protocolVersion", "1.0").put("catalogId", RendererProfile.BASIC.catalogId))
         .put("activeRunId", JSONObject.NULL).put("messages", JSONArray()).put("cards", JSONArray()).put("recentCardIds", JSONArray())
     private fun fixture(name: String): List<JSONObject> = javaClass.getResourceAsStream("/fixtures/$name.json")
         ?.bufferedReader()?.use { JSONObject(it.readText()).getJSONArray("messages").objects() } ?: error("Missing harness fixture: $name")

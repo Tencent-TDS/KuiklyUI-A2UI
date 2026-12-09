@@ -22,6 +22,10 @@ import java.util.UUID
 
 @RunWith(AndroidJUnit4::class)
 class NativeVideoSmokeTest {
+    @org.junit.After fun resetConnection() { clearExternalAgentTestConfig() }
+
+    @org.junit.Before fun isolateConnection() { disableExternalAgentForTest() }
+
     private val missingVideo get() = File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir,
         "missing-video-${UUID.randomUUID()}.mp4").toURI().toString()
 
@@ -35,7 +39,7 @@ class NativeVideoSmokeTest {
             lateinit var container: FrameLayout
             scenario.onActivity { activity ->
                 container = FrameLayout(activity)
-                host = A2UICardHostView(activity)
+                host = A2UICardHostView(activity).apply { retainSurfaceOnDetach = true }
                 host.bind(videoCard())
                 container.addView(host, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
                 activity.setContentView(container)

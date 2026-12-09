@@ -32,9 +32,26 @@ class AgentApiClientTest {
         val request = server.takeRequest(3, TimeUnit.SECONDS)!!
         val client = JSONObject(request.body.readUtf8()).getJSONObject("client")
         assertEquals("android", client.getString("platform"))
-        assertEquals("basic-v1", client.getString("profileId"))
+        assertEquals("kuikly-v1", client.getString("profileId"))
+        val ids = client.getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").getJSONArray("supportedCatalogIds")
+        assertEquals(setOf(RendererProfile.BASIC.catalogId, RendererProfile.KUIKLY.catalogId, RpcCall.CATALOG_ID),
+            (0 until ids.length()).map { ids.getString(it) }.toSet())
+        assertFalse(client.getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").has("inlineCatalogs"))
         assertEquals("test-only", request.getHeader("X-Demo-Header"))
     }
+    @Test fun presetBearerAuthIsSentToApiAndEventStream() = runBlocking {
+        api.close()
+        val config = AgentConnectionPresets(server.url("/").toString(), routes(), "synthetic-api-token").cloud()
+        api = AgentApiClient(config)
+        server.enqueue(MockResponse().setResponseCode(201).setBody("{\"sessionId\":\"session\"}"))
+        api.createSession()
+        assertEquals("Bearer synthetic-api-token", server.takeRequest(3, TimeUnit.SECONDS)!!.getHeader("Authorization"))
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(
+            "id: 1\nevent: message.created\ndata: {\"eventId\":1,\"type\":\"message.created\"}\n\n"))
+        withTimeout(3000) { api.events("session", 0) {}.take(1).toList() }
+        assertEquals("Bearer synthetic-api-token", server.takeRequest(3, TimeUnit.SECONDS)!!.getHeader("Authorization"))
+    }
+
     @Test fun submissionRetriesReuseSameIdempotencyKey() = runBlocking {
         repeat(2) { server.enqueue(MockResponse().setResponseCode(202).setBody("{\"runId\":\"run\"}")) }
         val body = JSONObject().put("operation", "create_card").put("prompt", "hello")
@@ -219,6 +236,36 @@ class AgentApiClientTest {
         try { withTimeout(5000) { api.events("session", 0) {}.toList() }; fail("Expected sync failure") }
         catch (_: SyncRequired) { }
     }
+    @Test fun htmlGatewayErrorsKeepHttpStatusAndRetryability() = runBlocking {
+        listOf(401, 404, 502).forEach { status ->
+            server.enqueue(MockResponse().setResponseCode(status).setBody("<html>gateway</html>"))
+            try { api.createSession(); fail("Expected HTTP failure") }
+            catch (e: AgentFailure) {
+                assertEquals(status, e.httpStatus)
+                assertEquals("HTTP_ERROR", e.code)
+                assertEquals(status >= 500, e.retryable)
+            }
+        }
+    }
+
+    @Test fun sseLoginPageAndHtmlGatewayRemainDistinguishable() = runBlocking {
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody("<html>login</html>"))
+        try { withTimeout(5000) { api.events("session", 0) {}.toList() }; fail("Expected MIME failure") }
+        catch (e: AgentFailure) { assertEquals(200, e.httpStatus); assertEquals("INVALID_SSE_CONTENT_TYPE", e.code) }
+        server.enqueue(MockResponse().setResponseCode(502).setBody("<html>unavailable</html>"))
+        try { withTimeout(5000) { api.events("session", 0) {}.toList() }; fail("Expected gateway failure") }
+        catch (e: AgentFailure) { assertEquals(502, e.httpStatus); assertTrue(e.retryable) }
+    }
+
+    @Test fun readonlyProbeNeverCreatesSessionOrTask() = runBlocking {
+        server.enqueue(MockResponse().setBody("{\"status\":\"ok\"}"))
+        server.enqueue(MockResponse().setResponseCode(404).setBody("{\"error\":{\"code\":\"NOT_FOUND\"}}"))
+        val result = api.probeConnection()
+        assertEquals(200, result.health.httpStatus)
+        assertEquals("TEST_SESSION_NOT_FOUND", result.auth.code)
+        repeat(2) { assertEquals("GET", server.takeRequest(3, TimeUnit.SECONDS)!!.method) }
+    }
+
     @Test fun validationRejectsCredentialsInUrl() {
         assertTrue(runCatching { AgentConnection("https://user:secret@example.com", routes()).validate(false) }.isFailure)
     }
@@ -287,7 +334,7 @@ class AgentApiClientTest {
         assertEquals("DELETE", server.takeRequest(3, TimeUnit.SECONDS)!!.method)
     }
 
-    @Test fun legacyConnectionGetsPublicRpcDefaultsAndSessionAdvertisesBothCatalogs() = runBlocking {
+    @Test fun connectionGetsPublicRpcDefaultsAndSessionAdvertisesImplementedCatalogs() = runBlocking {
         val legacy = JSONObject(routes()).apply { AgentConnection.DEFAULT_ROUTES.keys.filter { it != "actions" }.forEach { remove(it) } }
         val connection = AgentConnection(server.url("/").toString(), legacy.toString())
         connection.validate(true)
@@ -297,6 +344,7 @@ class AgentApiClientTest {
         api.createSession()
         val supported = JSONObject(server.takeRequest(3, TimeUnit.SECONDS)!!.body.readUtf8()).getJSONObject("client")
             .getJSONObject("a2uiRendererCapabilities").getJSONObject("1.0").getJSONArray("supportedCatalogIds")
-        assertEquals(2, supported.length()); assertEquals(RpcCall.CATALOG_ID, supported.getString(1))
+        assertEquals(setOf(RendererProfile.BASIC.catalogId, RendererProfile.KUIKLY.catalogId, RpcCall.CATALOG_ID),
+            (0 until supported.length()).map { supported.getString(it) }.toSet())
     }
 }

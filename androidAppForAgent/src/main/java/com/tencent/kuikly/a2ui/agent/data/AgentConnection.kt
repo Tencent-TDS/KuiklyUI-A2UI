@@ -9,6 +9,8 @@ data class AgentConnection(
     val headerName: String = "",
     val headerValue: String = ""
 ) {
+    override fun toString(): String = "AgentConnection(baseUrl=$baseUrl, headerName=$headerName, headerValue=[redacted])"
+
     fun validate(allowHttp: Boolean) {
         val url = baseUrl.toHttpUrlOrNull() ?: error("请输入有效的服务地址")
         require(url.username.isEmpty() && url.password.isEmpty() && url.query == null && url.fragment == null) {
@@ -30,7 +32,8 @@ data class AgentConnection(
 
     fun url(key: String, vararg parameters: Pair<String, String>): String {
         val routes = JSONObject(routesJson)
-        var route = if (!routes.has(key) && key in DEFAULT_ROUTES) DEFAULT_ROUTES.getValue(key) else routes.getString(key)
+        var route = if (key == "health") "/healthz"
+            else if (!routes.has(key) && key in DEFAULT_ROUTES) DEFAULT_ROUTES.getValue(key) else routes.getString(key)
         parameters.forEach { (name, value) ->
             require(value.matches(Regex("[A-Za-z0-9._:-]+"))) { "无效路径参数" }
             route = route.replace("{$name}", value)
