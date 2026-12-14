@@ -45,7 +45,7 @@
             "component": "MyA2UIView",
             "text": "Hello from MyA2UIView! 🎉",
             "styles": {
-              "color": "basic_text_primary"
+              "color": "text_primary"
             },
             "@catalogId": "custom_components_catalog_v1_0.json"
           }

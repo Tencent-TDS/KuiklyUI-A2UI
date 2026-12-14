@@ -210,7 +210,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
             fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
             "fontWeight" with A2UIRenderValues.fontWeight(props[if (header) "headerFontWeight" else "fontWeight"] ?: style["fontWeight"])
             letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
-            color(A2UIRenderValues.themedColor(props[if (header) "headerTextColor" else "color"] ?: style["color"] ?: "basic_text_primary", props))
+            color(A2UIRenderValues.themedColor(props[if (header) "headerTextColor" else "color"] ?: style["color"] ?: "text_primary", props))
         }
     }
 
@@ -231,7 +231,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         }
         rowViews.forEachIndexed { index, holder ->
             val row = rows.getOrNull(index) ?: return@forEachIndexed
-            val background = if (options.striped && index % 2 == 1) Color(options.stripeColor) else A2UIRenderValues.themedColor("basic_bg_primary", visualProps)
+            val background = if (options.striped && index % 2 == 1) Color(options.stripeColor) else A2UIRenderValues.themedColor("bg_primary", visualProps)
             holder.view.attr { height(currentOptions.rowHeight); backgroundColor(background) }
             holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row[cellIndex]); updateTextStyle(cell) }
         }

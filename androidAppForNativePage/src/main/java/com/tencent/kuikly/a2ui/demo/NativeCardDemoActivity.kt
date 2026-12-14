@@ -87,7 +87,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -122,7 +122,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_function_green",
+                            "color": "function_green",
                             "stop": 1.0
                           }
                         ]
@@ -154,7 +154,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "CA1836 · 国航",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -170,7 +170,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "status_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -183,7 +183,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "· 准点",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 12,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -224,7 +224,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "深圳",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 26,
                       "fontWeight": "bold",
                       "letterSpacing": 1,
@@ -237,7 +237,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "→",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 22,
                       "fontWeight": "normal",
                       "marginTop": 0,
@@ -249,7 +249,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "北京",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 26,
                       "fontWeight": "bold",
                       "letterSpacing": 1,
@@ -277,7 +277,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "SZX · T3",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 0,
@@ -289,7 +289,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "3 小时 05 分",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "letterSpacing": 0.3,
                       "marginTop": 0,
@@ -301,7 +301,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "PEK · T2",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 0,
@@ -335,7 +335,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "起飞",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 0,
@@ -347,7 +347,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "10:15",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 20,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -369,7 +369,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "到达",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 0,
@@ -381,7 +381,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "13:20",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 20,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -410,7 +410,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "gate_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 6,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -423,7 +423,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "登机口 B24",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -438,7 +438,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "seat_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 6,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -451,7 +451,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "座位 32A · 靠窗",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -493,7 +493,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -533,7 +533,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Divider",
                     "axis": "vertical",
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "width": 3,
                       "borderRadius": 2,
                       "marginLeft": 0,
@@ -570,7 +570,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "28",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 38,
                       "fontWeight": "bold",
                       "letterSpacing": -1,
@@ -583,7 +583,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "腊月初八",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 0,
@@ -623,7 +623,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -642,7 +642,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "早餐 · 与设计对齐",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 14,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -654,7 +654,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "08:30 – 09:15",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -680,7 +680,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -699,7 +699,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "Q1 路线图评审",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 14,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -711,7 +711,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "13:00 – 14:00 · 3 号会议室",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -734,7 +734,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -753,7 +753,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "团队站会",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 14,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -765,7 +765,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "15:30 – 16:00",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -798,7 +798,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "忽略",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -819,7 +819,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -856,7 +856,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -900,7 +900,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -939,7 +939,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "深圳 · 南山区",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -952,7 +952,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "更新于 10 分钟前",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -986,7 +986,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "15",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 64,
                       "fontWeight": "light",
                       "letterSpacing": -2,
@@ -999,7 +999,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 40,
                       "fontWeight": "light",
                       "marginTop": 6,
@@ -1024,7 +1024,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "最低",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 0,
@@ -1036,7 +1036,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "8°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 18,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1062,7 +1062,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "多云转晴",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1074,7 +1074,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": " · ",
                     "styles": {
-                      "color": "basic_divider_default",
+                      "color": "divider_default",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1085,7 +1085,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "东南风 3 级",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1117,7 +1117,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "today_temp"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -1130,7 +1130,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "今日",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 11,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -1153,7 +1153,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "15°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -1175,7 +1175,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "周二",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1196,7 +1196,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "17°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1218,7 +1218,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "周三",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1239,7 +1239,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "12°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1261,7 +1261,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "周四",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1282,7 +1282,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "14°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1304,7 +1304,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "周五",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -1325,7 +1325,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "18°",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1361,7 +1361,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1392,7 +1392,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_function_orange",
+                            "color": "function_orange",
                             "stop": 1.0
                           }
                         ]
@@ -1441,10 +1441,10 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "新品",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 11,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -1460,10 +1460,10 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "畅销",
                     "styles": {
-                      "color": "basic_function_orange",
+                      "color": "function_orange",
                       "fontSize": 11,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -1478,7 +1478,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "XxxWave Pro 无线降噪耳机",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -1491,7 +1491,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "40 小时续航 · 空间音频 · 极致降噪",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -1526,7 +1526,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥",
                     "styles": {
-                      "color": "basic_function_red",
+                      "color": "function_red",
                       "fontSize": 14,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -1539,7 +1539,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "899",
                     "styles": {
-                      "color": "basic_function_red",
+                      "color": "function_red",
                       "fontSize": 24,
                       "fontWeight": "bold",
                       "letterSpacing": -0.5,
@@ -1552,7 +1552,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥1299",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 4,
@@ -1565,7 +1565,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "仅剩 12 件",
                     "styles": {
-                      "color": "basic_function_orange",
+                      "color": "function_orange",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -1598,7 +1598,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -1635,7 +1635,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1667,7 +1667,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_function_red",
+                            "color": "function_red",
                             "stop": 1.0
                           }
                         ]
@@ -1718,7 +1718,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "星野 · 单曲",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -1743,7 +1743,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "01:23",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 10,
                       "marginTop": 0,
                       "marginBottom": 0,
@@ -1760,7 +1760,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     ],
                     "styles": {
                       "height": 3,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 2,
                       "flexGrow": 1
                     }
@@ -1773,7 +1773,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 90,
                       "height": 3,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 2
                     }
                   },
@@ -1792,7 +1792,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "03:42",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 10,
                       "marginTop": 0,
                       "marginBottom": 0,
@@ -1839,7 +1839,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "paddingLeft": 4,
                       "paddingRight": 4,
                       "paddingTop": 2,
@@ -1853,7 +1853,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "▶",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -1874,7 +1874,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -1909,7 +1909,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "paddingLeft": 4,
                       "paddingRight": 4,
                       "paddingTop": 2,
@@ -1945,7 +1945,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1972,7 +1972,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 22,
                       "height": 22,
                       "borderRadius": 6,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -2005,7 +2005,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "完成 Q1 季度汇报 PPT",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 15,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -2017,7 +2017,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "截止 · 明天 18:00 · 项目组",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -2032,7 +2032,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "priority_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -2046,7 +2046,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "高优",
                     "styles": {
-                      "color": "basic_function_red",
+                      "color": "function_red",
                       "fontSize": 11,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -2081,7 +2081,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2112,7 +2112,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_function_green",
+                            "color": "function_green",
                             "stop": 1.0
                           }
                         ]
@@ -2130,7 +2130,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 64,
                       "height": 64,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "marginTop": 36
                     }
@@ -2168,7 +2168,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "林明明",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 18,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -2181,7 +2181,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "@mingming · 产品设计师",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -2192,7 +2192,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "专注移动端交互体验，探索 AI 与工具的边界。",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "marginTop": 8,
                       "marginBottom": 0,
@@ -2228,7 +2228,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "1.2k",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -2240,7 +2240,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "作品",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2260,7 +2260,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "38.5k",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -2272,7 +2272,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "粉丝",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2292,7 +2292,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "286",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -2304,7 +2304,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "关注",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2336,7 +2336,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -2373,7 +2373,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 16,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2400,7 +2400,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 52,
                       "height": 52,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "marginTop": 0,
                       "marginBottom": 10
@@ -2411,7 +2411,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "✓",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 30,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -2423,7 +2423,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "支付成功",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 19,
                       "fontWeight": "bold",
                       "letterSpacing": 0.5,
@@ -2436,7 +2436,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "感谢您的购买，订单已提交",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "marginTop": 4,
                       "marginBottom": 10,
@@ -2453,7 +2453,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "row_time"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -2478,7 +2478,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "支付金额",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2489,7 +2489,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥ 328.00",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 14,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -2515,7 +2515,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "订单号",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2526,7 +2526,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "20260909·A17F92",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2551,7 +2551,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "支付时间",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2562,7 +2562,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "09-09 12:18",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2594,7 +2594,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -2631,7 +2631,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2670,7 +2670,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 28,
                       "height": 28,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "marginRight": 8
                     }
@@ -2700,7 +2700,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "陈文 · 产品",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 2
@@ -2714,7 +2714,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "bubble_in_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 12,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -2727,7 +2727,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "新版本原型评审时间调整到明天 10 点，方便吗？",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2738,7 +2738,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "12:16",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 10,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -2774,7 +2774,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "bubble_out_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 12,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -2798,7 +2798,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "12:17 · 已读",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 10,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -2826,7 +2826,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 6,
                       "height": 6,
                       "borderRadius": 3,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "marginRight": 6
                     }
                   },
@@ -2835,7 +2835,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "陈文正在输入…",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2868,7 +2868,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2918,7 +2918,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "北山咖啡 · 外带",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 15,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -2931,7 +2931,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "订单 #2451 · 预计 12:30 完成",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -2970,7 +2970,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "燕麦拿铁 (大) × 1",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -2981,7 +2981,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥ 32",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3006,7 +3006,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "美式 (中·冰) × 1",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3017,7 +3017,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥ 22",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3042,7 +3042,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "手工可颂 × 2",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3053,7 +3053,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥ 28",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3086,7 +3086,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "合计",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3097,7 +3097,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "¥ 82.00",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 17,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3130,7 +3130,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -3167,7 +3167,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3197,7 +3197,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-right",
                         "colorStops": [
                           {
-                            "color": "basic_text_primary",
+                            "color": "text_primary",
                             "stop": 0.0
                           },
                           {
@@ -3219,7 +3219,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 56,
                       "height": 56,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 12,
                       "marginRight": 12
                     }
@@ -3229,7 +3229,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "23",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 30,
                       "fontWeight": "bold",
                       "letterSpacing": -1,
@@ -3302,7 +3302,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "28.4",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 19,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3314,7 +3314,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "得分",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 2,
@@ -3335,7 +3335,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "7.8",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 19,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3347,7 +3347,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "篮板",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 2,
@@ -3368,7 +3368,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "6.2",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 19,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3380,7 +3380,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "助攻",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 2,
@@ -3401,7 +3401,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "48.2%",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 19,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3413,7 +3413,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "命中率",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 0.5,
                       "marginTop": 2,
@@ -3447,7 +3447,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3477,7 +3477,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "钱包总资产",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "letterSpacing": 1,
                       "marginTop": 0,
@@ -3489,7 +3489,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "👁",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 14,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -3540,7 +3540,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": ".52",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 18,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -3553,7 +3553,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "较昨日 +¥ 84.30 · 更新于 5 分钟前",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 11,
                       "marginTop": 4,
                       "marginBottom": 10
@@ -3574,7 +3574,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "充值",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -3595,7 +3595,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -3633,7 +3633,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -3671,7 +3671,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3720,7 +3720,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "晨间跑步",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -3733,7 +3733,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "沙河绿道 · 心率区间 3",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -3772,7 +3772,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "6.28",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 22,
                       "fontWeight": "bold",
                       "letterSpacing": -0.5,
@@ -3785,7 +3785,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "公里",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 2,
@@ -3806,7 +3806,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "38'12″",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 22,
                       "fontWeight": "bold",
                       "letterSpacing": -0.5,
@@ -3819,7 +3819,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "时长",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 2,
@@ -3840,7 +3840,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "482",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 22,
                       "fontWeight": "bold",
                       "letterSpacing": -0.5,
@@ -3853,7 +3853,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "千卡",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "letterSpacing": 1,
                       "marginTop": 2,
@@ -3865,7 +3865,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "09 月 09 日 06:18 · 天气晴 · 22°",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 10,
                       "marginBottom": 0,
@@ -3899,7 +3899,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3926,11 +3926,11 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-bottom-right",
                         "colorStops": [
                           {
-                            "color": "basic_function_blue",
+                            "color": "function_blue",
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_function_red",
+                            "color": "function_red",
                             "stop": 1.0
                           }
                         ]
@@ -3949,7 +3949,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "open_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -3962,7 +3962,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "营业中",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 11,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -3992,7 +3992,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "好吃火锅店",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 17,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -4005,7 +4005,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "中餐 · 火锅 · ¥¥¥",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -4031,7 +4031,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "★",
                     "styles": {
-                      "color": "basic_function_orange",
+                      "color": "function_orange",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0,
@@ -4043,7 +4043,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "4.7",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4055,7 +4055,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": " · ",
                     "styles": {
-                      "color": "basic_divider_default",
+                      "color": "divider_default",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4066,7 +4066,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "1.2 km · 步行 15 分钟",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4077,7 +4077,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "📍 沙河路 128 号 · 山水人家 3 楼",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 6,
                       "marginBottom": 0
@@ -4110,7 +4110,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -4141,7 +4141,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "📦 快鸟速运",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 15,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -4157,7 +4157,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "stage_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -4170,7 +4170,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "派送中",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 11,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -4183,7 +4183,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "运单 SF1082849017GD",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "letterSpacing": 0.5,
                       "marginTop": 6,
@@ -4230,7 +4230,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4248,7 +4248,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "快递员正在派送中",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 13,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -4260,7 +4260,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "09-09 11:52 · 联系电话 138****2314",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4288,7 +4288,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4306,7 +4306,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "到达苏州区分拣中心",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4317,7 +4317,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "09-09 06:14",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4341,7 +4341,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4359,7 +4359,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "上海转运中心已发出",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 13,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4370,7 +4370,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "09-08 21:37",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4381,7 +4381,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "预计今日 13:30 前送达",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "marginTop": 8,
@@ -4499,7 +4499,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 36,
                       "height": 26,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 5,
                       "marginRight": 10
                     }
@@ -4634,7 +4634,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 16,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -4655,7 +4655,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "👟 今日步数",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "letterSpacing": 1,
@@ -4668,7 +4668,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "8,342",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 42,
                       "fontWeight": "bold",
                       "letterSpacing": -1,
@@ -4694,7 +4694,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "目标 10,000 步 · ",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -4705,7 +4705,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "83%",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 12,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4721,7 +4721,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     ],
                     "styles": {
                       "height": 8,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "marginTop": 0,
                       "marginBottom": 12
@@ -4735,7 +4735,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 210,
                       "height": 8,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4
                     }
                   },
@@ -4764,7 +4764,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "5.8",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4776,7 +4776,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "公里",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -4796,7 +4796,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "312",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4808,7 +4808,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "千卡",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -4828,7 +4828,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "68",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4840,7 +4840,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "活跃分钟",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -4873,7 +4873,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -4892,7 +4892,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "月度活跃用户",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 12,
                       "letterSpacing": 1,
                       "marginTop": 0,
@@ -4917,7 +4917,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "128.4",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 30,
                       "fontWeight": "bold",
                       "letterSpacing": -0.5,
@@ -4930,7 +4930,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "万",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 15,
                       "fontWeight": "medium",
                       "marginTop": 0,
@@ -4957,7 +4957,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "▲",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0,
@@ -4969,7 +4969,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "12.4%",
                     "styles": {
-                      "color": "basic_function_green",
+                      "color": "function_green",
                       "fontSize": 13,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -4981,7 +4981,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "  较上月",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 12,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -5019,7 +5019,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-bottom-right",
                         "colorStops": [
                           {
-                            "color": "basic_function_blue",
+                            "color": "function_blue",
                             "stop": 0.0
                           },
                           {
@@ -5077,7 +5077,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_day_l"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5120,7 +5120,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_hour_l"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5163,7 +5163,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_min_l"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5206,7 +5206,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_sec_l"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5277,7 +5277,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -5307,7 +5307,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-bottom-right",
                         "colorStops": [
                           {
-                            "color": "basic_function_red",
+                            "color": "function_red",
                             "stop": 0.0
                           },
                           {
@@ -5349,7 +5349,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "星海之上",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 16,
                       "fontWeight": "bold",
                       "letterSpacing": 0.3,
@@ -5362,7 +5362,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "科幻 · 冒险 · 2026 · 128 分钟",
                     "styles": {
-                      "color": "basic_text_secondary",
+                      "color": "text_secondary",
                       "fontSize": 11,
                       "marginTop": 2,
                       "marginBottom": 0
@@ -5387,7 +5387,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "★",
                     "styles": {
-                      "color": "basic_function_orange",
+                      "color": "function_orange",
                       "fontSize": 14,
                       "marginTop": 0,
                       "marginBottom": 0,
@@ -5399,7 +5399,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "8.9",
                     "styles": {
-                      "color": "basic_function_orange",
+                      "color": "function_orange",
                       "fontSize": 15,
                       "fontWeight": "bold",
                       "marginTop": 0,
@@ -5411,7 +5411,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "  / 12.4 万人评价",
                     "styles": {
-                      "color": "basic_text_tertiary",
+                      "color": "text_tertiary",
                       "fontSize": 11,
                       "marginTop": 0,
                       "marginBottom": 0
@@ -5422,7 +5422,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "孤船启航，星河深处，一次关于回家的告别。",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 12,
                       "marginTop": 6,
                       "marginBottom": 0
@@ -5446,10 +5446,10 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "IMAX",
                     "styles": {
-                      "color": "basic_text_primary",
+                      "color": "text_primary",
                       "fontSize": 10,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -5465,10 +5465,10 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "🔥 热映",
                     "styles": {
-                      "color": "basic_function_red",
+                      "color": "function_red",
                       "fontSize": 10,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,

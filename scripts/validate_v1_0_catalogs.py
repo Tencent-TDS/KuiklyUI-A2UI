@@ -73,7 +73,7 @@ def close_style_objects(node) -> None:
 
 COLOR_TOKEN_PATTERN = "^[a-z][a-z0-9_]*$"
 COLOR_TOKEN_DESCRIPTION = "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-COLOR_TOKEN_INSTRUCTIONS = "Theme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses basic_bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration."
+COLOR_TOKEN_INSTRUCTIONS = "Theme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration."
 
 
 def token_only_colors(node) -> None:

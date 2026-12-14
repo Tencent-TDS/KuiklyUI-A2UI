@@ -167,13 +167,13 @@ internal fun A2UIComponentProjection.fieldLabelThemeProps(text: String): Map<Str
     withNormalizedColors(textThemeProps("field_label") + mapOf("text" to text, "marginBottom" to theme.shape("field_label_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.errorThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("field_hint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("field_hint_gap"), "marginTop" to theme.shape("field_hint_gap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("field_hint") + mapOf("color" to theme.color("function_red"), "marginLeft" to theme.shape("field_hint_gap"), "marginTop" to theme.shape("field_hint_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.choiceIconThemeProps(selected: Boolean): Map<String, Any?> =
     withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("check_box_size"), "color" to theme.color(if (selected) "choice_selected_bg" else "choice_unselected_border"), "marginRight" to theme.shape("check_box_label_gap")))
 
 internal fun A2UIComponentProjection.choiceSearchThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("text_field_min_height"), "borderRadius" to theme.shape("text_field_corner_radius").toString(), "border" to themeBorder("input_border"), "backgroundColor" to theme.color("input_bg"), "placeholderColor" to theme.color("basic_text_tertiary"), "paddingLeft" to theme.shape("text_field_padding_horizontal"), "paddingRight" to theme.shape("text_field_padding_horizontal"), "paddingTop" to theme.shape("text_field_padding_vertical"), "paddingBottom" to theme.shape("text_field_padding_vertical"), "marginBottom" to theme.shape("choice_chip_gap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("text_field_min_height"), "borderRadius" to theme.shape("text_field_corner_radius").toString(), "border" to themeBorder("input_border"), "backgroundColor" to theme.color("input_bg"), "placeholderColor" to theme.color("text_tertiary"), "paddingLeft" to theme.shape("text_field_padding_horizontal"), "paddingRight" to theme.shape("text_field_padding_horizontal"), "paddingTop" to theme.shape("text_field_padding_vertical"), "paddingBottom" to theme.shape("text_field_padding_vertical"), "marginBottom" to theme.shape("choice_chip_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.themeColorWithOpacity(token: String, opacity: Float): String {
     val hex = theme.color(token).removePrefix("#")
@@ -253,7 +253,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
     val parentId = renderedId?.let { childToParentCache[it] ?: getOriginalParentId(it) }
     val parent = parentId?.let { idToOriginalDef[it] ?: idToOriginalDef[getOriginalComponentId(it)] }
     val parentType = parent?.get("component") as? String
-    props["backgroundColor"] = if (parentType == "Button") "#00000000" else theme.color("basic_bg_primary")
+    props["backgroundColor"] = if (parentType == "Button") "#00000000" else theme.color("bg_primary")
     if (componentType !in setOf("Row", "Column", "List", "Tabs", "Modal")) {
         props["margin"] = if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leaf_margin")
     }
@@ -268,7 +268,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props["borderRadius"] = theme.shape("card_corner_radius").toString()
             props["padding"] = theme.shape("card_padding")
             props["gap"] = theme.shape("card_content_spacing")
-            props["backgroundColor"] = theme.color("basic_bg_primary")
+            props["backgroundColor"] = theme.color("bg_primary")
             props["border"] = themeBorder("card_border", theme.shape("card_border_width"))
             val opacity = theme.shape(if (com.tencent.kuikly.a2ui.theme.A2UITheme.mode == "dark") "card_shadow_opacity_dark" else "card_shadow_opacity_light")
             props["boxShadow"] = if (opacity == 0f) null else "${theme.shape("card_shadow_offset_x")} ${theme.shape("card_shadow_offset_y")} ${theme.shape("card_shadow_radius")} ${hexToKuiklyColor(themeColorWithOpacity("card_shadow", opacity))} 0"
@@ -295,15 +295,15 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props.remove("minHeight")
             props["backgroundColor"] = theme.color(when (variant) {
                 "primary" -> "button_primary"
-                "borderless" -> "basic_transparent"
+                "borderless" -> "transparent"
                 else -> "button_gray"
             })
             props.remove("borderWidth")
             props.remove("borderColor")
-            props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "basic_transparent", if (variant == "default") theme.shape("button_border_width") else 0f)
+            props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "transparent", if (variant == "default") theme.shape("button_border_width") else 0f)
         }
         "Divider" -> {
-            props["backgroundColor"] = theme.color("basic_divider_default")
+            props["backgroundColor"] = theme.color("divider_default")
             props["margin"] = 0f
             if ((definition["axis"] as? String ?: "horizontal") == "horizontal") {
                 props["height"] = theme.shape("divider_thickness")
@@ -318,7 +318,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         }
         "TextField" -> {
             props.putAll(textThemeProps("input"))
-            props["placeholderColor"] = theme.color("basic_text_tertiary")
+            props["placeholderColor"] = theme.color("text_tertiary")
             props["backgroundColor"] = theme.color("input_bg")
             props["border"] = themeBorder("input_border", theme.shape("text_field_border_width"))
             if (definition["variant"] == "longText") {
@@ -360,7 +360,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props["width"] = theme.shape("icon_size")
             if (A2UIComponentMapper.isIconRenderedAsImage()) props["height"] = theme.shape("icon_size")
             else props["fontSize"] = theme.shape("icon_glyph_size")
-            props["color"] = if (parentType == "Button") buttonTitleColor(parent?.get("variant") as? String ?: "default") else theme.color("basic_text_secondary")
+            props["color"] = if (parentType == "Button") buttonTitleColor(parent?.get("variant") as? String ?: "default") else theme.color("text_secondary")
         }
         "Image" -> {
             val variant = definition["variant"] as? String ?: "mediumFeature"
@@ -398,12 +398,12 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         "Chart" -> props["height"] = theme.shape("chart_height")
         "Video" -> {
             props["height"] = theme.shape("video_height")
-            props["backgroundColor"] = theme.color("basic_bg_primary")
+            props["backgroundColor"] = theme.color("bg_primary")
         }
         "AudioPlayer" -> {
             props["height"] = theme.shape("audio_height")
-            props["backgroundColor"] = theme.color("basic_bg_primary")
-            props["color"] = theme.color("basic_text_primary")
+            props["backgroundColor"] = theme.color("bg_primary")
+            props["color"] = theme.color("text_primary")
         }
     }
 }
@@ -553,7 +553,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // can further stretch this to the actual Row height after layout via the
                 // __verticalDividerFollowParent hook.
                 val axis = compMap["axis"] as? String ?: "horizontal"
-                props["backgroundColor"] = theme.color("basic_divider_default")
+                props["backgroundColor"] = theme.color("divider_default")
                 if (axis == "horizontal") {
                     props["height"] = theme.shape("divider_thickness")
                     props["alignSelf"] = "stretch"
@@ -1032,7 +1032,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 props["__checkError"] = errorMessage
                 // Set border color based on check result
                 if (errorMessage != null) {
-                    props["border"] = themeBorder("basic_function_red")
+                    props["border"] = themeBorder("function_red")
                 }
             }
         }
@@ -1068,7 +1068,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             props["__checkError"] = errorMessage
             // Set border color based on check result
             if (errorMessage != null) {
-                props["border"] = themeBorder("basic_function_red")
+                props["border"] = themeBorder("function_red")
             }
         }
 
@@ -1469,7 +1469,7 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                 // the parent Row's actual height after layout via the marker prop.
                 val originalId = getOriginalComponentId(instanceId)
                 val axis = idToOriginalDef[originalId]?.get("axis") as? String ?: "horizontal"
-                props["backgroundColor"] = theme.color("basic_divider_default")
+                props["backgroundColor"] = theme.color("divider_default")
                 if (axis == "horizontal") {
                     props["height"] = theme.shape("divider_thickness")
                     props["alignSelf"] = "stretch"

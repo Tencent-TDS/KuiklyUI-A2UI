@@ -65,7 +65,7 @@ internal fun A2UIComponentProjection.buildChoiceChipProps(isSelected: Boolean): 
         props["marginRight"] = theme.shape("choice_chip_gap")
         props["marginBottom"] = theme.shape("choice_chip_gap")
         props["backgroundColor"] = theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_bg")
-        props["border"] = themeBorder(if (isSelected) "basic_transparent" else "choice_unselected_border", if (isSelected) 0f else 1f)
+        props["border"] = themeBorder(if (isSelected) "transparent" else "choice_unselected_border", if (isSelected) 0f else 1f)
         normalizeColorFieldsInPlace(props)
         return props
     }
@@ -354,7 +354,7 @@ internal fun A2UIComponentProjection.buildTabTrackProps(): Map<String, Any?> = w
     "alignSelf" to "stretch",
     "alignItems" to "center",
     "height" to if (segmentedTabs()) theme.shape("tabs_height") else Float.NaN,
-    "backgroundColor" to theme.color(if (segmentedTabs()) "tabs_track" else "basic_transparent"),
+    "backgroundColor" to theme.color(if (segmentedTabs()) "tabs_track" else "transparent"),
     "borderRadius" to if (segmentedTabs()) theme.shape("tabs_track_corner_radius").toString() else "0",
     "padding" to if (segmentedTabs()) theme.shape("tabs_track_padding") else 0f,
     "gap" to 0f
@@ -373,7 +373,7 @@ internal fun A2UIComponentProjection.buildTabHeaderProps(isSelected: Boolean = f
             "paddingTop" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_top"),
             "paddingBottom" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_bottom"),
             "borderRadius" to if (segmentedTabs()) theme.shape("tabs_pill_corner_radius").toString() else "0",
-            "backgroundColor" to theme.color(if (segmentedTabs() && isSelected) "tabs_selected_bg" else "basic_transparent"),
+            "backgroundColor" to theme.color(if (segmentedTabs() && isSelected) "tabs_selected_bg" else "transparent"),
             "touchEnable" to 1
         ))
     }
@@ -391,7 +391,7 @@ internal fun A2UIComponentProjection.buildTabUnderlineProps(isSelected: Boolean)
             "alignSelf" to "stretch",
             "marginTop" to if (segmentedTabs()) 0f else theme.shape("tabs_indicator_spacing"),
             "height" to if (segmentedTabs()) 0f else theme.shape("tabs_indicator_height"),
-            "backgroundColor" to theme.color(if (isSelected && !segmentedTabs()) "brand_primary" else "basic_transparent")
+            "backgroundColor" to theme.color(if (isSelected && !segmentedTabs()) "brand_primary" else "transparent")
         ))
     }
 
@@ -488,14 +488,14 @@ internal fun A2UIComponentProjection.modalBackdropThemeProps(): Map<String, Any?
 ))
 
 internal fun A2UIComponentProjection.modalDialogThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "backgroundColor" to theme.color("basic_bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
+    "__theme" to theme, "backgroundColor" to theme.color("bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
     "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
     "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
     "minHeight" to theme.shape("modal_min_height")
 ))
 
 internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "fontSize" to theme.shape("modal_close_size"), "color" to theme.color("basic_text_secondary"),
+    "__theme" to theme, "fontSize" to theme.shape("modal_close_size"), "color" to theme.color("text_secondary"),
     "paddingLeft" to theme.shape("modal_close_padding_left"), "paddingRight" to theme.shape("modal_close_padding"),
     "paddingTop" to theme.shape("modal_close_padding"), "paddingBottom" to theme.shape("modal_close_padding")
 ))

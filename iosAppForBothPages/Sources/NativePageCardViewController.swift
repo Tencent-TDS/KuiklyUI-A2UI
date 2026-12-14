@@ -54,7 +54,7 @@ class NativePageCardViewController: UIViewController {
                 "direction": "to-bottom",
                 "colorStops": [
                   {
-                    "color": "basic_function_blue",
+                    "color": "function_blue",
                     "stop": 0.0
                   },
                   {
@@ -207,7 +207,7 @@ class NativePageCardViewController: UIViewController {
               "humText"
             ],
             "styles": {
-              "backgroundColor": "basic_bg_primary",
+              "backgroundColor": "bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -247,7 +247,7 @@ class NativePageCardViewController: UIViewController {
               "windText"
             ],
             "styles": {
-              "backgroundColor": "basic_bg_primary",
+              "backgroundColor": "bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -286,7 +286,7 @@ class NativePageCardViewController: UIViewController {
               "aqiText"
             ],
             "styles": {
-              "backgroundColor": "basic_bg_primary",
+              "backgroundColor": "bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,

@@ -248,7 +248,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
   "styles": {
     "padding": 16,
     "borderRadius": 12,
-    "boxShadow": { "offsetX": 0, "offsetY": 4, "radius": 12, "color": "basic_text_tertiary" }
+    "boxShadow": { "offsetX": 0, "offsetY": 4, "radius": 12, "color": "text_tertiary" }
   }
 }
 ```

@@ -55,12 +55,12 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 项目尚未正式发布，直接更新现有 Kuikly Catalog，不更换 catalogId；官方协议快照和原 18 个基础组件属性保持不变，只有固定卡片增加的 `styles` 例外。
 
 - 主题只通过客户端默认／surface 接口设置，A2UI JSON 不携带主题定义、排版角色、shape 字段或图表调色板。
-- 固定卡片只在 `styles` 中使用颜色 token；所有 `styles.backgroundColor` 统一为 `basic_bg_primary`。颜色、边框、阴影和渐变 stop 的 token 均在该 styles 对象内部。
+- 固定卡片只在 `styles` 中使用颜色 token；所有 `styles.backgroundColor` 统一为 `bg_primary`。颜色、边框、阴影和渐变 stop 的 token 均在该 styles 对象内部。
 - AI 生成的创建、更新、替换和修复结果不得包含 `styles`，包括空对象；通过生成验收层拒绝，不影响固定卡片恢复。仅修改 Prompt 不足以保证此规则。
 - Chart 的切片、系列、点、雷达系列不得有 `color`；Table options 不再提供 `headerBackgroundColor`／`stripeColor`，自定义组件不再提供 `textColor`。绑定目标按相同视觉字段约束检查，不扫描普通文本或无关业务数据。
 - 图表前 10 项按顺序使用 `chart_series_1`～`chart_series_10`；第 11 项及以后全部使用 `chart_series_others`，不循环。pie／doughnut 按切片，line／area／bar／scatter／radar 按系列；点继承系列颜色。
 - 固定 styles 内颜色按绑定求值 → token 查找 → 当前模式颜色 → 平台转换／结构序列化处理。渐变和阴影只使用结构对象；边框可以使用 `1 solid card_border` 简写。
-- `basic_bg_primary` 是所有组件的通用默认背景，组件已有独立状态背景可以覆盖；宿主 root、按钮内辅助绘制层及技术清除操作保持透明，避免反复叠绘。内部 renderer 的最终颜色不属于服务端 A2UI 属性。
+- `bg_primary` 是所有组件的通用默认背景，组件已有独立状态背景可以覆盖；宿主 root、按钮内辅助绘制层及技术清除操作保持透明，避免反复叠绘。内部 renderer 的最终颜色不属于服务端 A2UI 属性。
 - 对未知 token 或不允许的源视觉字段输出诊断，不静默删除后继续提交。
 
 ## 4. 全部颜色 token 中文说明
@@ -69,18 +69,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 | Token | 中文解释 | 消费位置与说明 |
 |---|---|---|
-| `basic_bg_primary` | 所有组件的通用默认背景 | 只由客户端设置，固定 demo 的 styles.backgroundColor 使用此名；宿主 root 保持透明 |
-| `basic_divider_default` | 默认分割线色 | Divider、图表网格 |
-| `basic_divider_soft` | 柔和／次级分割线色 | 图表坐标轴、业务次级分隔 |
-| `basic_function_blue` | 信息／提示状态色 | 业务状态，当前无统一信息组件 |
-| `basic_function_green` | 成功／正向状态色 | 业务状态，当前无统一成功组件 |
-| `basic_function_orange` | 警告／提醒状态色 | 业务状态，当前无统一警告组件 |
-| `basic_function_red` | 错误／危险状态色 | 校验提示和错误边框 |
-| `basic_text_link` | 链接文字色 | Markdown 链接 |
-| `basic_text_primary` | 主要文字色 | 正文、标题、输入值、表单 label 等 |
-| `basic_text_secondary` | 次要文字色 | 辅助文字、图标、图表图例等 |
-| `basic_text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
-| `basic_transparent` | 完全透明色 | 无背景、清除边框／阴影等 |
+| `bg_primary` | 所有组件的通用默认背景 | 只由客户端设置，固定 demo 的 styles.backgroundColor 使用此名；宿主 root 保持透明 |
 | `brand_primary` | 品牌主色／通用选中强调色 | Slider 进度、CheckBox 选中色；不替代主按钮专属色 |
 | `button_borderless_title` | 无边框按钮标题色 | borderless Button |
 | `button_gray` | 灰色／次级按钮背景 | default Button，仅代表背景 |
@@ -107,6 +96,12 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `choice_unselected_bg` | 未选中选项背景色 | ChoicePicker 未选中 chip |
 | `choice_unselected_border` | 未选中选项边框色 | ChoicePicker outline / 标记 |
 | `choice_unselected_title` | 未选中选项文字色 | ChoicePicker 普通标题 |
+| `divider_default` | 默认分割线色 | Divider、图表网格 |
+| `divider_soft` | 柔和／次级分割线色 | 图表坐标轴、业务次级分隔 |
+| `function_blue` | 信息／提示状态色 | 业务状态，当前无统一信息组件 |
+| `function_green` | 成功／正向状态色 | 业务状态，当前无统一成功组件 |
+| `function_orange` | 警告／提醒状态色 | 业务状态，当前无统一警告组件 |
+| `function_red` | 错误／危险状态色 | 校验提示和错误边框 |
 | `input_bg` | 输入框背景色 | TextField、DateTimeInput、选项搜索 |
 | `input_border` | 默认输入边框色 | 输入框及选项搜索 |
 | `input_border_focus` | 输入聚焦边框色 | 预留聚焦态角色，宿主需提供完整聚焦事件消费 |
@@ -121,6 +116,11 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `tabs_selected_title` | 选中 Tab 标题色 | Tabs 两种样式 |
 | `tabs_track` | 胶囊 Tabs 轨道背景 | `segmented` 样式；下划线样式不用轨道 |
 | `tabs_unselected_title` | 未选中 Tab 标题色 | Tabs 两种样式 |
+| `text_link` | 链接文字色 | Markdown 链接 |
+| `text_primary` | 主要文字色 | 正文、标题、输入值、表单 label 等 |
+| `text_secondary` | 次要文字色 | 辅助文字、图标、图表图例等 |
+| `text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
+| `transparent` | 完全透明色 | 无背景、清除边框／阴影等 |
 
 图表第 1～6 项保持原调色板的配色关系；第 7～10 项与 others 的工程默认值复用已有设计色，客户端可统一替换，不能视为已确认的新配色设计。
 
@@ -143,22 +143,22 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 | Token | 中文解释 | 默认字号 / 行高 / 字重 | 默认颜色 token |
 |---|---|---|---|
-| `body` | 正文 | 11 / 17.05 / 400 | `basic_text_primary` |
-| `caption` | 说明／注释 | 9 / 13.95 / 400 | `basic_text_primary` |
-| `chart_legend` | 图表图例 | 9 / 13.95 / 400 | `basic_text_secondary` |
-| `chart_title` | 图表标题 | 13 / 20.15 / 600 | `basic_text_primary` |
+| `body` | 正文 | 11 / 17.05 / 400 | `text_primary` |
+| `caption` | 说明／注释 | 9 / 13.95 / 400 | `text_primary` |
+| `chart_legend` | 图表图例 | 9 / 13.95 / 400 | `text_secondary` |
+| `chart_title` | 图表标题 | 13 / 20.15 / 600 | `text_primary` |
 | `code` | Markdown 代码样式 | 11 / 17.05 / 400 | `markdown_code_text` |
-| `field_hint` | 表单校验提示 | 9 / 13.95 / 400 | `basic_function_red` |
-| `field_label` | 表单持久标签 | 11 / 17.05 / 400 | `basic_text_primary` |
-| `h1` | 一级标题 | 45 / 45 / 400 | `basic_text_primary` |
-| `h2` | 二级标题 | 25 / 25 / 400 | `basic_text_primary` |
-| `h3` | 三级标题 | 19 / 19 / 400 | `basic_text_primary` |
-| `h4` | 四级标题 | 13 / 20.15 / 400 | `basic_text_primary` |
-| `h5` | 五级标题 | 10 / 15.5 / 400 | `basic_text_primary` |
-| `h6` | 六级 Markdown 标题 | 9 / 13.95 / 400 | `basic_text_primary` |
-| `input` | 输入值样式 | 11 / 17.05 / 400 | `basic_text_primary` |
-| `table_cell` | 表格单元格文字 | 11 / 17.05 / 400 | `basic_text_primary` |
-| `table_header` | 表格表头文字 | 11 / 17.05 / 600 | `basic_text_primary` |
+| `field_hint` | 表单校验提示 | 9 / 13.95 / 400 | `function_red` |
+| `field_label` | 表单持久标签 | 11 / 17.05 / 400 | `text_primary` |
+| `h1` | 一级标题 | 45 / 45 / 400 | `text_primary` |
+| `h2` | 二级标题 | 25 / 25 / 400 | `text_primary` |
+| `h3` | 三级标题 | 19 / 19 / 400 | `text_primary` |
+| `h4` | 四级标题 | 13 / 20.15 / 400 | `text_primary` |
+| `h5` | 五级标题 | 10 / 15.5 / 400 | `text_primary` |
+| `h6` | 六级 Markdown 标题 | 9 / 13.95 / 400 | `text_primary` |
+| `input` | 输入值样式 | 11 / 17.05 / 400 | `text_primary` |
+| `table_cell` | 表格单元格文字 | 11 / 17.05 / 400 | `text_primary` |
+| `table_header` | 表格表头文字 | 11 / 17.05 / 600 | `text_primary` |
 
 除 `code.font_family=monospace` 外默认字体为空，所有角色默认字间距为 0。按钮、chip 和 Tab 使用 `shape` 中的独立标题字段，不额外引入一套同名排版别名。原协议的 18 个组件保留官方属性约束，仅增加 `styles`；Text 不增加标签变体。
 

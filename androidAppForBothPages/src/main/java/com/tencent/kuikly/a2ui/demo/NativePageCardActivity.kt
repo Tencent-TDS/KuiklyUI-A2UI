@@ -72,7 +72,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "direction": "to-bottom",
                         "colorStops": [
                           {
-                            "color": "basic_function_blue",
+                            "color": "function_blue",
                             "stop": 0.0
                           },
                           {
@@ -225,7 +225,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "humText"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -265,7 +265,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "windText"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -304,7 +304,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "aqiText"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_bg_primary",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,

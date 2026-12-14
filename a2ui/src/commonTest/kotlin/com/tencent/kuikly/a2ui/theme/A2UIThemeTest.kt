@@ -76,25 +76,25 @@ class A2UIThemeTest {
     fun colorsAreResolvedForTheCurrentGlobalMode() {
         val first = A2UIThemeResolver()
         val second = A2UIThemeResolver()
-        first.patch("""{"colors":{"basic_text_primary":{"light":"#112233","dark":"#445566"}}}""")
-        second.patch("""{"colors":{"basic_text_primary":{"light":"#AABBCC","dark":"#DDEEFF"}}}""")
+        first.patch("""{"colors":{"text_primary":{"light":"#112233","dark":"#445566"}}}""")
+        second.patch("""{"colors":{"text_primary":{"light":"#AABBCC","dark":"#DDEEFF"}}}""")
         A2UITheme.setColorMode("light")
-        assertEquals("#112233", first.color("basic_text_primary"))
+        assertEquals("#112233", first.color("text_primary"))
         A2UITheme.setColorMode("dark")
-        assertEquals("#445566", first.color("basic_text_primary"))
-        assertEquals("#DDEEFF", second.color("basic_text_primary"))
+        assertEquals("#445566", first.color("text_primary"))
+        assertEquals("#DDEEFF", second.color("text_primary"))
         A2UITheme.setColorMode("light")
-        assertEquals("#AABBCC", second.color("basic_text_primary"))
+        assertEquals("#AABBCC", second.color("text_primary"))
     }
 
     @Test
     fun aSingleModeOverrideInheritsTheOtherMode() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"colors":{"basic_text_primary":{"dark":"#445566"}}}""")
+        theme.patch("""{"colors":{"text_primary":{"dark":"#445566"}}}""")
         A2UITheme.setColorMode("light")
-        assertEquals(A2UITheme.globalResolver.color("basic_text_primary"), theme.color("basic_text_primary"))
+        assertEquals(A2UITheme.globalResolver.color("text_primary"), theme.color("text_primary"))
         A2UITheme.setColorMode("dark")
-        assertEquals("#445566", theme.color("basic_text_primary"))
+        assertEquals("#445566", theme.color("text_primary"))
         assertEquals(1, theme.overrideCount)
     }
 
@@ -138,12 +138,12 @@ class A2UIThemeTest {
     @Test
     fun typographyResolvesTheWholeRoleAndItsToken() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"typography":{"body":{"size":15,"weight":600,"line_height":22,"color":"basic_text_link","font_family":"Example Font","letter_spacing":1.5}}}""")
+        theme.patch("""{"typography":{"body":{"size":15,"weight":600,"line_height":22,"color":"text_link","font_family":"Example Font","letter_spacing":1.5}}}""")
         val props = theme.typography("body")
         assertEquals(15f, props["fontSize"])
         assertEquals(22f, props["lineHeight"])
         assertEquals("600", props["fontWeight"])
-        assertEquals(theme.color("basic_text_link"), props["color"])
+        assertEquals(theme.color("text_link"), props["color"])
         assertEquals("Example Font", props["fontFamily"])
         assertEquals(1.5, props["letterSpacing"])
         assertFalse(props.containsKey("line_height"))
@@ -154,7 +154,7 @@ class A2UIThemeTest {
     @Test
     fun customTypographyInheritsBodyFontAndCanBeRemoved() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"typography":{"body":{"font_family":"Example Font","letter_spacing":2},"custom_label":{"size":12,"line_height":18,"weight":400,"color":"basic_text_primary"}}}""")
+        theme.patch("""{"typography":{"body":{"font_family":"Example Font","letter_spacing":2},"custom_label":{"size":12,"line_height":18,"weight":400,"color":"text_primary"}}}""")
         val props = theme.typography("custom_label")
         assertEquals(12f, props["fontSize"])
         assertEquals(18f, props["lineHeight"])
@@ -206,16 +206,18 @@ class A2UIThemeTest {
     @Test
     fun authorColorsAreStrictTokensNotLiterals() {
         val theme = A2UIThemeResolver()
-        for (invalid in listOf("#FFFFFF", "red", "transparent", "4294967295", "missing_token")) {
+        for (invalid in listOf("#FFFFFF", "red", "unknown_color", "4294967295", "missing_token")) {
             assertFailsWith<IllegalArgumentException> { theme.resolveColor(invalid) }
         }
-        assertEquals("#00000000", theme.resolveColor("basic_transparent"))
+        assertEquals("#00000000", theme.resolveColor("transparent"))
+        assertFailsWith<IllegalArgumentException> { theme.resolveColor("basic_text_primary") }
+        assertFailsWith<IllegalArgumentException> { theme.resolveColor("basic_transparent") }
     }
 
     @Test
     fun nestedInternalColorsResolveWithoutResolvingThemTwice() {
         val theme = A2UIThemeResolver()
-        val input = mapOf("boxShadow" to mapOf("color" to "card_shadow"), "stops" to listOf(mapOf("color" to "basic_text_link")))
+        val input = mapOf("boxShadow" to mapOf("color" to "card_shadow"), "stops" to listOf(mapOf("color" to "text_link")))
         val resolved = theme.resolveColors(input)
         assertEquals(resolved, theme.resolveColors(resolved))
         @Suppress("UNCHECKED_CAST")

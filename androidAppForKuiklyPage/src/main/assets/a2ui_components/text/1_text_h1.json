@@ -1,6 +1,6 @@
 {
   "name": "Text - variant h1",
-  "description": "Text component with variant=h1 (40dp / bold / basic_text_primary)",
+  "description": "Text component with variant=h1 (40dp / bold / text_primary)",
   "messages": [
     {
       "version": "1.0",

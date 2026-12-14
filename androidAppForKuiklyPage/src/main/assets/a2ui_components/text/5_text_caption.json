@@ -1,6 +1,6 @@
 {
   "name": "Text - variant caption",
-  "description": "Text component with variant=caption (13dp / basic_text_secondary)",
+  "description": "Text component with variant=caption (13dp / text_secondary)",
   "messages": [
     {
       "version": "1.0",

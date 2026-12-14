@@ -133,7 +133,7 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
                 }
             }
             fontFamily((props["fontFamily"] ?: A2UIRenderValues.theme(props).typography("body")["fontFamily"])?.toString() ?: "")
-            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("basic_transparent", props))
+            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("transparent", props))
             if ("textDecoration" in props && props["textDecoration"] == null) "textDecoration" with "none"
             if ("letterSpacing" in props && props["letterSpacing"] == null) letterSpacing(0f)
             if ("fontWeight" in props && props["fontWeight"] == null) fontWeightNormal()
@@ -363,9 +363,9 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
                 style["fontFamily"]?.let { fontFamily(it.toString()) }
                 style["letterSpacing"]?.let { letterSpacing(toFloat(it)) }
                 color(A2UIRenderValues.themedColor(when {
-                    link != null -> props["linkColor"] ?: "basic_text_link"
+                    link != null -> props["linkColor"] ?: "text_link"
                     span.code -> props["codeColor"] ?: "markdown_code_text"
-                    else -> style["color"] ?: "basic_text_primary"
+                    else -> style["color"] ?: "text_primary"
                 }, props))
                 when (if (span.bold && span.headingLevel == 0) "bold" else style["fontWeight"]?.toString()?.lowercase()) {
                     "bold", "700" -> fontWeightBold()

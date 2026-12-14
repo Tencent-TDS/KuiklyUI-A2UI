@@ -49,6 +49,25 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
+    fun basicColorTokensUseUnprefixedNames() {
+        val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        val colors = theme["colors"] as Map<*, *>
+        assertEquals(52, colors.size)
+        assertTrue(colors.keys.none { it.toString().startsWith("basic_") })
+        for (token in listOf(
+            "bg_primary", "divider_default", "divider_soft", "function_blue", "function_green",
+            "function_orange", "function_red", "text_link", "text_primary", "text_secondary",
+            "text_tertiary", "transparent",
+        )) {
+            assertTrue(colors.containsKey(token), "Missing colors.$token")
+        }
+        for ((role, fields) in theme["typography"] as Map<*, *>) {
+            val token = (fields as Map<*, *>)["color"] as String
+            assertTrue(colors.containsKey(token), "Unknown typography.$role.color: $token")
+        }
+    }
+
+    @Test
     fun componentColorTokensUseUnprefixedNames() {
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
         val colors = defaults["colors"] as Map<*, *>

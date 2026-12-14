@@ -229,7 +229,7 @@
                   "items": {
                     "type": "object",
                     "properties": {
-                      "color": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Mask color design token name; opacity comes from its theme value, such as basic_transparent." },
+                      "color": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "Mask color design token name; opacity comes from its theme value, such as transparent." },
                       "stop": { "type": "number", "description": "Position of this stop (0.0 to 1.0).", "minimum": 0, "maximum": 1 }
                     },
                     "required": ["color", "stop"]

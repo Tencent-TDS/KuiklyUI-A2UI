@@ -541,9 +541,9 @@ A2UI 使用 **JSONL**（JSON Lines）。每次 `writeStream()` 只能传一个 J
     "surfaceId": "hello",
     "components": [
       { "id": "root", "component": "Column", "children": ["title"],
-        "styles": { "padding": 16, "backgroundColor": "basic_bg_primary" } },
+        "styles": { "padding": 16, "backgroundColor": "bg_primary" } },
       { "id": "title", "component": "Text", "text": "Hello A2UI!",
-        "styles": { "fontSize": 20, "fontWeight": "bold", "color": "basic_text_primary" } }
+        "styles": { "fontSize": 20, "fontWeight": "bold", "color": "text_primary" } }
     ]
   }
 }

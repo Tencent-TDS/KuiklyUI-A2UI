@@ -120,7 +120,7 @@ Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`]
             "direction": "to-bottom",
             "colorStops": [
               { "color": "brand_primary", "stop": 0.0 },
-              { "color": "basic_text_primary", "stop": 1.0 }
+              { "color": "text_primary", "stop": 1.0 }
             ]
           }
         }
@@ -129,15 +129,15 @@ Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`]
       {
         "id": "title", "component": "Text", "text": "深圳 · 今日天气",
         "styles": {
-          "color": "basic_text_primary", "fontSize": 15, "fontWeight": "medium",
+          "color": "text_primary", "fontSize": 15, "fontWeight": "medium",
           "letterSpacing": 1, "textAlign": "center"
         }
       },
       {
         "id": "temp", "component": "Text", "text": "27°",
         "styles": {
-          "color": "basic_text_primary", "fontSize": 84, "fontWeight": "light",
-          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "basic_text_tertiary" }
+          "color": "text_primary", "fontSize": 84, "fontWeight": "light",
+          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "text_tertiary" }
         }
       }
     ]
@@ -289,7 +289,7 @@ surface.setListener(myListener)
 surface.writeStream("""{"version":"1.0","createSurface":{"surfaceId":"hi","catalogId":"kuikly_a2ui_catalog_v1_0.json"}}""")
 surface.writeStream("""{"version":"1.0","updateComponents":{"surfaceId":"hi","components":[
     {"id":"root","component":"Text","text":"Hello A2UI!",
-     "styles":{"fontSize":20,"color":"basic_text_primary"}}
+     "styles":{"fontSize":20,"color":"text_primary"}}
 ]}}""")
 surface.finishStream()
 ```

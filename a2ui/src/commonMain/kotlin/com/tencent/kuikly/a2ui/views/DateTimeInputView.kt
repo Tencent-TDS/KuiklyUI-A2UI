@@ -268,7 +268,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                 Text {
                     attr {
                         fontSize(ctx.shape("iconSize", "text_field_accessory_size"))
-                        color(ctx.color("iconColor", "basic_text_secondary"))
+                        color(ctx.color("iconColor", "text_secondary"))
                         text(ctx.visualProps["iconGlyph"]?.toString() ?: "▦")
                         marginRight(ctx.shape("iconSpacing", "text_field_accessory_spacing"))
                     }
@@ -280,7 +280,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                         fontFamily(ctx.typography("fontFamily")?.toString() ?: "")
                         "fontWeight" with A2UIRenderValues.fontWeight(ctx.typography("fontWeight"))
                         letterSpacing(A2UIRenderValues.toFloat(ctx.typography("letterSpacing")))
-                        color(if (ctx.hasValue) ctx.color("color", "basic_text_primary") else ctx.color("placeholderColor", "basic_text_tertiary"))
+                        color(if (ctx.hasValue) ctx.color("color", "text_primary") else ctx.color("placeholderColor", "text_tertiary"))
                         text(ctx.formatDisplay())
                     }
                 }

@@ -108,12 +108,12 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
             for ((key, value) in props) {
                 if (value == null) {
                     when (key) {
-                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("basic_transparent", props)))
-                        "border" -> border(Border(0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("basic_transparent", props)))
+                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("transparent", props)))
+                        "border" -> border(Border(0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("transparent", props)))
                         "borderWidth" -> "borderWidth" with "0"
-                        "borderColor" -> "borderColor" with A2UIRenderValues.theme(props).color("basic_transparent")
+                        "borderColor" -> "borderColor" with A2UIRenderValues.theme(props).color("transparent")
                         "borderRadius" -> borderRadius(0f)
-                        "backgroundColor" -> backgroundColor(A2UIRenderValues.themedColor("basic_transparent", props))
+                        "backgroundColor" -> backgroundColor(A2UIRenderValues.themedColor("transparent", props))
                         "opacity" -> opacity(1f)
                     }
                     continue

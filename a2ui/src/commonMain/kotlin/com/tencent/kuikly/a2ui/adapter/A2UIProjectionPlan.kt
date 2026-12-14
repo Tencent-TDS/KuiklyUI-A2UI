@@ -243,7 +243,7 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
                 }
                 val errorTag = idToCheckErrorTag[renderedId]
                 val error = errorTag?.let { tag -> nodesByTag[tag]?.props?.get("text") as? String }
-                if (!error.isNullOrEmpty() && componentType != "Button") props["border"] = themeBorder("basic_function_red")
+                if (!error.isNullOrEmpty() && componentType != "Button") props["border"] = themeBorder("function_red")
             } else {
                 props.putAll(auxiliaryThemeProperties(node))
             }

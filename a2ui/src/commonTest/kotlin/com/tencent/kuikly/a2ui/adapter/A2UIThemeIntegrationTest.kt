@@ -40,15 +40,15 @@ class A2UIThemeIntegrationTest {
         val registry = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
         registry.registerCatalog(catalogId, "MyA2UIView", viewName)
         try {
-            assertEquals(listOf("textColor" to "basic_text_primary"), A2UIComponentMapper.expandStyles(
-                "MyA2UIView", mapOf("color" to "basic_text_primary", "fontSize" to 30, "fontWeight" to 700),
+            assertEquals(listOf("textColor" to "text_primary"), A2UIComponentMapper.expandStyles(
+                "MyA2UIView", mapOf("color" to "text_primary", "fontSize" to 30, "fontWeight" to 700),
             ))
-            assertTrue(A2UIComponentMapper.expandStyles("Icon", mapOf("color" to "basic_text_primary")).isEmpty())
+            assertTrue(A2UIComponentMapper.expandStyles("Icon", mapOf("color" to "text_primary")).isEmpty())
             val adapter = adapter()
-            adapter.setTheme("""{"colors":{"basic_text_primary":{"light":"#123456","dark":"#654321"}}}""")
+            adapter.setTheme("""{"colors":{"text_primary":{"light":"#123456","dark":"#654321"}}}""")
             val initial = create(adapter, listOf(mapOf(
                 "id" to "root", "component" to "MyA2UIView", "@catalogId" to catalogId,
-                "text" to "Fixed custom view", "styles" to mapOf("color" to "basic_text_primary"),
+                "text" to "Fixed custom view", "styles" to mapOf("color" to "text_primary"),
             )))
             val created = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == viewName }
             assertEquals(A2UIColorSupport.hexToKuiklyColor("#123456"), created.props?.get("textColor"))
@@ -108,7 +108,7 @@ class A2UIThemeIntegrationTest {
     @Test
     fun colorModeRefreshUpdatesExistingTagsWithoutChangingInputOrActions() {
         val adapter = adapter()
-        adapter.setTheme("""{"colors":{"basic_text_primary":{"light":"#112233","dark":"#445566"}}}""")
+        adapter.setTheme("""{"colors":{"text_primary":{"light":"#112233","dark":"#445566"}}}""")
         val initial = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Column", "children" to listOf("text", "input", "button")),
             mapOf("id" to "text", "component" to "Text", "text" to "Title"),
@@ -137,12 +137,12 @@ class A2UIThemeIntegrationTest {
     fun explicitColorTokenHasPriorityOverTheTypographyColor() {
         val adapter = adapter()
         val messages = create(adapter, listOf(mapOf(
-            "id" to "root", "component" to "Text", "text" to "Error", "styles" to mapOf("color" to "basic_function_red"),
+            "id" to "root", "component" to "Text", "text" to "Error", "styles" to mapOf("color" to "function_red"),
         )))
         val text = messages.first { it.type == A2UIMessageType.CREATE_COMPONENT }
-        assertEquals(color("basic_function_red"), text.props?.get("color"))
-        val updates = adapter.setTheme("""{"typography":{"body":{"color":"basic_text_link"}}}""")
-        assertEquals(color("basic_function_red"), updates.first { it.tag == text.tag }.props?.get("color"))
+        assertEquals(color("function_red"), text.props?.get("color"))
+        val updates = adapter.setTheme("""{"typography":{"body":{"color":"text_link"}}}""")
+        assertEquals(color("function_red"), updates.first { it.tag == text.tag }.props?.get("color"))
     }
 
     @Test
@@ -208,14 +208,14 @@ class A2UIThemeIntegrationTest {
         val created = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Column", "children" to mapOf("componentId" to "row", "path" to "/rows")),
             mapOf("id" to "row", "component" to "Text", "text" to mapOf("@path" to "title"), "styles" to mapOf("color" to mapOf("@path" to "tone"))),
-        ), mapOf("rows" to listOf(mapOf("title" to "First", "tone" to "custom_title"), mapOf("title" to "Second", "tone" to "basic_function_red"))))
+        ), mapOf("rows" to listOf(mapOf("title" to "First", "tone" to "custom_title"), mapOf("title" to "Second", "tone" to "function_red"))))
         val first = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "First" }
         val second = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Second" }
         val data = adapter.getDataModelSnapshot()
         A2UITheme.setColorMode("dark")
         val updates = adapter.refreshTheme()
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#654321"), updates.first { it.tag == first.tag }.props?.get("color"))
-        assertEquals(color("basic_function_red"), updates.first { it.tag == second.tag }.props?.get("color"))
+        assertEquals(color("function_red"), updates.first { it.tag == second.tag }.props?.get("color"))
         assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
         assertEquals(data, adapter.getDataModelSnapshot())
     }

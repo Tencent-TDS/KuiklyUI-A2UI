@@ -39,16 +39,16 @@ class A2UIProjectionArchitectureTest {
     @Test
     fun componentBackgroundsFollowClientThemeAndStylesRemainExplicit() {
         val f = Fixture()
-        f.model.theme.patch("""{"colors":{"basic_bg_primary":{"light":"#123456","dark":"#654321"}}}""")
+        f.model.theme.patch("""{"colors":{"bg_primary":{"light":"#123456","dark":"#654321"}}}""")
         val expected = A2UIColorSupport.hexToKuiklyColor("#123456")
         for (type in listOf("Text", "Row", "Column", "List", "Card", "Image", "Icon", "Chart", "Table", "Video", "AudioPlayer", "Slider", "CheckBox")) {
             val props = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
             assertEquals(expected, props["backgroundColor"], type)
         }
-        val styled = f.projection.planProperties("Text", mapOf("id" to "styled", "component" to "Text", "styles" to mapOf("backgroundColor" to "basic_transparent"))).props
+        val styled = f.projection.planProperties("Text", mapOf("id" to "styled", "component" to "Text", "styles" to mapOf("backgroundColor" to "transparent"))).props
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#00000000"), styled["backgroundColor"])
         kotlin.test.assertFailsWith<IllegalArgumentException> {
-            f.projection.planProperties("Text", mapOf("id" to "bad", "component" to "Text", "color" to "basic_text_primary"))
+            f.projection.planProperties("Text", mapOf("id" to "bad", "component" to "Text", "color" to "text_primary"))
         }
         kotlin.test.assertFailsWith<IllegalArgumentException> {
             f.decoder.decode(mapOf("version" to "1.0", "createSurface" to mapOf(
@@ -244,7 +244,7 @@ class A2UIProjectionArchitectureTest {
         val plan = f.projection.planProperties("Text", mapOf("id" to "text", "component" to "Text", "styles" to mapOf(
             "color" to mapOf("@path" to "/ink"),
             "backgroundLinearGradient" to mapOf("direction" to "to-bottom", "colorStops" to listOf(
-                mapOf("color" to "brand_primary", "stop" to 0), mapOf("color" to "basic_transparent", "stop" to 1)
+                mapOf("color" to "brand_primary", "stop" to 0), mapOf("color" to "transparent", "stop" to 1)
             )),
         )))
         assertEquals(A2UIColorSupport.hexToKuiklyColor(f.model.theme.color("brand_primary")), plan.props["color"])
@@ -373,14 +373,14 @@ class A2UIProjectionArchitectureTest {
         assertFalse(updates[3]?.props?.containsKey("height") == true)
         assertFalse(updates[3]?.props?.containsKey("minHeight") == true)
         assertFalse(updates[3]?.props?.containsKey("paddingTop") == true)
-        val explicit = f.projection.planProperties("Text", mapOf("id" to "markdown", "component" to "Text", "styles" to mapOf("fontSize" to 15, "color" to "basic_function_red"))).props
+        val explicit = f.projection.planProperties("Text", mapOf("id" to "markdown", "component" to "Text", "styles" to mapOf("fontSize" to 15, "color" to "function_red"))).props
         assertEquals(setOf("fontSize", "color"), explicit["__explicitStyleKeys"])
     }
 
     @Test
     fun mapperVariantDefaultsUseTheRequestedSurfaceResolver() {
         val f = Fixture()
-        f.model.theme.patch("""{"colors":{"mapper_ink":{"light":"#123456","dark":"#654321"}},"typography":{"h1":{"size":27,"weight":600,"color":"mapper_ink"},"body":{"size":12,"weight":500,"color":"basic_text_link"},"caption":{"size":8,"color":"mapper_ink"}}}""")
+        f.model.theme.patch("""{"colors":{"mapper_ink":{"light":"#123456","dark":"#654321"}},"typography":{"h1":{"size":27,"weight":600,"color":"mapper_ink"},"body":{"size":12,"weight":500,"color":"text_link"},"caption":{"size":8,"color":"mapper_ink"}}}""")
         assertEquals(27f, A2UIComponentMapper.getVariantFontSize("h1", f.model.theme))
         assertEquals("600", A2UIComponentMapper.getVariantFontWeight("h1", f.model.theme))
         assertEquals(f.model.theme.color("mapper_ink"), A2UIComponentMapper.getVariantColor("h1", f.model.theme))

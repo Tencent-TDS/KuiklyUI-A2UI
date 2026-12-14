@@ -109,10 +109,10 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         val explicit = rawOptions as? Map<*, *> ?: emptyMap<Any?, Any?>()
         fun color(key: String, token: String): Long = A2UIChartData.color(explicit[key] ?: visualProps[key] ?: token, resolver) ?: 0L
         target.primaryColor = color("primaryColor", "brand_primary")
-        target.axisColor = color("axisColor", "basic_divider_soft")
-        target.gridColor = color("gridColor", "basic_divider_default")
-        target.textColor = color("textColor", "basic_text_secondary")
-        target.backgroundColor = color("backgroundColor", "basic_transparent")
+        target.axisColor = color("axisColor", "divider_soft")
+        target.gridColor = color("gridColor", "divider_default")
+        target.textColor = color("textColor", "text_secondary")
+        target.backgroundColor = color("backgroundColor", "transparent")
         target.fontSize = A2UIRenderValues.toFloat(explicit["fontSize"] ?: visualProps["fontSize"] ?: resolver.shape("chart_font_size"))
         target.lineWidth = A2UIRenderValues.toFloat(explicit["lineWidth"] ?: resolver.shape("chart_line_width"))
     }
@@ -164,7 +164,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
                 fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
                 "fontWeight" with A2UIRenderValues.fontWeight(props[if (isTitle) "titleFontWeight" else "fontWeight"] ?: style["fontWeight"])
-                color(A2UIRenderValues.themedColor(props[if (isTitle) "titleColor" else "textColor"] ?: if (isTitle) style["color"] else "basic_text_secondary", props))
+                color(A2UIRenderValues.themedColor(props[if (isTitle) "titleColor" else "textColor"] ?: if (isTitle) style["color"] else "text_secondary", props))
                 letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
                 if (isTitle) { marginBottom(resolver.shape("chart_title_gap")); marginLeft(resolver.shape("chart_padding")) }
             }
@@ -176,7 +176,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 view.attr { padding(legendPadding) }
             }
             view.getSubviews().forEach { child ->
-                if (view === chart) child.attr { backgroundColor(A2UIRenderValues.themedColor(props["backgroundColor"] ?: "basic_transparent", props)) }
+                if (view === chart) child.attr { backgroundColor(A2UIRenderValues.themedColor(props["backgroundColor"] ?: "transparent", props)) }
                 refreshChart(child)
             }
         }

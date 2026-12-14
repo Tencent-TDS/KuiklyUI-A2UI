@@ -489,7 +489,7 @@ internal class A2UIComponentProjection(
                         val existingMsg = messages.find { it.tag == compTag && it.type == A2UIMessageType.UPDATE_COMPONENT }
                         if (existingMsg != null) {
                             val mutableProps = existingMsg.props?.toMutableMap() ?: mutableMapOf()
-                mutableProps["border"] = themeBorder(if (errorMessage != null) "basic_function_red" else "input_border")
+                mutableProps["border"] = themeBorder(if (errorMessage != null) "function_red" else "input_border")
                             mutableProps.remove("__checkError") // No longer needed
                             val idx = messages.indexOf(existingMsg)
                             messages[idx] = existingMsg.copy(props = mutableProps)
@@ -501,7 +501,7 @@ internal class A2UIComponentProjection(
                             surfaceId = currentSurfaceId,
                             tag = compTag,
                             viewName = viewName,
-                            props = mapOf("border" to themeBorder(if (errorMessage != null) "basic_function_red" else "input_border"))
+                            props = mapOf("border" to themeBorder(if (errorMessage != null) "function_red" else "input_border"))
                         ))
                     }
                 }
@@ -937,7 +937,7 @@ internal class A2UIComponentProjection(
                 val existingMsg = messages.find { it.tag == tag && it.type == A2UIMessageType.UPDATE_COMPONENT }
                 if (existingMsg != null) {
                     val mutableProps = existingMsg.props?.toMutableMap() ?: mutableMapOf()
-                mutableProps["border"] = themeBorder(if (errorMessage != null) "basic_function_red" else "input_border")
+                mutableProps["border"] = themeBorder(if (errorMessage != null) "function_red" else "input_border")
                     mutableProps.remove("__checkError")
                     val idx = messages.indexOf(existingMsg)
                     messages[idx] = existingMsg.copy(props = mutableProps)
@@ -949,7 +949,7 @@ internal class A2UIComponentProjection(
                         viewName = viewName,
                         parentTag = -1,
                         index = -1,
-                props = mapOf("border" to themeBorder(if (errorMessage != null) "basic_function_red" else "input_border"))
+                props = mapOf("border" to themeBorder(if (errorMessage != null) "function_red" else "input_border"))
                     ))
                 }
             }

@@ -103,8 +103,8 @@ class A2UIPr9SmallFieldsTest {
         assertEquals("min" to 0, A2UIComponentMapper.mapProp("Slider", "min", 0))
         assertEquals("max" to 100, A2UIComponentMapper.mapProp("Slider", "max", 100))
         assertEquals(
-            "progressColor" to "basic_function_red",
-            A2UIComponentMapper.mapProp("Slider", "progressColor", "basic_function_red")
+            "progressColor" to "function_red",
+            A2UIComponentMapper.mapProp("Slider", "progressColor", "function_red")
         )
     }
 

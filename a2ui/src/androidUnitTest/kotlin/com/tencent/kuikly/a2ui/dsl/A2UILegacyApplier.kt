@@ -706,12 +706,12 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             for ((key, value) in props) {
                 if (value == null) {
                     when (key) {
-                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, themedColor("basic_transparent", props)))
-                        "border" -> border(Border(0f, BorderStyle.SOLID, themedColor("basic_transparent", props)))
+                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, themedColor("transparent", props)))
+                        "border" -> border(Border(0f, BorderStyle.SOLID, themedColor("transparent", props)))
                         "borderWidth" -> "borderWidth" with "0"
-                        "borderColor" -> "borderColor" with theme(props).color("basic_transparent")
+                        "borderColor" -> "borderColor" with theme(props).color("transparent")
                         "borderRadius" -> borderRadius(0f)
-                        "backgroundColor" -> backgroundColor(themedColor("basic_transparent", props))
+                        "backgroundColor" -> backgroundColor(themedColor("transparent", props))
                         "opacity" -> opacity(1f)
                     }
                     continue
@@ -1070,7 +1070,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                 }
             }
             fontFamily((props["fontFamily"] ?: theme(props).typography("body")["fontFamily"])?.toString() ?: "")
-            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, themedColor("basic_transparent", props))
+            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, themedColor("transparent", props))
             if ("textDecoration" in props && props["textDecoration"] == null) "textDecoration" with "none"
             if ("letterSpacing" in props && props["letterSpacing"] == null) letterSpacing(0f)
             if ("fontWeight" in props && props["fontWeight"] == null) fontWeightNormal()
@@ -1305,9 +1305,9 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                 style["fontFamily"]?.let { fontFamily(it.toString()) }
                 style["letterSpacing"]?.let { letterSpacing(toFloat(it)) }
                 color(themedColor(when {
-                    link != null -> props["linkColor"] ?: "basic_text_link"
+                    link != null -> props["linkColor"] ?: "text_link"
                     span.code -> props["codeColor"] ?: "markdown_code_text"
-                    else -> style["color"] ?: "basic_text_primary"
+                    else -> style["color"] ?: "text_primary"
                 }, props))
                 when (if (span.bold && span.headingLevel == 0) "bold" else style["fontWeight"]?.toString()?.lowercase()) {
                     "bold", "700" -> fontWeightBold()
