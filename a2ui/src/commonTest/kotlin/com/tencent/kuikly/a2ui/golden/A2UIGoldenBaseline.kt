@@ -137,7 +137,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="db-ap-2" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -1909,7 +1909,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="db-tw-1" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -2010,7 +2010,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="db-tw-2" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -2125,7 +2125,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="db-tw-4" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -2158,7 +2158,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="db-tw-4" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -2869,7 +2869,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="db-pr-1" tag=11 parent=10 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -2911,7 +2911,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="db-pr-1" tag=13 parent=12 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -3053,7 +3053,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="db-pr-2" tag=12 parent=11 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -3095,7 +3095,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="db-pr-2" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -4047,7 +4047,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="gallery-advanced-validator" tag=11 parent=10 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -4083,7 +4083,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="gallery-advanced-validator" tag=12 parent=10 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -4105,7 +4105,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="gallery-advanced-validator" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -4141,7 +4141,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="gallery-advanced-validator" tag=15 parent=13 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -4161,7 +4161,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="gallery-advanced-validator" tag=17 parent=16 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -4197,7 +4197,7 @@ internal object A2UIGoldenBaseline {
 #15 createComponent surface="gallery-advanced-validator" tag=18 parent=16 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -4269,7 +4269,7 @@ internal object A2UIGoldenBaseline {
 #21 createComponent surface="gallery-advanced-validator" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -8256,7 +8256,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="gallery-invitation-builder" tag=22 parent=21 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8298,7 +8298,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="gallery-invitation-builder" tag=24 parent=23 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8340,7 +8340,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="gallery-invitation-builder" tag=26 parent=25 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8384,7 +8384,7 @@ internal object A2UIGoldenBaseline {
 #16 createComponent surface="gallery-invitation-builder" tag=28 parent=27 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8823,7 +8823,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="gallery-login-form" tag=16 parent=15 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8859,7 +8859,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="gallery-login-form" tag=17 parent=15 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -8879,7 +8879,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="gallery-login-form" tag=19 parent=18 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -8916,7 +8916,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="gallery-login-form" tag=20 parent=18 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -8953,7 +8953,7 @@ internal object A2UIGoldenBaseline {
 #16 createComponent surface="gallery-login-form" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -10051,7 +10051,7 @@ internal object A2UIGoldenBaseline {
 #12 createComponent surface="gallery-podcast-episode" tag=13 parent=12 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -10940,7 +10940,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="gallery-complex-layout" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -10983,7 +10983,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="gallery-complex-layout" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -11056,7 +11056,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="gallery-formatted-text" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -11867,7 +11867,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="gallery-simple-login-form" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -11910,7 +11910,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="gallery-simple-login-form" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -13506,7 +13506,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="gallery-task-card" tag=12 parent=11 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -15024,7 +15024,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-audio-literal" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -15071,7 +15071,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-audio-binding" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -15170,7 +15170,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="test-audio-column" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16159,7 +16159,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cp-mut-cb" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16205,7 +16205,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="test-cp-mut-cb" tag=7 parent=5 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16237,7 +16237,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="test-cp-mut-cb" tag=10 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16269,7 +16269,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="test-cp-mut-cb" tag=13 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16305,7 +16305,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cp-multi-cb" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16351,7 +16351,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="test-cp-multi-cb" tag=7 parent=5 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16383,7 +16383,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="test-cp-multi-cb" tag=10 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16415,7 +16415,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="test-cp-multi-cb" tag=13 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16447,7 +16447,7 @@ internal object A2UIGoldenBaseline {
 #16 createComponent surface="test-cp-multi-cb" tag=16 parent=14 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16479,7 +16479,7 @@ internal object A2UIGoldenBaseline {
 #19 createComponent surface="test-cp-multi-cb" tag=19 parent=17 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16515,7 +16515,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cp-mut-chips" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16657,7 +16657,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cp-multi-chips" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16859,7 +16859,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cp-filterable" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -16929,7 +16929,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="test-cp-filterable" tag=8 parent=6 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16961,7 +16961,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="test-cp-filterable" tag=11 parent=9 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16993,7 +16993,7 @@ internal object A2UIGoldenBaseline {
 #14 createComponent surface="test-cp-filterable" tag=14 parent=12 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17025,7 +17025,7 @@ internal object A2UIGoldenBaseline {
 #17 createComponent surface="test-cp-filterable" tag=17 parent=15 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17057,7 +17057,7 @@ internal object A2UIGoldenBaseline {
 #20 createComponent surface="test-cp-filterable" tag=20 parent=18 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17089,7 +17089,7 @@ internal object A2UIGoldenBaseline {
 #23 createComponent surface="test-cp-filterable" tag=23 parent=21 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17121,7 +17121,7 @@ internal object A2UIGoldenBaseline {
 #26 createComponent surface="test-cp-filterable" tag=26 parent=24 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17153,7 +17153,7 @@ internal object A2UIGoldenBaseline {
 #29 createComponent surface="test-cp-filterable" tag=29 parent=27 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "color" = "#1c2427"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17199,7 +17199,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="test-cp-binding" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18026,7 +18026,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-dt-date" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18088,7 +18088,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-dt-time" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18150,7 +18150,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-dt-datetime" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18212,7 +18212,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-dt-range" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18276,7 +18276,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-dt-empty" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -18348,7 +18348,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="test-dt-binding" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -22200,7 +22200,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-sl-default" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -22251,7 +22251,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-sl-omit-min" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -22301,7 +22301,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-sl-neg" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -22362,7 +22362,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="test-sl-binding" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -22792,7 +22792,7 @@ internal object A2UIGoldenBaseline {
 #19 createComponent surface="test-tabs-three" tag=20 parent=19 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -23734,7 +23734,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-tf-short" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -23795,7 +23795,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-tf-long" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -23854,7 +23854,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-tf-number" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -23915,7 +23915,7 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-tf-obscured" tag=4 parent=3 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -23986,7 +23986,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="test-tf-binding" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -24087,7 +24087,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="test-tf-regexp" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -24124,7 +24124,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="test-tf-regexp" tag=7 parent=5 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -24146,7 +24146,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="test-tf-regexp" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -24183,7 +24183,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="test-tf-regexp" tag=10 parent=8 index=2 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -24627,7 +24627,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="cf-bool-1" tag=8 parent=7 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25044,7 +25044,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-and-1" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25086,7 +25086,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-and-1" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25145,7 +25145,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-and-1" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25351,7 +25351,7 @@ internal object A2UIGoldenBaseline {
 #14 createComponent surface="fn-and-2" tag=15 parent=14 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25431,7 +25431,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-and-3" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25490,7 +25490,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-and-3" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25581,7 +25581,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-and-4" tag=13 parent=12 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25640,7 +25640,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="fn-and-4" tag=15 parent=14 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25693,7 +25693,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="fn-and-4" tag=17 parent=16 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25744,7 +25744,7 @@ internal object A2UIGoldenBaseline {
 #17 createComponent surface="fn-and-4" tag=19 parent=18 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -25859,7 +25859,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-and-5" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25901,7 +25901,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-and-5" tag=12 parent=11 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25943,7 +25943,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="fn-and-5" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -25985,7 +25985,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="fn-and-5" tag=16 parent=15 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -26044,7 +26044,7 @@ internal object A2UIGoldenBaseline {
 #17 createComponent surface="fn-and-5" tag=18 parent=17 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -26144,7 +26144,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-email-1" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -26203,7 +26203,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-email-1" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -26279,7 +26279,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-email-2" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -26338,7 +26338,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-email-2" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -26412,7 +26412,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-email-3" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -26471,7 +26471,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-email-3" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -26804,7 +26804,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-fc-5" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -28636,7 +28636,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-length-1" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -28695,7 +28695,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-length-1" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -28769,7 +28769,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-length-2" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -28828,7 +28828,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-length-2" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -28902,7 +28902,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-length-3" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -28961,7 +28961,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-length-3" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29087,7 +29087,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-not-1" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29172,7 +29172,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-not-2" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29231,7 +29231,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="fn-not-2" tag=10 parent=9 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29305,7 +29305,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-not-3" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29347,7 +29347,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-not-3" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29406,7 +29406,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-not-3" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29488,7 +29488,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-not-4" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29530,7 +29530,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-not-4" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29589,7 +29589,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-not-4" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29686,7 +29686,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-not-5" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -29745,7 +29745,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="fn-not-5" tag=10 parent=9 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29865,7 +29865,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-numeric-1" tag=8 parent=7 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -29985,7 +29985,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-numeric-2" tag=8 parent=7 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -30105,7 +30105,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-numeric-3" tag=8 parent=7 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -30666,7 +30666,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-or-1" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -30708,7 +30708,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-or-1" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -30767,7 +30767,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-or-1" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -30973,7 +30973,7 @@ internal object A2UIGoldenBaseline {
 #14 createComponent surface="fn-or-2" tag=15 parent=14 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -31088,7 +31088,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-or-3" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -31147,7 +31147,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-or-3" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -31227,7 +31227,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-or-4" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -31269,7 +31269,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-or-4" tag=12 parent=11 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -31311,7 +31311,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="fn-or-4" tag=14 parent=13 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -31353,7 +31353,7 @@ internal object A2UIGoldenBaseline {
 #13 createComponent surface="fn-or-4" tag=16 parent=15 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -31412,7 +31412,7 @@ internal object A2UIGoldenBaseline {
 #17 createComponent surface="fn-or-4" tag=18 parent=17 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -31992,7 +31992,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-regex-1" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32051,7 +32051,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="fn-regex-1" tag=10 parent=9 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32125,7 +32125,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-regex-2" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32184,7 +32184,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-regex-2" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32258,7 +32258,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-regex-3" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32317,7 +32317,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="fn-regex-3" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32423,7 +32423,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="fn-required-1" tag=7 parent=6 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32503,7 +32503,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="fn-required-2" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32577,7 +32577,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="fn-required-2" tag=11 parent=10 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32655,7 +32655,7 @@ internal object A2UIGoldenBaseline {
 #4 createComponent surface="fn-required-3" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32697,7 +32697,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="fn-required-3" tag=10 parent=9 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32756,7 +32756,7 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="fn-required-3" tag=12 parent=11 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -32870,7 +32870,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="fn-required-4" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -32929,7 +32929,7 @@ internal object A2UIGoldenBaseline {
 #10 createComponent surface="fn-required-4" tag=11 parent=10 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -33078,7 +33078,7 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="fn-required-5" tag=18 parent=17 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -33157,7 +33157,7 @@ internal object A2UIGoldenBaseline {
 #15 createComponent surface="fn-required-5" tag=20 parent=19 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -33236,7 +33236,7 @@ internal object A2UIGoldenBaseline {
 #21 createComponent surface="fn-required-5" tag=22 parent=21 index=1 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
+    "__themeTypographyRole" = "field_hint"
     "alignSelf" = "stretch"
     "color" = "4289816658"
     "fontFamily" = ""
@@ -33606,7 +33606,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="pr9-small-fields-surface" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
     "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
+    "__themeTypographyRole" = "field_label"
     "alignSelf" = "stretch"
     "color" = "4280034343"
     "fontFamily" = ""

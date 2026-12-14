@@ -138,12 +138,69 @@ class A2UIThemeTest {
     @Test
     fun typographyResolvesTheWholeRoleAndItsToken() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"typography":{"body":{"size":15,"weight":600,"lineHeight":22,"color":"basic_text_link"}}}""")
+        theme.patch("""{"typography":{"body":{"size":15,"weight":600,"line_height":22,"color":"basic_text_link","font_family":"Example Font","letter_spacing":1.5}}}""")
         val props = theme.typography("body")
         assertEquals(15f, props["fontSize"])
         assertEquals(22f, props["lineHeight"])
         assertEquals("600", props["fontWeight"])
         assertEquals(theme.color("basic_text_link"), props["color"])
+        assertEquals("Example Font", props["fontFamily"])
+        assertEquals(1.5, props["letterSpacing"])
+        assertFalse(props.containsKey("line_height"))
+        assertFalse(props.containsKey("font_family"))
+        assertFalse(props.containsKey("letter_spacing"))
+    }
+
+    @Test
+    fun customTypographyInheritsBodyFontAndCanBeRemoved() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"typography":{"body":{"font_family":"Example Font","letter_spacing":2},"custom_label":{"size":12,"line_height":18,"weight":400,"color":"basic_text_primary"}}}""")
+        val props = theme.typography("custom_label")
+        assertEquals(12f, props["fontSize"])
+        assertEquals(18f, props["lineHeight"])
+        assertEquals("Example Font", props["fontFamily"])
+        assertEquals(2L, props["letterSpacing"])
+        theme.patch("""{"typography":{"custom_label":null}}""")
+        assertFailsWith<IllegalArgumentException> { theme.typography("custom_label") }
+        assertEquals(2, theme.overrideCount)
+        theme.patch("""{"typography":{"body":{"font_family":null,"letter_spacing":null}}}""")
+        assertEquals(0, theme.overrideCount)
+        assertEquals(A2UITheme.globalResolver.typography("body"), theme.typography("body"))
+    }
+
+    @Test
+    fun invalidTypographyNamesAndLineHeightsAreAtomic() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"typography":{"field_label":{"size":12}}}""")
+        val original = theme.overrideSnapshot()
+        val revision = theme.revision
+        for (invalid in listOf(
+            """{"typography":{"fieldLabel":{"size":12}}}""",
+            """{"typography":{"fieldLabel":null}}""",
+            """{"typography":{"fieldLabel":{}}}""",
+            """{"typography":{"body":{"lineHeight":22}}}""",
+            """{"typography":{"body":{"fontFamily":"Example Font"}}}""",
+            """{"typography":{"body":{"letterSpacing":1}}}""",
+            """{"typography":{"body":{"lineHeight":null}}}""",
+            """{"typography":{"body":{"line_height":0}}}""",
+            """{"typography":{"body":{"line_height":-1}}}""",
+        )) {
+            assertFailsWith<IllegalArgumentException>(invalid) { theme.patch(invalid) }
+            assertEquals(original, theme.overrideSnapshot())
+            assertEquals(revision, theme.revision)
+        }
+    }
+
+    @Test
+    fun defaultTypographyRejectsCamelCaseWithoutMutation() {
+        val original = A2UITheme.defaultThemeSnapshot()
+        val revision = A2UITheme.revision
+        for ((current, legacy) in listOf("field_label" to "fieldLabel", "line_height" to "lineHeight", "font_family" to "fontFamily", "letter_spacing" to "letterSpacing")) {
+            val invalid = A2UIThemeDefaults.JSON.replace("\"$current\"", "\"$legacy\"")
+            assertFailsWith<IllegalArgumentException> { A2UITheme.setDefaultTheme(invalid) }
+            assertEquals(original, A2UITheme.defaultThemeSnapshot())
+            assertEquals(revision, A2UITheme.revision)
+        }
     }
 
     @Test

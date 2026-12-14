@@ -157,18 +157,17 @@ internal fun A2UIComponentProjection.expandThemeStyles(
 
 internal fun A2UIComponentProjection.textThemeProps(role: String): Map<String, Any?> {
     val resolvedRole = when (role.lowercase()) {
-        "label", "fieldlabel" -> "fieldLabel"
-        "fieldhint" -> "fieldHint"
+        "label" -> "field_label"
         else -> role.lowercase()
     }
     return theme.typography(resolvedRole) + mapOf("__theme" to theme, "__themeTypographyRole" to resolvedRole)
 }
 
 internal fun A2UIComponentProjection.fieldLabelThemeProps(text: String): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("fieldLabel") + mapOf("text" to text, "marginBottom" to theme.shape("fieldLabelGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("field_label") + mapOf("text" to text, "marginBottom" to theme.shape("fieldLabelGap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.errorThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("fieldHint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("fieldHintGap"), "marginTop" to theme.shape("fieldHintGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("field_hint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("fieldHintGap"), "marginTop" to theme.shape("fieldHintGap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.choiceIconThemeProps(selected: Boolean): Map<String, Any?> =
     withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("checkBoxSize"), "color" to theme.color(if (selected) "choice_selected_bg" else "choice_unselected_border"), "marginRight" to theme.shape("checkBoxLabelGap")))

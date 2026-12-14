@@ -158,7 +158,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         val props = visualProps
         if (view is TextView) {
             val isTitle = title.isNotEmpty() && view.getViewAttr().getProp("text") == title
-            val style = resolver.typography(if (isTitle) "chartTitle" else "body")
+            val style = resolver.typography(if (isTitle) "chart_title" else "body")
             view.attr {
                 fontSize(A2UIRenderValues.toFloat(props[if (isTitle) "titleFontSize" else "fontSize"] ?: if (isTitle) style["fontSize"] else resolver.shape("chartFontSize")))
                 lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))

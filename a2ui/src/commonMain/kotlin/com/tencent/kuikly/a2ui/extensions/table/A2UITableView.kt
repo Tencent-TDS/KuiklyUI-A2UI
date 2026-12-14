@@ -202,7 +202,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
 
     private fun updateTextStyle(view: TextView, header: Boolean = false) {
         val resolver = A2UIRenderValues.theme(visualProps)
-        val style = resolver.typography(if (header) "tableHeader" else "body")
+        val style = resolver.typography(if (header) "table_header" else "body")
         val props = visualProps
         view.attr {
             fontSize(A2UIRenderValues.toFloat(props["fontSize"] ?: style["fontSize"]))

@@ -133,16 +133,18 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 ## 5. 全部 typography token 中文说明
 
+排版角色名和内部字段统一使用小写下划线命名，与颜色 token 一致；旧驼峰配置不再接受。Resolver 将 `size`、`line_height`、`weight`、`font_family`、`letter_spacing` 分别映射为原生渲染属性 `fontSize`、`lineHeight`、`fontWeight`、`fontFamily`、`letterSpacing`，原生属性和 `shape` 字段命名不变。
+
 ### 字段说明
 
 | 字段 | 中文解释 | 约束 |
 |---|---|---|
 | `size` | 字号 | 正的逻辑尺寸 |
-| `lineHeight` | 绝对行高 | 正的逻辑尺寸，不是字号倍数 |
+| `line_height` | 绝对行高 | 正的逻辑尺寸，不是字号倍数 |
 | `weight` | 字重 | 100～900，步长 100，400 为常规字重 |
 | `color` | 文字颜色 token | 裸颜色 token，按全局模式解析 |
-| `fontFamily` | 字体族 | 空字符串表示系统默认；实际字体需客户端提供 |
-| `letterSpacing` | 字间距 | 逻辑尺寸；平台字体实现存在差异 |
+| `font_family` | 字体族 | 空字符串表示系统默认；实际字体需客户端提供 |
+| `letter_spacing` | 字间距 | 逻辑尺寸；平台字体实现存在差异 |
 
 ### 样式角色
 
@@ -156,16 +158,16 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `h5` | 五级标题 | 10 / 15.5 / 400 | `basic_text_primary` |
 | `caption` | 说明／注释 | 9 / 13.95 / 400 | `basic_text_primary` |
 | `h6` | 六级 Markdown 标题（补） | 9 / 13.95 / 400 | `basic_text_primary` |
-| `fieldLabel` | 表单持久标签（补） | 11 / 17.05 / 400 | `basic_text_primary` |
-| `fieldHint` | 表单校验提示（补） | 9 / 13.95 / 400 | `basic_function_red` |
+| `field_label` | 表单持久标签（补） | 11 / 17.05 / 400 | `basic_text_primary` |
+| `field_hint` | 表单校验提示（补） | 9 / 13.95 / 400 | `basic_function_red` |
 | `input` | 输入值样式（补） | 11 / 17.05 / 400 | `basic_text_primary` |
 | `code` | Markdown 代码样式（补） | 11 / 17.05 / 400 | `markdown_code_text` |
-| `tableHeader` | 表格表头文字（补） | 11 / 17.05 / 600 | `basic_text_primary` |
-| `tableCell` | 表格单元格文字（补） | 11 / 17.05 / 400 | `basic_text_primary` |
-| `chartTitle` | 图表标题（补） | 13 / 20.15 / 600 | `basic_text_primary` |
-| `chartLegend` | 图表图例（补） | 9 / 13.95 / 400 | `basic_text_secondary` |
+| `table_header` | 表格表头文字（补） | 11 / 17.05 / 600 | `basic_text_primary` |
+| `table_cell` | 表格单元格文字（补） | 11 / 17.05 / 400 | `basic_text_primary` |
+| `chart_title` | 图表标题（补） | 13 / 20.15 / 600 | `basic_text_primary` |
+| `chart_legend` | 图表图例（补） | 9 / 13.95 / 400 | `basic_text_secondary` |
 
-除 `code.fontFamily=monospace` 外默认字体为空，所有角色默认字间距为 0。按钮、chip 和 Tab 使用 `shape` 中的独立标题字段，不额外引入一套同名排版别名。原协议的 18 个组件保留官方属性约束，仅增加 `styles`；Text 不增加标签变体。
+除 `code.font_family=monospace` 外默认字体为空，所有角色默认字间距为 0。按钮、chip 和 Tab 使用 `shape` 中的独立标题字段，不额外引入一套同名排版别名。原协议的 18 个组件保留官方属性约束，仅增加 `styles`；Text 不增加标签变体。
 
 ## 6. 全部 shape token 中文说明
 

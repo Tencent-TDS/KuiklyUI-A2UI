@@ -30,6 +30,21 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
+    fun typographyRolesAndFieldsUseSnakeCase() {
+        val typography = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["typography"] as Map<*, *>
+        val names = Regex("^[a-z][a-z0-9_]*$")
+        assertEquals(16, typography.size)
+        for ((role, fields) in typography) {
+            assertTrue(names.matches(role.toString()), "Invalid typography role: $role")
+            val values = fields as Map<*, *>
+            assertEquals(setOf("size", "line_height", "weight", "color", "font_family", "letter_spacing"), values.keys)
+        }
+        for (role in listOf("field_label", "field_hint", "table_header", "table_cell", "chart_title", "chart_legend")) {
+            assertTrue(typography.containsKey(role), "Missing typography.$role")
+        }
+    }
+
+    @Test
     fun everyBuiltInTokenHasAChineseDocumentationRow() {
         val document = File("../docs/a2ui-theme.md").readText()
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
@@ -39,7 +54,7 @@ class A2UIThemeDocumentationTest {
                 assertTrue(document.contains("| `$token` |"), "Missing $section.$token documentation row")
             }
         }
-        for (field in listOf("size", "lineHeight", "weight", "color", "fontFamily", "letterSpacing")) {
+        for (field in listOf("size", "line_height", "weight", "color", "font_family", "letter_spacing")) {
             assertTrue(document.contains("| `$field` |"), "Missing typography field documentation: $field")
         }
     }

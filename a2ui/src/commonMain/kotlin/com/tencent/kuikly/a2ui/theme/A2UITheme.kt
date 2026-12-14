@@ -72,8 +72,8 @@ class A2UIThemeResolver {
         val prefix = "typography.$role"
         val size = value("$prefix.size") as? Number
             ?: throw IllegalArgumentException("Unknown typography role '$role'")
-        val lineHeight = value("$prefix.lineHeight") as? Number
-            ?: throw IllegalArgumentException("Missing $prefix.lineHeight")
+        val lineHeight = value("$prefix.line_height") as? Number
+            ?: throw IllegalArgumentException("Missing $prefix.line_height")
         val weight = value("$prefix.weight") as? Number
             ?: throw IllegalArgumentException("Missing $prefix.weight")
         val token = value("$prefix.color") as? String
@@ -84,8 +84,8 @@ class A2UIThemeResolver {
             "fontWeight" to weight.toInt().toString(),
             "color" to color(token),
         ).apply {
-            (value("$prefix.fontFamily") ?: value("typography.body.fontFamily"))?.let { put("fontFamily", it) }
-            (value("$prefix.letterSpacing") ?: value("typography.body.letterSpacing"))?.let { put("letterSpacing", it) }
+            (value("$prefix.font_family") ?: value("typography.body.font_family"))?.let { put("fontFamily", it) }
+            (value("$prefix.letter_spacing") ?: value("typography.body.letter_spacing"))?.let { put("letterSpacing", it) }
         }
     }
 
@@ -148,6 +148,13 @@ private fun validateSections(value: Map<String, Any?>, patch: Boolean) {
         }
         require(value[section] is Map<*, *> || patch && value[section] == null) { "'$section' must be an object" }
     }
+    val typography = value["typography"] as? Map<*, *>
+    typography?.forEach { (role, fields) ->
+        require(role is String && COLOR_TOKEN.matches(role)) { "Typography roles must use snake_case: '$role'" }
+        (fields as? Map<*, *>)?.keys?.forEach { field ->
+            require(field is String && COLOR_TOKEN.matches(field)) { "Typography fields must use snake_case: '$role.$field'" }
+        }
+    }
     val schema = A2UITheme.builtInSchema()
     fun validateContainers(path: String, child: Any?) {
         if (child is Map<*, *>) {
@@ -190,7 +197,7 @@ private fun validateTheme(
             if (path.endsWith("Weight") || path.startsWith("typography.") && path.endsWith(".weight")) {
                 require(value.toDouble() % 100.0 == 0.0 && value.toInt() in 100..900) { "'$path' must be 100..900 in steps of 100" }
             }
-            if (path.startsWith("typography.") && path.substringAfterLast('.') in listOf("size", "lineHeight")) {
+            if (path.startsWith("typography.") && path.substringAfterLast('.') in listOf("size", "line_height")) {
                 require(value.toDouble() > 0) { "'$path' must be positive" }
             }
         }
@@ -210,7 +217,7 @@ private fun validateTheme(
     }
     val roles = (schema.keys + values.keys).filter { it.startsWith("typography.") }.map { it.split('.')[1] }.toSet()
     roles.forEach { role ->
-        for (field in listOf("size", "lineHeight", "weight")) {
+        for (field in listOf("size", "line_height", "weight")) {
             require(lookup("typography.$role.$field") is Number) { "Missing numeric typography.$role.$field" }
         }
         val token = lookup("typography.$role.color")
