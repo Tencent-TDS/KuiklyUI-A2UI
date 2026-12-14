@@ -82,9 +82,9 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `basic_function_red` | 错误／危险状态色 | 校验提示和错误边框 |
 | `basic_divider_default` | 默认分割线色 | Divider、图表网格 |
 | `basic_divider_soft` | 柔和／次级分割线色 | 图表坐标轴、业务次级分隔 |
-| `components_button_primary` | 主按钮背景色 | primary Button |
-| `components_button_primary_title` | 主按钮标题色 | 主按钮文字、复选框勾选标记 |
-| `components_button_gray` | 灰色／次级按钮背景 | default Button，仅代表背景 |
+| `button_primary` | 主按钮背景色 | primary Button |
+| `button_primary_title` | 主按钮标题色 | 主按钮文字、复选框勾选标记 |
+| `button_gray` | 灰色／次级按钮背景 | default Button，仅代表背景 |
 | `card_border` | 卡片边框色 | Card outline |
 | `brand_primary` | 品牌主色／通用选中强调色 | Slider 进度、CheckBox 选中色；不替代主按钮专属色 |
 | `tabs_track` | 胶囊 Tabs 轨道背景 | `segmented` 样式；下划线样式不用轨道 |
@@ -95,20 +95,20 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | Token | 中文解释 | 消费位置 |
 |---|---|---|
 | `basic_transparent` | 完全透明色 | 无背景、清除边框／阴影等 |
-| `components_button_gray_title` | 次级按钮标题色 | default Button 内部标题 |
-| `components_button_gray_border` | 次级按钮边框色 | default Button outline |
-| `components_button_borderless_title` | 无边框按钮标题色 | borderless Button |
-| `components_input_bg` | 输入框背景色 | TextField、DateTimeInput、选项搜索 |
-| `components_input_border` | 默认输入边框色 | 输入框及选项搜索 |
-| `components_input_border_focus` | 输入聚焦边框色 | 预留聚焦态角色，宿主需提供完整聚焦事件消费 |
-| `components_choice_selected_bg` | 选中选项背景／强调色 | ChoicePicker 选中 chip / 标记 |
-| `components_choice_selected_title` | 选中选项文字色 | ChoicePicker 选中 chip 标题 |
-| `components_choice_unselected_bg` | 未选中选项背景色 | ChoicePicker 未选中 chip |
-| `components_choice_unselected_title` | 未选中选项文字色 | ChoicePicker 普通标题 |
-| `components_choice_unselected_border` | 未选中选项边框色 | ChoicePicker outline / 标记 |
-| `components_tabs_selected_bg` | 选中 Tab 胶囊背景色 | segmented Tabs |
-| `components_tabs_selected_title` | 选中 Tab 标题色 | Tabs 两种样式 |
-| `components_tabs_unselected_title` | 未选中 Tab 标题色 | Tabs 两种样式 |
+| `button_gray_title` | 次级按钮标题色 | default Button 内部标题 |
+| `button_gray_border` | 次级按钮边框色 | default Button outline |
+| `button_borderless_title` | 无边框按钮标题色 | borderless Button |
+| `input_bg` | 输入框背景色 | TextField、DateTimeInput、选项搜索 |
+| `input_border` | 默认输入边框色 | 输入框及选项搜索 |
+| `input_border_focus` | 输入聚焦边框色 | 预留聚焦态角色，宿主需提供完整聚焦事件消费 |
+| `choice_selected_bg` | 选中选项背景／强调色 | ChoicePicker 选中 chip / 标记 |
+| `choice_selected_title` | 选中选项文字色 | ChoicePicker 选中 chip 标题 |
+| `choice_unselected_bg` | 未选中选项背景色 | ChoicePicker 未选中 chip |
+| `choice_unselected_title` | 未选中选项文字色 | ChoicePicker 普通标题 |
+| `choice_unselected_border` | 未选中选项边框色 | ChoicePicker outline / 标记 |
+| `tabs_selected_bg` | 选中 Tab 胶囊背景色 | segmented Tabs |
+| `tabs_selected_title` | 选中 Tab 标题色 | Tabs 两种样式 |
+| `tabs_unselected_title` | 未选中 Tab 标题色 | Tabs 两种样式 |
 | `card_shadow` | 卡片阴影基础颜色 | 与卡片当前模式阴影透明度共同计算 |
 | `modal_scrim` | 弹窗遮罩颜色及透明度 | Modal overlay |
 | `markdown_code_text` | Markdown 代码文字色 | code 样式 |
@@ -331,7 +331,7 @@ Card 的圆角／内边距／边框／阴影透明度，Button 标题和内边�
 
 ### 当前无默认消费／需要宿主支持
 
-成功／警告／信息角色允许业务引用，但没有对应的统一组件状态，不为了“全部用到”误替其他颜色。`components_input_border_focus` 可配置，但聚焦边框需要宿主事件及状态消费；按钮禁用仍主要通过整体透明度实现，不能以此宣称所有平台控件状态已经一致。
+成功／警告／信息角色允许业务引用，但没有对应的统一组件状态，不为了“全部用到”误替其他颜色。`input_border_focus` 可配置，但聚焦边框需要宿主事件及状态消费；按钮禁用仍主要通过整体透明度实现，不能以此宣称所有平台控件状态已经一致。
 
 输入控件的字体、字重、行高、字间距按底层属性通道设置，具体是否完全生效由各端原生 Input / TextArea 实现决定。系统日期选择器只接受当前模式外观适配；键盘、原生音视频播放器内部控件不能仅靠这份 JSON 达到三端视觉一致。自定义字体必须由客户端注册。
 

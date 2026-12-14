@@ -171,10 +171,10 @@ internal fun A2UIComponentProjection.errorThemeProps(): Map<String, Any?> =
     withNormalizedColors(textThemeProps("fieldHint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("fieldHintGap"), "marginTop" to theme.shape("fieldHintGap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.choiceIconThemeProps(selected: Boolean): Map<String, Any?> =
-    withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("checkBoxSize"), "color" to theme.color(if (selected) "components_choice_selected_bg" else "components_choice_unselected_border"), "marginRight" to theme.shape("checkBoxLabelGap")))
+    withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("checkBoxSize"), "color" to theme.color(if (selected) "choice_selected_bg" else "choice_unselected_border"), "marginRight" to theme.shape("checkBoxLabelGap")))
 
 internal fun A2UIComponentProjection.choiceSearchThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("textFieldMinHeight"), "borderRadius" to theme.shape("textFieldCornerRadius").toString(), "border" to themeBorder("components_input_border"), "backgroundColor" to theme.color("components_input_bg"), "placeholderColor" to theme.color("basic_text_tertiary"), "paddingLeft" to theme.shape("textFieldPaddingHorizontal"), "paddingRight" to theme.shape("textFieldPaddingHorizontal"), "paddingTop" to theme.shape("textFieldPaddingVertical"), "paddingBottom" to theme.shape("textFieldPaddingVertical"), "marginBottom" to theme.shape("choiceChipGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("textFieldMinHeight"), "borderRadius" to theme.shape("textFieldCornerRadius").toString(), "border" to themeBorder("input_border"), "backgroundColor" to theme.color("input_bg"), "placeholderColor" to theme.color("basic_text_tertiary"), "paddingLeft" to theme.shape("textFieldPaddingHorizontal"), "paddingRight" to theme.shape("textFieldPaddingHorizontal"), "paddingTop" to theme.shape("textFieldPaddingVertical"), "paddingBottom" to theme.shape("textFieldPaddingVertical"), "marginBottom" to theme.shape("choiceChipGap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.themeColorWithOpacity(token: String, opacity: Float): String {
     val hex = theme.color(token).removePrefix("#")
@@ -198,7 +198,7 @@ internal fun A2UIComponentProjection.finalizeThemeProps(props: MutableMap<String
     val borderColor = props.remove("borderColor")
     if (borderWidth != null || borderColor != null) {
         val current = (props["border"] as? String)?.split(' ')
-        props["border"] = "${borderWidth ?: current?.getOrNull(0) ?: 1} solid ${hexToKuiklyColor(borderColor?.toString() ?: theme.color("components_button_gray_border"))}"
+        props["border"] = "${borderWidth ?: current?.getOrNull(0) ?: 1} solid ${hexToKuiklyColor(borderColor?.toString() ?: theme.color("button_gray_border"))}"
     }
     for (key in listOf("backgroundLinearGradient", "boxShadow", "textShadow", "border", "transform")) {
         val value = props[key]
@@ -234,9 +234,9 @@ internal fun A2UIComponentProjection.buttonOpacity(definition: Map<String, Any?>
 }
 
 internal fun A2UIComponentProjection.buttonTitleColor(variant: String): String = theme.color(when (variant) {
-    "primary" -> "components_button_primary_title"
-    "borderless" -> "components_button_borderless_title"
-    else -> "components_button_gray_title"
+    "primary" -> "button_primary_title"
+    "borderless" -> "button_borderless_title"
+    else -> "button_gray_title"
 })
 
 internal fun A2UIComponentProjection.applyThemeDefaults(
@@ -295,13 +295,13 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props["paddingRight"] = theme.shape("buttonPaddingHorizontal")
             props.remove("minHeight")
             props["backgroundColor"] = theme.color(when (variant) {
-                "primary" -> "components_button_primary"
+                "primary" -> "button_primary"
                 "borderless" -> "basic_transparent"
-                else -> "components_button_gray"
+                else -> "button_gray"
             })
             props.remove("borderWidth")
             props.remove("borderColor")
-            props["border"] = themeBorder(if (variant == "default") "components_button_gray_border" else "basic_transparent", if (variant == "default") theme.shape("buttonBorderWidth") else 0f)
+            props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "basic_transparent", if (variant == "default") theme.shape("buttonBorderWidth") else 0f)
         }
         "Divider" -> {
             props["backgroundColor"] = theme.color("basic_divider_default")
@@ -320,8 +320,8 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         "TextField" -> {
             props.putAll(textThemeProps("input"))
             props["placeholderColor"] = theme.color("basic_text_tertiary")
-            props["backgroundColor"] = theme.color("components_input_bg")
-            props["border"] = themeBorder("components_input_border", theme.shape("textFieldBorderWidth"))
+            props["backgroundColor"] = theme.color("input_bg")
+            props["border"] = themeBorder("input_border", theme.shape("textFieldBorderWidth"))
             if (definition["variant"] == "longText") {
                 props["borderRadius"] = theme.shape("textFieldLongCornerRadius").toString()
                 props["minHeight"] = theme.shape("textFieldLongMinHeight")
@@ -338,8 +338,8 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         }
         "DateTimeInput" -> {
             props.putAll(textThemeProps("input"))
-            props["backgroundColor"] = theme.color("components_input_bg")
-            props["border"] = themeBorder("components_input_border", theme.shape("textFieldBorderWidth"))
+            props["backgroundColor"] = theme.color("input_bg")
+            props["border"] = themeBorder("input_border", theme.shape("textFieldBorderWidth"))
             props["borderRadius"] = theme.shape("textFieldCornerRadius").toString()
             props["height"] = theme.shape("textFieldMinHeight")
             props["paddingLeft"] = theme.shape("textFieldPaddingHorizontal")
@@ -352,7 +352,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props["height"] = theme.shape("checkBoxSize")
             props["checkedColor"] = theme.color("brand_primary")
             props["uncheckedColor"] = theme.color("checkbox_off")
-            props["checkMarkColor"] = theme.color("components_button_primary_title")
+            props["checkMarkColor"] = theme.color("button_primary_title")
             props["checkBoxSize"] = theme.shape("checkBoxSize")
             props["checkBoxCornerRadius"] = theme.shape("checkBoxCornerRadius")
             props["checkBoxBorderWidth"] = theme.shape("checkBoxBorderWidth")
@@ -437,7 +437,7 @@ internal fun A2UIComponentProjection.computeKuiklyProperties(componentType: Stri
         val borderColor = props.remove("borderColor")
         if (borderWidth != null || borderColor != null) {
             val width = borderWidth?.toString() ?: "1"
-            val rawColor = borderColor?.toString() ?: theme.color("components_button_gray_border")
+            val rawColor = borderColor?.toString() ?: theme.color("button_gray_border")
             // iOS renderer parses the shorthand color via [NSString longLongValue]
             // (decimal only) - hex literals collapse to transparent. Normalize here.
             val color = hexToKuiklyColor(rawColor)

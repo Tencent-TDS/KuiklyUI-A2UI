@@ -101,7 +101,7 @@ def token_border() -> dict:
     return {
         "oneOf": [
             {"type": "string", "pattern": r"^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+) (?:solid|dotted|dashed) [a-z][a-z0-9_]*$",
-             "description": "Width in dp/pt, line style and color token, e.g. '1 solid components_button_gray_border'."},
+             "description": "Width in dp/pt, line style and color token, e.g. '1 solid button_gray_border'."},
             {"type": "object", "properties": {
                 "width": {"type": "number", "minimum": 0},
                 "style": {"type": "string", "enum": ["solid", "dotted", "dashed"]},

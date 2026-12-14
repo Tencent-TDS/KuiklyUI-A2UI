@@ -801,7 +801,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "添加到日历",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -1534,7 +1534,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "加入购物车",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -1662,7 +1662,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "夜航之歌",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 16,
               "fontWeight": "bold",
               "letterSpacing": 0.3,
@@ -1776,7 +1776,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "⏮",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 18,
               "marginTop": 0,
               "marginBottom": 0
@@ -1846,7 +1846,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "⏭",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 18,
               "marginTop": 0,
               "marginBottom": 0
@@ -1938,7 +1938,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "✓",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -2272,7 +2272,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "+ 关注",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -2530,7 +2530,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "查看订单详情",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -2744,7 +2744,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "可以，我把评审材料提前发到群里。",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "marginTop": 0,
               "marginBottom": 0
@@ -3066,7 +3066,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "立即支付",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -3158,7 +3158,7 @@ class NativeCardDemoViewController: UIViewController {
                     "stop": 0.0
                   },
                   {
-                    "color": "components_button_primary",
+                    "color": "button_primary",
                     "stop": 1.0
                   }
                 ]
@@ -3208,7 +3208,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "叶小明",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 20,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -3221,7 +3221,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "小前锋 · 星辰队",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 12,
               "marginTop": 2,
               "marginBottom": 0
@@ -3471,7 +3471,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "¥",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 18,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -3484,7 +3484,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "12,486",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 34,
               "fontWeight": "bold",
               "letterSpacing": -1,
@@ -3569,7 +3569,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "提现",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -4378,7 +4378,7 @@ class NativeCardDemoViewController: UIViewController {
                 "direction": "to-bottom-right",
                 "colorStops": [
                   {
-                    "color": "components_button_primary",
+                    "color": "button_primary",
                     "stop": 0.0
                   },
                   {
@@ -4415,7 +4415,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "星辰银行",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 12,
               "letterSpacing": 1,
               "marginTop": 0,
@@ -4427,7 +4427,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "VISA",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 16,
               "fontWeight": "bold",
               "letterSpacing": 2,
@@ -4466,7 +4466,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "))))",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 14,
               "letterSpacing": 1,
               "marginTop": 0,
@@ -4478,7 +4478,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "4823  8901  ****  2314",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 19,
               "fontWeight": "medium",
               "letterSpacing": 3,
@@ -4510,7 +4510,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "持卡人",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 0,
@@ -4522,7 +4522,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "LIN WEN WEN",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "medium",
               "letterSpacing": 1,
@@ -4544,7 +4544,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "有效期",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 0,
@@ -4556,7 +4556,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "08 / 28",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 13,
               "fontWeight": "medium",
               "letterSpacing": 1,
@@ -5002,7 +5002,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "距发布会开始还有",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 12,
               "letterSpacing": 1,
               "marginTop": 0,
@@ -5048,7 +5048,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "07",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 24,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -5061,7 +5061,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "天",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 2,
@@ -5091,7 +5091,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "12",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 24,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -5104,7 +5104,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "时",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 2,
@@ -5134,7 +5134,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "34",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 24,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -5147,7 +5147,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "分",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 2,
@@ -5176,7 +5176,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "52",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 24,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -5189,7 +5189,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "秒",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 10,
               "letterSpacing": 1,
               "marginTop": 2,
@@ -5201,7 +5201,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "09 月 16 日 20:00 · 山上礼堂",
             "styles": {
-              "color": "components_button_primary_title",
+              "color": "button_primary_title",
               "fontSize": 12,
               "marginTop": 0,
               "marginBottom": 0

@@ -14,6 +14,22 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
+    fun componentColorTokensUseUnprefixedNames() {
+        val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        val colors = defaults["colors"] as Map<*, *>
+        assertTrue(colors.keys.none { it.toString().startsWith("components_") })
+        for (token in listOf(
+            "button_primary", "button_primary_title", "button_gray", "button_gray_title",
+            "button_gray_border", "button_borderless_title", "input_bg", "input_border",
+            "input_border_focus", "choice_selected_bg", "choice_selected_title",
+            "choice_unselected_bg", "choice_unselected_title", "choice_unselected_border",
+            "tabs_selected_bg", "tabs_selected_title", "tabs_unselected_title",
+        )) {
+            assertTrue(colors.containsKey(token), "Missing colors.$token")
+        }
+    }
+
+    @Test
     fun everyBuiltInTokenHasAChineseDocumentationRow() {
         val document = File("../docs/a2ui-theme.md").readText()
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)

@@ -64,8 +64,8 @@ internal fun A2UIComponentProjection.buildChoiceChipProps(isSelected: Boolean): 
         props["paddingBottom"] = theme.shape("choiceChipPaddingVertical")
         props["marginRight"] = theme.shape("choiceChipGap")
         props["marginBottom"] = theme.shape("choiceChipGap")
-        props["backgroundColor"] = theme.color(if (isSelected) "components_choice_selected_bg" else "components_choice_unselected_bg")
-        props["border"] = themeBorder(if (isSelected) "basic_transparent" else "components_choice_unselected_border", if (isSelected) 0f else 1f)
+        props["backgroundColor"] = theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_bg")
+        props["border"] = themeBorder(if (isSelected) "basic_transparent" else "choice_unselected_border", if (isSelected) 0f else 1f)
         normalizeColorFieldsInPlace(props)
         return props
     }
@@ -80,7 +80,7 @@ internal fun A2UIComponentProjection.buildChoiceChipTextProps(label: String, isS
             "fontSize" to theme.shape("choiceChipTitleSize"),
             "lineHeight" to theme.shape("choiceChipTitleLineHeight"),
             "fontWeight" to theme.shape("choiceChipTitleWeight").toInt().toString(),
-            "color" to theme.color(if (isSelected) "components_choice_selected_title" else "components_choice_unselected_title")
+            "color" to theme.color(if (isSelected) "choice_selected_title" else "choice_unselected_title")
         )).toMutableMap()
         normalizeColorFieldsInPlace(props)
         return props
@@ -216,7 +216,7 @@ internal fun A2UIComponentProjection.renderChoiceSelection(
                     viewName = "KRRichTextView",
                     props = mapOf(
                         "text" to icon,
-                        "color" to theme.color(if (isSelected) "components_choice_selected_bg" else "components_choice_unselected_border")
+                        "color" to theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_border")
                     )
                 ))
             } else {
@@ -373,7 +373,7 @@ internal fun A2UIComponentProjection.buildTabHeaderProps(isSelected: Boolean = f
             "paddingTop" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingTop"),
             "paddingBottom" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingBottom"),
             "borderRadius" to if (segmentedTabs()) theme.shape("tabsPillCornerRadius").toString() else "0",
-            "backgroundColor" to theme.color(if (segmentedTabs() && isSelected) "components_tabs_selected_bg" else "basic_transparent"),
+            "backgroundColor" to theme.color(if (segmentedTabs() && isSelected) "tabs_selected_bg" else "basic_transparent"),
             "touchEnable" to 1
         ))
     }
@@ -404,7 +404,7 @@ internal fun A2UIComponentProjection.buildTabHeaderTextProps(title: String, isSe
             "fontSize" to theme.shape("tabsTitleSize"),
             "lineHeight" to theme.shape("tabsTitleLineHeight"),
             "fontWeight" to theme.shape("tabsTitleWeight").toInt().toString(),
-            "color" to theme.color(if (isSelected) "components_tabs_selected_title" else "components_tabs_unselected_title")
+            "color" to theme.color(if (isSelected) "tabs_selected_title" else "tabs_unselected_title")
         ))
     }
 

@@ -301,7 +301,7 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
             return when (node.tag - chips[index]) {
                 0 -> if (checkbox) buildCheckboxOptionRowProps(selected) else buildChoiceChipProps(selected)
                 1 -> if (checkbox) choiceIconThemeProps(selected) else buildChoiceChipTextProps("", selected).filterKeys { it != "text" }
-                else -> textThemeProps("Label") + mapOf("color" to theme.color("components_choice_unselected_title"))
+                else -> textThemeProps("Label") + mapOf("color" to theme.color("choice_unselected_title"))
             }
         }
     }

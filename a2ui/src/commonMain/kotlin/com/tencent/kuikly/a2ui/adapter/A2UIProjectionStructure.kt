@@ -773,7 +773,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                                 viewName = "KRRichTextView",
                                 parentTag = chipTag,
                                 index = 1,
-                                props = textThemeProps("Label") + mapOf("text" to label, "color" to theme.color("components_choice_unselected_title"))
+                                props = textThemeProps("Label") + mapOf("text" to label, "color" to theme.color("choice_unselected_title"))
                             ))
                         }
                     } else {

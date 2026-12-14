@@ -55,7 +55,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
     private fun visualBorder(): Border {
         val shorthand = visualProps["border"]?.toString()?.trim()?.split(Regex("\\s+"))
         val width = visualProps["borderWidth"] ?: shorthand?.getOrNull(0) ?: A2UIRenderValues.theme(visualProps).shape("textFieldBorderWidth")
-        val color = visualProps["borderColor"] ?: shorthand?.getOrNull(2) ?: "components_input_border"
+        val color = visualProps["borderColor"] ?: shorthand?.getOrNull(2) ?: "input_border"
         return Border(A2UIRenderValues.toFloat(width), BorderStyle.SOLID, A2UIRenderValues.themedColor(color, visualProps))
     }
 
@@ -256,7 +256,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                     alignSelf(FlexAlign.STRETCH)
                     borderRadius(ctx.shape("borderRadius", "textFieldCornerRadius"))
                     border(ctx.visualBorder())
-                    backgroundColor(ctx.color("backgroundColor", "components_input_bg"))
+                    backgroundColor(ctx.color("backgroundColor", "input_bg"))
                     paddingLeft(ctx.shape("paddingLeft", "textFieldPaddingHorizontal"))
                     paddingRight(ctx.shape("paddingRight", "textFieldPaddingHorizontal"))
                 }

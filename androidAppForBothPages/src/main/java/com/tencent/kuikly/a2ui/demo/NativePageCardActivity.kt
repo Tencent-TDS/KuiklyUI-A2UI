@@ -80,7 +80,7 @@ class NativePageCardActivity : AppCompatActivity() {
                             "stop": 0.55
                           },
                           {
-                            "color": "components_button_primary",
+                            "color": "button_primary",
                             "stop": 1.0
                           }
                         ]
@@ -103,7 +103,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "深圳 · 今日天气",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 15,
                       "fontWeight": "medium",
                       "letterSpacing": 1,
@@ -119,7 +119,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "周一 · 9月8日 · 体感 29°",
                     "variant": "caption",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 11,
                       "fontWeight": "normal",
                       "letterSpacing": 0.5,
@@ -155,7 +155,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "27°",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 84,
                       "fontWeight": "light",
                       "letterSpacing": -2,
@@ -187,7 +187,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "多云转晴",
                     "variant": "body",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 17,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -249,7 +249,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "湿度 68%",
                     "variant": "caption",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -288,7 +288,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "东南风 3 级",
                     "variant": "caption",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -328,7 +328,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "空气 良 · 58",
                     "variant": "caption",
                     "styles": {
-                      "color": "components_button_primary_title",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,

@@ -76,7 +76,7 @@ class A2UIThemeIntegrationTest {
         val props = created.props.orEmpty()
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#123456"), props["checkedColor"])
         assertEquals(color("checkbox_off"), props["uncheckedColor"])
-        assertEquals(color("components_button_primary_title"), props["checkMarkColor"])
+        assertEquals(color("button_primary_title"), props["checkMarkColor"])
         assertEquals(true, props["checked"])
         assertTrue(props.keys.none { it.startsWith("__") && it.endsWith("Color") })
         val data = adapter.getDataModelSnapshot()

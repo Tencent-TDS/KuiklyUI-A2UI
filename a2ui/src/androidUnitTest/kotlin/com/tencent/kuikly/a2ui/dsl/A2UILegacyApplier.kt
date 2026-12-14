@@ -1671,8 +1671,8 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             toFloat(props["checkBoxBorderWidth"] ?: theme(props).shape("checkBoxBorderWidth")),
             themedColor(props["checkedColor"] ?: "brand_primary", props),
             themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
-            themedColor(props["checkMarkColor"] ?: "components_button_primary_title", props),
-            themedColor(props["checkBoxBackgroundColor"] ?: "components_input_bg", props),
+            themedColor(props["checkMarkColor"] ?: "button_primary_title", props),
+            themedColor(props["checkBoxBackgroundColor"] ?: "input_bg", props),
         )
         val previous = tag?.let { checkPaint[it] }
         val state = previous ?: CheckPaintState(paint)
