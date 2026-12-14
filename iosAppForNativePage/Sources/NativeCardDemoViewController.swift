@@ -128,7 +128,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "CA1836 · 国航",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 16,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -425,7 +425,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "座位 32A · 靠窗",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 12,
               "fontWeight": "medium",
               "marginTop": 0,
@@ -1089,7 +1089,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "今日",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 11,
               "fontWeight": "bold",
               "letterSpacing": 0.5,
@@ -1112,7 +1112,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "15°",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 13,
               "fontWeight": "bold",
               "marginTop": 0,
@@ -3154,7 +3154,7 @@ class NativeCardDemoViewController: UIViewController {
                 "direction": "to-right",
                 "colorStops": [
                   {
-                    "color": "basic_text_brand",
+                    "color": "basic_text_primary",
                     "stop": 0.0
                   },
                   {
@@ -3186,7 +3186,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "23",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 30,
               "fontWeight": "bold",
               "letterSpacing": -1,
@@ -4127,7 +4127,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "派送中",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 11,
               "fontWeight": "bold",
               "letterSpacing": 0.3,
@@ -4338,7 +4338,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "预计今日 13:30 前送达",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 12,
               "fontWeight": "medium",
               "marginTop": 8,
@@ -5403,7 +5403,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Text",
             "text": "IMAX",
             "styles": {
-              "color": "basic_text_brand",
+              "color": "basic_text_primary",
               "fontSize": 10,
               "fontWeight": "bold",
               "backgroundColor": "basic_bg_primary",

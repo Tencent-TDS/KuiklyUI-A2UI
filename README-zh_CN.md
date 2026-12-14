@@ -120,7 +120,7 @@ Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`]
             "direction": "to-bottom",
             "colorStops": [
               { "color": "brand_primary", "stop": 0.0 },
-              { "color": "basic_text_brand", "stop": 1.0 }
+              { "color": "basic_text_primary", "stop": 1.0 }
             ]
           }
         }

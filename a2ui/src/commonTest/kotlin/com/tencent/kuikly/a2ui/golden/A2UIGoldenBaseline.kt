@@ -3804,263 +3804,6 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"a\":\"foo\",\"b\":\"bar\"}"
 #state actions {}
 """,
-        """v1_0.formal.component.list.1_list_direction_vertical""" to """#0 createSurface surface="test-list-vertical"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-#1 createComponent surface="test-list-vertical" tag=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "18.0"
-    "boxShadow" = null
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 0.0
-    "padding" = 0.0
-    "wrapperBoxShadowView" = null
-#2 createComponent surface="test-list-vertical" tag=2 parent=1 index=0 view="KRScrollView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#3 createComponent surface="test-list-vertical" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 1"
-#4 createComponent surface="test-list-vertical" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 2"
-#5 createComponent surface="test-list-vertical" tag=5 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 3"
-#6 createComponent surface="test-list-vertical" tag=6 parent=2 index=3 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 4"
-#7 createComponent surface="test-list-vertical" tag=7 parent=2 index=4 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 5"
-#8 createComponent surface="test-list-vertical" tag=8 parent=2 index=5 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Vertical Item 6"
-#state dataModel "{}"
-#state actions {}
-""",
-        """v1_0.formal.component.text.4_text_body""" to """#0 createSurface surface="test-text-body"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-#1 createComponent surface="test-text-body" tag=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "18.0"
-    "boxShadow" = null
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 0.0
-    "padding" = 0.0
-    "wrapperBoxShadowView" = null
-#2 createComponent surface="test-text-body" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#3 createComponent surface="test-text-body" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "This is body text with variant=\"body\" (16dp)."
-#4 createComponent surface="test-text-body" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "This is text WITHOUT variant set (should default to body)."
-#5 createComponent surface="test-text-body" tag=5 parent=2 index=2 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "Long body text to verify wrapping. The quick brown fox jumps over the lazy dog. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
-#state dataModel "{}"
-#state actions {}
-""",
-        """v1_0.formal.component.text.6_text_path_binding""" to """#0 createSurface surface="test-text-path"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-#1 createComponent surface="test-text-path" tag=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "18.0"
-    "boxShadow" = null
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 0.0
-    "padding" = 0.0
-    "wrapperBoxShadowView" = null
-#2 createComponent surface="test-text-path" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#3 createComponent surface="test-text-path" tag=3 parent=2 index=0 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "### "
-#4 createComponent surface="test-text-path" tag=4 parent=2 index=1 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "caption"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 9.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 13.95
-    "margin" = 8.0
-    "text" = ""
-#5 updateData surface="test-text-path"
-  data:
-    "subtitle" = "This caption text is also bound via /subtitle"
-    "title" = "Bound Title from Data Model"
-#6 updateComponent surface="test-text-path" tag=3 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "text" = "### Bound Title from Data Model"
-#7 updateComponent surface="test-text-path" tag=4 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "text" = "This caption text is also bound via /subtitle"
-#state dataModel "{\"title\":\"Bound Title from Data Model\",\"subtitle\":\"This caption text is also bound via /subtitle\"}"
-#state actions {}
-""",
         """v1_0.examples.account-balance""" to """#0 createSurface surface="gallery-account-balance"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="gallery-account-balance" tag=1 index=0 view="KRView"
@@ -19953,6 +19696,118 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"photoUrl\":\"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=300&fit=crop\",\"alt\":\"Bound image alt\"}"
 #state actions {}
 """,
+        """v1_0.formal.component.list.1_list_direction_vertical""" to """#0 createSurface surface="test-list-vertical"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="test-list-vertical" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="test-list-vertical" tag=2 parent=1 index=0 view="KRScrollView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="test-list-vertical" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 1"
+#4 createComponent surface="test-list-vertical" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 2"
+#5 createComponent surface="test-list-vertical" tag=5 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 3"
+#6 createComponent surface="test-list-vertical" tag=6 parent=2 index=3 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 4"
+#7 createComponent surface="test-list-vertical" tag=7 parent=2 index=4 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 5"
+#8 createComponent surface="test-list-vertical" tag=8 parent=2 index=5 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Vertical Item 6"
+#state dataModel "{}"
+#state actions {}
+""",
         """v1_0.formal.component.list.2_list_direction_horizontal""" to """#0 createSurface surface="test-list-horizontal"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="test-list-horizontal" tag=1 index=0 view="KRView"
@@ -23488,6 +23343,80 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{}"
 #state actions {}
 """,
+        """v1_0.formal.component.text.4_text_body""" to """#0 createSurface surface="test-text-body"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="test-text-body" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="test-text-body" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="test-text-body" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "This is body text with variant=\"body\" (16dp)."
+#4 createComponent surface="test-text-body" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "This is text WITHOUT variant set (should default to body)."
+#5 createComponent surface="test-text-body" tag=5 parent=2 index=2 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "Long body text to verify wrapping. The quick brown fox jumps over the lazy dog. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+#state dataModel "{}"
+#state actions {}
+""",
         """v1_0.formal.component.text.5_text_caption""" to """#0 createSurface surface="test-text-caption"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="test-text-caption" tag=1 index=0 view="KRView"
@@ -23560,6 +23489,77 @@ internal object A2UIGoldenBaseline {
     "margin" = 8.0
     "text" = "by John Doe • 5 min read"
 #state dataModel "{}"
+#state actions {}
+""",
+        """v1_0.formal.component.text.6_text_path_binding""" to """#0 createSurface surface="test-text-path"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+#1 createComponent surface="test-text-path" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="test-text-path" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="test-text-path" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 8.0
+    "text" = "### "
+#4 createComponent surface="test-text-path" tag=4 parent=2 index=1 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = ""
+#5 updateData surface="test-text-path"
+  data:
+    "subtitle" = "This caption text is also bound via /subtitle"
+    "title" = "Bound Title from Data Model"
+#6 updateComponent surface="test-text-path" tag=3 view="KRRichTextView"
+  props:
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "### Bound Title from Data Model"
+#7 updateComponent surface="test-text-path" tag=4 view="KRRichTextView"
+  props:
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "This caption text is also bound via /subtitle"
+#state dataModel "{\"title\":\"Bound Title from Data Model\",\"subtitle\":\"This caption text is also bound via /subtitle\"}"
 #state actions {}
 """,
         """v1_0.formal.component.text.7_text_function_formatString""" to """#0 createSurface surface="test-text-format-string"
@@ -24763,7 +24763,7 @@ internal object A2UIGoldenBaseline {
     "backgroundColor" = "4294967295"
     "margin" = 8.0
     "text" = "Hello from MyA2UIView! 🎉"
-    "textColor" = "4279665507"
+    "textColor" = "4280034343"
 #state dataModel "{}"
 #state actions {}
 """,

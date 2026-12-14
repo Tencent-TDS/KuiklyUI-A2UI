@@ -149,7 +149,7 @@ class A2UIV10SamplesParseTest {
             runSamplesThroughParser(
                 listOf(
                     """{"version":"1.0","createSurface":{"surfaceId":"pr8-s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"user":{"name":"Alice"}}}}""",
-                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"basic_text_brand"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
+                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"basic_text_primary"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
                 )
             )
         } finally {

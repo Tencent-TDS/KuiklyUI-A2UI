@@ -125,7 +125,7 @@ Before this update, create `weather-card` with `"version": "1.0"` and
             "direction": "to-bottom",
             "colorStops": [
               { "color": "brand_primary", "stop": 0.0 },
-              { "color": "basic_text_brand", "stop": 1.0 }
+              { "color": "basic_text_primary", "stop": 1.0 }
             ]
           }
         }

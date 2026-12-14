@@ -49,7 +49,7 @@
             "@catalogId": "custom_components_catalog_v1_0.json",
             "text": "Explicit custom component catalog",
             "styles": {
-              "color": "basic_text_brand"
+              "color": "basic_text_primary"
             }
           },
           {

@@ -40,15 +40,15 @@ class A2UIThemeIntegrationTest {
         val registry = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
         registry.registerCatalog(catalogId, "MyA2UIView", viewName)
         try {
-            assertEquals(listOf("textColor" to "basic_text_brand"), A2UIComponentMapper.expandStyles(
-                "MyA2UIView", mapOf("color" to "basic_text_brand", "fontSize" to 30, "fontWeight" to 700),
+            assertEquals(listOf("textColor" to "basic_text_primary"), A2UIComponentMapper.expandStyles(
+                "MyA2UIView", mapOf("color" to "basic_text_primary", "fontSize" to 30, "fontWeight" to 700),
             ))
-            assertTrue(A2UIComponentMapper.expandStyles("Icon", mapOf("color" to "basic_text_brand")).isEmpty())
+            assertTrue(A2UIComponentMapper.expandStyles("Icon", mapOf("color" to "basic_text_primary")).isEmpty())
             val adapter = adapter()
-            adapter.setTheme("""{"colors":{"basic_text_brand":{"light":"#123456","dark":"#654321"}}}""")
+            adapter.setTheme("""{"colors":{"basic_text_primary":{"light":"#123456","dark":"#654321"}}}""")
             val initial = create(adapter, listOf(mapOf(
                 "id" to "root", "component" to "MyA2UIView", "@catalogId" to catalogId,
-                "text" to "Fixed custom view", "styles" to mapOf("color" to "basic_text_brand"),
+                "text" to "Fixed custom view", "styles" to mapOf("color" to "basic_text_primary"),
             )))
             val created = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == viewName }
             assertEquals(A2UIColorSupport.hexToKuiklyColor("#123456"), created.props?.get("textColor"))

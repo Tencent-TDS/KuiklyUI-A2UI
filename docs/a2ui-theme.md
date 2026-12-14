@@ -2,7 +2,7 @@
 
 ## 1. 方案与配置约定
 
-采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 56 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。本轮取消二级背景和四级容器色，图表使用前十项独立颜色和第十一项起的统一 `others`。其余主题字段仍待后续逐条确认，不因本轮自动删改。已移除小标签专属配置；后续若新增独立 Label 组件，再定义其主题配置。
+采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 52 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。本轮取消二级背景和四级容器色，图表使用前十项独立颜色和第十一项起的统一 `others`。其余主题字段仍待后续逐条确认，不因本轮自动删改。已移除小标签专属配置；后续若新增独立 Label 组件，再定义其主题配置。
 
 - `colors.<token>.light/dark` 保存实际颜色，限定 `#RRGGBB` 或 `#AARRGGBB`；八位格式为 ARGB。
 - `typography.<role>` 保存字号、绝对行高、数字字重、颜色 token、字体和字间距。
@@ -75,10 +75,6 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `basic_text_primary` | 主要文字色 | 正文、标题、输入值、表单 label 等 |
 | `basic_text_secondary` | 次要文字色 | 辅助文字、图标、图表图例等 |
 | `basic_text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
-| `basic_text_quaternary` | 第四级弱化文字色 | 业务扩展，当前无统一默认消费点 |
-| `basic_text_quinary` | 第五级弱化文字色 | 业务扩展，当前无统一默认消费点 |
-| `basic_text_disabled` | 禁用文字色 | 业务可引用；当前按钮主要以整体透明度实现禁用 |
-| `basic_text_brand` | 品牌强调文字色 | 业务品牌文字，仅客户端或固定卡片 styles 引用 |
 | `basic_text_link` | 链接文字色 | Markdown 链接 |
 | `basic_function_green` | 成功／正向状态色 | 业务状态，当前无统一成功组件 |
 | `basic_function_orange` | 警告／提醒状态色 | 业务状态，当前无统一警告组件 |
@@ -335,7 +331,7 @@ Card 的圆角／内边距／边框／阴影透明度，Button 标题和内边�
 
 ### 当前无默认消费／需要宿主支持
 
-原始背景层级、容器三级／四级、文字四级／五级、成功／警告／信息角色允许业务引用，但没有对应的统一组件状态，不为了“全部用到”误替其他颜色。`basic_text_disabled` 和 `components_input_border_focus` 可配置，但完整分态文字与聚焦边框需要宿主事件及状态消费；不能以此宣称所有平台控件状态已经一致。
+成功／警告／信息角色允许业务引用，但没有对应的统一组件状态，不为了“全部用到”误替其他颜色。`components_input_border_focus` 可配置，但聚焦边框需要宿主事件及状态消费；按钮禁用仍主要通过整体透明度实现，不能以此宣称所有平台控件状态已经一致。
 
 输入控件的字体、字重、行高、字间距按底层属性通道设置，具体是否完全生效由各端原生 Input / TextArea 实现决定。系统日期选择器只接受当前模式外观适配；键盘、原生音视频播放器内部控件不能仅靠这份 JSON 达到三端视觉一致。自定义字体必须由客户端注册。
 
