@@ -16,14 +16,8 @@
 package com.tencent.kuikly.a2ui.protocol
 
 /**
- * A2UI protocol message types.
- *
- * Covers both v0.9 and v1.0 wire messages. The `*_FUNCTION*` entries below
- * are v1.0-only additions that implement the bidirectional RPC channel
- * (`callRendererFunction` / `rendererFunctionResponse` /
- * `callAgentFunction` / `agentFunctionResponse`). The legacy v0.9
- * [CALL_METHOD] value is kept for backwards compatibility with existing
- * v0.9 payloads and MUST NOT be reused for v1.0 RPC.
+ * Internal renderer message types and A2UI 1.0 bidirectional RPC types.
+ * [CALL_METHOD] is an internal rendering operation, not a wire RPC envelope.
  */
 enum class A2UIMessageType(val value: String) {
     // Surface lifecycle
@@ -60,7 +54,7 @@ enum class A2UIMessageType(val value: String) {
     STREAM_END("streamEnd"),
 
     // -------------------------------------------------------------------
-    // v1.0 bidirectional RPC (not valid on v0.9 streams).
+    // A2UI 1.0 bidirectional RPC.
     //
     // CALL_RENDERER_FUNCTION      : agent  -> renderer invocation
     // RENDERER_FUNCTION_RESPONSE  : renderer -> agent  reply

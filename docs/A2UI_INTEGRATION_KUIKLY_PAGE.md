@@ -493,7 +493,7 @@ A2UISurface {
 
 | 回调 | 说明 |
 |------|------|
-| `action { surfaceId, tag, actionJson -> ... }` | A2UI 组件触发 Action。`actionJson` 为完整 JSON，形如 `{"event":{"name":"toast",...}}` 或 `{"functionCall":{"call":"openUrl",...}}`（见下方 [Action 回调协议约定](#action-回调协议约定)） |
+| `action { surfaceId, tag, actionJson -> ... }` | A2UI 1.0 组件触发事件时，`actionJson` 为 `{"version":"1.0","action":{...}}` 标准消息；函数调用声明使用 `functionCall` 内字符串 `@call`，不包装为用户事件（见下方 [Action 回调协议约定](#action-回调协议约定)） |
 | `openUrl { url -> ... }` | Markdown 链接被点击 |
 | `dataModelChanged { snapshotJson, changedKey -> ... }` | 双向绑定数据变化（需协议启用 `sendDataModel`） |
 
@@ -509,16 +509,16 @@ A2UISurface {
 
 ## Action 回调协议约定
 
-A2UI v0.9 协议里 `Button.action` 有两种形态，`action { surfaceId, tag, actionJson -> … }` 回调收到的 `actionJson` 也对应两种结构：
+本项目仅支持 A2UI 1.0。`Button.action` 的声明采用下列二选一结构；`action.event` 的点击回调 `actionJson` 是包含 `version/action` 的标准 Renderer→Agent 消息：
 
-| Action 类型 | JSON 结构 | 语义 | Kuikly a2ui 内置支持 |
-|---|---|---|---|
-| `action.event` | `{"event":{"name":"...","context":{...}}}` | 通知宿主"发生了什么"，由宿主决定后续行为 | ✅ **推荐**，宿主在 `action { }` 里自行处理 |
-| `action.functionCall` | `{"functionCall":{"call":"...","args":{...},"returnType":"void"}}` | 直接调用一个客户端函数 | 仅 `openUrl` 是 spec 内置；其它需通过 `registerCustomFunction` 注册 |
+| Action 类型 | 组件中的声明 | 语义 |
+|---|---|---|
+| `action.event` | `{"event":{"name":"submit","context":{}}}` | 点击回传 `{"version":"1.0","action":{...}}`；宿主从 `message.action` 读取事件 |
+| `action.functionCall` | `{"functionCall":{"@call":"openUrl","args":{"url":"https://example.com/"}}}` | 执行当前 catalog 中允许的函数；自定义函数需精确注册 `(catalogId, name)` |
 
-**为什么是这样**：A2UI v0.9 basic catalog 里内置 `action.functionCall` 只保留了 `openUrl` 一个 action 型函数。诸如"弹 alert"、"跳转页面"、"埋点"这类业务行为，spec 明确要求走 `action.event` —— 服务端下发事件、由宿主用原生 / Kuikly UI 响应。
+`sourceComponentId` 是协议组件 ID，不是整数 `tag`；`surfaceId` 与 `timestamp` 由 SDK 生成，context/userMessage 在点击时解析。函数 wire 不含 `returnType` 等 native 元数据，执行仍受本地权限与可信激活约束。
 
-**Demo 里的约定**：本仓库 KMP demo（`A2UISurfaceDemoPager`）统一约定 `event.name == "toast"` 表示"弹一个提示"，`event.context.title` / `event.context.message` 为标题和内容。宿主 Pager 可以在 `action { }` 里解析 `event` JSON 并弹 Kuikly `ModalView` / 派发路由 / 跳转 URL 等。
+**Demo 里的约定**：本仓库 KMP demo（`A2UISurfaceDemoPager`）约定 `action.name == "toast"` 表示提示，`action.context.title` / `action.context.message` 为标题和内容。宿主 Pager 可在回调中读取 `message.action` 并弹 Kuikly `ModalView` / 派发路由。
 
 **Kotlin 侧最小示例**：
 
@@ -526,7 +526,7 @@ A2UI v0.9 协议里 `Button.action` 有两种形态，`action { surfaceId, tag, 
 event {
     action { surfaceId, tag, actionJson ->
         val obj = JSONObject(actionJson)
-        val event = obj.optJSONObject("event")
+        val event = obj.optJSONObject("action")
         if (event?.optString("name") == "toast") {
             val ctx = event.optJSONObject("context")
             val title = ctx?.optString("title").orEmpty()

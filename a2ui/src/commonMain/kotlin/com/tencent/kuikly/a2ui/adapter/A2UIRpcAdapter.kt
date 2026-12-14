@@ -42,7 +42,6 @@ internal class A2UIRpcAdapter(
 ) {
     private val currentSurfaceId: String get() = getSurfaceId()
     private val _protocolVersion: A2UIProtocolVersion get() = getProtocolVersion()
-    private val isV10: Boolean get() = _protocolVersion == A2UIProtocolVersion.V1_0
     private val onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)? get() = getIncomingAgentCall()
     private val emitWireMessage: ((String) -> Unit)? get() = getEmitWireMessage()
     private val closedSurfaceIds = mutableSetOf<String>()
@@ -71,48 +70,7 @@ internal class A2UIRpcAdapter(
         }
 
         if (!rpcDispatcher.registerIncomingAgentCall(parsed)) return
-        if (isV10) {
-            executeCatalogRendererCall(parsed)
-            return
-        }
-        val handler = onIncomingAgentCall
-        if (handler == null) {
-            // No host handler attached → immediately fail back so the
-            // agent isn't left waiting. Log once, loudly.
-            println(
-                "[A2UI] warn: callRendererFunction '${parsed.name}' received " +
-                    "but no host handler is installed. Replying with " +
-                    "UNKNOWN_FUNCTION. Call " +
-                    "A2UIBridgeManager.setRendererFunctionHandler to opt in."
-            )
-            val resp = rpcDispatcher.failAgentCall(
-                surfaceId = parsed.surfaceId,
-                requestId = parsed.requestId,
-                error = A2UIRpcError.unknownFunction(parsed.name),
-            )
-            if (resp != null) emitRendererFunctionResponse(resp)
-            return
-        }
-        // Invoke the host asynchronously from the adapter's POV — the
-        // host will call `respondToAgent` / `failAgentRequest` when
-        // ready. We swallow handler exceptions here so a buggy host
-        // can't take the whole stream down; the pending entry still
-        // exists and will eventually time out if the host never
-        // responds.
-        try {
-            handler(parsed)
-        } catch (t: Throwable) {
-            println(
-                "[A2UI] error: rendererFunctionHandler for '${parsed.name}' " +
-                    "threw: ${t.message}. Failing RPC with INTERNAL_ERROR."
-            )
-            val resp = rpcDispatcher.failAgentCall(
-                surfaceId = parsed.surfaceId,
-                requestId = parsed.requestId,
-                error = A2UIRpcError.internalError(t.message ?: "handler threw"),
-            )
-            if (resp != null) emitRendererFunctionResponse(resp)
-        }
+        executeCatalogRendererCall(parsed)
     }
 
     /** Handle an incoming `agentFunctionResponse` envelope (reply to renderer-originated call). */
@@ -191,29 +149,27 @@ internal class A2UIRpcAdapter(
             },
         ).copy(catalogId = catalogId ?: if (surfaceId.isEmpty()) null else getCatalogId())
         rendererCallSurfaces[req.requestId] = surfaceId
-        if (isV10) {
-            val error = when {
-                name == "@index" || name.startsWith("system@") || req.catalogId?.startsWith("system@") == true ->
-                    invalidFunctionCall("System functions cannot be routed to the agent")
-                surfaceId.isEmpty() || currentSurfaceId.isEmpty() || surfaceId != currentSurfaceId ||
-                    surfaceId in closedSurfaceIds -> invalidFunctionCall("RPC surfaceId must identify the active surface")
-                else -> validateCatalogCall(name, req.catalogId, A2UIRpcRequest.Direction.RENDERER_TO_AGENT,
-                    trustedUserActivation = trustedUserActivation)
-            }
-            if (error != null) {
-                completeRejectedRendererCall(req, error)
+        val error = when {
+            name == "@index" || name.startsWith("system@") || req.catalogId?.startsWith("system@") == true ->
+                invalidFunctionCall("System functions cannot be routed to the agent")
+            surfaceId.isEmpty() || currentSurfaceId.isEmpty() || surfaceId != currentSurfaceId ||
+                surfaceId in closedSurfaceIds -> invalidFunctionCall("RPC surfaceId must identify the active surface")
+            else -> validateCatalogCall(name, req.catalogId, A2UIRpcRequest.Direction.RENDERER_TO_AGENT,
+                trustedUserActivation = trustedUserActivation)
+        }
+        if (error != null) {
+            completeRejectedRendererCall(req, error)
+            return req.requestId
+        }
+        try {
+            val function = catalogs.resolveFunction(name, req.catalogId!!, _protocolVersion)
+            if (function.hasLocalImplementation || catalogs.isBuiltinFunction(req.catalogId!!, name)) {
+                completeRejectedRendererCall(req, invalidFunctionCall("Locally implemented functions must execute on the renderer"))
                 return req.requestId
             }
-            try {
-                val function = catalogs.resolveFunction(name, req.catalogId!!, _protocolVersion)
-                if (function.hasLocalImplementation || catalogs.isBuiltinFunction(req.catalogId!!, name)) {
-                    completeRejectedRendererCall(req, invalidFunctionCall("Locally implemented functions must execute on the renderer"))
-                    return req.requestId
-                }
-            } catch (t: Throwable) {
-                completeRejectedRendererCall(req, invalidFunctionCall(t.message ?: "Invalid RPC arguments"))
-                return req.requestId
-            }
+        } catch (t: Throwable) {
+            completeRejectedRendererCall(req, invalidFunctionCall(t.message ?: "Invalid RPC arguments"))
+            return req.requestId
         }
         emitCallAgentFunction(req)?.let { completeRejectedRendererCall(req, it) }
         return req.requestId
@@ -239,100 +195,38 @@ internal class A2UIRpcAdapter(
             rejectMalformedRequest(payload, direction, envelopeKey, "payload is not an object")
             return null
         }
-        if (isV10 || payload.containsKey("functionCallId") || payload.containsKey("callFunction")) {
-            val requestId = payload["functionCallId"] as? String
-            val call = payload["callFunction"] as? Map<*, *>
-            val name = call?.get("@call") as? String
-            val catalogId = call?.get("catalogId") as? String
-            val surfaceId = payload["surfaceId"] as? String ?: ""
-            val args = call?.get("args")
-            val detail = when {
-                requestId.isNullOrEmpty() -> "functionCallId must be a non-empty string"
-                payload.keys.any { it !in setOf("surfaceId", "functionCallId", "callFunction") } ->
-                    "unsupported request properties"
-                payload.containsKey("surfaceId") && payload["surfaceId"] !is String ->
-                    "surfaceId must be a string when present"
-                call == null -> "callFunction must be an object"
-                name.isNullOrBlank() -> "callFunction.@call must be a non-empty string"
-                catalogId.isNullOrBlank() -> "callFunction.catalogId must be explicitly provided"
-                call.keys.any { it !in setOf("@call", "catalogId", "args") } ->
-                    "unsupported callFunction properties"
-                call.containsKey("args") && (args !is Map<*, *> || args.keys.any { it !is String }) ->
-                    "callFunction.args must be an object with string keys"
-                payload.containsKey("surfaceId") && (surfaceId.isEmpty() ||
-                    currentSurfaceId.isEmpty() || surfaceId != currentSurfaceId || surfaceId in closedSurfaceIds) ->
-                    "surfaceId must identify the active surface"
-                else -> null
-            }
-            if (detail != null) {
-                rejectMalformedRequest(payload, direction, envelopeKey, detail)
-                return null
-            }
-            @Suppress("UNCHECKED_CAST")
-            val arguments = (args as? Map<String, Any?>) ?: emptyMap()
-            return A2UIRpcRequest(direction, surfaceId, requestId!!, name!!, arguments, null, catalogId)
+        val requestId = payload["functionCallId"] as? String
+        val call = payload["callFunction"] as? Map<*, *>
+        val name = call?.get("@call") as? String
+        val catalogId = call?.get("catalogId") as? String
+        val surfaceId = payload["surfaceId"] as? String ?: ""
+        val args = call?.get("args")
+        val detail = when {
+            requestId.isNullOrEmpty() -> "functionCallId must be a non-empty string"
+            payload.keys.any { it !in setOf("surfaceId", "functionCallId", "callFunction") } ->
+                "unsupported request properties"
+            payload.containsKey("surfaceId") && payload["surfaceId"] !is String ->
+                "surfaceId must be a string when present"
+            call == null -> "callFunction must be an object"
+            name.isNullOrBlank() -> "callFunction.@call must be a non-empty string"
+            catalogId.isNullOrBlank() -> "callFunction.catalogId must be explicitly provided"
+            call.keys.any { it !in setOf("@call", "catalogId", "args") } ->
+                "unsupported callFunction properties"
+            call.containsKey("args") && (args !is Map<*, *> || args.keys.any { it !is String }) ->
+                "callFunction.args must be an object with string keys"
+            payload.containsKey("surfaceId") && (surfaceId.isEmpty() ||
+                currentSurfaceId.isEmpty() || surfaceId != currentSurfaceId || surfaceId in closedSurfaceIds) ->
+                "surfaceId must identify the active surface"
+            else -> null
         }
-        val surfaceId = payload["surfaceId"] as? String
-        if (surfaceId.isNullOrEmpty()) {
-            rpcWireError(envelopeKey, "missing or non-string 'surfaceId'")
+        if (detail != null) {
+            rejectMalformedRequest(payload, direction, envelopeKey, detail)
             return null
         }
-        // Cross-check against adapter's current surface. Mismatch is a
-        // strict-mode reject because the dispatcher's pending table is
-        // keyed by requestId only; accepting mismatched surfaceIds would
-        // make cancel-by-surface unreliable.
-        if (currentSurfaceId.isNotEmpty() && surfaceId != currentSurfaceId) {
-            rpcWireError(
-                envelopeKey,
-                "surfaceId '$surfaceId' does not match current '$currentSurfaceId'",
-            )
-            return null
-        }
-        val requestId = payload["requestId"] as? String
-        if (requestId.isNullOrEmpty()) {
-            rpcWireError(envelopeKey, "missing or non-string 'requestId'")
-            return null
-        }
-        val name = payload["name"] as? String
-        if (name.isNullOrEmpty()) {
-            rpcWireError(envelopeKey, "missing or non-string 'name'")
-            return null
-        }
-        val argsRaw = payload["args"]
-        val args: Map<String, Any?> = when (argsRaw) {
-            null -> emptyMap()
-            is Map<*, *> -> {
-                @Suppress("UNCHECKED_CAST")
-                argsRaw as Map<String, Any?>
-            }
-            else -> {
-                rpcWireError(envelopeKey, "'args' must be a Map when present")
-                return null
-            }
-        }
-        val timeoutMs = when (val t = payload["timeoutMs"]) {
-            null -> null
-            is Number -> {
-                val v = t.toLong()
-                if (v < 0L) {
-                    rpcWireError(envelopeKey, "'timeoutMs' must be non-negative")
-                    return null
-                }
-                v
-            }
-            else -> {
-                rpcWireError(envelopeKey, "'timeoutMs' must be a Number")
-                return null
-            }
-        }
-        return A2UIRpcRequest(
-            direction = direction,
-            surfaceId = surfaceId,
-            requestId = requestId,
-            name = name,
-            args = args,
-            timeoutMs = timeoutMs,
-        )
+        @Suppress("UNCHECKED_CAST")
+        val arguments = (args as? Map<String, Any?>) ?: emptyMap()
+        return A2UIRpcRequest(direction, surfaceId, requestId!!, name!!, arguments, null, catalogId)
+
     }
 
     /** Malformed result/error combinations complete the call with WIRE_FORMAT_ERROR. */
@@ -345,39 +239,34 @@ internal class A2UIRpcAdapter(
             rpcWireError(envelopeKey, "payload is not a Map")
             return null
         }
-        val official = payload.containsKey("functionCallId")
-        if (isV10 && !official) {
-            rpcWireError(envelopeKey, "official functionCallId/value response required")
-            return null
-        }
-        val requestId = payload[if (official) "functionCallId" else "requestId"] as? String
+        val requestId = payload["functionCallId"] as? String
         if (requestId.isNullOrEmpty()) {
-            rpcWireError(envelopeKey, "missing or non-string 'requestId'")
+            rpcWireError(envelopeKey, "missing or non-string 'functionCallId'")
             return null
         }
-        val surfaceId = if (official) rendererCallSurfaces[requestId] else payload["surfaceId"] as? String
-        if (surfaceId == null || (!official && surfaceId.isEmpty())) {
-            rpcWireError(envelopeKey, "unknown call or missing surfaceId")
+        val surfaceId = rendererCallSurfaces[requestId]
+        if (surfaceId == null) {
+            rpcWireError(envelopeKey, "unknown function call")
             return null
         }
-        val hasResult = payload.containsKey(if (official) "value" else "result")
+        val hasResult = payload.containsKey("value")
         val errorRaw = payload["error"]
         val errorMap = errorRaw as? Map<*, *>
-        val unsupported = isV10 && (payload.keys.any { it !in setOf("functionCallId", "value", "error") } ||
-            (errorRaw != null && (errorMap == null || errorMap["code"] !is String ||
-                errorMap["message"] !is String || errorMap.keys.any { it !in setOf("code", "message") })))
+        val unsupported = payload.keys.any { it !in setOf("functionCallId", "value", "error") } ||
+            (payload.containsKey("error") && (errorMap == null || errorMap["code"] !is String ||
+                errorMap["message"] !is String || errorMap.keys.any { it !in setOf("code", "message") }))
         if (unsupported || hasResult == payload.containsKey("error")) {
             // Both present or both absent → wire-format violation.
             rpcWireError(
                 envelopeKey,
-                "exactly one of 'result' / 'error' must be present",
+                "exactly one of 'value' / 'error' must be present",
             )
             return A2UIRpcResponse.failure(
                 direction = direction,
                 surfaceId = surfaceId,
                 requestId = requestId,
                 error = A2UIRpcError.wireFormat(
-                    "$envelopeKey envelope had both or neither of result/error",
+                    "$envelopeKey envelope had both or neither of value/error",
                 ),
             )
         }
@@ -392,23 +281,20 @@ internal class A2UIRpcAdapter(
                     error = A2UIRpcError.wireFormat("error field was not a Map"),
                 )
             }
-            val code = (errMap["code"] as? String)?.takeIf { it.isNotEmpty() }
-                ?: A2UIRpcError.Codes.INTERNAL_ERROR
-            val message = errMap["message"] as? String
-            @Suppress("UNCHECKED_CAST")
-            val details = errMap["details"] as? Map<String, Any?>
+            val code = errMap["code"] as String
+            val message = errMap["message"] as String
             A2UIRpcResponse.failure(
                 direction = direction,
                 surfaceId = surfaceId,
                 requestId = requestId,
-                error = A2UIRpcError(code, message, details),
+                error = A2UIRpcError(code, message),
             )
         } else {
             A2UIRpcResponse.success(
                 direction = direction,
                 surfaceId = surfaceId,
                 requestId = requestId,
-                result = payload[if (official) "value" else "result"],
+                result = payload["value"],
             )
         }
     }
@@ -608,7 +494,6 @@ internal class A2UIRpcAdapter(
         detail: String,
     ) {
         rpcWireError(envelopeKey, detail)
-        if (!isV10) return
         val requestId = (payload?.get("functionCallId") as? String)?.takeIf { it.isNotEmpty() }
         val surfaceId = payload?.get("surfaceId") as? String ?: ""
         if (requestId != null) {
@@ -629,12 +514,7 @@ internal class A2UIRpcAdapter(
     }
 
     private fun rpcWireError(envelopeKey: String, detail: String) {
-        val prefix = if (isV10 && _protocolVersion == A2UIProtocolVersion.V1_0) {
-            "[A2UI] error"
-        } else {
-            "[A2UI] warn"
-        }
-        println("$prefix: v1.0 RPC '$envelopeKey' envelope invalid — $detail")
+        println("[A2UI] error: v1.0 RPC '$envelopeKey' envelope invalid — $detail")
     }
 
     private fun emitRendererFunctionResponse(resp: A2UIRpcResponse) {
@@ -647,22 +527,13 @@ internal class A2UIRpcAdapter(
     }
 
     private fun emitCallAgentFunction(req: A2UIRpcRequest): A2UIRpcError? {
-        val payload = mutableMapOf<String, Any?>(
+        val call = mutableMapOf<String, Any?>("@call" to req.name, "args" to req.args)
+        req.catalogId?.let { call["catalogId"] = it }
+        val payload = mapOf<String, Any?>(
             "surfaceId" to req.surfaceId,
-            "requestId" to req.requestId,
-            "name" to req.name,
-            "args" to req.args,
+            "functionCallId" to req.requestId,
+            "callFunction" to call,
         )
-        req.timeoutMs?.let { payload["timeoutMs"] = it }
-        req.catalogId?.let { payload["catalogId"] = it }
-        if (isV10) {
-            payload.clear()
-            payload["surfaceId"] = req.surfaceId
-            payload["functionCallId"] = req.requestId
-            val call = mutableMapOf<String, Any?>("@call" to req.name, "args" to req.args)
-            req.catalogId?.let { call["catalogId"] = it }
-            payload["callFunction"] = call
-        }
         return try {
             val emitter = emitWireMessage ?: return A2UIRpcError.internalError("RPC transport is not installed")
             val json = serializeToJson(mapOf(
@@ -677,26 +548,12 @@ internal class A2UIRpcAdapter(
     }
 
     private fun buildResponsePayload(resp: A2UIRpcResponse): Map<String, Any?> {
-        val base = mutableMapOf<String, Any?>(
-            "surfaceId" to resp.surfaceId,
-            "requestId" to resp.requestId,
-        )
-        if (isV10) {
-            base.clear()
-            base["functionCallId"] = resp.requestId
-        }
+        val base = mutableMapOf<String, Any?>("functionCallId" to resp.requestId)
         if (resp.isSuccess) {
-            base[if (isV10) "value" else "result"] = resp.result
+            base["value"] = resp.result
         } else {
             val err = resp.error!!
-            val errMap = mutableMapOf<String, Any?>("code" to err.code)
-            if (isV10) {
-                errMap["message"] = err.message ?: err.code
-            } else {
-                err.message?.let { errMap["message"] = it }
-                err.details?.let { errMap["details"] = it }
-            }
-            base["error"] = errMap
+            base["error"] = mapOf("code" to err.code, "message" to (err.message ?: err.code))
         }
         return base
     }

@@ -26,9 +26,10 @@ import kotlin.test.assertTrue
 
 class A2UIProjectionArchitectureTest {
     private class Fixture {
-        val model = A2UISurfaceModel()
+        val model = A2UISurfaceModel().apply { catalogId = "test:projection" }
         val decoder = A2UIProtocolDecoder { model.surfaceId }
-        val catalogs = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
+        val catalogs = A2UICatalogTestFixtures.withFunctions("test:projection", mapOf("architectureLabel" to "string"))
+        init { A2UICatalogTestFixtures.bindLocal("test:projection", "architectureLabel", "string|sync") }
         val values = A2UIValueEngine(decoder, catalogs)
         val reactive = A2UIReactiveEngine()
         val state = A2UIInteractionState()
@@ -49,7 +50,11 @@ class A2UIProjectionArchitectureTest {
         kotlin.test.assertFailsWith<IllegalArgumentException> {
             f.projection.planProperties("Text", mapOf("id" to "bad", "component" to "Text", "color" to "basic_text_primary"))
         }
-        f.projection.handleCreateSurfaceV09(mapOf("surfaceId" to "legacy", "theme" to mapOf("primaryColor" to "brand_primary")))
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            f.decoder.decode(mapOf("version" to "1.0", "createSurface" to mapOf(
+                "surfaceId" to "theme", "catalogId" to "test:projection", "theme" to mapOf("primaryColor" to "brand_primary"),
+            )))
+        }
         assertTrue(f.model.theme.overrideSnapshot().keys.none { it.startsWith("colors.brand_primary") })
     }
 
@@ -59,7 +64,7 @@ class A2UIProjectionArchitectureTest {
         f.model.write("name", "Alice", A2UIUpdateOrigin.WIRE)
         f.projection.idToTag["text"] = 1
         val definition = mapOf<String, Any?>(
-            "id" to "text", "component" to "Text", "text" to mapOf("path" to "/name"),
+            "id" to "text", "component" to "Text", "text" to mapOf("@path" to "/name"),
             "action" to mapOf("name" to "tap"),
         )
         val plan = f.projection.planProperties("Text", definition)
@@ -75,18 +80,20 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
-    fun inputInitializationAndChecksArePlannedTogether() {
+    fun inputValueAndChecksArePlannedTogetherWithoutImplicitBindings() {
         val f = Fixture()
         f.projection.idToTag["input"] = 1
         val plan = f.projection.planProperties("TextField", mapOf(
-            "id" to "input", "component" to "TextField", "value" to "bad", "validationRegexp" to "[0-9]+",
+            "id" to "input", "component" to "TextField", "value" to "bad",
+            "@checks" to listOf(mapOf("condition" to false, "message" to "Invalid input")),
         ))
-        assertEquals("bad", plan.initialValues["__vr_input"])
+        assertEquals("bad", plan.props["text"])
+        assertTrue(plan.initialValues.isEmpty())
         assertTrue(f.model.data.isEmpty())
         assertFalse(f.reactive.hasChecks("input"))
-        assertEquals("Input does not match the required format", plan.props["__checkError"])
+        assertEquals("Invalid input", plan.props["__checkError"])
         f.projection.commitProperties(plan)
-        assertEquals("bad", f.model.read("__vr_input"))
+        assertTrue(f.model.data.isEmpty())
         assertTrue(f.reactive.hasChecks("input"))
     }
 
@@ -94,20 +101,20 @@ class A2UIProjectionArchitectureTest {
     fun propertyCommitNeverInvokesHostFunctionsAgain() {
         val f = Fixture()
         val name = "architectureLabel"
-        assertTrue(A2UICustomFunctionRegistry.register(name, "string|sync"))
+        A2UICatalogTestFixtures.bindLocal("test:projection", name, "string|sync")
         try {
             var calls = 0
             f.values.customFunctionInvoker = { _, _, _ -> calls++; "result" }
             f.projection.idToTag["text"] = 1
             val plan = f.projection.planProperties("Text", mapOf(
-                "id" to "text", "component" to "Text", "text" to mapOf("call" to name, "args" to emptyMap<String, Any?>()),
+                "id" to "text", "component" to "Text", "text" to mapOf("@call" to name, "args" to emptyMap<String, Any?>()),
             ))
             assertEquals("result", plan.props["text"])
             assertEquals(1, calls)
             f.projection.commitProperties(plan)
             assertEquals(1, calls)
         } finally {
-            A2UICustomFunctionRegistry.unregister(name)
+            A2UICustomFunctionRegistry.unregister(name, "test:projection")
         }
     }
 
@@ -130,14 +137,14 @@ class A2UIProjectionArchitectureTest {
     @Test
     fun evaluationContextsPreserveScopedMissingValueAndDependencyDifferences() {
         val f = Fixture()
-        val binding = mapOf("path" to "/name")
+        val binding = mapOf("@path" to "/name")
         val ordinary = f.values.evaluate(binding, A2UIEvaluationContext(emptyMap()), true)
         assertEquals("", ordinary.value)
         assertEquals(setOf("name"), ordinary.paths)
-        val scoped = f.values.evaluate(binding, A2UIEvaluationContext(emptyMap(), item = mapOf("name" to "item")), true)
+        val scoped = f.values.evaluate(mapOf("@path" to "name"), A2UIEvaluationContext(emptyMap(), item = mapOf("name" to "item")), true)
         assertEquals("item", scoped.value)
         assertTrue(scoped.paths.isEmpty())
-        val unsupported = mapOf("call" to "unknown", "args" to emptyMap<String, Any?>())
+        val unsupported = mapOf("@call" to "unknown", "args" to emptyMap<String, Any?>())
         assertEquals("", f.values.evaluate(unsupported, A2UIEvaluationContext(emptyMap()), false).value)
         assertNull(f.values.function(unsupported, A2UIEvaluationContext(emptyMap())))
         assertNull(f.values.action(unsupported, A2UIEvaluationContext(emptyMap())))
@@ -146,7 +153,6 @@ class A2UIProjectionArchitectureTest {
     @Test
     fun indexDiagnosticsAreLocalToEachEvaluation() {
         val f = Fixture()
-        f.decoder.decode(mapOf("version" to "v1.0"))
         val expression = mapOf("@call" to "@index")
         val missing = f.values.evaluate(expression, A2UIEvaluationContext(emptyMap()), false)
         assertEquals("", missing.value)
@@ -158,33 +164,40 @@ class A2UIProjectionArchitectureTest {
 
     @Test
     fun hostReentryAndCallbackReplacementDoNotLeakPropertyDrafts() {
-        val adapter = A2UIProtocolAdapter()
         val name = "architectureReentrantLabel"
-        assertTrue(A2UICustomFunctionRegistry.register(name, "string|sync"))
+        val catalogId = "test:reentry"
+        val adapter = A2UIProtocolAdapter(A2UICatalogTestFixtures.withFunctions(catalogId, mapOf(name to "string")))
+        A2UICatalogTestFixtures.bindLocal(catalogId, name, "string|sync")
         try {
-            adapter.convertMessage(mapOf("createSurface" to mapOf("surfaceId" to "s")))
+            adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "s", "catalogId" to catalogId)))
             adapter.updateDataModelValue("other", "before")
+            adapter.updateDataModelValue("name", "initial")
+            adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("outer", "nested")),
+                mapOf("id" to "nested", "component" to "Text", "text" to mapOf("@path" to "/other")),
+            ))))
             var calls = 0
+            val reentrantUpdates = mutableListOf<A2UIMessage>()
             adapter.customFunctionInvoker = { _, _, _ ->
                 calls++
-                adapter.convertMessage(mapOf("updateComponents" to mapOf("components" to listOf(
-                    mapOf("id" to "nested", "component" to "Text", "text" to mapOf("path" to "/other")),
-                ))))
+                reentrantUpdates.addAll(adapter.updateDataModelValue("other", "reentrant"))
                 "first"
             }
-            adapter.convertMessage(mapOf("updateComponents" to mapOf("components" to listOf(
+            val outerCreated = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(
                 mapOf("id" to "outer", "component" to "Text", "text" to mapOf(
-                    "call" to name, "args" to mapOf("value" to mapOf("path" to "/name")),
+                    "@call" to name, "catalogId" to catalogId, "args" to mapOf("value" to mapOf("@path" to "/name")),
                 )),
             ))))
             assertEquals(1, calls)
+            assertTrue(reentrantUpdates.any { it.props?.get("text") == "reentrant" })
+            assertTrue(outerCreated.any { it.props?.get("text") == "first" })
             val nestedUpdates = adapter.updateDataModelValue("other", "after")
             assertTrue(nestedUpdates.any { it.props?.get("text") == "after" })
             adapter.customFunctionInvoker = { _, _, _ -> "second" }
             val outerUpdates = adapter.updateDataModelValue("name", "updated")
             assertTrue(outerUpdates.any { it.props?.get("text") == "second" })
         } finally {
-            A2UICustomFunctionRegistry.unregister(name)
+            A2UICustomFunctionRegistry.unregister(name, catalogId)
         }
     }
 
@@ -194,12 +207,12 @@ class A2UIProjectionArchitectureTest {
         f.model.surfaceId = "theme-refresh"
         var calls = 0
         f.values.customFunctionInvoker = { _, _, _ -> calls++; "content" }
-        f.model.rememberDefinition("text", mapOf("id" to "text", "component" to "Text", "text" to mapOf("call" to "custom", "args" to emptyMap<String, Any?>())))
-        f.model.rememberDefinition("input", mapOf("id" to "input", "component" to "TextField", "value" to "original", "validationRegexp" to "[0-9]+"))
+        f.model.rememberDefinition("text", mapOf("id" to "text", "component" to "Text", "text" to mapOf("@call" to "architectureLabel", "catalogId" to "test:projection", "args" to emptyMap<String, Any?>())))
+        f.model.rememberDefinition("input", mapOf("id" to "input", "component" to "TextField", "value" to mapOf("@path" to "/input"), "@checks" to listOf(mapOf("condition" to false, "message" to "Invalid"))))
         f.projection.idToTag["text"] = 1
         f.projection.idToTag["input"] = 2
         f.projection.idToTag["not-created"] = 9
-        f.model.write("__vr_input", "123", A2UIUpdateOrigin.BINDING)
+        f.model.write("input", "123", A2UIUpdateOrigin.BINDING)
         f.state.registerAction(1, A2UIActionRegistration(mapOf("name" to "tap"), "text"))
         f.state.setDisabled(1, true)
         f.state.selectTab("tabs", 2)
@@ -220,7 +233,7 @@ class A2UIProjectionArchitectureTest {
         assertEquals(tags, f.projection.idToTag)
         assertEquals(2, f.state.selectedTab("tabs"))
         assertNull(f.state.registration(1))
-        assertTrue(f.reactive.pathDependents("__vr_input").isEmpty())
+        assertTrue(f.reactive.pathDependents("input").isEmpty())
         assertFalse(f.reactive.hasChecks("input"))
     }
 
@@ -229,7 +242,7 @@ class A2UIProjectionArchitectureTest {
         val f = Fixture()
         f.model.write("ink", "brand_primary", A2UIUpdateOrigin.WIRE)
         val plan = f.projection.planProperties("Text", mapOf("id" to "text", "component" to "Text", "styles" to mapOf(
-            "color" to mapOf("path" to "/ink"),
+            "color" to mapOf("@path" to "/ink"),
             "backgroundLinearGradient" to mapOf("direction" to "to-bottom", "colorStops" to listOf(
                 mapOf("color" to "brand_primary", "stop" to 0), mapOf("color" to "basic_transparent", "stop" to 1)
             )),
@@ -252,7 +265,7 @@ class A2UIProjectionArchitectureTest {
         f.model.surfaceId = "auxiliary-theme"
         f.model.theme.patch("""{"colors":{"business_ink":{"light":"#123456","dark":"#654321"}}}""")
         f.model.write("items", listOf(mapOf("ink" to "business_ink", "title" to "Scoped title")), A2UIUpdateOrigin.WIRE)
-        f.model.rememberDefinition("template", mapOf("id" to "template", "component" to "Text", "text" to mapOf("path" to "title"), "styles" to mapOf("color" to mapOf("path" to "ink"))))
+        f.model.rememberDefinition("template", mapOf("id" to "template", "component" to "Text", "text" to mapOf("@path" to "title"), "styles" to mapOf("color" to mapOf("@path" to "ink"))))
         f.projection.idToTag["template__0"] = 1
         f.projection.instanceScopePath["template__0"] = "/items/0"
         f.model.rememberDefinition("picker", mapOf("id" to "picker", "component" to "ChoicePicker", "value" to listOf("a")))
@@ -420,14 +433,17 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
-    fun decoderPlansRpcBeforeSurfaceWithoutMutatingTheModel() {
+    fun decoderRejectsMultipleMessagesAndPlansOfficialRpcWithoutMutatingModel() {
         val f = Fixture()
-        val envelope = f.decoder.decode(mapOf(
-            "version" to "v1.0", "callRendererFunction" to mapOf("name" to "test"),
-            "createSurface" to mapOf("surfaceId" to "s", "catalogId" to "catalog"),
-            "updateDataModel" to mapOf("value" to mapOf("name" to "Alice")),
+        val rpc = mapOf("functionCallId" to "test", "callFunction" to mapOf(
+            "@call" to "architectureLabel", "catalogId" to "test:projection", "args" to emptyMap<String, Any?>(),
         ))
-        assertEquals(listOf(A2UICommandKind.CALL_RENDERER, A2UICommandKind.CREATE, A2UICommandKind.DATA), envelope?.commands?.map { it.kind })
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            f.decoder.decode(mapOf("version" to "1.0", "callRendererFunction" to rpc,
+                "createSurface" to mapOf("surfaceId" to "s", "catalogId" to "test:projection")))
+        }
+        val envelope = f.decoder.decode(mapOf("version" to "1.0", "callRendererFunction" to rpc))
+        assertEquals(listOf(A2UICommandKind.CALL_RENDERER), envelope?.commands?.map { it.kind })
         assertEquals("", f.model.surfaceId)
         assertTrue(f.model.data.isEmpty())
     }

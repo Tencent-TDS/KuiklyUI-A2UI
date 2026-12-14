@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "androidAppForTest/src/main/assets"
 OUTPUT = ROOT / "ohosAppForTest/entry/src/main/resources/rawfile/a2ui_manifest.json"
-VERSIONS = {"v0_9": {"v0.9", "v0.9.1"}, "v1_0": {"1.0", "v1.0"}}
+VERSIONS = {"v1_0": {"1.0"}}
 
 
 def build_manifest(source=SOURCE):

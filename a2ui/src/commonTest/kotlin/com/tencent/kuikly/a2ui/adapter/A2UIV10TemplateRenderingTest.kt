@@ -135,15 +135,22 @@ class A2UIV10TemplateRenderingTest {
     }
 
     @Test
-    fun sameEnvelopeComponentsAndDataRespectPendingParents() {
+    fun mixedEnvelopeIsRejectedAndSeparateUpdatesRespectPendingParents() {
         for (initial in listOf(null, data)) {
             val adapter = adapter()
             create(adapter, initial = initial)
-            val result = adapter.convertMessage(mapOf(
+            val errors = mutableListOf<Map<String, Any?>>()
+            adapter.onProtocolError = { errors += it }
+            val before = adapter.getDataModelSnapshot()
+            val rejected = adapter.convertMessage(mapOf(
                 "version" to "1.0",
                 "updateComponents" to mapOf("surfaceId" to "cart", "components" to components),
                 "updateDataModel" to mapOf("surfaceId" to "cart", "path" to "/", "value" to data),
             ))
+            assertTrue(rejected.isEmpty())
+            assertEquals(1, errors.size)
+            assertEquals(before, adapter.getDataModelSnapshot())
+            val result = update(adapter) + dataUpdate(adapter)
             assertCart(result)
             assertTrue(creates(dataUpdate(adapter)).isEmpty())
         }
@@ -196,25 +203,22 @@ class A2UIV10TemplateRenderingTest {
     }
 
     @Test
-    fun strictAbsolutePathsNeverFallbackToItemButLegacyAndLenientRemainCompatible() {
+    fun absolutePathsNeverFallbackToItemRegardlessOfStrictFlag() {
         val decoder = A2UIProtocolDecoder { "" }
         val values = A2UIValueEngine(decoder, com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled())
         val context = A2UIEvaluationContext(emptyMap(), item = mapOf("name" to "item"))
-        assertEquals("item", values.evaluate(mapOf("path" to "/name"), context, false).value)
-        decoder.decode(mapOf("version" to "v1.0"))
-        decoder.strictV10 = true
-        assertEquals("", values.evaluate(mapOf("@path" to "/name"), context, false).value)
-        assertEquals("", values.evaluate(A2UIValue.PathBinding("/name"), context, false).value)
-        assertEquals("item", values.evaluate(mapOf("@path" to "name"), context, false).value)
-        assertEquals("root", values.evaluate(mapOf("@path" to "/name"), context.copy(data = mapOf("name" to "root")), false).value)
-        decoder.strictV10 = false
-        assertEquals("item", values.evaluate(mapOf("@path" to "/name"), context, false).value)
+        for (strict in listOf(true, false)) {
+            decoder.strictV10 = strict
+            assertEquals("", values.evaluate(mapOf("@path" to "/name"), context, false).value)
+            assertEquals("", values.evaluate(A2UIValue.PathBinding("/name"), context, false).value)
+            assertEquals("item", values.evaluate(mapOf("@path" to "name"), context, false).value)
+            assertEquals("root", values.evaluate(mapOf("@path" to "/name"), context.copy(data = mapOf("name" to "root")), false).value)
+        }
     }
 
     @Test
     fun indexOffsetSupportsNumericRelativeAndRootBindingsWithoutLeakingScope() {
         val decoder = A2UIProtocolDecoder { "" }
-        decoder.decode(mapOf("version" to "v1.0"))
         decoder.strictV10 = true
         val values = A2UIValueEngine(decoder, com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled())
         val context = A2UIEvaluationContext(mapOf("offset" to 10), item = mapOf("offset" to 2), index = 3)

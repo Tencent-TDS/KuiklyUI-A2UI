@@ -16,12 +16,12 @@
 import UIKit
 
 /// Function Demo View Controller.
-/// Displays the 14 built-in A2UI v0.9 catalog functions grouped by category.
+/// Displays the 14 built-in A2UI 1.0 catalog functions grouped by category.
 /// Selecting a function pushes `A2UIComponentTestViewController` bound to
-/// `Resources/a2ui_function_tests/<funcName>/`.
+/// `Resources/v1_0/a2ui_function_tests/<funcName>/`.
 class FunctionDemoViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
-    private static let rootDir = "v0_9/a2ui_function_tests"
+    private static let rootDir = "v1_0/a2ui_function_tests"
     private static let titleSuffix = "函数测试"
 
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -101,7 +101,7 @@ class FunctionDemoViewController: UIViewController, UITableViewDataSource, UITab
         // Header
         let headerView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 44))
         let headerLabel = UILabel()
-        headerLabel.text = "A2UI v0.9 basic catalog 内建 14 个函数"
+        headerLabel.text = "A2UI 1.0 basic catalog 内建 14 个函数"
         headerLabel.font = .systemFont(ofSize: 14)
         headerLabel.textColor = .secondaryLabel
         headerLabel.translatesAutoresizingMaskIntoConstraints = false

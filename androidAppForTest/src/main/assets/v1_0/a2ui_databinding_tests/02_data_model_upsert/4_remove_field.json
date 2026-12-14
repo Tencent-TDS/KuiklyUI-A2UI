@@ -1,0 +1,119 @@
+{
+  "name": "upsert · value:null 移除指定 path 的 key",
+  "description": "验证 A2UI 1.0 updateDataModel 的删除语义：value 必须显式提供，设置为 null 时删除 path 指定的键。先建立 {a:'A',b:'B',c:'C'}，再发送 {path:'/b',value:null}；/a 和 /c 不变，/b 被删除，最终三行显示 [A] [] [C]。保留原始字段删除覆盖。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "db-upsert-4",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "db-upsert-4",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "label_a",
+              "t_a",
+              "label_b",
+              "t_b",
+              "label_c",
+              "t_c",
+              "footer"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "##### value:null 删除指定 path（1.0 规范）",
+            "variant": "body"
+          },
+          {
+            "id": "label_a",
+            "component": "Text",
+            "text": "/a （未删）：",
+            "variant": "caption"
+          },
+          {
+            "id": "t_a",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "[${/a}]"
+              },
+              "@call": "formatString"
+            }
+          },
+          {
+            "id": "label_b",
+            "component": "Text",
+            "text": "/b （规范要求移除后应显示空）：",
+            "variant": "caption"
+          },
+          {
+            "id": "t_b",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "[${/b}]"
+              },
+              "@call": "formatString"
+            }
+          },
+          {
+            "id": "label_c",
+            "component": "Text",
+            "text": "/c （未删）：",
+            "variant": "caption"
+          },
+          {
+            "id": "t_c",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "[${/c}]"
+              },
+              "@call": "formatString"
+            }
+          },
+          {
+            "id": "footer",
+            "component": "Text",
+            "text": "规范期望：[A] [] [C]。若显示 [A] [B] [C] 则 remove 未生效；若显示 [A] [null] [C] 或 [A] [B] [C] 均属未完全对齐规范。",
+            "variant": "caption"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "db-upsert-4",
+        "value": {
+          "a": "A",
+          "b": "B",
+          "c": "C"
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "db-upsert-4",
+        "path": "/b",
+        "value": null
+      }
+    }
+  ]
+}

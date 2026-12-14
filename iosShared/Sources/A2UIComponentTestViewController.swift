@@ -17,16 +17,16 @@ import UIKit
 import OpenKuiklyA2UIIOSRender
 
 /// Component Test View Controller.
-    /// Renders all test-case JSON files under `Resources/a2ui_components/<componentDir>/`
+/// Renders A2UI 1.0 test-case JSON files under `Resources/v1_0/a2ui_components/<componentDir>/`
 /// for a single A2UI component. Used to verify per-property rendering correctness.
 ///
 /// Launched from `ComponentDemoViewController`. Pass:
-    ///  - `componentDir` : directory name under a2ui_components/ (e.g. "text")
+///  - `componentDir` : directory name under v1_0/a2ui_components/ (e.g. "text")
 ///  - `componentName`: display name shown in the title bar (e.g. "Text")
 class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate {
 
     /// Asset root directory inside the bundle. Overridable via init.
-    static let defaultRootDir = "a2ui_components"
+    static let defaultRootDir = "v1_0/a2ui_components"
     static let defaultTitleSuffix = "组件测试"
 
     private let rootDir: String
@@ -34,7 +34,6 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
     private let componentDir: String
     private let componentName: String
 
-    private let clientThemeConfigsJson = "{\"theme-pc-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-pc-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-all-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#cbaa5d\",\"dark\":\"#cbaa5d\"}}},\"theme-inv-7\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-ext-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#263f32\",\"dark\":\"#263f32\"}}},\"theme-ext-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#ffffff\",\"dark\":\"#ffffff\"}}},\"theme-vari-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-inv-1\":{\"colors\":{\"invalid-color\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-2\":{\"colors\":{\"1brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-3\":{\"colors\":{\"colors.brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-4\":{\"colors\":{\"BRAND_PRIMARY\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-5\":{\"colors\":{\"brand primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-6\":{\"colors\":{\"brand_primary\":{\"light\":\"\",\"dark\":\"\"}}}}"
     private var surfaceViews: [A2UISurfaceView] = []
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
@@ -133,10 +132,8 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
                 continue
             }
 
-            let versionDirectory = rootDir.components(separatedBy: "/").first ?? ""
-            let allowedVersions: Set<String>? = versionDirectory == "v0_9" ? ["v0.9", "v0.9.1"] : ["1.0"]
-            if let allowed = allowedVersions, messages.isEmpty || !messages.allSatisfy({ allowed.contains($0["version"] as? String ?? "") }) {
-                showEmptyState(reason: "\(fileName)：样本版本与目录不一致，或缺少显式 version")
+            guard !messages.isEmpty, messages.allSatisfy({ $0["version"] as? String == "1.0" }) else {
+                showEmptyState(reason: "\(fileName)：样本必须包含显式 version 1.0")
                 continue
             }
             index += 1
@@ -179,7 +176,7 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
             }
 
             // Card container - transparent layout wrapper, no extra styling
-            // (the inner Card component handles its own styling per v0.9 protocol)
+            // The inner Card component handles its own styling.
             let cardContainer = UIView()
             cardContainer.backgroundColor = .clear
             cardContainer.clipsToBounds = false
@@ -197,19 +194,8 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
                 surfaceView.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor)
             ])
 
-            let config = versionDirectory == "v0_9" ? "{\"protocolVersion\":\"0.9\",\"strictV10\":false}"
-                : "{\"protocolVersion\":\"1.0\",\"strictV10\":true}"
-            surfaceView.initSurface(configJson: config)
+            surfaceView.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
             surfaceView.surfaceListener = self
-            if rootDir == "v0_9/a2ui_theme_tests",
-               let create = messages.first?["createSurface"] as? [String: Any],
-               let surfaceId = create["surfaceId"] as? String,
-               let configs = try? JSONSerialization.jsonObject(with: Data(clientThemeConfigsJson.utf8)) as? [String: Any],
-               let theme = configs[surfaceId],
-               let themeData = try? JSONSerialization.data(withJSONObject: theme),
-               let themeJson = String(data: themeData, encoding: .utf8) {
-                surfaceView.setTheme(themeJson)
-            }
             A2UIDemoStreamUtil.writeMessages(surfaceView, messagesStr)
             surfaceView.finishStream()
             surfaceViews.append(surfaceView)

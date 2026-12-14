@@ -1,0 +1,53 @@
+{
+  "name": "formatString · 嵌套 formatDate",
+  "description": "内部函数：${formatDate(value:${/publishedAt}, format:'MMM d')}。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-fs-3",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-fs-3",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "t"
+            ]
+          },
+          {
+            "id": "t",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "##### 发布于 ${formatDate(value:${/publishedAt}, format:'MMM d, yyyy')}"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-fs-3",
+        "value": {
+          "publishedAt": "2025-12-15T17:30:00Z"
+        }
+      }
+    }
+  ]
+}

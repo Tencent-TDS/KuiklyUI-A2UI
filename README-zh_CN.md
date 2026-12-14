@@ -54,13 +54,15 @@ Kuikly A2UI 核心 SDK 内部直接对接 Kuikly DSL 组件树，将服务端下
 | **A2UI 协议标准组件（含 Kuikly `styles` 扩展）** | AI 生成、跨平台标准协议 | `Text` / `Image` / `Button` / `Card` / `Column` / `Row` / `Tabs` / ... |
 | **业务自定义组件** | WebView / 地图 / 图表等平台特有能力 | `A2UIWeb` / `A2UIChart` / `A2UIMap` |
 
-标准组件用 A2UI v0.9 / v1.0 协议规范描述业务语义（`component` / `text` / `align` / `justify` / `action` 等），并通过可选的 `styles` 字段暴露 Kuikly 原生表现层能力。两种协议版本可在同一消息流内共存，解析器按消息顶层 `version` 字段自动分流——Agent 下发侧的差异见 [v1.0 迁移指南](docs/A2UI_V10_MIGRATION.md)。业务自定义组件用于承载平台原生能力，通过 Shadow 机制参与 FlexBox 布局，详见[自定义组件指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)。
+标准组件用 A2UI 1.0 协议规范描述业务语义（`component` / `text` / `align` / `justify` / `action` 等），并通过可选的 `styles` 字段暴露 Kuikly 原生表现层能力。**KuiklyUI-A2UI 仅支持 A2UI 1.0**：每条消息必须携带 `"version": "1.0"`，不支持混合版本消息流。Agent 下发契约见 [1.0 报文指南](docs/A2UI_V10_MIGRATION.md)。业务自定义组件用于承载平台原生能力，通过 Shadow 机制参与 FlexBox 布局，详见[自定义组件指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)。
 
 ---
 
 ## 协议扩展：`styles` 字段
 
-Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catalogs/kuikly_a2ui_catalog.json)。它以 `allOf` 方式复用 A2UI v0.9 官方 catalog 中每个组件的定义，然后追加一个**可选**的 `styles` 属性包。**不写 `styles` 时协议仍然是纯 v0.9**，多端行为一致，纯官方 v0.9 JSON 可以在 Kuikly A2UI 里直接运行；写了 `styles` 就获得 Kuikly 的完整原生表现层能力。
+Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](catalogs/kuikly_a2ui_catalog_v1_0.json)。它物化官方 1.0 basic catalog，追加**可选**的 `styles` 属性包与 SDK 内置组件。使用这些扩展的 surface 应指定 `"catalogId": "kuikly_a2ui_catalog_v1_0.json"`；仅使用官方基础组件的报文使用受支持的官方 1.0 basic catalog ID。Catalog JSON 仅用于服务端生成与离线校验，不由客户端运行时加载。
+
+下方 `styles` 示例属于**宿主控制的固定卡片**，不是 AI 生成报文。固定卡片颜色使用客户端解析的 snake_case token；AI 生成消息须完全省略 `styles`。详见[主题指南](docs/a2ui-theme.md)。
 
 `styles` 分为两类：
 
@@ -69,11 +71,11 @@ Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catal
 | `KuiklyCommonStyles` | 17 个组件（除 `Text`） | 尺寸/Flex/Margin/Padding/背景/边框/透明度/阴影/变换/绝对定位 |
 | `KuiklyTextStyles` | 仅 `Text` | 在 `KuiklyCommonStyles` 之上追加字体/文本装饰/textShadow 等 13 个文本专属字段 |
 
-> **说明**：与 A2UI 协议层字段（`id` / `action` / `accessibility` / `touchEnable`）有语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
+> **说明**：与 A2UI 协议层字段（`id` / `action` / `@accessibility`）有语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
 
 ### `KuiklyCommonStyles` 典型字段
 
-以下按功能分组给出典型字段清单。**完整定义**（含 `oneOf` 结构体形式、pattern、枚举、默认值）请以 [`catalogs/kuikly_a2ui_catalog.json`](catalogs/kuikly_a2ui_catalog.json) 为准。
+以下按功能分组给出典型字段清单。**完整定义**（含 `oneOf` 结构体形式、pattern、枚举、默认值）请以 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](catalogs/kuikly_a2ui_catalog_v1_0.json) 为准。
 
 | 分组 | 典型字段 | 用途 |
 |------|---------|------|
@@ -81,7 +83,7 @@ Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catal
 | **Flex** | `flex` / `flexGrow` / `flexShrink` / `flexBasis` / `alignSelf` | 参与父级 Flex 分配（`alignSelf: auto\|flex-start\|flex-end\|center\|stretch\|baseline`） |
 | **Margin** | `margin` / `marginTop` / `marginBottom` / `marginLeft` / `marginRight` | 外边距 |
 | **Padding** | `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight` | 内边距 |
-| **背景与渐变** | `backgroundColor` / `backgroundLinearGradient` | 纯色（CSS hex）或结构化线性渐变（`direction` + `colorStops[]`） |
+| **背景与渐变** | `backgroundColor` / `backgroundLinearGradient` | 颜色 token 或结构化线性渐变（`direction` + 使用 token 的 `colorStops[]`） |
 | **边框** | `borderWidth` / `borderColor` / `borderStyle` / `borderRadius` | 边框粗细/颜色/线型（`solid\|dotted\|dashed`）+ 圆角 |
 | **不透明与可见性** | `opacity` / `visibility` / `overflow` / `zIndex` | 全屏叠加/裁剪场景常用 |
 | **阴影** | `boxShadow` | 结构化：`offsetX` / `offsetY` / `radius` / `color` / `fill`（`fill:true` = 内阴影） |
@@ -101,9 +103,12 @@ Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catal
 
 ### 示例：一段用了 `styles` 的天气卡片
 
+下发该更新前，先以 `"version": "1.0"` 创建 `weather-card`，并指定
+`"catalogId": "kuikly_a2ui_catalog_v1_0.json"`。
+
 ```json
 {
-  "version": "v0.9",
+  "version": "1.0",
   "updateComponents": {
     "surfaceId": "weather-card",
     "components": [
@@ -114,8 +119,8 @@ Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catal
           "backgroundLinearGradient": {
             "direction": "to-bottom",
             "colorStops": [
-              { "color": "#3A6DF0", "stop": 0.0 },
-              { "color": "#7A3FD8", "stop": 1.0 }
+              { "color": "brand_primary", "stop": 0.0 },
+              { "color": "basic_text_brand", "stop": 1.0 }
             ]
           }
         }
@@ -124,15 +129,15 @@ Kuikly A2UI 的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](catal
       {
         "id": "title", "component": "Text", "text": "深圳 · 今日天气",
         "styles": {
-          "color": "#FFFFFF", "fontSize": 15, "fontWeight": "medium",
+          "color": "basic_text_primary", "fontSize": 15, "fontWeight": "medium",
           "letterSpacing": 1, "textAlign": "center"
         }
       },
       {
         "id": "temp", "component": "Text", "text": "27°",
         "styles": {
-          "color": "#FFFFFF", "fontSize": 84, "fontWeight": "light",
-          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "#66000000" }
+          "color": "basic_text_primary", "fontSize": 84, "fontWeight": "light",
+          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "basic_text_tertiary" }
         }
       }
     ]
@@ -150,7 +155,7 @@ KuiklyUI-A2UI/                             # 工程根目录（本仓库）
 │   └── src/commonMain/kotlin/com/tencent/kuikly/a2ui/
 │       ├── adapter/                       # 协议适配器
 │       │   ├── A2UIProtocolAdapter.kt        # 核心协议适配（数据绑定、组件映射）
-│       │   └── A2UIComponentMapper.kt        # A2UI v0.9 / v1.0 组件 + Kuikly styles 映射
+│       │   └── A2UIComponentMapper.kt        # A2UI 1.0 组件 + Kuikly styles 映射
 │       ├── bridge/                        # Native ↔ Kotlin 桥接
 │       ├── dsl/                           # Kuikly DSL 对接层（核心）
 │       │   ├── A2UIPager.kt                  # Kuikly Pager 容器（内容自适应高度）
@@ -167,7 +172,7 @@ KuiklyUI-A2UI/                             # 工程根目录（本仓库）
 ├── a2ui-render-ohos/                      # HarmonyOS 渲染模块（A2UISurfaceView）
 │
 ├── catalogs/                              # 协议 catalog
-│   └── kuikly_a2ui_catalog.json           # v0.9 + Kuikly styles 扩展的完整 schema
+│   └── kuikly_a2ui_catalog_v1_0.json           # 1.0 + Kuikly styles 扩展的完整 schema
 │
 ├── demo/                                  # 业务 KMP 示例模块（@Page 页面样例）
 │
@@ -257,8 +262,8 @@ A2UI 采用 **直接对接 Kuikly DSL 组件树** 的架构，JSON 协议经过�
 | **文本测量** | 复用 RichTextView 内置的 TextShadow，无需手动 MeasureFunction |
 | **容器高度** | 内容驱动（WRAP_CONTENT），宽度由外部约束，高度由 Flex 引擎回报 |
 | **渲染管线** | 通过 Kuikly Core 标准 NativeBridge 发送渲染指令，与 Kuikly DSL 页面共享同一套渲染层 |
-| **数据绑定** | 由 A2UIProtocolAdapter 内置处理 path 引用和 function call 绑定 |
-| **协议扩展** | `styles` 字段通过 catalog `allOf` 追加，标准 v0.9 JSON 无需改动即可运行 |
+| **数据绑定** | 由 A2UIProtocolAdapter 内置处理 `@path` 引用和字符串 `@call` 绑定 |
+| **协议扩展** | 可选 `styles` 定义在物化 Kuikly 1.0 catalog 中，扩展报文使用该 catalog ID |
 
 ---
 
@@ -281,10 +286,10 @@ val surface = A2UISurfaceView(this)
 surface.init("{}")
 surface.setListener(myListener)
 
-surface.writeStream("""{"version":"v0.9","createSurface":{"surfaceId":"hi"}}""")
-surface.writeStream("""{"version":"v0.9","updateComponents":{"surfaceId":"hi","components":[
+surface.writeStream("""{"version":"1.0","createSurface":{"surfaceId":"hi","catalogId":"kuikly_a2ui_catalog_v1_0.json"}}""")
+surface.writeStream("""{"version":"1.0","updateComponents":{"surfaceId":"hi","components":[
     {"id":"root","component":"Text","text":"Hello A2UI!",
-     "styles":{"fontSize":20,"color":"#333333"}}
+     "styles":{"fontSize":20,"color":"basic_text_primary"}}
 ]}}""")
 surface.finishStream()
 ```
@@ -336,7 +341,7 @@ iOS / HarmonyOS 的 API 语义与 Android **完全一致**（`initSurface` / `wr
 | 文档 | 说明 |
 |------|------|
 | [实现设计文档](docs/A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md) | A2UI 核心架构、实现细节、扩展指引 |
-| [协议 Catalog（Schema）](catalogs/kuikly_a2ui_catalog.json) | v0.9 + Kuikly `styles` 扩展的完整 JSON Schema |
+| [协议 Catalog（Schema）](catalogs/kuikly_a2ui_catalog_v1_0.json) | 1.0 + Kuikly `styles` 扩展的完整 JSON Schema |
 
 ---
 
@@ -352,7 +357,7 @@ Android / iOS / HarmonyOS 三端 Demo 已内置：
   <img src="docs/a2ui_demo.gif" alt="Kuikly A2UI demo" width="200">
 </div>
 
-- **组件展示**：按照 A2UI 协议 v0.9 / v1.0 定义，18 个标准组件全覆盖（Text / Image / Button / Card / Column / Row / List / Tabs / Slider / CheckBox / ChoicePicker / DateTimeInput / TextField / Video / AudioPlayer / Modal / Divider / Icon）。解析器按消息顶层 `version` 字段自动分流，v0.9 和 v1.0 可在同一流内穿插——详见 [v1.0 迁移指南](docs/A2UI_V10_MIGRATION.md)。
+- **组件展示**：按照 A2UI 协议 1.0 定义，18 个标准组件全覆盖（Text / Image / Button / Card / Column / Row / List / Tabs / Slider / CheckBox / ChoicePicker / DateTimeInput / TextField / Video / AudioPlayer / Modal / Divider / Icon）。所有消息均使用 `"version": "1.0"`，详见 [1.0 报文指南](docs/A2UI_V10_MIGRATION.md)。
 
 <div style="display: inline-block; text-align: center; margin-left: 30px;">
   <img src="docs/a2ui_demo2.gif" alt="Kuikly A2UI component" width="200">
@@ -444,10 +449,10 @@ Kotlin Common 层的统一入口，管理所有 A2UI 实例的生命周期：
 
 ### A2UIProtocolAdapter（协议适配器）
 
-处理 A2UI v0.9 / v1.0 + Kuikly `styles` 扩展协议：
+处理 A2UI 1.0 + Kuikly `styles` 扩展协议：
 
-- **数据绑定**：解析 `{"path": "/xxx"}`（v0.9）和 `{"@path": "/xxx"}`（v1.0严格模式 mixin）引用，在 `updateDataModel` 时重新评估
-- **组件映射**：将 v0.9 / v1.0 标准组件（Text/Image/Button …）映射为 Kuikly 组件
+- **数据绑定**：解析 `{"@path": "/xxx"}` 和字符串 `@call` 表达式，在 `updateDataModel` 时重新评估
+- **组件映射**：将 1.0 标准组件（Text/Image/Button …）映射为 Kuikly 组件
 - **`styles` 应用**：将 `KuiklyCommonStyles` / `KuiklyTextStyles` 转换为 Kuikly 原生属性
 - **Action 注册**：收集组件的 action 属性，建立 tag → action 映射
 

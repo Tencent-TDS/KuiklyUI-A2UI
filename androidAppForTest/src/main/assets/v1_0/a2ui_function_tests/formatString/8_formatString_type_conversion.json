@@ -1,0 +1,133 @@
+{
+  "name": "formatString · 非字符串值的类型转换",
+  "description": "规范 §formatString type conversion：Numbers/Booleans → 标准字符串；Null/Undefined → 空串 \"\"；Objects/Arrays → JSON 字符串。本用例并列展示 5 种非字符串值插值的表现。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-fs-8",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-fs-8",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "num",
+              "boolean",
+              "nullVal",
+              "undef",
+              "arr",
+              "obj"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "##### 非字符串值插值 → 类型转换规则",
+            "variant": "body"
+          },
+          {
+            "id": "num",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Number → \"${/values/n}\"（期望：42.5）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          },
+          {
+            "id": "boolean",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Boolean → \"${/values/flag}\"（期望：true）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          },
+          {
+            "id": "nullVal",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Null → \"${/values/nothing}\"（期望：空串）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          },
+          {
+            "id": "undef",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Undefined（路径不存在）→ \"${/values/missingKey}\"（期望：空串）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          },
+          {
+            "id": "arr",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Array → ${/values/list}（期望：JSON 字符串）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          },
+          {
+            "id": "obj",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "Object → ${/values/point}（期望：JSON 字符串）"
+              },
+              "@call": "formatString"
+            },
+            "variant": "body"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-fs-8",
+        "value": {
+          "values": {
+            "n": 42.5,
+            "flag": true,
+            "nothing": null,
+            "list": [
+              1,
+              2,
+              3
+            ],
+            "point": {
+              "x": 10,
+              "y": 20
+            }
+          }
+        }
+      }
+    }
+  ]
+}

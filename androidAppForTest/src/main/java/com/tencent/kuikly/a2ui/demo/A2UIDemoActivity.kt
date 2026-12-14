@@ -34,9 +34,9 @@ import androidx.appcompat.app.AppCompatActivity
  *
  * Groups exposed here (kept out of the user-facing KuiklyPage/NativePage/Both apps
  * on purpose — those apps only ship polished integration examples):
- *  1. 函数测试 / 数据绑定测试 / 主题测试
- *  2. A2UI v0.9 协议官方示例
- *  3. A2UI v1.0 回归样本 (PR-10)
+ *  1. A2UI 1.0 回归样本浏览器
+ *  2. 函数测试 / 数据绑定测试
+ *  3. A2UI 1.0 流式渲染测试
  */
 class A2UIDemoActivity : AppCompatActivity() {
 
@@ -92,17 +92,7 @@ class A2UIDemoActivity : AppCompatActivity() {
             )
         }
 
-        contentLayout.addView(createSectionHeader("按协议版本运行"))
-        contentLayout.addView(createDemoEntry(
-            title = "A2UI 0.9",
-            description = "原样归档的组件、绑定、函数、主题和官方示例；包含兼容与预期非法样本，不作为 1.0 正式展示",
-            iconText = "0.9",
-            color = "#607D8B"
-        ) {
-            startActivity(Intent(this, A2UIAssetBrowserActivity::class.java).apply {
-                putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v0_9")
-            })
-        })
+        contentLayout.addView(createSectionHeader("A2UI 1.0 测试"))
 
         contentLayout.addView(createDemoEntry(
             title = "A2UI 1.0",
@@ -114,25 +104,30 @@ class A2UIDemoActivity : AppCompatActivity() {
                 putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0")
             })
         })
-        contentLayout.addView(createSectionHeader("图表问题复现"))
-        for ((directory, title, description) in listOf(
-            Triple("original", "饼图原始复现（动画开启）", "完整回放原始 JSON：四项销售数据、240 高度、800ms 动画和中心 100%；不依赖后台"),
-            Triple("no_animation", "饼图单变量对照（动画关闭）", "只关闭动画，其余 JSON 完全相同；与原始复现页分开渲染")
-        )) {
-            contentLayout.addView(createDemoEntry(
-                title = title,
-                description = description,
-                iconText = "Pie",
-                color = "#3A6DF0"
-            ) {
-                startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
-                    putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_chart_repro/$directory")
-                    putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
-                    putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, title)
-                    putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "固定 JSON 回放")
-                })
-            })
-        }
+        contentLayout.addView(createDemoEntry(
+            title = "函数测试",
+            description = "A2UI 1.0 内建函数的 14 个分类入口",
+            iconText = "fn",
+            color = "#00B894"
+        ) {
+            startActivity(Intent(this, FunctionDemoActivity::class.java))
+        })
+        contentLayout.addView(createDemoEntry(
+            title = "数据绑定测试",
+            description = "A2UI 1.0 路径、模板、双向绑定等 12 项能力",
+            iconText = "Data",
+            color = "#0984E3"
+        ) {
+            startActivity(Intent(this, DataBindingDemoActivity::class.java))
+        })
+        contentLayout.addView(createDemoEntry(
+            title = "流式渲染测试",
+            description = "A2UI 1.0 分段、合并和组件合并后数据流式渲染",
+            iconText = "流",
+            color = "#FF6F3C"
+        ) {
+            startActivity(Intent(this, StreamingRenderDemoActivity::class.java))
+        })
         scrollView.addView(contentLayout)
         rootLayout.addView(scrollView)
 

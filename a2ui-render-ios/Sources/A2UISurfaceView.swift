@@ -576,7 +576,7 @@ public class A2UISurfaceView: UIView {
     /// Register a custom A2UI function **globally**. Once registered, the
     /// function is available to every A2UISurfaceView in this process.
     ///
-    /// - Note: Reserved names (the 14 built-in A2UI v0.9 functions) are
+    /// - Note: Reserved names (built-in A2UI 1.0 functions) are
     ///         ignored by the Kotlin registry.
     ///
     /// - Parameters:
@@ -1694,16 +1694,17 @@ public class A2UISurfaceView: UIView {
 
     /// Feed one A2UI envelope message into the surface's message stream.
     ///
-    /// ### Contract (aligned with A2UI protocol v0.9 §Envelope message structure)
+    /// ### Contract (aligned with A2UI protocol 1.0 §Envelope message structure)
     /// A2UI's server-to-client channel is defined as **a stream of JSON objects**,
-    /// where each object is a single envelope containing exactly one of:
-    /// `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+    /// where each object is a single envelope. Surface-update envelopes contain
+    /// one of `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+    /// RPC envelopes use `callRendererFunction` or `agentFunctionResponse`.
     ///
     /// The recommended way to call this method is once per protocol message:
     /// ```swift
-    /// surfaceView.writeStream(#"{"version":"v0.9","createSurface":{...}}"#)
-    /// surfaceView.writeStream(#"{"version":"v0.9","updateComponents":{...}}"#)
-    /// surfaceView.writeStream(#"{"version":"v0.9","updateDataModel":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","createSurface":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","updateComponents":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","updateDataModel":{...}}"#)
     /// ```
     ///
     /// ### Accepted input
@@ -1735,7 +1736,7 @@ public class A2UISurfaceView: UIView {
     ///   of them, or a continuation of a partial envelope from a previous call).
     public func writeStream(_ chunk: String) {
         ensureInitialized()
-        // Reject non-protocol JSON-array wrapping. Per A2UI v0.9, server-to-client
+        // Reject non-protocol JSON-array wrapping. Per A2UI 1.0, server-to-client
         // is a stream of JSON objects; an outer array is not part of the protocol.
         // The caller (demo / integration layer) must unpack such arrays and feed
         // each envelope object individually.
@@ -2323,10 +2324,9 @@ extension A2UISurfaceView {
     /// Execute a client-side function call per A2UI protocol.
     /// Handles standard functions like openUrl.
     ///
-    /// `showAlert` was removed from the built-in set: per A2UI v0.9 spec
-    /// only `openUrl` is a standard `action.functionCall` intent, so hosts
-    /// that want an alert must emit an `action.event` (e.g. `event.name =
-    /// "toast"`) and pop the dialog themselves in their delegate.
+    /// This native helper handles `openUrl`; hosts that want alerts or
+    /// other custom behavior should handle the emitted action in their
+    /// delegate.
     ///
     /// - Parameters:
     ///   - functionName: The function name (e.g. "openUrl")

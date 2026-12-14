@@ -4,7 +4,7 @@
 
 - 加载方式：由 `A2UIDemoActivity` 的"A2UI v1.0 回归样本"卡片组入口统一列出，点击即可通过 `A2UISurfaceDSLView.writeStream(...)` 注入到 Kuikly DSL 组件树。
 - 协议版本：所有样本的消息顶层都是 `"version": "1.0"`。
-- 仅 Android：iOS / OHOS 测试宿主采用不同 payload 加载机制，对应用例分别内嵌在 `A2UISurfaceDemoSample.kt`（KMP demo）和 `Index.ets`（OHOS demo）里，本目录不对称复制。
+- 三端同步：Android 为资源源目录，iOS / OHOS 的 `xxxAppForTest` 通过 `v1_0` 资源浏览器加载相同 JSON；`scripts/generate_demo_asset_manifest.py --check-sync` 检查三端副本逐字节一致。KuiklyUI-A2UI 仅支持 A2UI 1.0，每条消息必须携带 `"version": "1.0"`。
 
 ---
 

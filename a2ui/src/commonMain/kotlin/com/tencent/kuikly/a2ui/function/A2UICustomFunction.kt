@@ -20,9 +20,9 @@ import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 /**
  * Return type of a custom A2UI function.
  *
- * Per A2UI v0.9 catalog semantics, functions used as expressions must be
- * synchronous and return one of: STRING, BOOLEAN, NUMBER, ARRAY. Functions
- * used as actions (functionCall inside `action`) return VOID.
+ * Expression functions may return any non-VOID catalog type. Local expression
+ * implementations are synchronous; agent-backed expressions use RPC.
+ * Functions used as actions may return VOID.
  */
 enum class A2UIFunctionReturnType {
     STRING,
@@ -90,14 +90,9 @@ data class A2UICustomFunctionDescriptor(
     val returnType: A2UIFunctionReturnType,
     val invokeMode: A2UIFunctionInvokeMode,
     /**
-     * v1.0: Optional catalog qualifier used to disambiguate same-named
-     * functions coming from different catalogs (see PR-8 of the v1.0
-     * upgrade). `null` means "global / no catalog" — the pre-PR-8 behaviour.
-     *
-     * Legacy v0.9 [A2UICustomFunctionRegistry.lookup] first tries an exact
-     * `(catalogId, name)` descriptor, then falls back to the global name.
-     * Protocol v1.0 uses [A2UICustomFunctionRegistry.lookupExact] only and
-     * never falls back across catalog identities.
+     * Catalog identity for disambiguating same-named functions. Wire calls
+     * use exact catalog-qualified lookup. A null identity is reserved for
+     * host-side registration metadata and is never a cross-catalog fallback.
      */
     val catalogId: String? = null,
     val allowedCallers: String? = null,
@@ -180,16 +175,14 @@ data class A2UICustomFunctionDescriptor(
  * invoke mode) and then calls back into native via
  * [com.tencent.kuikly.a2ui.bridge.A2UINativeMethod.INVOKE_CUSTOM_FUNCTION].
  *
- * Names of the 14 built-in A2UI v0.9 functions are reserved and cannot be
- * overridden here; the framework's built-in evaluators take precedence for
- * those names.
+ * Built-in function names are reserved for global registrations.
+ * Catalog-qualified registrations retain their exact identities.
  */
 object A2UICustomFunctionRegistry {
 
     /**
-     * Names of A2UI v0.9 built-in functions that are handled directly by the
-     * framework (see [com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter]).
-     * These names are reserved: attempts to register/override them are ignored.
+     * Basic catalog built-in function names handled by the framework.
+     * Name-only registrations cannot override them.
      */
     private val RESERVED_NAMES: Set<String> = setOf(
         // Check functions
@@ -258,26 +251,9 @@ object A2UICustomFunctionRegistry {
         functions.remove(keyOf(catalogId, name))
     }
 
-    /**
-     * Look up a registered function by name. Returns `null` for unknown or
-     * reserved names.
-     *
-     * Legacy v0.9 compatibility lookup: try a supplied [catalogId] first,
-     * then fall back to the global name-only descriptor. Protocol v1.0
-     * resolves functions exclusively through [lookupExact], without fallback.
-     */
-    fun lookup(name: String, catalogId: String? = null): A2UICustomFunctionDescriptor? {
-        if (name in RESERVED_NAMES) {
-            return null
-        }
-        // 1) Exact catalog-qualified match (if a catalogId was supplied).
-        if (!catalogId.isNullOrEmpty()) {
-            val exact = functions[keyOf(catalogId, name)]
-            if (exact != null) return exact
-        }
-        // 2) Fall back to the global/name-only descriptor.
-        return functions[keyOf(null, name)]
-    }
+    /** Exact lookup; a catalog-qualified call never falls back to global metadata. */
+    fun lookup(name: String, catalogId: String? = null): A2UICustomFunctionDescriptor? =
+        functions[keyOf(catalogId, name)]
 
     fun lookupExact(name: String, catalogId: String): A2UICustomFunctionDescriptor? =
         functions[keyOf(catalogId, name)]?.takeIf { it.catalogId == catalogId }

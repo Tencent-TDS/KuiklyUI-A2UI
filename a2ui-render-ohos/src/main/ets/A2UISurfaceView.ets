@@ -337,7 +337,7 @@ const a2uiLiveControllers: A2UISurfaceViewController[] = [];
  * A2UISurfaceView in this process — created before or after the call —
  * will be able to invoke it via the standard functionCall mechanism.
  *
- * Reserved names (the 14 built-in A2UI v0.9 functions) are ignored by the
+ * Reserved names (built-in A2UI 1.0 functions) are ignored by the
  * Kotlin registry.
  *
  * @param name       Function name as it appears in the A2UI catalog.
@@ -1023,8 +1023,8 @@ class A2UIEvent {
  * A2UISurfaceView({
  *   listener: myListener,
  *   onReady: (controller: A2UISurfaceViewController) => {
- *     controller.writeStream('{"version":"v0.9","createSurface":{...}}');
- *     controller.writeStream('{"version":"v0.9","updateComponents":{...}}');
+ *     controller.writeStream('{"version":"1.0","createSurface":{...}}');
+ *     controller.writeStream('{"version":"1.0","updateComponents":{...}}');
  *     controller.finishStream();
  *   }
  * })
@@ -1671,9 +1671,10 @@ export class A2UISurfaceViewController {
   /**
    * Feed one A2UI envelope message into the surface's message stream.
    *
-   * Per A2UI protocol v0.9: server-to-client is a stream of JSON objects,
-   * each containing exactly one of: createSurface, updateComponents,
-   * updateDataModel, or deleteSurface.
+   * Per A2UI protocol 1.0: server-to-client is a stream of JSON objects.
+   * Surface-update envelopes contain one of: createSurface, updateComponents,
+   * updateDataModel, or deleteSurface. RPC envelopes use callRendererFunction
+   * or agentFunctionResponse.
    *
    * @param chunk A single A2UI envelope JSON object
    */
@@ -2058,10 +2059,9 @@ class A2UIBridgeModule extends KuiklyRenderBaseModule {
    * Execute a client-side function call per A2UI protocol.
    * Handles standard functions like openUrl.
    *
-   * `showAlert` was removed from the built-in set: per A2UI v0.9 spec only
-   * `openUrl` is a standard `action.functionCall` intent, so hosts that
-   * want an alert must emit an `action.event` (e.g. `event.name = "toast"`)
-   * and pop the dialog themselves in their `onAction` listener.
+   * This native helper handles `openUrl`; hosts that want alerts or
+   * other custom behavior should handle the emitted action in their
+   * `onAction` listener.
    */
   private handleFunctionCall(functionName: string, argsJson: string): void {
     try {

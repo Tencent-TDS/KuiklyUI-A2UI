@@ -27,7 +27,7 @@ export const a2uiNotifyCustomViewResize: (pagerId: string, nativeRef: number, wi
 // forwarders; `a2uiInvokeAgentFunction` sets up a napi_threadsafe_function
 // behind the scenes so the renderer->agent callback hops onto the ArkTS
 // main thread automatically. Returns the Kotlin-side requestId, or "" on
-// synchronous dispatch failure (unknown instance / stream still v0.9).
+// synchronous dispatch failure (for example, an unknown instance).
 export const a2uiRespondToRpc: (instanceId: string, surfaceId: string, requestId: string, resultJson: string) => void;
 export const a2uiFailRpc: (instanceId: string, surfaceId: string, requestId: string, code: string, message: string, detailsJson: string) => void;
 export const a2uiInvokeAgentFunctionWithCatalog: (

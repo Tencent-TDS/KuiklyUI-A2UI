@@ -16,29 +16,11 @@
 package com.tencent.kuikly.a2ui.protocol
 
 /**
- * Supported A2UI wire protocol versions.
- *
- * The version of a given message stream is determined by the top-level
- * `"version"` field of the first envelope in that stream. Streams that do not
- * carry an explicit `"version"` field fall back to [DEFAULT_VERSION] for
- * backwards compatibility with legacy agents that pre-date v0.9.1.
- *
- * - [V0_9]   : Initial A2UI release used by the Kuikly A2UI stack today.
- * - [V0_9_1] : Point release of v0.9 (treated identically to v0.9 by the
- *              adapter; declared as a distinct value so future divergence
- *              can be expressed without another enum migration).
- * - [V1_0]   : First GA release of the A2UI protocol. Introduces the `@`
- *              prefixed mixin keys (`@path`, `@call`, `@accessibility`,
- *              `@checks`, `@catalogId`, `@metadata`, `@index`), bidirectional
- *              RPC messages (`callRendererFunction`, `rendererFunctionResponse`,
- *              `callAgentFunction`, `agentFunctionResponse`), inline components
- *              and data model on `createSurface`, `ValidationResult`-style
- *              check results, and several smaller additions. See
- *              `docs/A2UI_V10_MIGRATION.md` for the full migration guide.
+ * Supported A2UI wire protocol version.
+ * Every wire envelope must explicitly declare the exact string `"1.0"`.
+ * Internal defaults do not substitute for a missing wire version.
  */
 enum class A2UIProtocolVersion(val wireValue: String) {
-    V0_9("v0.9"),
-    V0_9_1("v0.9.1"),
     V1_0("1.0");
 
     /**
@@ -46,49 +28,21 @@ enum class A2UIProtocolVersion(val wireValue: String) {
      * (`@path`, `@call`, `@accessibility`, `@checks`, ...).
      */
     val usesAtPrefixedKeys: Boolean
-        get() = this == V1_0
+        get() = true
 
     companion object {
-        /**
-         * Default protocol version assumed when an incoming envelope does not
-         * carry an explicit `"version"` field. This matches the behaviour of
-         * the Kuikly A2UI stack prior to multi-version support.
-         */
-        val DEFAULT_VERSION: A2UIProtocolVersion = V0_9
+        /** Default for internal configuration, never for incoming envelopes. */
+        val DEFAULT_VERSION: A2UIProtocolVersion = V1_0
 
-        /**
-         * Inspect the top-level `"version"` field of a raw envelope [map] and
-         * resolve it to one of the known [A2UIProtocolVersion] values.
-         *
-         * Accepted inputs (case-insensitive, leading/trailing whitespace is
-         * trimmed):
-         * - `"1.0"`, `"v1.0"`, `"v1"`               -> [V1_0]
-         * - `"v0.9.1"`, `"0.9.1"`                   -> [V0_9_1]
-         * - `"v0.9"`, `"0.9"`, missing, blank, other -> [V0_9] (default)
-         *
-         * This function intentionally never throws: the strict/lenient policy
-         * for unknown versions is applied at the adapter layer, not here.
-         */
+        /** Reject missing, malformed or unsupported wire versions. */
         fun detectVersion(map: Map<String, Any?>?): A2UIProtocolVersion {
-            if (map == null) return DEFAULT_VERSION
-            val raw = (map["version"] as? String)?.trim()?.lowercase()
-                ?: return DEFAULT_VERSION
-            if (raw.isEmpty()) return DEFAULT_VERSION
-            val normalized = if (raw.startsWith("v")) raw.substring(1) else raw
-            return when (normalized) {
-                "1", "1.0", "1.0.0" -> V1_0
-                "0.9.1" -> V0_9_1
-                "0.9", "0.9.0" -> V0_9
-                else -> DEFAULT_VERSION
+            require(map?.get("version") == V1_0.wireValue) {
+                "A2UI envelope requires version=\"1.0\""
             }
+            return V1_0
         }
 
-        /**
-         * Resolve a raw string into an [A2UIProtocolVersion]. Returns
-         * [DEFAULT_VERSION] when the input is null or unrecognised. Used by
-         * configuration paths (e.g. `A2UIBridgeManager.initInstance` reading
-         * `configJson.protocolVersion`).
-         */
+        /** Resolve an explicitly supplied configuration version without aliases. */
         fun fromWireString(value: String?): A2UIProtocolVersion =
             detectVersion(mapOf("version" to value))
     }

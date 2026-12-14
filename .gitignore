@@ -87,7 +87,6 @@ iosAppForTest/Resources/a2ui_databinding_tests/
 iosAppForTest/Resources/a2ui_examples/
 iosAppForTest/Resources/a2ui_function_tests/
 iosAppForTest/Resources/a2ui_theme_tests/
-iosAppForTest/Resources/v0_9/
 iosAppForTest/Resources/v1_0/
 iosAppForTest/Resources/app/
 iosAppForTest/Resources/compose/
@@ -115,7 +114,6 @@ ohosAppForTest/entry/src/main/resources/rawfile/a2ui_databinding_tests/
 ohosAppForTest/entry/src/main/resources/rawfile/a2ui_examples/
 ohosAppForTest/entry/src/main/resources/rawfile/a2ui_function_tests/
 ohosAppForTest/entry/src/main/resources/rawfile/a2ui_theme_tests/
-ohosAppForTest/entry/src/main/resources/rawfile/v0_9/
 ohosAppForTest/entry/src/main/resources/rawfile/v1_0/
 ohosAppForTest/entry/src/main/resources/rawfile/app/
 ohosAppForTest/entry/src/main/resources/rawfile/compose/

@@ -1,0 +1,81 @@
+{
+  "name": "FunctionCall 参数动态化",
+  "description": "formatCurrency.currency 也是 DynamicString（绑定 /region/currency），从 USD 切换到 CNY 时格式自动更新。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "db-fb-3",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "db-fb-3",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "usd",
+              "cny"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "FunctionCall 参数本身也是 Dynamic*",
+            "variant": "caption"
+          },
+          {
+            "id": "usd",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": {
+                  "@path": "/price"
+                },
+                "currency": "USD"
+              },
+              "@call": "formatCurrency"
+            }
+          },
+          {
+            "id": "cny",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": {
+                  "@path": "/price"
+                },
+                "currency": {
+                  "@path": "/region/currency"
+                }
+              },
+              "@call": "formatCurrency"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "db-fb-3",
+        "value": {
+          "price": 88.88,
+          "region": {
+            "currency": "CNY"
+          }
+        }
+      }
+    }
+  ]
+}

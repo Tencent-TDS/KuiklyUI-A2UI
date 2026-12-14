@@ -1,0 +1,82 @@
+{
+  "name": "accessibility.label · DynamicString 绑定",
+  "description": "Button.accessibility.label 通过 formatString 拼接用户名，屏幕阅读器会读出个性化名称（1.0 协议层能力演示；渲染端可选透传）。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "db-a11y-1",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "db-a11y-1",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "tip",
+              "btn",
+              "btn_lbl"
+            ]
+          },
+          {
+            "id": "tip",
+            "component": "Text",
+            "text": "按钮的 accessibility.label 会随 /user/name 动态更新",
+            "variant": "caption"
+          },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "follow"
+              }
+            },
+            "@accessibility": {
+              "label": {
+                "args": {
+                  "value": "关注 ${/user/name}"
+                },
+                "@call": "formatString"
+              },
+              "description": "点两下以关注该用户"
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "关注 ${/user/name}"
+              },
+              "@call": "formatString"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "db-a11y-1",
+        "value": {
+          "user": {
+            "name": "Alice"
+          }
+        }
+      }
+    }
+  ]
+}

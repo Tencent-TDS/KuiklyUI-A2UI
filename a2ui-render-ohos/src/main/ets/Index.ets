@@ -39,8 +39,8 @@
  *       listener: { onAction: (surfaceId, tag, action, params) => { ... } },
  *       onReady: (ctrl) => {
  *         this.controller = ctrl;
- *         ctrl.writeStream('{"version":"v0.9","createSurface":{...}}');
- *         ctrl.writeStream('{"version":"v0.9","updateComponents":{...}}');
+ *         ctrl.writeStream('{"version":"1.0","createSurface":{...}}');
+ *         ctrl.writeStream('{"version":"1.0","updateComponents":{...}}');
  *         ctrl.finishStream();
  *       }
  *     })

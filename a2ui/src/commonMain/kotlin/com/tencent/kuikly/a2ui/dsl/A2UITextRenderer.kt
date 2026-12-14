@@ -49,8 +49,8 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
     fun apply(view: RichTextView, props: Map<String, Any?>) {
         val rawText = props["text"]?.toString()
 
-        // Per the A2UI v0.9 protocol, a Text's content is "simple Markdown" by
-        // default (no opt-in flag). When markers are present we render it as
+        // Text supports simple Markdown without an opt-in flag.
+        // When markers are present we render it as
         // styled spans; otherwise we keep the cheaper single-string path.
         if (rawText != null && MarkdownParser.containsMarkdown(rawText)) {
             applyMarkdownText(view, rawText, props)

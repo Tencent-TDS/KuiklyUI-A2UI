@@ -16,13 +16,13 @@
 import UIKit
 
 /// Data Binding Demo View Controller.
-/// Displays the data-binding capabilities defined by the A2UI v0.9 protocol,
+/// Displays the data-binding capabilities defined by the A2UI 1.0 protocol,
 /// grouped by category. Selecting a capability pushes
 /// `A2UIComponentTestViewController` bound to
-/// `Resources/a2ui_databinding_tests/<capabilityDir>/`.
+/// `Resources/v1_0/a2ui_databinding_tests/<capabilityDir>/`.
 class DataBindingDemoViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
-    private static let rootDir = "v0_9/a2ui_databinding_tests"
+    private static let rootDir = "v1_0/a2ui_databinding_tests"
     private static let titleSuffix = "数据绑定"
 
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -165,7 +165,7 @@ class DataBindingDemoViewController: UIViewController, UITableViewDataSource, UI
         // Header
         let headerView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 44))
         let headerLabel = UILabel()
-        headerLabel.text = "A2UI v0.9 协议 12 项数据绑定能力"
+        headerLabel.text = "A2UI 1.0 协议 12 项数据绑定能力"
         headerLabel.font = .systemFont(ofSize: 14)
         headerLabel.textColor = .secondaryLabel
         headerLabel.translatesAutoresizingMaskIntoConstraints = false

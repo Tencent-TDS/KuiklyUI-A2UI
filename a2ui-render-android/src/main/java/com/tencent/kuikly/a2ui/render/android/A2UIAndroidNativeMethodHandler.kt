@@ -471,10 +471,9 @@ object A2UIAndroidNativeMethodHandler {
      * anything else (matches the previous inline implementation in
      * `A2UISurfaceView`).
      *
-     * `showAlert` was removed from the built-in set: per A2UI v0.9 spec
-     * only `openUrl` is a standard `action.functionCall` intent, so hosts
-     * that want an alert must emit an `action.event` (e.g. `event.name =
-     * "toast"`) and pop the dialog themselves in their `onAction` handler.
+     * This native helper handles `openUrl`; hosts that want alerts or
+     * other custom behavior should handle the emitted action in their
+     * `onAction` handler.
      *
      * @param callerContext Preferred Context. Pass `null` for embedded mode.
      * @param functionName  Function name (e.g. "openUrl").

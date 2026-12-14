@@ -162,12 +162,17 @@ class A2UIProtocolAdapter(
     }
 
     fun convertMessage(rawMessage: Map<String, Any?>): List<A2UIMessage> {
-        val envelope = decoder.decode(rawMessage) ?: return emptyList()
+        val envelope = try {
+            decoder.decode(rawMessage) ?: return emptyList()
+        } catch (error: IllegalArgumentException) {
+            reportProtocolError("VALIDATION_FAILED", error.message ?: "Invalid A2UI envelope")
+            return emptyList()
+        }
         converting = true
         val messages = mutableListOf<A2UIMessage>()
         for (command in envelope.commands) {
             try {
-                if (protocolVersion == A2UIProtocolVersion.V1_0 && strictV10 &&
+                if (strictV10 &&
                     command.kind in setOf(A2UICommandKind.COMPONENTS, A2UICommandKind.DATA)) {
                     require(model.surfaceId.isNotEmpty() && command.payload?.get("surfaceId") == model.surfaceId) {
                         "INTEGRITY_ERROR: update requires an active matching surface"
@@ -247,7 +252,6 @@ class A2UIProtocolAdapter(
     fun getDispatchActionForTag(tag: Int): String? = interactions.getDispatchActionForTag(tag)
 
     internal fun executeFunctionAction(actionJson: String): Boolean {
-        if (protocolVersion != A2UIProtocolVersion.V1_0) return false
         val call = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actionJson)?.get("functionCall") as? Map<*, *> ?: return false
         values.executeAction(call, A2UIEvaluationContext(model.data, catalogId = model.catalogId,
             caller = "renderer", userActivated = true, surfaceId = model.surfaceId, argsResolved = true))

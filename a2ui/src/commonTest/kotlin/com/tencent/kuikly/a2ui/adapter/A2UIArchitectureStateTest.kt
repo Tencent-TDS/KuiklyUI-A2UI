@@ -36,7 +36,7 @@ class A2UIArchitectureStateTest {
     }
 
     @Test
-    fun refreshOriginsPreserveLegacyLookupAndCheckBehavior() {
+    fun refreshOriginsPreservePathDependenciesAndCheckBehavior() {
         val reactive = A2UIReactiveEngine()
         reactive.registerPath("rootDependent", "person")
         reactive.registerFunction("exactDependent", "person/name")

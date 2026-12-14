@@ -515,9 +515,7 @@ internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> =
 internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val modalDef = modalDefinitions[modalId] ?: return messages
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            if (!isReachableFromRoot(modalId) || !hasCompleteTemplate(modalDef.contentId)) return messages
-        }
+        if (!isReachableFromRoot(modalId) || !hasCompleteTemplate(modalDef.contentId)) return messages
 
         val surfaceId = currentSurfaceId
         val createdTags = mutableListOf<Pair<Int, Int>>()

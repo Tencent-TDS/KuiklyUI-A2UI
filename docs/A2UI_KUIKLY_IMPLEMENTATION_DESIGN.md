@@ -1,6 +1,6 @@
 ## A2UI on Kuikly：原理 / 实现架构 / 关键流程 / 逻辑细节
 
-> 版本：基于 [A2UI v0.9 官方规范](https://a2ui.org/) + Kuikly `styles` 扩展，以及本仓库 `a2ui/` 模块当前实现整理
+> 版本：本项目仅支持 [A2UI 1.0 官方规范](https://a2ui.org/) + Kuikly `styles` 扩展。每条 envelope 必须携带 `version: "1.0"`，不支持其他版本与混合版本消息流；下文基于本仓库 `a2ui/` 模块整理。
 > 作用范围：[a2ui 模块根 README](../README.md) 描述的全部跨平台子模块（`a2ui/`、`a2ui-render-android/`、`a2ui-render-ios/`、`a2ui-render-ohos/` 及各 `androidAppFor*` / `iosAppFor*` / `ohosAppFor*` 示例工程）
 
 ---
@@ -15,22 +15,22 @@ A2UI（Agent to UI）是 Google 主导的"AI 生成 UI"协议，专门为 LLM/Ag
 2. **流式 / 增量渲染**：服务端以 JSONL 流方式持续下发消息，客户端边解析边构造 / 增量更新 UI。
 3. **Catalog 可换**：协议封套（envelope）与组件目录（catalog）解耦。
 
-v0.9 相对 v0.8 是一次"Prompt-First"重构：
-- 顶层四种消息：`createSurface` / `updateComponents` / `updateDataModel` / `deleteSurface`
+A2UI 1.0 的现行协议要点：
+- Agent→Renderer：`createSurface` / `updateComponents` / `updateDataModel` / `deleteSurface` / `callRendererFunction` / `agentFunctionResponse`
 - 组件使用 `"component": "Text"` 这种平坦 discriminator
-- 数据绑定统一为 `{"path": "/xxx"}`，函数调用统一为 `{"call": "...", "args": {...}}`
-- 引入 `formatString`、`formatDate`、`pluralize`、`required`、`regex`、`email` 等 14 个预注册函数
-- `ChildList` 模板渲染（`children: { path, componentId }`）
-- 新增 `sendDataModel` 双向同步、`checks` 校验框架
+- 数据绑定为 `{"@path": "/xxx"}`，函数调用为 `{"@call": "...", "args": {...}}`，`@call` 必须是字符串
+- basic catalog 声明 14 个内置函数；模板下标用 `{"@call":"@index"}` 系统函数
+- `ChildList` 模板保持 `children: { path, componentId }`
+- 组件按契约使用 `@accessibility` / `@checks`；校验规则以 `condition` 执行函数或路径
 
 协议规范详情见 [a2ui.org](https://a2ui.org/)。
 
 #### 1.2 Kuikly A2UI 的扩展：`styles` 字段
 
-Kuikly A2UI 采用的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`](../catalogs/kuikly_a2ui_catalog.json)。它以 `allOf` 方式复用 A2UI v0.9 官方 catalog 中每个组件的定义，然后追加**可选**的 `styles` 属性包：
+Kuikly A2UI 采用的 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](../catalogs/kuikly_a2ui_catalog_v1_0.json)。它物化官方 basic catalog，追加**可选**的 `styles` 属性包及 SDK 内置组件：
 
-- **不写 `styles` 时**，协议仍是纯 v0.9，多端行为一致，纯官方 JSON 可以在 Kuikly A2UI 里直接运行；
-- **写了 `styles` 时**，服务端可精细定制组件的原生表现层（渐变、阴影、变换、字体装饰 …）。
+- 官方基础组件使用受支持的 1.0 basic catalog ID；
+- `styles`、Chart、Table 等扩展使用 `catalogId: "kuikly_a2ui_catalog_v1_0.json"`。这些 JSON 仅供服务端生成与离线校验，客户端不加载或解析 schema。
 
 `styles` 分两组：
 
@@ -39,9 +39,9 @@ Kuikly A2UI 采用的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`]
 | `KuiklyCommonStyles` | 17 个组件（除 `Text`） | 尺寸/Flex/Margin/Padding/背景/边框/透明度/阴影/变换/绝对定位 |
 | `KuiklyTextStyles` | 仅 `Text` | 在 `KuiklyCommonStyles` 之上追加字体/文本装饰/textShadow 等 13 个文本专属字段 |
 
-> 与 A2UI 协议层字段（`id` / `action` / `accessibility` / `touchEnable`）语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
+> 与 A2UI 协议层字段（`id` / `action` / `@accessibility`）语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
 
-`styles` 的展开由 `A2UIComponentMapper.expandStyles(...)` 完成，把每个 `styles` 里的键映射为若干条 Kuikly 原生 prop 后并回主 props map（值本身仍支持 `{"path": ...}` / `{"call": ...}` 动态语义）。完整字段清单见 [README §协议扩展](../README.md#协议扩展styles-字段)。
+`styles` 的展开由 `A2UIComponentMapper.expandStyles(...)` 完成，把合法 styles 键映射为 Kuikly 原生 prop 后并回主 props map；字段类型以当前扩展 catalog 为准，不保证每个字段都接受动态对象。完整字段清单见 [README §协议扩展](../README.md#协议扩展styles-字段)。
 
 #### 1.3 两类组件
 
@@ -62,7 +62,7 @@ Kuikly A2UI 采用的协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog.json`]
 - 平台原生渲染层（Android `KRView` / iOS C++ / HarmonyOS C++）
 - `Pager` 生命周期、`PagerManager` 实例管理、`NativeBridge` 标准桥接
 
-KuiklyUI-A2UI 工程的目标：**把 A2UI v0.9 JSON 流"翻译"成 Kuikly DSL 组件树操作**，从而在 Android / iOS / HarmonyOS 上获得统一的原生渲染能力。
+KuiklyUI-A2UI 工程的目标：**把 A2UI 1.0 JSON 流"翻译"成 Kuikly DSL 组件树操作**，从而在 Android / iOS / HarmonyOS 上获得统一的原生渲染能力。
 
 #### 1.5 三种页面接入模式
 
@@ -88,7 +88,7 @@ a2ui/
 │   └── src/commonMain/kotlin/com/tencent/kuikly/a2ui/
 │       ├── parser/          # JSON 流式解析（A2UIStreamParser + SimpleJsonParser）
 │       ├── protocol/        # 内部消息模型（A2UIMessage / A2UIMessageType）
-│       ├── adapter/         # v0.9 协议适配（含 styles 展开、Icon 注册表）
+│       ├── adapter/         # 1.0 协议适配（含 styles 展开、Icon 注册表）
 │       ├── dsl/             # Kuikly DSL 桥接（Pager / Applier / Bridge）
 │       │   ├── A2UIPager.kt / A2UIApplier.kt / A2UIDSLBridge.kt
 │       │   ├── A2UICustomViewRegistry.kt          # 业务自定义组件注册表
@@ -148,7 +148,7 @@ flowchart LR
 
 | 设计点 | 决策 | 落点 |
 |---|---|---|
-| 协议 → 组件 | 经 `A2UIProtocolAdapter` 把 v0.9 平坦协议（含 `styles` 扩展）转换成内部 `A2UIMessage` 序列 | [`A2UIProtocolAdapter.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt) |
+| 协议 → 组件 | 经 `A2UIProtocolAdapter` 把 1.0 平坦协议（含 `styles` 扩展）转换成内部 `A2UIMessage` 序列 | [`A2UIProtocolAdapter.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt) |
 | `styles` 展开 | 通过 `A2UIComponentMapper.expandStyles(...)` 把可选 `styles` 键映射为 Kuikly 原生 prop | [`A2UIComponentMapper.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) |
 | 组件 → 视图 | `A2UIApplier` 把消息直接翻译为 Kuikly DSL `addChild` / `attr {}` / `removeChild` | [`A2UIApplier.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIApplier.kt) |
 | 布局 | 完全复用 Kuikly FlexNode 引擎，A2UI 不做手动布局 | `A2UIPager` 走内容驱动 |
@@ -169,7 +169,7 @@ flowchart LR
 | ① 框架初始化 | KuiklyUI-A2UI 工程基础骨架、Message 内部模型、流式解析器 |
 | ② 切换到 Kuikly DSL 路径 | 从旧的"消息→FlexNode→KRRender"重构为 `A2UIDSLBridge → A2UIApplier → Kuikly DSL Tree` |
 | ③ 三端平台壳 | Android `A2UISurfaceView.kt`、iOS `A2UISurfaceView.swift` + `A2UIRenderHelper.mm`、HarmonyOS `A2UISurfaceView.ets` |
-| ④ v0.9 协议适配主线 | 实现 v0.9 basic catalog；36 个官方示例接入；ChildList 模板；14 个内置函数 |
+| ④ 1.0 协议适配主线 | 实现 1.0 basic catalog；36 个官方示例接入；ChildList 模板；14 个内置函数 |
 | ⑤ 组件与交互完备 | Tabs / ChoicePicker / DateTimeInput / Slider / CheckBox / TextField / Checks 校验 / Action 机制 |
 | ⑥ 双向绑定与数据同步 | `A2UIValue` 类型安全值、`sendDataModel` 双向同步、模板 scope 相对路径、依赖追踪 |
 | ⑦ Kuikly `styles` 扩展 | catalog 增加 `KuiklyCommonStyles` / `KuiklyTextStyles`；`A2UIComponentMapper.expandStyles(...)` 展开 |
@@ -177,30 +177,34 @@ flowchart LR
 | ⑨ HarmonyOS 平台壳 | `a2ui-render-ohos` 模块 + ArkTS `A2UINativeManager` + Option-A 双 libshared.so 构建脚本 |
 | ⑩ 三大对外扩展 | `A2UICustomFunctionRegistry` / `A2UICustomViewRegistry` / `A2UIIconRegistry` 一等 API |
 | ⑪ Action 协议收敛 | 移除自定义 `showAlert`；`action.functionCall` 仅保留 `openUrl` + 用户 VOID 自定义函数（非保留名 warn） |
-| ⑫ 12 个示例 App | `androidAppFor* / iosAppFor* / ohosAppFor*` × 4 种接入形态，Test App 覆盖 36 个 v0.9 官方示例 |
+| ⑫ 12 个示例 App | `androidAppFor* / iosAppFor* / ohosAppFor*` × 4 种接入形态，Test App 覆盖 36 个 1.0 官方示例 |
 
 ---
 
-### 4. 协议规范要点速查（v0.9 + Kuikly `styles`）
+### 4. 协议规范要点速查（1.0 + Kuikly `styles`）
 
-下面是与实现强相关的协议要点（完整内容见 [a2ui.org](https://a2ui.org/)；Kuikly 扩展见 [`catalogs/kuikly_a2ui_catalog.json`](../catalogs/kuikly_a2ui_catalog.json)）：
+下面是与实现强相关的协议要点（完整内容见 [a2ui.org](https://a2ui.org/)；Kuikly 扩展见 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](../catalogs/kuikly_a2ui_catalog_v1_0.json)）：
 
-#### 4.1 四种 Server→Client 消息
+#### 4.1 Agent→Renderer 消息
+
+所有 envelope 携带 `version: "1.0"`，且只有一个消息字段。
 
 | 消息 | 字段 | 语义 |
 |---|---|---|
-| `createSurface` | `surfaceId`、`catalogId`、`theme.primaryColor`、`sendDataModel` | 创建表面，固定 catalog；root 节点必须有 `id: "root"` |
-| `updateComponents` | `surfaceId`、`components: [...]` | 平坦组件列表 + adjacency-list 树关系（`children`/`child`） |
-| `updateDataModel` | `surfaceId`、`path?`、`value?` | upsert：path 缺省替换整个 dataModel；value 缺省删除 key |
-| `deleteSurface` | `surfaceId` | 销毁 |
+| `createSurface` | `surfaceId`、`catalogId?`、`sendDataModel?`、`dataModel?`、`components?`、`metadata?` | 创建表面；隐式 Surface 固定 child 为 root；先应用初始数据再求值组件，不含 theme |
+| `updateComponents` | `surfaceId`、`components: [...]` | 平坦组件列表 + adjacency-list 树关系（`children`/`child`）；此前须创建 surface |
+| `updateDataModel` | `surfaceId`、`path?`、`value` | value 必填；path 缺省或 `/` 指整个模型，显式 null 删除键值 |
+| `deleteSurface` | `surfaceId` | 销毁已创建的 surface |
+| `callRendererFunction` | `functionCallId`、`callFunction`、`surfaceId?` | callFunction 内字符串 @call 与显式 catalogId；不携带 timeoutMs |
+| `agentFunctionResponse` | `functionCallId`、`value` 或 `error` | 恰好一个结果分支；error 只含 code/message，不含响应 surfaceId |
 
 #### 4.2 数据模型（Dynamic*）
 
 任何属性都可以是：
 - 字面量（string / number / bool / list）
-- `{"path": "/abs/path"}` JSON Pointer 绝对路径
-- `{"path": "relative/path"}` 相对路径（仅 ChildList 模板内有效）
-- `{"call": "fnName", "args": {...}}` 函数调用
+- `{"@path": "/abs/path"}` JSON Pointer 绝对路径
+- `{"@path": "relative/path"}` 相对路径（仅 ChildList 模板内有效）
+- `{"@call": "fnName", "args": {...}}` 函数调用
 
 输入组件（TextField/CheckBox/Slider/ChoicePicker/DateTimeInput）建立**双向绑定**：用户操作即时改 dataModel，所有依赖该路径的组件自动重渲。
 
@@ -218,7 +222,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 #### 4.5 Checks
 
 ```json
-"checks": [{ "call": "required", "args": {"value": {"path": "/email"}}, "message": "..." }]
+"@checks": [{ "condition": { "@call": "required", "args": {"value": {"@path": "/email"}} }, "message": "Email is required" }]
 ```
 - 输入组件失败：渲染错误文本、红边框
 - Button 失败：自动 disabled
@@ -226,17 +230,17 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 #### 4.6 Action
 
 ```json
-"action": { "event": { "name": "submit", "context": {...} } }
-"action": { "functionCall": { "call": "openUrl", "args": {"url": "..."} } }
+{"action": { "event": { "name": "submit", "context": {} } }}
+{"action": { "functionCall": { "@call": "openUrl", "args": {"url": "https://example.com/"} } }}
 ```
 
-- `action.event`：宿主 App 通过 `onAction(...)` 收到 event `name` + `context`，业务侧处理（弹 Toast、跳页、埋点 …）。
-- `action.functionCall`：**仅**允许 A2UI v0.9 保留的 `openUrl` 或宿主注册的**用户自定义 VOID 函数**（详见 [自定义函数指南](./A2UI_CUSTOM_FUNCTION_GUIDE.md)）。JSON 中若写了非保留、非注册的函数名，`A2UIBridgeManager.tryHandleFunctionCall(...)` 会打印 warn 日志并静默丢弃，避免误用。
+- `action.event`：点击回传 `{"version":"1.0","action":{...}}`，宿主通过 `onAction(...)` 读取 `message.action`；其中包含 name、surfaceId、sourceComponentId、timestamp、已解析 context 和可选 userMessage。整数 tag 不等于组件 ID。
+- `action.functionCall`：使用当前 catalog 声明且已精确注册的函数，执行受本地权限与可信激活约束（详见 [自定义函数指南](./A2UI_CUSTOM_FUNCTION_GUIDE.md)）。不能通过未知名称或 wire 元数据绕过本地策略。
 - 早期版本曾内建 `showAlert` 便利函数，现已移除；如需 alert / toast，请通过 `action.event` 由业务侧决定 UI。
 
 #### 4.7 Kuikly `styles` 扩展
 
-每个 A2UI 标准组件都可以在 v0.9 语义字段之外，追加一个可选的 `styles` 对象——里面的键属于 `KuiklyCommonStyles`（17 组件）或 `KuiklyTextStyles`（仅 `Text`）：
+每个 A2UI 标准组件都可以在 1.0 语义字段之外，追加一个可选的 `styles` 对象——里面的键属于 `KuiklyCommonStyles`（17 组件）或 `KuiklyTextStyles`（仅 `Text`）：
 
 ```json
 {
@@ -244,12 +248,12 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
   "styles": {
     "padding": 16,
     "borderRadius": 12,
-    "boxShadow": { "offsetX": 0, "offsetY": 4, "radius": 12, "color": "#22000000" }
+    "boxShadow": { "offsetX": 0, "offsetY": 4, "radius": 12, "color": "basic_text_tertiary" }
   }
 }
 ```
 
-`styles` 里的**每个值**都仍然支持 `{"path": "/theme/color"}` 数据绑定或 `{"call": "xxx", "args": {...}}` 函数调用，与协议层字段等价。展开由 `A2UIComponentMapper.expandStyles(...)` 完成，实现细节见 §5.3.5。
+`styles` 的允许值以当前 Kuikly 1.0 catalog 为准，不是所有字段都支持动态对象。固定卡片颜色使用 styles 内的 snake_case token，不下发字面颜色或协议主题配置；AI 生成消息须省略 styles。展开由 `A2UIComponentMapper.expandStyles(...)` 完成，主题消费见 [主题指南](a2ui-theme.md)。
 
 ---
 
@@ -263,7 +267,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 
 [`A2UIMessage.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/protocol/A2UIMessage.kt) 是统一数据载体（`type` / `surfaceId` / `tag` / `viewName` / `parentTag` / `index` / `props` / `data` / `messages` / `config`）。
 
-> **关键设计**：`A2UIProtocolAdapter` 把 v0.9 外部协议（字符串 id + 嵌套结构）转换为这套内部格式（**整型 tag + 显式 parentTag/index**），后续 `Applier` 完全只面向内部格式工作。这使得 Applier 可以与协议版本解耦。
+> **关键设计**：`A2UIProtocolAdapter` 把 1.0 外部协议（字符串 id + 嵌套结构）转换为这套内部格式（**整型 tag + 显式 parentTag/index**），后续 `Applier` 完全只面向内部格式工作。这使得 Applier 可以与协议版本解耦。
 
 #### 5.2 解析层：流式 JSON 增量解析
 
@@ -271,10 +275,10 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 
 - 字符级状态机：跟踪 `braceDepth`、`inString`、`escaped`、`messageStartIndex`，支持 chunk 分片喂入
 - 大括号深度归零时切出一个完整 JSON 对象，调用 `SimpleJsonParser.parse(...)` 解析为 `Map<String, Any?>`
-- **格式自适应**：第一条消息若含 `version` / `createSurface` / `updateComponents` / `updateDataModel`，判定为标准 v0.9 → 经 `A2UIProtocolAdapter.convertMessage()` 转内部格式；否则视为 legacy 内部格式
+- **单版本入口**：每条完整 envelope 必须携带 `version: "1.0"` 并符合对应消息结构，经 `A2UIProtocolAdapter.convertMessage()` 转内部格式；不因缺少版本或消息字段而回退到 legacy 格式
 - `feed(chunk)` 增量喂数据；`finish()` 触发 `onStreamEnd` 但**不重置** `protocolAdapter`（保留 surface 生命周期内的 `tagToAction / idToTag`），仅 `reset()` 全量重置
 
-> 这种"父级解析器 + 协议适配器"分工，使得后续若要支持 v0.9.1 / v1.0，只需新增 Adapter 实现，不动解析器与 Applier。
+> 这种"父级解析器 + 协议适配器"分工使 wire 解码与内部树操作解耦，但不构成其他版本的兼容入口。
 
 #### 5.3 适配层：A2UIProtocolAdapter（核心）
 
@@ -283,7 +287,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 | 状态 Map | 用途 |
 |---|---|
 | `idToTag` | 协议 string id → 内部 int tag |
-| `tagToComponentName` | tag → v0.9 组件类型（用于 buttonVariant 等回查） |
+| `tagToComponentName` | tag → 1.0 组件类型（用于 buttonVariant 等回查） |
 | `idToChildren` | id → 当前子节点 id 列表（增量 diff 用） |
 | `idToOriginalDef` | id → 原始组件 JSON 定义（dataModel 更新时重新评估属性） |
 | `tagToAction` | tag → action JSON 字符串（点击时透传给 host） |
@@ -324,7 +328,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
    ```
 4. **Pass 4：屏蔽模板树** —— 对每个 `childListBindings`，把 templateId 及其后代 id 全部加入 `templateIds`，避免它们作为普通组件创建（仅在数据到来时实例化）
 5. **Pass 5：按拓扑顺序生成消息**——这是真正的核心：
-   - 普通组件：`buildKuiklyProps` (KR 前缀直通) 或 `buildProps`(v0.9 语义映射) → 一条 `CREATE_COMPONENT`
+   - 普通组件：`buildKuiklyProps` (KR 前缀直通) 或 `buildProps`(1.0 语义映射) → 一条 `CREATE_COMPONENT`
    - **TextField with checks**：自动扩展为 `Column(wrapper) → [TextField, Text(error)]`，error 文本初始隐藏（`height=0, opacity=0`），分配额外两个 tag
    - **ChoicePicker**：扩展为 `Row → chip[…]`，每个 chip 是 `KRView + KRRichTextView`，chip 上注入 `__choicePickerParentId` / `__choiceOptionValue` / `__choicePickerVariant`，点击事件由 `A2UIApplier` 注册一次
    - **Tabs**：扩展为 `Column → [HeaderRow → headers..., ContentWrapper0, ContentWrapper1, ...]`；非选中 wrapper `height=0`，选中 wrapper `flex=1`；headers 注入 `__tabsParentId` / `__tabIndex`
@@ -348,7 +352,7 @@ upsert dataModel
 
 ##### 5.3.4 `buildProps` 与"语义默认值"
 
-不同于"哑直通"，buildProps 为每种 v0.9 组件**注入实现指南要求的默认布局/样式**（详见 [basic_catalog_implementation_guide.md](https://a2ui.org/)）：
+不同于"哑直通"，buildProps 为每种 1.0 组件**注入实现指南要求的默认布局/样式**（详见 [basic_catalog_implementation_guide.md](https://a2ui.org/)）：
 
 | 组件 | 默认值（节选） |
 |---|---|
@@ -369,7 +373,7 @@ upsert dataModel
 
 然后遍历 `compMap` 的剩余字段，调用 `A2UIComponentMapper.mapProp(componentType, key, value)` 做语义映射（详见 5.3.5），最后处理 `action` / `checks` / `weight`。
 
-##### 5.3.5 A2UIComponentMapper：v0.9 语义到 Kuikly 的转换
+##### 5.3.5 A2UIComponentMapper：1.0 语义到 Kuikly 的转换
 
 [`A2UIComponentMapper.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) 集中了**协议层名词到 Kuikly 渲染层名词的映射表**：
 
@@ -393,7 +397,7 @@ Video / AudioPlayer → KRView (placeholder)
 
 属性翻译（节选）：
 
-| v0.9 属性 | Kuikly 属性 | 备注 |
+| 1.0 属性 | Kuikly 属性 | 备注 |
 |---|---|---|
 | `text` (Text) | `text` | 经 `resolveTextValue()` 包装为 `A2UIValue.{Literal,PathBinding,FunctionCall}` |
 | `variant` (Text) | 展开成 `fontSize`+`fontWeight`+`color` | h1=40 / h2=32 / ... / caption=13#666 / body=16#1A1A1A |
@@ -411,10 +415,10 @@ KR 前缀的 Kuikly 组件在代码中仍保留一条直通路径 [`KuiklyCompon
 
 ##### 5.3.6 `styles` 扩展的展开：`A2UIComponentMapper.expandStyles`
 
-在 `buildProps` 处理完 v0.9 语义字段后，会读取组件 JSON 中可选的 `styles` map 交给 `A2UIComponentMapper.expandStyles(componentName, styles)`：
+在 `buildProps` 处理完 1.0 语义字段后，会读取组件 JSON 中可选的 `styles` map 交给 `A2UIComponentMapper.expandStyles(componentName, styles)`：
 
 - 按 `COMMON_STYLE_KEYS` / `TEXT_STYLE_KEYS` 白名单过滤——未知键静默丢弃，避免协议演进时旧客户端崩溃。
-- **不做 literal 计算**：`styles` 里的值原样返还（可能是 `Any`、`{"path":...}`、`{"call":...}`），后续由 Applier 的 `resolveValue`/`resolveValueWithScope` 统一评估，保证与协议层字段等价的 data binding / functionCall 能力。
+- **不做 literal 计算**：`styles` 里的值原样返还（可能是 `Any`、`{"@path":...}`、`{"@call":...}`），后续由 Applier 的 `resolveValue`/`resolveValueWithScope` 统一评估，保证与协议层字段等价的 data binding / functionCall 能力。
 - 对于 `borderColor`+`borderWidth`+`borderStyle` 这种"组合类" prop，`expandStyles` 会依据顺序合并为单一 Kuikly `border`，确保 `attr {}` 内一次设置生效。
 - `Text` 组件同时接受 `KuiklyCommonStyles` + `KuiklyTextStyles` 两组白名单；其他组件只接受 `KuiklyCommonStyles`。
 
@@ -518,8 +522,8 @@ sealed class A2UIValue {
 
 1. 解析 `actionJson.functionCall.call` 函数名与 `args`；
 2. 若命中已注册的**自定义函数**（`A2UICustomFunctionRegistry`）：走 `EXECUTE_FUNCTION_CALL`（methodId=106），根据 spec 的 sync/async + returnType 决定同步/异步；
-3. 若函数名是 A2UI v0.9 唯一保留内建 `openUrl`：走 `OPEN_URL`（methodId=105），交给宿主实际打开；
-4. 若既不是自定义函数、也不是 `openUrl`：打印 warn 日志（"neither a registered custom function nor a reserved A2UI v0.9 built-in"）并静默丢弃，防止 JSON 里错误的 function 名称把宿主拖入未定义行为；
+3. 若函数名是 A2UI 1.0 唯一保留内建 `openUrl`：走 `OPEN_URL`（methodId=105），交给宿主实际打开；
+4. 若既不是自定义函数、也不是 `openUrl`：打印 warn 日志（"neither a registered custom function nor a reserved A2UI 1.0 built-in"）并静默丢弃，防止 JSON 里错误的 function 名称把宿主拖入未定义行为；
 5. 返回值：是否已处理，被处理的 Action 不再进入常规 `ACTION_CALLBACK` 通道。
 
 ##### 三端通用的 Module 通道
@@ -731,7 +735,7 @@ sequenceDiagram
 
 #### 7.1 内容驱动高度
 
-A2UI v0.9 协议要求 surface 高度由内容决定（WRAP_CONTENT），而 Kuikly Pager 默认用固定高度。解法：
+A2UI 1.0 协议要求 surface 高度由内容决定（WRAP_CONTENT），而 Kuikly Pager 默认用固定高度。解法：
 - `pageViewHeight = 10000.0` 作为哨兵值
 - `setSurfaceWidth` 时 `flexNode.styleHeight = Float.NaN`
 - 布局完后从 `flexNode.layoutFrame.height` 读真实高度，`onContentHeightChanged` 回报
@@ -739,7 +743,7 @@ A2UI v0.9 协议要求 surface 高度由内容决定（WRAP_CONTENT），而 Kui
 
 #### 7.2 SliderView didInit 困境
 
-`SliderView.didInit()` 必须读到 `styleWidth`，但 v0.9 协议只给 `alignSelf=stretch`（要让 FlexBox 在父布局后才决定宽度）。Applier 的解：
+`SliderView.didInit()` 必须读到 `styleWidth`，但 1.0 协议只给 `alignSelf=stretch`（要让 FlexBox 在父布局后才决定宽度）。Applier 的解：
 1. **临时宽度**：`width = pager.surfaceWidth * 0.8f` 让 didInit 通过
 2. **重置**：addChild 后 `flexNode.styleWidth = NaN`，alignSelf=stretch 才能在布局期生效
 3. **回灌**：注册 `pagerUpdateLayoutFinish` 回调，布局后再 `width(actualWidth)`，让 `handlePanGesture` 进度计算正确
@@ -754,7 +758,7 @@ A2UI v0.9 协议要求 surface 高度由内容决定（WRAP_CONTENT），而 Kui
 
 #### 7.4 Tabs 与 ChoicePicker 的"虚拟扩展"
 
-v0.9 协议把 Tabs 描述为 `{tabs: [{title, child}, ...]}`，但 Kuikly 没有原生 Tab 组件。Adapter 的解法是**在客户端把它扩展为 Column + HeaderRow + 多个 ContentWrapper**：
+1.0 协议把 Tabs 描述为 `{tabs: [{title, child}, ...]}`，但 Kuikly 没有原生 Tab 组件。Adapter 的解法是**在客户端把它扩展为 Column + HeaderRow + 多个 ContentWrapper**：
 - Header 是 `KRView` 包 `KRRichTextView`，有 `__tabsParentId` 标记
 - 选中 wrapper `flex=1`，未选中 `height=0`（保留 layout，不渲染）
 - 切换：`onTabSelected → adapter.switchTab → 重发 UPDATE_COMPONENT 消息`，更新 header 样式 + wrapper 高度
@@ -778,7 +782,7 @@ Kuikly Native 上报的是 RenderView tag（`nativeRef`），与 A2UI 协议层�
 
 #### 7.8 增量 vs 全量
 
-`updateComponents` 第二次到来时，对**已存在的 id** 发 `UPDATE_COMPONENT`（不重建 view），并对消失的子节点发 `REMOVE_COMPONENT`。这是 v0.9 协议"progressive rendering"语义的实现保证。
+`updateComponents` 第二次到来时，对**已存在的 id** 发 `UPDATE_COMPONENT`（不重建 view），并对消失的子节点发 `REMOVE_COMPONENT`。这是 1.0 协议"progressive rendering"语义的实现保证。
 
 ---
 
@@ -812,7 +816,7 @@ KuiklyUI-A2UI 工程没有重写 Kuikly 组件，而是直接复用：
 
 | 组件体系 | 命名 | 适配路径 | 属性 | 默认样式 |
 |---|---|---|---|---|
-| **A2UI 协议标准组件（含 `styles` 扩展）** | `Text` `Image` `Button` `Card` `Column` `Row` `Tabs` … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | v0.9 协议语义 + `KuiklyCommonStyles` / `KuiklyTextStyles` | 注入实现指南要求的默认值（margin/padding/border/...） |
+| **A2UI 协议标准组件（含 `styles` 扩展）** | `Text` `Image` `Button` `Card` `Column` `Row` `Tabs` … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | 1.0 协议语义 + `KuiklyCommonStyles` / `KuiklyTextStyles` | 注入实现指南要求的默认值（margin/padding/border/...） |
 | **业务自定义组件** | 自定义 viewName（如 `A2UIWeb` / `A2UIChart`） | [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) + [`A2UICustomViewRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) | 全部走 Shadow 测量 + 原生 View | 由业务侧决定 |
 
 判定逻辑主要发生在 `handleUpdateComponents` 的 Pass 5：
@@ -869,8 +873,8 @@ Kuikly A2UI 支持三种接入模式，具体接入代码请查阅对应文档�
 
 KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可能在 KMP common 层完成，渲染尽可能由 Kuikly Core 接管"**：
 
-- **协议层** [`A2UIProtocolAdapter.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt) 承载几乎全部 v0.9 复杂语义：拓扑构造、ChildList 模板、JSON Pointer 路径解析、14 个内置函数、Checks 校验、双向绑定依赖追踪、Tabs/ChoicePicker 虚拟扩展、`sendDataModel`。
-- **表现层扩展** [`A2UIComponentMapper.expandStyles`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) 把 Kuikly `styles` 白名单键映射为原生 prop，保持标准 v0.9 JSON 完全向后兼容。
+- **协议层** [`A2UIProtocolAdapter.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt) 承载几乎全部 1.0 复杂语义：拓扑构造、ChildList 模板、JSON Pointer 路径解析、14 个内置函数、Checks 校验、双向绑定依赖追踪、Tabs/ChoicePicker 虚拟扩展、`sendDataModel`。
+- **表现层扩展** [`A2UIComponentMapper.expandStyles`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) 把 Kuikly `styles` 白名单键映射为原生 prop，保持标准 1.0 JSON 完全向后兼容。
 - **桥接层** [`A2UIApplier.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIApplier.kt) 是轻量翻译器，把内部 `A2UIMessage` 翻成 `addChild + attr {}`，不做协议判断。
 - **入口三选一**：
   - **Native 页** → `A2UISurfaceView`（平台壳 View）
@@ -879,7 +883,7 @@ KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可�
 - **三大对外扩展**：自定义函数 / 自定义组件 / 自定义 Icon 图片均以 KMP 注册表 + methodId 通道方式暴露，无需修改核心代码。
 - **平台壳**只承担"原生事件 ↔ KMP 调度"，Android / iOS / HarmonyOS 三端**共享同一份 Kotlin 协议适配代码**，HarmonyOS 侧通过 `dispatchToA2UIBridgeModule` 补丁通道补齐部分 methodId。
 
-后续要支持 v0.9.1 / v1.0 / 自定义 catalog，只需新增 Adapter 子类并在 Bridge 中切换，DSL/Applier/平台壳/DSL 嵌入组件完全无需变动——这是实现初期就建立的"内部消息格式 + 协议适配器"分层带来的红利。
+现行扩展通过精确 catalog 能力映射与原生实现注册完成，内部消息格式用于隔离协议与渲染；本项目仅支持 A2UI 1.0，不提供其他版本 Adapter 切换入口。
 
 ---
 
@@ -902,15 +906,15 @@ KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可�
 | iOS 平台壳 | [A2UISurfaceView.swift](../a2ui-render-ios/Sources/A2UISurfaceView.swift) / [A2UIRenderHelper.mm](../a2ui-render-ios/Sources/A2UIRenderHelper.mm) / [A2UIKuiklyRenderViewSupport.swift](../a2ui-render-ios/Sources/A2UIKuiklyRenderViewSupport.swift) | — / — / — |
 | HarmonyOS 平台壳 | [A2UISurfaceView.ets](../a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets) / [A2UINativeManager.ets](../a2ui-render-ohos/src/main/ets/A2UINativeManager.ets) / [A2UIKuiklyRenderViewSupport.ets](../a2ui-render-ohos/src/main/ets/A2UIKuiklyRenderViewSupport.ets) | — / — / — |
 | OHOS 构建脚本 | [`a2ui/2.0_a2ui_ohos_build.sh`](../2.0_a2ui_ohos_build.sh)（Debug）/ [`a2ui/2.0_a2ui_ohos_build_release.sh`](../2.0_a2ui_ohos_build_release.sh)（Release） | — |
-| 协议 catalog | [kuikly_a2ui_catalog.json](../catalogs/kuikly_a2ui_catalog.json) | — |
+| 协议 catalog | [kuikly_a2ui_catalog_v1_0.json](../catalogs/kuikly_a2ui_catalog_v1_0.json) | — |
 | 文档 | [README.md](../README.md) / [INTRODUCING_A2UI.md](../INTRODUCING_A2UI.md) | 412 / — |
 
 > "—" 表示行数会随迭代变化较大，请以仓库当前版本为准。
 
-### 附录 B：v0.9 协议规范参考
+### 附录 B：1.0 协议规范参考
 
-Kuikly A2UI 完整遵循 A2UI v0.9 协议规范，扩展部分见本仓库 [`catalogs/kuikly_a2ui_catalog.json`](../catalogs/kuikly_a2ui_catalog.json)。
+Kuikly A2UI 完整遵循 A2UI 1.0 协议规范，扩展部分见本仓库 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](../catalogs/kuikly_a2ui_catalog_v1_0.json)。
 
 - 协议规范官网：<https://a2ui.org/>
-- 主要内容：协议主体（`a2ui_protocol.md`）、渲染器实现指南（`renderer_guide.md`）、basic catalog 视觉规范（`basic_catalog_implementation_guide.md`）、v0.8.1→v0.9 演进指南（`evolution_guide.md`）、扩展规范（`a2ui_extension_specification.md`）、自定义函数规范（`a2ui_custom_functions.md`）。
+- 主要内容：协议主体（`a2ui_protocol.md`）、渲染器实现指南（`renderer_guide.md`）、basic catalog 视觉规范（`basic_catalog_implementation_guide.md`）、v0.8.1→1.0 演进指南（`evolution_guide.md`）、扩展规范（`a2ui_extension_specification.md`）、自定义函数规范（`a2ui_custom_functions.md`）。
 - 官方 basic catalog JSON Schema：见 <https://a2ui.org/> 下 `catalogs/basic/catalog.json`、`json/server_to_client.json`、`json/common_types.json`。

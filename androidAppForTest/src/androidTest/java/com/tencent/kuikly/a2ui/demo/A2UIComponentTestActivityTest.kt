@@ -26,18 +26,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class A2UIComponentTestActivityTest {
     @Test
-    fun directLegacyDirectoryRendersNativeContent() {
-        assertDirectoryRenders("v0_9/a2ui_components/text")
-    }
-
-    @Test
     fun directV10DirectoryRendersNativeContent() {
         assertDirectoryRenders("v1_0/a2ui_components/text")
     }
 
     @Test
     fun existingRootAndSubdirectoryEntryStillRendersNativeContent() {
-        assertDirectoryRenders("v0_9/a2ui_components", "text")
+        assertDirectoryRenders("v1_0/a2ui_components", "text")
     }
 
     @Test
@@ -151,7 +146,7 @@ class A2UIComponentTestActivityTest {
                     val replacement = A2UISurfaceView(activity).apply { layoutParams = previous.layoutParams }
                     parent.removeView(previous)
                     parent.addView(replacement, index)
-                    replacement.init()
+                    replacement.init(A2UIDemoAssetVersion.config(directory))
                     replacement.writeStream(wire.toString())
                     replacement.finishStream()
                 }
@@ -253,8 +248,8 @@ class A2UIComponentTestActivityTest {
             }
             return count
         }
-        assertTrue(visit("v0_9") > 0)
         assertTrue(visit("v1_0") > 0)
+        assertTrue("Legacy assets must not be packaged", assets.list("v0_9").orEmpty().isEmpty())
     }
 
     private fun assertDirectoryRenders(root: String, child: String = "") {

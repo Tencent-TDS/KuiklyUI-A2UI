@@ -127,7 +127,7 @@ class A2UIThemeIntegrationTest {
         val created = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Button", "child" to "title", "variant" to "primary",
                 "action" to mapOf("event" to mapOf("name" to "submit")),
-                "checks" to listOf(mapOf("condition" to mapOf("@call" to "required", "args" to mapOf("value" to mapOf("@path" to "/name"))), "message" to "Name is required"))),
+                "@checks" to listOf(mapOf("condition" to mapOf("@call" to "required", "args" to mapOf("value" to mapOf("@path" to "/name"))), "message" to "Name is required"))),
             mapOf("id" to "title", "component" to "Text", "text" to "Submit"),
         ), mapOf("name" to ""))
         val button = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("touchEnable") == 0 }

@@ -55,7 +55,7 @@ class A2UIPr9SmallFieldsTest {
 
     @Test
     fun mapVideoProp_posterUrl_dynamicBindingStaysAsDynamicValue() {
-        val binding = mapOf("path" to "/video/cover")
+        val binding = mapOf("@path" to "/video/cover")
         val out = A2UIComponentMapper.mapProp("Video", "posterUrl", binding)
         assertNotNull(out)
         assertEquals("posterUrl", out.first)

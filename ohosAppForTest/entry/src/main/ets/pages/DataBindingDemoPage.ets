@@ -35,7 +35,7 @@ class ComponentTestParams {
 
 /**
  * Data Binding Demo Page.
- * Displays the 12 data-binding capabilities defined by the A2UI v0.9 protocol.
+ * Displays the 12 data-binding capabilities defined by the A2UI 1.0 protocol.
  */
 @Entry
 @Component
@@ -107,7 +107,7 @@ struct DataBindingDemoPage {
         }
         .alignItems(VerticalAlign.Center)
 
-        Text('A2UI v0.9 协议 12 项数据绑定能力')
+        Text('A2UI 1.0 协议 12 项数据绑定能力')
           .fontSize(12)
           .fontColor('#DDECFF')
           .margin({ top: 4 })
@@ -167,7 +167,7 @@ struct DataBindingDemoPage {
               .onClick(() => {
                 router.pushUrl({
                   url: 'pages/ComponentTestPage',
-                  params: new ComponentTestParams(entry.dir, entry.name, 'a2ui_databinding_tests', '数据绑定')
+                  params: new ComponentTestParams(entry.dir, entry.name, 'v1_0/a2ui_databinding_tests', '数据绑定')
                 });
               })
             }, (entry: BindingEntry) => entry.dir)

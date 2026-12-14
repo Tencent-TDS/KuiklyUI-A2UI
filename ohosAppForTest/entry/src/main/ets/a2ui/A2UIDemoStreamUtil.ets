@@ -43,8 +43,11 @@ export class A2UIDemoStreamUtil {
   ): TestCaseData[] {
     const results: TestCaseData[] = [];
 
-    const versionedRoot = rootDir.startsWith('v0_9/') || rootDir.startsWith('v1_0/') ? rootDir : `v0_9/${rootDir}`;
-    const directory = subDir.length > 0 ? `${versionedRoot}/${subDir}` : versionedRoot;
+    const directory = subDir.length > 0 ? `${rootDir}/${subDir}` : rootDir;
+    if (!A2UIDemoAssetUtil.isV10AssetPath(directory)) {
+      console.error(`[A2UIDemoStreamUtil] Only v1_0 directories are supported: ${directory}`);
+      return results;
+    }
     const filesSection = A2UIDemoAssetUtil.getObjectByKey(manifestStr, 'files');
     const fileList = A2UIDemoAssetUtil.getStringArrayByKey(filesSection, directory);
 

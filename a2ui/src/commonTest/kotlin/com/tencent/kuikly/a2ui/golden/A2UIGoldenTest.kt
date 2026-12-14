@@ -47,10 +47,13 @@ class A2UIGoldenTest {
         // 守卫生成器本身：如果 ka2ui golden 因为筛选条件写错而产出空语料，
         // 下面两个测试会"全部通过"，网却是空的。
         assertTrue(
-            A2UIGoldenCorpus.cases.size >= 200,
+            A2UIGoldenCorpus.cases.size >= 150,
             "golden 语料只有 ${A2UIGoldenCorpus.cases.size} 条，远少于预期；" +
                 "请检查 ka2ui golden 的筛选条件是否被改坏",
         )
+        assertTrue(A2UIGoldenCorpus.cases.all { it.protocolVersion == "1.0" }, "Golden corpus must contain only A2UI 1.0")
+        assertTrue(A2UIGoldenCorpus.cases.filter { it.sourcePath.startsWith("a2ui_components/") }
+            .map { it.sourcePath }.toSet().size >= 100, "Golden corpus must retain all official basic component assets")
     }
 
     @Test

@@ -1,236 +1,165 @@
-# A2UI v0.9 → v1.0 迁移指南（Agent 下发侧）
+# A2UI 1.0 报文接入指南（Agent 下发侧）
 
-> 面向**业务 Agent / 后端**同学的协议迁移速查。Kuikly-A2UI renderer 已经**同时支持 v0.9 与 v1.0**（按消息顶层 `version` 字段分流），本文档只关注 **Agent 侧要如何改下发报文**。
+> KuiklyUI-A2UI **仅支持 A2UI 1.0**。每条消息必须携带 `"version": "1.0"`；不支持缺失版本、其他版本或混合版本消息流。本文保留原有文件名，作为业务 Agent / 后端的现行报文速查，不提供旧版兼容示例。
 >
-> 对应的 renderer 侧实施记录见 [`upgrade_to_a2ui1.0_progress.md`](../upgrade_to_a2ui1.0_progress.md) 和 [`upgrade_to_a2ui1.0.md`](../upgrade_to_a2ui1.0.md)。
+> 协议依据：`ka2ui-harness/contracts/protocol/specification/v1_0/json/` 和 `ka2ui-harness/contracts/protocol/catalogs/basic/v1/catalog.json`。平台注册、权限与生命周期边界见 [Catalog 运行时设计](A2UI_CATALOG_RUNTIME_DESIGN.md)。
 
----
+## 1. 消息与 surface 生命周期
 
-## 1. 版本号
+每条 envelope 只包含 `version` 和一个对应方向的消息字段。Agent→Renderer 支持 `createSurface`、`updateComponents`、`updateDataModel`、`deleteSurface`、`callRendererFunction`、`agentFunctionResponse`；Renderer→Agent 支持 `action`、`callAgentFunction`、`rendererFunctionResponse`、`error`。
 
-| v0.9 | v1.0 |
+必须先创建 surface，再更新或删除。`surfaceId` 在 renderer 生命周期内须全局唯一；同一 ID 未删除前不得重复创建。系统隐式创建不可修改的 `Surface` 容器，其 `child` 固定为 `root`；业务组件树需提供 `id: "root"`，不得下发 `component: "Surface"`。
+
+```json
+{
+  "version": "1.0",
+  "createSurface": {
+    "surfaceId": "s1",
+    "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "dataModel": { "user": { "name": "Alice" } },
+    "components": [
+      { "id": "root", "component": "Text", "text": { "@path": "/user/name" } }
+    ]
+  }
+}
+```
+
+`createSurface` 允许的字段为 `surfaceId`（必填）、`catalogId`、`sendDataModel`、`components`、`dataModel`、`metadata`。初始 `dataModel` 是对象，并先于内联组件求值。`sendDataModel` 仍是可选 Boolean，与内联初始数据用途不同，不是被删除或必须替换的字段。主题由宿主处理，不下发 `theme`、`defaultCatalogId`、`initialDataModel` 或 `catalogs`。
+
+## 2. 动态值与模板下标
+
+| 用途 | 1.0 表达式 |
 |---|---|
-| `"version": "v0.9"` | `"version": "1.0"` |
+| 数据绑定 | `{"@path":"/user/name"}` |
+| 函数调用 | `{"@call":"formatNumber","args":{"value":42}}` |
+| 指定函数 catalog | `{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}` |
+| 当前模板项的零基下标 | `{"@call":"@index"}` |
+| 一基模板下标 | `{"@call":"@index","args":{"offset":1}}` |
 
-- renderer 的 `A2UIStreamParser` 以**每条消息**为粒度判断版本，支持单条流里 v0.9 / v1.0 混用（PR-1 版本协商）。
-- `v1.0` 严格模式对未识别 `@`-前缀 key、缺字段等直接报错；v0.9 仍保持宽容。
-- 迁移推荐路径：**每次只迁一条消息**（先 `updateDataModel`、再 `updateComponents`、最后 `createSurface`），renderer 侧透明。
+`@call` 的值必须是**字符串函数名**；`args` 和可选 `catalogId` 是同层字段。`@index` 是只在动态列表模板项上下文中可用的系统函数，不是独立的 `@index` 对象字段。DataBinding 只有 `@path`，不可混入其他属性。
 
-## 2. 顶层 `createSurface` 变化
+动态 children 模板保持 `{"componentId":"row-template","path":"/items"}`，这里的 `path` 是 ChildList 字段，不改成 `@path`。模板项内 DataBinding 可用项作用域相对路径；普通字段使用 JSON Pointer 绝对路径。
 
-### 2.1 删除 `theme` 字段
+## 3. 组件级字段：accessibility、checks、metadata
 
-v1.0 移除 `createSurface.theme`（含 `primaryColor` / `iconUrl` / `agentDisplayName`）。宿主要染色请走 `styles` 或内嵌的 host-driven 主题管道，protocol 层不再承载。
+`@accessibility` 的允许字段为 `label`、`description`、`live`、`hidden`：label/description 是 DynamicString，hidden 是 DynamicBoolean，live 为 `off` / `polite` / `assertive`。不要用未加前缀的 `accessibility` 作为协议别名。
 
-### 2.2 内联 `dataModel`（替代 `sendDataModel: true` + 后续 `updateDataModel`）
-
-**v0.9：**
-```json
-{"version":"v0.9", "createSurface": {"surfaceId":"s1", "sendDataModel": true}}
-{"version":"v0.9", "updateDataModel": {"surfaceId":"s1", "dataModel": {"user":{"name":"Alice"}}}}
-```
-
-**v1.0：**
-```json
-{"version":"1.0", "createSurface": {
-  "surfaceId": "s1",
-  "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
-  "dataModel": {"user": {"name": "Alice"}}
-}}
-```
-
-> 字段名是 **`dataModel`**。当同一条 `createSurface` 同时带 `dataModel` 与 `components` 时，renderer **先应用 `dataModel`**，组件首次求值即可绑定到初始数据。
-
-### 2.3 新增 surface 级 `catalogId`
-
-v1.0 的 surface 级 catalog 字段名是 **`catalogId`**（不是 `defaultCatalogId`）：
-
-- 类型是**纯字符串标识符**，不是"必须可下载的 URL"。惯例上用 URI 形式避免跨组织重名，但**不需要**真的能解析到某个部署资源；renderer 只做字符串比对。
-- `createSurface` 的完整属性集合并**只有**：`surfaceId`（必填）、`catalogId`、`sendDataModel`、`components`、`dataModel`、`metadata`。**协议里没有 `catalogs` 字段**。
-- 组件级覆盖用 `@catalogId`，函数调用点覆盖用 `@call.catalogId`；未显式指定的走 surface 级默认值。
-
-> **本 renderer 只认官方字段名，不提供别名。** 早期实现曾读 `defaultCatalogId` / `initialDataModel`，并自行引入 `catalogs` allow-list；这三个都不是 v1.0 schema 的一部分，已全部删除（该功能无线上业务接入，无需兼容旧报文）。发错字段名的报文会被当作"未提供"处理。
-
-v0.9 的短 ID（`"catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"`）仍可被 renderer 识别，但新报文请只用 v1.0 URL。
-
-## 3. 动态值：`@`-前缀 Mixin Keys（**重点**）
-
-v1.0 把原本的内联 `{"path": "..."}` / `{"call": ...}` 等**改为 `@`-前缀形式**，并允许和同层静态字段共存（component-level mixin）。
-
-### 3.1 字段级 Dynamic String
-
-| v0.9 | v1.0 | 语义 |
-|---|---|---|
-| `{"path": "/user/name"}` | `{"@path": "/user/name"}` | 从 dataModel 读取值 |
-| `{"call": {"name":"formatGrade","args":{...}}}` | `{"@call": {"name":"formatGrade","args":{...}}}` | 调用 custom function |
-| （list 模板内）`{"path": "@index"}` / `"@index"` | `{"@index": {}}` | 当前 list 项的下标 |
-
-### 3.2 组件级 Mixin（新能力）
-
-v1.0 允许把下列字段作为 `@`-前缀 key **直接挂到组件对象**（不用外层包一层）：
+只有 catalog 声明为 Checkable 的组件可带 `@checks`。每个 check 必须包含 `condition`，其值是 DataBinding 或 FunctionCall；`message` 是可选静态字符串。condition 可返回 Boolean 或结构化校验结果，Boolean 按校验结果转换；具体行为遵循函数契约与运行时实现。
 
 ```json
 {
-  "id": "greeting",
-  "component": "Text",
-  "text": {"@path": "/user/name"},
-  "@accessibility": {
-    "description": "Greeting line",
-    "live": "polite"
-  },
-  "@checks": [{"name":"minLength","args":{"min":1}}],
-  "@metadata": {"source":"llm-reply-v3"},
-  "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+  "id": "email",
+  "component": "TextField",
+  "label": "Email",
+  "value": { "@path": "/email" },
+  "@checks": [
+    {
+      "condition": { "@call": "required", "args": { "value": { "@path": "/email" } } },
+      "message": "Email is required"
+    }
+  ],
+  "@accessibility": { "label": "Email", "live": "polite" },
+  "@metadata": { "extensions": { "source": "llm_reply" } }
 }
 ```
 
-**保留 key 全集**（PR-2 落地）：
-`@path` · `@call` · `@index` · `@accessibility` · `@checks` · `@metadata` · `@catalogId`
+组件 `@metadata` 与 surface `metadata` 的扩展内容放在 `extensions` 中。扩展 key 必须满足 Unicode 标识符规则，`a2ui_` 前缀保留给官方扩展。`@path` / `@call` 不是可任意混入组件根对象的字段；字段是否允许取决于协议类型与当前 catalog，不是只检查一个通用保留 key 白名单。
 
-> **严格模式**：出现**除上述之外**的 `@`-前缀 key（如 `@paht` typo）会被 renderer **整条消息拒绝**。需要字面 `@` 开头的字符串值请使用双 `@`（`"@@foo"`）转义。
-
-## 4. `updateDataModel` 必填 `value`
-
-**v0.9：**
-```json
-{"version":"v0.9", "updateDataModel": {"surfaceId":"s1", "dataModel":{...}}}
-```
-
-**v1.0：**
-```json
-{"version":"1.0", "updateDataModel": {
-  "surfaceId": "s1",
-  "path": "/user/name",
-  "value": "Bob"
-}}
-```
-
-v1.0 要求 **`path` + `value` 对**作为一次原子更新；批量更新请发多条消息，renderer 按序应用。
-
-## 5. 双向 RPC：`callFunction` → `callRendererFunction`
-
-### 5.1 入站（Agent → Renderer）
-
-**v0.9：**
-```json
-{"version":"v0.9", "callFunction": {"surfaceId":"s1", "requestId":"r-1", "name":"openPage", "args":{...}}}
-```
-
-**v1.0：**
-```json
-{"version":"1.0", "callRendererFunction": {
-  "surfaceId": "s1",
-  "requestId": "r-1",
-  "name": "openPage",
-  "args": {"route": "/profile"},
-  "timeoutMs": 3000
-}}
-```
-
-Renderer 执行完回包：
-```json
-{"version":"1.0", "rendererFunctionResponse": {
-  "surfaceId": "s1",
-  "requestId": "r-1",
-  "result": {...}       // 或 "error": {"code":"...", "message":"..."}
-}}
-```
-
-### 5.2 出站（Renderer → Agent，新能力）
-
-Button 按下时可以不经 `event` 直接发起对 Agent 的函数调用：
+## 4. 数据模型更新
 
 ```json
 {
-  "id": "fetch-btn",
+  "version": "1.0",
+  "updateDataModel": { "surfaceId": "s1", "path": "/user/name", "value": "Bob" }
+}
+```
+
+`surfaceId` 与 `value` 必填；`path` 可选，省略或设为 `/` 表示整个模型。显式 `value: null` 删除目标键值，不能以省略 `value` 代替。批量更新可发送多条 envelope。
+
+## 5. Action 声明与点击回传
+
+组件 `action` 是 `event` 或 `functionCall` 二选一：
+
+```json
+{
+  "id": "submit",
   "component": "Button",
-  "child": "fetch-btn-text",
+  "child": "submit-label",
   "action": {
-    "callAgentFunction": {
-      "name": "fetchUser",
-      "args": {"id": 42},
-      "timeoutMs": 5000
-    }
+    "event": { "name": "submit", "userMessage": "Submit form", "context": { "name": { "@path": "/user/name" } } }
   }
 }
 ```
 
-Renderer 会 mint 一个 `requestId`，以 wire 形式发：
-```json
-{"version":"1.0", "callAgentFunction": {
-  "surfaceId": "s1", "requestId": "mint-...", "name": "fetchUser", "args": {"id":42}, "timeoutMs":5000
-}}
-```
+点击事件由 SDK 转为 `{"version":"1.0","action":{...}}`，包含 `name`、`surfaceId`、`sourceComponentId`、`timestamp`、`context`，以及可选解析后的 `userMessage`。宿主读取 `message.action`，不是顶层 `event`；整数 native tag 不等于协议组件 ID。
 
-Agent 回包：
-```json
-{"version":"1.0", "agentFunctionResponse": {
-  "surfaceId": "s1",
-  "requestId": "mint-...",
-  "result": {"name":"Alice","level":"gold"}
-}}
-```
+本地函数声明为 `{"functionCall":{"@call":"openUrl","args":{"url":"https://example.com/"}}}`，执行受精确能力注册、本地权限与可信用户激活约束。组件 `action` 不支持直接放 `callAgentFunction` 或 `timeoutMs`；远端执行需宿主明确注册及路由。
 
-## 6. 小字段新增（PR-9）
+## 6. 双向 RPC
 
-| 字段 | 目标组件 | 类型 | 说明 |
-|---|---|---|---|
-| `posterUrl` | `Video` | DynamicString | 播放前的 cover 图，首帧渲染后自动隐藏 |
-| `placeholder` | `TextField` | DynamicString | 输入为空时的灰色提示 |
-| `steps` | `Slider` | Number | 吸附到的**间隔数**（`steps=4 → 5 个 stops`）；`<=0 / 缺省`不吸附 |
-| `action.event.userMessage` | 任意可触发组件的 `action` | DynamicString | 事件回传时附带的"人类可读 prompt" |
-
-## 7. 多 Catalog 混用（PR-8）
-
-v1.0 允许同一 surface 在不同组件 / 不同 `@call` 调用点切换 catalog：
+### Agent→Renderer 调用
 
 ```json
-// createSurface.catalogId = basic
 {
-  "id": "custom-badge",
-  "component": "A2UIBadge",
-  "@catalogId": "https://a2ui.org/specification/v1_0/catalogs/custom_components/catalog.json",
-  "label": {
-    "@call": {
-      "catalogId": "https://a2ui.org/specification/v1_0/catalogs/custom_functions/catalog.json",
-      "name": "describeTier",
-      "args": {"score": {"@path": "/user/totalScore"}}
+  "version": "1.0",
+  "callRendererFunction": {
+    "surfaceId": "s1",
+    "functionCallId": "r-1",
+    "callFunction": {
+      "@call": "getGreeting",
+      "catalogId": "custom_functions_catalog_v1_0.json",
+      "args": { "name": "Alice" }
     }
   }
 }
 ```
 
-- **lookup 规则**：组件自身 `@catalogId` → surface 默认 `catalogId` → 失败；函数自身 `catalogId` → surface 默认 `catalogId` → 失败。1.0 使用精确 `(catalogId, name)`，显式 ID 无效不回退，禁止 `name only` global fallback；普通函数不继承组件的 catalog override。
-- **客户端能力**：实例级 `capability/A2UICapabilityRegistry.register(catalogId, components: Set<String>, functions: Set<String>)` 只建立 ID 到成员名集合的映射，不建立 Catalog 契约类、不加载或解析文档、不执行 schema/属性/参数契约校验、不生成 bundled schema。原生组件用 `registerCatalogRenderView` 精确绑定；函数用 `registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = sync, handler)`，不接受 schema，`returnType` 仅 native 解码。
-- **能力导出**：核心入口 `getRendererCapabilities()` 无参数、无 `includeInline`；导出 `1.0.supportedCatalogIds`，不携带 Catalog 文档或 `inlineCatalogs`，内部成员名映射不是新的传输契约对象。
-- **组合约束**：根 `catalogs/` 仅供服务端生成和离线严格测试，父子组合、属性与参数合法性由该侧保证。旧客户端父子约束描述库及其 CREATE 阶段按契约跳过组件的策略已删除；不要恢复运行时约束库。消息流解析、树构建/循环保护、生命周期和本地调用权限/可信激活仍保留。
+`functionCallId` 与 `callFunction` 必填，且此方向 `callFunction.catalogId` 必填。`surfaceId` 可选；省略时在无 surface、空数据模型的根上下文执行。函数名与参数必须由对应 catalog 声明，示例需匹配客户端已注册的能力。
 
-以上现行能力映射设计替代此前 JSON-only 客户端加载/校验方案；完整边界见 [`A2UI_CATALOG_RUNTIME_DESIGN.md`](A2UI_CATALOG_RUNTIME_DESIGN.md)。历史 Golden 接受结果不因本次架构迁移重置。
+成功回复：
 
-## 8. 迁移 checklist（下发侧）
+```json
+{"version":"1.0","rendererFunctionResponse":{"functionCallId":"r-1","value":"Hello, Alice!"}}
+```
 
-- [ ] `"version": "v0.9"` → `"version": "1.0"`
-- [ ] `createSurface.theme` 字段**整段删除**
-- [ ] `createSurface.sendDataModel: true` + 分离的 `updateDataModel` → `createSurface.dataModel` 内联
-- [ ] surface 级 catalog 字段用 `catalogId`（不要发 `defaultCatalogId`，也不要发 `catalogs`，两者都不被识别）
-- [ ] 所有 `{"path": ...}` → `{"@path": ...}`
-- [ ] 所有 `{"call": ...}` → `{"@call": ...}`
-- [ ] `{"path": "@index"}` → `{"@index": {}}`
-- [ ] 组件上的 `accessibility` 字段若原为嵌套对象，可改用 `@accessibility`（**可选**，v1.0 两种都识别）
-- [ ] `updateDataModel` 增补 `value` 字段
-- [ ] `callFunction` → `callRendererFunction`；相应 `functionResponse` → `rendererFunctionResponse`
-- [ ] `Video` / `TextField` / `Slider` / `Button.action` 按需补 PR-9 新字段
-- [ ] 跨 catalog 调用加 `@catalogId` / `@call.catalogId`
-- [ ] 避免使用 v1.0 保留 `@`-前缀集合之外的 key，否则严格模式整条消息被拒
+失败回复：
+
+```json
+{"version":"1.0","rendererFunctionResponse":{"functionCallId":"r-1","error":{"code":"UNKNOWN_FUNCTION","message":"No matching implementation"}}}
+```
+
+### Renderer→Agent 调用与回复
+
+```json
+{"version":"1.0","callAgentFunction":{"surfaceId":"s1","functionCallId":"a-1","callFunction":{"@call":"fetchUser","catalogId":"example.com:agent_functions","args":{"id":42}}}}
+```
+
+```json
+{"version":"1.0","agentFunctionResponse":{"functionCallId":"a-1","value":{"name":"Alice"}}}
+```
+
+`callAgentFunction` 的 `surfaceId`、`functionCallId`、`callFunction` 必填。Agent 必须原样复制关联 ID。两种 FunctionResponse 都只有 `functionCallId` 和恰好一个 `value` / `error`；error 只含必填字符串 `code` / `message`。不得下发 `requestId`、`result`、响应 `surfaceId`、`details`、`timeoutMs` 等未声明 wire 字段。超时配置与 native API 参数属于宿主实现，不是协议扩展。
+
+## 7. 多 Catalog 与客户端边界
+
+- surface 默认目录用 `createSurface.catalogId`；组件覆盖用 `@catalogId`；函数覆盖用函数对象同层 `catalogId`，不是 `@call.catalogId`。
+- 组件查找为组件 `@catalogId` → surface 默认；函数查找为函数 `catalogId` → surface 默认。使用精确 `(catalogId, name)`，显式无效 ID 不回退，不做 name-only global fallback；函数不继承组件覆盖。
+- Kuikly `styles`、`Chart`、`Table` 使用 [`kuikly_a2ui_catalog_v1_0.json`](../catalogs/kuikly_a2ui_catalog_v1_0.json)；仅自定义组件/函数的 catalog 不能冒充含标准组件的 basic 目录。
+- 客户端仅维护能力 ID/成员名映射和精确实现。原生组件用 `registerCatalogRenderView`，函数用 `registerCatalogFunctionImplementation`；不加载 Catalog JSON、不执行运行时 schema/属性/参数契约校验、不生成 bundled schema。
+- 核心 `getRendererCapabilities()` 无参数，只导出 `1.0.supportedCatalogIds`，不发送 `inlineCatalogs` 或 Catalog 文档。根 `catalogs/` 仅供服务端生成与离线严格校验。
+- 流解析、树构建/循环保护、生命周期、可信激活、本地权限及 RPC 关联仍由客户端负责，不能把 wire 元数据当成授权凭据。
+
+## 8. 下发检查清单
+
+- [ ] 所有 envelope 使用 `"version": "1.0"`，且只有一个合法消息字段。
+- [ ] 先创建 surface，再更新/删除，组件树包含 `root`。
+- [ ] DataBinding 用 `@path`；FunctionCall 用字符串 `@call` 与同层 `args/catalogId`。
+- [ ] 模板下标用 `{"@call":"@index"}`；ChildList 保留 `path/componentId`。
+- [ ] `@checks` 用 `condition`，`@accessibility` 与 metadata 满足各自字段约束。
+- [ ] `updateDataModel.value` 必填，删除用显式 null。
+- [ ] RPC 用 `functionCallId/callFunction`；响应用 `value` 或 `error`，不混入 native 参数。
+- [ ] 扩展组件/函数的 catalog ID 与客户端精确注册一致。
 
 ## 9. 参考样本
 
-真机可跑的 v1.0 样本见：
-
-- [`androidAppForTest/.../a2ui_v10_tests/01_pr2_mixin_keys.json`](../androidAppForTest/src/main/assets/a2ui_v10_tests/01_pr2_mixin_keys.json)
-- [`02_pr3_createsurface_inline_datamodel.json`](../androidAppForTest/src/main/assets/a2ui_v10_tests/02_pr3_createsurface_inline_datamodel.json)
-- [`03_pr6_rpc_bidirectional.json`](../androidAppForTest/src/main/assets/a2ui_v10_tests/03_pr6_rpc_bidirectional.json)
-- [`04_pr8_multi_catalog.json`](../androidAppForTest/src/main/assets/a2ui_v10_tests/04_pr8_multi_catalog.json)
-- [`05_pr9_small_fields_video_poster.json`](../androidAppForTest/src/main/assets/a2ui_v10_tests/05_pr9_small_fields_video_poster.json)
-
-对应的 renderer 实现细节与设计决策见 [`upgrade_to_a2ui1.0_progress.md`](../upgrade_to_a2ui1.0_progress.md)。
+1.0 真机样本目录为 [`androidAppForTest/src/main/assets/v1_0/a2ui_v10_tests/`](../androidAppForTest/src/main/assets/v1_0/a2ui_v10_tests/)；平台接入见 [Native 页面指南](A2UI_INTEGRATION_NATIVE_PAGE.md)、[Kuikly 页面指南](A2UI_INTEGRATION_KUIKLY_PAGE.md)、[RPC 宿主指南](RPC_HOST_INTEGRATION.md)。历史实施记录不构成当前协议兼容承诺。

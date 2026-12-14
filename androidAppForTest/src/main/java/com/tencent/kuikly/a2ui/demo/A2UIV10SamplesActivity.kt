@@ -38,8 +38,8 @@ import org.json.JSONObject
 /**
  * A2UI v1.0 Samples Activity — PR-10 regression gallery (真机可跑).
  *
- * Mirrors [OfficialExampleActivity] but loads the 5 v1.0 strict-mode samples
- * living under `assets/a2ui_v10_tests/` (produced in PR-10). Each sample is
+ * Loads A2UI 1.0 strict-mode samples
+ * living under `assets/v1_0/a2ui_v10_tests/`. Each sample is
  * self-contained and demonstrates one of:
  *
  *  1. PR-2 Mixin keys (@path / @call / @accessibility)

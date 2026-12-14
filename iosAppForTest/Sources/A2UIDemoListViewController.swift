@@ -18,25 +18,32 @@ import UIKit
 /// Main list view controller for **iosAppForTest**.
 ///
 /// Mirrors `androidAppForTest/A2UIDemoActivity` — the A2UI protocol
-/// sandbox (databinding / theme / function tests + official v0.9 examples).
+/// sandbox for A2UI 1.0 databinding, function tests, and regression samples.
 /// All entries route to concrete VCs already migrated to
 /// `iosAppForTest/Sources`.
 class A2UIDemoListViewController: A2UIDemoBaseListViewController {
 
     override var listTitle: String { "A2UI Test" }
-    override var headerSubtitle: String { "A2UI 协议 / 主题 / 数据绑定 / 函数 / 官方示例 全量 sandbox" }
+    override var headerSubtitle: String { "A2UI 1.0 / 数据绑定 / 函数 / 回归样本" }
     override var listRowHeight: CGFloat { 72 }
     override var cellDescriptionLines: Int { 1 }
 
     override var sections: [A2UIDemoSection] {
         [
-            A2UIDemoSection(title: "按协议版本运行", entries: [
+            A2UIDemoSection(title: "A2UI 1.0 测试", entries: [
                 A2UIDemoEntry(
-                    title: "A2UI 0.9",
-                    description: "原样归档的组件、绑定、函数、主题和官方示例，包含预期非法样本",
-                    icon: "0.9",
-                    color: .systemGray,
-                    build: { A2UIAssetBrowserViewController(directory: "v0_9") }
+                    title: "函数测试",
+                    description: "按分类浏览全部 14 个内建函数测试",
+                    icon: "ƒ",
+                    color: .systemBlue,
+                    build: { FunctionDemoViewController() }
+                ),
+                A2UIDemoEntry(
+                    title: "数据绑定测试",
+                    description: "按分类浏览全部 12 项数据绑定能力测试",
+                    icon: "↔",
+                    color: .systemGreen,
+                    build: { DataBindingDemoViewController() }
                 ),
                 A2UIDemoEntry(
                     title: "A2UI 1.0",

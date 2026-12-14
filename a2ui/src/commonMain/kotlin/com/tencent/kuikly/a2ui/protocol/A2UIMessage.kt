@@ -16,8 +16,7 @@
 package com.tencent.kuikly.a2ui.protocol
 
 /**
- * A2UI v0.9 protocol message data model.
- * Represents a single message in the A2UI protocol stream.
+ * Internal renderer message data model produced from A2UI 1.0 envelopes.
  */
 data class A2UIMessage(
     /** Message type */
@@ -85,8 +84,7 @@ data class A2UISurfaceConfig(
      * v1.0 only: the default catalog for components that do not carry an
      * explicit `@catalogId` override. A plain string identifier — the spec
      * conventionally formats it as a URI but it is not required to resolve
-     * to any deployed resource. `null` under v0.9 streams and under v1.0
-     * streams that omit the field.
+     * to any deployed resource. `null` when the surface omits the field.
      */
     val catalogId: String? = null
 )

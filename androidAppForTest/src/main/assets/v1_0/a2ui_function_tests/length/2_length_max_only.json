@@ -1,0 +1,83 @@
+{
+  "name": "length · max-only（≤10）",
+  "description": "昵称长度 ≤ 10。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-length-2",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-length-2",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "input",
+              "btn"
+            ]
+          },
+          {
+            "id": "input",
+            "component": "TextField",
+            "label": "昵称（≤10）",
+            "value": {
+              "@path": "/form/nickname"
+            }
+          },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "submit"
+              }
+            },
+            "@checks": [
+              {
+                "condition": {
+                  "args": {
+                    "value": {
+                      "@path": "/form/nickname"
+                    },
+                    "max": 10
+                  },
+                  "@call": "length"
+                },
+                "message": "昵称最多 10 个字符"
+              }
+            ]
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "保存"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-length-2",
+        "value": {
+          "form": {
+            "nickname": ""
+          }
+        }
+      }
+    }
+  ]
+}

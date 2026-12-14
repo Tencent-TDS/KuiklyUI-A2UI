@@ -18,11 +18,9 @@ package com.tencent.kuikly.a2ui.protocol
 /**
  * Structured outcome of a component-level validation run.
  *
- * Both v0.9 and v1.0 define per-component `checks` arrays whose rules are
- * evaluated top-down; the first failing rule's `message` becomes the user
- * visible error. In v0.9 the renderer propagated this as a bare nullable
- * [String]. v1.0 (see `evolution_guide.md` §"Validation result") formalises
- * the outcome as an object so renderers can:
+ * Per-component `@checks` rules are evaluated top-down. The first failing
+ * rule's `message` becomes the user-visible error. The structured result
+ * lets renderers:
  *
  *   * distinguish "no rules registered" from "all rules passed"
  *     (the latter is the primary driver for enabling a submit button),
@@ -30,12 +28,6 @@ package com.tencent.kuikly.a2ui.protocol
  *     accessibility announcements,
  *   * and later attach severity / category metadata without another
  *     wire-break.
- *
- * This Kotlin type intentionally stays minimal — the only field that MUST
- * be read by existing call-sites is [errorMessage], which keeps the v0.9
- * semantics intact (null == pass, non-null == fail with user-facing text).
- * The remaining fields are informational and safe to ignore on the v0.9
- * code path (they are populated with `null` there).
  *
  * This class is immutable by construction. Build instances via the
  * [valid] / [failure] factories rather than invoking the primary
@@ -47,8 +39,7 @@ data class ValidationResult(
     val isValid: Boolean,
     /**
      * User-facing error message of the first failing rule, or `null` when
-     * [isValid] is `true`. Kept compatible with the v0.9 `String?` return
-     * contract — a non-null value here always means "show this to the user".
+     * [isValid] is `true`. A non-null value is shown to the user.
      */
     val errorMessage: String?,
     /**

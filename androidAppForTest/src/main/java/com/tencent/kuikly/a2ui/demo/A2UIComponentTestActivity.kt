@@ -39,7 +39,8 @@ import org.json.JSONObject
  * Renders all test-case JSON files under assets/<rootDir>/<componentDir>/ for
  * a single A2UI component. Used to verify per-property rendering correctness.
  *
- * Launched from [ComponentDemoActivity]. The caller passes:
+ * Launched from [A2UIAssetBrowserActivity], [FunctionDemoActivity], or [DataBindingDemoActivity].
+ * The caller passes:
  *  - [EXTRA_COMPONENT_DIR] : sub-directory name under <rootDir>/ (e.g. "01_string_return")
  *  - [EXTRA_COMPONENT_NAME]: display name shown in the title bar (e.g. "Text")
  */
@@ -52,12 +53,11 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         const val EXTRA_ROOT_DIR = "extra_root_dir"
         /** Optional. Title suffix. Defaults to "组件测试" (component test). */
         const val EXTRA_TITLE_SUFFIX = "extra_title_suffix"
-        private const val DEFAULT_ROOT_DIR = "v0_9/a2ui_function_tests"
+        private const val DEFAULT_ROOT_DIR = "v1_0/a2ui_function_tests"
         private const val DEFAULT_TITLE_SUFFIX = "组件测试"
         private const val TAG = "A2UIComponentTest"
     }
 
-    private val clientThemeConfigsJson = "{\"theme-pc-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-pc-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-all-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#cbaa5d\",\"dark\":\"#cbaa5d\"}}},\"theme-inv-7\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-ext-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#263f32\",\"dark\":\"#263f32\"}}},\"theme-ext-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#ffffff\",\"dark\":\"#ffffff\"}}},\"theme-vari-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-inv-1\":{\"colors\":{\"invalid-color\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-2\":{\"colors\":{\"1brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-3\":{\"colors\":{\"colors.brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-4\":{\"colors\":{\"BRAND_PRIMARY\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-5\":{\"colors\":{\"brand primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-6\":{\"colors\":{\"brand_primary\":{\"light\":\"\",\"dark\":\"\"}}}}"
     private val surfaceViews = mutableListOf<A2UISurfaceView>()
     private lateinit var componentDir: String
     private lateinit var componentName: String
@@ -72,6 +72,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         componentName = intent.getStringExtra(EXTRA_COMPONENT_NAME).orEmpty()
         if (componentName.isEmpty()) componentName = componentDir
         rootDir = intent.getStringExtra(EXTRA_ROOT_DIR)?.takeIf { it.isNotEmpty() } ?: DEFAULT_ROOT_DIR
+        A2UIDemoAssetVersion.config(rootDir)
         titleSuffix = intent.getStringExtra(EXTRA_TITLE_SUFFIX)?.takeIf { it.isNotEmpty() } ?: DEFAULT_TITLE_SUFFIX
         setContentView(buildLayout())
     }
@@ -246,7 +247,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             }
 
             // Card container - transparent layout wrapper, no extra styling
-            // (the inner Card component handles its own styling per v0.9 protocol)
+            // The inner Card component handles its own A2UI 1.0 styling.
             val cardContainer = FrameLayout(this).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -283,12 +284,6 @@ class A2UIComponentTestActivity : AppCompatActivity() {
                     openUrl(url)
                 }
             })
-            if (rootDir == "v0_9/a2ui_theme_tests") {
-                val surfaceId = envelopes.optJSONObject(0)?.optJSONObject("createSurface")?.optString("surfaceId")
-                JSONObject(clientThemeConfigsJson).optJSONObject(surfaceId.orEmpty())?.let {
-                    surfaceView.setTheme(it.toString())
-                }
-            }
             A2UIDemoStreamUtil.writeMessages(surfaceView, messages)
             surfaceView.finishStream()
             surfaceViews.add(surfaceView)

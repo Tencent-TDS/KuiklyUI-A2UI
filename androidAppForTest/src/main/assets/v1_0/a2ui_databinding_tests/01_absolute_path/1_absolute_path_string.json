@@ -1,0 +1,59 @@
+{
+  "name": "绝对路径 · DynamicString",
+  "description": "Text.text 通过 {path:\"/user/name\"} 绑定字符串。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "db-ap-1",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "db-ap-1",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "greeting"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "绑定 /user/name → Text",
+            "variant": "caption"
+          },
+          {
+            "id": "greeting",
+            "component": "Text",
+            "text": {
+              "@path": "/user/name"
+            },
+            "variant": "body"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "db-ap-1",
+        "value": {
+          "user": {
+            "name": "Alice"
+          }
+        }
+      }
+    }
+  ]
+}

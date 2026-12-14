@@ -490,7 +490,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // Per guide: Row/Column have ZERO internal padding and ZERO external margins
                 props["flexDirection"] = "row"
                 // Per catalog: default align is "stretch"
-                // Per v0.9 protocol: width fills parent, height is content-driven
+                // Renderer layout fills parent width and measures content height.
                 props["alignSelf"] = "stretch"
                 // Auto-wrap children onto new lines when they don't fit on one line.
                 // The engine has no flex-shrink, so without wrapping a row whose children
@@ -513,7 +513,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 if (compMap["align"] == null) {
                     props["alignItems"] = "stretch"
                 }
-                // Per v0.9 protocol: width fills parent, height is content-driven
+                // Renderer layout fills parent width and measures content height.
                 props["alignSelf"] = "stretch"
                 // When Column is inside a Row and has no explicit weight, it should
                 // flex to fill remaining space. Without this, Column's width is determined
@@ -578,7 +578,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 props["justifyContent"] = "center"
             }
             "List" -> {
-                // Per A2UI v0.9 protocol: List is a scrollable, invisible container with
+                // List is rendered as a scrollable, invisible container with
                 // ZERO spacing. It fills the cross axis of its parent; the main-axis size
                 // is bounded by the parent, and content exceeding the main axis MUST be
                 // scrollable (not clipped).
@@ -753,7 +753,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             }
             "Text" -> {
                 // Per guide: Text is a leaf component, carries 8dp margin
-                // Per A2UI catalog v0.9: Text.variant defaults to "body" (16dp base font,
+                // Text.variant defaults to "body" (16dp base font,
                 // normal weight, standard foreground color). When the JSON omits the
                 // `variant` field we must still apply body's visual defaults, otherwise
                 // the native Text falls back to platform default sizing which does not
@@ -946,7 +946,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             "Tabs" -> {
                 // Tabs: invisible container with tab headers
                 props["flexDirection"] = "column"
-                // Per v0.9 protocol: width fills parent, height is content-driven
+                // Renderer layout fills parent width and measures content height.
                 props["alignSelf"] = "stretch"
             }
             "Modal" -> {
@@ -962,7 +962,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
         for ((key, value) in compMap) {
             if (key in skipKeys) continue
 
-            // Kuikly `styles` extension (kuikly_a2ui_catalog.json):
+            // Kuikly `styles` extension:
             // expand the styles map into individual whitelisted Kuikly props.
             // Placed after semantic defaults (applyDefaultLayoutProps and the
             // per-component blocks above) so that user-specified styles win.
@@ -986,7 +986,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                     if (componentType == "Icon" && propKey == "text" && propValue is A2UIValue.PathBinding && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && propKey == "text") resolved?.toString().orEmpty() else resolved
+                        props[propKey] = if (propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }
@@ -1233,7 +1233,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                     if (componentType == "Icon" && propKey == "text" && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && propKey == "text") resolved?.toString().orEmpty() else resolved
+                        props[propKey] = if (propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }

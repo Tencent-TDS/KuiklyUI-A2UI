@@ -5,8 +5,8 @@
 # Sources (in Android side after the 4-App split):
 #   - androidAppForKuiklyPage/src/main/assets/  → components / custom_components /
 #                                                 custom_functions / icons
-#   - androidAppForTest/src/main/assets/         → databinding_tests / examples /
-#                                                 function_tests / theme_tests
+#   - androidAppForTest/src/main/assets/v1_0/   → 1.0 examples / function tests /
+#                                                 data binding / protocol tests
 #
 # Targets:
 #   iOS (per 4-App split):
@@ -64,7 +64,6 @@ ICON_DIRS=(
     "a2ui_icons"
 )
 TEST_ONLY_DIRS=(
-    "v0_9"
     "v1_0"
 )
 
@@ -146,8 +145,7 @@ sync_ohos() {
 
 # ─── Entry ────────────────────────────────────────────────────────────────
 TARGET="${1:-all}"
-python3 "$SCRIPT_DIR/scripts/migrate_formal_demo_v1_0.py" --client-theme-policy --check
-python3 "$SCRIPT_DIR/scripts/migrate_inline_formal_v1_0.py" --check
+python3 "$SCRIPT_DIR/scripts/check_formal_demo_assets.py"
 python3 "$SCRIPT_DIR/scripts/generate_demo_asset_manifest.py"
 
 case "$TARGET" in

@@ -4,7 +4,7 @@ final class A2UIAssetBrowserViewController: A2UIDemoBaseListViewController {
     private let directory: String
 
     init(directory: String) {
-        precondition(["v0_9", "v1_0"].contains(directory.components(separatedBy: "/").first ?? ""))
+        precondition(directory.components(separatedBy: "/").first == "v1_0")
         precondition(!directory.components(separatedBy: "/").contains(where: { $0 == ".." || $0.isEmpty }))
         self.directory = directory
         super.init(nibName: nil, bundle: nil)
@@ -14,7 +14,7 @@ final class A2UIAssetBrowserViewController: A2UIDemoBaseListViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override var listTitle: String { directory.hasPrefix("v0_9") ? "0.9 兼容回归" : "1.0 回归样本" }
+    override var listTitle: String { "1.0 回归样本" }
     override var headerSubtitle: String { directory }
     override var listRowHeight: CGFloat { 72 }
     override var cellDescriptionLines: Int { 1 }

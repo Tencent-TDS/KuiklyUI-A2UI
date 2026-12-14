@@ -339,7 +339,7 @@ class A2UIApplierReplayTest {
 
     @Test
     fun parsedGoldenStreamRetainsWholeAndChunkedCoreExecutionTrace() {
-        val case = A2UIGoldenCorpus.cases.first()
+        val case = A2UIGoldenCorpus.cases.first { it.protocolVersion == "1.0" && it.sourcePath.startsWith("a2ui_components/") }
         fun run(legacy: Boolean, embedded: Boolean, chunkSize: Int) = replay(legacy, embedded) { execution, _ ->
             val parser = A2UIStreamParser()
             val tags = linkedSetOf<Int>()

@@ -32,14 +32,14 @@ import androidx.appcompat.app.AppCompatActivity
 
 /**
  * Function Demo Activity.
- * Displays the 14 built-in A2UI v0.9 catalog functions grouped by category.
+ * Displays the 14 built-in A2UI 1.0 catalog functions grouped by category.
  * Selecting a function opens [A2UIComponentTestActivity] with the function's
- * asset directory under `assets/a2ui_function_tests/<funcName>/`.
+ * asset directory under `assets/v1_0/a2ui_function_tests/<funcName>/`.
  */
 class FunctionDemoActivity : AppCompatActivity() {
 
     companion object {
-        private const val ROOT_DIR = "v0_9/a2ui_function_tests"
+        private const val ROOT_DIR = "v1_0/a2ui_function_tests"
         private const val TITLE_SUFFIX = "函数测试"
     }
 
@@ -48,7 +48,7 @@ class FunctionDemoActivity : AppCompatActivity() {
     private data class FunctionGroup(val title: String, val entries: List<FunctionEntry>)
 
     private val groups: List<FunctionGroup> = listOf(
-        FunctionGroup("校验函数（Validation, returns Boolean）", listOf(
+        FunctionGroup("校验函数（Validation, returns ValidationResult）", listOf(
             FunctionEntry("required", "非空校验：值不为 null / undefined / 空串", "#E74C3C"),
             FunctionEntry("regex", "正则匹配：value 必须匹配指定 pattern", "#C0392B"),
             FunctionEntry("length", "长度约束：字符串长度落在 [min,max]", "#D35400"),
@@ -63,7 +63,7 @@ class FunctionDemoActivity : AppCompatActivity() {
             FunctionEntry("pluralize", "复数选择：CLDR zero/one/two/few/many/other", "#27AE60")
         )),
         FunctionGroup("副作用函数（Side-effect, returns Void）", listOf(
-            FunctionEntry("openUrl", "打开外链：仅用于 Action.functionCall", "#8E44AD")
+            FunctionEntry("openUrl", "打开外链：仅用于 Action.@call", "#8E44AD")
         )),
         FunctionGroup("逻辑函数（Logic, returns Boolean）", listOf(
             FunctionEntry("and", "逻辑与：所有子条件全为 true", "#6C5CE7"),
@@ -118,7 +118,7 @@ class FunctionDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "A2UI v0.9 basic catalog 内建 14 个函数"
+            text = "A2UI 1.0 basic catalog 内建 14 个函数"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(Color.parseColor("#DDFFF5"))
             setPadding(0, dp(4), 0, 0)

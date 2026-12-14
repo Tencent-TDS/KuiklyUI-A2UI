@@ -1,6 +1,6 @@
 {
   "name": "TextField - email and original regex validation via @checks",
-  "description": "A2UI 1.0: both editable values are model-bound; email and the original regex validate via @checks. The unchanged legacy validationRegexp comparison remains in the 0.9 compatibility archive.",
+  "description": "A2UI 1.0: both editable values are model-bound; email and the original regex validate via @checks.",
   "messages": [
     {
       "version": "1.0",

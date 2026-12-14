@@ -4,16 +4,15 @@ import { A2UIDemoAssetUtil } from '../a2ui/A2UIDemoAssetUtil';
 @Entry
 @Component
 struct AssetBrowserPage {
-  @State directory: string = 'v0_9';
+  @State directory: string = 'v1_0';
   @State folders: string[] = [];
   private filesSection: string = '{}';
   @State errorMessage: string = '';
 
   aboutToAppear(): void {
     const params = router.getParams() as Record<string, string>;
-    this.directory = params ? params['directory'] || 'v0_9' : 'v0_9';
-    const segments = this.directory.split('/');
-    if ((segments[0] !== 'v0_9' && segments[0] !== 'v1_0') || segments.some((segment: string) => segment === '..' || segment.length === 0)) {
+    this.directory = params ? params['directory'] || 'v1_0' : 'v1_0';
+    if (!A2UIDemoAssetUtil.isV10AssetPath(this.directory)) {
       this.errorMessage = '无效的版本目录';
       return;
     }
@@ -29,6 +28,10 @@ struct AssetBrowserPage {
   }
 
   private openDirectory(directory: string): void {
+    if (!A2UIDemoAssetUtil.isV10AssetPath(directory)) {
+      this.errorMessage = '仅支持有效的 v1_0 样本目录';
+      return;
+    }
     if (A2UIDemoAssetUtil.getStringArrayByKey(this.filesSection, directory).length > 0) {
       router.pushUrl({
         url: 'pages/ComponentTestPage',
@@ -41,7 +44,7 @@ struct AssetBrowserPage {
 
   build() {
     Column() {
-      Text(`←  ${this.directory.startsWith('v0_9') ? '0.9 兼容回归' : '1.0 回归样本'}`)
+      Text('←  A2UI 1.0 回归样本')
         .fontSize(20)
         .padding({ top: 48, bottom: 16 })
         .onClick(() => router.back())

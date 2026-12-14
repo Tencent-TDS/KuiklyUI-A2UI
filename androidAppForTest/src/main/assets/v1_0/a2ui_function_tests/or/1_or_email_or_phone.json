@@ -1,0 +1,107 @@
+{
+  "name": "or · 邮箱或手机号（至少一个）",
+  "description": "邮箱与手机号只需填一个。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-or-1",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-or-1",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "fe",
+              "fm",
+              "btn"
+            ]
+          },
+          {
+            "id": "fe",
+            "component": "TextField",
+            "label": "邮箱",
+            "value": {
+              "@path": "/f/email"
+            }
+          },
+          {
+            "id": "fm",
+            "component": "TextField",
+            "label": "手机号",
+            "value": {
+              "@path": "/f/phone"
+            }
+          },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "submit"
+              }
+            },
+            "@checks": [
+              {
+                "condition": {
+                  "args": {
+                    "values": [
+                      {
+                        "args": {
+                          "value": {
+                            "@path": "/f/email"
+                          }
+                        },
+                        "@call": "required"
+                      },
+                      {
+                        "args": {
+                          "value": {
+                            "@path": "/f/phone"
+                          }
+                        },
+                        "@call": "required"
+                      }
+                    ]
+                  },
+                  "@call": "or"
+                },
+                "message": "至少填写邮箱或手机号"
+              }
+            ]
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "找回密码"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-or-1",
+        "value": {
+          "f": {
+            "email": "",
+            "phone": ""
+          }
+        }
+      }
+    }
+  ]
+}

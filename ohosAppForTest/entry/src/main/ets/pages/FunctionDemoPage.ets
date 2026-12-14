@@ -35,7 +35,7 @@ class ComponentTestParams {
 
 /**
  * Function Demo Page.
- * Displays the 14 built-in A2UI v0.9 catalog functions grouped by category.
+ * Displays the 14 built-in A2UI 1.0 catalog functions grouped by category.
  */
 @Entry
 @Component
@@ -94,7 +94,7 @@ struct FunctionDemoPage {
         }
         .alignItems(VerticalAlign.Center)
 
-        Text('A2UI v0.9 basic catalog 内建 14 个函数')
+        Text('A2UI 1.0 catalog 内建 14 个函数')
           .fontSize(12)
           .fontColor('#DDFFF5')
           .margin({ top: 4 })
@@ -154,7 +154,7 @@ struct FunctionDemoPage {
               .onClick(() => {
                 router.pushUrl({
                   url: 'pages/ComponentTestPage',
-                  params: new ComponentTestParams(entry.name, entry.name, 'a2ui_function_tests', '函数测试')
+                  params: new ComponentTestParams(entry.name, entry.name, 'v1_0/a2ui_function_tests', '函数测试')
                 });
               })
             }, (entry: FunctionEntry) => entry.name)

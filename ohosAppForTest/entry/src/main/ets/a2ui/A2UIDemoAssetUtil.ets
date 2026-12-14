@@ -21,10 +21,20 @@ import { util } from '@kit.ArkTS';
  */
 export class A2UIDemoAssetUtil {
 
+  static isV10AssetPath(path: string): boolean {
+    const segments = path.split('/');
+    return segments[0] === 'v1_0' && !segments.some((segment: string) =>
+      segment.length === 0 || segment === '.' || segment === '..' || segment.includes('\\'));
+  }
+
   /**
    * Read a rawfile as string synchronously.
    */
   static readRawFileSync(resMgr: resourceManager.ResourceManager, path: string): string {
+    if (path !== 'a2ui_manifest.json' && !A2UIDemoAssetUtil.isV10AssetPath(path)) {
+      console.error(`[A2UIDemoAssetUtil] Only v1_0 assets are supported: ${path}`);
+      return '';
+    }
     try {
       const content = resMgr.getRawFileContentSync(path);
       const textDecoder = util.TextDecoder.create('utf-8');
@@ -42,6 +52,7 @@ export class A2UIDemoAssetUtil {
    */
   static listRawFileDir(resMgr: resourceManager.ResourceManager, dirPath: string): string[] {
     const files: string[] = [];
+    if (!A2UIDemoAssetUtil.isV10AssetPath(dirPath)) return files;
     // Try to read files with common naming patterns (1_ to 99_)
     for (let i = 1; i <= 99; i++) {
       // Try multiple naming patterns
@@ -86,8 +97,13 @@ export class A2UIDemoAssetUtil {
       const json = JSON.parse(jsonStr) as Record<string, Object>;
       const name = (json['name'] as string) || '';
       const description = (json['description'] as string) || '';
-      const messages = json['messages'] as Object[];
-      if (!messages || !Array.isArray(messages)) {
+      const messages = json['messages'] as Record<string, Object>[];
+      if (!messages || !Array.isArray(messages) || messages.length === 0) {
+        return null;
+      }
+      if (!messages.every((message: Record<string, Object>) =>
+        message !== null && typeof message === 'object' && !Array.isArray(message) && message['version'] === '1.0')) {
+        console.error('[A2UIDemoAssetUtil] Every message must have version 1.0');
         return null;
       }
       return {

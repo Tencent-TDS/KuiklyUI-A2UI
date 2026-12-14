@@ -37,7 +37,7 @@ class A2UICatalogMultiplexTest {
         assertEquals(A2UIFunctionReturnType.BOOLEAN, A2UICustomFunctionRegistry.lookupExact("formatPhone", "b")?.returnType)
     }
 
-    @Test fun customFunction_unqualifiedLookupFallsBackToGlobalForLegacy() {
+    @Test fun customFunction_unqualifiedLookupUsesOnlyUnqualifiedRegistration() {
         A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
             "logEvent", A2UIFunctionReturnType.VOID, A2UIFunctionInvokeMode.ASYNC))
         A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
@@ -45,9 +45,9 @@ class A2UICatalogMultiplexTest {
         assertEquals(A2UIFunctionReturnType.VOID, A2UICustomFunctionRegistry.lookup("logEvent")?.returnType)
     }
 
-    @Test fun customFunction_qualifiedLegacyLookupDoesNotAffectExactCapabilities() {
+    @Test fun customFunction_qualifiedLookupDoesNotFallbackToUnqualifiedRegistration() {
         assertTrue(A2UICustomFunctionRegistry.register("getGreeting", "string|sync"))
-        assertNotNull(A2UICustomFunctionRegistry.lookup("getGreeting", "a"))
+        assertNull(A2UICustomFunctionRegistry.lookup("getGreeting", "a"))
         assertNull(A2UICustomFunctionRegistry.lookupExact("getGreeting", "a"))
         val registry = A2UICapabilityRegistry().apply { register("a") }
         assertFailsWith<IllegalArgumentException> { registry.resolveFunction("getGreeting", "a") }

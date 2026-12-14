@@ -76,11 +76,11 @@ class A2UIActionBridgeDispatchTest {
     @Test
     fun customVoidFunctionCallDispatchesToNativeExactlyOnce() {
         val name = "actionBridgeVoid"
-        A2UICustomFunctionRegistry.register(name, "void|sync")
+        A2UICatalogTestFixtures.bindLocal("test:bridge-actions", name, "void|sync")
         try {
             assertLocalDispatch(name, A2UINativeMethod.INVOKE_CUSTOM_FUNCTION)
         } finally {
-            A2UICustomFunctionRegistry.unregister(name)
+            A2UICustomFunctionRegistry.unregister(name, "test:bridge-actions")
         }
     }
 }

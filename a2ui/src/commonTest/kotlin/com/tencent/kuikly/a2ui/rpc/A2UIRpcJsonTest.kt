@@ -80,8 +80,8 @@ class A2UIRpcJsonTest {
         assertEquals(setOf("surfaceId", "requestId", "name", "args", "catalogId"), payload.keys)
         assertTrue((payload["args"] as Map<*, *>).containsKey("name"))
         assertNull((payload["args"] as Map<*, *>)["name"])
-        val legacy = A2UIRpcJson.requestPayload(request.copy(catalogId = null))
-        assertEquals(setOf("surfaceId", "requestId", "name", "args"), legacy.keys)
+        val withoutCatalog = A2UIRpcJson.requestPayload(request.copy(catalogId = null))
+        assertEquals(setOf("surfaceId", "requestId", "name", "args"), withoutCatalog.keys)
     }
 
     @Test

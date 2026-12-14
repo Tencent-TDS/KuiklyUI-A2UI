@@ -58,7 +58,11 @@ class A2UICatalogIdentityIntegrationTest {
         val adapter = A2UIProtocolAdapter(registry())
         val errors = mutableListOf<Map<String, Any?>>()
         adapter.onProtocolError = { errors.add(it) }
-        adapter.convertMessage(create(null))
+        val created = adapter.convertMessage(create(null))
+        assertTrue(created.any { it.type == A2UIMessageType.CREATE_SURFACE })
+        assertNull(created.single { it.type == A2UIMessageType.CREATE_SURFACE }.config?.catalogId)
+        assertEquals("s", adapter.surfaceId)
+        assertTrue(errors.isEmpty())
         assertTrue(adapter.convertMessage(components()).isEmpty())
         assertEquals(1, errors.size)
         assertTrue(adapter.convertMessage(components("test")).any { it.type == A2UIMessageType.CREATE_COMPONENT })

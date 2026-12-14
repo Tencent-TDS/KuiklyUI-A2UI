@@ -130,9 +130,8 @@ public final class A2UIBridgeModuleHelper: NSObject {
 
     // MARK: - executeFunctionCall
 
-    /// Execute the built-in A2UI v0.9 `openUrl` action. Unknown names are
-    /// logged — hosts that want custom semantics should emit `action.event`
-    /// instead.
+    /// Execute the native `openUrl` action. Unknown names are logged;
+    /// hosts should handle custom behavior in their action delegate.
     @objc public static func executeFunctionCallWithName(_ functionName: String, argsJson: String) {
         guard let data = argsJson.data(using: .utf8),
               let args = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {

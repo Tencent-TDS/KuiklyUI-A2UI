@@ -144,11 +144,11 @@ object A2UITheme {
  * val surfaceView = A2UISurfaceView(context)
  * surfaceView.init()
  * // Feed A2UI envelope messages one by one, aligned with the A2UI protocol
- * // stream unit (each envelope is a JSON object with exactly one of
+ * // stream unit (each surface-update envelope has exactly one of
  * // createSurface / updateComponents / updateDataModel / deleteSurface).
- * surfaceView.writeStream("""{"version":"v0.9","createSurface":{...}}""")
- * surfaceView.writeStream("""{"version":"v0.9","updateComponents":{...}}""")
- * surfaceView.writeStream("""{"version":"v0.9","updateDataModel":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","createSurface":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","updateComponents":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","updateDataModel":{...}}""")
  * surfaceView.finishStream()
  * ```
  *
@@ -156,7 +156,7 @@ object A2UITheme {
  * array. If your source data comes packaged as a JSON array (e.g. demo assets
  * that bundle multiple envelopes into a single file), the caller is responsible
  * for unpacking the array and feeding each envelope object individually via
- * [writeStream]. See [A2UI Protocol v0.9 §Envelope message structure].
+ * [writeStream]. See [A2UI Protocol 1.0 §Envelope message structure].
  */
 @SuppressLint("ViewConstructor")
 class A2UISurfaceView @JvmOverloads constructor(
@@ -271,7 +271,7 @@ class A2UISurfaceView @JvmOverloads constructor(
          *  - When `invokeMode = "async"` (void only), the handler runs on the
          *    Android main thread and its return value is ignored.
          *
-         * Reserved names (the 14 built-in A2UI v0.9 functions) cannot be
+         * Reserved names (built-in A2UI 1.0 functions) cannot be
          * overridden and will be silently ignored by the Kotlin registry.
          *
          * @param name        Function name as it appears in the A2UI catalog
@@ -957,20 +957,21 @@ class A2UISurfaceView @JvmOverloads constructor(
     /**
      * Feed one A2UI envelope message into the surface's message stream.
      *
-     * ### Contract (aligned with A2UI protocol v0.9 §Envelope message structure)
+     * ### Contract (aligned with A2UI protocol 1.0 §Envelope message structure)
      * A2UI's server-to-client channel is defined as **a stream of JSON objects**,
-     * where each object is a single envelope containing exactly one of:
-     * `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+     * where each object is a single envelope. Surface-update envelopes contain
+     * one of `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+     * RPC envelopes use `callRendererFunction` or `agentFunctionResponse`.
      *
      * The recommended way to call this method is once per protocol message:
      * ```
-     * surfaceView.writeStream("""{"version":"v0.9","createSurface":{...}}""")
-     * surfaceView.writeStream("""{"version":"v0.9","updateComponents":{...}}""")
-     * surfaceView.writeStream("""{"version":"v0.9","updateDataModel":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","createSurface":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","updateComponents":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","updateDataModel":{...}}""")
      * ```
      *
      * ### Accepted input
-     * - A single, complete envelope object as a JSON string (e.g. `{"version":"v0.9","createSurface":{...}}`).
+     * - A single, complete envelope object as a JSON string (e.g. `{"version":"1.0","createSurface":{...}}`).
      * - A JSONL / newline-delimited concatenation of envelope objects (also permitted
      *   by the protocol as a valid transport framing) — the underlying parser will
      *   split them by top-level `{ ... }` boundaries.
@@ -996,7 +997,7 @@ class A2UISurfaceView @JvmOverloads constructor(
      */
     fun writeStream(chunk: String) {
         ensureInitialized()
-        // Reject non-protocol JSON-array wrapping. Per A2UI v0.9, server-to-client
+        // Reject non-protocol JSON-array wrapping. Per A2UI 1.0, server-to-client
         // is a stream of JSON objects; an outer array is not part of the protocol.
         // The caller (demo / integration layer) must unpack such arrays and feed
         // each envelope object individually.

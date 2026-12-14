@@ -48,7 +48,7 @@ sealed class A2UIValue {
 
     /**
      * A function call that should be evaluated with the data model.
-     * The definition map contains "call" (function name) and "args" (arguments).
+     * The definition map contains "@call" (function name) and "args" (arguments).
      */
     data class FunctionCall(val definition: Map<*, *>) : A2UIValue()
 
@@ -58,7 +58,7 @@ sealed class A2UIValue {
      *
      * Used when the host app has registered custom icon images (making the Icon
      * component render as `KRImageView` globally) AND the source A2UI JSON binds
-     * the Icon `name` to a data path, e.g. `{"name": {"path": "/currentIcon"}}`.
+     * the Icon `name` to a data path, e.g. `{"name": {"@path": "/currentIcon"}}`.
      *
      * The adapter's value resolvers detect this subtype, resolve the underlying
      * [binding] to obtain the icon name string, then call

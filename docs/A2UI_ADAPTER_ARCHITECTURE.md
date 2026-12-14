@@ -97,7 +97,7 @@ flowchart TD
 
 1. `convertMessage()` 调用 `decoder.decode()`，协商版本并执行 envelope 校验。
 2. 解码结果为 `A2UIDecodedEnvelope`，含按顺序排列的 `A2UICommand`；命令携带原 payload，并非完全规范化的组件 IR。
-3. v0.9/v0.9.1 顺序为 CREATE → COMPONENTS → DATA；v1.0 先处理四种 RPC key，再执行该结构/数据顺序。
+3. 仅接受 `version: "1.0"` 的 envelope。解码当前方向的一个消息字段；创建 surface 时先应用内联数据，再求值内联组件，RPC 走独立派发路径。
 4. 门面逐条分派：RPC 交给 `A2UIRpcAdapter`，创建、组件与数据交给投影处理。
 5. 投影处理事实变更、求值与依赖、组件/辅助结构消息；属性创建路径使用计划与提交。
 6. 分派结束后调用 `rpcDispatcher.tick()`，再通过 `commitBatch()` 更新物化输出记录并返回消息。

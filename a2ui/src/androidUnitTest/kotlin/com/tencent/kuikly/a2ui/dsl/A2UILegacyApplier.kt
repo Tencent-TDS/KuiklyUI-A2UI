@@ -986,7 +986,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     private fun applyTextProps(view: RichTextView, props: Map<String, Any?>) {
         val rawText = props["text"]?.toString()
 
-        // Per the A2UI v0.9 protocol, a Text's content is "simple Markdown" by
+        // A Text's content is "simple Markdown" by
         // default (no opt-in flag). When markers are present we render it as
         // styled spans; otherwise we keep the cheaper single-string path.
         if (rawText != null && MarkdownParser.containsMarkdown(rawText)) {
@@ -2134,7 +2134,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     /**
      * Apply video-specific properties to a VideoView.
      *
-     * The A2UI v0.9 Video component only carries a `url` (mapped to `src` by
+     * The A2UI Video component carries a `url` (mapped to `src` by
      * A2UIComponentMapper). The native KRVideoView lazily creates the underlying
      * player via the host-registered krVideoViewAdapter once `src` is set and the
      * view has non-zero bounds (height comes from buildProps' default of 200dp).
@@ -2179,7 +2179,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     /**
      * Apply audio-specific properties to an AudioView.
      *
-     * The A2UI v0.9 AudioPlayer component carries a `url` (mapped to `src` by
+     * The A2UI AudioPlayer component carries a `url` (mapped to `src` by
      * A2UIComponentMapper) and an optional `description` (rendered as a separate Text
      * above the player in buildComponentTree). The native KRAudioView lazily creates
      * the underlying player via the host-registered krAudioViewAdapter once `src` is

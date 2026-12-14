@@ -165,7 +165,7 @@ private val THEME_VISUAL_KEYS = setOf(
 internal fun isThemeVisualProperty(key: String): Boolean = key in THEME_VISUAL_KEYS || key == "color" || key.endsWith("Color", true) || key.startsWith("__featureAutoSize")
 
 private fun containsThemeColor(value: Any?): Boolean = when (value) {
-    is Map<*, *> -> if (value.keys.any { it in setOf("path", "@path", "call", "@call") }) false else value.any { (key, child) -> key == "color" || key.toString().endsWith("Color", true) || containsThemeColor(child) }
+    is Map<*, *> -> if (value.keys.any { it in setOf("@path", "@call") }) false else value.any { (key, child) -> key == "color" || key.toString().endsWith("Color", true) || containsThemeColor(child) }
     is List<*> -> value.any(::containsThemeColor)
     else -> false
 }
@@ -222,7 +222,7 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
                             props[key] = refreshThemeColorTree(value, node.props?.get(key), renderedId, item, key)
                             nestedVisualKeys.add(key)
                         } else if (key !in bindingSkipKeys() && containsThemeColor(node.props?.get(key)) &&
-                            (value is A2UIValue.PathBinding || value is Map<*, *> && value.keys.any { it == "path" || it == "@path" })) {
+                            (value is A2UIValue.PathBinding || value is Map<*, *> && value.containsKey("@path"))) {
                             val raw = if (item == null) resolveValue(value, renderedId) else resolveValueWithScope(value, item, renderedId)
                             props[key] = refreshThemeColorTree(raw, node.props?.get(key), renderedId, item, key)
                             nestedVisualKeys.add(key)

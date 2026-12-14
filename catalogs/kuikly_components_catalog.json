@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "kuikly_components_catalog.json",
-  "title": "A2UI Kuikly Components Catalog",
-  "description": "Extended catalog that includes A2UI basic components plus all Kuikly DSL native components (KR-series). These components provide direct access to Kuikly's native rendering layer with full layout, styling, scrolling, input, animation, and multimedia control.",
+  "title": "Kuikly Native Component Property Reference for A2UI 1.0",
+  "description": "Reference schemas for Kuikly DSL native components (KR-series) and their native property mappings. This resource preserves Kuikly layout, styling, scrolling, input, animation and multimedia definitions; it does not include or inherit the A2UI basic catalog and is not automatically advertised as a supported wire catalog. A2UI 1.0 standard components and Kuikly styles use kuikly_a2ui_catalog_v1_0.json. Native property names in this reference are not A2UI protocol aliases.",
   "catalogId": "kuikly_components_catalog.json",
+  "protocolVersion": "1.0",
   "components": {
     "KRView": {
       "type": "object",
@@ -1044,7 +1045,7 @@
         },
         "accessibility": {
           "type": "string",
-          "description": "Accessibility label. When the app is in TalkBack/VoiceOver mode, this text is read aloud when the element gains focus."
+          "description": "Native Kuikly accessibility label used by TalkBack/VoiceOver. This native property reference is not the A2UI wire accessibility object; A2UI 1.0 component declarations use @accessibility with label, description, live and hidden."
         },
         "action": {
           "type": "object",
@@ -1054,10 +1055,11 @@
               "type": "object",
               "description": "Invoke a function call on tap.",
               "properties": {
-                "call": { "type": "string", "description": "The function name to call." },
-                "args": { "type": "object", "description": "Arguments to pass to the function." }
+                "@call": { "type": "string", "description": "The A2UI 1.0 function name to call." },
+                "catalogId": { "type": "string", "description": "Optional exact function catalog identity; defaults to the surface catalog, not the component override." },
+                "args": { "type": "object", "description": "Arguments to pass to the function, governed by the selected A2UI 1.0 catalog." }
               },
-              "required": ["call"]
+              "required": ["@call"]
             },
             "event": {
               "type": "object",
@@ -1096,6 +1098,5 @@
         "propertyName": "component"
       }
     }
-  },
-  "extends": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+  }
 }

@@ -32,19 +32,19 @@ import androidx.appcompat.app.AppCompatActivity
 
 /**
  * Data Binding Test Activity.
- * Displays the data-binding capabilities defined by the A2UI v0.9 protocol,
+ * Displays the data-binding capabilities defined by the A2UI 1.0 protocol,
  * grouped by category. Selecting a capability opens [A2UIComponentTestActivity]
  * with the corresponding asset directory under
- * `assets/a2ui_databinding_tests/<capabilityDir>/`.
+ * `assets/v1_0/a2ui_databinding_tests/<capabilityDir>/`.
  *
- * The 12 capabilities (mirroring the v0.9 protocol analysis):
+ * The 12 capabilities (mirroring the 1.0 protocol analysis):
  *  1. Absolute path binding                       -> 01_absolute_path
  *  2. Data Model upsert / delete / replace        -> 02_data_model_upsert
  *  3. ChildList template (list rendering)         -> 03_child_list_template
  *  4. Relative path in child scope                -> 04_relative_path
  *  5. Mixed absolute + relative in template scope -> 05_mixed_scope
  *  6. Two-way binding (inputs)                    -> 06_two_way_binding
- *  7. FunctionCall as DynamicValue (nested)       -> 07_function_binding
+ *  7. @call as DynamicValue (nested)             -> 07_function_binding
  *  8. String interpolation (formatString)         -> 08_string_interpolation
  *  9. Check binding (checks + logic ops)          -> 09_check_binding
  * 10. Action context binding                      -> 10_action_context
@@ -54,7 +54,7 @@ import androidx.appcompat.app.AppCompatActivity
 class DataBindingDemoActivity : AppCompatActivity() {
 
     companion object {
-        private const val ROOT_DIR = "v0_9/a2ui_databinding_tests"
+        private const val ROOT_DIR = "v1_0/a2ui_databinding_tests"
         private const val TITLE_SUFFIX = "数据绑定"
     }
 
@@ -74,7 +74,7 @@ class DataBindingDemoActivity : AppCompatActivity() {
             BindingEntry(
                 "01_absolute_path",
                 "绝对路径",
-                "{path:\"/x\"} 绑定 DynamicString / Number / Boolean 等各种类型",
+                "{@path:\"/x\"} 绑定 DynamicString / Number / Boolean 等各种类型",
                 "#0984E3"
             ),
             BindingEntry(
@@ -115,8 +115,8 @@ class DataBindingDemoActivity : AppCompatActivity() {
         BindingGroup("函数与插值（Function & Interpolation）", listOf(
             BindingEntry(
                 "07_function_binding",
-                "FunctionCall 作为 Dynamic*",
-                "以 FunctionCall 作为属性值（可嵌套 args）",
+                "@call 作为 Dynamic*",
+                "以 @call 作为属性值（可嵌套 args）",
                 "#16A085"
             ),
             BindingEntry(
@@ -129,7 +129,7 @@ class DataBindingDemoActivity : AppCompatActivity() {
         BindingGroup("校验绑定（Check Binding）", listOf(
             BindingEntry(
                 "09_check_binding",
-                "checks 表达式",
+                "@checks 表达式",
                 "条件基于路径与逻辑函数，未通过时 Button 自动 disable",
                 "#E74C3C"
             )
@@ -204,7 +204,7 @@ class DataBindingDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "A2UI v0.9 协议 12 项数据绑定能力"
+            text = "A2UI 1.0 协议 12 项数据绑定能力"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(Color.parseColor("#DDECFF"))
             setPadding(0, dp(4), 0, 0)
