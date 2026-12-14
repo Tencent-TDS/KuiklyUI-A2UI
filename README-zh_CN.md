@@ -62,7 +62,7 @@ Kuikly A2UI 核心 SDK 内部直接对接 Kuikly DSL 组件树，将服务端下
 
 Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](catalogs/kuikly_a2ui_catalog_v1_0.json)。它物化官方 1.0 basic catalog，追加**可选**的 `styles` 属性包与 SDK 内置组件。使用这些扩展的 surface 应指定 `"catalogId": "kuikly_a2ui_catalog_v1_0.json"`；仅使用官方基础组件的报文使用受支持的官方 1.0 basic catalog ID。Catalog JSON 仅用于服务端生成与离线校验，不由客户端运行时加载。
 
-下方 `styles` 示例属于**宿主控制的固定卡片**，不是 AI 生成报文。固定卡片颜色使用客户端解析的 snake_case token；AI 生成消息须完全省略 `styles`。详见[主题指南](docs/a2ui-theme.md)。
+下方 `styles` 示例属于**宿主控制的固定卡片**，不是 AI 生成报文。固定卡片颜色使用客户端解析的 snake_case token；AI 生成消息须完全省略 `styles`。详见[主题指南](theme/a2ui-theme.md)。
 
 `styles` 分为两类：
 

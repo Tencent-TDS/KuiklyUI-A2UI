@@ -253,7 +253,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 }
 ```
 
-`styles` 的允许值以当前 Kuikly 1.0 catalog 为准，不是所有字段都支持动态对象。固定卡片颜色使用 styles 内的 snake_case token，不下发字面颜色或协议主题配置；AI 生成消息须省略 styles。展开由 `A2UIComponentMapper.expandStyles(...)` 完成，主题消费见 [主题指南](a2ui-theme.md)。
+`styles` 的允许值以当前 Kuikly 1.0 catalog 为准，不是所有字段都支持动态对象。固定卡片颜色使用 styles 内的 snake_case token，不下发字面颜色或协议主题配置；AI 生成消息须省略 styles。展开由 `A2UIComponentMapper.expandStyles(...)` 完成，主题消费见 [主题指南](../theme/a2ui-theme.md)。
 
 ---
 

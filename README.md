@@ -67,7 +67,7 @@ The Kuikly A2UI 1.0 catalog lives at [`catalogs/kuikly_a2ui_catalog_v1_0.json`](
 
 The `styles` examples below are **fixed host-controlled cards**, not AI-generated
 payloads. Fixed-card colors use client-resolved snake_case tokens; AI-generated
-messages must omit `styles` entirely. See the [theme guide](docs/a2ui-theme.md).
+messages must omit `styles` entirely. See the [theme guide](theme/a2ui-theme.md).
 
 `styles` is split into two schemas:
 

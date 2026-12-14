@@ -32,7 +32,7 @@ class A2UIThemeDocumentationTest {
 
     @Test
     fun documentationFieldsFollowConfigurationOrderWithoutSupplementalGroups() {
-        val document = File("../docs/a2ui-theme.md").readText()
+        val document = File("../theme/a2ui-theme.md").readText()
         val sections = listOf("colors" to "## 4.", "typography" to "## 5.", "shape" to "## 6.")
         val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
         val row = Regex("(?m)^\\| `([a-z][a-z0-9_]*)` \\|")
@@ -115,7 +115,7 @@ class A2UIThemeDocumentationTest {
 
     @Test
     fun everyBuiltInTokenHasAChineseDocumentationRow() {
-        val document = File("../docs/a2ui-theme.md").readText()
+        val document = File("../theme/a2ui-theme.md").readText()
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
         for (section in listOf("colors", "typography", "shape")) {
             val tokens = defaults[section] as Map<*, *>
