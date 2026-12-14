@@ -261,7 +261,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                             else -> false
                         }
                         if (disabled) {
-                            opacity(toFloat(props["opacity"] ?: A2UIRenderValues.theme(props).shape("buttonDisabledOpacity")))
+                            opacity(toFloat(props["opacity"] ?: A2UIRenderValues.theme(props).shape("button_disabled_opacity")))
                             touchEnable(false)
                         } else {
                             opacity(toFloat(props["opacity"] ?: 1f))

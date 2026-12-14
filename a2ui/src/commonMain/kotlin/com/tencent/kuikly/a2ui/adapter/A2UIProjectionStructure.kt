@@ -976,7 +976,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
 
                     // 2. The checkbox itself (index 0)
                     if ("marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                        mutableProps["marginRight"] = theme.shape("checkBoxLabelGap")
+                        mutableProps["marginRight"] = theme.shape("check_box_label_gap")
                     }
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,

@@ -92,7 +92,7 @@ class A2UIThemeIntegrationTest {
     @Test
     fun originalCardShapeFieldsDriveTheProjectedProperties() {
         val adapter = adapter()
-        adapter.setTheme("""{"shape":{"cardCornerRadius":23,"cardPadding":7,"cardContentSpacing":5,"cardBorderWidth":2,"cardShadowOpacityLight":0}}""")
+        adapter.setTheme("""{"shape":{"card_corner_radius":23,"card_padding":7,"card_content_spacing":5,"card_border_width":2,"card_shadow_opacity_light":0}}""")
         val messages = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Card", "child" to "title"),
             mapOf("id" to "title", "component" to "Text", "text" to "Card"),
@@ -148,7 +148,7 @@ class A2UIThemeIntegrationTest {
     @Test
     fun disabledButtonsUseTheConfiguredOpacityAndStayDisabledOnRefresh() {
         val adapter = adapter()
-        adapter.setTheme("""{"shape":{"buttonDisabledOpacity":0.25}}""")
+        adapter.setTheme("""{"shape":{"button_disabled_opacity":0.25}}""")
         val created = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Button", "child" to "title", "variant" to "primary",
                 "action" to mapOf("event" to mapOf("name" to "submit")),
@@ -158,7 +158,7 @@ class A2UIThemeIntegrationTest {
         val button = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("touchEnable") == 0 }
         assertEquals(0.25f, (button.props?.get("opacity") as Number).toFloat())
         val data = adapter.getDataModelSnapshot()
-        val refreshed = adapter.setTheme("""{"shape":{"buttonDisabledOpacity":0.6}}""").first { it.tag == button.tag }
+        val refreshed = adapter.setTheme("""{"shape":{"button_disabled_opacity":0.6}}""").first { it.tag == button.tag }
         assertEquals(0.6f, (refreshed.props?.get("opacity") as Number).toFloat())
         assertTrue(refreshed.props?.get("__disabled") == true)
         assertEquals(data, adapter.getDataModelSnapshot())
@@ -179,13 +179,13 @@ class A2UIThemeIntegrationTest {
     @Test
     fun deletingSurfaceClearsOverridesAndNextSurfaceInheritsDefault() {
         val adapter = adapter()
-        adapter.setTheme("""{"shape":{"cardCornerRadius":27}}""")
+        adapter.setTheme("""{"shape":{"card_corner_radius":27}}""")
         create(adapter, listOf(mapOf("id" to "root", "component" to "Text", "text" to "Before")))
         adapter.convertMessage(mapOf("version" to "1.0", "deleteSurface" to mapOf("surfaceId" to "theme-surface")))
         assertEquals(0, adapter.theme.overrideCount)
         val next = create(adapter, listOf(mapOf("id" to "root", "component" to "Text", "text" to "After")))
         assertTrue(next.any { it.type == A2UIMessageType.CREATE_COMPONENT })
-        assertEquals(A2UITheme.globalResolver.shape("cardCornerRadius"), adapter.theme.shape("cardCornerRadius"))
+        assertEquals(A2UITheme.globalResolver.shape("card_corner_radius"), adapter.theme.shape("card_corner_radius"))
     }
 
     @Test
@@ -223,7 +223,7 @@ class A2UIThemeIntegrationTest {
     @Test
     fun chartHeightUsesTheThemeUnlessTheAuthorSetsItExplicitly() {
         val adapter = adapter()
-        adapter.setTheme("""{"shape":{"chartHeight":210}}""")
+        adapter.setTheme("""{"shape":{"chart_height":210}}""")
         val created = create(adapter, listOf(
             mapOf("id" to "root", "component" to "Column", "children" to listOf("chart", "fixed")),
             mapOf("id" to "chart", "component" to "Chart", "type" to "pie", "chartData" to listOf(mapOf("label" to "A", "value" to 1))),
@@ -233,7 +233,7 @@ class A2UIThemeIntegrationTest {
         assertEquals(2, charts.size)
         val inherited = charts.first { (it.props?.get("height") as Number).toFloat() == 210f }
         val fixed = charts.first { (it.props?.get("height") as Number).toFloat() == 190f }
-        val updates = adapter.setTheme("""{"shape":{"chartHeight":310}}""")
+        val updates = adapter.setTheme("""{"shape":{"chart_height":310}}""")
         assertEquals(310f, (updates.first { it.tag == inherited.tag }.props?.get("height") as Number).toFloat())
         assertEquals(190f, (updates.first { it.tag == fixed.tag }.props?.get("height") as Number).toFloat())
         assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
@@ -245,8 +245,64 @@ class A2UIThemeIntegrationTest {
         create(adapter, listOf(mapOf("id" to "root", "component" to "Text", "text" to "Noop")))
         assertTrue(adapter.setTheme("{}").isEmpty())
         assertTrue(adapter.clearTheme().isEmpty())
-        assertFalse(adapter.setTheme("""{"shape":{"cardCornerRadius":27}}""").isEmpty())
-        assertTrue(adapter.setTheme("""{"shape":{"cardCornerRadius":27}}""").isEmpty())
-        assertNotNull(adapter.theme.value("shape.cardCornerRadius"))
+        assertFalse(adapter.setTheme("""{"shape":{"card_corner_radius":27}}""").isEmpty())
+        assertTrue(adapter.setTheme("""{"shape":{"card_corner_radius":27}}""").isEmpty())
+        assertNotNull(adapter.theme.value("shape.card_corner_radius"))
+    }
+
+    @Test
+    fun layoutRootSpacingUsesSnakeCaseThemeAndPreservesExplicitPaddingAndDataOnRefresh() {
+        for ((component, paddingKey, gapKey) in listOf(
+            Triple("Row", "row_padding", "row_gap"),
+            Triple("Column", "column_padding", "column_gap"),
+            Triple("List", "list_padding", "list_item_gap"),
+        )) {
+            for (explicitPadding in listOf(false, true)) {
+                val adapter = adapter()
+                adapter.setTheme("""{"shape":{"$paddingKey":8,"$gapKey":5}}""")
+                val initial = create(adapter, listOf(
+                    mapOf("id" to "root", "component" to component, "children" to listOf("label"),
+                        "styles" to if (explicitPadding) mapOf("padding" to 17) else emptyMap<String, Any?>()),
+                    mapOf("id" to "label", "component" to "Text", "text" to mapOf("@path" to "/label")),
+                ), mapOf("label" to "Retained data", "count" to 3))
+                val root = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.parentTag == -1 }
+                assertEquals(if (explicitPadding) 17f else 8f, (root.props?.get("padding") as Number).toFloat(), component)
+                assertEquals(5f, (root.props?.get("gap") as Number).toFloat(), component)
+                val data = adapter.getDataModelSnapshot()
+                val updates = adapter.setTheme("""{"shape":{"$paddingKey":12,"$gapKey":9}}""")
+                val refreshed = updates.first { it.tag == root.tag }
+                assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT }, component)
+                assertEquals(if (explicitPadding) 17f else 12f, (refreshed.props?.get("padding") as Number).toFloat(), component)
+                assertEquals(9f, (refreshed.props?.get("gap") as Number).toFloat(), component)
+                assertEquals(data, adapter.getDataModelSnapshot(), component)
+            }
+        }
+    }
+
+    @Test
+    fun cardShadowUsesSnakeCaseOffsetsAndCurrentColorModeOpacityWithoutRecreation() {
+        A2UITheme.setColorMode("light")
+        val adapter = adapter()
+        adapter.setTheme("""{"shape":{"card_shadow_offset_x":-2,"card_shadow_offset_y":-3,"card_shadow_radius":4,"card_shadow_opacity_light":0.25,"card_shadow_opacity_dark":0.5},"colors":{"card_shadow":{"light":"#000000","dark":"#000000"}}}""")
+        val initial = create(adapter, listOf(
+            mapOf("id" to "root", "component" to "Card", "child" to "label"),
+            mapOf("id" to "label", "component" to "Text", "text" to mapOf("@path" to "/label")),
+        ), mapOf("label" to "Retained card data"))
+        val card = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.parentTag == -1 }
+        val lightShadow = card.props?.get("boxShadow").toString()
+        assertTrue(lightShadow.contains("-2.0 -3.0 4.0"))
+        assertTrue(lightShadow.contains(A2UIColorSupport.hexToKuiklyColor("#3F000000")))
+        assertEquals(1, card.props?.get("wrapperBoxShadowView"))
+        val data = adapter.getDataModelSnapshot()
+        A2UITheme.setColorMode("dark")
+        val updates = adapter.refreshTheme()
+        assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        val refreshed = updates.first { it.tag == card.tag }
+        val darkShadow = refreshed.props?.get("boxShadow").toString()
+        assertTrue(darkShadow.contains("-2.0 -3.0 4.0"))
+        assertTrue(darkShadow.contains(A2UIColorSupport.hexToKuiklyColor("#7F000000")))
+        assertTrue(lightShadow != darkShadow)
+        assertEquals(1, refreshed.props?.get("wrapperBoxShadowView"))
+        assertEquals(data, adapter.getDataModelSnapshot())
     }
 }

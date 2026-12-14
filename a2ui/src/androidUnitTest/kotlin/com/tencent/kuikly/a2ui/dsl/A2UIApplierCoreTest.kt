@@ -145,7 +145,7 @@ class A2UIApplierCoreTest {
         applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 36, "height" to 36, "checked" to true, "__theme" to resolver))
         val check = pager.registry.getView(1) as CheckBoxView
         val box = check.getSubviews().first()
-        resolver.patch("""{"shape":{"checkBoxSize":30,"checkBoxCornerRadius":6}}""")
+        resolver.patch("""{"shape":{"check_box_size":30,"check_box_corner_radius":6}}""")
         applier.updateComponent(1, "CheckBox", mapOf("__theme" to resolver, "__themeRevision" to resolver.revision))
         assertSame(box, check.getSubviews().first())
         assertEquals(30f, box.flexNode.styleWidth)

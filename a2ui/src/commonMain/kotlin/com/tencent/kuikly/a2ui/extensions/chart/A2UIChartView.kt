@@ -55,7 +55,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
     override fun applyExtensionProps(props: Map<String, Any?>) {
         visualProps = visualProps + props
         val resolver = A2UIRenderValues.theme(visualProps)
-        getViewAttr().height(A2UIRenderValues.toFloat(visualProps["height"] ?: resolver.shape("chartHeight")))
+        getViewAttr().height(A2UIRenderValues.toFloat(visualProps["height"] ?: resolver.shape("chart_height")))
         if ("chartData" in props) rawChartData = props["chartData"]
         if ("options" in props) rawOptions = props["options"]
         val nextType = (props["type"] as? String)?.takeIf { it in A2UIChartData.types } ?: chartType
@@ -113,8 +113,8 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         target.gridColor = color("gridColor", "basic_divider_default")
         target.textColor = color("textColor", "basic_text_secondary")
         target.backgroundColor = color("backgroundColor", "basic_transparent")
-        target.fontSize = A2UIRenderValues.toFloat(explicit["fontSize"] ?: visualProps["fontSize"] ?: resolver.shape("chartFontSize"))
-        target.lineWidth = A2UIRenderValues.toFloat(explicit["lineWidth"] ?: resolver.shape("chartLineWidth"))
+        target.fontSize = A2UIRenderValues.toFloat(explicit["fontSize"] ?: visualProps["fontSize"] ?: resolver.shape("chart_font_size"))
+        target.lineWidth = A2UIRenderValues.toFloat(explicit["lineWidth"] ?: resolver.shape("chart_line_width"))
     }
 
     private fun configureChart(current: DeclarativeBaseView<*, *>) {
@@ -130,10 +130,10 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 if (suppressPaintAnimation) it.animation.animateDataChange = false
                 applyTheme(it.theme)
                 when (it) {
-                    is LineChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: true; it.pointRadius = resolver.shape("chartPointRadius") }
-                    is AreaChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: false; it.pointRadius = resolver.shape("chartPointRadius") }
+                    is LineChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: true; it.pointRadius = resolver.shape("chart_point_radius") }
+                    is AreaChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: false; it.pointRadius = resolver.shape("chart_point_radius") }
                     is BarChartAttr -> { it.stacked = options.stacked; it.horizontal = options.horizontal }
-                    is ScatterChartAttr -> it.pointRadius = resolver.shape("chartScatterPointRadius")
+                    is ScatterChartAttr -> it.pointRadius = resolver.shape("chart_scatter_point_radius")
                 }
             }
             is PieChartView -> current.getViewAttr().let {
@@ -160,19 +160,19 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
             val isTitle = title.isNotEmpty() && view.getViewAttr().getProp("text") == title
             val style = resolver.typography(if (isTitle) "chart_title" else "body")
             view.attr {
-                fontSize(A2UIRenderValues.toFloat(props[if (isTitle) "titleFontSize" else "fontSize"] ?: if (isTitle) style["fontSize"] else resolver.shape("chartFontSize")))
+                fontSize(A2UIRenderValues.toFloat(props[if (isTitle) "titleFontSize" else "fontSize"] ?: if (isTitle) style["fontSize"] else resolver.shape("chart_font_size")))
                 lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
                 fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
                 "fontWeight" with A2UIRenderValues.fontWeight(props[if (isTitle) "titleFontWeight" else "fontWeight"] ?: style["fontWeight"])
                 color(A2UIRenderValues.themedColor(props[if (isTitle) "titleColor" else "textColor"] ?: if (isTitle) style["color"] else "basic_text_secondary", props))
                 letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
-                if (isTitle) { marginBottom(resolver.shape("chartTitleGap")); marginLeft(resolver.shape("chartPadding")) }
+                if (isTitle) { marginBottom(resolver.shape("chart_title_gap")); marginLeft(resolver.shape("chart_padding")) }
             }
         }
         if (view is ViewContainer<*, *>) {
             if (view.flexNode.flexDirection == FlexDirection.ROW && view.flexNode.flexWrap == FlexWrap.WRAP) legendContainers.add(view)
             if (view in legendContainers) {
-                val legendPadding = A2UIRenderValues.toFloat(props["legendPadding"] ?: (rawOptions as? Map<*, *>)?.get("legendPadding") ?: resolver.shape("chartLegendPadding"))
+                val legendPadding = A2UIRenderValues.toFloat(props["legendPadding"] ?: (rawOptions as? Map<*, *>)?.get("legendPadding") ?: resolver.shape("chart_legend_padding"))
                 view.attr { padding(legendPadding) }
             }
             view.getSubviews().forEach { child ->

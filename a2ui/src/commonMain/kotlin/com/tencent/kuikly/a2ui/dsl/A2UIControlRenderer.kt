@@ -226,8 +226,8 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
             progressColor(A2UIRenderValues.themedColor(props["progressColor"] ?: "brand_primary", props))
             trackColor(A2UIRenderValues.themedColor(props["trackColor"] ?: "slider_track", props))
             thumbColor(A2UIRenderValues.themedColor(props["thumbColor"] ?: "slider_thumb", props))
-            trackThickness(toFloat(props["trackThickness"] ?: resolver.shape("sliderTrackThickness")))
-            val size = toFloat(props["thumbSize"] ?: resolver.shape("sliderThumbSize"))
+            trackThickness(toFloat(props["trackThickness"] ?: resolver.shape("slider_track_thickness")))
+            val size = toFloat(props["thumbSize"] ?: resolver.shape("slider_thumb_size"))
             thumbSize(Size(size, size))
         }
 
@@ -253,9 +253,9 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
         val tag = registry.getTag(view)
         val resolver = A2UIRenderValues.theme(props)
         val visual = CheckBoxVisual(
-            toFloat(props["checkBoxSize"] ?: resolver.shape("checkBoxSize")),
-            toFloat(props["checkBoxCornerRadius"] ?: resolver.shape("checkBoxCornerRadius")),
-            toFloat(props["checkBoxBorderWidth"] ?: resolver.shape("checkBoxBorderWidth")),
+            toFloat(props["checkBoxSize"] ?: resolver.shape("check_box_size")),
+            toFloat(props["checkBoxCornerRadius"] ?: resolver.shape("check_box_corner_radius")),
+            toFloat(props["checkBoxBorderWidth"] ?: resolver.shape("check_box_border_width")),
             A2UIRenderValues.themedColor(props["checkedColor"] ?: "brand_primary", props),
             A2UIRenderValues.themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
             A2UIRenderValues.themedColor(props["checkMarkColor"] ?: "button_primary_title", props),

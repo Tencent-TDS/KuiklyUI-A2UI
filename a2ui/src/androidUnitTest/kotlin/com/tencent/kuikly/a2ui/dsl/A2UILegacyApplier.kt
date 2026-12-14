@@ -859,7 +859,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                             else -> false
                         }
                         if (disabled) {
-                            opacity(toFloat(props["opacity"] ?: theme(props).shape("buttonDisabledOpacity")))
+                            opacity(toFloat(props["opacity"] ?: theme(props).shape("button_disabled_opacity")))
                             touchEnable(false)
                         } else {
                             opacity(toFloat(props["opacity"] ?: 1f))
@@ -1593,8 +1593,8 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             progressColor(themedColor(props["progressColor"] ?: "brand_primary", props))
             trackColor(themedColor(props["trackColor"] ?: "slider_track", props))
             thumbColor(themedColor(props["thumbColor"] ?: "slider_thumb", props))
-            trackThickness(toFloat(props["trackThickness"] ?: theme(props).shape("sliderTrackThickness")))
-            val size = toFloat(props["thumbSize"] ?: theme(props).shape("sliderThumbSize"))
+            trackThickness(toFloat(props["trackThickness"] ?: theme(props).shape("slider_track_thickness")))
+            val size = toFloat(props["thumbSize"] ?: theme(props).shape("slider_thumb_size"))
             thumbSize(Size(size, size))
         }
 
@@ -1666,9 +1666,9 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
 
         val tag = host.registry.getTag(view)
         val paint = CheckPaint(
-            toFloat(props["checkBoxSize"] ?: theme(props).shape("checkBoxSize")),
-            toFloat(props["checkBoxCornerRadius"] ?: theme(props).shape("checkBoxCornerRadius")),
-            toFloat(props["checkBoxBorderWidth"] ?: theme(props).shape("checkBoxBorderWidth")),
+            toFloat(props["checkBoxSize"] ?: theme(props).shape("check_box_size")),
+            toFloat(props["checkBoxCornerRadius"] ?: theme(props).shape("check_box_corner_radius")),
+            toFloat(props["checkBoxBorderWidth"] ?: theme(props).shape("check_box_border_width")),
             themedColor(props["checkedColor"] ?: "brand_primary", props),
             themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
             themedColor(props["checkMarkColor"] ?: "button_primary_title", props),

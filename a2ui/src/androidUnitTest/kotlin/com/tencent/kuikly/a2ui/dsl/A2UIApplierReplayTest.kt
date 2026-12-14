@@ -383,7 +383,7 @@ class A2UIApplierReplayTest {
     fun chartLegendPaddingRestoresFromZeroWithoutReplacingChart() {
         replay(false, false) { execution, _ ->
             val resolver = A2UIThemeResolver()
-            resolver.patch("""{"shape":{"chartLegendPadding":0}}""")
+            resolver.patch("""{"shape":{"chart_legend_padding":0}}""")
             execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
                 props = mapOf("width" to 320, "height" to 240, "type" to "pie", "__theme" to resolver,
                     "options" to mapOf("animation" to mapOf("enabled" to false)),
@@ -397,7 +397,7 @@ class A2UIApplierReplayTest {
             }
             val legend = assertNotNull(findLegend(chart))
             assertEquals(0f, legend.flexNode.getPadding(StyleSpace.Type.TOP))
-            resolver.patch("""{"shape":{"chartLegendPadding":8}}""")
+            resolver.patch("""{"shape":{"chart_legend_padding":8}}""")
             execution.update(1, mapOf("__themeRevision" to resolver.revision))
             assertTrue(chart === container.getSubviews().single())
             assertTrue(legend === findLegend(chart))
@@ -610,7 +610,7 @@ class A2UIApplierReplayTest {
                     }
                     val timers = recorder.frameCallbacks.size
                     assertTrue(timers > 0, "$type must schedule real frame callbacks")
-                    resolver.patch("""{"colors":{"chart_series_1":{"light":"#123456","dark":"#123456"},"chart_series_10":{"light":"#ABCDEF","dark":"#ABCDEF"},"chart_series_others":{"light":"#80442211","dark":"#80442211"}},"shape":{"chartRingWidth":24}}""")
+                    resolver.patch("""{"colors":{"chart_series_1":{"light":"#123456","dark":"#123456"},"chart_series_10":{"light":"#ABCDEF","dark":"#ABCDEF"},"chart_series_others":{"light":"#80442211","dark":"#80442211"}},"shape":{"chart_ring_width":24}}""")
                     execution.update(1, mapOf("__themeRevision" to resolver.revision))
                     execution.layout()
                     assertTrue(child === container.getSubviews().single(), "$type theme refresh must preserve chart identity")
@@ -669,16 +669,16 @@ class A2UIApplierReplayTest {
     fun chartHeightUsesSurfaceDefaultAndExplicitHeightWinsRefresh() {
         replay(false, false) { execution, _ ->
             val resolver = A2UIThemeResolver()
-            resolver.patch("""{"shape":{"chartHeight":280}}""")
+            resolver.patch("""{"shape":{"chart_height":280}}""")
             execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
                 props = mapOf("width" to 320, "__theme" to resolver, "options" to mapOf("animation" to mapOf("enabled" to false))))
             val chart = assertNotNull(execution.registry.getView(1))
             assertEquals(280f, chart.flexNode.styleHeight)
-            resolver.patch("""{"shape":{"chartHeight":320}}""")
+            resolver.patch("""{"shape":{"chart_height":320}}""")
             execution.update(1, mapOf("__themeRevision" to resolver.revision))
             assertEquals(320f, chart.flexNode.styleHeight)
             execution.update(1, mapOf("height" to 180))
-            resolver.patch("""{"shape":{"chartHeight":400}}""")
+            resolver.patch("""{"shape":{"chart_height":400}}""")
             execution.update(1, mapOf("__themeRevision" to resolver.revision))
             assertEquals(180f, chart.flexNode.styleHeight)
         }

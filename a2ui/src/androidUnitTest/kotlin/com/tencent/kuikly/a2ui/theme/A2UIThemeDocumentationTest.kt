@@ -45,6 +45,21 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
+    fun shapeFieldsUseSnakeCaseAndOneFieldPerLine() {
+        val shape = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["shape"] as Map<*, *>
+        val names = Regex("^[a-z][a-z0-9_]*$")
+        assertEquals(105, shape.size)
+        for (name in shape.keys) {
+            assertTrue(names.matches(name.toString()), "Invalid shape field: $name")
+        }
+        for (json in listOf(A2UIThemeDefaults.JSON, File("../theme/tokens.json").readText())) {
+            val lines = json.substringAfter("\"shape\": {").substringBefore("  }").lines().filter { it.isNotBlank() }
+            assertEquals(shape.size, lines.size)
+            assertTrue(lines.all { it.count { char -> char == ':' } == 1 }, "Shape fields must occupy separate lines")
+        }
+    }
+
+    @Test
     fun everyBuiltInTokenHasAChineseDocumentationRow() {
         val document = File("../docs/a2ui-theme.md").readText()
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)

@@ -103,7 +103,7 @@ internal data class A2UIChartOptions(
     val showPoints: Boolean? = null,
     val stacked: Boolean = false,
     val horizontal: Boolean = false,
-    val ringWidth: Float = A2UITheme.globalResolver.shape("chartRingWidth"),
+    val ringWidth: Float = A2UITheme.globalResolver.shape("chart_ring_width"),
     val centerText: String = "",
     val animation: A2UIChartAnimationOptions = A2UIChartAnimationOptions(),
 ) {
@@ -119,7 +119,7 @@ internal data class A2UIChartOptions(
                 showPoints = options["showPoints"] as? Boolean,
                 stacked = options["stacked"] as? Boolean ?: false,
                 horizontal = options["horizontal"] as? Boolean ?: false,
-                ringWidth = (options["ringWidth"] as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f } ?: resolver.shape("chartRingWidth"),
+                ringWidth = (options["ringWidth"] as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f } ?: resolver.shape("chart_ring_width"),
                 centerText = options["centerText"] as? String ?: "",
                 animation = A2UIChartAnimationOptions.from(options["animation"]),
             )

@@ -148,6 +148,9 @@ private fun validateSections(value: Map<String, Any?>, patch: Boolean) {
         }
         require(value[section] is Map<*, *> || patch && value[section] == null) { "'$section' must be an object" }
     }
+    (value["shape"] as? Map<*, *>)?.keys?.forEach { name ->
+        require(name is String && COLOR_TOKEN.matches(name)) { "Shape fields must use snake_case: '$name'" }
+    }
     val typography = value["typography"] as? Map<*, *>
     typography?.forEach { (role, fields) ->
         require(role is String && COLOR_TOKEN.matches(role)) { "Typography roles must use snake_case: '$role'" }
@@ -190,11 +193,14 @@ private fun validateTheme(
             if (schema[path] is Number || path.startsWith("typography.")) {
                 require(value.toFloat().isFinite()) { "Theme field '$path' exceeds the renderable numeric range" }
             }
-            if (path.startsWith("shape.") && schema[path] is Number && !path.contains("Offset")) {
+            if (path.startsWith("shape.") && schema[path] is Number && !path.contains("_offset_")) {
                 require(value.toDouble() >= 0) { "Theme field '$path' cannot be negative" }
             }
-            if (path.contains("Opacity")) require(value.toDouble() in 0.0..1.0) { "Opacity '$path' must be between 0 and 1" }
-            if (path.endsWith("Weight") || path.startsWith("typography.") && path.endsWith(".weight")) {
+            if (path.contains("Opacity") || path.startsWith("shape.") && path.contains("_opacity")) {
+                require(value.toDouble() in 0.0..1.0) { "Opacity '$path' must be between 0 and 1" }
+            }
+            if (path.endsWith("Weight") || path.startsWith("shape.") && path.endsWith("_weight") ||
+                path.startsWith("typography.") && path.endsWith(".weight")) {
                 require(value.toDouble() % 100.0 == 0.0 && value.toInt() in 100..900) { "'$path' must be 100..900 in steps of 100" }
             }
             if (path.startsWith("typography.") && path.substringAfterLast('.') in listOf("size", "line_height")) {
@@ -202,7 +208,7 @@ private fun validateTheme(
             }
         }
     }
-    require(lookup("shape.tabsStyle") in listOf("underline", "segmented")) { "shape.tabsStyle must be 'underline' or 'segmented'" }
+    require(lookup("shape.tabs_style") in listOf("underline", "segmented")) { "shape.tabs_style must be 'underline' or 'segmented'" }
     val colorTokens = values.keys.filter { it.startsWith("colors.") }.map { it.split('.')[1] }.toSet()
     colorTokens.forEach { token ->
         require(COLOR_TOKEN.matches(token)) { "Invalid color token '$token'" }

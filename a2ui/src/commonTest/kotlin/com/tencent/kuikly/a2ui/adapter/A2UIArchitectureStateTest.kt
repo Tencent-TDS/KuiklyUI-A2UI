@@ -68,7 +68,7 @@ class A2UIArchitectureStateTest {
     @Test
     fun resetClearsSurfaceDesignTokenOverrides() {
         val model = A2UISurfaceModel()
-        model.theme.patch("""{"shape":{"cardCornerRadius":24}}""")
+        model.theme.patch("""{"shape":{"card_corner_radius":24}}""")
         assertEquals(1, model.theme.overrideCount)
         model.reset()
         assertEquals(0, model.theme.overrideCount)

@@ -18,6 +18,8 @@ package com.tencent.kuikly.a2ui.golden
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -26,6 +28,18 @@ import kotlin.test.assertNotEquals
 class A2UIMessageSnapshotTest {
     private fun snapshot(msg: A2UIMessage) = A2UIMessageSnapshot.render(listOf(msg))
     private fun data(value: Any?) = A2UIMessageSnapshot.renderState("data", mapOf("value" to value))
+
+    @Test
+    fun themeSnapshotPreservesSparseSnakeCaseShapeOverrides() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"shape":{"row_padding":7,"card_shadow_offset_x":-2}}""")
+        assertEquals(data(mapOf(
+            "mode" to A2UITheme.mode,
+            "overrides" to mapOf("shape" to mapOf("row_padding" to 7L, "card_shadow_offset_x" to -2L)),
+        )), data(theme))
+        theme.patch("""{"shape":null}""")
+        assertEquals(data(mapOf("mode" to A2UITheme.mode, "overrides" to emptyMap<String, Any?>())), data(theme))
+    }
 
     @Test
     fun everyMessageFieldParticipatesInSnapshot() {

@@ -20,46 +20,46 @@ class A2UIThemeTest {
     fun surfaceStoresOnlyExplicitLeaves() {
         val theme = A2UIThemeResolver()
         assertEquals(0, theme.overrideCount)
-        theme.patch("""{"shape":{"cardCornerRadius":24}}""")
+        theme.patch("""{"shape":{"card_corner_radius":24}}""")
         assertEquals(1, theme.overrideCount)
-        assertEquals(mapOf("shape" to mapOf("cardCornerRadius" to 24L)), theme.overrideSnapshot())
-        assertEquals(24f, theme.shape("cardCornerRadius"))
-        assertEquals(A2UITheme.globalResolver.shape("buttonCornerRadius"), theme.shape("buttonCornerRadius"))
+        assertEquals(mapOf("shape" to mapOf("card_corner_radius" to 24L)), theme.overrideSnapshot())
+        assertEquals(24f, theme.shape("card_corner_radius"))
+        assertEquals(A2UITheme.globalResolver.shape("button_corner_radius"), theme.shape("button_corner_radius"))
     }
 
     @Test
     fun repeatedPatchesAccumulateWithoutCopyingDefaults() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"cardCornerRadius":24}}""")
-        theme.patch("""{"shape":{"cardPadding":3}}""")
+        theme.patch("""{"shape":{"card_corner_radius":24}}""")
+        theme.patch("""{"shape":{"card_padding":3}}""")
         assertEquals(2, theme.overrideCount)
-        assertEquals(24f, theme.shape("cardCornerRadius"))
-        assertEquals(3f, theme.shape("cardPadding"))
+        assertEquals(24f, theme.shape("card_corner_radius"))
+        assertEquals(3f, theme.shape("card_padding"))
     }
 
     @Test
     fun defaultChangesRemainLiveForUnspecifiedFields() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"cardCornerRadius":24}}""")
+        theme.patch("""{"shape":{"card_corner_radius":24}}""")
         val defaults = A2UITheme.defaultThemeSnapshot().toMutableMap()
         @Suppress("UNCHECKED_CAST")
         val shape = (defaults["shape"] as Map<String, Any?>).toMutableMap()
-        shape["buttonCornerRadius"] = 19
-        shape["cardCornerRadius"] = 21
+        shape["button_corner_radius"] = 19
+        shape["card_corner_radius"] = 21
         defaults["shape"] = shape
         A2UITheme.setDefaultTheme(A2UIJsonValue.buildJsonString(defaults))
-        assertEquals(24f, theme.shape("cardCornerRadius"))
-        assertEquals(19f, theme.shape("buttonCornerRadius"))
+        assertEquals(24f, theme.shape("card_corner_radius"))
+        assertEquals(19f, theme.shape("button_corner_radius"))
         assertEquals(1, theme.overrideCount)
     }
 
     @Test
     fun nullRemovesOnlyTheRequestedOverride() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"cardCornerRadius":24,"cardPadding":3}}""")
-        theme.patch("""{"shape":{"cardCornerRadius":null}}""")
-        assertEquals(A2UITheme.globalResolver.shape("cardCornerRadius"), theme.shape("cardCornerRadius"))
-        assertEquals(3f, theme.shape("cardPadding"))
+        theme.patch("""{"shape":{"card_corner_radius":24,"card_padding":3}}""")
+        theme.patch("""{"shape":{"card_corner_radius":null}}""")
+        assertEquals(A2UITheme.globalResolver.shape("card_corner_radius"), theme.shape("card_corner_radius"))
+        assertEquals(3f, theme.shape("card_padding"))
         theme.patch("""{"shape":null}""")
         assertEquals(0, theme.overrideCount)
     }
@@ -67,8 +67,8 @@ class A2UIThemeTest {
     @Test
     fun zeroIsARealOverride() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"buttonPaddingVertical":0}}""")
-        assertEquals(0f, theme.shape("buttonPaddingVertical"))
+        theme.patch("""{"shape":{"button_padding_vertical":0}}""")
+        assertEquals(0f, theme.shape("button_padding_vertical"))
         assertEquals(1, theme.overrideCount)
     }
 
@@ -117,11 +117,11 @@ class A2UIThemeTest {
     @Test
     fun invalidPatchIsAtomic() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"cardCornerRadius":24}}""")
+        theme.patch("""{"shape":{"card_corner_radius":24}}""")
         val original = theme.overrideSnapshot()
         val revision = theme.revision
         assertFailsWith<IllegalArgumentException> {
-            theme.patch("""{"shape":{"cardCornerRadius":31,"buttonDisabledOpacity":2}}""")
+            theme.patch("""{"shape":{"card_corner_radius":31,"button_disabled_opacity":2}}""")
         }
         assertEquals(original, theme.overrideSnapshot())
         assertEquals(revision, theme.revision)
@@ -130,7 +130,7 @@ class A2UIThemeTest {
     @Test
     fun fullDefaultIsRequiredAndInvalidChangesAreAtomic() {
         val original = A2UITheme.defaultThemeSnapshot()
-        assertFailsWith<IllegalArgumentException> { A2UITheme.setDefaultTheme("""{"shape":{"cardCornerRadius":24}}""") }
+        assertFailsWith<IllegalArgumentException> { A2UITheme.setDefaultTheme("""{"shape":{"card_corner_radius":24}}""") }
         assertEquals(original, A2UITheme.defaultThemeSnapshot())
         A2UITheme.setDefaultTheme(A2UIThemeDefaults.JSON)
     }
@@ -226,7 +226,7 @@ class A2UIThemeTest {
     @Test
     fun malformedJsonIsRejectedWithoutMutation() {
         val theme = A2UIThemeResolver()
-        for (invalid in listOf("{} garbage", "{", "{\"shape\":{\"cardPadding\":1,}}", "{\"shape\":true}", "{\"shape\":{\"cardPadding\":01}}", "{\"shape\":{},\"shape\":{}}", "{\"shape\":{\"cardPadding\":{}}}")) {
+        for (invalid in listOf("{} garbage", "{", "{\"shape\":{\"card_padding\":1,}}", "{\"shape\":true}", "{\"shape\":{\"card_padding\":01}}", "{\"shape\":{},\"shape\":{}}", "{\"shape\":{\"card_padding\":{}}}")) {
             assertFailsWith<IllegalArgumentException> { theme.patch(invalid) }
             assertEquals(0, theme.overrideCount)
         }
@@ -267,10 +267,60 @@ class A2UIThemeTest {
     @Test
     fun clearDropsOverridesButNotSharedDefaults() {
         val theme = A2UIThemeResolver()
-        theme.patch("""{"shape":{"cardCornerRadius":24}}""")
+        theme.patch("""{"shape":{"card_corner_radius":24}}""")
         assertFalse(theme.overrideSnapshot().isEmpty())
         theme.clear()
         assertTrue(theme.overrideSnapshot().isEmpty())
-        assertEquals(A2UITheme.globalResolver.shape("cardCornerRadius"), theme.shape("cardCornerRadius"))
+        assertEquals(A2UITheme.globalResolver.shape("card_corner_radius"), theme.shape("card_corner_radius"))
+    }
+
+    @Test
+    fun snakeCaseShapeOverridesSupportOffsetsOpacityWeightAndTabsStyleAndCanBeRemoved() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"shape":{"card_shadow_offset_x":-2,"card_shadow_offset_y":-3,"button_disabled_opacity":0.25,"button_title_weight":600,"tabs_style":"underline"}}""")
+        assertEquals(-2f, theme.shape("card_shadow_offset_x"))
+        assertEquals(-3f, theme.shape("card_shadow_offset_y"))
+        assertEquals(0.25f, theme.shape("button_disabled_opacity"))
+        assertEquals(600f, theme.shape("button_title_weight"))
+        assertEquals("underline", theme.value("shape.tabs_style"))
+        assertEquals(5, theme.overrideCount)
+        theme.patch("""{"shape":{"card_shadow_offset_x":null,"card_shadow_offset_y":null,"button_disabled_opacity":null,"button_title_weight":null,"tabs_style":null}}""")
+        assertEquals(0, theme.overrideCount)
+        assertTrue(theme.overrideSnapshot().isEmpty())
+        for (key in listOf("card_shadow_offset_x", "card_shadow_offset_y", "button_disabled_opacity", "button_title_weight", "tabs_style")) {
+            assertEquals(A2UITheme.globalResolver.value("shape.$key"), theme.value("shape.$key"), key)
+        }
+    }
+
+    @Test
+    fun invalidShapeNamesAndValuesAreRejectedWithoutChangingOverridesOrRevision() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"shape":{"card_padding":7}}""")
+        val original = theme.overrideSnapshot()
+        val revision = theme.revision
+        for (invalid in listOf(
+            """{"shape":{"card_corner_radius":31,"cardPadding":8}}""",
+            """{"shape":{"card_corner_radius":31,"cardPadding":null}}""",
+            """{"shape":{"card_corner_radius":31,"cardPadding":{}}}""",
+            """{"shape":{"card_corner_radius":31,"button_disabled_opacity":1.1}}""",
+            """{"shape":{"card_corner_radius":31,"card_padding":-1}}""",
+            """{"shape":{"card_corner_radius":31,"button_title_weight":450}}""",
+            """{"shape":{"card_corner_radius":31,"tabs_style":"invalid"}}""",
+        )) {
+            assertFailsWith<IllegalArgumentException>(invalid) { theme.patch(invalid) }
+            assertEquals(original, theme.overrideSnapshot(), invalid)
+            assertEquals(revision, theme.revision, invalid)
+        }
+    }
+
+    @Test
+    fun defaultShapeRejectsCamelCaseWithoutChangingSnapshotOrRevision() {
+        val original = A2UITheme.defaultThemeSnapshot()
+        val revision = A2UITheme.revision
+        val invalid = A2UIThemeDefaults.JSON.replace("\"card_padding\"", "\"cardPadding\"")
+        assertNotEquals(A2UIThemeDefaults.JSON, invalid)
+        assertFailsWith<IllegalArgumentException> { A2UITheme.setDefaultTheme(invalid) }
+        assertEquals(original, A2UITheme.defaultThemeSnapshot())
+        assertEquals(revision, A2UITheme.revision)
     }
 }

@@ -18,7 +18,7 @@ class A2UITableDataTest {
 
     @Test fun surfaceOptionsResolveTokensAndDimensionsAtEachRefresh() {
         val surface = A2UIThemeResolver()
-        surface.patch("""{"shape":{"tableRowHeight":52},"colors":{"table_header_bg":{"light":"#123456","dark":"#123456"},"table_stripe_bg":{"light":"#654321","dark":"#654321"}}}""")
+        surface.patch("""{"shape":{"table_row_height":52},"colors":{"table_header_bg":{"light":"#123456","dark":"#123456"},"table_stripe_bg":{"light":"#654321","dark":"#654321"}}}""")
         val source = mapOf("striped" to true)
         val first = A2UITableOptions.from(source, surface)
         assertEquals(52f, first.rowHeight)

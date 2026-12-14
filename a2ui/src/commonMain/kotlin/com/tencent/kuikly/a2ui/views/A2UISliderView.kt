@@ -158,8 +158,8 @@ internal class A2UISliderAttr : ComposeAttr() {
     internal var progressColor: Color by observable(A2UIRenderValues.toColor(A2UITheme.globalResolver.color("brand_primary")))
     internal var trackColor: Color by observable(A2UIRenderValues.toColor(A2UITheme.globalResolver.color("slider_track")))
     internal var thumbColor: Color by observable(A2UIRenderValues.toColor(A2UITheme.globalResolver.color("slider_thumb")))
-    internal var trackThickness: Float by observable(A2UITheme.globalResolver.shape("sliderTrackThickness"))
-    internal var thumbSize: Size by observable(A2UITheme.globalResolver.shape("sliderThumbSize").let { Size(it, it) })
+    internal var trackThickness: Float by observable(A2UITheme.globalResolver.shape("slider_track_thickness"))
+    internal var thumbSize: Size by observable(A2UITheme.globalResolver.shape("slider_thumb_size").let { Size(it, it) })
     internal var currentProgress: Float by observable(0f)
     internal var directionHorizontal: Boolean = true
     internal var enableGlassEffect: Boolean by observable(false)

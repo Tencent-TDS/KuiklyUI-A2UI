@@ -187,7 +187,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
                 width(ctx.columnWidths[index]); height(cellHeight)
                 padding(ctx.options.cellPadding)
                 justifyContentCenter()
-                border(Border(if (ctx.options.bordered) A2UIRenderValues.theme(ctx.visualProps).shape("tableBorderWidth") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", ctx.visualProps)))
+                border(Border(if (ctx.options.bordered) A2UIRenderValues.theme(ctx.visualProps).shape("table_border_width") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", ctx.visualProps)))
                 touchEnable(false)
             }
         }
@@ -226,7 +226,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
             cell.attr {
                 height(if (isHeader) currentOptions.headerHeight else currentOptions.rowHeight)
                 padding(currentOptions.cellPadding)
-                border(Border(if (currentOptions.bordered) resolver.shape("tableBorderWidth") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", props)))
+                border(Border(if (currentOptions.bordered) resolver.shape("table_border_width") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", props)))
             }
         }
         rowViews.forEachIndexed { index, holder ->

@@ -234,7 +234,7 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
                 if (node.props?.containsKey("margin") != true) props.remove("margin")
                 if (componentType == "CheckBox" && node.props?.containsKey("marginRight") == true &&
                     "marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                    props["marginRight"] = theme.shape("checkBoxLabelGap")
+                    props["marginRight"] = theme.shape("check_box_label_gap")
                 }
                 if (componentType == "Button") {
                     val disabled = node.props?.get("__disabled") == true
@@ -324,7 +324,7 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
         val parentId = owner?.let { childToParentCache[it] ?: getOriginalParentId(it) }
         val parentType = parentId?.let { idToOriginalDef[getOriginalComponentId(it)]?.get("component") }
         val margin = if (explicit != null) resolveThemeProperty("margin", explicit, owner)
-            else if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leafMargin")
+            else if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leaf_margin")
         return mapOf("margin" to margin, "__theme" to theme)
     }
     return mapOf("__theme" to theme)

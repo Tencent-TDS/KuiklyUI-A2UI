@@ -311,7 +311,7 @@ class A2UIProjectionArchitectureTest {
     @Test
     fun originalChoiceTabsButtonAndInputShapeFieldsDriveTheirActualProperties() {
         val f = Fixture()
-        f.model.theme.patch("""{"shape":{"choiceChipCornerRadius":9,"choiceChipPaddingVertical":7,"choiceChipPaddingHorizontal":14,"choiceChipTitleSize":12,"choiceChipTitleLineHeight":18,"choiceChipTitleWeight":600,"choiceChipGap":11,"tabsHeight":40,"tabsTrackPadding":4,"tabsTrackCornerRadius":10,"tabsPillCornerRadius":8,"tabsTitleSize":13,"tabsTitleWeight":500,"tabsTitleLineHeight":22,"textFieldCornerRadius":12,"textFieldMinHeight":41,"textFieldPaddingVertical":10,"textFieldPaddingHorizontal":15,"textFieldBorderWidth":2,"buttonTitleSize":14,"buttonTitleLineHeight":21,"buttonTitleWeight":600}}""")
+        f.model.theme.patch("""{"shape":{"choice_chip_corner_radius":9,"choice_chip_padding_vertical":7,"choice_chip_padding_horizontal":14,"choice_chip_title_size":12,"choice_chip_title_line_height":18,"choice_chip_title_weight":600,"choice_chip_gap":11,"tabs_height":40,"tabs_track_padding":4,"tabs_track_corner_radius":10,"tabs_pill_corner_radius":8,"tabs_title_size":13,"tabs_title_weight":500,"tabs_title_line_height":22,"text_field_corner_radius":12,"text_field_min_height":41,"text_field_padding_vertical":10,"text_field_padding_horizontal":15,"text_field_border_width":2,"button_title_size":14,"button_title_line_height":21,"button_title_weight":600}}""")
         val chip = f.projection.buildChoiceChipProps(true)
         assertEquals("9.0", chip["borderRadius"])
         assertEquals(7f, chip["paddingTop"])
@@ -361,7 +361,7 @@ class A2UIProjectionArchitectureTest {
             A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = f.model.surfaceId, tag = 2, viewName = "KRView", props = mapOf("__disabled" to true, "opacity" to 0.25f, "touchEnable" to 0)),
             A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = f.model.surfaceId, tag = 3, viewName = "KRView", props = mapOf("height" to 0, "opacity" to 0, "minHeight" to 0)),
         )))
-        f.model.theme.patch("""{"shape":{"cardShadowOpacityLight":0,"cardShadowOpacityDark":0,"buttonDisabledOpacity":0.2}}""")
+        f.model.theme.patch("""{"shape":{"card_shadow_opacity_light":0,"card_shadow_opacity_dark":0,"button_disabled_opacity":0.2}}""")
         val updates = f.projection.refreshTheme().associateBy { it.tag }
         assertTrue(updates[1]?.props?.containsKey("boxShadow") == true)
         assertNull(updates[1]?.props?.get("boxShadow"))
@@ -412,7 +412,7 @@ class A2UIProjectionArchitectureTest {
     fun chartHeightFollowsSurfaceThemeAndRetainsExplicitHeightAcrossRefresh() {
         val f = Fixture()
         f.model.surfaceId = "chart-theme"
-        f.model.theme.patch("""{"shape":{"chartHeight":300}}""")
+        f.model.theme.patch("""{"shape":{"chart_height":300}}""")
         val plain = mapOf<String, Any?>("id" to "chart", "component" to "Chart")
         val explicit = mapOf<String, Any?>("id" to "explicit", "component" to "Chart", "styles" to mapOf("height" to 180))
         assertEquals(300f, f.projection.planProperties("Chart", plain).props["height"])
@@ -425,7 +425,7 @@ class A2UIProjectionArchitectureTest {
             A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = f.model.surfaceId, tag = 1, viewName = "Chart", props = mapOf("height" to 300f)),
             A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = f.model.surfaceId, tag = 2, viewName = "Chart", props = mapOf("height" to 180)),
         )))
-        f.model.theme.patch("""{"shape":{"chartHeight":360}}""")
+        f.model.theme.patch("""{"shape":{"chart_height":360}}""")
         val updates = f.projection.refreshTheme().associateBy { it.tag }
         assertEquals(360f, updates[1]?.props?.get("height"))
         assertEquals(180, updates[2]?.props?.get("height"))

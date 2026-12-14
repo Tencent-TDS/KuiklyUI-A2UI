@@ -57,13 +57,13 @@ internal fun A2UIComponentProjection.buildChoiceChipProps(isSelected: Boolean): 
         )
 
         props["__theme"] = theme
-        props["borderRadius"] = theme.shape("choiceChipCornerRadius").toString()
-        props["paddingLeft"] = theme.shape("choiceChipPaddingHorizontal")
-        props["paddingRight"] = theme.shape("choiceChipPaddingHorizontal")
-        props["paddingTop"] = theme.shape("choiceChipPaddingVertical")
-        props["paddingBottom"] = theme.shape("choiceChipPaddingVertical")
-        props["marginRight"] = theme.shape("choiceChipGap")
-        props["marginBottom"] = theme.shape("choiceChipGap")
+        props["borderRadius"] = theme.shape("choice_chip_corner_radius").toString()
+        props["paddingLeft"] = theme.shape("choice_chip_padding_horizontal")
+        props["paddingRight"] = theme.shape("choice_chip_padding_horizontal")
+        props["paddingTop"] = theme.shape("choice_chip_padding_vertical")
+        props["paddingBottom"] = theme.shape("choice_chip_padding_vertical")
+        props["marginRight"] = theme.shape("choice_chip_gap")
+        props["marginBottom"] = theme.shape("choice_chip_gap")
         props["backgroundColor"] = theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_bg")
         props["border"] = themeBorder(if (isSelected) "basic_transparent" else "choice_unselected_border", if (isSelected) 0f else 1f)
         normalizeColorFieldsInPlace(props)
@@ -77,9 +77,9 @@ internal fun A2UIComponentProjection.buildChoiceChipProps(isSelected: Boolean): 
 internal fun A2UIComponentProjection.buildChoiceChipTextProps(label: String, isSelected: Boolean): MutableMap<String, Any?> {
         val props = (textThemeProps("body") + mapOf(
             "text" to label,
-            "fontSize" to theme.shape("choiceChipTitleSize"),
-            "lineHeight" to theme.shape("choiceChipTitleLineHeight"),
-            "fontWeight" to theme.shape("choiceChipTitleWeight").toInt().toString(),
+            "fontSize" to theme.shape("choice_chip_title_size"),
+            "lineHeight" to theme.shape("choice_chip_title_line_height"),
+            "fontWeight" to theme.shape("choice_chip_title_weight").toInt().toString(),
             "color" to theme.color(if (isSelected) "choice_selected_title" else "choice_unselected_title")
         )).toMutableMap()
         normalizeColorFieldsInPlace(props)
@@ -94,10 +94,10 @@ internal fun A2UIComponentProjection.buildCheckboxOptionRowProps(isSelected: Boo
         return mutableMapOf(
             "flexDirection" to "row",
             "alignItems" to "center",
-            "paddingTop" to theme.shape("textFieldPaddingVertical"),
-            "paddingBottom" to theme.shape("textFieldPaddingVertical"),
-            "paddingLeft" to theme.shape("checkBoxLabelGap"),
-            "paddingRight" to theme.shape("checkBoxLabelGap"),
+            "paddingTop" to theme.shape("text_field_padding_vertical"),
+            "paddingBottom" to theme.shape("text_field_padding_vertical"),
+            "paddingLeft" to theme.shape("check_box_label_gap"),
+            "paddingRight" to theme.shape("check_box_label_gap"),
             "alignSelf" to "stretch",
             "__theme" to theme,
             "touchEnable" to 1
@@ -140,18 +140,18 @@ internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: Stri
                 if (displayStyle == "checkbox") {
                     mutableMapOf(
                         "height" to Float.NaN,
-                        "paddingTop" to theme.shape("textFieldPaddingVertical"),
-                        "paddingBottom" to theme.shape("textFieldPaddingVertical"),
+                        "paddingTop" to theme.shape("text_field_padding_vertical"),
+                        "paddingBottom" to theme.shape("text_field_padding_vertical"),
                         "opacity" to 1f,
                         "overflow" to "visible"
                     )
                 } else {
                     mutableMapOf(
                         "height" to Float.NaN,
-                        "paddingTop" to theme.shape("choiceChipPaddingVertical"),
-                        "paddingBottom" to theme.shape("choiceChipPaddingVertical"),
-                        "marginBottom" to theme.shape("choiceChipGap"),
-                        "marginRight" to theme.shape("choiceChipGap"),
+                        "paddingTop" to theme.shape("choice_chip_padding_vertical"),
+                        "paddingBottom" to theme.shape("choice_chip_padding_vertical"),
+                        "marginBottom" to theme.shape("choice_chip_gap"),
+                        "marginRight" to theme.shape("choice_chip_gap"),
                         "opacity" to 1f,
                         "overflow" to "visible"
                     )
@@ -346,17 +346,17 @@ internal fun A2UIComponentProjection.getChoicePickerBindingPath(componentId: Str
      * has a *defined* width — a content-sized (auto-width) header collapses the bar
      * to 0px wide. `flex: 1` gives the header a defined width.
      */
-internal fun A2UIComponentProjection.segmentedTabs(): Boolean = theme.value("shape.tabsStyle") == "segmented"
+internal fun A2UIComponentProjection.segmentedTabs(): Boolean = theme.value("shape.tabs_style") == "segmented"
 
 internal fun A2UIComponentProjection.buildTabTrackProps(): Map<String, Any?> = withNormalizedColors(mapOf(
     "__theme" to theme,
     "flexDirection" to "row",
     "alignSelf" to "stretch",
     "alignItems" to "center",
-    "height" to if (segmentedTabs()) theme.shape("tabsHeight") else Float.NaN,
+    "height" to if (segmentedTabs()) theme.shape("tabs_height") else Float.NaN,
     "backgroundColor" to theme.color(if (segmentedTabs()) "tabs_track" else "basic_transparent"),
-    "borderRadius" to if (segmentedTabs()) theme.shape("tabsTrackCornerRadius").toString() else "0",
-    "padding" to if (segmentedTabs()) theme.shape("tabsTrackPadding") else 0f,
+    "borderRadius" to if (segmentedTabs()) theme.shape("tabs_track_corner_radius").toString() else "0",
+    "padding" to if (segmentedTabs()) theme.shape("tabs_track_padding") else 0f,
     "gap" to 0f
 ))
 
@@ -367,12 +367,12 @@ internal fun A2UIComponentProjection.buildTabHeaderProps(isSelected: Boolean = f
             "flexDirection" to "column",
             "alignItems" to "center",
             "justifyContent" to "center",
-            "height" to if (segmentedTabs()) (theme.shape("tabsHeight") - 2 * theme.shape("tabsTrackPadding")).coerceAtLeast(0f) else Float.NaN,
-            "paddingLeft" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingHorizontal"),
-            "paddingRight" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingHorizontal"),
-            "paddingTop" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingTop"),
-            "paddingBottom" to if (segmentedTabs()) 0f else theme.shape("tabsHeaderPaddingBottom"),
-            "borderRadius" to if (segmentedTabs()) theme.shape("tabsPillCornerRadius").toString() else "0",
+            "height" to if (segmentedTabs()) (theme.shape("tabs_height") - 2 * theme.shape("tabs_track_padding")).coerceAtLeast(0f) else Float.NaN,
+            "paddingLeft" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_horizontal"),
+            "paddingRight" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_horizontal"),
+            "paddingTop" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_top"),
+            "paddingBottom" to if (segmentedTabs()) 0f else theme.shape("tabs_header_padding_bottom"),
+            "borderRadius" to if (segmentedTabs()) theme.shape("tabs_pill_corner_radius").toString() else "0",
             "backgroundColor" to theme.color(if (segmentedTabs() && isSelected) "tabs_selected_bg" else "basic_transparent"),
             "touchEnable" to 1
         ))
@@ -389,8 +389,8 @@ internal fun A2UIComponentProjection.buildTabUnderlineProps(isSelected: Boolean)
         return withNormalizedColors(mapOf(
             "__theme" to theme,
             "alignSelf" to "stretch",
-            "marginTop" to if (segmentedTabs()) 0f else theme.shape("tabsIndicatorSpacing"),
-            "height" to if (segmentedTabs()) 0f else theme.shape("tabsIndicatorHeight"),
+            "marginTop" to if (segmentedTabs()) 0f else theme.shape("tabs_indicator_spacing"),
+            "height" to if (segmentedTabs()) 0f else theme.shape("tabs_indicator_height"),
             "backgroundColor" to theme.color(if (isSelected && !segmentedTabs()) "brand_primary" else "basic_transparent")
         ))
     }
@@ -401,9 +401,9 @@ internal fun A2UIComponentProjection.buildTabUnderlineProps(isSelected: Boolean)
 internal fun A2UIComponentProjection.buildTabHeaderTextProps(title: String, isSelected: Boolean): Map<String, Any?> {
         return withNormalizedColors(textThemeProps("body") + mapOf(
             "text" to title,
-            "fontSize" to theme.shape("tabsTitleSize"),
-            "lineHeight" to theme.shape("tabsTitleLineHeight"),
-            "fontWeight" to theme.shape("tabsTitleWeight").toInt().toString(),
+            "fontSize" to theme.shape("tabs_title_size"),
+            "lineHeight" to theme.shape("tabs_title_line_height"),
+            "fontWeight" to theme.shape("tabs_title_weight").toInt().toString(),
             "color" to theme.color(if (isSelected) "tabs_selected_title" else "tabs_unselected_title")
         ))
     }
@@ -484,20 +484,20 @@ internal fun A2UIComponentProjection.getTabsIdForHeaderTag(headerTag: Int): Stri
 
 internal fun A2UIComponentProjection.modalBackdropThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
     "__theme" to theme, "backgroundColor" to theme.color("modal_scrim"),
-    "paddingLeft" to theme.shape("modalOuterPadding"), "paddingRight" to theme.shape("modalOuterPadding")
+    "paddingLeft" to theme.shape("modal_outer_padding"), "paddingRight" to theme.shape("modal_outer_padding")
 ))
 
 internal fun A2UIComponentProjection.modalDialogThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "backgroundColor" to theme.color("basic_bg_primary"), "borderRadius" to theme.shape("modalRadius").toString(),
-    "paddingLeft" to theme.shape("modalPadding"), "paddingRight" to theme.shape("modalPadding"),
-    "paddingTop" to theme.shape("modalHeaderPadding"), "paddingBottom" to theme.shape("modalPadding"),
-    "minHeight" to theme.shape("modalMinHeight")
+    "__theme" to theme, "backgroundColor" to theme.color("basic_bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
+    "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
+    "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
+    "minHeight" to theme.shape("modal_min_height")
 ))
 
 internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "fontSize" to theme.shape("modalCloseSize"), "color" to theme.color("basic_text_secondary"),
-    "paddingLeft" to theme.shape("modalClosePaddingLeft"), "paddingRight" to theme.shape("modalClosePadding"),
-    "paddingTop" to theme.shape("modalClosePadding"), "paddingBottom" to theme.shape("modalClosePadding")
+    "__theme" to theme, "fontSize" to theme.shape("modal_close_size"), "color" to theme.color("basic_text_secondary"),
+    "paddingLeft" to theme.shape("modal_close_padding_left"), "paddingRight" to theme.shape("modal_close_padding"),
+    "paddingTop" to theme.shape("modal_close_padding"), "paddingBottom" to theme.shape("modal_close_padding")
 ))
 
     // region Modal
@@ -810,7 +810,7 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
 
             // The checkbox itself
             if ("marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                mutableProps["marginRight"] = theme.shape("checkBoxLabelGap")
+                mutableProps["marginRight"] = theme.shape("check_box_label_gap")
             }
             messages.add(A2UIMessage(
                 type = A2UIMessageType.CREATE_COMPONENT,

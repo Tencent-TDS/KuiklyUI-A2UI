@@ -164,16 +164,16 @@ internal fun A2UIComponentProjection.textThemeProps(role: String): Map<String, A
 }
 
 internal fun A2UIComponentProjection.fieldLabelThemeProps(text: String): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("field_label") + mapOf("text" to text, "marginBottom" to theme.shape("fieldLabelGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("field_label") + mapOf("text" to text, "marginBottom" to theme.shape("field_label_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.errorThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("field_hint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("fieldHintGap"), "marginTop" to theme.shape("fieldHintGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("field_hint") + mapOf("color" to theme.color("basic_function_red"), "marginLeft" to theme.shape("field_hint_gap"), "marginTop" to theme.shape("field_hint_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.choiceIconThemeProps(selected: Boolean): Map<String, Any?> =
-    withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("checkBoxSize"), "color" to theme.color(if (selected) "choice_selected_bg" else "choice_unselected_border"), "marginRight" to theme.shape("checkBoxLabelGap")))
+    withNormalizedColors(mapOf("__theme" to theme, "fontSize" to theme.shape("check_box_size"), "color" to theme.color(if (selected) "choice_selected_bg" else "choice_unselected_border"), "marginRight" to theme.shape("check_box_label_gap")))
 
 internal fun A2UIComponentProjection.choiceSearchThemeProps(): Map<String, Any?> =
-    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("textFieldMinHeight"), "borderRadius" to theme.shape("textFieldCornerRadius").toString(), "border" to themeBorder("input_border"), "backgroundColor" to theme.color("input_bg"), "placeholderColor" to theme.color("basic_text_tertiary"), "paddingLeft" to theme.shape("textFieldPaddingHorizontal"), "paddingRight" to theme.shape("textFieldPaddingHorizontal"), "paddingTop" to theme.shape("textFieldPaddingVertical"), "paddingBottom" to theme.shape("textFieldPaddingVertical"), "marginBottom" to theme.shape("choiceChipGap"), "alignSelf" to "stretch"))
+    withNormalizedColors(textThemeProps("input") + mapOf("__theme" to theme, "minHeight" to theme.shape("text_field_min_height"), "borderRadius" to theme.shape("text_field_corner_radius").toString(), "border" to themeBorder("input_border"), "backgroundColor" to theme.color("input_bg"), "placeholderColor" to theme.color("basic_text_tertiary"), "paddingLeft" to theme.shape("text_field_padding_horizontal"), "paddingRight" to theme.shape("text_field_padding_horizontal"), "paddingTop" to theme.shape("text_field_padding_vertical"), "paddingBottom" to theme.shape("text_field_padding_vertical"), "marginBottom" to theme.shape("choice_chip_gap"), "alignSelf" to "stretch"))
 
 internal fun A2UIComponentProjection.themeColorWithOpacity(token: String, opacity: Float): String {
     val hex = theme.color(token).removePrefix("#")
@@ -229,7 +229,7 @@ private fun inputRemovesDefaultStretch(componentType: String, definition: Map<St
 internal fun A2UIComponentProjection.buttonOpacity(definition: Map<String, Any?>, disabled: Boolean, componentId: String?): Float {
     val value = (definition["styles"] as? Map<*, *>)?.get("opacity") ?: definition["opacity"]
     val base = (resolveValue(value, componentId) as? Number)?.toFloat() ?: 1f
-    return base * if (disabled) theme.shape("buttonDisabledOpacity") else 1f
+    return base * if (disabled) theme.shape("button_disabled_opacity") else 1f
 }
 
 internal fun A2UIComponentProjection.buttonTitleColor(variant: String): String = theme.color(when (variant) {
@@ -255,23 +255,23 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
     val parentType = parent?.get("component") as? String
     props["backgroundColor"] = if (parentType == "Button") "#00000000" else theme.color("basic_bg_primary")
     if (componentType !in setOf("Row", "Column", "List", "Tabs", "Modal")) {
-        props["margin"] = if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leafMargin")
+        props["margin"] = if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leaf_margin")
     }
     when (componentType) {
         "Row", "Column", "List" -> {
-            props["gap"] = theme.shape(if (componentType == "List") "listItemGap" else "${componentType.lowercase()}Gap")
-            props["padding"] = theme.shape("${componentType.lowercase()}Padding")
+            props["gap"] = theme.shape(if (componentType == "List") "list_item_gap" else "${componentType.lowercase()}_gap")
+            props["padding"] = theme.shape("${componentType.lowercase()}_padding")
         }
         "Card" -> {
             props["flexDirection"] = "column"
             props["alignSelf"] = "stretch"
-            props["borderRadius"] = theme.shape("cardCornerRadius").toString()
-            props["padding"] = theme.shape("cardPadding")
-            props["gap"] = theme.shape("cardContentSpacing")
+            props["borderRadius"] = theme.shape("card_corner_radius").toString()
+            props["padding"] = theme.shape("card_padding")
+            props["gap"] = theme.shape("card_content_spacing")
             props["backgroundColor"] = theme.color("basic_bg_primary")
-            props["border"] = themeBorder("card_border", theme.shape("cardBorderWidth"))
-            val opacity = theme.shape(if (com.tencent.kuikly.a2ui.theme.A2UITheme.mode == "dark") "cardShadowOpacityDark" else "cardShadowOpacityLight")
-            props["boxShadow"] = if (opacity == 0f) null else "${theme.shape("cardShadowOffsetX")} ${theme.shape("cardShadowOffsetY")} ${theme.shape("cardShadowRadius")} ${hexToKuiklyColor(themeColorWithOpacity("card_shadow", opacity))} 0"
+            props["border"] = themeBorder("card_border", theme.shape("card_border_width"))
+            val opacity = theme.shape(if (com.tencent.kuikly.a2ui.theme.A2UITheme.mode == "dark") "card_shadow_opacity_dark" else "card_shadow_opacity_light")
+            props["boxShadow"] = if (opacity == 0f) null else "${theme.shape("card_shadow_offset_x")} ${theme.shape("card_shadow_offset_y")} ${theme.shape("card_shadow_radius")} ${hexToKuiklyColor(themeColorWithOpacity("card_shadow", opacity))} 0"
             props["wrapperBoxShadowView"] = if (opacity == 0f) null else 1
             if (renderedId != null && !childToParentCache.containsKey(renderedId) && !instanceScopePath.containsKey(renderedId)) props["margin"] = 0f
         }
@@ -279,19 +279,19 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             val role = textThemeRole(definition["variant"] as? String ?: "body")
             props.putAll(textThemeProps(role))
             if (parentType == "Button") {
-                props["fontSize"] = theme.shape("buttonTitleSize")
-                props["lineHeight"] = theme.shape("buttonTitleLineHeight")
-                props["fontWeight"] = theme.shape("buttonTitleWeight").toInt().toString()
+                props["fontSize"] = theme.shape("button_title_size")
+                props["lineHeight"] = theme.shape("button_title_line_height")
+                props["fontWeight"] = theme.shape("button_title_weight").toInt().toString()
                 props["color"] = buttonTitleColor(parent?.get("variant") as? String ?: "default")
             }
         }
         "Button" -> {
             val variant = definition["variant"] as? String ?: "default"
-            props["borderRadius"] = theme.shape("buttonCornerRadius").toString()
-            props["paddingTop"] = theme.shape("buttonPaddingVertical")
-            props["paddingBottom"] = theme.shape("buttonPaddingVertical")
-            props["paddingLeft"] = theme.shape("buttonPaddingHorizontal")
-            props["paddingRight"] = theme.shape("buttonPaddingHorizontal")
+            props["borderRadius"] = theme.shape("button_corner_radius").toString()
+            props["paddingTop"] = theme.shape("button_padding_vertical")
+            props["paddingBottom"] = theme.shape("button_padding_vertical")
+            props["paddingLeft"] = theme.shape("button_padding_horizontal")
+            props["paddingRight"] = theme.shape("button_padding_horizontal")
             props.remove("minHeight")
             props["backgroundColor"] = theme.color(when (variant) {
                 "primary" -> "button_primary"
@@ -300,108 +300,108 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             })
             props.remove("borderWidth")
             props.remove("borderColor")
-            props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "basic_transparent", if (variant == "default") theme.shape("buttonBorderWidth") else 0f)
+            props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "basic_transparent", if (variant == "default") theme.shape("button_border_width") else 0f)
         }
         "Divider" -> {
             props["backgroundColor"] = theme.color("basic_divider_default")
             props["margin"] = 0f
             if ((definition["axis"] as? String ?: "horizontal") == "horizontal") {
-                props["height"] = theme.shape("dividerThickness")
-                props["marginTop"] = theme.shape("dividerMargin")
-                props["marginBottom"] = theme.shape("dividerMargin")
+                props["height"] = theme.shape("divider_thickness")
+                props["marginTop"] = theme.shape("divider_margin")
+                props["marginBottom"] = theme.shape("divider_margin")
             } else {
-                props["width"] = theme.shape("dividerThickness")
-                props["height"] = theme.shape("dividerVerticalFallbackHeight")
-                props["marginLeft"] = theme.shape("dividerMargin")
-                props["marginRight"] = theme.shape("dividerMargin")
+                props["width"] = theme.shape("divider_thickness")
+                props["height"] = theme.shape("divider_vertical_fallback_height")
+                props["marginLeft"] = theme.shape("divider_margin")
+                props["marginRight"] = theme.shape("divider_margin")
             }
         }
         "TextField" -> {
             props.putAll(textThemeProps("input"))
             props["placeholderColor"] = theme.color("basic_text_tertiary")
             props["backgroundColor"] = theme.color("input_bg")
-            props["border"] = themeBorder("input_border", theme.shape("textFieldBorderWidth"))
+            props["border"] = themeBorder("input_border", theme.shape("text_field_border_width"))
             if (definition["variant"] == "longText") {
-                props["borderRadius"] = theme.shape("textFieldLongCornerRadius").toString()
-                props["minHeight"] = theme.shape("textFieldLongMinHeight")
-                props["height"] = theme.shape("textFieldLongHeight")
-                props["padding"] = theme.shape("textFieldLongPadding")
+                props["borderRadius"] = theme.shape("text_field_long_corner_radius").toString()
+                props["minHeight"] = theme.shape("text_field_long_min_height")
+                props["height"] = theme.shape("text_field_long_height")
+                props["padding"] = theme.shape("text_field_long_padding")
             } else {
-                props["borderRadius"] = theme.shape("textFieldCornerRadius").toString()
-                props["minHeight"] = theme.shape("textFieldMinHeight")
-                props["paddingLeft"] = theme.shape("textFieldPaddingHorizontal")
-                props["paddingRight"] = theme.shape("textFieldPaddingHorizontal")
-                props["paddingTop"] = theme.shape("textFieldPaddingVertical")
-                props["paddingBottom"] = theme.shape("textFieldPaddingVertical")
+                props["borderRadius"] = theme.shape("text_field_corner_radius").toString()
+                props["minHeight"] = theme.shape("text_field_min_height")
+                props["paddingLeft"] = theme.shape("text_field_padding_horizontal")
+                props["paddingRight"] = theme.shape("text_field_padding_horizontal")
+                props["paddingTop"] = theme.shape("text_field_padding_vertical")
+                props["paddingBottom"] = theme.shape("text_field_padding_vertical")
             }
         }
         "DateTimeInput" -> {
             props.putAll(textThemeProps("input"))
             props["backgroundColor"] = theme.color("input_bg")
-            props["border"] = themeBorder("input_border", theme.shape("textFieldBorderWidth"))
-            props["borderRadius"] = theme.shape("textFieldCornerRadius").toString()
-            props["height"] = theme.shape("textFieldMinHeight")
-            props["paddingLeft"] = theme.shape("textFieldPaddingHorizontal")
-            props["paddingRight"] = theme.shape("textFieldPaddingHorizontal")
-            props["paddingTop"] = theme.shape("textFieldPaddingVertical")
-            props["paddingBottom"] = theme.shape("textFieldPaddingVertical")
+            props["border"] = themeBorder("input_border", theme.shape("text_field_border_width"))
+            props["borderRadius"] = theme.shape("text_field_corner_radius").toString()
+            props["height"] = theme.shape("text_field_min_height")
+            props["paddingLeft"] = theme.shape("text_field_padding_horizontal")
+            props["paddingRight"] = theme.shape("text_field_padding_horizontal")
+            props["paddingTop"] = theme.shape("text_field_padding_vertical")
+            props["paddingBottom"] = theme.shape("text_field_padding_vertical")
         }
         "CheckBox" -> {
-            props["width"] = theme.shape("checkBoxSize")
-            props["height"] = theme.shape("checkBoxSize")
+            props["width"] = theme.shape("check_box_size")
+            props["height"] = theme.shape("check_box_size")
             props["checkedColor"] = theme.color("brand_primary")
             props["uncheckedColor"] = theme.color("checkbox_off")
             props["checkMarkColor"] = theme.color("button_primary_title")
-            props["checkBoxSize"] = theme.shape("checkBoxSize")
-            props["checkBoxCornerRadius"] = theme.shape("checkBoxCornerRadius")
-            props["checkBoxBorderWidth"] = theme.shape("checkBoxBorderWidth")
+            props["checkBoxSize"] = theme.shape("check_box_size")
+            props["checkBoxCornerRadius"] = theme.shape("check_box_corner_radius")
+            props["checkBoxBorderWidth"] = theme.shape("check_box_border_width")
         }
         "Icon" -> {
-            props["width"] = theme.shape("iconSize")
-            if (A2UIComponentMapper.isIconRenderedAsImage()) props["height"] = theme.shape("iconSize")
-            else props["fontSize"] = theme.shape("iconGlyphSize")
+            props["width"] = theme.shape("icon_size")
+            if (A2UIComponentMapper.isIconRenderedAsImage()) props["height"] = theme.shape("icon_size")
+            else props["fontSize"] = theme.shape("icon_glyph_size")
             props["color"] = if (parentType == "Button") buttonTitleColor(parent?.get("variant") as? String ?: "default") else theme.color("basic_text_secondary")
         }
         "Image" -> {
             val variant = definition["variant"] as? String ?: "mediumFeature"
-            props["borderRadius"] = theme.shape(if (variant == "avatar") "imageAvatarCornerRadius" else "imageCornerRadius").toString()
+            props["borderRadius"] = theme.shape(if (variant == "avatar") "image_avatar_corner_radius" else "image_corner_radius").toString()
             when {
                 variant == "avatar" || variant == "icon" -> {
-                    val size = theme.shape(if (variant == "avatar") "imageAvatarSize" else "iconSize")
+                    val size = theme.shape(if (variant == "avatar") "image_avatar_size" else "icon_size")
                     props["width"] = size
                     props["height"] = size
                     if (variant == "icon") props["margin"] = 0f
                 }
                 parentType == "Row" -> {
-                    val size = theme.shape(if (variant == "largeFeature") "imageLargeRowSize" else "imageRowSize")
+                    val size = theme.shape(if (variant == "largeFeature") "image_large_row_size" else "image_row_size")
                     props["width"] = size
                     props["height"] = size
                 }
                 variant == "smallFeature" -> {
-                    props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageSmallMaxWidth")
-                    props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageSmallMaxHeight")
+                    props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_small_max_width")
+                    props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_small_max_height")
                 }
-                variant == "largeFeature" -> props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageLargeMaxHeight")
-                variant == "header" -> props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageHeaderMaxHeight")
+                variant == "largeFeature" -> props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_large_max_height")
+                variant == "header" -> props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_header_max_height")
                 else -> {
-                    props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageMediumMaxWidth")
-                    props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageMediumMaxHeight")
+                    props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_medium_max_width")
+                    props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_medium_max_height")
                 }
             }
         }
         "Slider" -> {
-            props["height"] = theme.shape("sliderHeight")
+            props["height"] = theme.shape("slider_height")
             props["progressColor"] = theme.color("brand_primary")
             props["trackColor"] = theme.color("slider_track")
             props["thumbColor"] = theme.color("slider_thumb")
         }
-        "Chart" -> props["height"] = theme.shape("chartHeight")
+        "Chart" -> props["height"] = theme.shape("chart_height")
         "Video" -> {
-            props["height"] = theme.shape("videoHeight")
+            props["height"] = theme.shape("video_height")
             props["backgroundColor"] = theme.color("basic_bg_primary")
         }
         "AudioPlayer" -> {
-            props["height"] = theme.shape("audioHeight")
+            props["height"] = theme.shape("audio_height")
             props["backgroundColor"] = theme.color("basic_bg_primary")
             props["color"] = theme.color("basic_text_primary")
         }
@@ -555,15 +555,15 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 val axis = compMap["axis"] as? String ?: "horizontal"
                 props["backgroundColor"] = theme.color("basic_divider_default")
                 if (axis == "horizontal") {
-                    props["height"] = theme.shape("dividerThickness")
+                    props["height"] = theme.shape("divider_thickness")
                     props["alignSelf"] = "stretch"
-                    props["marginTop"] = theme.shape("dividerMargin")
-                    props["marginBottom"] = theme.shape("dividerMargin")
+                    props["marginTop"] = theme.shape("divider_margin")
+                    props["marginBottom"] = theme.shape("divider_margin")
                 } else {
-                    props["width"] = theme.shape("dividerThickness")
-                    props["height"] = theme.shape("dividerVerticalFallbackHeight")
-                    props["marginLeft"] = theme.shape("dividerMargin")
-                    props["marginRight"] = theme.shape("dividerMargin")
+                    props["width"] = theme.shape("divider_thickness")
+                    props["height"] = theme.shape("divider_vertical_fallback_height")
+                    props["marginLeft"] = theme.shape("divider_margin")
+                    props["marginRight"] = theme.shape("divider_margin")
                     // Marker consumed by A2UIApplier: after the initial layout, resize the
                     // divider's height to match the parent Row's actual height so it truly
                     // "spans the height of the container" for tall siblings (images, etc.).
@@ -610,21 +610,21 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
 
                 when (variant) {
                     "icon" -> {
-                                props["height"] = theme.shape("iconSize")
+                                props["height"] = theme.shape("icon_size")
                         props["margin"] = 0 // Icon-sized images don't need margin
                     }
                     "avatar" -> {
-                        props["width"] = theme.shape("imageAvatarSize")
-                        props["height"] = theme.shape("imageAvatarSize")
-                        props["borderRadius"] = theme.shape("imageAvatarCornerRadius").toString() // Fully rounded
+                        props["width"] = theme.shape("image_avatar_size")
+                        props["height"] = theme.shape("image_avatar_size")
+                        props["borderRadius"] = theme.shape("image_avatar_corner_radius").toString() // Fully rounded
                     }
                     "smallFeature" -> {
                         if (parentIsRow) {
                             // In a Row, keep the legacy fixed 100×100 slot: inside a horizontal
                             // layout cross-axis is height, main-axis is width, so alignSelf=stretch
                             // can't be used to let the parent dictate the image's width.
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Spec: "Render as a small rectangle (e.g., 100x100dp)."
                             // Streaming-friendly placeholder: near-zero footprint until the
@@ -636,15 +636,15 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                             props["width"] = 1
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageSmallMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageSmallMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_small_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_small_max_height")
                         }
                     }
                     "mediumFeature" -> {
                         if (parentIsRow) {
                             // In a Row, use fixed width since alignSelf=stretch only affects cross-axis
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Sizing rule (spec):
                             //   width  = min(image.intrinsicWidth, 300dp)  — fixed cap
@@ -665,14 +665,14 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageMediumMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageMediumMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_medium_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_medium_max_height")
                         }
                     }
                     "largeFeature" -> {
                         if (parentIsRow) {
-                            props["width"] = theme.shape("imageLargeRowSize")
-                            props["height"] = theme.shape("imageLargeRowSize")
+                            props["width"] = theme.shape("image_large_row_size")
+                            props["height"] = theme.shape("image_large_row_size")
                         } else {
                             // Same auto-size mechanism as mediumFeature but with:
                             //   - NO width cap: image renders at its intrinsic width.
@@ -691,7 +691,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageLargeMaxHeight")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_large_max_height")
                         }
                     }
                     "header" -> {
@@ -712,19 +712,19 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                         props["height"] = 1
                         props["resizeMode"] = "cover"
                         props["__featureAutoSizeHeader"] = true
-                        props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageHeaderMaxHeight")
+                        props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_header_max_height")
                     }
                     else -> {
                         if (parentIsRow) {
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Same behavior as mediumFeature (the default variant).
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageMediumMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageMediumMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_medium_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_medium_max_height")
                         }
                     }
                 }
@@ -740,12 +740,12 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 if (A2UIComponentMapper.isIconRenderedAsImage()) {
                     // Match the default Icon footprint (24dp x 24dp) so registered images
                     // occupy the same slot as the unicode glyph they replace.
-                    props["height"] = theme.shape("iconSize")
+                    props["height"] = theme.shape("icon_size")
                     props["resizeMode"] = "contain"
                 } else {
                     // Per guide: Icon is a leaf component, 24dp width, no fixed height
                     // so text naturally sizes vertically for proper centering in Button
-                    props["fontSize"] = theme.shape("iconGlyphSize")
+                    props["fontSize"] = theme.shape("icon_glyph_size")
                     props["textAlign"] = "center"
                 }
             }
@@ -809,13 +809,13 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             "Video" -> {
                 // Per guide: Video is a leaf, spans full width, carries 8dp margin
                 props["alignSelf"] = "stretch"
-                props["height"] = theme.shape("videoHeight")
+                props["height"] = theme.shape("video_height")
             }
             "AudioPlayer" -> {
                 // Per guide: AudioPlayer is a leaf, spans full width, carries 8dp margin.
                 // Height accommodates the native transport bar (play/pause + scrubber + time).
                 props["alignSelf"] = "stretch"
-                props["height"] = theme.shape("audioHeight")
+                props["height"] = theme.shape("audio_height")
             }
             "TextField" -> {
                 // Per guide: TextField is a visually outlined container, carries 8dp margin
@@ -903,7 +903,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // layoutFrameDidChanged and only mounts the inner kuikly SliderView once the
                 // real width/height are known, so no bootstrap width is needed here.
                 props["alignSelf"] = "stretch"
-                props["height"] = theme.shape("sliderHeight")
+                props["height"] = theme.shape("slider_height")
                 // Set default progressColor to theme primary color (overridable by explicit prop)
                 if (!compMap.containsKey("progressColor")) {
                     props["progressColor"] = primaryColor
@@ -1327,10 +1327,10 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                 // once the host app has finished registering icons, so we consult the same
                 // helper the initial-create path uses — no per-instance state needed.
                 if (A2UIComponentMapper.isIconRenderedAsImage()) {
-                    props["height"] = theme.shape("iconSize")
+                    props["height"] = theme.shape("icon_size")
                     props["resizeMode"] = "contain"
                 } else {
-                    props["fontSize"] = theme.shape("iconGlyphSize")
+                    props["fontSize"] = theme.shape("icon_glyph_size")
                     props["textAlign"] = "center"
                 }
             }
@@ -1376,19 +1376,19 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
 
                 when (variant) {
                     "icon" -> {
-                                props["height"] = theme.shape("iconSize")
+                                props["height"] = theme.shape("icon_size")
                         props["margin"] = 0
                     }
                     "avatar" -> {
-                        props["width"] = theme.shape("imageAvatarSize")
-                        props["height"] = theme.shape("imageAvatarSize")
-                        props["borderRadius"] = theme.shape("imageAvatarCornerRadius").toString()
+                        props["width"] = theme.shape("image_avatar_size")
+                        props["height"] = theme.shape("image_avatar_size")
+                        props["borderRadius"] = theme.shape("image_avatar_corner_radius").toString()
                     }
                     "smallFeature" -> {
                         if (parentIsRow) {
                             // In a Row, keep the legacy fixed 100×100 slot.
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Mirror buildProps("Image", smallFeature, non-Row):
                             // 1dp seed placeholder (not 0 — 0 bounds suppresses image
@@ -1397,14 +1397,14 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                             props["width"] = 1
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageSmallMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageSmallMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_small_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_small_max_height")
                         }
                     }
                     "mediumFeature" -> {
                         if (parentIsRow) {
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Mirror buildProps("Image", mediumFeature, non-Row):
                             // 1dp-height placeholder (not 0 — 0 bounds suppresses image
@@ -1415,14 +1415,14 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageMediumMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageMediumMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_medium_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_medium_max_height")
                         }
                     }
                     "largeFeature" -> {
                         if (parentIsRow) {
-                            props["width"] = theme.shape("imageLargeRowSize")
-                            props["height"] = theme.shape("imageLargeRowSize")
+                            props["width"] = theme.shape("image_large_row_size")
+                            props["height"] = theme.shape("image_large_row_size")
                         } else {
                             // Mirror buildProps("Image", largeFeature, non-Row):
                             // no width cap (image renders at intrinsic width, leading-
@@ -1432,7 +1432,7 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageLargeMaxHeight")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_large_max_height")
                         }
                     }
                     "header" -> {
@@ -1444,19 +1444,19 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                         props["height"] = 1
                         props["resizeMode"] = "cover"
                         props["__featureAutoSizeHeader"] = true
-                        props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageHeaderMaxHeight")
+                        props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_header_max_height")
                     }
                     else -> {
                         if (parentIsRow) {
-                            props["width"] = theme.shape("imageRowSize")
-                            props["height"] = theme.shape("imageRowSize")
+                            props["width"] = theme.shape("image_row_size")
+                            props["height"] = theme.shape("image_row_size")
                         } else {
                             // Same as mediumFeature (default variant).
                             props["alignSelf"] = "stretch"
                             props["height"] = 1
                             props["resizeMode"] = "cover"
-                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("imageMediumMaxWidth")
-                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("imageMediumMaxHeight")
+                            props["__featureAutoSizeMaxWidthDp"] = theme.shape("image_medium_max_width")
+                            props["__featureAutoSizeMaxHeightDp"] = theme.shape("image_medium_max_height")
                         }
                     }
                 }
@@ -1471,15 +1471,15 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                 val axis = idToOriginalDef[originalId]?.get("axis") as? String ?: "horizontal"
                 props["backgroundColor"] = theme.color("basic_divider_default")
                 if (axis == "horizontal") {
-                    props["height"] = theme.shape("dividerThickness")
+                    props["height"] = theme.shape("divider_thickness")
                     props["alignSelf"] = "stretch"
-                    props["marginTop"] = theme.shape("dividerMargin")
-                    props["marginBottom"] = theme.shape("dividerMargin")
+                    props["marginTop"] = theme.shape("divider_margin")
+                    props["marginBottom"] = theme.shape("divider_margin")
                 } else {
-                    props["width"] = theme.shape("dividerThickness")
-                    props["height"] = theme.shape("dividerVerticalFallbackHeight")
-                    props["marginLeft"] = theme.shape("dividerMargin")
-                    props["marginRight"] = theme.shape("dividerMargin")
+                    props["width"] = theme.shape("divider_thickness")
+                    props["height"] = theme.shape("divider_vertical_fallback_height")
+                    props["marginLeft"] = theme.shape("divider_margin")
+                    props["marginRight"] = theme.shape("divider_margin")
                     props["__verticalDividerFollowParent"] = true
                 }
             }
@@ -1494,7 +1494,7 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                 // (and alignSelf=stretch for full-width) to lay out correctly before it
                 // mounts the inner kuikly SliderView.
                 props["alignSelf"] = "stretch"
-                props["height"] = theme.shape("sliderHeight")
+                props["height"] = theme.shape("slider_height")
                 props["progressColor"] = primaryColor
             }
         }
