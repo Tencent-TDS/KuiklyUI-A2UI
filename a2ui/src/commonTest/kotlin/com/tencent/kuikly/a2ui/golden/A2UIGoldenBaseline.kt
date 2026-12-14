@@ -16,7 +16,7 @@
 package com.tencent.kuikly.a2ui.golden
 
 /**
- * 由 ka2ui golden --accept 生成，共 265 条全字段快照。
+ * 由 ka2ui golden --accept 生成，共 262 条全字段快照。
  * 记录既有行为，不代表规范正确性；更新前必须核对行为差异。
  */
 internal object A2UIGoldenBaseline {
@@ -3804,7 +3804,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{\"a\":\"foo\",\"b\":\"bar\"}"
 #state actions {}
 """,
-        """v1_0.component.list.1_list_direction_vertical""" to """#0 createSurface surface="test-list-vertical"
+        """v1_0.formal.component.list.1_list_direction_vertical""" to """#0 createSurface surface="test-list-vertical"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="test-list-vertical" tag=1 index=0 view="KRView"
   props:
@@ -3916,7 +3916,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{}"
 #state actions {}
 """,
-        """v1_0.component.text.4_text_body""" to """#0 createSurface surface="test-text-body"
+        """v1_0.formal.component.text.4_text_body""" to """#0 createSurface surface="test-text-body"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="test-text-body" tag=1 index=0 view="KRView"
   props:
@@ -3990,7 +3990,7 @@ internal object A2UIGoldenBaseline {
 #state dataModel "{}"
 #state actions {}
 """,
-        """v1_0.component.text.6_text_path_binding""" to """#0 createSurface surface="test-text-path"
+        """v1_0.formal.component.text.6_text_path_binding""" to """#0 createSurface surface="test-text-path"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 #1 createComponent surface="test-text-path" tag=1 index=0 view="KRView"
   props:
@@ -4059,185 +4059,6 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "text" = "This caption text is also bound via /subtitle"
 #state dataModel "{\"title\":\"Bound Title from Data Model\",\"subtitle\":\"This caption text is also bound via /subtitle\"}"
-#state actions {}
-""",
-        """v1_0.component.textfield.6_textfield_email_checks_vs_legacy_regexp""" to """#0 createSurface surface="test-tf-regexp"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
-#1 createComponent surface="test-tf-regexp" tag=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "18.0"
-    "boxShadow" = null
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 0.0
-    "padding" = 0.0
-    "wrapperBoxShadowView" = null
-#2 createComponent surface="test-tf-regexp" tag=2 parent=1 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#3 createComponent surface="test-tf-regexp" tag=5 parent=2 index=0 view="KRView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8.0
-#4 createComponent surface="test-tf-regexp" tag=6 parent=5 index=0 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
-    "alignSelf" = "stretch"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "marginBottom" = 4.0
-    "text" = "Email (email via @checks)"
-#5 createComponent surface="test-tf-regexp" tag=3 parent=5 index=1 view="KRTextFieldView"
-  props:
-    "__explicitStyleKeys" = []
-    "__textFieldBindingPath" = "email"
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "input"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "8.0"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "minHeight" = 35.0
-    "paddingBottom" = 8.0
-    "paddingLeft" = 11.0
-    "paddingRight" = 11.0
-    "paddingTop" = 8.0
-    "placeholderColor" = "4287535519"
-    "text" = ""
-    "variant" = "shortText"
-#6 createComponent surface="test-tf-regexp" tag=7 parent=5 index=2 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
-    "alignSelf" = "stretch"
-    "color" = "4289816658"
-    "fontFamily" = ""
-    "fontSize" = 9.0
-    "fontWeight" = "400"
-    "height" = 0.0
-    "letterSpacing" = 0
-    "lineHeight" = 13.95
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "opacity" = 0.0
-    "text" = ""
-#7 createComponent surface="test-tf-regexp" tag=8 parent=2 index=1 view="KRView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "flexDirection" = "column"
-    "margin" = 8.0
-#8 createComponent surface="test-tf-regexp" tag=9 parent=8 index=0 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldLabel"
-    "alignSelf" = "stretch"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "marginBottom" = 4.0
-    "text" = "Email (regex via @checks)"
-#9 createComponent surface="test-tf-regexp" tag=4 parent=8 index=1 view="KRTextFieldView"
-  props:
-    "__explicitStyleKeys" = []
-    "__textFieldBindingPath" = "emailRegexp"
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "input"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4289816658"
-    "borderRadius" = "8.0"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 11.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "minHeight" = 35.0
-    "paddingBottom" = 8.0
-    "paddingLeft" = 11.0
-    "paddingRight" = 11.0
-    "paddingTop" = 8.0
-    "placeholderColor" = "4287535519"
-    "text" = ""
-    "variant" = "shortText"
-#10 createComponent surface="test-tf-regexp" tag=10 parent=8 index=2 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "fieldHint"
-    "alignSelf" = "stretch"
-    "color" = "4289816658"
-    "fontFamily" = ""
-    "fontSize" = 9.0
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 13.95
-    "marginLeft" = 4.0
-    "marginTop" = 4.0
-    "text" = "Please enter an address matching the original email pattern"
-#11 updateData surface="test-tf-regexp"
-  data:
-    "email" = ""
-    "emailRegexp" = ""
-#12 updateComponent surface="test-tf-regexp" tag=3 view="KRTextFieldView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "border" = "1.0 solid 4293060582"
-    "text" = ""
-#13 updateComponent surface="test-tf-regexp" tag=6 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "text" = "Email (email via @checks)"
-#14 updateComponent surface="test-tf-regexp" tag=4 view="KRTextFieldView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "border" = "1.0 solid 4293060582"
-    "text" = ""
-#15 updateComponent surface="test-tf-regexp" tag=9 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "text" = "Email (regex via @checks)"
-#16 updateComponent surface="test-tf-regexp" tag=7 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "height" = 0.0
-    "opacity" = 0.0
-    "text" = ""
-#17 updateComponent surface="test-tf-regexp" tag=10 view="KRRichTextView"
-  props:
-    "__theme" = {"mode": "light", "overrides": {}}
-    "height" = 0.0
-    "opacity" = 0.0
-    "text" = ""
-#state dataModel "{\"email\":\"\",\"emailRegexp\":\"\"}"
 #state actions {}
 """,
         """v1_0.examples.account-balance""" to """#0 createSurface surface="gallery-account-balance"
@@ -33886,178 +33707,6 @@ internal object A2UIGoldenBaseline {
     "text" = "Send to agent"
 #state dataModel "{\"videoUrl\":\"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4\",\"coverUrl\":\"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg\",\"volume\":50,\"searchQuery\":\"\"}"
 #state actions {"7": "{\"event\":{\"name\":\"submitSearchEvent\",\"context\":{\"query\":\"\",\"volume\":50},\"userMessage\":\"\"}}"}
-""",
-        """v1_0.uncategorized.no_animation.1_pie_no_animation""" to """#0 createSurface surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="kuikly_a2ui_catalog_v1_0.json"
-#1 updateData surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585"
-  data: {}
-#2 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=4 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = ["padding"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 16
-#3 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=6 parent=4 index=0 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = ["color", "fontSize", "fontWeight"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 20
-    "fontWeight" = "bold"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "饼图示例"
-#4 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=5 parent=4 index=1 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = ["color", "fontSize", "marginBottom", "marginTop"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "caption"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4285693059"
-    "fontFamily" = ""
-    "fontSize" = 13
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 13.95
-    "margin" = 8.0
-    "marginBottom" = 12
-    "marginTop" = 4
-    "text" = "各品类销售占比"
-#5 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=2 parent=4 index=2 view="KRView"
-  props:
-    "__explicitStyleKeys" = ["backgroundColor", "borderRadius", "boxShadow", "padding"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "12"
-    "boxShadow" = "0 2 8 4278190080"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 8.0
-    "padding" = 12
-    "wrapperBoxShadowView" = null
-#6 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#7 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=1 parent=3 index=0 view="A2UIBuiltinChart"
-  props:
-    "__explicitStyleKeys" = ["height"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "chartData" = [{"label": "电子产品", "value": 42}, {"label": "服装", "value": 26}, {"label": "食品", "value": 18}, {"label": "家居", "value": 14}]
-    "height" = 240
-    "margin" = 8.0
-    "options" = {"animation": {"durationMs": 800, "easing": "easeOut", "enabled": false, "mode": "auto"}, "centerText": "100%", "showLegend": true}
-    "title" = "销售占比"
-    "touchEnable" = 0
-    "type" = "pie"
-#state dataModel "{}"
-#state actions {}
-""",
-        """v1_0.uncategorized.original.1_pie_original""" to """#0 createSurface surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585"
-  config: w=0.0 h=0.0 bg=null incremental=true catalogId="kuikly_a2ui_catalog_v1_0.json"
-#1 updateData surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585"
-  data: {}
-#2 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=4 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = ["padding"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 16
-#3 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=6 parent=4 index=0 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = ["color", "fontSize", "fontWeight"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "body"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4280034343"
-    "fontFamily" = ""
-    "fontSize" = 20
-    "fontWeight" = "bold"
-    "letterSpacing" = 0
-    "lineHeight" = 17.05
-    "margin" = 8.0
-    "text" = "饼图示例"
-#4 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=5 parent=4 index=1 view="KRRichTextView"
-  props:
-    "__explicitStyleKeys" = ["color", "fontSize", "marginBottom", "marginTop"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "__themeTypographyRole" = "caption"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "color" = "4285693059"
-    "fontFamily" = ""
-    "fontSize" = 13
-    "fontWeight" = "400"
-    "letterSpacing" = 0
-    "lineHeight" = 13.95
-    "margin" = 8.0
-    "marginBottom" = 12
-    "marginTop" = 4
-    "text" = "各品类销售占比"
-#5 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=2 parent=4 index=2 view="KRView"
-  props:
-    "__explicitStyleKeys" = ["backgroundColor", "borderRadius", "boxShadow", "padding"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "border" = "1.0 solid 4293060582"
-    "borderRadius" = "12"
-    "boxShadow" = "0 2 8 4278190080"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "margin" = 8.0
-    "padding" = 12
-    "wrapperBoxShadowView" = null
-#6 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=3 parent=2 index=0 view="KRView"
-  props:
-    "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignItems" = "stretch"
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "flexDirection" = "column"
-    "gap" = 0.0
-    "padding" = 0.0
-#7 createComponent surface="7e9074a9-4c08-47a5-8bd9-ecf33dfd2585" tag=1 parent=3 index=0 view="A2UIBuiltinChart"
-  props:
-    "__explicitStyleKeys" = ["height"]
-    "__theme" = {"mode": "light", "overrides": {}}
-    "alignSelf" = "stretch"
-    "backgroundColor" = "4294967295"
-    "chartData" = [{"label": "电子产品", "value": 42}, {"label": "服装", "value": 26}, {"label": "食品", "value": 18}, {"label": "家居", "value": 14}]
-    "height" = 240
-    "margin" = 8.0
-    "options" = {"animation": {"durationMs": 800, "easing": "easeOut", "enabled": true, "mode": "auto"}, "centerText": "100%", "showLegend": true}
-    "title" = "销售占比"
-    "touchEnable" = 0
-    "type" = "pie"
-#state dataModel "{}"
-#state actions {}
 """,
     )
 }

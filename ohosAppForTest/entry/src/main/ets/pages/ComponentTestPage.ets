@@ -28,7 +28,7 @@ struct ComponentTestPage {
   @State testCases: TestCaseData[] = [];
   @State componentName: string = '';
   @State titleSuffix: string = '组件测试';
-  @State rootDir: string = 'v1_0/a2ui_components';
+  @State rootDir: string = 'v1_0/a2ui_function_tests';
   @State componentDir: string = '';
   private resMgr = getContext(this).resourceManager;
 
@@ -37,7 +37,7 @@ struct ComponentTestPage {
     if (params) {
       this.componentDir = params['componentDir'] || '';
       this.componentName = params['componentName'] || this.componentDir;
-      this.rootDir = params['rootDir'] || 'v1_0/a2ui_components';
+      this.rootDir = params['rootDir'] || 'v1_0/a2ui_function_tests';
       this.titleSuffix = params['titleSuffix'] || '组件测试';
     }
     this.loadTestCases();

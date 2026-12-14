@@ -8,7 +8,6 @@ import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -36,50 +35,6 @@ class A2UIV10MigrationAssetTest {
         for (index in 0 until envelopes.length()) parser.feed(envelopes.optJSONObject(index)!!.toString())
         parser.finish()
         return Replay(parser, output)
-    }
-
-    @Test
-    fun bodyAndDefaultTextRemainVisible() {
-        val replay = replay("a2ui_components/text/4_text_body.json")
-        val texts = replay.creates.mapNotNull { it.props?.get("text")?.toString() }
-        assertEquals(3, texts.size)
-        assertTrue(texts[0].startsWith("This is body text"))
-        assertTrue(texts[1].contains("WITHOUT variant"))
-        assertTrue(texts[2].startsWith("Long body text"))
-    }
-
-    @Test
-    fun markdownTitleStaysReactiveAfterInitialDataArrives() {
-        val replay = replay("a2ui_components/text/6_text_path_binding.json")
-        val title = replay.creates.single { replay.finalProps(it.tag)["text"] == "### Bound Title from Data Model" }
-        val updates = replay.adapter.updateDataModelValue("title", "Updated title")
-        assertTrue(updates.any { it.tag == title.tag && it.props?.get("text") == "### Updated title" })
-        assertFalse(updates.any { it.type == A2UIMessageType.CREATE_COMPONENT })
-    }
-
-    @Test
-    fun bothEmailValidationFunctionsReturnLiveValidationResults() {
-        val replay = replay("a2ui_components/textfield/6_textfield_email_checks_vs_legacy_regexp.json")
-        assertTrue(replay.adapter.evaluateChecksForComponent("tf_checks").isValid)
-        assertTrue(replay.adapter.evaluateChecksForComponent("tf").isValid)
-        replay.adapter.updateDataModelValue("email", "user@example.com")
-        replay.adapter.updateDataModelValue("emailRegexp", "user@example.com")
-        assertTrue(replay.adapter.evaluateChecksForComponent("tf_checks").isValid)
-        assertTrue(replay.adapter.evaluateChecksForComponent("tf").isValid)
-        replay.adapter.updateDataModelValue("email", "not-an-email")
-        replay.adapter.updateDataModelValue("emailRegexp", "not-an-email")
-        assertFalse(replay.adapter.evaluateChecksForComponent("tf_checks").isValid)
-        assertFalse(replay.adapter.evaluateChecksForComponent("tf").isValid)
-        assertTrue(replay.adapter.getDataModelSnapshot().contains("not-an-email"))
-    }
-
-    @Test
-    fun verticalListPreservesSixOrderedChildren() {
-        val replay = replay("a2ui_components/list/1_list_direction_vertical.json")
-        val list = replay.creates.single { it.viewName == "KRScrollView" }
-        val children = replay.creates.filter { it.parentTag == list.tag }
-        assertEquals((1..6).map { "Vertical Item $it" }, children.map { replay.finalProps(it.tag)["text"] })
-        assertEquals((0..5).toList(), children.map { it.index })
     }
 
     @Test

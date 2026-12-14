@@ -8,7 +8,7 @@ class A2UIDemoAssetVersionTest {
     @Test
     fun explicitV10VersionsAreAccepted() {
         A2UIDemoAssetVersion.validate(listOf("1.0", "1.0"), "v1_0/a2ui_function_tests")
-        A2UIDemoAssetVersion.validate(listOf("1.0"), "v1_0/a2ui_components/text")
+        A2UIDemoAssetVersion.validate(listOf("1.0"), "v1_0/a2ui_function_tests/required")
     }
 
     @Test
@@ -31,7 +31,7 @@ class A2UIDemoAssetVersionTest {
 
     @Test
     fun legacyBareAndInvalidDirectoriesAreRejected() {
-        for (directory in listOf("v0_9/a2ui_examples", "a2ui_components", "v1_0/../text", "v1_0//text", "v1_0/./text", "")) {
+        for (directory in listOf("v0_9/a2ui_examples", "a2ui_function_tests", "v1_0/../text", "v1_0//text", "v1_0/./text", "")) {
             assertThrows(IllegalArgumentException::class.java) {
                 A2UIDemoAssetVersion.validate(listOf("1.0"), directory)
             }

@@ -17,16 +17,15 @@ import UIKit
 import OpenKuiklyA2UIIOSRender
 
 /// Component Test View Controller.
-/// Renders A2UI 1.0 test-case JSON files under `Resources/v1_0/a2ui_components/<componentDir>/`
-/// for a single A2UI component. Used to verify per-property rendering correctness.
+/// Renders A2UI 1.0 test-case JSON files under the selected `Resources/v1_0/` directory.
 ///
-/// Launched from `ComponentDemoViewController`. Pass:
-///  - `componentDir` : directory name under v1_0/a2ui_components/ (e.g. "text")
-///  - `componentName`: display name shown in the title bar (e.g. "Text")
+/// Pass:
+///  - `componentDir`: subdirectory name under the selected test root (e.g. "required")
+///  - `componentName`: display name shown in the title bar
 class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate {
 
     /// Asset root directory inside the bundle. Overridable via init.
-    static let defaultRootDir = "v1_0/a2ui_components"
+    static let defaultRootDir = "v1_0/a2ui_function_tests"
     static let defaultTitleSuffix = "组件测试"
 
     private let rootDir: String

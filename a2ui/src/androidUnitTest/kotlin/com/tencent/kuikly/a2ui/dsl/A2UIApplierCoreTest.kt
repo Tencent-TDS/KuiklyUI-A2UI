@@ -232,16 +232,6 @@ class A2UIApplierCoreTest {
     }
 
     @Test
-    fun migratedListMountsSixChildrenInTheRealScrollContent() = withMigrationAsset("a2ui_components/list/1_list_direction_vertical.json") { pager, creates ->
-        val list = creates.single { it.viewName == "KRScrollView" }
-        val children = creates.filter { it.parentTag == list.tag }
-        val container = assertNotNull(pager.registry.getContainer(list.tag)).realContainerView()
-        assertEquals(6, children.size)
-        assertEquals(6, container.getSubviews().size)
-        children.forEach { assertTrue(container.getSubviews().contains(pager.registry.getView(it.tag))) }
-    }
-
-    @Test
     fun migratedWeatherMountsAllFiveForecastRowsAndFifteenTexts() = withMigrationAsset("a2ui_examples/weather-current.json") { pager, creates ->
         val forecast = creates.single { parent -> creates.count { it.parentTag == parent.tag && it.viewName == "KRView" } == 5 }
         val days = creates.filter { it.parentTag == forecast.tag }

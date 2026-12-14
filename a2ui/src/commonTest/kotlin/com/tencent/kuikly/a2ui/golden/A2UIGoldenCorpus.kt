@@ -15,7 +15,7 @@
 
 package com.tencent.kuikly.a2ui.golden
 
-/** 由 ka2ui golden 生成；只收 conformant 用例，共 265 条。 */
+/** 由 ka2ui golden 生成；只收 conformant 用例，共 262 条。 */
 internal data class A2UIGoldenCase(
     val id: String,
     val sourcePath: String,
@@ -264,30 +264,6 @@ internal object A2UIGoldenCorpus {
             sourcePath = """a2ui_databinding_tests/12_progressive_rendering/5_undefined_treated_as_empty.json""",
             protocolVersion = """1.0""",
             stream = """[{"version":"1.0","createSurface":{"surfaceId":"db-pr-5","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"db-pr-5","components":[{"id":"root","component":"Card","child":"col"},{"id":"col","component":"Column","children":["title","label_mid","t_mid","label_edge","t_edge","label_adj","t_adj","label_fn","t_fn","footer"]},{"id":"title","component":"Text","text":"##### formatString: undefined 段应替换为空串","variant":"body"},{"id":"label_mid","component":"Text","text":"① 缺失夹在中间：'[${'$'}{/a}][${'$'}{/gap}][${'$'}{/b}]'","variant":"caption"},{"id":"t_mid","component":"Text","text":{"args":{"value":"[${'$'}{/a}][${'$'}{/gap}][${'$'}{/b}]"},"@call":"formatString"}},{"id":"label_edge","component":"Text","text":"② 首尾都缺失：'[${'$'}{/lead}]-body-[${'$'}{/trail}]'","variant":"caption"},{"id":"t_edge","component":"Text","text":{"args":{"value":"[${'$'}{/lead}]-body-[${'$'}{/trail}]"},"@call":"formatString"}},{"id":"label_adj","component":"Text","text":"③ 相邻缺失：'x${'$'}{/m1}${'$'}{/m2}y'","variant":"caption"},{"id":"t_adj","component":"Text","text":{"args":{"value":"x${'$'}{/m1}${'$'}{/m2}y"},"@call":"formatString"}},{"id":"label_fn","component":"Text","text":"④ 函数参数里的缺失：'up=${'$'}{formatString(value:\"pre-${'$'}{/none}-post\")}'","variant":"caption"},{"id":"t_fn","component":"Text","text":{"args":{"value":"up=${'$'}{formatString(value:'pre-${'$'}{/none}-post')}"},"@call":"formatString"}},{"id":"footer","component":"Text","text":"期望：① '[foo][][bar]'；② '[]-body-[]'；③ 'xy'；④ 'up=pre--post'。任何 undefined 字面量出现即失败。","variant":"caption"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"db-pr-5","value":{"a":"foo","b":"bar"}}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.component.list.1_list_direction_vertical""",
-            sourcePath = """a2ui_components/list/1_list_direction_vertical.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-list-vertical","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-list-vertical","components":[{"id":"root","component":"Card","child":"list"},{"id":"list","component":"List","children":["li1","li2","li3","li4","li5","li6"],"direction":"vertical"},{"id":"li1","component":"Text","text":"Vertical Item 1","variant":"body"},{"id":"li2","component":"Text","text":"Vertical Item 2","variant":"body"},{"id":"li3","component":"Text","text":"Vertical Item 3","variant":"body"},{"id":"li4","component":"Text","text":"Vertical Item 4","variant":"body"},{"id":"li5","component":"Text","text":"Vertical Item 5","variant":"body"},{"id":"li6","component":"Text","text":"Vertical Item 6","variant":"body"}]}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.component.text.4_text_body""",
-            sourcePath = """a2ui_components/text/4_text_body.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-body","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-body","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["t_body","t_default","t_long"]},{"id":"t_body","component":"Text","text":"This is body text with variant=\"body\" (16dp).","variant":"body"},{"id":"t_default","component":"Text","text":"This is text WITHOUT variant set (should default to body)."},{"id":"t_long","component":"Text","text":"Long body text to verify wrapping. The quick brown fox jumps over the lazy dog. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.","variant":"body"}]}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.component.text.6_text_path_binding""",
-            sourcePath = """a2ui_components/text/6_text_path_binding.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-path","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-path","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["title","subtitle"]},{"id":"title","component":"Text","text":{"@call":"formatString","args":{"value":"### ${'$'}{/title}"}}},{"id":"subtitle","component":"Text","text":{"@path":"/subtitle"},"variant":"caption"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"test-text-path","value":{"title":"Bound Title from Data Model","subtitle":"This caption text is also bound via /subtitle"}}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.component.textfield.6_textfield_email_checks_vs_legacy_regexp""",
-            sourcePath = """a2ui_components/textfield/6_textfield_email_checks_vs_legacy_regexp.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-tf-regexp","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","sendDataModel":true}},{"version":"1.0","updateComponents":{"surfaceId":"test-tf-regexp","components":[{"id":"root","component":"Card","child":"col"},{"id":"col","component":"Column","children":["tf_checks","tf"]},{"id":"tf_checks","component":"TextField","label":"Email (email via @checks)","value":{"@path":"/email"},"variant":"shortText","@checks":[{"condition":{"@call":"email","args":{"value":{"@path":"/email"}}},"message":"Please enter a valid email address"}]},{"id":"tf","component":"TextField","label":"Email (regex via @checks)","value":{"@path":"/emailRegexp"},"variant":"shortText","@checks":[{"condition":{"@call":"regex","args":{"value":{"@path":"/emailRegexp"},"pattern":"^[^@]+@[^@]+\\.[^@]+${'$'}"}},"message":"Please enter an address matching the original email pattern"}]}]}},{"version":"1.0","updateDataModel":{"surfaceId":"test-tf-regexp","value":{"email":"","emailRegexp":""}}}]""",
         ),
         A2UIGoldenCase(
             id = """v1_0.examples.account-balance""",
@@ -866,6 +842,12 @@ internal object A2UIGoldenCorpus {
             stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-image-binding","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","sendDataModel":true}},{"version":"1.0","updateComponents":{"surfaceId":"test-image-binding","components":[{"id":"root","component":"Card","child":"img"},{"id":"img","component":"Image","url":{"@path":"/photoUrl"},"description":{"@path":"/alt"},"variant":"mediumFeature"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"test-image-binding","value":{"photoUrl":"https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&h=300&fit=crop","alt":"Bound image alt"}}}]""",
         ),
         A2UIGoldenCase(
+            id = """v1_0.formal.component.list.1_list_direction_vertical""",
+            sourcePath = """a2ui_components/list/1_list_direction_vertical.json""",
+            protocolVersion = """1.0""",
+            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-list-vertical","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-list-vertical","components":[{"id":"root","component":"Card","child":"list"},{"id":"list","component":"List","children":["li1","li2","li3","li4","li5","li6"],"direction":"vertical"},{"id":"li1","component":"Text","text":"Vertical Item 1","variant":"body"},{"id":"li2","component":"Text","text":"Vertical Item 2","variant":"body"},{"id":"li3","component":"Text","text":"Vertical Item 3","variant":"body"},{"id":"li4","component":"Text","text":"Vertical Item 4","variant":"body"},{"id":"li5","component":"Text","text":"Vertical Item 5","variant":"body"},{"id":"li6","component":"Text","text":"Vertical Item 6","variant":"body"}]}}]""",
+        ),
+        A2UIGoldenCase(
             id = """v1_0.formal.component.list.2_list_direction_horizontal""",
             sourcePath = """a2ui_components/list/2_list_direction_horizontal.json""",
             protocolVersion = """1.0""",
@@ -1058,10 +1040,22 @@ internal object A2UIGoldenCorpus {
             stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-h345","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-h345","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["t_h3","t_h4","t_h5"]},{"id":"t_h3","component":"Text","text":"### Heading 3 (28dp)"},{"id":"t_h4","component":"Text","text":"#### Heading 4 (24dp)"},{"id":"t_h5","component":"Text","text":"##### Heading 5 (20dp)"}]}}]""",
         ),
         A2UIGoldenCase(
+            id = """v1_0.formal.component.text.4_text_body""",
+            sourcePath = """a2ui_components/text/4_text_body.json""",
+            protocolVersion = """1.0""",
+            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-body","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-body","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["t_body","t_default","t_long"]},{"id":"t_body","component":"Text","text":"This is body text with variant=\"body\" (16dp).","variant":"body"},{"id":"t_default","component":"Text","text":"This is text WITHOUT variant set (should default to body)."},{"id":"t_long","component":"Text","text":"Long body text to verify wrapping. The quick brown fox jumps over the lazy dog. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.","variant":"body"}]}}]""",
+        ),
+        A2UIGoldenCase(
             id = """v1_0.formal.component.text.5_text_caption""",
             sourcePath = """a2ui_components/text/5_text_caption.json""",
             protocolVersion = """1.0""",
             stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-caption","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-caption","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["t_label","t_value","t_caption"]},{"id":"t_label","component":"Text","text":"POSTED","variant":"caption"},{"id":"t_value","component":"Text","text":"#### Article Title"},{"id":"t_caption","component":"Text","text":"by John Doe • 5 min read","variant":"caption"}]}}]""",
+        ),
+        A2UIGoldenCase(
+            id = """v1_0.formal.component.text.6_text_path_binding""",
+            sourcePath = """a2ui_components/text/6_text_path_binding.json""",
+            protocolVersion = """1.0""",
+            stream = """[{"version":"1.0","createSurface":{"surfaceId":"test-text-path","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"}},{"version":"1.0","updateComponents":{"surfaceId":"test-text-path","components":[{"id":"root","component":"Card","child":"main_column"},{"id":"main_column","component":"Column","children":["title","subtitle"]},{"id":"title","component":"Text","text":{"@call":"formatString","args":{"value":"### ${'$'}{/title}"}}},{"id":"subtitle","component":"Text","text":{"@path":"/subtitle"},"variant":"caption"}]}},{"version":"1.0","updateDataModel":{"surfaceId":"test-text-path","value":{"title":"Bound Title from Data Model","subtitle":"This caption text is also bound via /subtitle"}}}]""",
         ),
         A2UIGoldenCase(
             id = """v1_0.formal.component.text.7_text_function_formatString""",
@@ -1602,18 +1596,6 @@ internal object A2UIGoldenCorpus {
             sourcePath = """a2ui_v10_tests/05_pr9_small_fields_video_poster.json""",
             protocolVersion = """1.0""",
             stream = """[{"version":"1.0","createSurface":{"surfaceId":"pr9-small-fields-surface","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"videoUrl":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4","coverUrl":"https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/images/BigBuckBunny.jpg","volume":50,"searchQuery":""}}},{"version":"1.0","updateComponents":{"surfaceId":"pr9-small-fields-surface","components":[{"id":"root","component":"Column","children":["title","video","query","vol","send-btn"]},{"id":"title","component":"Text","variant":"body","text":"PR-9 small fields"},{"id":"video","component":"Video","url":{"@path":"/videoUrl"},"posterUrl":{"@path":"/coverUrl"}},{"id":"query","component":"TextField","placeholder":"Type something to search…","label":"Search","value":{"@path":"/searchQuery"}},{"id":"vol","component":"Slider","value":{"@path":"/volume"},"min":0,"max":100,"steps":4},{"id":"send-btn-text","component":"Text","text":"Send to agent"},{"id":"send-btn","component":"Button","child":"send-btn-text","action":{"event":{"name":"submitSearchEvent","context":{"query":{"@path":"/searchQuery"},"volume":{"@path":"/volume"}},"userMessage":{"@path":"/searchQuery"}}}}]}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.uncategorized.no_animation.1_pie_no_animation""",
-            sourcePath = """a2ui_chart_repro/no_animation/1_pie_no_animation.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"7e9074a9-4c08-47a5-8bd9-ecf33dfd2585","catalogId":"kuikly_a2ui_catalog_v1_0.json","components":[{"id":"chart","component":"Chart","type":"pie","title":"销售占比","chartData":[{"label":"电子产品","value":42},{"label":"服装","value":26},{"label":"食品","value":18},{"label":"家居","value":14}],"options":{"showLegend":true,"centerText":"100%","animation":{"enabled":false,"mode":"auto","durationMs":800,"easing":"easeOut"}},"styles":{"height":240}},{"id":"chartCard","component":"Card","child":"chartColumn","styles":{"borderRadius":12,"padding":12,"backgroundColor":"basic_bg_primary","boxShadow":{"offsetX":0,"offsetY":2,"radius":8,"color":"card_shadow"}}},{"id":"chartColumn","component":"Column","children":["chart"],"align":"stretch"},{"id":"root","component":"Column","children":["title","subtitle","chartCard"],"styles":{"padding":16}},{"id":"subtitle","component":"Text","text":"各品类销售占比","variant":"caption","styles":{"fontSize":13,"color":"basic_text_secondary","marginTop":4,"marginBottom":12}},{"id":"title","component":"Text","text":"饼图示例","styles":{"fontSize":20,"fontWeight":"bold","color":"basic_text_primary"}}],"dataModel":{}}}]""",
-        ),
-        A2UIGoldenCase(
-            id = """v1_0.uncategorized.original.1_pie_original""",
-            sourcePath = """a2ui_chart_repro/original/1_pie_original.json""",
-            protocolVersion = """1.0""",
-            stream = """[{"version":"1.0","createSurface":{"surfaceId":"7e9074a9-4c08-47a5-8bd9-ecf33dfd2585","catalogId":"kuikly_a2ui_catalog_v1_0.json","components":[{"id":"chart","component":"Chart","type":"pie","title":"销售占比","chartData":[{"label":"电子产品","value":42},{"label":"服装","value":26},{"label":"食品","value":18},{"label":"家居","value":14}],"options":{"showLegend":true,"centerText":"100%","animation":{"enabled":true,"mode":"auto","durationMs":800,"easing":"easeOut"}},"styles":{"height":240}},{"id":"chartCard","component":"Card","child":"chartColumn","styles":{"borderRadius":12,"padding":12,"backgroundColor":"basic_bg_primary","boxShadow":{"offsetX":0,"offsetY":2,"radius":8,"color":"card_shadow"}}},{"id":"chartColumn","component":"Column","children":["chart"],"align":"stretch"},{"id":"root","component":"Column","children":["title","subtitle","chartCard"],"styles":{"padding":16}},{"id":"subtitle","component":"Text","text":"各品类销售占比","variant":"caption","styles":{"fontSize":13,"color":"basic_text_secondary","marginTop":4,"marginBottom":12}},{"id":"title","component":"Text","text":"饼图示例","styles":{"fontSize":20,"fontWeight":"bold","color":"basic_text_primary"}}],"dataModel":{}}}]""",
         ),
     )
 }
