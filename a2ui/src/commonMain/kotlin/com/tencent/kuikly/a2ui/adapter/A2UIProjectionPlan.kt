@@ -159,7 +159,7 @@ private val THEME_VISUAL_KEYS = setOf(
     "margin", "marginTop", "marginBottom", "marginLeft", "marginRight", "gap", "rowGap", "columnGap",
     "width", "height", "minHeight", "minWidth", "maxHeight", "maxWidth", "opacity", "wrapperBoxShadowView",
     "trackThickness", "thumbSize", "checkBoxSize", "checkBoxCornerRadius", "checkBoxBorderWidth", "__disabled",
-    "__primaryColor", "__theme", "__explicitStyleKeys", "__themeTypographyRole", "__themeRevision",
+    "__theme", "__explicitStyleKeys", "__themeTypographyRole", "__themeRevision",
 )
 
 internal fun isThemeVisualProperty(key: String): Boolean = key in THEME_VISUAL_KEYS || key == "color" || key.endsWith("Color", true) || key.startsWith("__featureAutoSize")

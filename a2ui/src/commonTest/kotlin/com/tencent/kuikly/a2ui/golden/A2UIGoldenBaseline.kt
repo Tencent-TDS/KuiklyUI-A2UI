@@ -246,7 +246,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "prefs/newsletter"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -2947,7 +2946,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "form/agree"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -3132,7 +3130,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "form/agree"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -4222,7 +4219,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "formData/agree"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -13436,7 +13432,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "completed"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -15823,7 +15818,6 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cb-true" tag=2 parent=3 index=0 view="KRCheckBoxView"
   props:
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -15877,7 +15871,6 @@ internal object A2UIGoldenBaseline {
 #3 createComponent surface="test-cb-false" tag=2 parent=3 index=0 view="KRCheckBoxView"
   props:
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -15942,7 +15935,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "dark"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -16047,7 +16039,6 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="test-cb-multi" tag=4 parent=7 index=0 view="KRCheckBoxView"
   props:
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -16082,7 +16073,6 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="test-cb-multi" tag=5 parent=9 index=0 view="KRCheckBoxView"
   props:
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -16117,7 +16107,6 @@ internal object A2UIGoldenBaseline {
 #11 createComponent surface="test-cb-multi" tag=6 parent=11 index=0 view="KRCheckBoxView"
   props:
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -25242,7 +25231,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "agree/tos"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -25278,7 +25266,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "agree/privacy"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -25314,7 +25301,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "agree/marketing"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -27358,7 +27344,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "form/subscribe"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -29052,7 +29037,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "f/disabled"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -30869,7 +30853,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "pay/wechat"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -30905,7 +30888,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "pay/alipay"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -30941,7 +30923,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "pay/card"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
@@ -31074,7 +31055,6 @@ internal object A2UIGoldenBaseline {
   props:
     "__checkBoxBindingPath" = "f/guest"
     "__explicitStyleKeys" = []
-    "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0

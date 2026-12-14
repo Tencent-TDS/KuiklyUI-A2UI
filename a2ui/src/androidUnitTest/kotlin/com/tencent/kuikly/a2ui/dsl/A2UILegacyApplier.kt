@@ -1669,7 +1669,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             toFloat(props["checkBoxSize"] ?: theme(props).shape("checkBoxSize")),
             toFloat(props["checkBoxCornerRadius"] ?: theme(props).shape("checkBoxCornerRadius")),
             toFloat(props["checkBoxBorderWidth"] ?: theme(props).shape("checkBoxBorderWidth")),
-            themedColor(props["checkedColor"] ?: props["__primaryColor"] ?: "brand_primary", props),
+            themedColor(props["checkedColor"] ?: "brand_primary", props),
             themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
             themedColor(props["checkMarkColor"] ?: "components_button_primary_title", props),
             themedColor(props["checkBoxBackgroundColor"] ?: "components_input_bg", props),

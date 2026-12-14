@@ -253,7 +253,7 @@ class A2UIApplierReplayTest {
 
     @Test
     fun controlInitializationAndValueOnlyUpdatesMatchLegacyTrace() = compare { execution, _ ->
-        execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "__primaryColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
+        execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
         execution.update(1, mapOf("checked" to false))
         execution.update(1, mapOf("opacity" to 0.8))
         execution.create(2, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))

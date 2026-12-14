@@ -65,6 +65,31 @@ class A2UIThemeIntegrationTest {
     }
 
     @Test
+    fun checkboxUsesDedicatedColorsAndRefreshesWithoutChangingSelection() {
+        val adapter = adapter()
+        adapter.setTheme("""{"colors":{"brand_primary":{"light":"#123456","dark":"#654321"}}}""")
+        val initial = create(adapter, listOf(mapOf(
+            "id" to "root", "component" to "CheckBox", "label" to "Selected",
+            "value" to mapOf("@path" to "/selected"),
+        )), mapOf("selected" to true))
+        val created = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRCheckBoxView" }
+        val props = created.props.orEmpty()
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#123456"), props["checkedColor"])
+        assertEquals(color("checkbox_off"), props["uncheckedColor"])
+        assertEquals(color("components_button_primary_title"), props["checkMarkColor"])
+        assertEquals(true, props["checked"])
+        assertTrue(props.keys.none { it.startsWith("__") && it.endsWith("Color") })
+        val data = adapter.getDataModelSnapshot()
+        A2UITheme.setColorMode("dark")
+        val updates = adapter.refreshTheme()
+        assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        val refreshed = updates.first { it.tag == created.tag }.props.orEmpty()
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#654321"), refreshed["checkedColor"])
+        assertTrue(refreshed.keys.none { it.startsWith("__") && it.endsWith("Color") })
+        assertEquals(data, adapter.getDataModelSnapshot())
+    }
+
+    @Test
     fun originalCardShapeFieldsDriveTheProjectedProperties() {
         val adapter = adapter()
         adapter.setTheme("""{"shape":{"cardCornerRadius":23,"cardPadding":7,"cardContentSpacing":5,"cardBorderWidth":2,"cardShadowOpacityLight":0}}""")

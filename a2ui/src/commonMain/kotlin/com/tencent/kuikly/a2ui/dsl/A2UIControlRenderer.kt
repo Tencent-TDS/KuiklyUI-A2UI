@@ -256,7 +256,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
             toFloat(props["checkBoxSize"] ?: resolver.shape("checkBoxSize")),
             toFloat(props["checkBoxCornerRadius"] ?: resolver.shape("checkBoxCornerRadius")),
             toFloat(props["checkBoxBorderWidth"] ?: resolver.shape("checkBoxBorderWidth")),
-            A2UIRenderValues.themedColor(props["checkedColor"] ?: props["__primaryColor"] ?: "brand_primary", props),
+            A2UIRenderValues.themedColor(props["checkedColor"] ?: "brand_primary", props),
             A2UIRenderValues.themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
             A2UIRenderValues.themedColor(props["checkMarkColor"] ?: "components_button_primary_title", props),
             A2UIRenderValues.themedColor(props["checkBoxBackgroundColor"] ?: "components_input_bg", props),

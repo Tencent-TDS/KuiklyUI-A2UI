@@ -350,7 +350,6 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         "CheckBox" -> {
             props["width"] = theme.shape("checkBoxSize")
             props["height"] = theme.shape("checkBoxSize")
-            props["__primaryColor"] = theme.color("brand_primary")
             props["checkedColor"] = theme.color("brand_primary")
             props["uncheckedColor"] = theme.color("checkbox_off")
             props["checkMarkColor"] = theme.color("components_button_primary_title")

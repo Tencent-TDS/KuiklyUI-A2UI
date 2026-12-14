@@ -154,7 +154,7 @@ class A2UIApplierCoreTest {
 
     @Test
     fun composeControlsReceivePropertiesBeforeCoreBodyInitialization() = withPager { pager, applier, _ ->
-        applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 24, "height" to 24, "checked" to true, "__primaryColor" to "#FF0000"))
+        applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000"))
         val check = pager.registry.getView(1) as CheckBoxView
         assertEquals(24f, check.flexNode.styleWidth)
         assertTrue(check.getSubviews().isNotEmpty())
