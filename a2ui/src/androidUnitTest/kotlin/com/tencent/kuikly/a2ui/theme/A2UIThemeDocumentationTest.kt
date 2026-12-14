@@ -14,6 +14,41 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
+    fun configurationFieldsAreAlphabeticallyOrdered() {
+        fun assertOrdered(value: Map<*, *>, path: String) {
+            val keys = value.keys.map { it.toString() }
+            assertEquals(keys.sorted(), keys, "Unsorted fields in $path")
+            value.forEach { (key, child) ->
+                if (child is Map<*, *>) assertOrdered(child, "$path.$key")
+            }
+        }
+        for (json in listOf(A2UIThemeDefaults.JSON, File("../theme/tokens.json").readText())) {
+            val theme = A2UIThemeJson.parse(json)
+            for (section in listOf("colors", "typography", "shape")) {
+                assertOrdered(theme[section] as Map<*, *>, section)
+            }
+        }
+    }
+
+    @Test
+    fun documentationFieldsFollowConfigurationOrderWithoutSupplementalGroups() {
+        val document = File("../docs/a2ui-theme.md").readText()
+        val sections = listOf("colors" to "## 4.", "typography" to "## 5.", "shape" to "## 6.")
+        val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        val row = Regex("(?m)^\\| `([a-z][a-z0-9_]*)` \\|")
+        for ((section, heading) in sections) {
+            val text = document.substringAfter(heading).substringBefore("\n## ")
+            val keys = (theme[section] as Map<*, *>).keys.map { it.toString() }.sorted()
+            val documented = row.findAll(text).map { it.groupValues[1] }.filter { it in keys }.toList()
+            assertEquals(keys, documented, "Documentation order or coverage differs for $section")
+        }
+        val fields = listOf("color", "font_family", "letter_spacing", "line_height", "size", "weight")
+        val fieldTable = document.substringAfter("### 字段说明").substringBefore("### 样式角色")
+        assertEquals(fields, row.findAll(fieldTable).map { it.groupValues[1] }.toList())
+        assertTrue(!document.contains("补充") && !document.contains("（补）") && !document.contains("已补项"))
+    }
+
+    @Test
     fun componentColorTokensUseUnprefixedNames() {
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
         val colors = defaults["colors"] as Map<*, *>
