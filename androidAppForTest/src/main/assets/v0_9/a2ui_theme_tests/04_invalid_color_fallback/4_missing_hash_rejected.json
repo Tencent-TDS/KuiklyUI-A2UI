@@ -1,15 +1,12 @@
 {
-  "name": "非法 token · 大写名称应被拒绝",
-  "description": "theme.primaryColor='BRAND_PRIMARY' 含大写字母，不符合 ^[a-z][a-z0-9_]*$，应作为非法颜色 token 被拒绝。",
+  "name": "客户端主题 · 非法 token · 大写名称应被拒绝",
+  "description": "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-inv-4",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "BRAND_PRIMARY"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,20 +14,41 @@
       "updateComponents": {
         "surfaceId": "theme-inv-4",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn"]
+            "children": [
+              "hint",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor='BRAND_PRIMARY' 含大写字母。token 名称区分大小写并要求小写，应拒绝该值。",
+            "text": "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "非法 token 应被拒绝" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "非法 token 应被拒绝"
+          }
         ]
       }
     }

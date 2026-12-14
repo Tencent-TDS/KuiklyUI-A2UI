@@ -61,7 +61,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -92,11 +92,11 @@ class NativeCardDemoViewController: UIViewController {
                 "direction": "to-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_tertiary",
+                    "color": "brand_primary",
                     "stop": 0.0
                   },
                   {
-                    "color": "basic_container_quaternary",
+                    "color": "basic_function_green",
                     "stop": 1.0
                   }
                 ]
@@ -144,7 +144,7 @@ class NativeCardDemoViewController: UIViewController {
               "status_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -384,7 +384,7 @@ class NativeCardDemoViewController: UIViewController {
               "gate_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 6,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -412,7 +412,7 @@ class NativeCardDemoViewController: UIViewController {
               "seat_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 6,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -459,7 +459,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -499,7 +499,7 @@ class NativeCardDemoViewController: UIViewController {
             "component": "Divider",
             "axis": "vertical",
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "width": 3,
               "borderRadius": 2,
               "marginLeft": 0,
@@ -589,7 +589,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -646,7 +646,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -700,7 +700,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -785,7 +785,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -822,7 +822,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -859,7 +859,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1076,7 +1076,7 @@ class NativeCardDemoViewController: UIViewController {
               "today_temp"
             ],
             "styles": {
-              "backgroundColor": "basic_container_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -1318,7 +1318,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1345,7 +1345,7 @@ class NativeCardDemoViewController: UIViewController {
                 "direction": "to-bottom-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_tertiary",
+                    "color": "brand_primary",
                     "stop": 0.0
                   },
                   {
@@ -1401,7 +1401,7 @@ class NativeCardDemoViewController: UIViewController {
               "color": "basic_function_green",
               "fontSize": 11,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -1420,7 +1420,7 @@ class NativeCardDemoViewController: UIViewController {
               "color": "basic_function_orange",
               "fontSize": 11,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -1555,7 +1555,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_red",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -1592,7 +1592,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1717,7 +1717,7 @@ class NativeCardDemoViewController: UIViewController {
             ],
             "styles": {
               "height": 3,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 2,
               "flexGrow": 1
             }
@@ -1730,7 +1730,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 90,
               "height": 3,
-              "backgroundColor": "basic_function_red",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 2
             }
           },
@@ -1796,7 +1796,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_transparent",
+              "backgroundColor": "basic_bg_primary",
               "paddingLeft": 4,
               "paddingRight": 4,
               "paddingTop": 2,
@@ -1831,7 +1831,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -1866,7 +1866,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_transparent",
+              "backgroundColor": "basic_bg_primary",
               "paddingLeft": 4,
               "paddingRight": 4,
               "paddingTop": 2,
@@ -1902,7 +1902,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1929,7 +1929,7 @@ class NativeCardDemoViewController: UIViewController {
               "width": 22,
               "height": 22,
               "borderRadius": 6,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -1989,7 +1989,7 @@ class NativeCardDemoViewController: UIViewController {
               "priority_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -2038,7 +2038,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2087,7 +2087,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 64,
               "height": 64,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginTop": 36
             }
@@ -2293,7 +2293,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -2330,7 +2330,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 16,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2357,7 +2357,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 52,
               "height": 52,
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginTop": 0,
               "marginBottom": 10
@@ -2410,7 +2410,7 @@ class NativeCardDemoViewController: UIViewController {
               "row_time"
             ],
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -2551,7 +2551,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -2588,7 +2588,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2627,7 +2627,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 28,
               "height": 28,
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginRight": 8
             }
@@ -2671,7 +2671,7 @@ class NativeCardDemoViewController: UIViewController {
               "bubble_in_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -2731,7 +2731,7 @@ class NativeCardDemoViewController: UIViewController {
               "bubble_out_text"
             ],
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -2783,7 +2783,7 @@ class NativeCardDemoViewController: UIViewController {
               "width": 6,
               "height": 6,
               "borderRadius": 3,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 6
             }
           },
@@ -2825,7 +2825,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3087,7 +3087,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -3124,7 +3124,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3176,7 +3176,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 56,
               "height": 56,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "marginRight": 12
             }
@@ -3404,7 +3404,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3552,7 +3552,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -3590,7 +3590,7 @@ class NativeCardDemoViewController: UIViewController {
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -3628,7 +3628,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3856,7 +3856,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3883,7 +3883,7 @@ class NativeCardDemoViewController: UIViewController {
                 "direction": "to-bottom-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_secondary",
+                    "color": "basic_function_blue",
                     "stop": 0.0
                   },
                   {
@@ -3906,7 +3906,7 @@ class NativeCardDemoViewController: UIViewController {
               "open_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -4067,7 +4067,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -4114,7 +4114,7 @@ class NativeCardDemoViewController: UIViewController {
               "stage_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -4187,7 +4187,7 @@ class NativeCardDemoViewController: UIViewController {
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4245,7 +4245,7 @@ class NativeCardDemoViewController: UIViewController {
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "basic_text_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4298,7 +4298,7 @@ class NativeCardDemoViewController: UIViewController {
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "basic_text_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4456,7 +4456,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 36,
               "height": 26,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 5,
               "marginRight": 10
             }
@@ -4591,7 +4591,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 16,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -4678,7 +4678,7 @@ class NativeCardDemoViewController: UIViewController {
             ],
             "styles": {
               "height": 8,
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginTop": 0,
               "marginBottom": 12
@@ -4692,7 +4692,7 @@ class NativeCardDemoViewController: UIViewController {
             "styles": {
               "width": 210,
               "height": 8,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4
             }
           },
@@ -4830,7 +4830,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -5034,7 +5034,7 @@ class NativeCardDemoViewController: UIViewController {
               "b_day_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5077,7 +5077,7 @@ class NativeCardDemoViewController: UIViewController {
               "b_hour_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5120,7 +5120,7 @@ class NativeCardDemoViewController: UIViewController {
               "b_min_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5163,7 +5163,7 @@ class NativeCardDemoViewController: UIViewController {
               "b_sec_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5234,7 +5234,7 @@ class NativeCardDemoViewController: UIViewController {
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -5406,7 +5406,7 @@ class NativeCardDemoViewController: UIViewController {
               "color": "basic_text_brand",
               "fontSize": 10,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -5425,7 +5425,7 @@ class NativeCardDemoViewController: UIViewController {
               "color": "basic_function_red",
               "fontSize": 10,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,

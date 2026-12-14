@@ -207,7 +207,7 @@ class NativePageCardViewController: UIViewController {
               "humText"
             ],
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -247,7 +247,7 @@ class NativePageCardViewController: UIViewController {
               "windText"
             ],
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -286,7 +286,7 @@ class NativePageCardViewController: UIViewController {
               "aqiText"
             ],
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 10,
               "paddingRight": 10,

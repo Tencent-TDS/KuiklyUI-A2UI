@@ -32,18 +32,18 @@ import androidx.appcompat.app.AppCompatActivity
 
 /**
  * Theme Test Activity.
- * Displays the A2UI v0.9 protocol theme capabilities defined in `createSurface.theme`,
+ * Displays the A2UI v0.9 protocol theme capabilities defined in `client setTheme`,
  * grouped by category. Selecting a capability opens [A2UIComponentTestActivity]
  * with the corresponding asset directory under
  * `assets/a2ui_theme_tests/<capabilityDir>/`.
  *
  * The 8 capability groups (mirroring the v0.9 protocol theme spec + regression edges):
- *  1. primaryColor basic染色                     -> 01_primary_color_basic
+ *  1. 客户端品牌角色 basic染色                     -> 01_primary_color_basic
  *  2. Agent identity: iconUrl / agentDisplayName -> 02_agent_identity
  *  3. Full theme + additionalProperties extras   -> 03_theme_all_fields
- *  4. Invalid primaryColor fallback              -> 04_invalid_color_fallback
+ *  4. Invalid 客户端品牌角色 fallback              -> 04_invalid_color_fallback
  *  5. Default theme (createSurface without theme) -> 05_default_no_theme
- *  6. Extreme colors (black / white primaryColor) -> 06_extreme_colors
+ *  6. Extreme colors (black / white 客户端品牌角色) -> 06_extreme_colors
  *  7. Button variant isolation (regression)      -> 07_button_variant_isolation
  *  8. Agent identity edge cases                  -> 08_agent_identity_edge
  */
@@ -66,11 +66,11 @@ class ThemeDemoActivity : AppCompatActivity() {
     private data class ThemeGroup(val title: String, val entries: List<ThemeEntry>)
 
     private val groups: List<ThemeGroup> = listOf(
-        ThemeGroup("主题色渲染（primaryColor）", listOf(
+        ThemeGroup("主题色渲染（客户端品牌角色）", listOf(
             ThemeEntry(
                 "01_primary_color_basic",
-                "primaryColor 品牌角色与组件角色独立",
-                "旧 primaryColor 仅覆盖 brand_primary，Slider / CheckBox 使用品牌色；Button / Tabs / ChoicePicker 保持独立组件 token",
+                "客户端品牌角色 品牌角色与组件角色独立",
+                "客户端 setTheme 仅覆盖品牌角色；Slider / CheckBox 跟随品牌，Button / Tabs / ChoicePicker 保持独立组件角色",
                 "#E91E63"
             )
         )),
@@ -78,31 +78,31 @@ class ThemeDemoActivity : AppCompatActivity() {
             ThemeEntry(
                 "02_agent_identity",
                 "iconUrl + agentDisplayName",
-                "theme.iconUrl (URI) 与 agentDisplayName (String) 用于向用户展示 agent 身份",
+                "身份信息由 Data Model 镜像展示，视觉主题由客户端实例 API 设置",
                 "#6C5CE7"
             )
         )),
         ThemeGroup("完整主题（All Fields）", listOf(
             ThemeEntry(
                 "03_theme_all_fields",
-                "三字段全填 + 自定义扩展",
-                "同时携带 primaryColor / iconUrl / agentDisplayName，并附加规范未定义的自定义键（additionalProperties=true 允许扩展）",
+                "客户端品牌主题 + 身份与非视觉扩展",
+                "身份与非视觉扩展保留在 JSON；品牌主题由客户端 setTheme 设置",
                 "#F39C12"
             )
         )),
         ThemeGroup("非法 token（Invalid Tokens）", listOf(
             ThemeEntry(
                 "04_invalid_color_fallback",
-                "primaryColor 非法 token 应被拒绝",
-                "连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串均应被拒绝，basic_function_red 作为已知 token 正向对照",
+                "客户端非法主题配置应被拒绝",
+                "本地主题配置测试连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串拒绝；第七项为已知色值正向对照，JSON 全部有效",
                 "#E74C3C"
             )
         )),
         ThemeGroup("默认主题（Default）", listOf(
             ThemeEntry(
                 "05_default_no_theme",
-                "createSurface 不带 theme",
-                "theme 属可选。未携带时，按钮继承 components_button_primary，Slider 继承 brand_primary",
+                "客户端默认主题（无实例覆盖）",
+                "不调用客户端覆盖接口，Button 与 Slider 分别使用默认组件与品牌角色",
                 "#00BFFF"
             )
         )),
@@ -178,7 +178,7 @@ class ThemeDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "A2UI v0.9 协议 createSurface.theme 主题字段能力"
+            text = "客户端主题实例接口：配置、拒绝行为与角色隔离（JSON 不设置主题色）"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(Color.parseColor("#FFE0EC"))
             setPadding(0, dp(4), 0, 0)

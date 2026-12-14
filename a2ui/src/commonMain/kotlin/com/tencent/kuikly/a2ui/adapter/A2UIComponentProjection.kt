@@ -525,31 +525,13 @@ internal class A2UIComponentProjection(
         }
     }
 
-    /**
-     * v0.9 / v0.9.1 implementation. Unchanged from pre-PR-3 behaviour so
-     * existing payloads render identically.
-     */
+    /** v0.9 / v0.9.1 surface creation; themes are configured through client APIs. */
     internal fun handleCreateSurfaceV09(data: Map<String, Any?>): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: return emptyList()
         currentSurfaceId = surfaceId
 
         // Parse sendDataModel flag (default false)
         sendDataModel = data["sendDataModel"] as? Boolean ?: false
-
-        // Parse theme if provided
-        @Suppress("UNCHECKED_CAST")
-        val theme = data["theme"] as? Map<String, Any?>
-        if (theme != null) {
-            val themeColor = theme["primaryColor"] as? String
-            if (themeColor != null) {
-                this.theme.resolveColor(themeColor)
-                val light = this.theme.value("colors.$themeColor.light") as? String
-                    ?: throw IllegalArgumentException("Unknown theme.primaryColor token '$themeColor'")
-                val dark = this.theme.value("colors.$themeColor.dark") as? String
-                    ?: throw IllegalArgumentException("Unknown theme.primaryColor token '$themeColor'")
-                this.theme.patch("""{"colors":{"brand_primary":{"light":"$light","dark":"$dark"}}}""")
-            }
-        }
 
         return listOf(A2UIMessage(
             type = A2UIMessageType.CREATE_SURFACE,

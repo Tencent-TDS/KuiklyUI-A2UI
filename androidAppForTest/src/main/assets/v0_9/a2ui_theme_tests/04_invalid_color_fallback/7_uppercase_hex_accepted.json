@@ -1,15 +1,12 @@
 {
-  "name": "正向对照 · 已知 token 应被接受",
-  "description": "theme.primaryColor='basic_function_red' 是已定义的语义颜色 token，符合 ^[a-z][a-z0-9_]*$，作为非法 token 目录的正向对照。",
+  "name": "客户端主题 · 正向对照 · 已知 token 应被接受",
+  "description": "正向对照：宿主客户端 setTheme 使用现有功能红色色值覆盖品牌角色，配置应被接受；Button 保持独立组件角色，JSON 不设置主题色。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-inv-7",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "basic_function_red"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,20 +14,41 @@
       "updateComponents": {
         "surfaceId": "theme-inv-7",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn"]
+            "children": [
+              "hint",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor='basic_function_red' 是已定义的合法 token，应被接受并用于 brand_primary。Primary Button 背景仍独立使用 components_button_primary，不受品牌单主色染色。",
+            "text": "正向对照：宿主客户端 setTheme 使用现有功能红色色值覆盖品牌角色，配置应被接受；Button 保持独立组件角色，JSON 不设置主题色。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary Button（独立 components_button_primary）" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（独立 components_button_primary）"
+          }
         ]
       }
     }

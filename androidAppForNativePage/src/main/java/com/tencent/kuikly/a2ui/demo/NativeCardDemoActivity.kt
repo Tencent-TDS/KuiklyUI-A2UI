@@ -87,7 +87,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -118,11 +118,11 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-right",
                         "colorStops": [
                           {
-                            "color": "basic_container_tertiary",
+                            "color": "brand_primary",
                             "stop": 0.0
                           },
                           {
-                            "color": "basic_container_quaternary",
+                            "color": "basic_function_green",
                             "stop": 1.0
                           }
                         ]
@@ -170,7 +170,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "status_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_quaternary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -410,7 +410,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "gate_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 6,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -438,7 +438,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "seat_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_tertiary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 6,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -493,7 +493,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -533,7 +533,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "component": "Divider",
                     "axis": "vertical",
                     "styles": {
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "width": 3,
                       "borderRadius": 2,
                       "marginLeft": 0,
@@ -623,7 +623,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "basic_function_orange",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -680,7 +680,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -734,7 +734,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 8,
                       "height": 8,
-                      "backgroundColor": "basic_function_green",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "marginRight": 10
                     }
@@ -819,7 +819,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -856,7 +856,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -900,7 +900,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1117,7 +1117,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "today_temp"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_tertiary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -1361,7 +1361,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1388,7 +1388,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-bottom-right",
                         "colorStops": [
                           {
-                            "color": "basic_container_tertiary",
+                            "color": "brand_primary",
                             "stop": 0.0
                           },
                           {
@@ -1444,7 +1444,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "color": "basic_function_green",
                       "fontSize": 11,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_container_quaternary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -1463,7 +1463,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "color": "basic_function_orange",
                       "fontSize": 11,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -1598,7 +1598,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_function_red",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -1635,7 +1635,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1760,7 +1760,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     ],
                     "styles": {
                       "height": 3,
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 2,
                       "flexGrow": 1
                     }
@@ -1773,7 +1773,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 90,
                       "height": 3,
-                      "backgroundColor": "basic_function_red",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 2
                     }
                   },
@@ -1839,7 +1839,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_transparent",
+                      "backgroundColor": "basic_bg_primary",
                       "paddingLeft": 4,
                       "paddingRight": 4,
                       "paddingTop": 2,
@@ -1874,7 +1874,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -1909,7 +1909,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_transparent",
+                      "backgroundColor": "basic_bg_primary",
                       "paddingLeft": 4,
                       "paddingRight": 4,
                       "paddingTop": 2,
@@ -1945,7 +1945,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -1972,7 +1972,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 22,
                       "height": 22,
                       "borderRadius": 6,
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -2032,7 +2032,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "priority_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -2081,7 +2081,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2130,7 +2130,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 64,
                       "height": 64,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "marginTop": 36
                     }
@@ -2336,7 +2336,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -2373,7 +2373,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 16,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2400,7 +2400,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 52,
                       "height": 52,
-                      "backgroundColor": "basic_container_quaternary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "marginTop": 0,
                       "marginBottom": 10
@@ -2453,7 +2453,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "row_time"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -2594,7 +2594,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_function_green",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -2631,7 +2631,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -2670,7 +2670,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 28,
                       "height": 28,
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "marginRight": 8
                     }
@@ -2714,7 +2714,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "bubble_in_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 12,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -2774,7 +2774,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "bubble_out_text"
                     ],
                     "styles": {
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 12,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -2826,7 +2826,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 6,
                       "height": 6,
                       "borderRadius": 3,
-                      "backgroundColor": "basic_function_green",
+                      "backgroundColor": "basic_bg_primary",
                       "marginRight": 6
                     }
                   },
@@ -2868,7 +2868,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3130,7 +3130,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 14,
                       "paddingRight": 14,
@@ -3167,7 +3167,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3219,7 +3219,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 56,
                       "height": 56,
-                      "backgroundColor": "basic_function_orange",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 12,
                       "marginRight": 12
                     }
@@ -3447,7 +3447,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3595,7 +3595,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "basic_function_orange",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -3633,7 +3633,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       }
                     },
                     "styles": {
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 22,
                       "paddingRight": 22,
@@ -3671,7 +3671,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3899,7 +3899,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 0,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -3926,7 +3926,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                         "direction": "to-bottom-right",
                         "colorStops": [
                           {
-                            "color": "basic_container_secondary",
+                            "color": "basic_function_blue",
                             "stop": 0.0
                           },
                           {
@@ -3949,7 +3949,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "open_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 100,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -4110,7 +4110,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -4157,7 +4157,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "stage_text"
                     ],
                     "styles": {
-                      "backgroundColor": "basic_container_quaternary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 8,
                       "paddingRight": 8,
@@ -4230,7 +4230,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "brand_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4288,7 +4288,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "basic_text_tertiary",
+                      "backgroundColor": "basic_bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4341,7 +4341,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "width": 8,
                       "height": 8,
                       "borderRadius": 4,
-                      "backgroundColor": "basic_text_tertiary",
+                      "backgroundColor": "basic_bg_primary",
                       "marginRight": 10
                     }
                   },
@@ -4499,7 +4499,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 36,
                       "height": 26,
-                      "backgroundColor": "basic_function_orange",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 5,
                       "marginRight": 10
                     }
@@ -4634,7 +4634,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 16,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -4721,7 +4721,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     ],
                     "styles": {
                       "height": 8,
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "marginTop": 0,
                       "marginBottom": 12
@@ -4735,7 +4735,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "styles": {
                       "width": 210,
                       "height": 8,
-                      "backgroundColor": "basic_function_green",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4
                     }
                   },
@@ -4873,7 +4873,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 14,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -5077,7 +5077,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_day_l"
                     ],
                     "styles": {
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5120,7 +5120,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_hour_l"
                     ],
                     "styles": {
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5163,7 +5163,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_min_l"
                     ],
                     "styles": {
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5206,7 +5206,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "b_sec_l"
                     ],
                     "styles": {
-                      "backgroundColor": "components_button_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 10,
                       "paddingLeft": 12,
                       "paddingRight": 12,
@@ -5277,7 +5277,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                     "child": "main",
                     "styles": {
                       "padding": 12,
-                      "backgroundColor": "basic_container_primary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 14
                     }
                   },
@@ -5449,7 +5449,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "color": "basic_text_brand",
                       "fontSize": 10,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_container_quaternary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,
@@ -5468,7 +5468,7 @@ class NativeCardDemoActivity : AppCompatActivity() {
                       "color": "basic_function_red",
                       "fontSize": 10,
                       "fontWeight": "bold",
-                      "backgroundColor": "basic_container_secondary",
+                      "backgroundColor": "basic_bg_primary",
                       "borderRadius": 4,
                       "paddingLeft": 6,
                       "paddingRight": 6,

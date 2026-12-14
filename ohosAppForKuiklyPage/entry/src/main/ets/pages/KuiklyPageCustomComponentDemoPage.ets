@@ -306,7 +306,7 @@ function createA2UIWebArkUI(view: KuiklyRenderBaseView) {
 @Observed
 export class MyA2UIRenderView extends KuiklyRenderBaseView {
   cssText: string = '';
-  cssTextColor: string = '#333333';
+  cssTextColor: string | number = '#333333';
 
   call(_method: string, _params: KRAny, _callback: KuiklyRenderCallback | null): void {
     // No imperative methods exposed today.
@@ -317,9 +317,12 @@ export class MyA2UIRenderView extends KuiklyRenderBaseView {
       case 'text':
         this.cssText = (propValue as string) ?? '';
         return true;
-      case 'textColor':
-        this.cssTextColor = (propValue as string) ?? '#333333';
+      case 'textColor': {
+        const value = String(propValue);
+        const numeric = Number(value);
+        this.cssTextColor = Number.isFinite(numeric) ? numeric >>> 0 : value;
         return true;
+      }
       default:
         return super.setProp(propKey, propValue);
     }

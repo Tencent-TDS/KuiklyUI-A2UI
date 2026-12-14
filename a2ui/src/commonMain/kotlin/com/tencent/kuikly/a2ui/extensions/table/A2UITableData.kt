@@ -59,12 +59,15 @@ internal data class A2UITableOptions(
     companion object {
         fun from(value: Any?, resolver: A2UIThemeResolver = A2UITheme.globalResolver): A2UITableOptions {
             val map = value as? Map<*, *> ?: emptyMap<Any?, Any?>()
+            require("headerBackgroundColor" !in map && "stripeColor" !in map) {
+                "Table options colors are configured by the client theme, not A2UI JSON"
+            }
             return A2UITableOptions(
                 map["showHeader"] as? Boolean ?: true, map["fixedHeader"] as? Boolean ?: true,
                 A2UITableData.bounded(map["rowHeight"],resolver.shape("tableRowHeight"),24f,200f), A2UITableData.bounded(map["headerHeight"],resolver.shape("tableHeaderHeight"),24f,200f),
                 A2UITableData.bounded(map["cellPadding"],resolver.shape("tableCellPadding"),0f,32f), map["bordered"] as? Boolean ?: true, map["striped"] as? Boolean ?: false,
                 map["emptyText"] as? String ?: "暂无数据", map["emptyCellText"] as? String ?: "—",
-                A2UITableData.color(map["headerBackgroundColor"], A2UITableData.color("table_header_bg",0L,resolver),resolver), A2UITableData.color(map["stripeColor"], A2UITableData.color("table_stripe_bg",0L,resolver),resolver),
+                A2UITableData.color("table_header_bg",0L,resolver), A2UITableData.color("table_stripe_bg",0L,resolver),
                 A2UITableData.bounded(map["minColumnWidth"],resolver.shape("tableMinColumnWidth"),24f,2000f), A2UITableData.bounded(map["maxHeight"],resolver.shape("tableMaxHeight"),24f,10000f))
         }
     }

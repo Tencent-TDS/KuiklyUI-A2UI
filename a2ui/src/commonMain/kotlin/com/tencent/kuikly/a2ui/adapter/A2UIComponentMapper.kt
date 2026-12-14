@@ -328,7 +328,8 @@ object A2UIComponentMapper {
         val out = mutableListOf<Pair<String, Any?>>()
         for ((key, rawValue) in styles) {
             if (rawValue == null) continue
-            val allowed = key in COMMON_STYLE_KEYS || (allowText && key in TEXT_STYLE_KEYS)
+            val customTextColor = componentName == "MyA2UIView" && key == "color"
+            val allowed = key in COMMON_STYLE_KEYS || (allowText && key in TEXT_STYLE_KEYS) || customTextColor
             if (!allowed) continue
 
             val prepared: Any? = when (rawValue) {
@@ -376,7 +377,7 @@ object A2UIComponentMapper {
                 else -> rawValue
             }
             if (prepared != null) {
-                out += key to prepared
+                out += (if (customTextColor) "textColor" else key) to prepared
             }
         }
         return out

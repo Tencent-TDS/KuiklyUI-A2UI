@@ -16,7 +16,7 @@
 package com.tencent.kuikly.a2ui.golden
 
 /**
- * 由 ka2ui golden --accept 生成，共 422 条全字段快照。
+ * 由 ka2ui golden --accept 生成，共 428 条全字段快照。
  * 记录既有行为，不代表规范正确性；更新前必须核对行为差异。
  */
 internal object A2UIGoldenBaseline {
@@ -43,6 +43,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -52,6 +53,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -66,6 +68,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -106,6 +109,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -115,6 +119,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -148,6 +153,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "settings/volume"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -161,6 +167,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -209,6 +216,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -218,6 +226,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -239,6 +248,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -267,6 +277,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -311,6 +322,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -320,6 +332,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -334,6 +347,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -348,6 +362,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -392,6 +407,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -401,6 +417,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -415,6 +432,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -429,6 +447,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -484,6 +503,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -493,6 +513,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -507,6 +528,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -521,6 +543,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -576,6 +599,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -585,6 +609,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -599,6 +624,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -613,6 +639,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -669,6 +696,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -678,6 +706,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -692,6 +721,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -706,6 +736,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -720,6 +751,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -734,6 +766,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -748,6 +781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -762,6 +796,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -776,6 +811,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -830,6 +866,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -839,6 +876,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -853,6 +891,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -864,6 +903,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -877,6 +917,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -890,6 +931,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -923,6 +965,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -932,6 +975,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -946,6 +990,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -959,6 +1004,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -972,6 +1018,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -985,6 +1032,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -998,6 +1046,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1031,6 +1080,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1040,6 +1090,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1054,6 +1105,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1065,6 +1117,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1078,6 +1131,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1094,6 +1148,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1107,6 +1162,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1140,6 +1196,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1149,6 +1206,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1163,6 +1221,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1177,6 +1236,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1186,6 +1246,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1200,6 +1261,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1209,6 +1271,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1223,6 +1286,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1232,6 +1296,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1269,6 +1334,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1278,6 +1344,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -1292,6 +1359,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1304,6 +1372,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -1315,6 +1384,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1330,6 +1400,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1344,6 +1415,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -1355,6 +1427,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1370,6 +1443,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1384,6 +1458,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -1395,6 +1470,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1410,6 +1486,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1443,6 +1520,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1452,6 +1530,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1466,6 +1545,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1477,6 +1557,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1490,6 +1571,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1503,6 +1585,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1536,6 +1619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1545,6 +1629,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1559,6 +1644,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1570,6 +1656,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1583,6 +1670,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1596,6 +1684,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1629,6 +1718,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1638,6 +1728,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1652,6 +1743,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1664,6 +1756,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1677,6 +1770,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1690,6 +1784,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1727,6 +1822,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1739,6 +1835,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1748,6 +1845,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1762,6 +1860,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1770,6 +1869,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1783,6 +1883,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1796,6 +1897,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1810,6 +1912,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1819,6 +1922,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -1833,6 +1937,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1841,6 +1946,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1854,6 +1960,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1887,6 +1994,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -1938,6 +2046,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -1986,6 +2095,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2014,6 +2124,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/rating"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 10
     "min" = 0
@@ -2027,6 +2138,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2075,6 +2187,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2091,6 +2204,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -2119,6 +2233,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2169,6 +2284,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2213,6 +2329,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2222,6 +2339,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2255,6 +2373,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "order/qty"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 20
     "min" = 1
@@ -2310,6 +2429,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -2366,6 +2486,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2375,6 +2496,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2389,6 +2511,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -2429,6 +2552,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2438,6 +2562,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2452,6 +2577,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2492,6 +2618,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2501,6 +2628,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2515,6 +2643,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2529,6 +2658,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2574,6 +2704,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2583,6 +2714,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2597,6 +2729,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2638,6 +2771,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2647,6 +2781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2661,6 +2796,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2675,6 +2811,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2689,6 +2826,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2734,6 +2872,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2743,6 +2882,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -2757,6 +2897,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2771,6 +2912,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2822,6 +2964,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -2911,6 +3054,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -2955,6 +3099,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3126,6 +3271,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3186,6 +3332,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3202,6 +3349,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -3237,6 +3385,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -3303,6 +3452,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3347,6 +3497,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3417,6 +3568,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/score"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 5
     "min" = 0
@@ -3445,6 +3597,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3497,6 +3650,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3506,6 +3660,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -3520,6 +3675,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3532,6 +3688,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -3543,6 +3700,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3569,6 +3727,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3582,6 +3741,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3596,6 +3756,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -3607,6 +3768,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3633,6 +3795,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3646,6 +3809,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3660,6 +3824,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -3671,6 +3836,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3697,6 +3863,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3710,6 +3877,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3743,6 +3911,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3752,6 +3921,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -3827,6 +3997,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/amount"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 1000
     "min" = 0
@@ -3847,6 +4018,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -3890,6 +4062,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -3946,6 +4119,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -3955,6 +4129,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -3985,6 +4160,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4025,6 +4201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4034,6 +4211,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4048,6 +4226,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4060,6 +4239,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -4071,6 +4251,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4097,6 +4278,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4110,6 +4292,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4124,6 +4307,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -4135,6 +4319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4161,6 +4346,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4174,6 +4360,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4188,6 +4375,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -4199,6 +4387,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4225,6 +4414,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4238,6 +4428,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4271,6 +4462,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4280,6 +4472,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -4294,6 +4487,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4308,6 +4502,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4322,6 +4517,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4397,6 +4593,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/score"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 10
     "min" = 0
@@ -4417,6 +4614,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -4464,6 +4662,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4473,6 +4672,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -4487,6 +4687,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4501,6 +4702,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4576,6 +4778,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/score"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -4596,6 +4799,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -4624,6 +4828,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4637,6 +4842,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4650,6 +4856,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4663,6 +4870,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4724,6 +4932,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4733,6 +4942,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -4747,6 +4957,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4761,6 +4972,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4775,6 +4987,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4789,6 +5002,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4803,6 +5017,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4817,6 +5032,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4831,6 +5047,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4845,6 +5062,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4893,6 +5111,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -4902,6 +5121,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -4916,6 +5136,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4930,6 +5151,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4944,6 +5166,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4958,6 +5181,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -4972,6 +5196,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -4986,6 +5211,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5000,6 +5226,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5014,6 +5241,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5028,6 +5256,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5072,6 +5301,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -5081,6 +5311,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -5095,6 +5326,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5109,6 +5341,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5123,6 +5356,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5137,6 +5371,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5151,6 +5386,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5165,6 +5401,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5179,6 +5416,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5193,6 +5431,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5207,6 +5446,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5354,6 +5594,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -5363,6 +5604,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5377,6 +5619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -5453,6 +5696,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5501,6 +5745,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5549,6 +5794,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5582,6 +5828,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -5607,6 +5854,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -5633,6 +5881,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -5659,6 +5908,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -5705,6 +5955,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5738,6 +5989,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5771,6 +6023,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -5780,6 +6033,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -5794,6 +6048,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5808,6 +6063,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5842,6 +6098,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -5850,6 +6107,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -5861,6 +6119,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -5871,6 +6130,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -5885,6 +6145,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -5918,6 +6179,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -5927,6 +6189,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -5955,6 +6218,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -5983,6 +6247,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -6022,6 +6287,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6075,6 +6341,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6122,6 +6389,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -6138,6 +6406,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6166,6 +6435,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -6210,6 +6480,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -6219,6 +6490,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -6239,6 +6511,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6273,6 +6546,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6307,6 +6581,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -6372,6 +6647,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "flexDirection" = "column"
     "label" = "Size"
@@ -6517,6 +6793,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "flexDirection" = "column"
     "label" = "Languages I speak"
@@ -6727,6 +7004,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -6868,6 +7146,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -7091,6 +7370,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "filterable" = true
     "flexDirection" = "column"
@@ -7379,6 +7659,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -7407,6 +7688,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -7540,6 +7822,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -7640,6 +7923,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -7650,6 +7934,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7664,6 +7949,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7678,6 +7964,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7711,6 +7998,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "center"
@@ -7721,6 +8009,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7735,6 +8024,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7749,6 +8039,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7782,6 +8073,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-end"
@@ -7792,6 +8084,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7806,6 +8099,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7820,6 +8114,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7853,6 +8148,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "space-between"
@@ -7863,6 +8159,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7877,6 +8174,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7891,6 +8189,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7924,6 +8223,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -7933,6 +8233,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7947,6 +8248,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -7980,6 +8282,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -7990,6 +8293,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8005,6 +8309,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8038,6 +8343,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8048,6 +8354,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8063,6 +8370,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8096,6 +8404,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8107,6 +8416,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8120,6 +8430,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8133,6 +8444,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8146,6 +8458,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8491,6 +8804,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8544,6 +8858,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -8592,6 +8907,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8601,6 +8917,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8625,6 +8942,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8659,6 +8977,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -8670,6 +8989,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8696,6 +9016,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -8729,6 +9050,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8738,6 +9060,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -8762,6 +9085,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -8786,6 +9110,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -8819,6 +9144,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8828,6 +9154,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -8842,6 +9169,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -8851,6 +9179,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8861,6 +9190,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8871,6 +9201,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8881,6 +9212,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8891,6 +9223,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8922,6 +9255,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -8931,6 +9265,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -8945,6 +9280,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -8954,6 +9290,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8964,6 +9301,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8974,6 +9312,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8984,6 +9323,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -8994,6 +9334,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9025,6 +9366,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -9034,6 +9376,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9048,6 +9391,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -9057,6 +9401,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9067,6 +9412,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9077,6 +9423,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9087,6 +9434,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9097,6 +9445,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9107,6 +9456,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9117,6 +9467,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9148,6 +9499,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -9157,6 +9509,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9171,6 +9524,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -9180,6 +9534,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9190,6 +9545,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9200,6 +9556,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9210,6 +9567,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9220,6 +9578,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9251,6 +9610,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -9260,6 +9620,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9274,6 +9635,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -9283,6 +9645,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9293,6 +9656,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9303,6 +9667,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9334,6 +9699,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -9343,6 +9709,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9353,6 +9720,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9363,6 +9731,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -9409,6 +9778,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 24.0
     "margin" = 0.0
@@ -9437,6 +9807,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 0.0
@@ -9467,6 +9838,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -9499,6 +9871,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -9529,6 +9902,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 400.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -9560,6 +9934,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 200.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -9590,6 +9965,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -9599,6 +9975,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9613,6 +9990,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -9625,6 +10003,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9639,6 +10018,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -9651,6 +10031,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9665,6 +10046,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -9677,6 +10059,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9691,6 +10074,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -9703,6 +10087,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -9717,6 +10102,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -9750,6 +10136,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -9788,6 +10175,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -9796,6 +10184,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9809,6 +10198,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9822,6 +10212,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9835,6 +10226,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9848,6 +10240,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9861,6 +10254,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9893,6 +10287,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "gap" = 0.0
     "padding" = 0.0
@@ -9901,6 +10296,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9914,6 +10310,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9927,6 +10324,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9940,6 +10338,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9953,6 +10352,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9966,6 +10366,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9979,6 +10380,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -9992,6 +10394,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10024,6 +10427,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10032,6 +10436,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10045,6 +10450,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10058,6 +10464,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10071,6 +10478,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10084,6 +10492,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10097,6 +10506,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10110,6 +10520,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10123,6 +10534,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10136,6 +10548,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10149,6 +10562,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10162,6 +10576,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10175,6 +10590,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10188,6 +10604,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10201,6 +10618,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10214,6 +10632,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10227,6 +10646,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10240,6 +10660,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10253,6 +10674,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10266,6 +10688,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10279,6 +10702,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10292,6 +10716,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10305,6 +10730,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10337,6 +10763,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "gap" = 0.0
     "padding" = 0.0
@@ -10345,6 +10772,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10358,6 +10786,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10371,6 +10800,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10384,6 +10814,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10397,6 +10828,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10410,6 +10842,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10423,6 +10856,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10436,6 +10870,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10449,6 +10884,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10462,6 +10898,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10475,6 +10912,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10488,6 +10926,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10521,6 +10960,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10529,6 +10969,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10542,6 +10983,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10555,6 +10997,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10588,6 +11031,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10596,6 +11040,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10609,6 +11054,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10622,6 +11068,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10655,6 +11102,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10663,6 +11111,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10676,6 +11125,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10689,6 +11139,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10722,6 +11173,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10730,6 +11182,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10743,6 +11196,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10756,6 +11210,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -10788,6 +11243,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -10801,6 +11257,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -10809,6 +11266,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -10820,6 +11278,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -10830,6 +11289,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -10844,6 +11304,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -10859,6 +11320,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -10867,6 +11329,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -10878,6 +11341,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -10888,6 +11352,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -10902,6 +11367,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -10917,6 +11383,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -10925,6 +11392,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -10936,6 +11404,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -10946,6 +11415,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -10960,6 +11430,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -10993,6 +11464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -11002,6 +11474,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -11032,6 +11505,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -11065,6 +11539,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -11074,6 +11549,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -11104,6 +11580,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -11138,6 +11615,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11163,6 +11641,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11191,6 +11670,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11219,6 +11699,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11252,6 +11733,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11265,6 +11747,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11278,6 +11761,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11291,6 +11775,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11304,6 +11789,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11338,6 +11824,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11363,6 +11850,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11391,6 +11879,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11419,6 +11908,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11453,6 +11943,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11478,6 +11969,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11506,6 +11998,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11534,6 +12027,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11568,6 +12062,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11593,6 +12088,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11621,6 +12117,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11649,6 +12146,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11683,6 +12181,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11708,6 +12207,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11736,6 +12236,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11764,6 +12265,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11798,6 +12300,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11823,6 +12326,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11851,6 +12355,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11879,6 +12384,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11913,6 +12419,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -11925,6 +12432,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -11940,6 +12448,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -11955,6 +12464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -11989,6 +12499,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -12001,6 +12512,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -12016,6 +12528,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -12031,6 +12544,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -12065,6 +12579,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -12077,6 +12592,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -12092,6 +12608,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -12107,6 +12624,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -12158,6 +12676,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -12208,6 +12727,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 10
     "progressColor" = "4283336033"
@@ -12257,6 +12777,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 40
     "min" = -20
@@ -12289,6 +12810,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -12317,6 +12839,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "progress"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -12330,6 +12853,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -12377,6 +12901,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 0.0
     "max" = 1
@@ -12409,6 +12934,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-two" tag=5 parent=2 index=0 view="KRView"
   props:
@@ -12510,6 +13036,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -12523,6 +13050,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -12555,6 +13083,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-three" tag=6 parent=2 index=0 view="KRView"
   props:
@@ -12700,6 +13229,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -12766,6 +13296,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-complex" tag=9 parent=2 index=0 view="KRView"
   props:
@@ -12868,6 +13399,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -12877,6 +13409,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -12891,6 +13424,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -12905,6 +13439,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -12914,6 +13449,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -12928,6 +13464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -12960,6 +13497,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-binding" tag=5 parent=2 index=0 view="KRView"
   props:
@@ -13061,6 +13599,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13074,6 +13613,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13133,6 +13673,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -13166,6 +13707,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -13199,6 +13741,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13208,6 +13751,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -13222,6 +13766,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -13236,6 +13781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -13269,6 +13815,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13278,6 +13825,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13292,6 +13840,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13306,6 +13855,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13339,6 +13889,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13348,6 +13899,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -13362,6 +13914,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -13376,6 +13929,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -13409,6 +13963,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13418,6 +13973,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -13432,6 +13988,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -13477,6 +14034,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13486,6 +14044,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -13500,6 +14059,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13547,6 +14107,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13556,6 +14117,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -13570,6 +14132,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -13584,6 +14147,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -13870,6 +14434,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -13921,6 +14486,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -13969,6 +14535,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14196,6 +14763,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14205,6 +14773,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -14228,6 +14797,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -14261,6 +14831,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14271,6 +14842,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -14279,6 +14851,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -14292,6 +14865,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -14306,6 +14880,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -14320,6 +14895,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -14344,6 +14920,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -14369,6 +14946,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14398,6 +14976,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14448,6 +15027,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14457,6 +15037,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -14648,6 +15229,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -14712,6 +15294,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14802,6 +15385,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14811,6 +15395,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -14821,6 +15406,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -14831,6 +15417,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -14845,6 +15432,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -14859,6 +15447,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -14879,6 +15468,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -14904,6 +15494,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14933,6 +15524,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14951,6 +15543,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14960,6 +15553,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -14974,6 +15568,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -14988,6 +15583,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -14997,6 +15593,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15011,6 +15608,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15025,6 +15623,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15034,6 +15633,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15048,6 +15648,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15089,6 +15690,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15099,6 +15701,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15107,6 +15710,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -15120,6 +15724,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -15144,6 +15749,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15158,6 +15764,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15166,6 +15773,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -15178,6 +15786,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -15189,6 +15798,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15200,6 +15810,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -15215,6 +15826,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15229,6 +15841,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15244,6 +15857,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15252,6 +15866,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -15264,6 +15879,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -15275,6 +15891,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15286,6 +15903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -15301,6 +15919,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15315,6 +15934,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15352,6 +15972,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15361,6 +15982,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -15374,6 +15996,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15386,6 +16009,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15397,6 +16021,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15412,6 +16037,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15427,6 +16053,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15441,6 +16068,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15452,6 +16080,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15467,6 +16096,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15482,6 +16112,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15496,6 +16127,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15507,6 +16139,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15522,6 +16155,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15537,6 +16171,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15570,6 +16205,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15580,6 +16216,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15588,6 +16225,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -15601,6 +16239,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -15615,6 +16254,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15634,6 +16274,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -15643,6 +16284,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15655,6 +16297,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15670,6 +16313,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15684,6 +16328,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15696,6 +16341,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15711,6 +16357,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15725,6 +16372,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15737,6 +16385,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -15752,6 +16401,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -15766,6 +16416,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15791,6 +16442,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15820,6 +16472,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15842,6 +16495,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15853,6 +16507,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -15863,6 +16518,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15877,6 +16533,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15892,6 +16549,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15907,6 +16565,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -15918,6 +16577,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -15928,6 +16588,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -15942,6 +16603,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -15957,6 +16619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16006,6 +16669,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16013,6 +16677,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -16026,6 +16691,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -16041,6 +16707,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16065,6 +16732,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16075,6 +16743,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16083,6 +16752,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -16096,6 +16766,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16111,6 +16782,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16119,6 +16791,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -16132,6 +16805,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16147,6 +16821,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16155,6 +16830,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -16168,6 +16844,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16182,6 +16859,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16207,6 +16885,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16236,6 +16915,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16301,6 +16981,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16311,6 +16992,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -16325,6 +17007,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16336,6 +17019,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -16347,6 +17031,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -16362,6 +17047,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16376,6 +17062,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -16387,6 +17074,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -16402,6 +17090,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16416,6 +17105,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -16427,6 +17117,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -16442,6 +17133,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16457,6 +17149,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16517,6 +17210,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16527,6 +17221,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16536,6 +17231,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -16549,6 +17245,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -16563,6 +17260,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -16577,6 +17275,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16588,6 +17287,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -16598,6 +17298,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16612,6 +17313,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16626,6 +17328,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -16637,6 +17340,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16652,6 +17356,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16707,6 +17412,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16717,6 +17423,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16728,6 +17435,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16743,6 +17451,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16758,6 +17467,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16769,6 +17479,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16784,6 +17495,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16799,6 +17511,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16810,6 +17523,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -16825,6 +17539,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16849,6 +17564,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -16858,6 +17574,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16872,6 +17589,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16886,6 +17604,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16900,6 +17619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16914,6 +17634,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -16939,6 +17660,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -16968,6 +17690,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17038,6 +17761,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -17047,6 +17771,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -17062,6 +17787,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17070,6 +17796,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17083,6 +17810,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17098,6 +17826,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17106,6 +17835,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17119,6 +17849,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17133,6 +17864,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17157,6 +17889,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17182,6 +17915,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17211,6 +17945,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17267,6 +18002,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -17277,6 +18013,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17288,6 +18025,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 2
     "fontFamily" = ""
@@ -17305,6 +18043,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17322,6 +18061,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17339,6 +18079,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -17354,6 +18095,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -17367,6 +18109,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17378,6 +18121,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -17388,6 +18132,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17400,6 +18145,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17410,6 +18156,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17424,6 +18171,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17439,6 +18187,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17456,6 +18205,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17473,6 +18223,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -17490,6 +18241,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17501,6 +18253,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -17511,6 +18264,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17523,6 +18277,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17533,6 +18288,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17547,6 +18303,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17562,6 +18319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17579,6 +18337,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17596,6 +18355,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -17613,6 +18373,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17624,6 +18385,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -17634,6 +18396,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17646,6 +18409,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17656,6 +18420,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17670,6 +18435,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17685,6 +18451,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17702,6 +18469,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -17719,6 +18487,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -17754,6 +18523,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -17764,6 +18534,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17776,6 +18547,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17784,6 +18556,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -17797,6 +18570,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -17812,6 +18586,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17827,6 +18602,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17838,6 +18614,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -17853,6 +18630,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -17868,6 +18646,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -17892,6 +18671,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -17903,6 +18683,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17913,6 +18694,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17927,6 +18709,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -17941,6 +18724,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17952,6 +18736,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -17967,6 +18752,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -17981,6 +18767,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -17992,6 +18779,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18007,6 +18795,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -18063,6 +18852,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18072,6 +18862,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -18086,6 +18877,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -18096,6 +18888,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18107,6 +18900,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18121,6 +18915,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18132,6 +18927,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18147,6 +18943,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18172,6 +18969,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -18187,6 +18985,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18197,6 +18996,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18208,6 +19008,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18221,6 +19022,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18234,6 +19036,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18253,6 +19056,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18262,6 +19066,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -18277,6 +19082,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -18287,6 +19093,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18298,6 +19105,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -18459,6 +19267,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -18562,6 +19371,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -18574,6 +19384,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18602,6 +19413,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18612,6 +19424,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -18624,6 +19437,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -18639,6 +19453,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -18650,6 +19465,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -18665,6 +19481,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -18680,6 +19497,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -18695,6 +19513,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -18816,6 +19635,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18825,6 +19645,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -18835,6 +19656,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -18850,6 +19672,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19013,6 +19836,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19037,6 +19861,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19049,6 +19874,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19078,6 +19904,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19157,6 +19984,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19166,6 +19994,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -19180,6 +20009,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19199,6 +20029,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19208,6 +20039,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -19238,6 +20070,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19271,6 +20104,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19281,6 +20115,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -19292,6 +20127,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19302,6 +20138,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19313,6 +20150,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -19328,6 +20166,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19342,6 +20181,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19357,6 +20197,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19365,6 +20206,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -19378,6 +20220,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19393,6 +20236,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19401,6 +20245,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -19414,6 +20259,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19444,6 +20290,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19510,6 +20357,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19520,6 +20368,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -19531,6 +20380,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19541,6 +20391,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -19556,6 +20407,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19570,6 +20422,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "progress"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 1
@@ -19583,6 +20436,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19595,6 +20449,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19610,6 +20465,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19624,6 +20480,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -19649,6 +20506,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -19675,6 +20533,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -19701,6 +20560,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -19764,6 +20624,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19787,6 +20648,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19796,6 +20658,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -19810,6 +20673,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19822,6 +20686,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "description" = "Grid cells 1 & 3 contain native components (CustomSlider); cells 2 & 4 contain universal Web Components (Card, Text, Button), and the Card in cell 2 hosts a native CustomSlider of its own."
     "margin" = 8.0
     "title" = "Interactive 2x2 Component Grid"
@@ -19829,6 +20694,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "label" = "Master Volume (Native)"
     "margin" = 8.0
     "max" = 100
@@ -19854,6 +20720,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19863,6 +20730,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19877,6 +20745,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19889,6 +20758,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "label" = "Contrast (Native, inside universal Card)"
     "margin" = 8.0
     "max" = 100
@@ -19898,6 +20768,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "label" = "Brightness Level (Native)"
     "margin" = 8.0
     "max" = 100
@@ -19909,6 +20780,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -19933,6 +20805,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -19947,6 +20820,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19961,6 +20835,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -19994,6 +20869,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20001,6 +20877,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -20014,6 +20891,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -20029,6 +20907,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20043,6 +20922,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20069,6 +20949,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20098,6 +20979,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20149,6 +21031,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20157,6 +21040,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -20169,6 +21053,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -20179,6 +21064,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20193,6 +21079,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -20207,6 +21094,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20218,6 +21106,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20233,6 +21122,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20247,6 +21137,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20349,6 +21240,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20359,6 +21251,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -20370,6 +21263,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20379,6 +21273,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -20394,6 +21289,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20405,6 +21301,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20420,6 +21317,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20435,6 +21333,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20446,6 +21345,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -20461,6 +21361,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20475,6 +21376,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20500,6 +21402,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20565,6 +21468,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20572,6 +21476,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -20585,6 +21490,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -20600,6 +21506,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20608,6 +21515,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -20620,6 +21528,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -20630,6 +21539,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -20644,6 +21554,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20668,6 +21579,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20678,6 +21590,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20686,6 +21599,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -20699,6 +21613,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20713,6 +21628,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -20724,6 +21640,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -20739,6 +21656,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20768,6 +21686,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -20827,6 +21746,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="gallery-recipe-card" tag=22 parent=2 index=0 view="KRView"
   props:
@@ -20971,6 +21891,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -20981,6 +21902,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -20992,6 +21914,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21001,6 +21924,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -21016,6 +21940,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21024,6 +21949,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -21037,6 +21963,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21052,6 +21979,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21066,6 +21994,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21077,6 +22006,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21085,6 +22015,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -21098,6 +22029,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21113,6 +22045,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21121,6 +22054,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -21134,6 +22068,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21148,6 +22083,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21162,6 +22098,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21171,6 +22108,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21190,6 +22128,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21203,6 +22142,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21216,6 +22156,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21229,6 +22170,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21242,6 +22184,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21255,6 +22198,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21268,6 +22212,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21281,6 +22226,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21342,6 +22288,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21352,6 +22299,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -21363,6 +22311,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21373,6 +22322,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21385,6 +22335,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -21400,6 +22351,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21414,6 +22366,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21429,6 +22382,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21437,6 +22391,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -21450,6 +22405,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21465,6 +22421,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21479,6 +22436,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21490,6 +22448,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21505,6 +22464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21566,6 +22526,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "space-between"
@@ -21576,6 +22537,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -21591,6 +22553,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -21688,6 +22651,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21707,6 +22671,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -21760,6 +22725,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -21774,6 +22740,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21796,6 +22763,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21810,6 +22778,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21819,6 +22788,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21833,6 +22803,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21847,6 +22818,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21861,6 +22833,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21870,6 +22843,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21884,6 +22858,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21898,6 +22873,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21912,6 +22888,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21921,6 +22898,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21935,6 +22913,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21949,6 +22928,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21963,6 +22943,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -21972,6 +22953,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -21986,6 +22968,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22000,6 +22983,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22019,6 +23003,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "center"
@@ -22030,6 +23015,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22059,6 +23045,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22079,6 +23066,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22091,6 +23079,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22106,6 +23095,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -22125,6 +23115,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -22135,6 +23126,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -22250,6 +23242,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22268,6 +23261,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -22301,6 +23295,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -22311,6 +23306,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22319,6 +23315,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22332,6 +23329,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -22346,6 +23344,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -22370,6 +23369,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -22380,6 +23380,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22388,6 +23389,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22401,6 +23403,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22421,6 +23424,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22429,6 +23433,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22442,6 +23447,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22457,6 +23463,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22465,6 +23472,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22478,6 +23486,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22493,6 +23502,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22501,6 +23511,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22514,6 +23525,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22529,6 +23541,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22537,6 +23550,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -22550,6 +23564,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22591,6 +23606,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -22600,6 +23616,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -22614,6 +23631,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -22638,6 +23656,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -22648,6 +23667,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22660,6 +23680,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22675,6 +23696,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -22690,6 +23712,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22702,6 +23725,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22716,6 +23740,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -22800,6 +23825,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22812,6 +23838,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -22827,6 +23854,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -22841,6 +23869,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -22866,6 +23895,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22895,6 +23925,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -22976,6 +24007,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -22986,6 +24018,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -22997,6 +24030,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -23007,6 +24041,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -23022,6 +24057,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23033,6 +24069,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23048,6 +24085,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23072,6 +24110,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23083,6 +24122,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23094,6 +24134,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23109,6 +24150,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23123,6 +24165,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23134,6 +24177,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23149,6 +24193,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23163,6 +24208,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23174,6 +24220,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23189,6 +24236,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23271,6 +24319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -23281,6 +24330,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23289,6 +24339,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -23302,6 +24353,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23316,6 +24368,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -23331,6 +24384,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23339,6 +24393,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -23352,6 +24407,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -23412,6 +24468,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -23422,6 +24479,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23430,6 +24488,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -23443,6 +24502,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -23458,6 +24518,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -23473,6 +24534,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -23497,6 +24559,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23508,6 +24571,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23519,6 +24583,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23534,6 +24599,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23548,6 +24614,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23559,6 +24626,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23574,6 +24642,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23631,6 +24700,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23641,6 +24711,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -23657,6 +24728,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23667,6 +24739,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23681,6 +24754,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -23696,6 +24770,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23751,6 +24826,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23763,6 +24839,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -23830,6 +24907,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -23840,6 +24918,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23848,6 +24927,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -23861,6 +24941,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -23885,6 +24966,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -23899,6 +24981,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23910,6 +24993,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23922,6 +25006,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -23934,6 +25019,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -23944,6 +25030,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -23958,6 +25045,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23973,6 +25061,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -23988,6 +25077,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -23999,6 +25089,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24011,6 +25102,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -24023,6 +25115,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24033,6 +25126,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -24047,6 +25141,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24062,6 +25157,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24077,6 +25173,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24088,6 +25185,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24100,6 +25198,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -24112,6 +25211,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24122,6 +25222,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -24136,6 +25237,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24151,6 +25253,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24188,6 +25291,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24195,6 +25299,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -24207,6 +25312,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24217,6 +25323,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -24232,6 +25339,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24247,6 +25355,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -24261,6 +25370,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24272,6 +25382,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24283,6 +25394,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24298,6 +25410,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24312,6 +25425,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24323,6 +25437,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24338,6 +25453,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24352,6 +25468,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24363,6 +25480,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24378,6 +25496,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24407,6 +25526,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -24482,6 +25602,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24492,6 +25613,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24503,6 +25625,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h1"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 45.0
@@ -24518,6 +25641,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -24533,6 +25657,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24548,6 +25673,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24562,6 +25688,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24580,6 +25707,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24590,6 +25718,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24605,6 +25734,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24620,6 +25750,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24634,6 +25765,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24644,6 +25776,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24659,6 +25792,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24674,6 +25808,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24688,6 +25823,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24698,6 +25834,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24713,6 +25850,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24728,6 +25866,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24742,6 +25881,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24752,6 +25892,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24767,6 +25908,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24782,6 +25924,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24796,6 +25939,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24806,6 +25950,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24821,6 +25966,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24836,6 +25982,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24885,6 +26032,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -24895,6 +26043,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24903,6 +26052,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -24916,6 +26066,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24940,6 +26091,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -24951,6 +26103,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -24962,6 +26115,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -24977,6 +26131,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -24991,6 +26146,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -25002,6 +26158,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -25017,6 +26174,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -25031,6 +26189,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -25042,6 +26201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -25057,6 +26217,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -25071,6 +26232,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -25132,6 +26294,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -25141,6 +26304,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -25155,6 +26319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -25166,6 +26331,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25181,6 +26347,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h3"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 19.0
@@ -25222,6 +26389,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -25351,6 +26519,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25403,6 +26572,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -25419,6 +26589,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -25454,6 +26625,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -25489,6 +26661,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -25553,6 +26726,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25601,6 +26775,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -25688,6 +26863,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25732,6 +26908,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -25741,6 +26918,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -25835,6 +27013,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25885,6 +27064,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25937,6 +27117,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -25951,6 +27132,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -26019,6 +27201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26232,6 +27415,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -26300,6 +27484,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26389,6 +27574,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -26433,6 +27619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26520,6 +27707,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -26564,6 +27752,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26653,6 +27842,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -26697,6 +27887,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26706,6 +27897,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -26746,6 +27938,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26755,6 +27948,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -26769,6 +27963,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -26783,6 +27978,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -26831,6 +28027,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26840,6 +28037,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -26880,6 +28078,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26889,6 +28088,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -26929,6 +28129,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -26938,6 +28139,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -26994,6 +28196,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -27008,6 +28211,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -27058,6 +28262,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27067,6 +28272,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27107,6 +28313,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27116,6 +28323,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27156,6 +28364,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27165,6 +28374,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27179,6 +28389,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27223,6 +28434,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27232,6 +28444,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27246,6 +28459,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27290,6 +28504,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27299,6 +28514,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27313,6 +28529,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27327,6 +28544,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27341,6 +28559,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27355,6 +28574,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27369,6 +28589,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27431,6 +28652,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27440,6 +28662,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27454,6 +28677,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -27475,6 +28699,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -27518,6 +28743,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27559,6 +28785,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27568,6 +28795,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27582,6 +28810,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27596,6 +28825,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27610,6 +28840,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27624,6 +28855,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -27673,6 +28905,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27682,6 +28915,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -27722,6 +28956,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27731,6 +28966,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -27771,6 +29007,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27780,6 +29017,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27794,6 +29032,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27838,6 +29077,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27847,6 +29087,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -27880,6 +29121,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -27889,6 +29131,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -27903,6 +29146,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27917,6 +29161,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27931,6 +29176,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27945,6 +29191,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -27959,6 +29206,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -27976,6 +29224,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -28004,6 +29253,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -28065,6 +29315,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28074,6 +29325,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -28114,6 +29366,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28123,6 +29376,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28137,6 +29391,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28182,6 +29437,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28191,6 +29447,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28231,6 +29488,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28240,6 +29498,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -28280,6 +29539,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28289,6 +29549,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28303,6 +29564,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -28316,6 +29578,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28329,6 +29592,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28342,6 +29606,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28375,6 +29640,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28384,6 +29650,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -28398,6 +29665,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -28412,6 +29680,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28424,6 +29693,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28437,6 +29707,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28450,6 +29721,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28487,6 +29759,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28496,6 +29769,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28510,6 +29784,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28524,6 +29799,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28538,6 +29814,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28586,6 +29863,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28595,6 +29873,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28609,6 +29888,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28623,6 +29903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28637,6 +29918,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28651,6 +29933,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28665,6 +29948,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28679,6 +29963,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28739,6 +30024,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28748,6 +30034,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -28762,6 +30049,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28776,6 +30064,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28790,6 +30079,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28804,6 +30094,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28858,6 +30149,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -28945,6 +30237,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -28989,6 +30282,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29076,6 +30370,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29120,6 +30415,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29207,6 +30503,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29251,6 +30548,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29267,6 +30565,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -29333,6 +30632,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29373,6 +30673,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29382,6 +30683,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -29474,6 +30776,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29518,6 +30821,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29649,6 +30953,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29701,6 +31006,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29832,6 +31138,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -29884,6 +31191,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -29893,6 +31201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -29987,6 +31296,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30031,6 +31341,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30040,6 +31351,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30054,6 +31366,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/age"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 60
@@ -30103,6 +31416,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30147,6 +31461,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30156,6 +31471,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30170,6 +31486,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/discount"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 200
@@ -30219,6 +31536,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30263,6 +31581,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30272,6 +31591,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30286,6 +31606,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "form/temp"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 40
@@ -30335,6 +31656,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30379,6 +31701,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30403,6 +31726,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30436,6 +31760,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30445,6 +31770,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -30459,6 +31785,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -30485,6 +31812,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30514,6 +31842,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30543,6 +31872,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30576,6 +31906,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30585,6 +31916,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30613,6 +31945,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -30644,6 +31977,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30653,6 +31987,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -30667,6 +32002,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30681,6 +32017,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -30707,6 +32044,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30736,6 +32074,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30750,6 +32089,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -30776,6 +32116,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30805,6 +32146,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30838,6 +32180,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -30847,6 +32190,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -30861,6 +32205,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -30890,6 +32235,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30919,6 +32265,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30948,6 +32295,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -30977,6 +32325,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31001,6 +32350,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -31030,6 +32380,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31063,6 +32414,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31192,6 +32544,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31244,6 +32597,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31260,6 +32614,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -31295,6 +32650,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -31330,6 +32686,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -31394,6 +32751,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31442,6 +32800,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31458,6 +32817,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -31566,6 +32926,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31614,6 +32975,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31827,6 +33189,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -31895,6 +33258,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31904,6 +33268,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -31944,6 +33309,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -31953,6 +33319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -31967,6 +33334,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -31981,6 +33349,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -32014,6 +33383,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32023,6 +33393,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -32063,6 +33434,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32072,6 +33444,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h4"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 13.0
@@ -32086,6 +33459,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32126,6 +33500,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32135,6 +33510,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -32149,6 +33525,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32163,6 +33540,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32177,6 +33555,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32191,6 +33570,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32205,6 +33585,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32238,6 +33619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32247,6 +33629,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -32261,6 +33644,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32275,6 +33659,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32289,6 +33674,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32303,6 +33689,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32336,6 +33723,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32345,6 +33733,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32437,6 +33826,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32481,6 +33871,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32568,6 +33959,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32612,6 +34004,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32699,6 +34092,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32743,6 +34137,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32752,6 +34147,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32804,6 +34200,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -32837,6 +34234,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -32846,6 +34244,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32902,6 +34301,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -32952,6 +34352,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33000,6 +34401,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -33129,6 +34531,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33181,6 +34584,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -33190,6 +34594,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -33204,6 +34609,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33296,6 +34702,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33340,6 +34747,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -33349,6 +34757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -33363,6 +34772,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -33377,6 +34787,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -33389,6 +34800,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33439,6 +34851,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33453,6 +34866,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -33465,6 +34879,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33515,6 +34930,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33529,6 +34945,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -33541,6 +34958,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33591,6 +35009,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33610,7 +35029,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-pc-1" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -33624,18 +35043,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-pc-1" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-pc-1" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -33643,11 +35064,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor=basic_function_red 仅覆盖 brand_primary，Slider 进度应为红色功能色；Primary Button 与 Tabs 保持各自组件 token。"
+    "text" = "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。"
 #4 createComponent surface="theme-pc-1" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -33663,8 +35084,9 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-pc-1" tag=5 parent=4 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -33675,13 +35097,13 @@ internal object A2UIGoldenBaseline {
     "text" = "Primary Button（独立 components_button_primary）"
 #6 createComponent surface="theme-pc-1" tag=8 parent=2 index=2 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "margin" = 8.0
 #7 createComponent surface="theme-pc-1" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "fieldLabel"
     "alignSelf" = "stretch"
     "color" = "4280034343"
@@ -33691,29 +35113,31 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 17.05
     "marginBottom" = 4.0
-    "text" = "Slider progressColor 应为红色功能色"
+    "text" = "Slider 进度使用客户端品牌角色"
 #8 createComponent surface="theme-pc-1" tag=6 parent=8 index=1 view="KRSliderView"
   props:
     "__explicitStyleKeys" = []
     "__sliderBindingPath" = "level"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
-    "progressColor" = "4289816658"
+    "progressColor" = "4283336033"
     "thumbColor" = "4294967295"
     "trackColor" = "4293915377"
     "value" = ""
 #9 createComponent surface="theme-pc-1" tag=7 parent=2 index=3 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #10 createComponent surface="theme-pc-1" tag=10 parent=7 index=0 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
     "backgroundColor" = "4294178292"
@@ -33726,7 +35150,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__tabIndex" = 0
     "__tabsParentId" = "tabs"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4294967295"
     "borderRadius" = "5.0"
@@ -33741,7 +35165,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #12 createComponent surface="theme-pc-1" tag=12 parent=11 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4279665507"
     "fontFamily" = ""
@@ -33752,7 +35176,7 @@ internal object A2UIGoldenBaseline {
     "text" = "首页"
 #13 createComponent surface="theme-pc-1" tag=13 parent=11 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "0"
     "height" = 0.0
@@ -33761,7 +35185,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__tabIndex" = 1
     "__tabsParentId" = "tabs"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "0"
     "borderRadius" = "5.0"
@@ -33776,7 +35200,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #15 createComponent surface="theme-pc-1" tag=15 parent=14 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4285693059"
     "fontFamily" = ""
@@ -33787,7 +35211,7 @@ internal object A2UIGoldenBaseline {
     "text" = "发现"
 #16 createComponent surface="theme-pc-1" tag=16 parent=14 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "0"
     "height" = 0.0
@@ -33796,7 +35220,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__tabIndex" = 2
     "__tabsParentId" = "tabs"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "0"
     "borderRadius" = "5.0"
@@ -33811,7 +35235,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #18 createComponent surface="theme-pc-1" tag=18 parent=17 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4285693059"
     "fontFamily" = ""
@@ -33822,28 +35246,28 @@ internal object A2UIGoldenBaseline {
     "text" = "我的"
 #19 createComponent surface="theme-pc-1" tag=19 parent=17 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "0"
     "height" = 0.0
     "marginTop" = 0.0
 #20 createComponent surface="theme-pc-1" tag=20 parent=7 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flex" = 1
     "flexDirection" = "column"
     "overflow" = "hidden"
 #21 createComponent surface="theme-pc-1" tag=21 parent=7 index=2 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "height" = 0.0
     "overflow" = "hidden"
 #22 createComponent surface="theme-pc-1" tag=22 parent=7 index=3 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "height" = 0.0
@@ -33854,12 +35278,12 @@ internal object A2UIGoldenBaseline {
     "tab" = "discover"
 #24 updateComponent surface="theme-pc-1" tag=6 view="KRSliderView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "value" = 60
 #25 updateComponent surface="theme-pc-1" tag=9 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
-    "text" = "Slider progressColor 应为红色功能色"
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "Slider 进度使用客户端品牌角色"
 #state dataModel "{\"level\":60,\"tab\":\"discover\"}"
 #state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
 """,
@@ -33868,7 +35292,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-pc-2" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -33882,18 +35306,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-pc-2" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-pc-2" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -33901,10 +35327,10 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor=brand_primary 控制 CheckBox 选中品牌色；ChoicePicker 和 Primary Button 使用各自独立的组件 token。"
+    "text" = "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。"
 #4 createComponent surface="theme-pc-2" tag=8 parent=2 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
     "flexDirection" = "row"
@@ -33914,7 +35340,8 @@ internal object A2UIGoldenBaseline {
     "__checkBoxBindingPath" = "agree"
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -33927,7 +35354,7 @@ internal object A2UIGoldenBaseline {
     "width" = 14.0
 #6 createComponent surface="theme-pc-2" tag=9 parent=8 index=1 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "#1c2427"
     "flex" = 1
@@ -33939,13 +35366,13 @@ internal object A2UIGoldenBaseline {
     "text" = "我同意条款（选中背景使用品牌色，勾使用独立标题色）"
 #7 createComponent surface="theme-pc-2" tag=10 parent=2 index=2 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "margin" = 8.0
 #8 createComponent surface="theme-pc-2" tag=11 parent=10 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "fieldLabel"
     "alignSelf" = "stretch"
     "color" = "4280034343"
@@ -33958,10 +35385,11 @@ internal object A2UIGoldenBaseline {
     "text" = "选择套餐（独立 components_choice_selected_bg/title）"
 #9 createComponent surface="theme-pc-2" tag=5 parent=10 index=1 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "label" = "选择套餐（独立 components_choice_selected_bg/title）"
@@ -33972,7 +35400,7 @@ internal object A2UIGoldenBaseline {
     "__choiceOptionValue" = "basic"
     "__choicePickerParentId" = "cp"
     "__choicePickerVariant" = "mutuallyExclusive"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "flex-start"
     "backgroundColor" = "4294178292"
@@ -33988,7 +35416,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #11 createComponent surface="theme-pc-2" tag=13 parent=12 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -34002,7 +35430,7 @@ internal object A2UIGoldenBaseline {
     "__choiceOptionValue" = "pro"
     "__choicePickerParentId" = "cp"
     "__choicePickerVariant" = "mutuallyExclusive"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "flex-start"
     "backgroundColor" = "4294178292"
@@ -34018,7 +35446,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #13 createComponent surface="theme-pc-2" tag=15 parent=14 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -34032,7 +35460,7 @@ internal object A2UIGoldenBaseline {
     "__choiceOptionValue" = "enterprise"
     "__choicePickerParentId" = "cp"
     "__choicePickerVariant" = "mutuallyExclusive"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "flex-start"
     "backgroundColor" = "4294178292"
@@ -34048,7 +35476,7 @@ internal object A2UIGoldenBaseline {
     "touchEnable" = 1
 #15 createComponent surface="theme-pc-2" tag=17 parent=16 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -34060,7 +35488,7 @@ internal object A2UIGoldenBaseline {
 #16 createComponent surface="theme-pc-2" tag=6 parent=2 index=3 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34076,8 +35504,9 @@ internal object A2UIGoldenBaseline {
 #17 createComponent surface="theme-pc-2" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34092,16 +35521,16 @@ internal object A2UIGoldenBaseline {
     "plan" = "pro"
 #19 updateComponent surface="theme-pc-2" tag=4 view="KRCheckBoxView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "checked" = true
 #20 updateComponent surface="theme-pc-2" tag=12 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294178292"
     "border" = "1.0 solid 4288918696"
 #21 updateComponent surface="theme-pc-2" tag=13 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -34111,12 +35540,12 @@ internal object A2UIGoldenBaseline {
     "lineHeight" = 15.5
 #22 updateComponent surface="theme-pc-2" tag=14 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4283336033"
     "border" = "0.0 solid 0"
 #23 updateComponent surface="theme-pc-2" tag=15 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4294967295"
     "fontFamily" = ""
@@ -34126,12 +35555,12 @@ internal object A2UIGoldenBaseline {
     "lineHeight" = 15.5
 #24 updateComponent surface="theme-pc-2" tag=16 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "backgroundColor" = "4294178292"
     "border" = "1.0 solid 4288918696"
 #25 updateComponent surface="theme-pc-2" tag=17 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "color" = "4280034343"
     "fontFamily" = ""
@@ -34147,7 +35576,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-id-1" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34161,18 +35590,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-id-1" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-id-1" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34180,13 +35611,14 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.iconUrl / agentDisplayName 属规范身份归因字段。下列图标+名称的值来自 Data Model 镜像，用于人工核对。"
+    "text" = "theme 仅携带 iconUrl / agentDisplayName 身份归因；Data Model 镜像供人工核对。视觉主题由客户端设置。"
 #4 createComponent surface="theme-id-1" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -34194,7 +35626,8 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-id-1" tag=5 parent=4 index=0 view="KRImageView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 24.0
     "margin" = 0.0
@@ -34204,9 +35637,10 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__textInRowPostLayout" = "true"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h5"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 10.0
@@ -34218,7 +35652,7 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="theme-id-1" tag=7 parent=2 index=2 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34234,8 +35668,9 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="theme-id-1" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34249,11 +35684,11 @@ internal object A2UIGoldenBaseline {
     "mirror" = {"agentDisplayName": "Weather Bot", "iconUrl": "https://a2ui.org/logo.png"}
 #10 updateComponent surface="theme-id-1" tag=6 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "text" = "  Weather Bot"
 #11 updateComponent surface="theme-id-1" tag=5 view="KRImageView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "src" = "https://a2ui.org/logo.png"
 #state dataModel "{\"mirror\":{\"iconUrl\":\"https://a2ui.org/logo.png\",\"agentDisplayName\":\"Weather Bot\"}}"
 #state actions {"7": "{\"event\":{\"name\":\"openProfile\"}}"}
@@ -34263,7 +35698,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-all-1" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34277,18 +35712,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-all-1" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-all-1" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34296,13 +35733,14 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "本用例的 theme 同时携带三项标准字段 + 两项自定义字段（brandName/cornerRadius）。自定义字段被 basic catalog 忽略但通过 schema 校验。"
+    "text" = "theme 保留身份归因与非视觉扩展字段，品牌角色通过客户端主题接口设置，不使用 wire primaryColor。"
 #4 createComponent surface="theme-all-1" tag=4 parent=2 index=1 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34310,11 +35748,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 17.05
     "margin" = 8.0
-    "text" = "Agent: \n主题色: \n扩展 brandName: \n扩展 cornerRadius: "
+    "text" = "Agent: \n主题色: 由客户端设置\n扩展 brandName: \n扩展 cornerRadius: "
 #5 createComponent surface="theme-all-1" tag=5 parent=2 index=2 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34330,8 +35768,9 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="theme-all-1" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34339,23 +35778,467 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 17.05
     "margin" = 0.0
-    "text" = "Primary 按钮（独立 components_button_primary；品牌角色已设 basic_function_orange）"
+    "text" = "Primary Button（独立组件角色；宿主客户端 setTheme 仅设置橙色品牌角色，不修改此按钮背景）"
 #7 updateData surface="theme-all-1"
   data:
-    "mirror" = {"agentDisplayName": "Finance Assistant", "brandName": "Kuikly A2UI", "cornerRadius": 12, "iconUrl": "https://a2ui.org/agents/finance.png", "primaryColor": "basic_function_orange"}
+    "mirror" = {"agentDisplayName": "Finance Assistant", "brandName": "Kuikly A2UI", "cornerRadius": 12, "iconUrl": "https://a2ui.org/agents/finance.png"}
 #8 updateComponent surface="theme-all-1" tag=4 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#cbaa5d", "light": "#cbaa5d"}}}}
-    "text" = "Agent: Finance Assistant\n主题色: basic_function_orange\n扩展 brandName: Kuikly A2UI\n扩展 cornerRadius: 12"
-#state dataModel "{\"mirror\":{\"primaryColor\":\"basic_function_orange\",\"iconUrl\":\"https://a2ui.org/agents/finance.png\",\"agentDisplayName\":\"Finance Assistant\",\"brandName\":\"Kuikly A2UI\",\"cornerRadius\":12}}"
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "Agent: Finance Assistant\n主题色: 由客户端设置\n扩展 brandName: Kuikly A2UI\n扩展 cornerRadius: 12"
+#state dataModel "{\"mirror\":{\"iconUrl\":\"https://a2ui.org/agents/finance.png\",\"agentDisplayName\":\"Finance Assistant\",\"brandName\":\"Kuikly A2UI\",\"cornerRadius\":12}}"
 #state actions {"5": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.1_invalid_string""" to """#0 createSurface surface="theme-inv-1"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-1" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-1" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-1" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-1" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-1" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.2_short_hex_rejected""" to """#0 createSurface surface="theme-inv-2"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-2" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-2" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-2" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-2" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-2" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.3_eight_digit_hex_rejected""" to """#0 createSurface surface="theme-inv-3"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-3" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-3" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-3" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-3" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-3" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.4_missing_hash_rejected""" to """#0 createSurface surface="theme-inv-4"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-4" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-4" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-4" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-4" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-4" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.5_non_hex_chars_rejected""" to """#0 createSurface surface="theme-inv-5"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-5" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-5" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-5" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-5" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-5" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
+""",
+        """v0_9.theme.04_invalid_color_fallback.6_empty_string_rejected""" to """#0 createSurface surface="theme-inv-6"
+  config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
+#1 createComponent surface="theme-inv-6" tag=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "border" = "1.0 solid 4293060582"
+    "borderRadius" = "18.0"
+    "boxShadow" = null
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "margin" = 0.0
+    "padding" = 0.0
+    "wrapperBoxShadowView" = null
+#2 createComponent surface="theme-inv-6" tag=2 parent=1 index=0 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "stretch"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "flexDirection" = "column"
+    "gap" = 0.0
+    "padding" = 0.0
+#3 createComponent surface="theme-inv-6" tag=3 parent=2 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "caption"
+    "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
+    "color" = "4280034343"
+    "fontFamily" = ""
+    "fontSize" = 9.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 13.95
+    "margin" = 8.0
+    "text" = "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。"
+#4 createComponent surface="theme-inv-6" tag=4 parent=2 index=1 view="KRView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "alignItems" = "center"
+    "backgroundColor" = "4280696626"
+    "border" = "0.0 solid 0"
+    "borderRadius" = "8.0"
+    "flexDirection" = "row"
+    "justifyContent" = "center"
+    "margin" = 8.0
+    "paddingBottom" = 8.0
+    "paddingLeft" = 13.0
+    "paddingRight" = 13.0
+    "paddingTop" = 8.0
+    "touchEnable" = 1
+#5 createComponent surface="theme-inv-6" tag=5 parent=4 index=0 view="KRRichTextView"
+  props:
+    "__explicitStyleKeys" = []
+    "__theme" = {"mode": "light", "overrides": {}}
+    "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
+    "color" = "4294967295"
+    "fontFamily" = ""
+    "fontSize" = 11.0
+    "fontWeight" = "400"
+    "letterSpacing" = 0
+    "lineHeight" = 17.05
+    "margin" = 0.0
+    "text" = "非法 token 应被拒绝"
+#state dataModel "{}"
+#state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
 """,
         """v0_9.theme.04_invalid_color_fallback.7_uppercase_hex_accepted""" to """#0 createSurface surface="theme-inv-7"
   config: w=0.0 h=0.0 bg=null incremental=true catalogId=null
 #1 createComponent surface="theme-inv-7" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34369,18 +36252,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-inv-7" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-inv-7" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34388,11 +36273,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor='basic_function_red' 是已定义的合法 token，应被接受并用于 brand_primary。Primary Button 背景仍独立使用 components_button_primary，不受品牌单主色染色。"
+    "text" = "正向对照：宿主客户端 setTheme 使用现有功能红色色值覆盖品牌角色，配置应被接受；Button 保持独立组件角色，JSON 不设置主题色。"
 #4 createComponent surface="theme-inv-7" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34408,8 +36293,9 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-inv-7" tag=5 parent=4 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34443,6 +36329,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -34452,6 +36339,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34459,7 +36347,7 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "createSurface 未携带 theme。Primary 按钮继承 components_button_primary，Slider 进度继承 brand_primary，不需要传入具体颜色。"
+    "text" = "A2UI JSON 不带主题颜色，客户端默认主题提供品牌与独立组件角色。"
 #4 createComponent surface="theme-dft-1" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
@@ -34481,6 +36369,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34514,6 +36403,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "level"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -34540,7 +36430,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-ext-1" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34554,18 +36444,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-ext-1" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-ext-1" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34573,11 +36465,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor=components_button_primary 将深色值用于 brand_primary，仅观察 Slider 进度与浅色轨道的对比。Primary Button 保持独立角色，不能将该 token 称为纯黑。"
+    "text" = "仅在宿主调用客户端 setTheme 时，以按钮主背景的深色值设置品牌角色并观察 Slider 对比；Button 保持独立组件角色。无宿主主题调用的协议回放使用默认品牌色。"
 #4 createComponent surface="theme-ext-1" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34593,8 +36485,9 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-ext-1" tag=5 parent=4 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34605,13 +36498,13 @@ internal object A2UIGoldenBaseline {
     "text" = "Primary Button（独立组件 token，不受单主色修改）"
 #6 createComponent surface="theme-ext-1" tag=7 parent=2 index=2 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "margin" = 8.0
 #7 createComponent surface="theme-ext-1" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "fieldLabel"
     "alignSelf" = "stretch"
     "color" = "4280034343"
@@ -34621,17 +36514,18 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 17.05
     "marginBottom" = 4.0
-    "text" = "Slider 进度使用 components_button_primary 的深色值"
+    "text" = "Slider 进度：宿主客户端 setTheme 设置的深色品牌角色"
 #8 createComponent surface="theme-ext-1" tag=6 parent=7 index=1 view="KRSliderView"
   props:
     "__explicitStyleKeys" = []
     "__sliderBindingPath" = "level"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
-    "progressColor" = "4280696626"
+    "progressColor" = "4283336033"
     "thumbColor" = "4294967295"
     "trackColor" = "4293915377"
     "value" = ""
@@ -34640,12 +36534,12 @@ internal object A2UIGoldenBaseline {
     "level" = 60
 #10 updateComponent surface="theme-ext-1" tag=6 view="KRSliderView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "value" = 60
 #11 updateComponent surface="theme-ext-1" tag=8 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#263f32", "light": "#263f32"}}}}
-    "text" = "Slider 进度使用 components_button_primary 的深色值"
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "Slider 进度：宿主客户端 setTheme 设置的深色品牌角色"
 #state dataModel "{\"level\":60}"
 #state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
 """,
@@ -34654,7 +36548,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-ext-2" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34668,18 +36562,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-ext-2" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-ext-2" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34687,11 +36583,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor=basic_container_primary 仅改变 brand_primary。观察浅色 Slider 进度与轨道的低对比度；Primary Button 继续使用独立背景和标题 token，保持正常可读。"
+    "text" = "仅在宿主调用客户端 setTheme 时，以basic_bg_primary 的浅色值设置品牌角色并观察 Slider 对比；Button 保持独立组件角色。无宿主主题调用的协议回放使用默认品牌色。"
 #4 createComponent surface="theme-ext-2" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34707,8 +36603,9 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-ext-2" tag=5 parent=4 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34719,13 +36616,13 @@ internal object A2UIGoldenBaseline {
     "text" = "Primary Button（独立组件 token，保持正常对比度）"
 #6 createComponent surface="theme-ext-2" tag=7 parent=2 index=2 view="KRView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "flexDirection" = "column"
     "margin" = 8.0
 #7 createComponent surface="theme-ext-2" tag=8 parent=7 index=0 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "fieldLabel"
     "alignSelf" = "stretch"
     "color" = "4280034343"
@@ -34735,17 +36632,18 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 17.05
     "marginBottom" = 4.0
-    "text" = "Slider 进度使用 basic_container_primary 的浅色值"
+    "text" = "Slider 进度：宿主客户端 setTheme 设置的浅色品牌角色"
 #8 createComponent surface="theme-ext-2" tag=6 parent=7 index=1 view="KRSliderView"
   props:
     "__explicitStyleKeys" = []
     "__sliderBindingPath" = "level"
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
-    "progressColor" = "4294967295"
+    "progressColor" = "4283336033"
     "thumbColor" = "4294967295"
     "trackColor" = "4293915377"
     "value" = ""
@@ -34754,12 +36652,12 @@ internal object A2UIGoldenBaseline {
     "level" = 60
 #10 updateComponent surface="theme-ext-2" tag=6 view="KRSliderView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "value" = 60
 #11 updateComponent surface="theme-ext-2" tag=8 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#ffffff", "light": "#ffffff"}}}}
-    "text" = "Slider 进度使用 basic_container_primary 的浅色值"
+    "__theme" = {"mode": "light", "overrides": {}}
+    "text" = "Slider 进度：宿主客户端 setTheme 设置的浅色品牌角色"
 #state dataModel "{\"level\":60}"
 #state actions {"4": "{\"event\":{\"name\":\"themeTestClick\"}}"}
 """,
@@ -34768,7 +36666,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-vari-1" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34782,18 +36680,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-vari-1" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-vari-1" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34801,11 +36701,11 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.primaryColor=basic_function_red 只覆盖 brand_primary。三个 Button variant 均保持各自背景和标题 token，不应统一变成红色功能色。"
+    "text" = "客户端修改品牌角色不染色 Button variant；primary / default / borderless 保持各自背景和标题角色。"
 #4 createComponent surface="theme-vari-1" tag=4 parent=2 index=1 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34821,8 +36721,9 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-vari-1" tag=5 parent=4 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34834,7 +36735,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="theme-vari-1" tag=6 parent=2 index=2 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34850,8 +36751,9 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="theme-vari-1" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34863,7 +36765,7 @@ internal object A2UIGoldenBaseline {
 #8 createComponent surface="theme-vari-1" tag=8 parent=2 index=3 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "0"
     "border" = "0.0 solid 0"
@@ -34879,8 +36781,9 @@ internal object A2UIGoldenBaseline {
 #9 createComponent surface="theme-vari-1" tag=9 parent=8 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#b16852", "light": "#b16852"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34897,7 +36800,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-agent-2" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -34911,18 +36814,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-agent-2" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-agent-2" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -34930,13 +36835,14 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "Agent 名称包含 emoji + 中英混排 + 超长文本。引擎未内置消费 agentDisplayName，此处通过 Data Model 镜像到 Text 显示，用于目视验证。"
+    "text" = "theme 仅保留身份归因边界数据，超长名称与 data URI 图标照常展示；视觉主题由客户端设置。"
 #4 createComponent surface="theme-agent-2" tag=4 parent=2 index=1 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "h2"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 25.0
@@ -34948,7 +36854,7 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-agent-2" tag=5 parent=2 index=2 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -34964,8 +36870,9 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="theme-agent-2" tag=6 parent=5 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -34979,7 +36886,7 @@ internal object A2UIGoldenBaseline {
     "mirror" = {"agentDisplayName": "🤖 Kuikly Long-Name Assistant · 长名助手 · very-long-display-name-for-edge-case-🚀🌟✨"}
 #8 updateComponent surface="theme-agent-2" tag=4 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#4e8561", "light": "#4e8561"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "text" = "🤖 Kuikly Long-Name Assistant · 长名助手 · very-long-display-name-for-edge-case-🚀🌟✨"
 #state dataModel "{\"mirror\":{\"agentDisplayName\":\"🤖 Kuikly Long-Name Assistant · 长名助手 · very-long-display-name-for-edge-case-🚀🌟✨\"}}"
 #state actions {"5": "{\"event\":{\"name\":\"themeTestClick\"}}"}
@@ -34989,7 +36896,7 @@ internal object A2UIGoldenBaseline {
 #1 createComponent surface="theme-agent-3" tag=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
     "backgroundColor" = "4294967295"
     "border" = "1.0 solid 4293060582"
@@ -35003,18 +36910,20 @@ internal object A2UIGoldenBaseline {
 #2 createComponent surface="theme-agent-3" tag=2 parent=1 index=0 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
 #3 createComponent surface="theme-agent-3" tag=3 parent=2 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -35022,11 +36931,12 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "theme.iconUrl 使用 data:image/png;base64,... 内联图片（1×1 蓝色像素）。Image 组件应能渲染，且不因非 http(s) URL 崩溃。"
+    "text" = "theme 仅保留身份归因边界数据，超长名称与 data URI 图标照常展示；视觉主题由客户端设置。"
 #4 createComponent surface="theme-agent-3" tag=4 parent=2 index=1 view="KRImageView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -35035,9 +36945,10 @@ internal object A2UIGoldenBaseline {
 #5 createComponent surface="theme-agent-3" tag=5 parent=2 index=2 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35049,7 +36960,7 @@ internal object A2UIGoldenBaseline {
 #6 createComponent surface="theme-agent-3" tag=6 parent=2 index=3 view="KRView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "backgroundColor" = "4280696626"
     "border" = "0.0 solid 0"
@@ -35065,8 +36976,9 @@ internal object A2UIGoldenBaseline {
 #7 createComponent surface="theme-agent-3" tag=7 parent=6 index=0 view="KRRichTextView"
   props:
     "__explicitStyleKeys" = []
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35080,11 +36992,11 @@ internal object A2UIGoldenBaseline {
     "mirror" = {"agentDisplayName": "Data URI Icon Agent", "iconUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="}
 #9 updateComponent surface="theme-agent-3" tag=4 view="KRImageView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "src" = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
 #10 updateComponent surface="theme-agent-3" tag=5 view="KRRichTextView"
   props:
-    "__theme" = {"mode": "light", "overrides": {"colors": {"brand_primary": {"dark": "#3c9169", "light": "#3c9169"}}}}
+    "__theme" = {"mode": "light", "overrides": {}}
     "text" = "Data URI Icon Agent"
 #state dataModel "{\"mirror\":{\"iconUrl\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=\",\"agentDisplayName\":\"Data URI Icon Agent\"}}"
 #state actions {"6": "{\"event\":{\"name\":\"themeTestClick\"}}"}
@@ -35111,6 +37023,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35120,6 +37033,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35134,6 +37048,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35146,6 +37061,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35160,6 +37076,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35174,6 +37091,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35206,6 +37124,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35214,6 +37133,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35227,6 +37147,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35240,6 +37161,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35253,6 +37175,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35266,6 +37189,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35279,6 +37203,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35312,6 +37237,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35321,6 +37247,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35335,6 +37262,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35349,6 +37277,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35382,6 +37311,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35391,6 +37321,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35405,6 +37336,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -35450,6 +37382,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35628,6 +37561,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35638,6 +37572,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -35646,6 +37581,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -35659,6 +37595,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35673,6 +37610,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35687,6 +37625,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -35711,6 +37650,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -35736,6 +37676,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35765,6 +37706,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -35815,6 +37757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -35824,6 +37767,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36015,6 +37959,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -36081,6 +38026,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36171,6 +38117,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36180,6 +38127,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36190,6 +38138,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -36200,6 +38149,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36214,6 +38164,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36228,6 +38179,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -36248,6 +38200,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36273,6 +38226,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36302,6 +38256,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36320,6 +38275,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36329,6 +38285,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36343,6 +38300,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36357,6 +38315,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36366,6 +38325,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36380,6 +38340,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36394,6 +38355,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36403,6 +38365,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36417,6 +38380,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36458,6 +38422,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36468,6 +38433,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36476,6 +38442,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -36489,6 +38456,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36513,6 +38481,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36527,6 +38496,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36535,6 +38505,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -36547,6 +38518,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -36558,6 +38530,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36569,6 +38542,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36584,6 +38558,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36598,6 +38573,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36613,6 +38589,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36621,6 +38598,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -36633,6 +38611,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -36644,6 +38623,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36655,6 +38635,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36670,6 +38651,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -36684,6 +38666,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36721,6 +38704,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36730,6 +38714,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36743,6 +38728,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36755,6 +38741,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36766,6 +38753,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36781,6 +38769,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36796,6 +38785,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36810,6 +38800,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36821,6 +38812,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36836,6 +38828,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36851,6 +38844,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36865,6 +38859,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36876,6 +38871,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36891,6 +38887,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36906,6 +38903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36939,6 +38937,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -36949,6 +38948,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -36957,6 +38957,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -36970,6 +38971,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -36984,6 +38986,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37003,6 +39006,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37012,6 +39016,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37024,6 +39029,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37039,6 +39045,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37053,6 +39060,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37065,6 +39073,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37080,6 +39089,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37094,6 +39104,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37106,6 +39117,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37121,6 +39133,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37135,6 +39148,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37160,6 +39174,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37189,6 +39204,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37211,6 +39227,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37222,6 +39239,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37232,6 +39250,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37246,6 +39265,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37261,6 +39281,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37276,6 +39297,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37287,6 +39309,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37297,6 +39320,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37311,6 +39335,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37326,6 +39351,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37375,6 +39401,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37382,6 +39409,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -37395,6 +39423,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37410,6 +39439,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37434,6 +39464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37444,6 +39475,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37452,6 +39484,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -37465,6 +39498,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37480,6 +39514,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37488,6 +39523,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -37501,6 +39537,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37516,6 +39553,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37524,6 +39562,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -37537,6 +39576,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37551,6 +39591,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37576,6 +39617,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37605,6 +39647,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37670,6 +39713,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37680,6 +39724,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37694,6 +39739,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37705,6 +39751,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37716,6 +39763,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37731,6 +39779,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37745,6 +39794,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37756,6 +39806,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37771,6 +39822,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37785,6 +39837,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37796,6 +39849,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37811,6 +39865,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37826,6 +39881,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37886,6 +39942,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -37896,6 +39953,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37905,6 +39963,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -37918,6 +39977,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37932,6 +39992,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37946,6 +40007,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -37957,6 +40019,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -37967,6 +40030,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -37981,6 +40045,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -37995,6 +40060,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -38006,6 +40072,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38021,6 +40088,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38076,6 +40144,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -38086,6 +40155,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38097,6 +40167,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38112,6 +40183,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38127,6 +40199,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38138,6 +40211,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38153,6 +40227,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38168,6 +40243,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38179,6 +40255,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38194,6 +40271,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38218,6 +40296,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -38227,6 +40306,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38241,6 +40321,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38255,6 +40336,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38269,6 +40351,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38283,6 +40366,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38308,6 +40392,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38337,6 +40422,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38407,6 +40493,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -38416,6 +40503,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38431,6 +40519,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38439,6 +40528,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -38452,6 +40542,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38467,6 +40558,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38475,6 +40567,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -38488,6 +40581,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38502,6 +40596,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38526,6 +40621,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38551,6 +40647,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38580,6 +40677,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38636,6 +40734,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -38646,6 +40745,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38657,6 +40757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 2
     "fontFamily" = ""
@@ -38674,6 +40775,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38691,6 +40793,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38708,6 +40811,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -38723,6 +40827,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -38736,6 +40841,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38747,6 +40853,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -38757,6 +40864,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -38769,6 +40877,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -38779,6 +40888,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38793,6 +40903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38808,6 +40919,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38825,6 +40937,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38842,6 +40955,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -38859,6 +40973,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38870,6 +40985,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -38880,6 +40996,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -38892,6 +41009,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -38902,6 +41020,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -38916,6 +41035,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -38931,6 +41051,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38948,6 +41069,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -38965,6 +41087,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -38982,6 +41105,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -38993,6 +41117,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 2
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -39003,6 +41128,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -39015,6 +41141,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39025,6 +41152,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39039,6 +41167,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39054,6 +41183,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -39071,6 +41201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1
     "fontFamily" = ""
@@ -39088,6 +41219,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "flex" = 1.5
     "fontFamily" = ""
@@ -39123,6 +41255,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39133,6 +41266,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39145,6 +41279,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39153,6 +41288,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -39166,6 +41302,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39181,6 +41318,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39196,6 +41334,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39207,6 +41346,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39222,6 +41362,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39237,6 +41378,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39261,6 +41403,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39272,6 +41415,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39282,6 +41426,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39296,6 +41441,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39310,6 +41456,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39321,6 +41468,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39336,6 +41484,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39350,6 +41499,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39361,6 +41511,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39376,6 +41527,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39432,6 +41584,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39441,6 +41594,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39455,6 +41609,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39465,6 +41620,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39476,6 +41632,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39490,6 +41647,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39501,6 +41659,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39516,6 +41675,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39525,6 +41685,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39539,6 +41700,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39549,6 +41711,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39574,6 +41737,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39588,6 +41752,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39599,6 +41764,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39614,6 +41780,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39623,6 +41790,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39637,6 +41805,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39647,6 +41816,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39672,6 +41842,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39686,6 +41857,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39696,6 +41868,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39707,6 +41880,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39720,6 +41894,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39733,6 +41908,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -39752,6 +41928,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -39761,6 +41938,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39776,6 +41954,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -39786,6 +41965,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -39797,6 +41977,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -39958,6 +42139,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -40061,6 +42243,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -40073,6 +42256,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40101,6 +42285,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40111,6 +42296,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -40123,6 +42309,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40138,6 +42325,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -40149,6 +42337,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40164,6 +42353,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40179,6 +42369,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40194,6 +42385,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40315,6 +42507,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40324,6 +42517,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40334,6 +42528,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40349,6 +42544,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40514,6 +42710,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40538,6 +42735,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -40550,6 +42748,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40579,6 +42778,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40658,6 +42858,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40667,6 +42868,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40681,6 +42883,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40700,6 +42903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40709,6 +42913,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40739,6 +42944,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40772,6 +42978,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40782,6 +42989,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -40793,6 +43001,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -40803,6 +43012,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -40814,6 +43024,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40829,6 +43040,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40843,6 +43055,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40858,6 +43071,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -40866,6 +43080,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -40879,6 +43094,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -40894,6 +43110,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -40902,6 +43119,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -40915,6 +43133,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -40945,6 +43164,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41011,6 +43231,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41021,6 +43242,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -41032,6 +43254,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41042,6 +43265,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41057,6 +43281,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41071,6 +43296,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "progress"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 1
@@ -41084,6 +43310,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41096,6 +43323,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41111,6 +43339,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41125,6 +43354,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41150,6 +43380,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -41176,6 +43407,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -41202,6 +43434,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -41271,6 +43504,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41278,6 +43512,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -41291,6 +43526,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41306,6 +43542,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41320,6 +43557,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41346,6 +43584,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41375,6 +43614,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41426,6 +43666,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41434,6 +43675,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -41446,6 +43688,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -41456,6 +43699,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41470,6 +43714,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41484,6 +43729,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41495,6 +43741,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41510,6 +43757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41524,6 +43772,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41626,6 +43875,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41636,6 +43886,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -41647,6 +43898,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41656,6 +43908,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41671,6 +43924,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41682,6 +43936,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41697,6 +43952,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41712,6 +43968,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41723,6 +43980,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41738,6 +43996,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -41752,6 +44011,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41777,6 +44037,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41842,6 +44103,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41849,6 +44111,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -41862,6 +44125,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41877,6 +44141,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41885,6 +44150,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -41897,6 +44163,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -41907,6 +44174,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41921,6 +44189,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41945,6 +44214,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -41955,6 +44225,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -41963,6 +44234,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -41976,6 +44248,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -41990,6 +44263,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -42001,6 +44275,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42016,6 +44291,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42045,6 +44321,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42121,6 +44398,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42131,6 +44409,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -42142,6 +44421,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42152,6 +44432,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -42164,6 +44445,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42179,6 +44461,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42193,6 +44476,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42208,6 +44492,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -42216,6 +44501,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -42229,6 +44515,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42244,6 +44531,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42258,6 +44546,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -42269,6 +44558,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42284,6 +44574,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42345,6 +44636,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "space-between"
@@ -42355,6 +44647,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42370,6 +44663,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -42467,6 +44761,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42486,6 +44781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -42539,6 +44835,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -42553,6 +44850,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42575,6 +44873,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42584,6 +44883,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42593,6 +44893,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42602,6 +44903,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42616,6 +44918,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42630,6 +44933,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42644,6 +44948,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42653,6 +44958,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42667,6 +44973,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42681,6 +44988,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42695,6 +45003,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42704,6 +45013,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42718,6 +45028,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42732,6 +45043,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42751,6 +45063,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42760,6 +45073,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42774,6 +45088,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42788,6 +45103,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42802,6 +45118,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42812,6 +45129,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42821,6 +45139,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42835,6 +45154,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42849,6 +45169,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42875,6 +45196,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42890,6 +45212,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42899,6 +45222,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42913,6 +45237,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42927,6 +45252,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42953,6 +45279,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42968,6 +45295,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -42977,6 +45305,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -42991,6 +45320,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43005,6 +45335,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43031,6 +45362,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43046,6 +45378,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -43055,6 +45388,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43069,6 +45403,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43083,6 +45418,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43109,6 +45445,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43128,6 +45465,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "center"
@@ -43139,6 +45477,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43168,6 +45507,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43188,6 +45528,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43200,6 +45541,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43215,6 +45557,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -43234,6 +45577,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -43244,6 +45588,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43359,6 +45704,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43377,6 +45723,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43410,6 +45757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -43420,6 +45768,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43428,6 +45777,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43441,6 +45791,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43455,6 +45806,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -43479,6 +45831,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -43489,6 +45842,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43497,6 +45851,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43510,6 +45865,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43530,6 +45886,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43538,6 +45895,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43551,6 +45909,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43566,6 +45925,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43574,6 +45934,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43587,6 +45948,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43602,6 +45964,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43610,6 +45973,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43623,6 +45987,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43638,6 +46003,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43646,6 +46012,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -43659,6 +46026,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43700,6 +46068,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -43709,6 +46078,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43723,6 +46093,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43747,6 +46118,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -43757,6 +46129,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43769,6 +46142,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43784,6 +46158,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43799,6 +46174,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43811,6 +46187,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43825,6 +46202,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -43909,6 +46287,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43921,6 +46300,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43936,6 +46316,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -43950,6 +46331,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -43975,6 +46357,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44004,6 +46387,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44085,6 +46469,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -44095,6 +46480,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -44106,6 +46492,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -44116,6 +46503,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44131,6 +46519,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44142,6 +46531,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44157,6 +46547,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44181,6 +46572,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44192,6 +46584,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44203,6 +46596,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44218,6 +46612,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44232,6 +46627,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44243,6 +46639,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44258,6 +46655,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44272,6 +46670,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44283,6 +46682,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44298,6 +46698,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44380,6 +46781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -44390,6 +46792,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44398,6 +46801,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -44411,6 +46815,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44425,6 +46830,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44440,6 +46846,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44448,6 +46855,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -44461,6 +46869,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44521,6 +46930,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -44531,6 +46941,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44539,6 +46950,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -44552,6 +46964,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44567,6 +46980,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44582,6 +46996,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44606,6 +47021,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44617,6 +47033,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44628,6 +47045,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44643,6 +47061,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44657,6 +47076,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44668,6 +47088,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44683,6 +47104,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44740,6 +47162,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44750,6 +47173,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -44766,6 +47190,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -44776,6 +47201,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44790,6 +47216,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44805,6 +47232,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44860,6 +47288,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -44872,6 +47301,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -44939,6 +47369,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -44949,6 +47380,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -44957,6 +47389,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -44970,6 +47403,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -44994,6 +47428,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -45008,6 +47443,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45019,6 +47455,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45031,6 +47468,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -45043,6 +47481,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45053,6 +47492,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45067,6 +47507,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45082,6 +47523,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45097,6 +47539,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45108,6 +47551,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45120,6 +47564,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -45132,6 +47577,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45142,6 +47588,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45156,6 +47603,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45171,6 +47619,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45186,6 +47635,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45197,6 +47647,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45209,6 +47660,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 100.0
     "margin" = 8.0
@@ -45221,6 +47673,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45231,6 +47684,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45245,6 +47699,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45260,6 +47715,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45297,6 +47753,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -45304,6 +47761,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -45316,6 +47774,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -45326,6 +47785,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45341,6 +47801,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45356,6 +47817,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45370,6 +47832,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45381,6 +47844,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45392,6 +47856,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45407,6 +47872,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45421,6 +47887,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45432,6 +47899,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45447,6 +47915,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45461,6 +47930,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45472,6 +47942,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45487,6 +47958,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45516,6 +47988,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45591,6 +48064,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -45601,6 +48075,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45612,6 +48087,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45627,6 +48103,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45642,6 +48119,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45657,6 +48135,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45671,6 +48150,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -45689,6 +48169,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45700,6 +48181,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45715,6 +48197,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45730,6 +48213,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45744,6 +48228,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45755,6 +48240,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45770,6 +48256,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45785,6 +48272,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45799,6 +48287,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45810,6 +48299,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45825,6 +48315,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45840,6 +48331,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45854,6 +48346,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45865,6 +48358,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45880,6 +48374,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45895,6 +48390,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45909,6 +48405,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -45920,6 +48417,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45935,6 +48433,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -45950,6 +48449,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -45999,6 +48499,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -46009,6 +48510,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -46017,6 +48519,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -46030,6 +48533,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46054,6 +48558,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -46065,6 +48570,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -46076,6 +48582,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46091,6 +48598,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46105,6 +48613,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -46116,6 +48625,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46131,6 +48641,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46145,6 +48656,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -46156,6 +48668,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46171,6 +48684,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46185,6 +48699,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46352,6 +48867,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -46361,6 +48877,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46375,6 +48892,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46451,6 +48969,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46499,6 +49018,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46547,6 +49067,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46580,6 +49101,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -46605,6 +49127,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4279665507"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -46631,6 +49154,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -46657,6 +49181,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontSize" = 20.0
     "margin" = 0.0
@@ -46703,6 +49228,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46736,6 +49262,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46769,6 +49296,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -46778,6 +49306,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46792,6 +49321,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46806,6 +49336,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46840,6 +49371,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -46848,6 +49380,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -46859,6 +49392,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -46869,6 +49403,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46883,6 +49418,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -46916,6 +49452,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -46925,6 +49462,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46953,6 +49491,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -46981,6 +49520,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -47020,6 +49560,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47073,6 +49614,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47120,6 +49662,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -47136,6 +49679,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47164,6 +49708,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -47208,6 +49753,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -47217,6 +49763,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -47237,6 +49784,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47271,6 +49819,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47305,6 +49854,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__primaryColor" = "4283336033"
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "checkBoxBorderWidth" = 1.0
     "checkBoxCornerRadius" = 3.0
     "checkBoxSize" = 14.0
@@ -47370,6 +49920,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "flexDirection" = "column"
     "label" = "Size"
@@ -47515,6 +50066,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "flexDirection" = "column"
     "label" = "Languages I speak"
@@ -47725,6 +50277,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -47866,6 +50419,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -48089,6 +50643,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "checkbox"
     "filterable" = true
     "flexDirection" = "column"
@@ -48377,6 +50932,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -48405,6 +50961,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "displayStyle" = "chips"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
@@ -48538,6 +51095,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -48638,6 +51196,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-start"
@@ -48648,6 +51207,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48662,6 +51222,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48676,6 +51237,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48709,6 +51271,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "center"
@@ -48719,6 +51282,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48733,6 +51297,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48747,6 +51312,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48780,6 +51346,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "flex-end"
@@ -48790,6 +51357,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48804,6 +51372,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48818,6 +51387,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48851,6 +51421,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "justifyContent" = "space-between"
@@ -48861,6 +51432,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48875,6 +51447,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48889,6 +51462,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48922,6 +51496,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -48931,6 +51506,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48945,6 +51521,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -48978,6 +51555,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -48988,6 +51566,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49003,6 +51582,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49036,6 +51616,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49046,6 +51627,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49061,6 +51643,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49094,6 +51677,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49106,6 +51690,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49120,6 +51705,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49134,6 +51720,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49148,6 +51735,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49493,6 +52081,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49546,6 +52135,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -49594,6 +52184,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49603,6 +52194,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49627,6 +52219,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49661,6 +52254,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -49672,6 +52266,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49698,6 +52293,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49731,6 +52327,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49740,6 +52337,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49764,6 +52362,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49788,6 +52387,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -49821,6 +52421,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49830,6 +52431,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -49844,6 +52446,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -49853,6 +52456,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49863,6 +52467,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49873,6 +52478,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49883,6 +52489,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49893,6 +52500,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49924,6 +52532,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -49933,6 +52542,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -49947,6 +52557,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -49956,6 +52567,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49966,6 +52578,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49976,6 +52589,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49986,6 +52600,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -49996,6 +52611,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50027,6 +52643,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -50036,6 +52653,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50050,6 +52668,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -50059,6 +52678,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50069,6 +52689,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50079,6 +52700,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50089,6 +52711,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50099,6 +52722,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50109,6 +52733,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50119,6 +52744,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50150,6 +52776,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -50159,6 +52786,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50173,6 +52801,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -50182,6 +52811,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50192,6 +52822,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50202,6 +52833,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50212,6 +52844,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50222,6 +52855,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50253,6 +52887,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -50262,6 +52897,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50276,6 +52912,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -50285,6 +52922,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50295,6 +52933,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50305,6 +52944,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50336,6 +52976,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -50345,6 +52986,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50355,6 +52997,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50365,6 +53008,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontSize" = 20.0
     "margin" = 8.0
@@ -50411,6 +53055,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 24.0
     "margin" = 0.0
@@ -50439,6 +53084,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 0.0
@@ -50469,6 +53115,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -50501,6 +53148,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -50531,6 +53179,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 400.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -50562,6 +53211,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 200.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -50592,6 +53242,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -50601,6 +53252,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50615,6 +53267,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -50627,6 +53280,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50641,6 +53295,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -50653,6 +53308,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50667,6 +53323,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -50679,6 +53336,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50693,6 +53351,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -50705,6 +53364,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -50719,6 +53379,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxHeightDp" = 100.0
     "__featureAutoSizeMaxWidthDp" = 100.0
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -50752,6 +53413,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 0.0
@@ -50790,6 +53452,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "gap" = 0.0
     "padding" = 0.0
@@ -50798,6 +53461,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50811,6 +53475,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50824,6 +53489,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50837,6 +53503,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50850,6 +53517,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50863,6 +53531,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50876,6 +53545,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50889,6 +53559,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50921,6 +53592,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -50929,6 +53601,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50942,6 +53615,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50955,6 +53629,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50968,6 +53643,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50981,6 +53657,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -50994,6 +53671,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51007,6 +53685,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51020,6 +53699,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51033,6 +53713,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51046,6 +53727,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51059,6 +53741,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51072,6 +53755,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51085,6 +53769,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51098,6 +53783,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51111,6 +53797,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51124,6 +53811,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51137,6 +53825,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51150,6 +53839,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51163,6 +53853,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51176,6 +53867,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51189,6 +53881,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51202,6 +53895,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51234,6 +53928,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "gap" = 0.0
     "padding" = 0.0
@@ -51242,6 +53937,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51255,6 +53951,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51268,6 +53965,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51281,6 +53979,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51294,6 +53993,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51307,6 +54007,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51320,6 +54021,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51333,6 +54035,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51346,6 +54049,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51359,6 +54063,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51372,6 +54077,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51385,6 +54091,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51418,6 +54125,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51426,6 +54134,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51439,6 +54148,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51452,6 +54162,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51485,6 +54196,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51493,6 +54205,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51506,6 +54219,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51519,6 +54233,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51552,6 +54267,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51560,6 +54276,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51573,6 +54290,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51586,6 +54304,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51619,6 +54338,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51627,6 +54347,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51640,6 +54361,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51653,6 +54375,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51685,6 +54408,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51698,6 +54422,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -51706,6 +54431,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -51717,6 +54443,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -51727,6 +54454,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51741,6 +54469,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -51756,6 +54485,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -51764,6 +54494,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -51775,6 +54506,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -51785,6 +54517,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51799,6 +54532,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -51814,6 +54548,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -51822,6 +54557,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "borderRadius" = "20.0"
     "height" = 40.0
     "margin" = 8.0
@@ -51833,6 +54569,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flex" = 1
     "flexDirection" = "column"
     "gap" = 0.0
@@ -51843,6 +54580,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51857,6 +54595,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -51890,6 +54629,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51899,6 +54639,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51929,6 +54670,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -51962,6 +54704,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -51971,6 +54714,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52001,6 +54745,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52035,6 +54780,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52060,6 +54806,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52088,6 +54835,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52116,6 +54864,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52149,6 +54898,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52164,6 +54914,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52179,6 +54930,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52194,6 +54946,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52209,6 +54962,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52243,6 +54997,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52268,6 +55023,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52296,6 +55052,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52324,6 +55081,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52358,6 +55116,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52383,6 +55142,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52411,6 +55171,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52439,6 +55200,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52473,6 +55235,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52498,6 +55261,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52526,6 +55290,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52554,6 +55319,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52588,6 +55354,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52613,6 +55380,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52641,6 +55409,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52669,6 +55438,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52703,6 +55473,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52728,6 +55499,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52756,6 +55528,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52784,6 +55557,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52818,6 +55592,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52830,6 +55605,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52845,6 +55621,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52860,6 +55637,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52894,6 +55672,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "center"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52906,6 +55685,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52921,6 +55701,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52936,6 +55717,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -52970,6 +55752,7 @@ internal object A2UIGoldenBaseline {
     "alignContent" = "flex-start"
     "alignItems" = "flex-end"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -52982,6 +55765,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -52997,6 +55781,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53012,6 +55797,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -53063,6 +55849,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -53113,6 +55900,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 10
     "progressColor" = "4283336033"
@@ -53162,6 +55950,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 40
     "min" = -20
@@ -53194,6 +55983,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -53222,6 +56012,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "progress"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "max" = 100
     "min" = 0
@@ -53235,6 +56026,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -53282,6 +56074,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 0.0
     "max" = 1
@@ -53314,6 +56107,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-two" tag=5 parent=2 index=0 view="KRView"
   props:
@@ -53415,6 +56209,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53428,6 +56223,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53460,6 +56256,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-three" tag=6 parent=2 index=0 view="KRView"
   props:
@@ -53605,6 +56402,7 @@ internal object A2UIGoldenBaseline {
     "__featureAutoSizeMaxWidthDp" = 300.0
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "borderRadius" = "0.0"
     "height" = 1
     "margin" = 8.0
@@ -53671,6 +56469,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-complex" tag=9 parent=2 index=0 view="KRView"
   props:
@@ -53773,6 +56572,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -53782,6 +56582,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53796,6 +56597,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -53810,6 +56612,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -53819,6 +56622,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53833,6 +56637,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -53865,6 +56670,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
 #3 createComponent surface="test-tabs-binding" tag=5 parent=2 index=0 view="KRView"
   props:
@@ -53966,6 +56772,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -53979,6 +56786,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54038,6 +56846,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54071,6 +56880,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54104,6 +56914,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54113,6 +56924,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54127,6 +56939,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54141,6 +56954,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54174,6 +56988,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54183,6 +56998,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -54197,6 +57013,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54211,6 +57028,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -54244,6 +57062,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54253,6 +57072,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54267,6 +57087,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54314,6 +57135,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54323,6 +57145,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -54337,6 +57160,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54351,6 +57175,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -54637,6 +57462,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54688,6 +57514,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -54736,6 +57563,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54977,6 +57805,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -54986,6 +57815,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55009,6 +57839,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55042,6 +57873,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55051,6 +57883,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55065,6 +57898,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55105,6 +57939,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55114,6 +57949,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55128,6 +57964,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55168,6 +58005,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55177,6 +58015,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55191,6 +58030,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55203,6 +58043,7 @@ internal object A2UIGoldenBaseline {
   props:
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "margin" = 8.0
     "source" = "https://framework.tds.qq.com/"
 #state dataModel "{}"
@@ -55230,6 +58071,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55239,6 +58081,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55289,6 +58132,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55303,6 +58147,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55355,6 +58200,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55364,6 +58210,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55378,6 +58225,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55385,11 +58233,12 @@ internal object A2UIGoldenBaseline {
     "letterSpacing" = 0
     "lineHeight" = 13.95
     "margin" = 8.0
-    "text" = "自定义简单视图，支持 text 和 textColor 属性"
+    "text" = "自定义简单视图，支持 text 和 styles.color 属性"
 #5 createComponent surface="cc-my-1" tag=5 parent=2 index=2 view="GoldenMyA2UIView"
   props:
-    "__explicitStyleKeys" = ["textColor"]
+    "__explicitStyleKeys" = ["color"]
     "__theme" = {"mode": "light", "overrides": {}}
+    "backgroundColor" = "4294967295"
     "margin" = 8.0
     "text" = "Hello from MyA2UIView! 🎉"
     "textColor" = "4279665507"
@@ -55418,6 +58267,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55427,6 +58277,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55441,6 +58292,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -55452,6 +58304,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55467,6 +58320,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55508,6 +58362,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55517,6 +58372,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55531,6 +58387,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55560,6 +58417,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4294967295"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55596,6 +58454,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55605,6 +58464,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 9.0
@@ -55619,6 +58479,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55649,6 +58510,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55660,6 +58522,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55675,6 +58538,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55690,6 +58554,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55712,6 +58577,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55721,6 +58587,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55734,6 +58601,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55743,6 +58611,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -55754,6 +58623,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55769,6 +58639,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55784,6 +58655,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55798,6 +58670,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -55809,6 +58682,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55824,6 +58698,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55839,6 +58714,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55853,6 +58729,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignContent" = "flex-start"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "row"
     "flexWrap" = "wrap"
     "gap" = 0.0
@@ -55864,6 +58741,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55879,6 +58757,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55894,6 +58773,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55919,6 +58799,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -55928,6 +58809,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -55994,6 +58876,7 @@ internal object A2UIGoldenBaseline {
     "__sliderBindingPath" = "volume"
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "height" = 40.0
     "margin" = 8.0
     "max" = 100
@@ -56024,6 +58907,7 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = []
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
+    "backgroundColor" = "0"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 11.0
@@ -56045,6 +58929,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 16
@@ -56054,6 +58939,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 20
@@ -56068,6 +58954,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontFamily" = ""
     "fontSize" = 13
@@ -56098,6 +58985,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -56106,7 +58994,8 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = ["height"]
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
-    "chartData" = [{"color": "#4e8561", "label": "电子产品", "value": 42}, {"color": "#5477a6", "label": "服装", "value": 26}, {"color": "#cbaa5d", "label": "食品", "value": 18}, {"color": "#b16852", "label": "家居", "value": 14}]
+    "backgroundColor" = "4294967295"
+    "chartData" = [{"label": "电子产品", "value": 42}, {"label": "服装", "value": 26}, {"label": "食品", "value": 18}, {"label": "家居", "value": 14}]
     "height" = 240
     "margin" = 8.0
     "options" = {"animation": {"durationMs": 800, "easing": "easeOut", "enabled": false, "mode": "auto"}, "centerText": "100%", "showLegend": true}
@@ -56126,6 +59015,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 16
@@ -56135,6 +59025,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "body"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4280034343"
     "fontFamily" = ""
     "fontSize" = 20
@@ -56149,6 +59040,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "__themeTypographyRole" = "caption"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "color" = "4285693059"
     "fontFamily" = ""
     "fontSize" = 13
@@ -56179,6 +59071,7 @@ internal object A2UIGoldenBaseline {
     "__theme" = {"mode": "light", "overrides": {}}
     "alignItems" = "stretch"
     "alignSelf" = "stretch"
+    "backgroundColor" = "4294967295"
     "flexDirection" = "column"
     "gap" = 0.0
     "padding" = 0.0
@@ -56187,7 +59080,8 @@ internal object A2UIGoldenBaseline {
     "__explicitStyleKeys" = ["height"]
     "__theme" = {"mode": "light", "overrides": {}}
     "alignSelf" = "stretch"
-    "chartData" = [{"color": "#4e8561", "label": "电子产品", "value": 42}, {"color": "#5477a6", "label": "服装", "value": 26}, {"color": "#cbaa5d", "label": "食品", "value": 18}, {"color": "#b16852", "label": "家居", "value": 14}]
+    "backgroundColor" = "4294967295"
+    "chartData" = [{"label": "电子产品", "value": 42}, {"label": "服装", "value": 26}, {"label": "食品", "value": 18}, {"label": "家居", "value": 14}]
     "height" = 240
     "margin" = 8.0
     "options" = {"animation": {"durationMs": 800, "easing": "easeOut", "enabled": true, "mode": "auto"}, "centerText": "100%", "showLegend": true}

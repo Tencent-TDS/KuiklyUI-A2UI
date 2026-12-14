@@ -34,6 +34,7 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
     private let componentDir: String
     private let componentName: String
 
+    private let clientThemeConfigsJson = "{\"theme-pc-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-pc-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-all-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#cbaa5d\",\"dark\":\"#cbaa5d\"}}},\"theme-inv-7\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-ext-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#263f32\",\"dark\":\"#263f32\"}}},\"theme-ext-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#ffffff\",\"dark\":\"#ffffff\"}}},\"theme-vari-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-inv-1\":{\"colors\":{\"invalid-color\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-2\":{\"colors\":{\"1brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-3\":{\"colors\":{\"colors.brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-4\":{\"colors\":{\"BRAND_PRIMARY\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-5\":{\"colors\":{\"brand primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-6\":{\"colors\":{\"brand_primary\":{\"light\":\"\",\"dark\":\"\"}}}}"
     private var surfaceViews: [A2UISurfaceView] = []
     private let scrollView = UIScrollView()
     private let contentStack = UIStackView()
@@ -200,6 +201,15 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
                 : "{\"protocolVersion\":\"1.0\",\"strictV10\":true}"
             surfaceView.initSurface(configJson: config)
             surfaceView.surfaceListener = self
+            if rootDir == "v0_9/a2ui_theme_tests",
+               let create = messages.first?["createSurface"] as? [String: Any],
+               let surfaceId = create["surfaceId"] as? String,
+               let configs = try? JSONSerialization.jsonObject(with: Data(clientThemeConfigsJson.utf8)) as? [String: Any],
+               let theme = configs[surfaceId],
+               let themeData = try? JSONSerialization.data(withJSONObject: theme),
+               let themeJson = String(data: themeData, encoding: .utf8) {
+                surfaceView.setTheme(themeJson)
+            }
             A2UIDemoStreamUtil.writeMessages(surfaceView, messagesStr)
             surfaceView.finishStream()
             surfaceViews.append(surfaceView)
@@ -224,6 +234,15 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
     }
 
     // MARK: - A2UISurfaceViewDelegate
+
+    func a2uiSurfaceView(_ surfaceView: A2UISurfaceView, didEncounterError message: String) {
+        NSLog("[ComponentTest][\(componentName)] Client/render validation: \(message)")
+        DispatchQueue.main.async { [weak self] in
+            let alert = UIAlertController(title: "客户端校验", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            self?.present(alert, animated: true)
+        }
+    }
 
     func a2uiSurfaceView(_ surfaceView: A2UISurfaceView,
                          didReceiveAction action: String,

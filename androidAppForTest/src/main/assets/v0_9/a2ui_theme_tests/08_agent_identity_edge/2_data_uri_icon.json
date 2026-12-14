@@ -1,6 +1,6 @@
 {
-  "name": "Agent identity 边界 · iconUrl 使用 data URI",
-  "description": "theme.iconUrl 使用 data URI（内联 base64 PNG，1×1 蓝色像素）。引擎未内置消费 iconUrl，通过 Data Model 镜像到 Image 组件验证：Image 应能加载 data URI 且不崩溃。",
+  "name": "客户端主题 · Agent identity 边界 · iconUrl 使用 data URI",
+  "description": "theme 仅保留身份归因边界数据，超长名称与 data URI 图标照常展示；视觉主题由客户端设置。",
   "messages": [
     {
       "version": "v0.9",
@@ -8,7 +8,6 @@
         "surfaceId": "theme-agent-3",
         "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
         "theme": {
-          "primaryColor": "basic_function_green",
           "iconUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
           "agentDisplayName": "Data URI Icon Agent"
         }
@@ -19,31 +18,58 @@
       "updateComponents": {
         "surfaceId": "theme-agent-3",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "avatar", "name", "btn"]
+            "children": [
+              "hint",
+              "avatar",
+              "name",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.iconUrl 使用 data:image/png;base64,... 内联图片（1×1 蓝色像素）。Image 组件应能渲染，且不因非 http(s) URL 崩溃。",
+            "text": "theme 仅保留身份归因边界数据，超长名称与 data URI 图标照常展示；视觉主题由客户端设置。",
             "variant": "caption"
           },
           {
             "id": "avatar",
             "component": "Image",
-            "url": {"path":"/mirror/iconUrl"},
+            "url": {
+              "path": "/mirror/iconUrl"
+            },
             "variant": "avatar"
           },
           {
             "id": "name",
             "component": "Text",
-            "text": { "path": "/mirror/agentDisplayName" }
+            "text": {
+              "path": "/mirror/agentDisplayName"
+            }
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary Button（独立 components_button_primary）" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（独立 components_button_primary）"
+          }
         ]
       }
     },

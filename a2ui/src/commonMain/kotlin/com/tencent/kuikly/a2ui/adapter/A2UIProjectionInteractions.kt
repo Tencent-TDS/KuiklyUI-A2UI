@@ -488,7 +488,7 @@ internal fun A2UIComponentProjection.modalBackdropThemeProps(): Map<String, Any?
 ))
 
 internal fun A2UIComponentProjection.modalDialogThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "backgroundColor" to theme.color("basic_container_primary"), "borderRadius" to theme.shape("modalRadius").toString(),
+    "__theme" to theme, "backgroundColor" to theme.color("basic_bg_primary"), "borderRadius" to theme.shape("modalRadius").toString(),
     "paddingLeft" to theme.shape("modalPadding"), "paddingRight" to theme.shape("modalPadding"),
     "paddingTop" to theme.shape("modalHeaderPadding"), "paddingBottom" to theme.shape("modalPadding"),
     "minHeight" to theme.shape("modalMinHeight")

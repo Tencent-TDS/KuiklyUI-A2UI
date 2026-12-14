@@ -146,6 +146,8 @@ sync_ohos() {
 
 # ─── Entry ────────────────────────────────────────────────────────────────
 TARGET="${1:-all}"
+python3 "$SCRIPT_DIR/scripts/migrate_formal_demo_v1_0.py" --client-theme-policy --check
+python3 "$SCRIPT_DIR/scripts/migrate_inline_formal_v1_0.py" --check
 python3 "$SCRIPT_DIR/scripts/generate_demo_asset_manifest.py"
 
 case "$TARGET" in

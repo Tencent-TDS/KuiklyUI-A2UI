@@ -2,7 +2,7 @@
 
 ## 1. 方案与配置约定
 
-采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含全部内置配置；保留最初提供的 27 个颜色 token、7 个排版角色以及当前组件使用的 shape 字段，追加此前缺失的视觉参数，不另造别名替代原 token。已移除小标签专属配置；后续若新增独立 Label 组件，再定义其主题配置。
+采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 56 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。本轮取消二级背景和四级容器色，图表使用前十项独立颜色和第十一项起的统一 `others`。其余主题字段仍待后续逐条确认，不因本轮自动删改。已移除小标签专属配置；后续若新增独立 Label 组件，再定义其主题配置。
 
 - `colors.<token>.light/dark` 保存实际颜色，限定 `#RRGGBB` 或 `#AARRGGBB`；八位格式为 ARGB。
 - `typography.<role>` 保存字号、绝对行高、数字字重、颜色 token、字体和字间距。
@@ -52,37 +52,33 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 ## 3. Catalog 与 A2UI JSON
 
-项目尚未正式发布，直接修改现有 Kuikly Catalog，不新增兼容分支、不保留 hex / ARGB / 颜色关键词，不更换 catalogId。同步 Catalog 合同副本、生成提示、演示资产和测试；官方协议快照不修改。
+项目尚未正式发布，直接更新现有 Kuikly Catalog，不更换 catalogId；官方协议快照和原 18 个基础组件属性保持不变，只有固定卡片增加的 `styles` 例外。
 
-- A2UI 中 `color`、`backgroundColor`、`borderColor`、`progressColor`、阴影颜色、渐变 stops、Chart 系列色、Table options 颜色等，均填写裸 token 名。
-- `typography.body.color` 等配置也引用 token；实际颜色只出现在设计配置的 `colors` 中。
-- 绑定结果必须仍是 token。求值顺序：绑定求值 → token 查找 → 当前模式颜色 → 平台转换／结构序列化。
-- 结构化边框、阴影、渐变优先。保留的边框简写必须以 token 表达颜色，例如 `1 solid card_border`。具体允许的结构以 Catalog 为准。
-- `basic_transparent` 用于透明色，不能在源 A2UI JSON 中继续写 `transparent`。
-- 内部 renderer 仍可消费已解析的 hex / ARGB，这是内部颜色转换，不属于源协议兼容。
-- 对未知 token 输出诊断；不自动补造颜色，不将拼写错误变成透明色。
+- 主题只通过客户端默认／surface 接口设置，A2UI JSON 不携带主题定义、排版角色、shape 字段或图表调色板。
+- 固定卡片只在 `styles` 中使用颜色 token；所有 `styles.backgroundColor` 统一为 `basic_bg_primary`。颜色、边框、阴影和渐变 stop 的 token 均在该 styles 对象内部。
+- AI 生成的创建、更新、替换和修复结果不得包含 `styles`，包括空对象；通过生成验收层拒绝，不影响固定卡片恢复。仅修改 Prompt 不足以保证此规则。
+- Chart 的切片、系列、点、雷达系列不得有 `color`；Table options 不再提供 `headerBackgroundColor`／`stripeColor`，自定义组件不再提供 `textColor`。绑定目标按相同视觉字段约束检查，不扫描普通文本或无关业务数据。
+- 图表前 10 项按顺序使用 `chart_series_1`～`chart_series_10`；第 11 项及以后全部使用 `chart_series_others`，不循环。pie／doughnut 按切片，line／area／bar／scatter／radar 按系列；点继承系列颜色。
+- 固定 styles 内颜色按绑定求值 → token 查找 → 当前模式颜色 → 平台转换／结构序列化处理。渐变和阴影只使用结构对象；边框可以使用 `1 solid card_border` 简写。
+- `basic_bg_primary` 是所有组件的通用默认背景，组件已有独立状态背景可以覆盖；宿主 root、按钮内辅助绘制层及技术清除操作保持透明，避免反复叠绘。内部 renderer 的最终颜色不属于服务端 A2UI 属性。
+- 对未知 token 或不允许的源视觉字段输出诊断，不静默删除后继续提交。
 
 ## 4. 全部颜色 token 中文说明
 
-下表中的“直接对齐”表示存在明确消费点；“业务扩展”表示当前没有统一默认角色，但允许源 JSON / 自定义组件引用。补充色的数值属于实现起点，仍需由设计确认。
+下表中的“直接对齐”表示存在明确客户端消费点；“业务扩展”表示当前没有统一默认角色，可供客户端自定义组件或固定 styles 使用，不属于 AI 输出字段。补充色的数值属于实现起点，仍需由设计确认。本轮删除的二级背景与四级容器色不再列入配置；其余角色待后续确认。
 
-### 4.1 原始 27 个颜色 token
+### 4.1 基础颜色 token
 
 | Token | 中文解释 | 对齐与消费说明 |
 |---|---|---|
-| `basic_bg_primary` | 一级页面／surface 背景 | surface 根容器背景，直接对齐 |
-| `basic_bg_secondary` | 二级页面／区域背景 | 业务区域背景，当前无统一二级页面组件 |
-| `basic_container_primary` | 一级容器背景 | Card、输入外层／弹窗／表格普通行等容器 |
-| `basic_container_secondary` | 二级容器背景 | 业务次级容器，可显式引用 |
-| `basic_container_tertiary` | 三级容器背景 | 业务扩展，当前无统一默认消费点 |
-| `basic_container_quaternary` | 四级容器背景 | 业务扩展，当前无统一默认消费点 |
+| `basic_bg_primary` | 所有组件的通用默认背景 | 只由客户端设置，固定 demo 的 styles.backgroundColor 使用此名；宿主 root 保持透明 |
 | `basic_text_primary` | 主要文字色 | 正文、标题、输入值、表单 label 等 |
 | `basic_text_secondary` | 次要文字色 | 辅助文字、图标、图表图例等 |
 | `basic_text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
 | `basic_text_quaternary` | 第四级弱化文字色 | 业务扩展，当前无统一默认消费点 |
 | `basic_text_quinary` | 第五级弱化文字色 | 业务扩展，当前无统一默认消费点 |
 | `basic_text_disabled` | 禁用文字色 | 业务可引用；当前按钮主要以整体透明度实现禁用 |
-| `basic_text_brand` | 品牌强调文字色 | 业务品牌文字，可由源 JSON 引用 |
+| `basic_text_brand` | 品牌强调文字色 | 业务品牌文字，仅客户端或固定卡片 styles 引用 |
 | `basic_text_link` | 链接文字色 | Markdown 链接 |
 | `basic_function_green` | 成功／正向状态色 | 业务状态，当前无统一成功组件 |
 | `basic_function_orange` | 警告／提醒状态色 | 业务状态，当前无统一警告组件 |
@@ -125,12 +121,19 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `table_header_bg` | 表格表头背景色 | Table 默认 options |
 | `table_stripe_bg` | 表格交替条纹背景色 | Table striped rows |
 | `table_border` | 表格边框色 | Table outline / cell border |
-| `chart_series_1` | 图表第一系列色 | 默认六色调色板第 1 项 |
-| `chart_series_2` | 图表第二系列色 | 默认六色调色板第 2 项 |
-| `chart_series_3` | 图表第三系列色 | 默认六色调色板第 3 项 |
-| `chart_series_4` | 图表第四系列色 | 默认六色调色板第 4 项 |
-| `chart_series_5` | 图表第五系列色 | 默认六色调色板第 5 项 |
-| `chart_series_6` | 图表第六系列色 | 默认六色调色板第 6 项 |
+| `chart_series_1` | 图表第 1 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_2` | 图表第 2 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_3` | 图表第 3 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_4` | 图表第 4 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_5` | 图表第 5 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_6` | 图表第 6 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_7` | 图表第 7 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_8` | 图表第 8 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_9` | 图表第 9 项颜色 | 客户端按切片／系列顺序分配 |
+| `chart_series_10` | 图表第 10 项颜色 | 最后一个独立颜色，第 11 项起使用 others |
+| `chart_series_others` | 图表第 11 项及后续项颜色 | 全部共享此颜色，不循环；源图表数据不引用 |
+
+前六项保持原调色板的顺序；第七至十项与 others 的工程默认值复用已有设计色，客户端可统一替换，不能视为已确认的新配色设计。
 
 ## 5. 全部 typography token 中文说明
 

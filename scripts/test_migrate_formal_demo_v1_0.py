@@ -4,8 +4,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from migrate_formal_demo_v1_0 import SOURCE, TARGET, migrate_document, migrate_messages, markdown_heading
+from migrate_formal_demo_v1_0 import SOURCE, TARGET, migrate_document, migrate_messages, markdown_heading, migrate_fixed_visuals, migrate_theme_document, sync_visual_policy, validate_color_tokens
 from validate_v1_0_catalogs import CATALOGS_DIR, CUSTOM_COMPONENTS, CUSTOM_FUNCTIONS, SPEC_ROOT, build_catalog, materialize_catalogs, read_json, validate_references
+from migrate_inline_formal_v1_0 import ROOT, client_theme_configs, sync_native_theme_samples
 
 
 class FormalDemoMigrationTest(unittest.TestCase):
@@ -73,7 +74,29 @@ class FormalDemoMigrationTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "collision"):
             migrate_messages(stream)
 
-    def test_custom_styles_are_kept_and_use_an_explicit_extension_catalog(self):
+    def test_custom_styled_leaf_preserves_official_surface_default(self):
+        for override in (None, "custom_components_catalog.json"):
+            component = {"id": "custom", "component": "MyA2UIView", "text": "Custom text", "styles": {"color": "basic_text_brand"}}
+            if override:
+                component["@catalogId"] = override
+            stream = [{"version": "v0.9", "createSurface": {"surfaceId": "test", "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"}},
+                      {"version": "v0.9", "updateComponents": {"surfaceId": "test", "components": [component]}}]
+            with self.subTest(override=override):
+                new = migrate_messages(stream)
+                self.assertEqual("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", new[0]["createSurface"]["catalogId"])
+                generated = new[1]["updateComponents"]["components"][0]
+                self.assertEqual("custom_components_catalog_v1_0.json", generated["@catalogId"])
+                self.assertEqual(component["styles"], generated["styles"])
+
+    def test_explicit_leaf_catalog_is_not_used_to_promote_surface_default(self):
+        stream = [{"version": "v0.9", "createSurface": {"surfaceId": "test"}},
+                  {"version": "v0.9", "updateComponents": {"surfaceId": "test", "components": [
+                      {"id": "text", "component": "Text", "@catalogId": "kuikly_a2ui_catalog.json", "text": "Styled leaf", "styles": {"color": "basic_text_primary"}}]}}]
+        new = migrate_messages(stream)
+        self.assertEqual("https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", new[0]["createSurface"]["catalogId"])
+        self.assertEqual("kuikly_a2ui_catalog_v1_0.json", new[1]["updateComponents"]["components"][0]["@catalogId"])
+
+    def test_basic_text_styles_require_the_extension_surface_catalog(self):
         stream = [{"version": "v0.9", "createSurface": {"surfaceId": "test"}},
                   {"version": "v0.9", "updateComponents": {"surfaceId": "test", "components": [
                       {"id": "root", "component": "Text", "text": "A", "styles": {"fontSize": 24, "textColor": "basic_text_primary"}}]}}]
@@ -108,6 +131,133 @@ class FormalDemoMigrationTest(unittest.TestCase):
         self.assertEqual(12, generated["padding"])
 
 
+class ClientThemePolicyTest(unittest.TestCase):
+    def test_fixed_styles_backgrounds_and_gradients_preserve_layout(self):
+        original = [{"id": "root", "component": "Column", "children": ["title"], "styles": {
+            "backgroundColor": "basic_transparent", "padding": 16,
+            "backgroundLinearGradient": {"direction": "to-right", "colorStops": [
+                {"color": "basic_container_tertiary", "stop": 0}, {"color": "basic_container_quaternary", "stop": 1}]}}},
+            {"id": "title", "component": "Text", "text": "Original business text", "styles": {"backgroundColor": "brand_primary"}}]
+        result = migrate_fixed_visuals(original)
+        self.assertEqual("basic_transparent", original[0]["styles"]["backgroundColor"])
+        self.assertEqual("basic_bg_primary", result[0]["styles"]["backgroundColor"])
+        self.assertEqual("basic_bg_primary", result[1]["styles"]["backgroundColor"])
+        self.assertEqual(["brand_primary", "basic_function_green"], [stop["color"] for stop in result[0]["styles"]["backgroundLinearGradient"]["colorStops"]])
+        self.assertEqual([0, 1], [stop["stop"] for stop in result[0]["styles"]["backgroundLinearGradient"]["colorStops"]])
+        self.assertEqual(16, result[0]["styles"]["padding"])
+        self.assertEqual(original[0]["children"], result[0]["children"])
+        self.assertEqual(original[1]["text"], result[1]["text"])
+        self.assertEqual(result, migrate_fixed_visuals(result))
+        validate_color_tokens(result)
+
+    def test_chart_inline_and_bound_colors_are_removed_without_changing_values(self):
+        data = [{"name": "Series", "color": "chart_series_2", "points": [{"x": 1, "y": 12, "color": "chart_series_3"}]}]
+        messages = [{"version": "1.0", "createSurface": {"surfaceId": "chart", "components": [
+            {"id": "root", "component": "Chart", "chartData": {"@path": "/series"}},
+            {"id": "pie", "component": "Chart", "chartData": [{"label": "A", "value": 4, "color": "chart_series_4"}]}], "dataModel": {"series": data}}},
+            {"version": "1.0", "updateDataModel": {"surfaceId": "chart", "path": "/series", "value": data}},
+            {"version": "1.0", "createSurface": {"surfaceId": "business", "dataModel": {"series": [{"name": "business", "color": "literal business value"}]}}}]
+        result = migrate_fixed_visuals(messages)
+        expected = [{"name": "Series", "points": [{"x": 1, "y": 12}]}]
+        self.assertEqual(expected, result[0]["createSurface"]["dataModel"]["series"])
+        self.assertEqual(expected, result[1]["updateDataModel"]["value"])
+        self.assertEqual([{"label": "A", "value": 4}], result[0]["createSurface"]["components"][1]["chartData"])
+        self.assertEqual(messages[2], result[2])
+        self.assertIn("color", messages[0]["createSurface"]["dataModel"]["series"][0])
+
+    def test_table_and_custom_view_visual_fields_move_out_of_data(self):
+        original = [{"id": "table", "component": "Table", "rows": [["A", "B"]], "options": {"headerBackgroundColor": "brand_primary", "stripeColor": "basic_bg_secondary", "maxHeight": 320}},
+                    {"id": "custom", "component": "MyA2UIView", "text": "Original text", "textColor": "basic_text_brand"}]
+        result = migrate_fixed_visuals(original)
+        self.assertEqual({"maxHeight": 320}, result[0]["options"])
+        self.assertEqual(original[0]["rows"], result[0]["rows"])
+        self.assertNotIn("textColor", result[1])
+        self.assertEqual({"color": "basic_text_brand"}, result[1]["styles"])
+        self.assertEqual(original[1]["text"], result[1]["text"])
+        validate_color_tokens(result)
+
+    def test_generated_snapshots_remove_styles_but_not_body_or_layout(self):
+        original = {"cards": [{"replayMessages": [{"version": "1.0", "createSurface": {"surfaceId": "s", "components": [
+            {"id": "root", "component": "Column", "children": ["t"], "align": "stretch", "styles": {"padding": 16}},
+            {"id": "t", "component": "Text", "text": "Keep this content", "styles": {"color": "basic_text_primary"}}]}}]}]}
+        result = migrate_fixed_visuals(original, generated=True)
+        components = result["cards"][0]["replayMessages"][0]["createSurface"]["components"]
+        self.assertEqual({"id": "root", "component": "Column", "children": ["t"], "align": "stretch"}, components[0])
+        self.assertEqual({"id": "t", "component": "Text", "text": "Keep this content"}, components[1])
+        validate_color_tokens(result)
+
+    def test_strict_fixed_validator_rejects_nonstyles_visuals_and_old_backgrounds(self):
+        for value in ({"color": "brand_primary"}, {"theme": {"primaryColor": "brand_primary"}},
+                      {"options": {"stripeColor": "basic_bg_primary"}}, {"chartData": [{"color": "chart_series_1"}]},
+                      {"backgroundLinearGradient": {"colorStops": [{"color": "brand_primary"}]}}, {"styles": {"backgroundColor": "basic_transparent"}},
+                      {"styles": {"backgroundColor": {"@path": "/background"}}}, {"styles": {"color": "basic_container_primary"}},
+                      {"styles": {"color": "invalid-color"}}, {"styles": {"color": "BRAND_PRIMARY"}},
+                      {"styles": {"color": "#123456"}}, {"styles": {"color": ""}}, {"styles": {"color": 4278190080}}):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate_color_tokens(value)
+        validate_color_tokens({"styles": {"backgroundColor": "basic_bg_primary", "color": {"@path": "/color"}}})
+
+    def test_theme_behavior_pages_are_idempotent_and_no_wire_theme_color_remains(self):
+        root = SOURCE / "a2ui_theme_tests"
+        files = sorted(root.rglob("*.json"))
+        self.assertEqual(17, len(files))
+        for file in files:
+            with self.subTest(file=file):
+                document = json.loads(file.read_text())
+                self.assertEqual(document, migrate_theme_document(document, file.relative_to(root)))
+                for message in document["messages"]:
+                    self.assertNotIn("primaryColor", message.get("createSurface", {}).get("theme", {}))
+                validate_color_tokens(document)
+
+    def test_nonvisual_business_strings_can_contain_theme_token_names(self):
+        document = {"text": "basic_container_primary", "data": {"value": "basic_bg_secondary", "name": "chart_series_1", "code": "brand_primary"}}
+        validate_color_tokens(document)
+        self.assertEqual(document, migrate_fixed_visuals(document))
+
+    def test_reviewed_demo_descriptions_match_client_theme_settings(self):
+        my_view = json.loads((SOURCE / "a2ui_custom_components/02_my_view/1_my_view.json").read_text())
+        formal = migrate_document(my_view)
+        self.assertIn("styles.color", my_view["description"])
+        self.assertNotIn("textColor", formal["description"])
+        components = formal["messages"][1]["updateComponents"]["components"]
+        self.assertIn("styles.color", next(component for component in components if component["id"] == "desc")["text"])
+        root = SOURCE / "a2ui_theme_tests"
+        positive = json.loads((root / "04_invalid_color_fallback/7_uppercase_hex_accepted.json").read_text())
+        self.assertIn("正向对照", positive["description"])
+        self.assertIn("配置应被接受", positive["description"])
+        self.assertNotIn("非法", positive["description"])
+        hint = next(component for component in positive["messages"][1]["updateComponents"]["components"] if component["id"] == "hint")
+        self.assertEqual(positive["description"], hint["text"])
+        for file in ("1_black_primary.json", "2_white_primary.json"):
+            document = json.loads((root / "06_extreme_colors" / file).read_text())
+            slider = next(component for component in document["messages"][1]["updateComponents"]["components"] if component["id"] == "slider")
+            self.assertIn("宿主客户端 setTheme", slider["label"])
+            self.assertNotIn("basic_container_", slider["label"])
+        full = json.loads((root / "03_theme_all_fields/1_full_theme_with_extras.json").read_text())
+        button = next(component for component in full["messages"][1]["updateComponents"]["components"] if component["id"] == "btn_lbl")
+        self.assertIn("宿主客户端 setTheme", button["text"])
+        self.assertNotIn("已设", button["text"])
+
+    def test_native_client_colors_derive_from_canonical_tokens_and_keep_negatives_local(self):
+        colors = json.loads((ROOT / "theme/tokens.json").read_text())["colors"]
+        configs = client_theme_configs()
+        self.assertEqual(13, len(configs))
+        self.assertEqual(colors["basic_function_red"], configs["theme-pc-1"]["colors"]["brand_primary"])
+        self.assertEqual(colors["basic_bg_primary"], configs["theme-ext-2"]["colors"]["brand_primary"])
+        self.assertEqual(colors["basic_function_red"], configs["theme-inv-7"]["colors"]["brand_primary"])
+        for index, token in enumerate(("invalid-color", "1brand_primary", "colors.brand_primary", "BRAND_PRIMARY", "brand primary"), 1):
+            self.assertIn(token, configs[f"theme-inv-{index}"]["colors"])
+        self.assertEqual({"light": "", "dark": ""}, configs["theme-inv-6"]["colors"]["brand_primary"])
+        with patch.object(Path, "write_text", autospec=True) as write:
+            sync_native_theme_samples(check=True)
+        write.assert_not_called()
+
+    def test_canonical_assets_policy_check_never_writes(self):
+        with patch.object(Path, "write_text", autospec=True) as write:
+            sync_visual_policy(check=True)
+        write.assert_not_called()
+
+
 class CatalogMaterializationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -124,7 +274,8 @@ class CatalogMaterializationTest(unittest.TestCase):
         self.assertEqual(set(CUSTOM_FUNCTIONS), set(functions["functions"]))
         self.assertEqual({}, functions["components"])
         self.assertEqual({"not": {}}, functions["$defs"]["anyComponent"])
-        self.assertEqual({"Weight", "anyComponent", "anyFunction"}, set(components["$defs"]))
+        self.assertEqual({"Weight", "MyA2UIViewStyles", "anyComponent", "anyFunction"}, set(components["$defs"]))
+        self.assertEqual({"$ref": "#/$defs/MyA2UIViewStyles"}, components["components"]["MyA2UIView"]["properties"]["styles"])
         self.assertEqual({"anyComponent", "anyFunction"}, set(functions["$defs"]))
 
     def test_materialization_is_idempotent_and_does_not_mutate_inputs(self):

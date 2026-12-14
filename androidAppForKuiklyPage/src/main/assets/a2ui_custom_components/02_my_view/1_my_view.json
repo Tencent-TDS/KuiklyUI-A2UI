@@ -1,6 +1,6 @@
 {
   "name": "MyA2UIView 自定义组件",
-  "description": "自定义 MyA2UIView 组件，支持 text 和 textColor 属性。演示最简单的自定义组件注册和属性设置。",
+  "description": "自定义 MyA2UIView 组件，支持 text 和 styles.color 属性。演示最简单的自定义组件注册和属性设置。",
   "messages": [
     {
       "version": "1.0",
@@ -37,14 +37,16 @@
           {
             "id": "desc",
             "component": "Text",
-            "text": "自定义简单视图，支持 text 和 textColor 属性",
+            "text": "自定义简单视图，支持 text 和 styles.color 属性",
             "variant": "caption"
           },
           {
             "id": "myView",
             "component": "MyA2UIView",
             "text": "Hello from MyA2UIView! 🎉",
-            "textColor": "basic_text_brand",
+            "styles": {
+              "color": "basic_text_brand"
+            },
             "@catalogId": "custom_components_catalog_v1_0.json"
           }
         ]

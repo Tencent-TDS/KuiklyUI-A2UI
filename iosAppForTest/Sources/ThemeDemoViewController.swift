@@ -16,7 +16,7 @@
 import UIKit
 
 /// Theme Demo View Controller.
-/// Displays the A2UI v0.9 protocol theme capabilities defined in `createSurface.theme`,
+/// Displays the A2UI v0.9 protocol theme capabilities defined in `client setTheme`,
 /// grouped by category. Selecting a capability pushes
 /// `A2UIComponentTestViewController` bound to
 /// `Resources/a2ui_theme_tests/<capabilityDir>/`.
@@ -41,11 +41,11 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
     }
 
     private let sections: [ThemeSection] = [
-        ThemeSection(title: "主题色渲染（primaryColor）", entries: [
+        ThemeSection(title: "主题色渲染（客户端品牌角色）", entries: [
             ThemeInfo(
                 dir: "01_primary_color_basic",
-                name: "primaryColor 品牌角色与组件角色独立",
-                description: "旧 primaryColor 仅覆盖 brand_primary，Slider / CheckBox 使用品牌色；Button / Tabs / ChoicePicker 保持独立组件 token",
+                name: "客户端品牌角色 品牌角色与组件角色独立",
+                description: "客户端 setTheme 仅覆盖品牌角色；Slider / CheckBox 跟随品牌，Button / Tabs / ChoicePicker 保持独立组件角色",
                 icon: "🎨",
                 color: UIColor(red: 0.91, green: 0.12, blue: 0.39, alpha: 1.0)
             )
@@ -54,7 +54,7 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
             ThemeInfo(
                 dir: "02_agent_identity",
                 name: "iconUrl + agentDisplayName",
-                description: "theme.iconUrl (URI) 与 agentDisplayName (String) 用于向用户展示 agent 身份",
+                description: "身份信息由 Data Model 镜像展示，视觉主题由客户端实例 API 设置",
                 icon: "🪪",
                 color: UIColor(red: 0.42, green: 0.36, blue: 0.91, alpha: 1.0)
             )
@@ -62,8 +62,8 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
         ThemeSection(title: "完整主题（All Fields）", entries: [
             ThemeInfo(
                 dir: "03_theme_all_fields",
-                name: "三字段全填 + 自定义扩展",
-                description: "同时携带 primaryColor / iconUrl / agentDisplayName，并附加规范未定义的自定义键（additionalProperties=true 允许扩展）",
+                name: "客户端品牌主题 + 身份与非视觉扩展",
+                description: "身份与非视觉扩展保留在 JSON；品牌主题由客户端 setTheme 设置",
                 icon: "🧩",
                 color: UIColor(red: 0.95, green: 0.61, blue: 0.07, alpha: 1.0)
             )
@@ -71,8 +71,8 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
         ThemeSection(title: "非法 token（Invalid Tokens）", entries: [
             ThemeInfo(
                 dir: "04_invalid_color_fallback",
-                name: "primaryColor 非法 token 应被拒绝",
-                description: "连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串均应被拒绝，basic_function_red 作为已知 token 正向对照",
+                name: "客户端非法主题配置应被拒绝",
+                description: "本地主题配置测试连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串拒绝；第七项为已知色值正向对照，JSON 全部有效",
                 icon: "🛑",
                 color: UIColor(red: 0.91, green: 0.30, blue: 0.24, alpha: 1.0)
             )
@@ -80,8 +80,8 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
         ThemeSection(title: "默认主题（Default）", entries: [
             ThemeInfo(
                 dir: "05_default_no_theme",
-                name: "createSurface 不带 theme",
-                description: "theme 属可选。未携带时，按钮继承 components_button_primary，Slider 继承 brand_primary",
+                name: "客户端默认主题（无实例覆盖）",
+                description: "不调用客户端覆盖接口，Button 与 Slider 分别使用默认组件与品牌角色",
                 icon: "🔵",
                 color: UIColor(red: 0.0, green: 0.75, blue: 1.0, alpha: 1.0)
             )
@@ -139,7 +139,7 @@ class ThemeDemoViewController: UIViewController, UITableViewDataSource, UITableV
         // Header
         let headerView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 44))
         let headerLabel = UILabel()
-        headerLabel.text = "A2UI v0.9 协议 createSurface.theme 主题字段能力"
+        headerLabel.text = "客户端主题实例接口：配置、拒绝行为与角色隔离（JSON 不设置主题色）"
         headerLabel.font = .systemFont(ofSize: 14)
         headerLabel.textColor = .secondaryLabel
         headerLabel.translatesAutoresizingMaskIntoConstraints = false

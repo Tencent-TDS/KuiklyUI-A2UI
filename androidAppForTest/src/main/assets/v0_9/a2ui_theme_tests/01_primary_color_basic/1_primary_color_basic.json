@@ -1,15 +1,12 @@
 {
-  "name": "primaryColor · 品牌角色与组件角色独立",
-  "description": "旧协议 theme.primaryColor=basic_function_red 仅覆盖 brand_primary，Slider 进度跟随品牌角色；Button 与 Tabs 继续使用各自独立组件 token，不由单主色包办。",
+  "name": "客户端主题 · 品牌角色 · 品牌角色与组件角色独立",
+  "description": "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-pc-1",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "basic_function_red"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,35 +14,69 @@
       "updateComponents": {
         "surfaceId": "theme-pc-1",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn", "slider", "tabs"]
+            "children": [
+              "hint",
+              "btn",
+              "slider",
+              "tabs"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor=basic_function_red 仅覆盖 brand_primary，Slider 进度应为红色功能色；Primary Button 与 Tabs 保持各自组件 token。",
+            "text": "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary Button（独立 components_button_primary）" },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（独立 components_button_primary）"
+          },
           {
             "id": "slider",
             "component": "Slider",
-            "label": "Slider progressColor 应为红色功能色",
+            "label": "Slider 进度使用客户端品牌角色",
             "min": 0,
             "max": 100,
-            "value": { "path": "/level" }
+            "value": {
+              "path": "/level"
+            }
           },
           {
             "id": "tabs",
             "component": "Tabs",
             "tabs": [
-              {"title":"首页","child":"tab1"},
-              {"title":"发现","child":"tab2"},
-              {"title":"我的","child":"tab3"}
+              {
+                "title": "首页",
+                "child": "tab1"
+              },
+              {
+                "title": "发现",
+                "child": "tab2"
+              },
+              {
+                "title": "我的",
+                "child": "tab3"
+              }
             ]
           }
         ]

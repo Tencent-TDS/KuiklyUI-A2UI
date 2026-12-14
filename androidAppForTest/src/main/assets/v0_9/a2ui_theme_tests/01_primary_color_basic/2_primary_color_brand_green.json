@@ -1,15 +1,12 @@
 {
-  "name": "primaryColor · CheckBox 品牌角色与 ChoicePicker 独立角色",
-  "description": "theme.primaryColor=brand_primary 控制 CheckBox 的选中品牌色；ChoicePicker 使用 components_choice_selected_bg/title，Primary Button 使用 components_button_primary/title，互不替代。",
+  "name": "客户端主题 · 品牌角色 · CheckBox 品牌角色与 ChoicePicker 独立角色",
+  "description": "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-pc-2",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "brand_primary"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,37 +14,73 @@
       "updateComponents": {
         "surfaceId": "theme-pc-2",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "cb", "cp", "btn"]
+            "children": [
+              "hint",
+              "cb",
+              "cp",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor=brand_primary 控制 CheckBox 选中品牌色；ChoicePicker 和 Primary Button 使用各自独立的组件 token。",
+            "text": "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。",
             "variant": "caption"
           },
           {
             "id": "cb",
             "component": "CheckBox",
             "label": "我同意条款（选中背景使用品牌色，勾使用独立标题色）",
-            "value": { "path": "/agree" }
+            "value": {
+              "path": "/agree"
+            }
           },
           {
             "id": "cp",
             "component": "ChoicePicker",
             "label": "选择套餐（独立 components_choice_selected_bg/title）",
-            "value": {"path":"/plan"},
+            "value": {
+              "path": "/plan"
+            },
             "options": [
-              {"label":"基础版","value":"basic"},
-              {"label":"专业版","value":"pro"},
-              {"label":"企业版","value":"enterprise"}
+              {
+                "label": "基础版",
+                "value": "basic"
+              },
+              {
+                "label": "专业版",
+                "value": "pro"
+              },
+              {
+                "label": "企业版",
+                "value": "enterprise"
+              }
             ]
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "确认购买（独立 components_button_primary）" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "确认购买（独立 components_button_primary）"
+          }
         ]
       }
     },

@@ -1,6 +1,6 @@
 {
-  "name": "默认主题 · createSurface 不带 theme",
-  "description": "createSurface 未携带 theme 字段（可选）。Primary 按钮背景应继承 components_button_primary，Slider 进度应继承 brand_primary。",
+  "name": "客户端主题 · 默认主题 · createSurface 不带 theme",
+  "description": "A2UI JSON 不带主题颜色，客户端默认主题提供品牌与独立组件角色。",
   "messages": [
     {
       "version": "v0.9",
@@ -14,27 +14,51 @@
       "updateComponents": {
         "surfaceId": "theme-dft-1",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn", "slider"]
+            "children": [
+              "hint",
+              "btn",
+              "slider"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "createSurface 未携带 theme。Primary 按钮继承 components_button_primary，Slider 进度继承 brand_primary，不需要传入具体颜色。",
+            "text": "A2UI JSON 不带主题颜色，客户端默认主题提供品牌与独立组件角色。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary Button（components_button_primary）" },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（components_button_primary）"
+          },
           {
             "id": "slider",
             "component": "Slider",
             "label": "Slider 进度色继承 brand_primary",
             "min": 0,
             "max": 100,
-            "value": { "path": "/level" }
+            "value": {
+              "path": "/level"
+            }
           }
         ]
       }
@@ -43,7 +67,9 @@
       "version": "v0.9",
       "updateDataModel": {
         "surfaceId": "theme-dft-1",
-        "value": { "level": 45 }
+        "value": {
+          "level": 45
+        }
       }
     }
   ]

@@ -98,6 +98,9 @@ internal fun A2UIComponentProjection.resolveThemeProperty(
         else resolveValueWithScope(value, item, componentId)
     val value = evaluate(raw)
     return try {
+        if (key.equals("color", true) || key.endsWith("Color", true)) {
+            require(path.startsWith("styles.")) { "Theme colors are only allowed in styles, not '$path'" }
+        }
         when {
             value == null -> null
             key.equals("color", true) || key.endsWith("Color", true) -> {
@@ -242,12 +245,16 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
     definition: Map<String, Any?>,
     renderedId: String?,
 ) {
+    definition.keys.firstOrNull { it.equals("color", true) || it.endsWith("Color", true) }?.let { key ->
+        throw IllegalArgumentException("Component '${renderedId ?: definition["id"] ?: "unknown"}' property '$key': theme colors are only allowed in styles")
+    }
     props["__theme"] = theme
     props["__themeRevision"] = theme.revision
     props["__explicitStyleKeys"] = definition.keys.filter { isThemeVisualProperty(it) && !it.startsWith("__") }.toSet() + (definition["styles"] as? Map<*, *>)?.keys.orEmpty().map { it.toString() }
     val parentId = renderedId?.let { childToParentCache[it] ?: getOriginalParentId(it) }
     val parent = parentId?.let { idToOriginalDef[it] ?: idToOriginalDef[getOriginalComponentId(it)] }
     val parentType = parent?.get("component") as? String
+    props["backgroundColor"] = if (parentType == "Button") "#00000000" else theme.color("basic_bg_primary")
     if (componentType !in setOf("Row", "Column", "List", "Tabs", "Modal")) {
         props["margin"] = if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leafMargin")
     }
@@ -262,7 +269,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
             props["borderRadius"] = theme.shape("cardCornerRadius").toString()
             props["padding"] = theme.shape("cardPadding")
             props["gap"] = theme.shape("cardContentSpacing")
-            props["backgroundColor"] = theme.color("basic_container_primary")
+            props["backgroundColor"] = theme.color("basic_bg_primary")
             props["border"] = themeBorder("card_border", theme.shape("cardBorderWidth"))
             val opacity = theme.shape(if (com.tencent.kuikly.a2ui.theme.A2UITheme.mode == "dark") "cardShadowOpacityDark" else "cardShadowOpacityLight")
             props["boxShadow"] = if (opacity == 0f) null else "${theme.shape("cardShadowOffsetX")} ${theme.shape("cardShadowOffsetY")} ${theme.shape("cardShadowRadius")} ${hexToKuiklyColor(themeColorWithOpacity("card_shadow", opacity))} 0"
@@ -393,11 +400,11 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         "Chart" -> props["height"] = theme.shape("chartHeight")
         "Video" -> {
             props["height"] = theme.shape("videoHeight")
-            props["backgroundColor"] = theme.color("basic_container_primary")
+            props["backgroundColor"] = theme.color("basic_bg_primary")
         }
         "AudioPlayer" -> {
             props["height"] = theme.shape("audioHeight")
-            props["backgroundColor"] = theme.color("basic_container_primary")
+            props["backgroundColor"] = theme.color("basic_bg_primary")
             props["color"] = theme.color("basic_text_primary")
         }
     }

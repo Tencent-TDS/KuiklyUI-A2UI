@@ -524,12 +524,11 @@ class A2UIDSLBridge(
 
     private fun applyTheme(messages: List<A2UIMessage>) {
         val activeHost = host ?: return
-        val adapter = protocolAdapter ?: return
         val previousPageId = BridgeManager.currentPageId
         try {
             BridgeManager.currentPageId = activeHost.hostPagerId
             activeHost.rootContainer.attr {
-                backgroundColor(A2UIRenderValues.toColor(adapter.theme.color("basic_bg_primary")))
+                backgroundColor(com.tencent.kuikly.core.base.Color.TRANSPARENT)
             }
             messages.forEach(::handleMessage)
             applier?.performLayout()

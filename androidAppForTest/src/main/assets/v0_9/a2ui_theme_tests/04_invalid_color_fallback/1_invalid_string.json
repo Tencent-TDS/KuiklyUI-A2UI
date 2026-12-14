@@ -1,15 +1,12 @@
 {
-  "name": "非法 token · 连字符应被拒绝",
-  "description": "theme.primaryColor='invalid-color' 含连字符，不符合 ^[a-z][a-z0-9_]*$，应作为非法颜色 token 被拒绝。",
+  "name": "客户端主题 · 非法 token · 连字符应被拒绝",
+  "description": "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-inv-1",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "invalid-color"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,20 +14,41 @@
       "updateComponents": {
         "surfaceId": "theme-inv-1",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn"]
+            "children": [
+              "hint",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor='invalid-color' 含连字符。颜色字段只接受语义 token，应拒绝该值，不得静默回退为具体颜色。",
+            "text": "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "非法 token 应被拒绝" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "非法 token 应被拒绝"
+          }
         ]
       }
     }

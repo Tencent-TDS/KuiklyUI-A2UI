@@ -36,6 +36,24 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
+    fun componentBackgroundsFollowClientThemeAndStylesRemainExplicit() {
+        val f = Fixture()
+        f.model.theme.patch("""{"colors":{"basic_bg_primary":{"light":"#123456","dark":"#654321"}}}""")
+        val expected = A2UIColorSupport.hexToKuiklyColor("#123456")
+        for (type in listOf("Text", "Row", "Column", "List", "Card", "Image", "Icon", "Chart", "Table", "Video", "AudioPlayer", "Slider", "CheckBox")) {
+            val props = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
+            assertEquals(expected, props["backgroundColor"], type)
+        }
+        val styled = f.projection.planProperties("Text", mapOf("id" to "styled", "component" to "Text", "styles" to mapOf("backgroundColor" to "basic_transparent"))).props
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#00000000"), styled["backgroundColor"])
+        kotlin.test.assertFailsWith<IllegalArgumentException> {
+            f.projection.planProperties("Text", mapOf("id" to "bad", "component" to "Text", "color" to "basic_text_primary"))
+        }
+        f.projection.handleCreateSurfaceV09(mapOf("surfaceId" to "legacy", "theme" to mapOf("primaryColor" to "brand_primary")))
+        assertTrue(f.model.theme.overrideSnapshot().keys.none { it.startsWith("colors.brand_primary") })
+    }
+
+    @Test
     fun propertyPlanningDoesNotCommitFactsActionsOrSubscriptions() {
         val f = Fixture()
         f.model.write("name", "Alice", A2UIUpdateOrigin.WIRE)

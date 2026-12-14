@@ -20,6 +20,85 @@ class A2UIChartProjectionTest {
         if (message.type == A2UIMessageType.BATCH_UPDATE) flatten(message.messages.orEmpty()) else listOf(message)
     }
 
+    @Test fun boundChartDataRejectsRemovedColorFieldsOnInitialAndNestedUpdatesForEveryKind() {
+        for (type in A2UIChartData.types) {
+            val valid: Any = when (type) {
+                "pie", "doughnut" -> listOf(mapOf("label" to "A", "value" to 10))
+                "radar" -> mapOf("dimensions" to (1..3).map { mapOf("label" to "D$it", "maxValue" to 100) },
+                    "series" to listOf(mapOf("name" to "S", "values" to listOf(10, 20, 30))))
+                else -> listOf(mapOf("name" to "S", "points" to listOf(mapOf("x" to 0, "y" to 1))))
+            }
+            val colorPaths = when (type) {
+                "pie", "doughnut" -> listOf("/data/0/color")
+                "radar" -> listOf("/data/series/0/color")
+                else -> listOf("/data/0/color", "/data/0/points/0/color")
+            }
+            fun define(adapter: A2UIProtocolAdapter) = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+                "surfaceId" to "s", "components" to listOf(mapOf("id" to "root", "component" to "Chart", "type" to type,
+                    "chartData" to mapOf("@path" to "/data"))),
+            )))
+            for (path in colorPaths) for (color in listOf(null, "chart_series_1")) {
+                val updatePath = if (color == null) path.substringBeforeLast('/') else path
+                val updateValue = if (color == null) {
+                    val parent = updatePath.removePrefix("/data/").split('/').fold(valid) { item, segment ->
+                        when (item) {
+                            is List<*> -> assertNotNull(item[segment.toInt()])
+                            is Map<*, *> -> assertNotNull(item[segment])
+                            else -> error("Invalid test data path $updatePath")
+                        }
+                    } as Map<*, *>
+                    parent + mapOf("color" to null)
+                } else color
+                val adapter = A2UIProtocolAdapter()
+                val errors = mutableListOf<Map<String, Any?>>()
+                adapter.onProtocolError = { errors.add(it) }
+                create(adapter)
+                adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data", "value" to valid)))
+                val created = flatten(define(adapter))
+                assertTrue(errors.isEmpty(), "$type valid binding must not report an error: $errors")
+                assertTrue(created.any { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == A2UIChartExtension.VIEW_NAME })
+                val rejected = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to updatePath, "value" to updateValue))))
+                val error = assertNotNull(errors.singleOrNull(), "$type binding must report an error for $path: $errors")
+                assertEquals("VALIDATION_FAILED", error["code"])
+                assertEquals("s", error["surfaceId"])
+                val detail = error["message"].toString()
+                assertTrue(detail.contains("chartData") && detail.contains("color"), detail)
+                assertTrue(rejected.none { it.type == A2UIMessageType.CREATE_COMPONENT || it.type == A2UIMessageType.UPDATE_COMPONENT }, "$type rejected binding must not reach the renderer")
+                val initialAdapter = A2UIProtocolAdapter()
+                val initialErrors = mutableListOf<Map<String, Any?>>()
+                initialAdapter.onProtocolError = { initialErrors.add(it) }
+                create(initialAdapter)
+                initialAdapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data", "value" to valid)))
+                initialAdapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to updatePath, "value" to updateValue)))
+                assertTrue(initialErrors.isEmpty(), "Unbound data model values must not be treated as Chart properties")
+                val initialRejected = flatten(define(initialAdapter))
+                val initialError = assertNotNull(initialErrors.singleOrNull(), "$type initial binding must report an error for $path: $initialErrors")
+                assertEquals("VALIDATION_FAILED", initialError["code"])
+                assertEquals("s", initialError["surfaceId"])
+                val initialDetail = initialError["message"].toString()
+                assertTrue(initialDetail.contains("chartData") && initialDetail.contains("color"), initialDetail)
+                assertTrue(initialRejected.none { it.type == A2UIMessageType.CREATE_COMPONENT || it.type == A2UIMessageType.UPDATE_COMPONENT }, "$type rejected initial binding must not reach the renderer")
+            }
+        }
+    }
+
+    @Test fun dataModelColorKeyUsedAsTextIsNotTreatedAsAChartColorProperty() {
+        val adapter = A2UIProtocolAdapter()
+        val errors = mutableListOf<Map<String, Any?>>()
+        adapter.onProtocolError = { errors.add(it) }
+        create(adapter)
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s", "path" to "/data",
+            "value" to mapOf("color" to "ordinary body text, not a theme token", "unused" to mapOf("color" to null)))))
+        val created = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s",
+            "components" to listOf(mapOf("id" to "root", "component" to "Text", "text" to mapOf("@path" to "/data/color")))))))
+        assertEquals("ordinary body text, not a theme token", assertNotNull(created.firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT }).props?.get("text"))
+        assertTrue(errors.isEmpty(), "Data model key 'color' is ordinary data when bound to text: $errors")
+        val updated = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf("surfaceId" to "s",
+            "path" to "/data/color", "value" to "updated ordinary body text"))))
+        assertEquals("updated ordinary body text", assertNotNull(updated.firstOrNull { it.type == A2UIMessageType.UPDATE_COMPONENT }).props?.get("text"))
+        assertTrue(errors.isEmpty(), "Text binding updates must not validate data model key names as color properties: $errors")
+    }
+
     @Test fun chartIsBundledOnlyInKuiklyCatalog() {
         val catalogs = A2UICapabilityRegistry.bundled()
         assertTrue(catalogs.supportsComponent(KUIKLY_BASIC_CATALOG_ID, "Chart"))

@@ -34,6 +34,37 @@ class A2UIThemeIntegrationTest {
     private fun color(token: String): String = A2UIColorSupport.hexToKuiklyColor(A2UITheme.globalResolver.color(token))
 
     @Test
+    fun customFixedColorUsesNativeTextColorAndRefreshesWithoutRecreation() {
+        val catalogId = "custom_components_catalog_v1_0.json"
+        val viewName = "ThemeTestMyA2UIView"
+        val registry = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+        registry.registerCatalog(catalogId, "MyA2UIView", viewName)
+        try {
+            assertEquals(listOf("textColor" to "basic_text_brand"), A2UIComponentMapper.expandStyles(
+                "MyA2UIView", mapOf("color" to "basic_text_brand", "fontSize" to 30, "fontWeight" to 700),
+            ))
+            assertTrue(A2UIComponentMapper.expandStyles("Icon", mapOf("color" to "basic_text_brand")).isEmpty())
+            val adapter = adapter()
+            adapter.setTheme("""{"colors":{"basic_text_brand":{"light":"#123456","dark":"#654321"}}}""")
+            val initial = create(adapter, listOf(mapOf(
+                "id" to "root", "component" to "MyA2UIView", "@catalogId" to catalogId,
+                "text" to "Fixed custom view", "styles" to mapOf("color" to "basic_text_brand"),
+            )))
+            val created = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == viewName }
+            assertEquals(A2UIColorSupport.hexToKuiklyColor("#123456"), created.props?.get("textColor"))
+            assertEquals("Fixed custom view", created.props?.get("text"))
+            val data = adapter.getDataModelSnapshot()
+            A2UITheme.setColorMode("dark")
+            val updates = adapter.refreshTheme()
+            assertTrue(updates.none { it.type == A2UIMessageType.CREATE_COMPONENT })
+            assertEquals(A2UIColorSupport.hexToKuiklyColor("#654321"), updates.first { it.tag == created.tag }.props?.get("textColor"))
+            assertEquals(data, adapter.getDataModelSnapshot())
+        } finally {
+            registry.unregisterCatalog(catalogId, "MyA2UIView")
+        }
+    }
+
+    @Test
     fun originalCardShapeFieldsDriveTheProjectedProperties() {
         val adapter = adapter()
         adapter.setTheme("""{"shape":{"cardCornerRadius":23,"cardPadding":7,"cardContentSpacing":5,"cardBorderWidth":2,"cardShadowOpacityLight":0}}""")

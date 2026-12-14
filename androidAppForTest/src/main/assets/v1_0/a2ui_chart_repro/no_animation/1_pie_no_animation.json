@@ -14,10 +14,22 @@
             "type": "pie",
             "title": "销售占比",
             "chartData": [
-              { "label": "电子产品", "value": 42, "color": "chart_series_1" },
-              { "label": "服装", "value": 26, "color": "chart_series_2" },
-              { "label": "食品", "value": 18, "color": "chart_series_3" },
-              { "label": "家居", "value": 14, "color": "chart_series_4" }
+              {
+                "label": "电子产品",
+                "value": 42
+              },
+              {
+                "label": "服装",
+                "value": 26
+              },
+              {
+                "label": "食品",
+                "value": 18
+              },
+              {
+                "label": "家居",
+                "value": 14
+              }
             ],
             "options": {
               "showLegend": true,
@@ -29,7 +41,9 @@
                 "easing": "easeOut"
               }
             },
-            "styles": { "height": 240 }
+            "styles": {
+              "height": 240
+            }
           },
           {
             "id": "chartCard",
@@ -38,34 +52,56 @@
             "styles": {
               "borderRadius": 12,
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
-              "boxShadow": { "offsetX": 0, "offsetY": 2, "radius": 8, "color": "card_shadow" }
+              "backgroundColor": "basic_bg_primary",
+              "boxShadow": {
+                "offsetX": 0,
+                "offsetY": 2,
+                "radius": 8,
+                "color": "card_shadow"
+              }
             }
           },
           {
             "id": "chartColumn",
             "component": "Column",
-            "children": ["chart"],
+            "children": [
+              "chart"
+            ],
             "align": "stretch"
           },
           {
             "id": "root",
             "component": "Column",
-            "children": ["title", "subtitle", "chartCard"],
-            "styles": { "padding": 16 }
+            "children": [
+              "title",
+              "subtitle",
+              "chartCard"
+            ],
+            "styles": {
+              "padding": 16
+            }
           },
           {
             "id": "subtitle",
             "component": "Text",
             "text": "各品类销售占比",
             "variant": "caption",
-            "styles": { "fontSize": 13, "color": "basic_text_secondary", "marginTop": 4, "marginBottom": 12 }
+            "styles": {
+              "fontSize": 13,
+              "color": "basic_text_secondary",
+              "marginTop": 4,
+              "marginBottom": 12
+            }
           },
           {
             "id": "title",
             "component": "Text",
             "text": "饼图示例",
-            "styles": { "fontSize": 20, "fontWeight": "bold", "color": "basic_text_primary" }
+            "styles": {
+              "fontSize": 20,
+              "fontWeight": "bold",
+              "color": "basic_text_primary"
+            }
           }
         ],
         "dataModel": {}

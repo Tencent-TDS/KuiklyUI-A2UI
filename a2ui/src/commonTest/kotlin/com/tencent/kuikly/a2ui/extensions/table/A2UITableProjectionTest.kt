@@ -27,6 +27,44 @@ class A2UITableProjectionTest {
     private fun components(adapter: A2UIProtocolAdapter, definitions: List<Map<String, Any?>>) = flatten(adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to definitions))))
     private fun table(extra: Map<String, Any?> = emptyMap()): Map<String, Any?> = mapOf("id" to "root", "component" to "Table", "columns" to columns, "rows" to rows) + extra
 
+    @Test fun optionsRejectClientColorsWhileNullDataUpdatesDeleteTheField() {
+        for (field in listOf("headerBackgroundColor", "stripeColor")) {
+            for (value in listOf("table_header_bg", null)) {
+                val adapter = A2UIProtocolAdapter()
+                val errors = mutableListOf<Map<String, Any?>>()
+                adapter.onProtocolError = { errors.add(it) }
+                create(adapter)
+                data(adapter, "/options", mapOf("striped" to true))
+                val created = components(adapter, listOf(table(mapOf("options" to mapOf("@path" to "/options")))))
+                assertTrue(errors.isEmpty(), "Valid options must not report errors: $errors")
+                assertTrue(created.any { it.type == A2UIMessageType.CREATE_COMPONENT })
+                val rejected = data(adapter, "/options/$field", value)
+                if (value == null) {
+                    assertTrue(errors.isEmpty(), "A null data update deletes the field: $errors")
+                    val options = rejected.first { it.type == A2UIMessageType.UPDATE_COMPONENT }.props?.get("options") as Map<*, *>
+                    assertFalse(options.containsKey(field))
+                } else {
+                    val detail = assertNotNull(errors.singleOrNull(), "$field=$value must report an error; messages=$rejected")["message"].toString()
+                    assertTrue(detail.contains("options") && detail.contains(field), detail)
+                    assertTrue(rejected.none { it.type == A2UIMessageType.CREATE_COMPONENT || it.type == A2UIMessageType.UPDATE_COMPONENT })
+                }
+
+                val initial = A2UIProtocolAdapter()
+                val initialErrors = mutableListOf<Map<String, Any?>>()
+                initial.onProtocolError = { initialErrors.add(it) }
+                create(initial)
+                val initialOptions = if (value == null) mapOf(field to null) else {
+                    data(initial, "/options", mapOf(field to value))
+                    assertTrue(initialErrors.isEmpty())
+                    mapOf("@path" to "/options")
+                }
+                val initialRejected = components(initial, listOf(table(mapOf("options" to initialOptions))))
+                assertTrue(assertNotNull(initialErrors.singleOrNull())["message"].toString().contains(field))
+                assertTrue(initialRejected.none { it.type == A2UIMessageType.CREATE_COMPONENT || it.type == A2UIMessageType.UPDATE_COMPONENT })
+            }
+        }
+    }
+
     @Test fun bundledCatalogIsolationAndExplicitStyles() {
         val catalogs = A2UICapabilityRegistry.bundled()
         assertTrue(catalogs.supportsComponent(KUIKLY_BASIC_CATALOG_ID, "Table"))

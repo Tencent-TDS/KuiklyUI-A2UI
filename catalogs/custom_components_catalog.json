@@ -46,7 +46,7 @@
         },
         {
           "type": "object",
-          "description": "A simple custom view that displays text with a configurable color. Registered via registerCustomRenderView on the client side.",
+          "description": "A simple custom view that displays text using the client theme. Only fixed styles.color may reference a color design token; top-level theme color properties are forbidden. AI-generated messages must omit styles entirely. Registered via registerCustomRenderView on the client side.",
           "properties": {
             "component": {
               "const": "MyA2UIView"
@@ -55,10 +55,8 @@
               "type": "string",
               "description": "The text content to display in the custom view."
             },
-            "textColor": {
-              "type": "string",
-              "description": "Text color design token name in snake_case; literal color values are forbidden.",
-              "pattern": "^[a-z][a-z0-9_]*$"
+            "styles": {
+              "$ref": "#/$defs/MyA2UIViewStyles"
             }
           },
           "required": [
@@ -72,6 +70,18 @@
   },
   "functions": {},
   "$defs": {
+    "MyA2UIViewStyles": {
+      "type": "object",
+      "description": "Optional fixed-card text style. AI-generated messages must omit styles entirely.",
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the client theme. Literal color values are forbidden."
+        }
+      },
+      "additionalProperties": false
+    },
     "CatalogComponentCommon": {
       "type": "object",
       "properties": {

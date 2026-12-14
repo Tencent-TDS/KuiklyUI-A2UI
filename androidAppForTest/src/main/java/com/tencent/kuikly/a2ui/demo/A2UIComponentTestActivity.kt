@@ -57,6 +57,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         private const val TAG = "A2UIComponentTest"
     }
 
+    private val clientThemeConfigsJson = "{\"theme-pc-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-pc-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-all-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#cbaa5d\",\"dark\":\"#cbaa5d\"}}},\"theme-inv-7\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-ext-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#263f32\",\"dark\":\"#263f32\"}}},\"theme-ext-2\":{\"colors\":{\"brand_primary\":{\"light\":\"#ffffff\",\"dark\":\"#ffffff\"}}},\"theme-vari-1\":{\"colors\":{\"brand_primary\":{\"light\":\"#b16852\",\"dark\":\"#b16852\"}}},\"theme-inv-1\":{\"colors\":{\"invalid-color\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-2\":{\"colors\":{\"1brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-3\":{\"colors\":{\"colors.brand_primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-4\":{\"colors\":{\"BRAND_PRIMARY\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-5\":{\"colors\":{\"brand primary\":{\"light\":\"#4e8561\",\"dark\":\"#4e8561\"}}},\"theme-inv-6\":{\"colors\":{\"brand_primary\":{\"light\":\"\",\"dark\":\"\"}}}}"
     private val surfaceViews = mutableListOf<A2UISurfaceView>()
     private lateinit var componentDir: String
     private lateinit var componentName: String
@@ -266,6 +267,10 @@ class A2UIComponentTestActivity : AppCompatActivity() {
 
             surfaceView.init(A2UIDemoAssetVersion.config(rootDir))
             surfaceView.setListener(object : A2UISurfaceViewListener {
+                override fun onError(message: String) {
+                    Log.e(TAG, "[$name] Client/render validation: $message")
+                    runOnUiThread { Toast.makeText(this@A2UIComponentTestActivity, message, Toast.LENGTH_LONG).show() }
+                }
                 override fun onAction(surfaceId: String, tag: Int, action: String, params: String?) {
                     Log.d(TAG, "[$name] Action: surfaceId=$surfaceId, tag=$tag, action=$action, params=$params")
                     showActionDialog(name, action, params)
@@ -278,6 +283,12 @@ class A2UIComponentTestActivity : AppCompatActivity() {
                     openUrl(url)
                 }
             })
+            if (rootDir == "v0_9/a2ui_theme_tests") {
+                val surfaceId = envelopes.optJSONObject(0)?.optJSONObject("createSurface")?.optString("surfaceId")
+                JSONObject(clientThemeConfigsJson).optJSONObject(surfaceId.orEmpty())?.let {
+                    surfaceView.setTheme(it.toString())
+                }
+            }
             A2UIDemoStreamUtil.writeMessages(surfaceView, messages)
             surfaceView.finishStream()
             surfaceViews.add(surfaceView)

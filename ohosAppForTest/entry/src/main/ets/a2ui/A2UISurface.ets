@@ -44,6 +44,7 @@ export struct A2UISurface {
   @Prop config: string = '{}';
   @Prop messages: string = '[]';
   @Prop finished: boolean = false;
+  @Prop themeJson: string = '';
   listener?: A2UISurfaceViewListener;
 
   build() {
@@ -51,6 +52,7 @@ export struct A2UISurface {
       configJson: this.config,
       listener: this.listener,
       onReady: (ctrl: A2UISurfaceViewController) => {
+        if (this.themeJson.length > 0) ctrl.setTheme(this.themeJson);
         this.feedMessages(ctrl);
       }
     })

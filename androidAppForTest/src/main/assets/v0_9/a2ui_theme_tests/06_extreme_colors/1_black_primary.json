@@ -1,15 +1,12 @@
 {
-  "name": "品牌色可读性 · 深色 token 作为 Slider 品牌角色",
-  "description": "theme.primaryColor='components_button_primary' 将该深色 token 值用于 brand_primary，仅验证 Slider 进度与轨道对比；该值并非纯黑，Primary Button 仍使用独立的 components_button_primary/title。",
+  "name": "客户端主题 · 品牌色可读性 · 深色 token 作为 Slider 品牌角色",
+  "description": "仅在宿主调用客户端 setTheme 时，以按钮主背景的深色值设置品牌角色并观察 Slider 对比；Button 保持独立组件角色。无宿主主题调用的协议回放使用默认品牌色。",
   "messages": [
     {
       "version": "v0.9",
       "createSurface": {
         "surfaceId": "theme-ext-1",
-        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
-        "theme": {
-          "primaryColor": "components_button_primary"
-        }
+        "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
       }
     },
     {
@@ -17,27 +14,51 @@
       "updateComponents": {
         "surfaceId": "theme-ext-1",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "btn", "slider"]
+            "children": [
+              "hint",
+              "btn",
+              "slider"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "theme.primaryColor=components_button_primary 将深色值用于 brand_primary，仅观察 Slider 进度与浅色轨道的对比。Primary Button 保持独立角色，不能将该 token 称为纯黑。",
+            "text": "仅在宿主调用客户端 setTheme 时，以按钮主背景的深色值设置品牌角色并观察 Slider 对比；Button 保持独立组件角色。无宿主主题调用的协议回放使用默认品牌色。",
             "variant": "caption"
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary Button（独立组件 token，不受单主色修改）" },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（独立组件 token，不受单主色修改）"
+          },
           {
             "id": "slider",
             "component": "Slider",
-            "label": "Slider 进度使用 components_button_primary 的深色值",
+            "label": "Slider 进度：宿主客户端 setTheme 设置的深色品牌角色",
             "min": 0,
             "max": 100,
-            "value": { "path": "/level" }
+            "value": {
+              "path": "/level"
+            }
           }
         ]
       }
@@ -46,7 +67,9 @@
       "version": "v0.9",
       "updateDataModel": {
         "surfaceId": "theme-ext-1",
-        "value": { "level": 60 }
+        "value": {
+          "level": 60
+        }
       }
     }
   ]

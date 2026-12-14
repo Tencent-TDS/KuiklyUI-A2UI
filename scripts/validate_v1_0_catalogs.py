@@ -73,7 +73,7 @@ def close_style_objects(node) -> None:
 
 COLOR_TOKEN_PATTERN = "^[a-z][a-z0-9_]*$"
 COLOR_TOKEN_DESCRIPTION = "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-COLOR_TOKEN_INSTRUCTIONS = "All color fields use snake_case design token names matching ^[a-z][a-z0-9_]*$, including styles, gradient colorStops, shadows, borders, Chart colors and Table options. Never emit literal color values (hex, RGB, ARGB or CSS colors) in A2UI cards. Concrete values belong only in design token configuration. Tokens are not an enum: surfaces may define their own names. Use structured backgroundLinearGradient, boxShadow and textShadow objects; border accepts {width, style, color} or a token shorthand such as '1 solid components_button_gray_border'."
+COLOR_TOKEN_INSTRUCTIONS = "Theme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses basic_bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration."
 
 
 def token_only_colors(node) -> None:
@@ -93,13 +93,6 @@ def token_only_colors(node) -> None:
                 schema.clear()
                 schema.update(copy.deepcopy(structured))
                 schema["description"] = "Structured style with color design tokens; literal color values and native strings are forbidden."
-        for name in ("ChartColor", "TableColor"):
-            if name in node:
-                description = (node[name].get("description", COLOR_TOKEN_DESCRIPTION)
-                               if node[name].get("pattern") == COLOR_TOKEN_PATTERN
-                               else COLOR_TOKEN_DESCRIPTION)
-                node[name] = {"type": "string", "pattern": COLOR_TOKEN_PATTERN,
-                              "description": description}
         for item in node.values():
             token_only_colors(item)
 

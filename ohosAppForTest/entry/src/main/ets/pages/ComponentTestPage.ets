@@ -30,6 +30,7 @@ struct ComponentTestPage {
   @State titleSuffix: string = '组件测试';
   @State rootDir: string = 'a2ui_components';
   @State componentDir: string = '';
+  private clientThemeConfigsJson: string = '{"theme-pc-1":{"colors":{"brand_primary":{"light":"#b16852","dark":"#b16852"}}},"theme-pc-2":{"colors":{"brand_primary":{"light":"#4e8561","dark":"#4e8561"}}},"theme-all-1":{"colors":{"brand_primary":{"light":"#cbaa5d","dark":"#cbaa5d"}}},"theme-inv-7":{"colors":{"brand_primary":{"light":"#b16852","dark":"#b16852"}}},"theme-ext-1":{"colors":{"brand_primary":{"light":"#263f32","dark":"#263f32"}}},"theme-ext-2":{"colors":{"brand_primary":{"light":"#ffffff","dark":"#ffffff"}}},"theme-vari-1":{"colors":{"brand_primary":{"light":"#b16852","dark":"#b16852"}}},"theme-inv-1":{"colors":{"invalid-color":{"light":"#4e8561","dark":"#4e8561"}}},"theme-inv-2":{"colors":{"1brand_primary":{"light":"#4e8561","dark":"#4e8561"}}},"theme-inv-3":{"colors":{"colors.brand_primary":{"light":"#4e8561","dark":"#4e8561"}}},"theme-inv-4":{"colors":{"BRAND_PRIMARY":{"light":"#4e8561","dark":"#4e8561"}}},"theme-inv-5":{"colors":{"brand primary":{"light":"#4e8561","dark":"#4e8561"}}},"theme-inv-6":{"colors":{"brand_primary":{"light":"","dark":""}}}}';
   private resMgr = getContext(this).resourceManager;
 
   aboutToAppear(): void {
@@ -80,6 +81,15 @@ struct ComponentTestPage {
     } catch (e) {
       console.error(`[ComponentTestPage] Failed to load test cases: ${e}`);
     }
+  }
+
+  private clientTheme(messages: string): string {
+    if (this.rootDir !== 'v0_9/a2ui_theme_tests') return '';
+    const envelopes = JSON.parse(messages) as Record<string, Object>[];
+    const create = envelopes[0]['createSurface'] as Record<string, Object>;
+    const configs = JSON.parse(this.clientThemeConfigsJson) as Record<string, Object>;
+    const theme = configs[create['surfaceId'] as string];
+    return theme ? JSON.stringify(theme) : '';
   }
 
   build() {
@@ -142,6 +152,8 @@ struct ComponentTestPage {
               A2UISurface({
                 config: this.rootDir.startsWith('v1_0/') ? '{"debug":true,"protocolVersion":"1.0","strictV10":true}' : '{"debug":true,"protocolVersion":"0.9","strictV10":false}',
                 messages: item.messages,
+                themeJson: this.clientTheme(item.messages),
+                listener: { onError: (message: string) => console.error(`[ComponentTestPage] Client/render validation: ${message}`) },
                 finished: true
               })
                 .margin({ bottom: 4 })

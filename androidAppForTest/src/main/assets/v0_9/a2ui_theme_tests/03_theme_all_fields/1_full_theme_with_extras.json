@@ -1,6 +1,6 @@
 {
-  "name": "全字段 + 自定义扩展 · additionalProperties=true",
-  "description": "theme 同时提供 primaryColor / iconUrl / agentDisplayName，并附加规范未定义的自定义键（catalog 声明 additionalProperties=true 允许扩展）。",
+  "name": "客户端主题 · 全字段 + 自定义扩展 · additionalProperties=true",
+  "description": "theme 保留身份归因与非视觉扩展字段，品牌角色通过客户端主题接口设置，不使用 wire primaryColor。",
   "messages": [
     {
       "version": "v0.9",
@@ -8,7 +8,6 @@
         "surfaceId": "theme-all-1",
         "catalogId": "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json",
         "theme": {
-          "primaryColor": "basic_function_orange",
           "iconUrl": "https://a2ui.org/agents/finance.png",
           "agentDisplayName": "Finance Assistant",
           "brandName": "Kuikly A2UI",
@@ -21,16 +20,24 @@
       "updateComponents": {
         "surfaceId": "theme-all-1",
         "components": [
-          { "id": "root", "component": "Card", "child": "col" },
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
           {
             "id": "col",
             "component": "Column",
-            "children": ["hint", "info", "btn"]
+            "children": [
+              "hint",
+              "info",
+              "btn"
+            ]
           },
           {
             "id": "hint",
             "component": "Text",
-            "text": "本用例的 theme 同时携带三项标准字段 + 两项自定义字段（brandName/cornerRadius）。自定义字段被 basic catalog 忽略但通过 schema 校验。",
+            "text": "theme 保留身份归因与非视觉扩展字段，品牌角色通过客户端主题接口设置，不使用 wire primaryColor。",
             "variant": "caption"
           },
           {
@@ -38,12 +45,28 @@
             "component": "Text",
             "text": {
               "call": "formatString",
-              "args": { "value": "Agent: ${/mirror/agentDisplayName}\n主题色: ${/mirror/primaryColor}\n扩展 brandName: ${/mirror/brandName}\n扩展 cornerRadius: ${/mirror/cornerRadius}" },
+              "args": {
+                "value": "Agent: ${/mirror/agentDisplayName}\n主题色: 由客户端设置\n扩展 brandName: ${/mirror/brandName}\n扩展 cornerRadius: ${/mirror/cornerRadius}"
+              },
               "returnType": "string"
             }
           },
-          { "id": "btn", "component": "Button", "child": "btn_lbl", "variant": "primary", "action": {"event":{"name":"themeTestClick"}} },
-          { "id": "btn_lbl", "component": "Text", "text": "Primary 按钮（独立 components_button_primary；品牌角色已设 basic_function_orange）" }
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "themeTestClick"
+              }
+            }
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "Primary Button（独立组件角色；宿主客户端 setTheme 仅设置橙色品牌角色，不修改此按钮背景）"
+          }
         ]
       }
     },
@@ -53,7 +76,6 @@
         "surfaceId": "theme-all-1",
         "value": {
           "mirror": {
-            "primaryColor": "basic_function_orange",
             "iconUrl": "https://a2ui.org/agents/finance.png",
             "agentDisplayName": "Finance Assistant",
             "brandName": "Kuikly A2UI",

@@ -585,6 +585,53 @@ class A2UIApplierReplayTest {
     }
 
     @Test
+    fun everyChartKindRefreshesClientPaletteWithoutRebuildingOrReplayingDataAnimation() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                for (type in com.tencent.kuikly.a2ui.extensions.chart.A2UIChartData.types) {
+                    val resolver = A2UIThemeResolver()
+                    fun data(value: Int): Any = when (type) {
+                        "pie", "doughnut" -> (0 until 12).map { mapOf("label" to "Slice$it", "value" to value + it) }
+                        "radar" -> mapOf("dimensions" to (1..3).map { mapOf("label" to "D$it", "maxValue" to 100) },
+                            "series" to (0 until 12).map { mapOf("name" to "S$it", "values" to listOf(value + it, 40, 60)) })
+                        else -> (0 until 12).map { mapOf("name" to "S$it", "points" to listOf(mapOf("x" to 0, "y" to value + it), mapOf("x" to 1, "y" to 50))) }
+                    }
+                    execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                        props = mapOf("width" to 320, "height" to 260, "type" to type, "chartData" to data(20), "__theme" to resolver,
+                            "options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                    execution.layout()
+                    val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                    val child = container.getSubviews().single()
+                    val animation = when (child) {
+                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.pie.PieChartView -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> child.getViewAttr().animation
+                        else -> error("Unexpected chart")
+                    }
+                    val timers = recorder.frameCallbacks.size
+                    assertTrue(timers > 0, "$type must schedule real frame callbacks")
+                    resolver.patch("""{"colors":{"chart_series_1":{"light":"#123456","dark":"#123456"},"chart_series_10":{"light":"#ABCDEF","dark":"#ABCDEF"},"chart_series_others":{"light":"#80442211","dark":"#80442211"}},"shape":{"chartRingWidth":24}}""")
+                    execution.update(1, mapOf("__themeRevision" to resolver.revision))
+                    execution.layout()
+                    assertTrue(child === container.getSubviews().single(), "$type theme refresh must preserve chart identity")
+                    assertEquals(timers, recorder.frameCallbacks.size, "$type palette refresh must not replay data animation")
+                    assertEquals(false, animation.animateDataChange)
+                    if (type == "doughnut") assertEquals(24f, (child as com.tencent.kuiklybase.chart.pie.PieChartView).getViewAttr().ringWidth)
+                    execution.update(1, mapOf("chartData" to data(30)))
+                    execution.layout()
+                    assertTrue(child === container.getSubviews().single(), "$type real data update must not rebuild")
+                    assertEquals(true, animation.animateDataChange)
+                    assertEquals(timers + 1, recorder.frameCallbacks.size, "$type real data changes must replay exactly once")
+                    execution.update(1, mapOf("chartData" to data(30)))
+                    execution.layout()
+                    assertEquals(timers + 1, recorder.frameCallbacks.size, "$type repeated data must not replay")
+                    execution.remove(1)
+                }
+            }
+        }
+    }
+
+    @Test
     fun radarThemePaintKeepsSelectionAndOnlyRealDataChangesReplayAnimation() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, recorder ->

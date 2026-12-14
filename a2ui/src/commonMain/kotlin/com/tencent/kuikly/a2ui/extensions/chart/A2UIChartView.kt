@@ -61,9 +61,9 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         val nextType = (props["type"] as? String)?.takeIf { it in A2UIChartData.types } ?: chartType
         val nextOptions = A2UIChartOptions.from(rawOptions, resolver)
         val rebuild = nextType != chartType || nextOptions.copy(ringWidth = options.ringWidth) != options
-        val nextSeries = A2UIChartData.series(rawChartData, resolver)
-        val nextSlices = A2UIChartData.slices(rawChartData, resolver)
-        val nextRadar = A2UIChartData.radar(rawChartData, resolver)
+        val nextSeries = if (nextType !in setOf("pie", "doughnut", "radar")) A2UIChartData.series(rawChartData, resolver) else emptyList()
+        val nextSlices = if (nextType == "pie" || nextType == "doughnut") A2UIChartData.slices(rawChartData, resolver) else emptyList()
+        val nextRadar = if (nextType == "radar") A2UIChartData.radar(rawChartData, resolver) else A2UIRadarData()
         val valuesChanged = nextType != chartType ||
             nextSeries.map { it.name to it.points.map { point -> Triple(point.label, point.x, point.y) } } != series.map { it.name to it.points.map { point -> Triple(point.label, point.x, point.y) } } ||
             nextSlices.map { it.label to it.value } != slices.map { it.label to it.value } ||

@@ -6,7 +6,7 @@ import json
 import re
 from pathlib import Path
 
-from migrate_formal_demo_v1_0 import migrate_messages, validate_color_tokens
+from migrate_formal_demo_v1_0 import migrate_fixed_visuals, migrate_messages, validate_color_tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
@@ -194,14 +194,103 @@ def streams():
     return result
 
 
+def sync_inline_visual_policy(check=False):
+    total = 0
+    for relative in (*FILES, COMPOSE):
+        source = (ROOT / relative).read_text(encoding="utf-8")
+        records, messages = extract(relative, source)
+        output = migrate_fixed_visuals(messages)
+        inspect_messages(relative, output)
+        if output != messages:
+            if check:
+                raise ValueError(f"Inline client-theme policy is stale: {relative}")
+            write_messages(relative, source, records, output)
+        total += len(output)
+    print(f"{total} inline envelopes checked against the fixed client-theme policy")
+
+
+def client_theme_configs():
+    colors = json.loads((ROOT / "theme/tokens.json").read_text(encoding="utf-8"))["colors"]
+    roles = {"theme-pc-1": "basic_function_red", "theme-pc-2": "brand_primary",
+             "theme-all-1": "basic_function_orange", "theme-inv-7": "basic_function_red",
+             "theme-ext-1": "components_button_primary", "theme-ext-2": "basic_bg_primary",
+             "theme-vari-1": "basic_function_red"}
+    result = {surface: {"colors": {"brand_primary": copy.deepcopy(colors[token])}} for surface, token in roles.items()}
+    for index, token in enumerate(("invalid-color", "1brand_primary", "colors.brand_primary", "BRAND_PRIMARY", "brand primary"), 1):
+        result[f"theme-inv-{index}"] = {"colors": {token: copy.deepcopy(colors["brand_primary"])}}
+    result["theme-inv-6"] = {"colors": {"brand_primary": {"light": "", "dark": ""}}}
+    return result
+
+
+def sync_native_theme_samples(check=False):
+    document = json.dumps(client_theme_configs(), ensure_ascii=False, separators=(",", ":"))
+    clients = (
+        "androidAppForTest/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIComponentTestActivity.kt",
+        "iosShared/Sources/A2UIComponentTestViewController.swift",
+        "ohosAppForTest/entry/src/main/ets/pages/ComponentTestPage.ets",
+    )
+    for relative in clients:
+        path = ROOT / relative
+        source = path.read_text(encoding="utf-8")
+        if path.suffix == ".ets":
+            pattern = r"(private clientThemeConfigsJson: string = )'(?:\\.|[^'\\])*'"
+            literal = "'" + document.replace("\\", "\\\\").replace("'", "\\'") + "'"
+        else:
+            pattern = r'(private (?:val|let) clientThemeConfigsJson = )"(?:\\.|[^"\\])*"'
+            literal = json.dumps(document, ensure_ascii=False)
+        updated, count = re.subn(pattern, lambda match: match.group(1) + literal, source)
+        if count != 1:
+            raise ValueError(f"Expected one native theme configuration marker: {relative}")
+        if check and updated != source:
+            raise ValueError(f"Native client theme configurations are stale: {relative}")
+        if not check and updated != source:
+            path.write_text(updated, encoding="utf-8")
+    replacements = {
+        "旧 primaryColor 仅覆盖 brand_primary，Slider / CheckBox 使用品牌色；Button / Tabs / ChoicePicker 保持独立组件 token": "客户端 setTheme 仅覆盖品牌角色；Slider / CheckBox 跟随品牌，Button / Tabs / ChoicePicker 保持独立组件角色",
+        "theme.iconUrl (URI) 与 agentDisplayName (String) 用于向用户展示 agent 身份": "身份信息由 Data Model 镜像展示，视觉主题由客户端实例 API 设置",
+        "同时携带 primaryColor / iconUrl / agentDisplayName，并附加规范未定义的自定义键（additionalProperties=true 允许扩展）": "身份与非视觉扩展保留在 JSON；品牌主题由客户端 setTheme 设置",
+        "连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串均应被拒绝，basic_function_red 作为已知 token 正向对照": "本地主题配置测试连字符 / 数字开头 / 点号 / 大写 / 空格 / 空串拒绝；第七项为已知色值正向对照，JSON 全部有效",
+        "theme 属可选。未携带时，按钮继承 components_button_primary，Slider 继承 brand_primary": "不调用客户端覆盖接口，Button 与 Slider 分别使用默认组件与品牌角色",
+        "A2UI v0.9 协议 createSurface.theme 主题字段能力": "客户端主题实例接口：配置、拒绝行为与角色隔离（JSON 不设置主题色）",
+        "三字段全填 + 自定义扩展": "客户端品牌主题 + 身份与非视觉扩展",
+        "primaryColor 非法 token 应被拒绝": "客户端非法主题配置应被拒绝",
+        "createSurface 不带 theme": "客户端默认主题（无实例覆盖）",
+    }
+    menus = (
+        "androidAppForTest/src/main/java/com/tencent/kuikly/a2ui/demo/ThemeDemoActivity.kt",
+        "iosAppForTest/Sources/ThemeDemoViewController.swift",
+        "ohosAppForTest/entry/src/main/ets/pages/ThemeDemoPage.ets",
+    )
+    for relative in menus:
+        path = ROOT / relative
+        source = path.read_text(encoding="utf-8")
+        updated = source
+        for old, new in replacements.items():
+            updated = updated.replace(old, new)
+        updated = updated.replace("primaryColor", "客户端品牌角色").replace("createSurface.theme", "client setTheme")
+        if path.suffix == ".ets":
+            updated = updated.replace("entry.name, 'a2ui_theme_tests', '主题'", "entry.name, 'v0_9/a2ui_theme_tests', '主题'")
+        if check and updated != source:
+            raise ValueError(f"Native theme menu is stale: {relative}")
+        if not check and updated != source:
+            path.write_text(updated, encoding="utf-8")
+    print("Three client theme configurations generated from canonical tokens; three native theme menus synchronized")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--streams-json", action="store_true")
+    parser.add_argument("--client-theme-policy", action="store_true")
     args = parser.parse_args()
+    if args.client_theme_policy:
+        sync_native_theme_samples(check=args.check)
+        sync_inline_visual_policy(check=args.check)
+        return
     if args.streams_json:
         print(json.dumps(streams(), ensure_ascii=False))
         return
+    sync_native_theme_samples(check=args.check)
     sync_card_templates(check=args.check)
     if not args.check:
         total = sum(migrate_file(relative) for relative in FILES)

@@ -13,6 +13,7 @@ STYLE_CATALOG = "kuikly_a2ui_catalog_v1_0.json"
 CUSTOM_COMPONENT_CATALOG = "custom_components_catalog_v1_0.json"
 CUSTOM_FUNCTION_CATALOG = "custom_functions_catalog_v1_0.json"
 CUSTOM_COMPONENTS = {"A2UIWeb", "MyA2UIView"}
+BASIC_COMPONENTS = {"Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput"}
 CUSTOM_FUNCTIONS = {"getGreeting", "formatPhone", "isVip", "calculateDiscount", "logEvent", "buildSummary", "fetchUser"}
 CATALOGS = {
     "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json": BASIC,
@@ -25,25 +26,220 @@ CHILD_FIELDS = {"child", "trigger", "content"}
 COLOR_TOKEN = re.compile(r"^[a-z][a-z0-9_]*$")
 
 
-def validate_color_tokens(value, path="messages"):
+def validate_color_tokens(value, path="messages", in_styles=False):
     if isinstance(value, list):
         for index, item in enumerate(value):
-            validate_color_tokens(item, f"{path}[{index}]")
+            validate_color_tokens(item, f"{path}[{index}]", in_styles)
     elif isinstance(value, dict):
         for key, item in value.items():
             location = f"{path}.{key}"
-            if key == "color" or key.lower().endswith("color"):
+            visual = key == "color" or key.lower().endswith("color")
+            if visual:
+                if not in_styles:
+                    raise ValueError(f"Visual color is only allowed inside styles: {location}")
                 if isinstance(item, str) and not COLOR_TOKEN.fullmatch(item):
                     raise ValueError(f"Color token requires explicit migration: {location}={item!r}")
                 if not isinstance(item, (str, dict)):
                     raise ValueError(f"Color token must be a string or binding: {location}")
+                if key == "backgroundColor" and item != "basic_bg_primary":
+                    raise ValueError(f"Fixed demo backgroundColor must equal basic_bg_primary: {location}")
+            if in_styles and isinstance(item, str) and (item == "basic_bg_secondary" or item.startswith("basic_container_")):
+                raise ValueError(f"Removed theme token requires explicit migration: {location}")
+            if not in_styles and key in {"backgroundLinearGradient", "boxShadow", "textShadow", "border"}:
+                raise ValueError(f"Visual style is only allowed inside styles: {location}")
             if key in {"backgroundLinearGradient", "boxShadow", "textShadow"} and not isinstance(item, dict):
                 raise ValueError(f"Structured token style requires explicit migration: {location}")
             if key == "border" and isinstance(item, str):
                 parts = item.split()
-                if len(parts) != 3 or not COLOR_TOKEN.fullmatch(parts[2]):
+                if len(parts) != 3 or not COLOR_TOKEN.fullmatch(parts[2]) or parts[2] == "basic_bg_secondary" or parts[2].startswith("basic_container_"):
                     raise ValueError(f"Border token requires explicit migration: {location}")
-            validate_color_tokens(item, location)
+            validate_color_tokens(item, location, in_styles or key == "styles")
+
+
+def migrate_fixed_visuals(value, generated=False):
+    """Change visual leaves only; generated snapshots cannot carry styles."""
+    result = copy.deepcopy(value)
+    chart_paths = {}
+
+    def collect(node, surface_id=None):
+        if isinstance(node, list):
+            for item in node:
+                collect(item, surface_id)
+        elif isinstance(node, dict):
+            surface_id = node.get("surfaceId", surface_id)
+            if node.get("component") == "Chart":
+                binding = node.get("chartData")
+                if isinstance(binding, dict):
+                    path = binding.get("@path", binding.get("path"))
+                    if isinstance(path, str):
+                        chart_paths.setdefault(surface_id, set()).add(path)
+            for item in node.values():
+                collect(item, surface_id)
+
+    def chart_data(node):
+        if isinstance(node, dict):
+            node.pop("color", None)
+            for item in node.values():
+                chart_data(item)
+        elif isinstance(node, list):
+            for item in node:
+                chart_data(item)
+
+    def models(model, base="", surface_id=None):
+        for path in chart_paths.get(surface_id, set()):
+            if base not in {"", "/"}:
+                if path == base:
+                    chart_data(model)
+                    continue
+                if not path.startswith(base.rstrip("/") + "/"):
+                    continue
+                path = path[len(base.rstrip("/")):]
+            node = model
+            for part in path.strip("/").split("/"):
+                part = part.replace("~1", "/").replace("~0", "~")
+                if isinstance(node, dict):
+                    node = node.get(part)
+                elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
+                    node = node[int(part)]
+                else:
+                    node = None
+                    break
+            chart_data(node)
+
+    replacements = {"basic_bg_secondary": "basic_bg_primary", "basic_container_primary": "basic_bg_primary",
+                    "basic_container_secondary": "basic_function_blue", "basic_container_tertiary": "brand_primary",
+                    "basic_container_quaternary": "basic_function_green"}
+
+    def styles(node):
+        if isinstance(node, dict):
+            for key, item in node.items():
+                if key == "backgroundColor":
+                    node[key] = "basic_bg_primary"
+                elif isinstance(item, str) and item in replacements:
+                    node[key] = replacements[item]
+                else:
+                    styles(item)
+        elif isinstance(node, list):
+            for item in node:
+                styles(item)
+
+    def visit(node, surface_id=None):
+        if isinstance(node, list):
+            for item in node:
+                visit(item, surface_id)
+        elif isinstance(node, dict):
+            surface_id = node.get("surfaceId", surface_id)
+            if node.get("component") in {"MyA2UIView", "MyView"} and "textColor" in node:
+                color = node.pop("textColor")
+                if not generated:
+                    node.setdefault("styles", {}).setdefault("color", color)
+            if node.get("component") == "Table" and isinstance(node.get("options"), dict):
+                node["options"].pop("headerBackgroundColor", None)
+                node["options"].pop("stripeColor", None)
+            if node.get("component") == "Chart":
+                chart_data(node.get("chartData"))
+            if "styles" in node:
+                if generated:
+                    node.pop("styles")
+                else:
+                    styles(node["styles"])
+            if "dataModel" in node:
+                models(node["dataModel"], surface_id=surface_id)
+            if "updateDataModel" in node:
+                body = node["updateDataModel"]
+                models(body.get("value"), body.get("path", ""), body.get("surfaceId", surface_id))
+            if "createSurface" in node:
+                surface = node["createSurface"]
+                if isinstance(surface.get("theme"), dict):
+                    surface["theme"].pop("primaryColor", None)
+                    if not surface["theme"]:
+                        surface.pop("theme")
+            for item in node.values():
+                visit(item, surface_id)
+
+    collect(result)
+    visit(result)
+    return result
+
+
+def migrate_demo_descriptions(document):
+    result = copy.deepcopy(document)
+    if not isinstance(result, dict):
+        return result
+    if any(message.get("createSurface", {}).get("surfaceId") == "cc-my-1" for message in result.get("messages", [])):
+        if isinstance(result.get("description"), str):
+            result["description"] = result["description"].replace("textColor", "styles.color")
+        for message in result["messages"]:
+            for component in message.get("updateComponents", {}).get("components", []):
+                if component.get("id") == "desc" and isinstance(component.get("text"), str):
+                    component["text"] = component["text"].replace("textColor", "styles.color")
+    return result
+
+
+def migrate_theme_document(document, relative):
+    result = migrate_fixed_visuals(document)
+    group = Path(relative).parts[0]
+    descriptions = {
+        "01_primary_color_basic": "客户端主题设置品牌角色；Slider / CheckBox 使用品牌色，Button / Tabs / ChoicePicker 保持独立组件角色。A2UI JSON 不设置主题颜色。",
+        "02_agent_identity": "theme 仅携带 iconUrl / agentDisplayName 身份归因；Data Model 镜像供人工核对。视觉主题由客户端设置。",
+        "03_theme_all_fields": "theme 保留身份归因与非视觉扩展字段，品牌角色通过客户端主题接口设置，不使用 wire primaryColor。",
+        "04_invalid_color_fallback": "客户端主题接口校验非法颜色配置，拒绝后保持原主题；此展示 JSON 不发送非法颜色。非法输入由客户端主题单元测试覆盖。",
+        "05_default_no_theme": "A2UI JSON 不带主题颜色，客户端默认主题提供品牌与独立组件角色。",
+        "06_extreme_colors": "客户端主题接口设置品牌角色用于深浅色可读性对比；Button 保持独立组件角色。",
+        "07_button_variant_isolation": "客户端修改品牌角色不染色 Button variant；primary / default / borderless 保持各自背景和标题角色。",
+        "08_agent_identity_edge": "theme 仅保留身份归因边界数据，超长名称与 data URI 图标照常展示；视觉主题由客户端设置。",
+    }
+    description = descriptions[group]
+    if group == "04_invalid_color_fallback" and Path(relative).name == "7_uppercase_hex_accepted.json":
+        description = "正向对照：宿主客户端 setTheme 使用现有功能红色色值覆盖品牌角色，配置应被接受；Button 保持独立组件角色，JSON 不设置主题色。"
+    if group == "06_extreme_colors":
+        shade = "按钮主背景的深色值" if Path(relative).name == "1_black_primary.json" else "basic_bg_primary 的浅色值"
+        description = f"仅在宿主调用客户端 setTheme 时，以{shade}设置品牌角色并观察 Slider 对比；Button 保持独立组件角色。无宿主主题调用的协议回放使用默认品牌色。"
+    name = result.get("name", "主题行为").replace("primaryColor", "品牌角色")
+    result["name"] = name if name.startswith("客户端主题 · ") else "客户端主题 · " + name
+    result["description"] = description
+    for message in result["messages"]:
+        model = message.get("updateDataModel", {}).get("value", {})
+        if isinstance(model, dict) and isinstance(model.get("mirror"), dict):
+            model["mirror"].pop("primaryColor", None)
+        for component in message.get("updateComponents", {}).get("components", []):
+            text = component.get("text")
+            if isinstance(text, dict) and isinstance(text.get("args", {}).get("value"), str):
+                text["args"]["value"] = text["args"]["value"].replace("主题色: ${/mirror/primaryColor}\n", "主题色: 由客户端设置\n")
+            if component.get("id") == "hint" and isinstance(component.get("text"), str):
+                component["text"] = description
+            elif group == "03_theme_all_fields" and component.get("id") == "btn_lbl":
+                component["text"] = "Primary Button（独立组件角色；宿主客户端 setTheme 仅设置橙色品牌角色，不修改此按钮背景）"
+            elif isinstance(component.get("text"), str) and "primaryColor" in component["text"]:
+                component["text"] = component["text"].replace("theme.primaryColor", "客户端品牌角色").replace("primaryColor", "客户端品牌角色")
+            if component.get("component") == "Slider" and group == "06_extreme_colors":
+                shade = "深色" if Path(relative).name == "1_black_primary.json" else "浅色"
+                component["label"] = f"Slider 进度：宿主客户端 setTheme 设置的{shade}品牌角色"
+            elif component.get("component") == "Slider" and isinstance(component.get("label"), str) and ("应为" in component["label"] or "primaryColor" in component["label"]):
+                component["label"] = "Slider 进度使用客户端品牌角色"
+    return result
+
+
+def sync_visual_policy(check=False):
+    sources = [*sorted(SOURCE.parent.rglob("*.json")), *sorted(TARGET.rglob("*.json"))]
+    snapshots = [file for name in ("latest-a2ui.json", "pie-snapshot.json", "snapshot.json")
+                 if (file := ROOT.parent / name).is_file()]
+    changed = 0
+    for source in [*sources, *snapshots]:
+        text = source.read_text(encoding="utf-8")
+        document = json.loads(text)
+        theme_root = SOURCE / "a2ui_theme_tests"
+        if source.is_relative_to(theme_root):
+            output = migrate_theme_document(document, source.relative_to(theme_root))
+        else:
+            output = migrate_fixed_visuals(migrate_demo_descriptions(document), generated=source in snapshots)
+        validate_color_tokens(output, str(source))
+        if output != document:
+            if check:
+                raise ValueError(f"Demo client-theme policy is stale: {source}")
+            source.write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            changed += 1
+    print(f"{len(sources)} fixed assets and {len(snapshots)} generated snapshots checked; {changed} visual-only updates")
 
 
 def migrate_dynamic(value):
@@ -128,7 +324,10 @@ def migrate_messages(messages):
             surface["catalogId"] = CATALOGS.get(old_catalog, old_catalog)
             if surface["catalogId"] in {CUSTOM_COMPONENT_CATALOG, CUSTOM_FUNCTION_CATALOG}:
                 surface["catalogId"] = BASIC
-            if surface["catalogId"] == BASIC and any("styles" in c for c in components_by_surface.get(surface["surfaceId"], [])):
+            if surface["catalogId"] == BASIC and any(
+                "styles" in c and c.get("component") in BASIC_COMPONENTS and "@catalogId" not in c
+                for c in components_by_surface.get(surface["surfaceId"], [])
+            ):
                 surface["catalogId"] = STYLE_CATALOG
             if "dataModel" in surface:
                 initialized_models[surface["surfaceId"]] = surface["dataModel"]
@@ -213,7 +412,7 @@ def migrate_messages(messages):
 
 
 def migrate_document(document):
-    result = copy.deepcopy(document)
+    result = migrate_demo_descriptions(document)
     result["messages"] = migrate_messages(result["messages"])
     for key in ("name", "description"):
         if key in result:
@@ -283,7 +482,11 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--sync", action="store_true", help="copy only custom catalog demos and the two reviewed 1.0 test demos, without deletes")
+    parser.add_argument("--client-theme-policy", action="store_true", help="migrate fixed visual leaves and remove styles from generated snapshots")
     args = parser.parse_args()
+    if args.client_theme_policy:
+        sync_visual_policy(check=args.check)
+        return
     total = 0
     for directory in ("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions"):
         for source in sorted((SOURCE / directory).rglob("*.json")):

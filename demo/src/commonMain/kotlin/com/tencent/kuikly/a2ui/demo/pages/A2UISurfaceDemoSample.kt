@@ -75,7 +75,7 @@ private const val CARD0_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -106,11 +106,11 @@ private const val CARD0_UPDATE_COMPONENTS_JSON = """
                 "direction": "to-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_tertiary",
+                    "color": "brand_primary",
                     "stop": 0.0
                   },
                   {
-                    "color": "basic_container_quaternary",
+                    "color": "basic_function_green",
                     "stop": 1.0
                   }
                 ]
@@ -158,7 +158,7 @@ private const val CARD0_UPDATE_COMPONENTS_JSON = """
               "status_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -398,7 +398,7 @@ private const val CARD0_UPDATE_COMPONENTS_JSON = """
               "gate_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 6,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -426,7 +426,7 @@ private const val CARD0_UPDATE_COMPONENTS_JSON = """
               "seat_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 6,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -475,7 +475,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -515,7 +515,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "component": "Divider",
             "axis": "vertical",
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "width": 3,
               "borderRadius": 2,
               "marginLeft": 0,
@@ -605,7 +605,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -662,7 +662,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -716,7 +716,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 8,
               "height": 8,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginRight": 10
             }
@@ -801,7 +801,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -838,7 +838,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -877,7 +877,7 @@ private const val CARD2_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1094,7 +1094,7 @@ private const val CARD2_UPDATE_COMPONENTS_JSON = """
               "today_temp"
             ],
             "styles": {
-              "backgroundColor": "basic_container_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -1338,7 +1338,7 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1365,7 +1365,7 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
                 "direction": "to-bottom-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_tertiary",
+                    "color": "brand_primary",
                     "stop": 0.0
                   },
                   {
@@ -1421,7 +1421,7 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
               "color": "basic_function_green",
               "fontSize": 11,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -1440,7 +1440,7 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
               "color": "basic_function_orange",
               "fontSize": 11,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -1575,7 +1575,7 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_red",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -1614,7 +1614,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1739,7 +1739,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             ],
             "styles": {
               "height": 3,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 2,
               "flexGrow": 1
             }
@@ -1752,7 +1752,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 90,
               "height": 3,
-              "backgroundColor": "basic_function_red",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 2
             }
           },
@@ -1818,7 +1818,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_transparent",
+              "backgroundColor": "basic_bg_primary",
               "paddingLeft": 4,
               "paddingRight": 4,
               "paddingTop": 2,
@@ -1853,7 +1853,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -1888,7 +1888,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_transparent",
+              "backgroundColor": "basic_bg_primary",
               "paddingLeft": 4,
               "paddingRight": 4,
               "paddingTop": 2,
@@ -1926,7 +1926,7 @@ private const val CARD5_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -1953,7 +1953,7 @@ private const val CARD5_UPDATE_COMPONENTS_JSON = """
               "width": 22,
               "height": 22,
               "borderRadius": 6,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -2013,7 +2013,7 @@ private const val CARD5_UPDATE_COMPONENTS_JSON = """
               "priority_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 8,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -2064,7 +2064,7 @@ private const val CARD6_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2113,7 +2113,7 @@ private const val CARD6_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 64,
               "height": 64,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginTop": 36
             }
@@ -2319,7 +2319,7 @@ private const val CARD6_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -2358,7 +2358,7 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 16,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2385,7 +2385,7 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 52,
               "height": 52,
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginTop": 0,
               "marginBottom": 10
@@ -2438,7 +2438,7 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
               "row_time"
             ],
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -2579,7 +2579,7 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -2618,7 +2618,7 @@ private const val CARD8_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -2657,7 +2657,7 @@ private const val CARD8_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 28,
               "height": 28,
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "marginRight": 8
             }
@@ -2701,7 +2701,7 @@ private const val CARD8_UPDATE_COMPONENTS_JSON = """
               "bubble_in_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -2761,7 +2761,7 @@ private const val CARD8_UPDATE_COMPONENTS_JSON = """
               "bubble_out_text"
             ],
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "paddingLeft": 10,
               "paddingRight": 10,
@@ -2813,7 +2813,7 @@ private const val CARD8_UPDATE_COMPONENTS_JSON = """
               "width": 6,
               "height": 6,
               "borderRadius": 3,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 6
             }
           },
@@ -2857,7 +2857,7 @@ private const val CARD9_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3119,7 +3119,7 @@ private const val CARD9_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 14,
               "paddingRight": 14,
@@ -3158,7 +3158,7 @@ private const val CARD10_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3210,7 +3210,7 @@ private const val CARD10_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 56,
               "height": 56,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 12,
               "marginRight": 12
             }
@@ -3440,7 +3440,7 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3588,7 +3588,7 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -3626,7 +3626,7 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
               }
             },
             "styles": {
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 22,
               "paddingRight": 22,
@@ -3666,7 +3666,7 @@ private const val CARD12_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3896,7 +3896,7 @@ private const val CARD13_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 0,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -3923,7 +3923,7 @@ private const val CARD13_UPDATE_COMPONENTS_JSON = """
                 "direction": "to-bottom-right",
                 "colorStops": [
                   {
-                    "color": "basic_container_secondary",
+                    "color": "basic_function_blue",
                     "stop": 0.0
                   },
                   {
@@ -3946,7 +3946,7 @@ private const val CARD13_UPDATE_COMPONENTS_JSON = """
               "open_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 100,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -4109,7 +4109,7 @@ private const val CARD14_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -4156,7 +4156,7 @@ private const val CARD14_UPDATE_COMPONENTS_JSON = """
               "stage_text"
             ],
             "styles": {
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 8,
               "paddingRight": 8,
@@ -4229,7 +4229,7 @@ private const val CARD14_UPDATE_COMPONENTS_JSON = """
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "brand_primary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4287,7 +4287,7 @@ private const val CARD14_UPDATE_COMPONENTS_JSON = """
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "basic_text_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4340,7 +4340,7 @@ private const val CARD14_UPDATE_COMPONENTS_JSON = """
               "width": 8,
               "height": 8,
               "borderRadius": 4,
-              "backgroundColor": "basic_text_tertiary",
+              "backgroundColor": "basic_bg_primary",
               "marginRight": 10
             }
           },
@@ -4500,7 +4500,7 @@ private const val CARD15_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 36,
               "height": 26,
-              "backgroundColor": "basic_function_orange",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 5,
               "marginRight": 10
             }
@@ -4637,7 +4637,7 @@ private const val CARD16_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 16,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -4724,7 +4724,7 @@ private const val CARD16_UPDATE_COMPONENTS_JSON = """
             ],
             "styles": {
               "height": 8,
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "marginTop": 0,
               "marginBottom": 12
@@ -4738,7 +4738,7 @@ private const val CARD16_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "width": 210,
               "height": 8,
-              "backgroundColor": "basic_function_green",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4
             }
           },
@@ -4878,7 +4878,7 @@ private const val CARD17_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 14,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -5084,7 +5084,7 @@ private const val CARD18_UPDATE_COMPONENTS_JSON = """
               "b_day_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5127,7 +5127,7 @@ private const val CARD18_UPDATE_COMPONENTS_JSON = """
               "b_hour_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5170,7 +5170,7 @@ private const val CARD18_UPDATE_COMPONENTS_JSON = """
               "b_min_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5213,7 +5213,7 @@ private const val CARD18_UPDATE_COMPONENTS_JSON = """
               "b_sec_l"
             ],
             "styles": {
-              "backgroundColor": "components_button_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 10,
               "paddingLeft": 12,
               "paddingRight": 12,
@@ -5286,7 +5286,7 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
             "child": "main",
             "styles": {
               "padding": 12,
-              "backgroundColor": "basic_container_primary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 14
             }
           },
@@ -5458,7 +5458,7 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
               "color": "basic_text_brand",
               "fontSize": 10,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_quaternary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
@@ -5477,7 +5477,7 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
               "color": "basic_function_red",
               "fontSize": 10,
               "fontWeight": "bold",
-              "backgroundColor": "basic_container_secondary",
+              "backgroundColor": "basic_bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
               "paddingRight": 6,
