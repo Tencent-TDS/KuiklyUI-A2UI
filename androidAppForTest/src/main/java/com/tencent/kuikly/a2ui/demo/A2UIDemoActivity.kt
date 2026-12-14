@@ -34,7 +34,7 @@ import androidx.appcompat.app.AppCompatActivity
  *
  * Groups exposed here (kept out of the user-facing KuiklyPage/NativePage/Both apps
  * on purpose — those apps only ship polished integration examples):
- *  1. A2UI 1.0 回归样本浏览器
+ *  1. 示例展示 / 协议回归测试
  *  2. 函数测试 / 数据绑定测试
  *  3. A2UI 1.0 流式渲染测试
  */
@@ -95,13 +95,29 @@ class A2UIDemoActivity : AppCompatActivity() {
         contentLayout.addView(createSectionHeader("A2UI 1.0 测试"))
 
         contentLayout.addView(createDemoEntry(
-            title = "A2UI 1.0",
-            description = "正文、动态 Markdown 标题、TextField checks、List、ChildList 和天气卡；按目录查看全部新版语料",
-            iconText = "1.0",
+            title = "示例展示",
+            description = "a2ui_examples：天气、表单、列表等 A2UI 1.0 示例",
+            iconText = "Demo",
             color = "#0984E3"
         ) {
-            startActivity(Intent(this, A2UIAssetBrowserActivity::class.java).apply {
-                putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0")
+            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
+                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_examples")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "A2UI 1.0")
+                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "示例展示")
+            })
+        })
+        contentLayout.addView(createDemoEntry(
+            title = "协议回归测试",
+            description = "a2ui_v10_tests：Mixin、内联数据模型、RPC、多 Catalog 等协议测试",
+            iconText = "1.0",
+            color = "#6C5CE7"
+        ) {
+            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
+                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_v10_tests")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "A2UI 1.0")
+                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "协议回归测试")
             })
         })
         contentLayout.addView(createDemoEntry(
