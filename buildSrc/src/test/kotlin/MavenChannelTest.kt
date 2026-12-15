@@ -20,6 +20,12 @@ class MavenChannelTest {
         return project
     }
 
+    private fun repositoryProject(vararg properties: Pair<String, String>): Project = project(
+        "a2ui.maven.releaseUrl" to "https://example.test/releases",
+        "a2ui.maven.snapshotUrl" to "https://example.test/snapshots",
+        *properties
+    )
+
     @Test fun channelDefaultsToOpen() {
         assertEquals("open", MavenChannel.parse(null))
         assertEquals("open", MavenChannel.parse(" "))
@@ -135,30 +141,64 @@ class MavenChannelTest {
         assertEquals("1.0.0-2.0.21-ohos", A2uiVersion.formatArtifactVersion("1.0.0", "2.0.21-KBA-010"))
     }
 
-    @Test fun internalReleaseAndSnapshotUseDifferentRepositories() {
-        val project = project("kuikly.maven.channel" to "internal")
-        assertEquals(MavenConfig.INTERNAL_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21"))
-        assertEquals(MavenConfig.INTERNAL_SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21-SNAPSHOT"))
+    @Test fun bothChannelsUseTheSameDefaultRepositoryConfiguration() {
+        listOf("open", "internal").forEach { channel ->
+            val project = project("kuikly.maven.channel" to channel)
+            assertEquals(MavenConfig.REPO_URL, MavenConfig.getReleaseRepoUrl(project))
+            assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getSnapshotRepoUrl(project))
+            assertEquals(MavenConfig.REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21"))
+            assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21-SNAPSHOT"))
+        }
+    }
+
+    @Test fun bothChannelsHonorTheSameRepositoryOverrides() {
+        listOf("open", "internal").forEach { channel ->
+            val project = repositoryProject("kuikly.maven.channel" to channel)
+            assertEquals("https://example.test/releases", MavenConfig.getRepoUrl(project, "1.0.0-2.1.21"))
+            assertEquals("https://example.test/snapshots", MavenConfig.getRepoUrl(project, "1.0.0-2.1.21-SNAPSHOT"))
+        }
     }
 
     @Test fun openRepositoryDefaultsAndOverrideArePreserved() {
         val project = project("kuikly.maven.channel" to "open", "a2ui.maven.releaseUrl" to "https://example.test/releases")
         assertEquals("https://example.test/releases", MavenConfig.getRepoUrl(project, "1.0.0"))
         assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-SNAPSHOT"))
-        assertEquals("", MavenConfig.getRepoUrl("1.0.0"))
+        assertEquals(MavenConfig.REPO_URL, MavenConfig.getRepoUrl("1.0.0"))
+        assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl("1.0.0-SNAPSHOT"))
     }
 
-    @Test fun internalDownloadRepositoriesAreConfigured() {
-        val project = project("kuikly.maven.channel" to "internal")
+    @Test fun repositoryRoutingUsesConfiguredReleaseAndSnapshotUrls() {
+        val release = "https://example.test/releases"
+        val snapshot = "https://example.test/snapshots"
+        assertEquals(release, MavenConfig.repoUrl("1.0.0-2.1.21", release, snapshot))
+        assertEquals(snapshot, MavenConfig.repoUrl("1.0.0-2.1.21-SNAPSHOT", release, snapshot))
+    }
+
+    @Test fun internalDownloadRepositoriesUseSharedConfiguration() {
+        val project = repositoryProject("kuikly.maven.channel" to "internal")
         MavenRepositories.configureDependencies(project)
         val repositories = project.repositories.withType(MavenArtifactRepository::class.java)
-        assertEquals(4, repositories.size)
+        assertEquals(3, repositories.size)
         assertEquals(
-            MavenConfig.INTERNAL_REPO_URL,
+            "https://example.test/releases",
             (project.repositories.getByName("KuiklyInternalChart") as MavenArtifactRepository).url.toString()
         )
-        assertTrue(repositories.any { it.url.toString() == MavenConfig.INTERNAL_REPO_URL })
-        assertTrue(repositories.any { it.url.toString() == MavenConfig.INTERNAL_SNAPSHOT_REPO_URL })
+        assertTrue(repositories.any { it.url.toString() == "https://example.test/releases" })
+        assertTrue(repositories.any { it.url.toString() == "https://example.test/snapshots" })
+        assertFalse(repositories.any { it.name == "TencentInternalPublic" })
+    }
+
+    @Test fun blankSharedUrlsDoNotCreateInvalidDependencyRepositories() {
+        val project = repositoryProject("kuikly.maven.channel" to "internal")
+        project.gradle.startParameter.projectProperties = project.gradle.startParameter.projectProperties + mapOf(
+            "a2ui.maven.releaseUrl" to " ", "a2ui.maven.snapshotUrl" to " "
+        )
+        project.extensions.extraProperties.set("a2ui.maven.releaseUrl", "")
+        project.extensions.extraProperties.set("a2ui.maven.snapshotUrl", "")
+        MavenRepositories.configureDependencies(project)
+        val repositories = project.repositories.withType(MavenArtifactRepository::class.java)
+        assertEquals(MavenConfig.REPO_URL.isNotBlank(), repositories.any { it.name == "KuiklyInternalRelease" })
+        assertEquals(MavenConfig.SNAPSHOT_REPO_URL.isNotBlank(), repositories.any { it.name == "KuiklyInternalSnapshot" })
     }
 
     @Test fun compatibleChartCanUseItsOwnInternalRepository() {
@@ -189,7 +229,7 @@ class MavenChannelTest {
     }
 
     @Test fun internalCoordinatesDoNotFallBackToOtherRepositories() {
-        val project = project("kuikly.maven.channel" to "internal")
+        val project = repositoryProject("kuikly.maven.channel" to "internal")
         val fallback = temporary.newFolder()
         val modules = listOf("com.tencent.kuikly" to "core", "com.tencent.kuikly-a2ui" to "a2ui")
         modules.forEach { (group, module) ->
@@ -262,7 +302,7 @@ class MavenChannelTest {
         MavenRepositories.configurePublishing(project, project.extensions.getByType(PublishingExtension::class.java))
         val repositories = project.extensions.getByType(PublishingExtension::class.java).repositories
         assertEquals(1, repositories.size)
-        assertEquals("KuiklyInternal", repositories.single().name)
+        assertEquals("maven", repositories.single().name)
         val publish = project.tasks.create("remotePublishTest", PublishToMavenRepository::class.java)
         assertTrue(publish.taskDependencies.getDependencies(publish).any { it.name == "validateRemotePublication" })
     }
@@ -273,12 +313,22 @@ class MavenChannelTest {
     }
 
     @Test fun remotePublishingRejectsMissingCredentials() {
-        val project = project("kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true")
-        assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+        val project = repositoryProject("kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true")
+        val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+        assertTrue(failure.message.orEmpty().contains("requires username/password"))
+    }
+
+    @Test fun remotePublishingRejectsInvalidSharedUrlEvenWithCredentials() {
+        val project = repositoryProject(
+            "kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true",
+            "a2ui.maven.releaseUrl" to "not-a-remote-url", "username" to "test", "password" to "test"
+        )
+        val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+        assertTrue(failure.message.orEmpty().contains("URL is missing or invalid"))
     }
 
     @Test fun remotePublishingAcceptsExplicitCredentials() {
-        val project = project(
+        val project = repositoryProject(
             "kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true",
             "username" to "test", "password" to "test"
         )

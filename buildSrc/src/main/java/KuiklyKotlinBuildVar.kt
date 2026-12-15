@@ -48,10 +48,6 @@ object MavenConfig {
     const val GROUP_WEB = "com.tencent.kuikly-open.core-render-web"
     const val INTERNAL_GROUP = "com.tencent.kuikly"
     const val INTERNAL_A2UI_GROUP = "com.tencent.kuikly-a2ui"
-    const val INTERNAL_REPO_URL = "https://mirrors.tencent.com/repository/maven/kuikly"
-    const val INTERNAL_SNAPSHOT_REPO_URL = "https://mirrors.tencent.com/repository/maven/kuikly-snapshot"
-    const val INTERNAL_PUBLIC_REPO_URL = "https://mirrors.tencent.com/repository/maven/tencent_public"
-    const val INTERNAL_REPOSITORY_NAME = "KuiklyInternal"
     const val REPO_URL = ""
     const val SNAPSHOT_REPO_URL = "https://central.sonatype.com/repository/maven-snapshots/"
 
@@ -75,16 +71,14 @@ object MavenConfig {
     fun getPassword(project: Project): String =
         BuildProperties.read(project, KEY_USER_PASSWORD, "KUIKLY_MAVEN_PASSWORD") ?: ""
 
+    fun getReleaseRepoUrl(project: Project): String =
+        BuildProperties.read(project, "a2ui.maven.releaseUrl", "A2UI_MAVEN_RELEASE_URL") ?: REPO_URL
+
+    fun getSnapshotRepoUrl(project: Project): String =
+        BuildProperties.read(project, "a2ui.maven.snapshotUrl", "A2UI_MAVEN_SNAPSHOT_URL") ?: SNAPSHOT_REPO_URL
+
     fun getRepoUrl(project: Project, version: String): String =
-        if (MavenChannel.isInternal(project)) {
-            repoUrl(version, INTERNAL_REPO_URL, INTERNAL_SNAPSHOT_REPO_URL)
-        } else {
-            repoUrl(
-                version,
-                BuildProperties.read(project, "a2ui.maven.releaseUrl", "A2UI_MAVEN_RELEASE_URL") ?: REPO_URL,
-                BuildProperties.read(project, "a2ui.maven.snapshotUrl", "A2UI_MAVEN_SNAPSHOT_URL") ?: SNAPSHOT_REPO_URL
-            )
-        }
+        repoUrl(version, getReleaseRepoUrl(project), getSnapshotRepoUrl(project))
 
     fun getRepoUrl(version: String): String = repoUrl(version, REPO_URL, SNAPSHOT_REPO_URL)
 

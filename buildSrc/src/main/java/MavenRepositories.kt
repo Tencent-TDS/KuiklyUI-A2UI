@@ -1,6 +1,7 @@
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
@@ -9,37 +10,44 @@ object MavenRepositories {
     fun configureDependencies(project: Project) {
         if (!MavenChannel.isInternal(project)) return
         val repositories = project.repositories
-        val release = repositories.maven {
-            name = "KuiklyInternalRelease"
-            setUrl(MavenConfig.INTERNAL_REPO_URL)
-            mavenContent { releasesOnly() }
-        }
-        val snapshot = repositories.maven {
-            name = "KuiklyInternalSnapshot"
-            setUrl(MavenConfig.INTERNAL_SNAPSHOT_REPO_URL)
-            mavenContent { snapshotsOnly() }
-        }
-        repositories.exclusiveContent {
-            forRepositories(release, snapshot)
-            filter {
-                includeGroup(MavenConfig.INTERNAL_GROUP)
-                includeGroup(MavenConfig.INTERNAL_A2UI_GROUP)
+        val releaseUrl = MavenConfig.getReleaseRepoUrl(project)
+        val snapshotUrl = MavenConfig.getSnapshotRepoUrl(project)
+        val configuredRepositories = mutableListOf<MavenArtifactRepository>()
+        if (releaseUrl.isNotBlank()) {
+            configuredRepositories += repositories.maven {
+                name = "KuiklyInternalRelease"
+                setUrl(releaseUrl)
+                mavenContent { releasesOnly() }
             }
         }
-        repositories.maven {
-            name = "TencentInternalPublic"
-            setUrl(MavenConfig.INTERNAL_PUBLIC_REPO_URL)
+        if (snapshotUrl.isNotBlank()) {
+            configuredRepositories += repositories.maven {
+                name = "KuiklyInternalSnapshot"
+                setUrl(snapshotUrl)
+                mavenContent { snapshotsOnly() }
+            }
         }
-        val chartRepository = BuildProperties.read(project, "kuiklyChart.repositoryUrl", "KUIKLY_CHART_REPOSITORY_URL")
-            ?: MavenConfig.INTERNAL_REPO_URL
-        repositories.exclusiveContent {
-            forRepository {
-                repositories.maven {
-                    name = "KuiklyInternalChart"
-                    setUrl(chartRepository)
+        if (configuredRepositories.isNotEmpty()) {
+            repositories.exclusiveContent {
+                forRepositories(*configuredRepositories.toTypedArray())
+                filter {
+                    includeGroup(MavenConfig.INTERNAL_GROUP)
+                    includeGroup(MavenConfig.INTERNAL_A2UI_GROUP)
                 }
             }
-            filter { includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?") }
+        }
+        val chartRepository = BuildProperties.read(project, "kuiklyChart.repositoryUrl", "KUIKLY_CHART_REPOSITORY_URL")
+            ?: releaseUrl
+        if (chartRepository.isNotBlank()) {
+            repositories.exclusiveContent {
+                forRepository {
+                    repositories.maven {
+                        name = "KuiklyInternalChart"
+                        setUrl(chartRepository)
+                    }
+                }
+                filter { includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?") }
+            }
         }
         project.configurations.configureEach {
             resolutionStrategy.eachDependency {
@@ -60,7 +68,6 @@ object MavenRepositories {
         val repositoryPassword = MavenConfig.getPassword(project)
         if (internal || (repositoryUsername.isNotEmpty() && repositoryPassword.isNotEmpty())) {
             publishing.repositories.maven {
-                if (internal) name = MavenConfig.INTERNAL_REPOSITORY_NAME
                 setUrl(MavenConfig.getRepoUrl(project, project.version.toString()))
                 credentials {
                     username = repositoryUsername

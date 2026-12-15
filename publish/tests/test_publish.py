@@ -74,12 +74,13 @@ exit "${TEST_GRADLE_EXIT:-0}"
                 self.assertIn("-Pkuikly.maven.channel=open", self.arguments())
                 self.assert_restored(variant)
 
-    def test_internal_default_targets_only_internal_repository(self):
+    def test_internal_default_targets_configured_maven_repository(self):
         for variant in ("2.1.21", "2.0_ohos"):
             with self.subTest(variant=variant):
                 result = self.run_script(f"{variant}_internal_publish.sh")
                 self.assertEqual(0, result.returncode, result.stderr)
-                self.assertIn(":a2ui:publishAllPublicationsToKuiklyInternalRepository", self.arguments())
+                self.assertIn(":a2ui:publishAllPublicationsToMavenRepository", self.arguments())
+                self.assertIn(":a2ui-render-android:publishAllPublicationsToMavenRepository", self.arguments())
                 self.assertIn("-Pkuikly.maven.channel=internal", self.arguments())
                 self.assert_restored(variant)
 
