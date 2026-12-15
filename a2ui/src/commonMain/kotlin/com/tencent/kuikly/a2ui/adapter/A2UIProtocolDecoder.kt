@@ -24,14 +24,11 @@ internal data class A2UICommand(val kind: A2UICommandKind, val payload: Map<Stri
 internal data class A2UIDecodedEnvelope(val commands: List<A2UICommand>)
 
 internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
-    private var _protocolVersion = A2UIProtocolDefaults.DEFAULT_VERSION
-    private var versionEstablished = false
-    val protocolVersion get() = _protocolVersion
+    val protocolVersion = A2UIProtocolVersion.V1_0
     var strictV10 = A2UIProtocolDefaults.STRICT_V10_BY_DEFAULT
     private var expectedProtocolVersion: A2UIProtocolVersion? = null
-    private val currentSurfaceId get() = getSurfaceId()
     fun setExpectedProtocolVersion(version: A2UIProtocolVersion?) { expectedProtocolVersion = version }
-    fun reset() { _protocolVersion = A2UIProtocolDefaults.DEFAULT_VERSION; versionEstablished = false; expectedProtocolVersion = null; reportedBareKeys.clear() }
+    fun reset() { expectedProtocolVersion = null }
     internal fun readPathKey(map: Map<*, *>): String? = readMixinKey(map, "path")
 
     internal fun readCallKey(map: Map<*, *>): String? = readMixinKey(map, "call")
@@ -47,90 +44,16 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
     internal fun readMixinKey(map: Map<*, *>, bareKey: String): String? =
         readMixinKeyRaw(map, bareKey) as? String
 
-    /**
-     * Core mixin-key lookup. Returns the value stored under either the
-     * `@`-prefixed key (v1.0, preferred) or the bare key (v0.9 compat),
-     * applying strict-mode diagnostics along the way.
-     */
-    internal fun readMixinKeyRaw(map: Map<*, *>, bareKey: String): Any? {
-        return when (_protocolVersion) {
-            A2UIProtocolVersion.V0_9, A2UIProtocolVersion.V0_9_1 ->
-                map[bareKey]
-            A2UIProtocolVersion.V1_0 -> {
-                val atKey = "@$bareKey"
-                val atValue = map[atKey]
-                if (atValue != null) {
-                    atValue
-                } else if (map[bareKey] != null) {
-                    // Legacy bare key present in a v1.0 payload: honour it
-                    // (lenient) but surface the violation to the host.
-                    reportBareKeyUnderV10(bareKey)
-                    map[bareKey]
-                } else {
-                    null
-                }
-            }
-        }
-    }
+    internal fun readMixinKeyRaw(map: Map<*, *>, bareKey: String): Any? =
+        map["@$bareKey"]
 
-    /**
-     * One-shot diagnostic emitter for v1.0 payloads that still carry a
-     * deprecated bare mixin key. Collapsed into a Set so a single bad
-     * payload does not spam the log 1000 times.
-     */
-    private val reportedBareKeys = mutableSetOf<String>()
-
-    internal fun reportBareKeyUnderV10(bareKey: String) {
-        if (!reportedBareKeys.add(bareKey)) return
-        if (strictV10) {
-            println(
-                "[A2UI] error: v1.0 payload uses deprecated bare mixin key " +
-                    "'$bareKey'; expected '@$bareKey'. Accepting under lenient " +
-                    "fallback — fix your producer."
-            )
-        } else {
-            println(
-                "[A2UI] warn: v1.0 payload uses deprecated bare mixin key " +
-                    "'$bareKey'; expected '@$bareKey'."
-            )
-        }
-    }
-
-    /**
-     * skipKeys set used by the adapter's "copy-all-other-props" style
-     * loops (there are 5 such sites in this file). Must include the
-     * version-appropriate mixin keys so they are NOT propagated to the
-     * output map as plain props.
-     *
-     * Under v1.0 both the `@`-prefixed and the bare form are skipped,
-     * because lenient mode may still accept bare form from legacy
-     * producers (see [readMixinKeyRaw]).
-     */
-    internal fun bindingSkipKeys(extra: Set<String> = emptySet()): Set<String> {
-        val base = setOf("id", "component", "children", "child", "action", "tabs")
-        return when (_protocolVersion) {
-            A2UIProtocolVersion.V0_9, A2UIProtocolVersion.V0_9_1 ->
-                base + setOf("accessibility", "checks") + extra
-            A2UIProtocolVersion.V1_0 ->
-                base + setOf(
-                    "accessibility", "@accessibility",
-                    "checks", "@checks",
-                    // PR-8: `@catalogId` (and its lenient bare form) is a
-                    // protocol-level routing hint, not a render prop.
-                    // Strip it before the compMap is iterated into
-                    // Kuikly `attr{}` calls so it never reaches
-                    // native setProp as an unknown CSS attribute.
-                    "catalogId", "@catalogId"
-                ) + extra
-        }
-    }
+    internal fun bindingSkipKeys(extra: Set<String> = emptySet()): Set<String> =
+        setOf("id", "component", "children", "child", "action", "tabs",
+            "@accessibility", "@checks", "@catalogId", "@metadata") + extra
 
     /**
      * Apply the v1.0 `@@xxx` → `@xxx` key unescape rule to every nested
      * [Map] / [List] inside [value].
-     *
-     * v0.9 passes [value] through verbatim (returned by identity-equality
-     * when no transformation is needed).
      *
      * Semantics:
      *   * On a [Map], each key is routed through [ProtocolKeys.unescapeAtKey]
@@ -142,12 +65,8 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
      *   * The input is NEVER mutated — a fresh Map/List is allocated
      *     when any key needs rewriting; otherwise the original is
      *     returned by reference.
-     *
-     * Only called from the v1.0 path (see [handleUpdateDataModel]); callers
-     * on the v0.9 path should bypass this helper entirely.
      */
     internal fun unescapeAtKeysDeep(value: Any?): Any? {
-        if (_protocolVersion != A2UIProtocolVersion.V1_0) return value
         return when (value) {
             is Map<*, *> -> {
                 var changed = false
@@ -178,64 +97,14 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
         }
     }
     fun decode(rawMessage: Map<String, Any?>): A2UIDecodedEnvelope? {
-        // ---- Version negotiation ------------------------------------
-        // Only trust an explicit "version" field; a missing field inherits
-        // the version already pinned for this stream (defaulting to v0.9
-        // on the very first envelope via [A2UIProtocolDefaults.DEFAULT_VERSION]).
-        val declared = (rawMessage["version"] as? String)?.takeIf { it.isNotBlank() }
-        if (declared != null) {
-            val detected = A2UIProtocolVersion.detectVersion(rawMessage)
-            // Host-declared expectation: under v1.0 strict mode, a host that
-            // declared "I only accept V1_0" must see the stream also declare
-            // v1.0; anything else is rejected before any A2UI message is
-            // emitted. Lenient mode treats this as a warning.
-            val expected = expectedProtocolVersion
-            if (expected != null && expected != detected) {
-                if (strictV10 && expected == A2UIProtocolVersion.V1_0) {
-                    println(
-                        "[A2UI] error: stream declared version=" +
-                            "${detected.wireValue} but host expected " +
-                            "${expected.wireValue} under v1.0 strict mode; " +
-                            "rejecting envelope"
-                    )
-                    return null
-                } else {
-                    println(
-                        "[A2UI] warn: stream declared version=" +
-                            "${detected.wireValue} but host expected " +
-                            "${expected.wireValue} (lenient mode: accepting)"
-                    )
-                }
-            }
-            if (versionEstablished && _protocolVersion != detected && currentSurfaceId.isNotEmpty()) {
-                // Mid-stream version switch is a protocol violation under
-                // v1.0 strict mode; under lenient mode we still honour the
-                // first version seen.
-                if (strictV10 && (detected == A2UIProtocolVersion.V1_0 ||
-                        _protocolVersion == A2UIProtocolVersion.V1_0)) {
-                    println(
-                        "[A2UI] error: mid-stream version switch " +
-                            "${_protocolVersion.wireValue} -> ${detected.wireValue} " +
-                            "rejected under v1.0 strict mode"
-                    )
-                    return null
-                }
-            } else {
-                _protocolVersion = detected
-            }
+        val detected = A2UIProtocolVersion.detectVersion(rawMessage)
+        require(expectedProtocolVersion == null || expectedProtocolVersion == detected) {
+            "A2UI envelope does not match the host protocol version"
         }
-
-        versionEstablished = true
-        // ---- Version-specific dispatch ------------------------------
-        val out = when (_protocolVersion) {
-            A2UIProtocolVersion.V1_0 -> convertMessageV10(rawMessage)
-            A2UIProtocolVersion.V0_9, A2UIProtocolVersion.V0_9_1 ->
-                convertMessageV09(rawMessage)
-        }
-        return A2UIDecodedEnvelope(out)
+        return A2UIDecodedEnvelope(convertMessageV10(rawMessage))
     }
 
-    private fun convertMessageV09(raw: Map<String, Any?>): List<A2UICommand> {
+    private fun convertSurfaceCommands(raw: Map<String, Any?>): List<A2UICommand> {
         val commands = mutableListOf<A2UICommand>()
         for ((key, kind) in listOf(
             "createSurface" to A2UICommandKind.CREATE,
@@ -253,6 +122,15 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
     }
 
     private fun convertMessageV10(raw: Map<String, Any?>): List<A2UICommand> {
+        val messageKeys = setOf("createSurface", "deleteSurface", "updateComponents", "updateDataModel",
+            "callRendererFunction", "rendererFunctionResponse", "callAgentFunction", "agentFunctionResponse")
+        require(raw.keys.count { it in messageKeys } == 1 && raw.keys.all { it == "version" || it in messageKeys }) {
+            "A2UI envelope must contain exactly one supported message"
+        }
+        require((raw["createSurface"] as? Map<*, *>)?.containsKey("theme") != true) {
+            "createSurface.theme is not supported; use the host theme API"
+        }
+        validateProtocolPositions(raw)
         if (strictV10) {
             val offendingKey = findUnknownAtKey(raw)
             if (offendingKey != null) {
@@ -264,11 +142,6 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
             }
             val create = raw["createSurface"] as? Map<*, *>
             if (create != null) {
-                if (create.containsKey("theme")) {
-                    println("[A2UI] error: v1.0 strict: createSurface.theme was " +
-                        "removed in v1.0. Reject envelope.")
-                    return emptyList()
-                }
                 val components = create["components"]
                 if (components != null && components !is List<*>) {
                     println("[A2UI] error: v1.0 strict: createSurface.components " +
@@ -295,8 +168,83 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
                 commands += A2UICommand(kind, it as? Map<String, Any?>)
             }
         }
-        commands.addAll(convertMessageV09(raw))
+        commands.addAll(convertSurfaceCommands(raw))
         return commands
+    }
+
+    private fun validateProtocolPositions(raw: Map<String, Any?>) {
+        val create = raw["createSurface"] as? Map<*, *>
+        if (create != null) {
+            require(create.keys.all { it in setOf("surfaceId", "catalogId", "sendDataModel", "components", "dataModel", "metadata") }) {
+                "createSurface contains unsupported properties"
+            }
+        }
+        val components = create?.get("components") ?: (raw["updateComponents"] as? Map<*, *>)?.get("components")
+        (components as? List<*>)?.forEach { component ->
+            val definition = component as? Map<*, *> ?: return@forEach
+            val location = "component '${definition["id"] ?: "unknown"}'"
+            for (key in setOf("checks", "accessibility", "catalogId")) {
+                require(!definition.containsKey(key)) { "$location requires @$key, not $key" }
+            }
+            val basic = definition["component"] in setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column",
+                "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput")
+            val scalarFields = setOf("text", "url", "posterUrl", "description", "name", "label", "value", "placeholder",
+                "min", "max", "minValue", "maxValue", "step", "enabled", "disabled", "weight")
+            for ((key, value) in definition) {
+                if (key in setOf("children", "child", "tabs", "options", "action", "@checks", "@accessibility", "@metadata", "styles")) continue
+                validateDynamicValue(value, "$location.$key", basic && key in scalarFields)
+            }
+            (definition["@checks"] as? List<*>)?.forEach rule@{ rule ->
+                val check = rule as? Map<*, *> ?: return@rule
+                validateDynamicValue(check["condition"], "$location.@checks.condition", true)
+                validateDynamicValue(check["message"], "$location.@checks.message", true)
+            }
+            (definition["@accessibility"] as? Map<*, *>)?.forEach { (key, value) ->
+                validateDynamicValue(value, "$location.@accessibility.$key", true)
+            }
+            for (key in setOf("tabs", "options")) {
+                (definition[key] as? List<*>)?.forEach entry@{ item ->
+                    val entry = item as? Map<*, *> ?: return@entry
+                    for (field in setOf("title", "label")) {
+                        validateDynamicValue(entry[field], "$location.$key.$field", true)
+                    }
+                }
+            }
+            (definition["styles"] as? Map<*, *>)?.forEach { (key, value) ->
+                validateDynamicValue(value, "$location.styles.$key", true)
+            }
+            val action = definition["action"] as? Map<*, *>
+            action?.get("functionCall")?.let { validateDynamicValue(it, "$location.action.functionCall", true) }
+            ((action?.get("event") as? Map<*, *>)?.get("context") as? Map<*, *>)?.forEach { (key, value) ->
+                validateDynamicValue(value, "$location.action.event.context.$key")
+            }
+        }
+        for (key in setOf("callRendererFunction", "callAgentFunction")) {
+            (raw[key] as? Map<*, *>)?.get("callFunction")?.let { validateDynamicValue(it, "$key.callFunction", true) }
+        }
+    }
+
+    private fun validateDynamicValue(value: Any?, location: String, scalar: Boolean = false) {
+        when (value) {
+            is Map<*, *> -> {
+                if (scalar || value.containsKey("@call") || value.containsKey("@path")) {
+                    for (key in setOf("path", "call")) {
+                        require(!value.containsKey(key)) { "$location requires @$key, not $key" }
+                    }
+                }
+                if (value.containsKey("@call")) {
+                    (value["args"] as? Map<*, *>)?.forEach { (key, argument) ->
+                        validateDynamicValue(argument, "$location.args.$key")
+                    }
+                } else if (!value.containsKey("@path")) {
+                    for ((key, child) in value) {
+                        validateDynamicValue(child, "$location.$key", scalar && key == "svgPath")
+                    }
+                }
+            }
+            is List<*> -> value.forEachIndexed { index, child -> validateDynamicValue(child, "$location[$index]") }
+            else -> Unit
+        }
     }
 
     private fun findUnknownAtKey(root: Map<String, Any?>): String? {

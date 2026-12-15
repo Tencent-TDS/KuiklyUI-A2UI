@@ -18,7 +18,7 @@ package com.tencent.kuikly.a2ui.adapter
 /**
  * Maps Kuikly-native components (KR-prefixed) directly to the render layer.
  *
- * Unlike [A2UIComponentMapper] which translates A2UI v0.9 semantic components
+ * Unlike [A2UIComponentMapper] which translates A2UI catalog components
  * (Text, Row, Column, etc.) into Kuikly internal names and properties,
  * this mapper handles components that are already expressed in Kuikly DSL format.
  *
@@ -29,7 +29,7 @@ package com.tencent.kuikly.a2ui.adapter
  * - Value types: Same as Kuikly DSL (strings for colors, numbers for dimensions, etc.)
  *
  * This separation ensures:
- * 1. Kuikly component logic is clearly separated from v0.9 protocol logic
+ * 1. Kuikly-native component logic is separated from catalog component mapping
  * 2. Kuikly properties are passed through without semantic translation
  * 3. Extended properties only take effect under Kuikly components
  */
@@ -76,7 +76,7 @@ object KuiklyComponentMapper {
 
     /**
      * Build default props for a Kuikly component.
-     * Unlike v0.9 components which need semantic defaults (Leaf-Margin Strategy, etc.),
+     * Unlike catalog components which receive semantic renderer defaults,
      * Kuikly components have their properties explicitly specified in the JSON.
      * No implicit defaults are added.
      *

@@ -15,9 +15,9 @@ class A2UIAssetBrowserActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val directory = intent.getStringExtra(EXTRA_DIRECTORY) ?: "v0_9"
-        require(directory.split('/').first() in setOf("v0_9", "v1_0"))
-        require(directory.split('/').none { it == ".." || it.isEmpty() })
+        val directory = intent.getStringExtra(EXTRA_DIRECTORY) ?: "v1_0"
+        require(directory.split('/').first() == "v1_0")
+        require(directory.split('/').none { it == "." || it == ".." || it.isEmpty() })
         val children = assets.list(directory).orEmpty().sorted()
         val folders = children.filter { assets.list("$directory/$it").orEmpty().isNotEmpty() }
         if (children.any { it.endsWith(".json") }) {
@@ -25,17 +25,14 @@ class A2UIAssetBrowserActivity : AppCompatActivity() {
             finish()
             return
         }
-        val entries = buildList {
-            if (directory == "v0_9") add("流式渲染兼容测试")
-            addAll(folders)
-        }
+        val entries = folders
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(24, 48, 24, 24)
             setBackgroundColor(0xFFF5F5F5.toInt())
         }
         layout.addView(TextView(this).apply {
-            text = "←  ${if (directory.startsWith("v0_9")) "0.9 兼容回归" else "1.0 回归样本"}\n$directory"
+            text = "←  A2UI 1.0 回归样本\n$directory"
             textSize = 18f
             setPadding(0, 0, 0, 24)
             setOnClickListener { finish() }
@@ -43,19 +40,13 @@ class A2UIAssetBrowserActivity : AppCompatActivity() {
         val list = ListView(this).apply {
             adapter = ArrayAdapter(this@A2UIAssetBrowserActivity, android.R.layout.simple_list_item_1, entries)
             setOnItemClickListener { _, _, position, _ ->
-                val entry = entries[position]
-                when (entry) {
-                    "流式渲染兼容测试" -> startActivity(Intent(this@A2UIAssetBrowserActivity, StreamingRenderDemoActivity::class.java))
-                    else -> {
-                        val nextDirectory = "$directory/$entry"
-                        if (assets.list(nextDirectory).orEmpty().any { it.endsWith(".json") }) {
-                            openSamples(nextDirectory)
-                        } else {
-                            startActivity(Intent(this@A2UIAssetBrowserActivity, A2UIAssetBrowserActivity::class.java).apply {
-                                putExtra(EXTRA_DIRECTORY, nextDirectory)
-                            })
-                        }
-                    }
+                val nextDirectory = "$directory/${entries[position]}"
+                if (assets.list(nextDirectory).orEmpty().any { it.endsWith(".json") }) {
+                    openSamples(nextDirectory)
+                } else {
+                    startActivity(Intent(this@A2UIAssetBrowserActivity, A2UIAssetBrowserActivity::class.java).apply {
+                        putExtra(EXTRA_DIRECTORY, nextDirectory)
+                    })
                 }
             }
         }

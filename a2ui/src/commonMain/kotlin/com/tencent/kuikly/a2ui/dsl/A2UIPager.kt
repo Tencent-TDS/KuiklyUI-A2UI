@@ -36,7 +36,7 @@ import com.tencent.kuikly.core.pager.Pager
  *
  * Design principles:
  * - Width: constrained by external container (set via pageViewWidth in PageData)
- * - Height: content-driven (WRAP_CONTENT mode per A2UI v0.9 protocol)
+ * - Height: content-driven (WRAP_CONTENT renderer layout)
  *   The pageViewHeight is set to a large value (10000) so the flex engine
  *   can freely determine content height. After layout, the actual content
  *   height is reported back to the native container.
@@ -110,6 +110,10 @@ internal class A2UIPager : Pager(), A2UIHost {
             "a2ui_unregisterCustomView" -> A2UIKotlinMethod.UNREGISTER_CUSTOM_VIEW
             "a2ui_registerIcon" -> A2UIKotlinMethod.REGISTER_ICON
             "a2ui_unregisterIcon" -> A2UIKotlinMethod.UNREGISTER_ICON
+            "a2ui_setTheme" -> A2UIKotlinMethod.SET_THEME
+            "a2ui_clearTheme" -> A2UIKotlinMethod.CLEAR_THEME
+            "a2ui_setDefaultTheme" -> A2UIKotlinMethod.SET_DEFAULT_THEME
+            "a2ui_setColorMode" -> A2UIKotlinMethod.SET_COLOR_MODE
             else -> return
         }
         // For VIEW_EVENT, data format is "tag|eventName\ndata"

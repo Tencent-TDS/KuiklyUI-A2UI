@@ -187,7 +187,7 @@ class MyActivity : AppCompatActivity() {
 - **自定义组件指南**：[docs/A2UI_CUSTOM_COMPONENT_GUIDE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)
 - **自定义函数指南**：[docs/A2UI_CUSTOM_FUNCTION_GUIDE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_CUSTOM_FUNCTION_GUIDE.md)
 - **自定义 Icon 指南**：[docs/A2UI_CUSTOM_ICON_GUIDE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_CUSTOM_ICON_GUIDE.md)
-- **协议 Catalog（Schema）**：[catalogs/kuikly_a2ui_catalog.json](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/catalogs/kuikly_a2ui_catalog.json)
+- **协议 Catalog（Schema）**：[catalogs/kuikly_a2ui_catalog_v1_0.json](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/catalogs/kuikly_a2ui_catalog_v1_0.json)
 
 
 ---

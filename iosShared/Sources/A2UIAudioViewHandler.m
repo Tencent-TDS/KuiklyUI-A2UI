@@ -17,7 +17,7 @@
 //  A2UIAudioViewHandler.m
 //  A2UIDemoApp
 //
-//  Backs the A2UI v0.9 "AudioPlayer" component (KRAudioView) on iOS.
+//  Backs the A2UI 1.0 "AudioPlayer" component (KRAudioView) on iOS.
 //  KRAudioView (core-render-ios) delegates actual playback to a host-registered
 //  AudioViewCreator. This handler implements KRAudioViewProtocol with the system
 //  AVPlayer (AVFoundation) plus a UIKit transport bar (play/pause + scrubber + time),

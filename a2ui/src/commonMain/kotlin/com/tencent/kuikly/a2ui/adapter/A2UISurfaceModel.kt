@@ -41,7 +41,7 @@ internal class A2UISurfaceModel {
     var surfaceId: String = ""
     var catalogId: String? = null
     var sendDataModel: Boolean = false
-    var primaryColor: String = "#00BFFF"
+    val theme = com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
 
     fun rememberDefinition(id: String, definition: Map<String, Any?>) {
         originalDefinitions[id] = definition
@@ -91,5 +91,6 @@ internal class A2UISurfaceModel {
         surfaceId = ""
         sendDataModel = false
         catalogId = null
+        theme.clear()
     }
 }

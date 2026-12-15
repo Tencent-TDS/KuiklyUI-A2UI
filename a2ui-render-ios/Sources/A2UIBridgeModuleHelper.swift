@@ -95,6 +95,11 @@ public final class A2UIBridgeModuleHelper: NSObject {
             preferredStyle: .actionSheet
         )
         let picker = UIDatePicker()
+        if let mode = config["colorMode"] as? String, mode == "light" || mode == "dark" {
+            let style: UIUserInterfaceStyle = mode == "dark" ? .dark : .light
+            alert.overrideUserInterfaceStyle = style
+            picker.overrideUserInterfaceStyle = style
+        }
         picker.datePickerMode = pickerMode
         picker.date = initialDate
         if let minDate = minimumDate { picker.minimumDate = minDate }
@@ -125,9 +130,8 @@ public final class A2UIBridgeModuleHelper: NSObject {
 
     // MARK: - executeFunctionCall
 
-    /// Execute the built-in A2UI v0.9 `openUrl` action. Unknown names are
-    /// logged — hosts that want custom semantics should emit `action.event`
-    /// instead.
+    /// Execute the native `openUrl` action. Unknown names are logged;
+    /// hosts should handle custom behavior in their action delegate.
     @objc public static func executeFunctionCallWithName(_ functionName: String, argsJson: String) {
         guard let data = argsJson.data(using: .utf8),
               let args = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {

@@ -20,6 +20,19 @@ import UIKit
 class ComponentDemoViewController: UIViewController, UITableViewDataSource, UITableViewDelegate {
 
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let rootDir = "a2ui_components"
+    private let detailBuilder: (String, String, String) -> UIViewController
+
+    init(detailBuilder: @escaping (String, String, String) -> UIViewController = { dir, name, rootDir in
+        A2UIComponentTestViewController(componentDir: dir, componentName: name, rootDir: rootDir)
+    }) {
+        self.detailBuilder = detailBuilder
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     private struct ComponentInfo {
         let name: String
@@ -110,7 +123,7 @@ class ComponentDemoViewController: UIViewController, UITableViewDataSource, UITa
         let comp = components[indexPath.row]
         let dir = componentDir(for: comp.name)
         if hasTestCases(in: dir) {
-            let vc = A2UIComponentTestViewController(componentDir: dir, componentName: comp.name)
+            let vc = detailBuilder(dir, comp.name, rootDir)
             navigationController?.pushViewController(vc, animated: true)
         } else {
             showToast(message: "\(comp.name) 暂未提供测试用例")
@@ -129,7 +142,7 @@ class ComponentDemoViewController: UIViewController, UITableViewDataSource, UITa
     private func hasTestCases(in dir: String) -> Bool {
         guard let resourcePath = Bundle.main.resourcePath else { return false }
         let dirPath = (resourcePath as NSString)
-.appendingPathComponent("a2ui_components")
+            .appendingPathComponent(rootDir)
             .appending("/\(dir)")
         var isDir: ObjCBool = false
         let fm = FileManager.default

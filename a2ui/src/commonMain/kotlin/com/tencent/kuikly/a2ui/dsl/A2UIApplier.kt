@@ -15,6 +15,12 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.layout.FlexDirection
+import com.tencent.kuikly.core.layout.FlexPositionType
+import com.tencent.kuikly.core.layout.FlexWrap
+import com.tencent.kuikly.core.layout.StyleSpace
+
 /** Public DSL execution facade; Core owns Flex, native render and view lifecycle. */
 class A2UIApplier(private val host: A2UIHost) {
     private val callbacks = A2UIEventCallbacks()
@@ -25,6 +31,23 @@ class A2UIApplier(private val host: A2UIHost) {
     private val controls = A2UIControlRenderer(host.registry, bindings)
     private val media = A2UIMediaRenderer(host.registry, layout)
     private val properties = A2UIPropertyPipeline(text, controls, media, bindings)
+    private val componentProps = mutableMapOf<Int, Map<String, Any?>>()
+    private data class GapMargin(val base: Float, val added: Float)
+    private val gapMargins = mutableMapOf<DeclarativeBaseView<*, *>, MutableMap<StyleSpace.Type, GapMargin>>()
+
+    private fun restoreGap(view: DeclarativeBaseView<*, *>) {
+        gapMargins.remove(view)?.forEach { (side, margin) ->
+            val current = view.flexNode.getMargin(side)
+            if (current == margin.base + margin.added) view.flexNode.setMargin(side, margin.base)
+        }
+    }
+
+    private fun addGap(view: DeclarativeBaseView<*, *>, side: StyleSpace.Type, gap: Float) {
+        if (gap <= 0f) return
+        val base = view.flexNode.getMargin(side).takeIf { it.isFinite() } ?: 0f
+        gapMargins.getOrPut(view) { mutableMapOf() }[side] = GapMargin(base, gap)
+        view.flexNode.setMargin(side, base + gap)
+    }
 
     var onSliderValueChanged: ((Int, String, Float) -> Unit)?
         get() = callbacks.onSliderValueChanged
@@ -61,7 +84,8 @@ class A2UIApplier(private val host: A2UIHost) {
         set(value) { callbacks.onViewClick = value }
 
     fun createComponent(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>? = null) {
-        val mount = runtime.prepareMount(tag, viewName, parentTag, index, !props.isNullOrEmpty()) { view ->
+        componentProps[tag] = props.orEmpty()
+        val mount = runtime.prepareMount(tag, viewName, parentTag, index, true) { view ->
             properties.apply(view, props.orEmpty())
         }
         runtime.commitNativeMount(mount, props)
@@ -69,23 +93,68 @@ class A2UIApplier(private val host: A2UIHost) {
 
     fun updateComponent(tag: Int, viewName: String, props: Map<String, Any?>) {
         val view = runtime.viewForUpdate(tag) ?: return
-        properties.apply(view, props)
+        restoreGap(view)
+        val effective = componentProps[tag].orEmpty() + props
+        componentProps[tag] = effective
+        val liveKeys = when (view) {
+            is com.tencent.kuikly.core.views.InputView, is com.tencent.kuikly.core.views.TextAreaView -> setOf("text")
+            is com.tencent.kuikly.core.views.CheckBoxView -> setOf("checked")
+            is com.tencent.kuikly.a2ui.views.A2UISliderView -> setOf("value", "__sliderBindingPath")
+            is com.tencent.kuikly.a2ui.views.DateTimeInputView -> setOf("value")
+            else -> emptySet()
+        }
+        properties.apply(view, effective.filterKeys { it !in liveKeys || it in props })
     }
 
     fun removeComponent(tag: Int, parentTag: Int) {
+        host.registry.getView(tag)?.let(::restoreGap)
         if (!runtime.remove(tag, parentTag)) return
+        componentProps.remove(tag)
         controls.remove(tag)
         bindings.remove(tag)
         text.remove(tag)
         media.remove(tag)
     }
 
-    fun performLayout() = runtime.performLayout()
+    fun performLayout() {
+        val hadGaps = gapMargins.isNotEmpty()
+        gapMargins.keys.toList().forEach(::restoreGap)
+        val containers = componentProps.filterValues { props -> listOf("gap", "rowGap", "columnGap").any { A2UIRenderValues.toFloat(props[it]) > 0f } }
+        runtime.performLayout()
+        if (containers.isEmpty() && !hadGaps) return
+        containers.forEach { (tag, props) ->
+            val container = host.registry.getContainer(tag) ?: return@forEach
+            val node = container.flexNode
+            val row = node.flexDirection == FlexDirection.ROW || node.flexDirection == FlexDirection.ROW_REVERSE
+            val reverse = node.flexDirection == FlexDirection.ROW_REVERSE || node.flexDirection == FlexDirection.COLUMN_REVERSE
+            val mainSide = if (row) { if (reverse) StyleSpace.Type.RIGHT else StyleSpace.Type.LEFT } else { if (reverse) StyleSpace.Type.BOTTOM else StyleSpace.Type.TOP }
+            val crossSide = if (row) StyleSpace.Type.TOP else StyleSpace.Type.LEFT
+            val gap = A2UIRenderValues.toFloat(props["gap"]).coerceAtLeast(0f)
+            val mainGap = A2UIRenderValues.toFloat(props[if (row) "columnGap" else "rowGap"] ?: gap).coerceAtLeast(0f)
+            val crossGap = A2UIRenderValues.toFloat(props[if (row) "rowGap" else "columnGap"] ?: gap).coerceAtLeast(0f)
+            val children = container.getSubviews().filter { it.flexNode.positionType != FlexPositionType.ABSOLUTE }
+            val available = (if (row) node.layoutFrame.width else node.layoutFrame.height) -
+                (if (row) listOf(StyleSpace.Type.LEFT, StyleSpace.Type.RIGHT) else listOf(StyleSpace.Type.TOP, StyleSpace.Type.BOTTOM)).sumOf { node.getPadding(it).takeIf { value -> value.isFinite() }?.toDouble() ?: 0.0 }.toFloat()
+            val sizes = children.map { child ->
+                val frame = child.flexNode.layoutFrame
+                (if (row) frame.width else frame.height) +
+                    (if (row) listOf(StyleSpace.Type.LEFT, StyleSpace.Type.RIGHT) else listOf(StyleSpace.Type.TOP, StyleSpace.Type.BOTTOM)).sumOf { child.flexNode.getMargin(it).takeIf { value -> value.isFinite() }?.toDouble() ?: 0.0 }.toFloat()
+            }
+            val lines = A2UIRenderValues.gapLines(sizes, available, mainGap, node.flexWrap != FlexWrap.NOWRAP)
+            children.forEachIndexed { index, child ->
+                if (index > 0 && lines[index] == lines[index - 1]) addGap(child, mainSide, mainGap)
+                if (lines[index] > 0) addGap(child, crossSide, crossGap)
+            }
+        }
+        if (gapMargins.isNotEmpty()) runtime.performLayout()
+    }
 
     fun updateDateTimeInputValue(tag: Int, isoString: String) = controls.updateDateTimeInputValue(tag, isoString)
     fun getDateTimeBindingPath(tag: Int): String? = bindings.getDateTimeBindingPath(tag)
 
     fun destroy() {
+        gapMargins.keys.toList().forEach(::restoreGap)
+        componentProps.clear()
         // Pager cleanup remains owned by the host/bridge lifecycle.
     }
 }

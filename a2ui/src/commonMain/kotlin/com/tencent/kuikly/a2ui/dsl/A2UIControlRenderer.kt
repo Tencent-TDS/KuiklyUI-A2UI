@@ -16,11 +16,17 @@
 package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.core.base.Color
+import com.tencent.kuikly.core.base.Border
+import com.tencent.kuikly.core.base.BorderStyle
+import com.tencent.kuikly.core.reactive.handler.observable
+import com.tencent.kuikly.core.views.View
 import com.tencent.kuikly.core.base.Size
 import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.core.views.InputView
 import com.tencent.kuikly.core.views.TextAreaView
-import com.tencent.kuikly.core.views.RichText
+import com.tencent.kuikly.core.views.Canvas
+import com.tencent.kuikly.core.views.CanvasView
+import com.tencent.kuikly.core.views.DivView
 import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
@@ -30,8 +36,35 @@ import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.snapSliderValue
 
 @Suppress("DEPRECATION")
 internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, private val bindings: A2UIEventBindings) {
-    private val checkBoxCreatorRegistered = mutableSetOf<Int>()
-    fun remove(tag: Int) { checkBoxCreatorRegistered.remove(tag) }
+    private data class CheckBoxVisual(val size: Float, val radius: Float, val borderWidth: Float, val primary: Color, val outline: Color, val mark: Color, val background: Color)
+    private class CheckBoxState(visual: CheckBoxVisual) {
+        var visual by observable(visual)
+        var checkedBox: DivView? = null
+        var defaultBox: DivView? = null
+        var canvas: CanvasView? = null
+
+        fun refresh() {
+            val current = visual
+            checkedBox?.attr {
+                size(current.size, current.size)
+                borderRadius(current.radius)
+                backgroundColor(current.primary)
+                border(Border(current.borderWidth, BorderStyle.SOLID, current.primary))
+            }
+            defaultBox?.attr {
+                size(current.size, current.size)
+                borderRadius(current.radius)
+                backgroundColor(current.background)
+                border(Border(current.borderWidth, BorderStyle.SOLID, current.outline))
+            }
+            canvas?.let { node ->
+                node.attr { size(current.size, current.size) }
+                node.setFrameToRenderView(node.flexNode.layoutFrame)
+            }
+        }
+    }
+    private val checkBoxStates = mutableMapOf<Int, CheckBoxState>()
+    fun remove(tag: Int) { checkBoxStates.remove(tag) }
     /**
      * Apply text-field-specific properties to an InputView.
      * Handles value/placeholder/variant and two-way binding.
@@ -40,15 +73,13 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
         view.attr {
             props["text"]?.let { text(it.toString()) }
             props["placeholder"]?.let { placeholder(it.toString()) }
-            props["placeholderColor"]?.let { placeholderColor(toColor(it)) }
+            props["placeholderColor"]?.let { placeholderColor(A2UIRenderValues.themedColor(it, props)) }
             props["fontSize"]?.let { fontSize(toFloat(it)) }
-            props["color"]?.let { color(toColor(it)) }
-            props["fontWeight"]?.let {
-                when (it.toString().lowercase()) {
-                    "bold", "700" -> fontWeightBold()
-                    else -> {} // normal is default
-                }
-            }
+            props["color"]?.let { color(A2UIRenderValues.themedColor(it, props)) }
+            "fontWeight" with A2UIRenderValues.fontWeight(props["fontWeight"] ?: A2UIRenderValues.theme(props).typography("input")["fontWeight"])
+            "fontFamily" with ((props["fontFamily"] ?: A2UIRenderValues.theme(props).typography("input")["fontFamily"])?.toString() ?: "")
+            "lineHeight" with toFloat(props["lineHeight"] ?: A2UIRenderValues.theme(props).typography("input")["lineHeight"])
+            "letterSpacing" with toFloat(props["letterSpacing"] ?: A2UIRenderValues.theme(props).typography("input")["letterSpacing"])
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -90,7 +121,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
                 }
                 if (autoFocus) autofocus(true)
             }
-            props["tintColor"]?.let { tintColor(toColor(it)) }
+            props["tintColor"]?.let { tintColor(A2UIRenderValues.themedColor(it, props)) }
         }
 
         // Register two-way binding: store binding path and register event
@@ -106,15 +137,13 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
         view.attr {
             props["text"]?.let { text(it.toString()) }
             props["placeholder"]?.let { placeholder(it.toString()) }
-            props["placeholderColor"]?.let { placeholderColor(toColor(it)) }
+            props["placeholderColor"]?.let { placeholderColor(A2UIRenderValues.themedColor(it, props)) }
             props["fontSize"]?.let { fontSize(toFloat(it)) }
-            props["color"]?.let { color(toColor(it)) }
-            props["fontWeight"]?.let {
-                when (it.toString().lowercase()) {
-                    "bold", "700" -> fontWeightBold()
-                    else -> {} // normal is default
-                }
-            }
+            props["color"]?.let { color(A2UIRenderValues.themedColor(it, props)) }
+            "fontWeight" with A2UIRenderValues.fontWeight(props["fontWeight"] ?: A2UIRenderValues.theme(props).typography("input")["fontWeight"])
+            "fontFamily" with ((props["fontFamily"] ?: A2UIRenderValues.theme(props).typography("input")["fontFamily"])?.toString() ?: "")
+            "lineHeight" with toFloat(props["lineHeight"] ?: A2UIRenderValues.theme(props).typography("input")["lineHeight"])
+            "letterSpacing" with toFloat(props["letterSpacing"] ?: A2UIRenderValues.theme(props).typography("input")["letterSpacing"])
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -150,7 +179,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
                 }
                 if (autoFocus) autofocus(true)
             }
-            props["tintColor"]?.let { tintColor(toColor(it)) }
+            props["tintColor"]?.let { tintColor(A2UIRenderValues.themedColor(it, props)) }
         }
 
         // Register two-way binding: store binding path and register event
@@ -192,21 +221,14 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
         view.attr {
             // Normalize value from [min, max] to [0, 1]
             val normalizedProgress = if (max > min) (value - min) / (max - min) else 0f
-            currentProgress(normalizedProgress.coerceIn(0f, 1f))
-
-            // Color customization
-            props["progressColor"]?.let { progressColor(toColor(it)) }
-            props["trackColor"]?.let { trackColor(toColor(it)) }
-            props["thumbColor"]?.let { thumbColor(toColor(it)) }
-
-            // Track thickness
-            props["trackThickness"]?.let { trackThickness(toFloat(it)) }
-
-            // Thumb size
-            props["thumbSize"]?.let {
-                val size = toFloat(it)
-                thumbSize(Size(size, size))
-            }
+            if ("value" in props) currentProgress(normalizedProgress.coerceIn(0f, 1f))
+            val resolver = A2UIRenderValues.theme(props)
+            progressColor(A2UIRenderValues.themedColor(props["progressColor"] ?: "brand_primary", props))
+            trackColor(A2UIRenderValues.themedColor(props["trackColor"] ?: "slider_track", props))
+            thumbColor(A2UIRenderValues.themedColor(props["thumbColor"] ?: "slider_thumb", props))
+            trackThickness(toFloat(props["trackThickness"] ?: resolver.shape("slider_track_thickness")))
+            val size = toFloat(props["thumbSize"] ?: resolver.shape("slider_thumb_size"))
+            thumbSize(Size(size, size))
         }
 
         // Register two-way binding: store binding path and register event
@@ -218,7 +240,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
      * Also registers two-way binding if a binding path is provided.
      *
      * Since A2UI protocol doesn't provide image URLs for checkbox states,
-     * we use checkedViewCreator/defaultViewCreator with unicode characters (☑/☐).
+     * state creators draw the box and check mark with theme-controlled geometry.
      */
     fun applyCheckBoxProps(view: CheckBoxView, props: Map<String, Any?>) {
         val checked = when (val v = props["checked"]) {
@@ -229,52 +251,62 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
         }
 
         val tag = registry.getTag(view)
-        val firstApply = tag != null && !checkBoxCreatorRegistered.contains(tag)
-
-        if (firstApply) {
-            // First-time setup: register glyph creators with theme-derived colors.
-            // Incremental updates (updateDataModel diff) only carry `checked` and must
-            // not re-run this block, otherwise the captured primaryColor would fall
-            // back to the default #00BFFF (theme color would be lost after every diff).
-            val primaryColorHex = props["__primaryColor"] as? String ?: "#00BFFF"
-            val primaryColor = toColor(primaryColorHex)
-            checkBoxCreatorRegistered.add(tag!!)
-
-            view.attr {
-                checked(checked)
-
-                // Provide unicode-based view creators for visual display
+        val resolver = A2UIRenderValues.theme(props)
+        val visual = CheckBoxVisual(
+            toFloat(props["checkBoxSize"] ?: resolver.shape("check_box_size")),
+            toFloat(props["checkBoxCornerRadius"] ?: resolver.shape("check_box_corner_radius")),
+            toFloat(props["checkBoxBorderWidth"] ?: resolver.shape("check_box_border_width")),
+            A2UIRenderValues.themedColor(props["checkedColor"] ?: "brand_primary", props),
+            A2UIRenderValues.themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
+            A2UIRenderValues.themedColor(props["checkMarkColor"] ?: "button_primary_title", props),
+            A2UIRenderValues.themedColor(props["checkBoxBackgroundColor"] ?: "input_bg", props),
+        )
+        val previous = tag?.let { checkBoxStates[it] }
+        val state = previous ?: CheckBoxState(visual)
+        state.visual = visual
+        if (tag != null) checkBoxStates[tag] = state
+        view.attr {
+            if ("checked" in props) checked(checked)
+            if (previous == null) {
                 checkedViewCreator {
-                    RichText {
+                    View {
+                        state.checkedBox = this
                         attr {
-                            flex(1f)
-                            text("☑")
-                            fontSize(20f)
-                            textAlignCenter()
-                            color(primaryColor)
+                            size(state.visual.size, state.visual.size)
+                            allCenter()
+                            borderRadius(state.visual.radius)
+                            backgroundColor(state.visual.primary)
+                            border(Border(state.visual.borderWidth, BorderStyle.SOLID, state.visual.primary))
+                            touchEnable(false)
+                        }
+                        Canvas({ state.canvas = this; attr { size(state.visual.size, state.visual.size); touchEnable(false) } }) { context, width, height ->
+                            context.beginPath()
+                            context.strokeStyle(state.visual.mark)
+                            context.lineWidth((state.visual.size * 0.12f).coerceAtLeast(state.visual.borderWidth))
+                            context.lineCapRound()
+                            context.moveTo(width * 0.22f, height * 0.51f)
+                            context.lineTo(width * 0.43f, height * 0.72f)
+                            context.lineTo(width * 0.78f, height * 0.28f)
+                            context.stroke()
                         }
                     }
                 }
                 defaultViewCreator {
-                    RichText {
+                    View {
+                        state.defaultBox = this
                         attr {
-                            flex(1f)
-                            text("□")
-                            fontSize(20f)
-                            textAlignCenter()
-                            color(Color(0xFF757575.toInt()))
+                            size(state.visual.size, state.visual.size)
+                            borderRadius(state.visual.radius)
+                            backgroundColor(state.visual.background)
+                            border(Border(state.visual.borderWidth, BorderStyle.SOLID, state.visual.outline))
+                            touchEnable(false)
                         }
                     }
                 }
             }
-        } else {
-            // Incremental update: only sync the checked state, keep the previously
-            // registered creators (and their captured theme color) intact.
-            view.attr {
-                checked(checked)
-            }
         }
 
+        state.refresh()
         // Register two-way binding: store binding path and register event.
         // Reuse the `tag` captured above (may be null if the view hasn't been mounted yet;
         // in that case binding registration is skipped, matching the previous behavior).
@@ -286,6 +318,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
      * Handles ISO 8601 value parsing, enableDate/enableTime flags, and native picker trigger.
      */
     fun applyDateTimeInputProps(view: DateTimeInputView, props: Map<String, Any?>) {
+        view.applyVisualProps(props)
         // Set enableDate/enableTime flags via public methods
         props["enableDate"]?.let {
             view.setEnableDate(when (it) {

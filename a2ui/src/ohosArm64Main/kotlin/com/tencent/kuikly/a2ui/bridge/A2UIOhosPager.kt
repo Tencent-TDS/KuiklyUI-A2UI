@@ -68,6 +68,18 @@ open class A2UIOhosPager : Pager() {
         initA2UI(pagerId)
     }
 
+    override fun onReceivePagerEvent(pagerEvent: String, eventData: JSONObject) {
+        super.onReceivePagerEvent(pagerEvent, eventData)
+        val method = when (pagerEvent) {
+            "a2ui_setTheme" -> A2UIKotlinMethod.SET_THEME
+            "a2ui_clearTheme" -> A2UIKotlinMethod.CLEAR_THEME
+            "a2ui_setDefaultTheme" -> A2UIKotlinMethod.SET_DEFAULT_THEME
+            "a2ui_setColorMode" -> A2UIKotlinMethod.SET_COLOR_MODE
+            else -> return
+        }
+        A2UIBridgeManager.callKotlinMethod(method, pagerId, eventData.opt("data"), null)
+    }
+
     /**
      * Initialize the A2UI bridge system.
      *
@@ -159,6 +171,14 @@ open class A2UIOhosPager : Pager() {
             // OHOS-only: route A2UI-extended methodIds through the Module bus.
             // ------------------------------------------------------------------
             when (methodId) {
+                A2UINativeMethod.FIRE_FATAL_EXCEPTION -> {
+                    val instanceId = arg0 as? String ?: return null
+                    return try {
+                        BridgeManager.callModuleMethod(instanceId, "A2UIBridgeModule", "themeError", arg1, null, 0)
+                    } catch (_: Throwable) {
+                        null
+                    }
+                }
                 A2UINativeMethod.SHOW_DATE_TIME_PICKER -> {
                     // arg0=instanceId, arg1=tag(Int), arg2=configJson(String)
                     val instanceId = arg0 as? String ?: return null

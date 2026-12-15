@@ -3,9 +3,9 @@
   "$id": "kuikly_a2ui_catalog_v1_0.json",
   "protocolVersion": "1.0",
   "title": "Kuikly Extended A2UI Basic Catalog (v1.0)",
-  "description": "Materialized official A2UI 1.0 basic catalog with optional Kuikly styles, merged closed text-style leaves, and registered custom Icon names and sizes. Includes SDK built-in Chart and Table components.",
+  "description": "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with only optional Kuikly styles and merged closed text-style leaves. Includes SDK built-in Chart and Table components.",
   "catalogId": "kuikly_a2ui_catalog_v1_0.json",
-  "instructions": "For layout, use the Row and Column components to organize other components.\n\n## Catalog Guidelines\n\n1. String Concatenation & Formatting: A2UI does not support binary operators like '+' or formatting symbols. To concatenate strings or dynamically inject data bindings into text, you must use the catalog function `formatString(value)` where the value string contains placeholders formatted as `${expression}`:\n   formatString(\"Hello ${/user/name}\")\n\n2. Strict Hierarchy: You must strictly adhere to the requested component nesting and hierarchy. If the prompt specifies that a component is 'inside' or 'contained in' another component, you MUST place it as a child of that specific component, not as a sibling or in a different container.\n\n3. Validation Checks: When components support validation checks, specify any custom error messages directly as the 'message' inside the check. Do NOT create separate text-display components to display validation errors.\n\n## Examples\n\nExample 1: Dynamic text form\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Column\",\n          \"children\": [\"repField\", \"valueField\"]\n        },\n        {\n          \"id\": \"repField\",\n          \"component\": \"TextField\",\n          \"label\": \"Representative\",\n          \"value\": {\"@path\": \"/form/rep\"},\n          \"placeholder\": \"Enter name\"\n        },\n        {\n          \"id\": \"valueField\",\n          \"component\": \"TextField\",\n          \"label\": \"Deal Value\",\n          \"value\": {\"@path\": \"/form/value\"},\n          \"placeholder\": \"0.00\",\n          \"variant\": \"number\",\n          \"@checks\": [\n            {\n              \"condition\": {\n                \"@call\": \"required\",\n                \"args\": {\"value\": {\"@path\": \"/form/value\"}}\n              },\n              \"message\": \"Deal value is required.\"\n            }\n          ]\n        }\n      ],\n      \"dataModel\": {\n        \"form\": {\n          \"rep\": \"John Doe\",\n          \"value\": 1500.00\n        }\n      }\n    }\n  }\n]\n```\n\nExample 2: Dynamic list with templates\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Card\",\n          \"child\": \"breedList\"\n        },\n        {\n          \"id\": \"breedList\",\n          \"component\": \"List\",\n          \"children\": {\n            \"path\": \"/breeds\",\n            \"componentId\": \"breedTemplate\"\n          },\n          \"direction\": \"horizontal\"\n        },\n        {\n          \"id\": \"breedTemplate\",\n          \"component\": \"Image\",\n          \"url\": {\"@path\": \"url\"}\n        }\n      ],\n      \"dataModel\": {\n        \"breeds\": [\n          {\n            \"url\": \"https://example.com/poodle.jpg\"\n          },\n          {\n            \"url\": \"https://example.com/lab.jpg\"\n          }\n        ]\n      }\n    }\n  }\n]\n```",
+  "instructions": "For layout, use the Row and Column components to organize other components.\n\n## Catalog Guidelines\n\n1. String Concatenation & Formatting: A2UI does not support binary operators like '+' or formatting symbols. To concatenate strings or dynamically inject data bindings into text, you must use the catalog function `formatString(value)` where the value string contains placeholders formatted as `${expression}`:\n   formatString(\"Hello ${/user/name}\")\n\n2. Strict Hierarchy: You must strictly adhere to the requested component nesting and hierarchy. If the prompt specifies that a component is 'inside' or 'contained in' another component, you MUST place it as a child of that specific component, not as a sibling or in a different container.\n\n3. Validation Checks: When components support validation checks, specify any custom error messages directly as the 'message' inside the check. Do NOT create separate text-display components to display validation errors.\n\n## Examples\n\nExample 1: Dynamic text form\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Column\",\n          \"children\": [\"repField\", \"valueField\"]\n        },\n        {\n          \"id\": \"repField\",\n          \"component\": \"TextField\",\n          \"label\": \"Representative\",\n          \"value\": {\"@path\": \"/form/rep\"},\n          \"placeholder\": \"Enter name\"\n        },\n        {\n          \"id\": \"valueField\",\n          \"component\": \"TextField\",\n          \"label\": \"Deal Value\",\n          \"value\": {\"@path\": \"/form/value\"},\n          \"placeholder\": \"0.00\",\n          \"variant\": \"number\",\n          \"@checks\": [\n            {\n              \"condition\": {\n                \"@call\": \"required\",\n                \"args\": {\"value\": {\"@path\": \"/form/value\"}}\n              },\n              \"message\": \"Deal value is required.\"\n            }\n          ]\n        }\n      ],\n      \"dataModel\": {\n        \"form\": {\n          \"rep\": \"John Doe\",\n          \"value\": 1500.00\n        }\n      }\n    }\n  }\n]\n```\n\nExample 2: Dynamic list with templates\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Card\",\n          \"child\": \"breedList\"\n        },\n        {\n          \"id\": \"breedList\",\n          \"component\": \"List\",\n          \"children\": {\n            \"path\": \"/breeds\",\n            \"componentId\": \"breedTemplate\"\n          },\n          \"direction\": \"horizontal\"\n        },\n        {\n          \"id\": \"breedTemplate\",\n          \"component\": \"Image\",\n          \"url\": {\"@path\": \"url\"}\n        }\n      ],\n      \"dataModel\": {\n        \"breeds\": [\n          {\n            \"url\": \"https://example.com/poodle.jpg\"\n          },\n          {\n            \"url\": \"https://example.com/lab.jpg\"\n          }\n        ]\n      }\n    }\n  }\n]\n```\n\nTheme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration.",
   "components": {
     "Text": {
       "type": "object",
@@ -99,7 +99,68 @@
           "description": "The name of the icon to display.",
           "oneOf": [
             {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "accountCircle",
+                "add",
+                "arrowBack",
+                "arrowForward",
+                "attachFile",
+                "calendarToday",
+                "call",
+                "camera",
+                "check",
+                "close",
+                "delete",
+                "download",
+                "edit",
+                "event",
+                "error",
+                "fastForward",
+                "favorite",
+                "favoriteOff",
+                "folder",
+                "help",
+                "home",
+                "info",
+                "locationOn",
+                "lock",
+                "lockOpen",
+                "mail",
+                "menu",
+                "moreVert",
+                "moreHoriz",
+                "notificationsOff",
+                "notifications",
+                "pause",
+                "payment",
+                "person",
+                "phone",
+                "photo",
+                "play",
+                "print",
+                "refresh",
+                "rewind",
+                "search",
+                "send",
+                "settings",
+                "share",
+                "shoppingCart",
+                "skipNext",
+                "skipPrevious",
+                "star",
+                "starHalf",
+                "starOff",
+                "stop",
+                "upload",
+                "visibility",
+                "visibilityOff",
+                "volumeDown",
+                "volumeMute",
+                "volumeOff",
+                "volumeUp",
+                "warning"
+              ]
             },
             {
               "type": "object",
@@ -123,10 +184,6 @@
         },
         "styles": {
           "$ref": "#/$defs/KuiklyCommonStyles"
-        },
-        "size": {
-          "type": "number",
-          "minimum": 0
         }
       },
       "required": [
@@ -809,7 +866,7 @@
     },
     "Chart": {
       "type": "object",
-      "description": "SDK built-in KuiklyChart. Default height: 240 logical units. Binds complete chartData arrays or radar objects using @path. action fires on a data point, slice or radar dimension click. Professional stock and advanced charts are not supported.",
+      "description": "SDK built-in KuiklyChart. Default height: 240 logical units. Chart data has no color fields, including data reached through @path bindings; the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Binds complete chartData arrays or radar objects using @path. action fires on a data point, slice or radar dimension click. Professional stock and advanced charts are not supported.",
       "properties": {
         "component": {
           "const": "Chart"
@@ -1701,59 +1758,53 @@
         },
         "backgroundColor": {
           "type": "string",
-          "pattern": "^#[0-9a-fA-F]{3,8}$",
-          "description": "Background color. Format: CSS hex color code."
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
         },
         "backgroundLinearGradient": {
-          "oneOf": [
-            {
+          "type": "object",
+          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
+          "properties": {
+            "direction": {
               "type": "string",
-              "description": "Kuikly-native shorthand accepted verbatim, e.g. 'linear-gradient(1, #3A6DF0 0.0, #7A3FD8 1.0)'. Direction is an integer: 0=to-top, 1=to-bottom, 2=to-left, 3=to-right."
+              "enum": [
+                "to-top",
+                "to-bottom",
+                "to-left",
+                "to-right",
+                "to-bottom-right"
+              ]
             },
-            {
-              "type": "object",
-              "description": "Structured form. Converted to the shorthand above by A2UIComponentMapper.gradientMapToCssString(). Overrides backgroundColor when set.",
-              "properties": {
-                "direction": {
-                  "type": "string",
-                  "enum": [
-                    "to-top",
-                    "to-bottom",
-                    "to-left",
-                    "to-right",
-                    "to-bottom-right"
-                  ]
-                },
-                "colorStops": {
-                  "type": "array",
-                  "minItems": 2,
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "color": {
-                        "type": "string"
-                      },
-                      "stop": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      }
-                    },
-                    "required": [
-                      "color",
-                      "stop"
-                    ],
-                    "additionalProperties": false
+            "colorStops": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+                  },
+                  "stop": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
                   }
-                }
-              },
-              "required": [
-                "direction",
-                "colorStops"
-              ],
-              "additionalProperties": false
+                },
+                "required": [
+                  "color",
+                  "stop"
+                ],
+                "additionalProperties": false
+              }
             }
-          ]
+          },
+          "required": [
+            "direction",
+            "colorStops"
+          ],
+          "additionalProperties": false
         },
         "borderRadius": {
           "type": "number",
@@ -1765,7 +1816,8 @@
         },
         "borderColor": {
           "type": "string",
-          "pattern": "^#[0-9a-fA-F]{3,8}$"
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
         },
         "borderStyle": {
           "type": "string",
@@ -1797,44 +1849,37 @@
           "type": "integer"
         },
         "boxShadow": {
-          "oneOf": [
-            {
-              "type": "string",
-              "description": "KR-native shorthand: 'offsetX offsetY radius color [fill]', e.g. '0 2 8 #33000000 0'. All values in dp; fill=1 produces an inner shadow."
+          "type": "object",
+          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
+          "properties": {
+            "offsetX": {
+              "type": "number",
+              "default": 0
             },
-            {
-              "type": "object",
-              "description": "Structured form. Converted to the shorthand above by A2UIComponentMapper.boxShadowMapToCssString().",
-              "properties": {
-                "offsetX": {
-                  "type": "number",
-                  "default": 0
-                },
-                "offsetY": {
-                  "type": "number",
-                  "default": 0
-                },
-                "radius": {
-                  "type": "number",
-                  "minimum": 0,
-                  "default": 0
-                },
-                "color": {
-                  "type": "string",
-                  "description": "CSS hex (#RRGGBB / #AARRGGBB) or decimal ARGB."
-                },
-                "fill": {
-                  "type": "boolean",
-                  "default": false,
-                  "description": "true => inner shadow, false => outer drop shadow."
-                }
-              },
-              "required": [
-                "color"
-              ],
-              "additionalProperties": false
+            "offsetY": {
+              "type": "number",
+              "default": 0
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false,
+              "description": "true => inner shadow, false => outer drop shadow."
             }
-          ]
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
         },
         "transform": {
           "oneOf": [
@@ -2013,6 +2058,43 @@
         },
         "right": {
           "type": "number"
+        },
+        "border": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+) (?:solid|dotted|dashed) [a-z][a-z0-9_]*$",
+              "description": "Width in dp/pt, line style and color token, e.g. '1 solid button_gray_border'."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "dotted",
+                    "dashed"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+                }
+              },
+              "required": [
+                "width",
+                "style",
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          ]
         }
       },
       "additionalProperties": false
@@ -2107,59 +2189,53 @@
         },
         "backgroundColor": {
           "type": "string",
-          "pattern": "^#[0-9a-fA-F]{3,8}$",
-          "description": "Background color. Format: CSS hex color code."
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
         },
         "backgroundLinearGradient": {
-          "oneOf": [
-            {
+          "type": "object",
+          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
+          "properties": {
+            "direction": {
               "type": "string",
-              "description": "Kuikly-native shorthand accepted verbatim, e.g. 'linear-gradient(1, #3A6DF0 0.0, #7A3FD8 1.0)'. Direction is an integer: 0=to-top, 1=to-bottom, 2=to-left, 3=to-right."
+              "enum": [
+                "to-top",
+                "to-bottom",
+                "to-left",
+                "to-right",
+                "to-bottom-right"
+              ]
             },
-            {
-              "type": "object",
-              "description": "Structured form. Converted to the shorthand above by A2UIComponentMapper.gradientMapToCssString(). Overrides backgroundColor when set.",
-              "properties": {
-                "direction": {
-                  "type": "string",
-                  "enum": [
-                    "to-top",
-                    "to-bottom",
-                    "to-left",
-                    "to-right",
-                    "to-bottom-right"
-                  ]
-                },
-                "colorStops": {
-                  "type": "array",
-                  "minItems": 2,
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "color": {
-                        "type": "string"
-                      },
-                      "stop": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      }
-                    },
-                    "required": [
-                      "color",
-                      "stop"
-                    ],
-                    "additionalProperties": false
+            "colorStops": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "properties": {
+                  "color": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]*$",
+                    "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+                  },
+                  "stop": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
                   }
-                }
-              },
-              "required": [
-                "direction",
-                "colorStops"
-              ],
-              "additionalProperties": false
+                },
+                "required": [
+                  "color",
+                  "stop"
+                ],
+                "additionalProperties": false
+              }
             }
-          ]
+          },
+          "required": [
+            "direction",
+            "colorStops"
+          ],
+          "additionalProperties": false
         },
         "borderRadius": {
           "type": "number",
@@ -2171,7 +2247,8 @@
         },
         "borderColor": {
           "type": "string",
-          "pattern": "^#[0-9a-fA-F]{3,8}$"
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
         },
         "borderStyle": {
           "type": "string",
@@ -2203,44 +2280,37 @@
           "type": "integer"
         },
         "boxShadow": {
-          "oneOf": [
-            {
-              "type": "string",
-              "description": "KR-native shorthand: 'offsetX offsetY radius color [fill]', e.g. '0 2 8 #33000000 0'. All values in dp; fill=1 produces an inner shadow."
+          "type": "object",
+          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
+          "properties": {
+            "offsetX": {
+              "type": "number",
+              "default": 0
             },
-            {
-              "type": "object",
-              "description": "Structured form. Converted to the shorthand above by A2UIComponentMapper.boxShadowMapToCssString().",
-              "properties": {
-                "offsetX": {
-                  "type": "number",
-                  "default": 0
-                },
-                "offsetY": {
-                  "type": "number",
-                  "default": 0
-                },
-                "radius": {
-                  "type": "number",
-                  "minimum": 0,
-                  "default": 0
-                },
-                "color": {
-                  "type": "string",
-                  "description": "CSS hex (#RRGGBB / #AARRGGBB) or decimal ARGB."
-                },
-                "fill": {
-                  "type": "boolean",
-                  "default": false,
-                  "description": "true => inner shadow, false => outer drop shadow."
-                }
-              },
-              "required": [
-                "color"
-              ],
-              "additionalProperties": false
+            "offsetY": {
+              "type": "number",
+              "default": 0
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+            },
+            "fill": {
+              "type": "boolean",
+              "default": false,
+              "description": "true => inner shadow, false => outer drop shadow."
             }
-          ]
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
         },
         "transform": {
           "oneOf": [
@@ -2420,6 +2490,43 @@
         "right": {
           "type": "number"
         },
+        "border": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+) (?:solid|dotted|dashed) [a-z][a-z0-9_]*$",
+              "description": "Width in dp/pt, line style and color token, e.g. '1 solid button_gray_border'."
+            },
+            {
+              "type": "object",
+              "properties": {
+                "width": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "style": {
+                  "type": "string",
+                  "enum": [
+                    "solid",
+                    "dotted",
+                    "dashed"
+                  ]
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+                }
+              },
+              "required": [
+                "width",
+                "style",
+                "color"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
         "fontSize": {
           "type": "number",
           "minimum": 1,
@@ -2427,8 +2534,8 @@
         },
         "color": {
           "type": "string",
-          "pattern": "^#[0-9a-fA-F]{3,8}$",
-          "description": "Text color. Format: CSS hex color code."
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
         },
         "fontWeight": {
           "type": "string",
@@ -2507,7 +2614,8 @@
             },
             "color": {
               "type": "string",
-              "pattern": "^#[0-9a-fA-F]{3,8}$"
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
             }
           },
           "required": [
@@ -2521,11 +2629,6 @@
       },
       "additionalProperties": false
     },
-    "ChartColor": {
-      "type": "string",
-      "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "description": "#RRGGBB or #AARRGGBB, matching Kuikly colors."
-    },
     "ChartSlice": {
       "type": "object",
       "properties": {
@@ -2538,9 +2641,6 @@
         "value": {
           "type": "number",
           "minimum": 0
-        },
-        "color": {
-          "$ref": "#/$defs/ChartColor"
         }
       },
       "required": [
@@ -2563,9 +2663,6 @@
         },
         "y": {
           "type": "number"
-        },
-        "color": {
-          "$ref": "#/$defs/ChartColor"
         }
       },
       "required": [
@@ -2588,9 +2685,6 @@
           "items": {
             "$ref": "#/$defs/ChartPoint"
           }
-        },
-        "color": {
-          "$ref": "#/$defs/ChartColor"
         }
       },
       "required": [
@@ -2633,9 +2727,6 @@
             "minimum": 0
           },
           "description": "Values follow dimensions order and must have the same length; runtime ignores mismatched series. Values above maxValue are clamped when drawn."
-        },
-        "color": {
-          "$ref": "#/$defs/ChartColor"
         }
       },
       "required": [
@@ -2755,10 +2846,6 @@
       },
       "additionalProperties": false
     },
-    "TableColor": {
-      "type": "string",
-      "pattern": "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
-    },
     "TableColumn": {
       "type": "object",
       "properties": {
@@ -2854,12 +2941,6 @@
         "emptyCellText": {
           "type": "string",
           "default": "—"
-        },
-        "headerBackgroundColor": {
-          "$ref": "#/$defs/TableColor"
-        },
-        "stripeColor": {
-          "$ref": "#/$defs/TableColor"
         }
       },
       "additionalProperties": false

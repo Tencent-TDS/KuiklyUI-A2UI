@@ -66,10 +66,9 @@ internal object A2UIGoldenReplay {
             override fun onError(error: A2UIParseError) { errors += error.message }
             override fun onStreamEnd() { ended = true }
         })
-        if (case.protocolVersion == "1.0" || case.protocolVersion == "v1.0") {
-            parser.protocolAdapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
-            parser.protocolAdapter.strictV10 = true
-        }
+        require(case.protocolVersion == "1.0") { "Golden corpus only supports A2UI 1.0: ${case.id}" }
+        parser.protocolAdapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
+        parser.protocolAdapter.strictV10 = true
         if (case.stream.length <= chunkSize) {
             parser.feed(case.stream)
         } else {

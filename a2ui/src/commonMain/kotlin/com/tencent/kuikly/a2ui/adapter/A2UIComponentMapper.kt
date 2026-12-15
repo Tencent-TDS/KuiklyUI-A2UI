@@ -15,11 +15,14 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
+
 /**
- * Maps standard A2UI v0.9 protocol component names and properties
+ * Maps A2UI 1.0 basic catalog component names and properties
  * to Kuikly internal component names and properties.
  *
- * Standard A2UI 0.9 components (18 total):
+ * Basic catalog components:
  * - Text, Image, Icon, Video, AudioPlayer
  * - Row, Column, List, Card
  * - Tabs, Modal, Divider, Button
@@ -27,37 +30,15 @@ package com.tencent.kuikly.a2ui.adapter
  */
 object A2UIComponentMapper {
 
-    // -------------------------------------------------------------------
-    // Protocol-version-agnostic key readers
-    //
-    // v0.9 uses bare mixin keys (`path`, `call`), v1.0 prefixes them with
-    // `@` (`@path`, `@call`). The Mapper itself is stateless and does not
-    // know the current wire-protocol version, so every binding-shape
-    // detection inside this file must go through these two helpers —
-    // never read the raw string literal `"path"` / `"call"` directly.
-    //
-    // Semantics:
-    //   * `@`-prefixed key wins over the bare key when both are present
-    //     (per v1.0 spec §4.2 "mixin precedence").
-    //   * `@@`-escaped literals (e.g. a user-level map that intentionally
-    //     carries a `"@path"` property as its own data) are handled by
-    //     the Adapter before any map reaches the Mapper, so the Mapper
-    //     does not need to unescape here.
-    //
-    // Strict-mode rejection of bare `path` / `call` under v1.0 payloads
-    // is the Adapter's responsibility (see A2UIProtocolAdapter
-    // #validateV10Payload); the Mapper always stays lenient so the same
-    // code path can be reused by both v0.9 and v1.0.
-    // -------------------------------------------------------------------
     internal fun readBindingPath(map: Map<*, *>): String? =
-        (map["@path"] as? String) ?: (map["path"] as? String)
+        map["@path"] as? String
 
     internal fun readBindingCall(map: Map<*, *>): String? =
-        (map["@call"] as? String) ?: (map["call"] as? String)
+        map["@call"] as? String
 
     /**
-     * True when [map] looks like a binding shape — i.e. carries either
-     * `path` / `@path` or `call` / `@call`. Preferred over inlining the
+     * True when [map] carries an `@path` binding or `@call` expression.
+     * Preferred over inlining the
      * two-key check at call sites to keep binding-shape detection
      * canonical across the codebase.
      */
@@ -94,7 +75,7 @@ object A2UIComponentMapper {
      */
 
     /**
-     * Map standard A2UI 0.9 component name to Kuikly internal view name.
+     * Map an A2UI basic catalog component name to a Kuikly internal view name.
      * For unknown component names (custom components), returns the original name
      * so that createDSLView can create an A2UICustomComponentView.
      *
@@ -148,7 +129,7 @@ object A2UIComponentMapper {
     }
 
     /**
-     * Map standard A2UI 0.9 property name to Kuikly internal property name
+     * Map an A2UI basic catalog property to a Kuikly internal property
      * for a given component type.
      * @return Pair of (kuiklyPropName, convertedValue) or null if the prop should be skipped.
      */
@@ -246,13 +227,12 @@ object A2UIComponentMapper {
         "overflow" to "overflow"
     )
 
-    // region ---- Kuikly `styles` extension (kuikly_a2ui_catalog.json) ----
+    // region ---- Kuikly `styles` extension ----
 
     /**
      * Whitelist of common style keys accepted inside `styles` on every A2UI component.
-     * Sourced from `kuikly_components_catalog.json → $defs.KRCommonProps`, minus fields
-     * whose semantics are owned by the A2UI protocol layer (`id`, `action`,
-     * `accessibility`, `touchEnable`).
+     * Matches Kuikly common view properties, excluding fields owned by the
+     * A2UI protocol layer and native event routing.
      */
     private val COMMON_STYLE_KEYS = setOf(
         // sizing
@@ -276,8 +256,8 @@ object A2UIComponentMapper {
 
     /**
      * Whitelist of text-only style keys accepted inside `styles`, in addition to the
-     * common set. Sourced from `kuikly_components_catalog.json → components.KRRichTextView`,
-     * minus content fields (`text`, `component`).
+     * common set. Matches Kuikly rich text styling properties, excluding content
+     * fields (`text`, `component`).
      *
      * Per the current design only `Text` opts in — `Icon` intentionally does NOT accept
      * text styles because in image-mode (registry non-empty) it renders as `KRImageView`
@@ -325,22 +305,22 @@ object A2UIComponentMapper {
         val out = mutableListOf<Pair<String, Any?>>()
         for ((key, rawValue) in styles) {
             if (rawValue == null) continue
-            val allowed = key in COMMON_STYLE_KEYS || (allowText && key in TEXT_STYLE_KEYS)
+            val customTextColor = componentName == "MyA2UIView" && key == "color"
+            val allowed = key in COMMON_STYLE_KEYS || (allowText && key in TEXT_STYLE_KEYS) || customTextColor
             if (!allowed) continue
 
             val prepared: Any? = when (rawValue) {
                 is Map<*, *> -> {
                     // Detect data-binding shapes and lift them into A2UIValue so that
                     // callers' resolveValue()/resolveValueWithScope() can dereference.
-                    // Accept both v0.9 bare keys (`path`, `call`) and v1.0
-                    // `@`-prefixed keys (`@path`, `@call`) via the helpers.
+                    // Read @path and @call through the canonical helpers.
                     val hasPath = readBindingPath(rawValue) != null
                     val hasCall = readBindingCall(rawValue) != null
                     when {
                         hasPath || hasCall -> resolveTextValue(rawValue)
                         // Structured backgroundLinearGradient →  CSS linear-gradient string
                         // expected by KRCSSBackgroundDrawable.parseBackgroundImage().
-                        // Input shape (per kuikly_a2ui_catalog.json):
+                        // Kuikly gradient extension input shape:
                         //   { "direction": "to-bottom" | "to-top" | "to-right" | "to-left",
                         //     "colorStops": [ {"color": "#RRGGBB", "stop": 0.0..1.0 }, ... ] }
                         // Output shape:  "linear-gradient(<dir_int>, <color1> <stop1>, ...)"
@@ -373,7 +353,7 @@ object A2UIComponentMapper {
                 else -> rawValue
             }
             if (prepared != null) {
-                out += key to prepared
+                out += (if (customTextColor) "textColor" else key) to prepared
             }
         }
         return out
@@ -677,48 +657,19 @@ object A2UIComponentMapper {
         return "__variant" to variant
     }
 
-    /**
-     * Get font size for a text variant.
-     * Per implementation guide: base font size = 16dp
-     * h1: 2.5x=40, h2: 2x=32, h3: 1.75x=28, h4: 1.5x=24, h5: 1.25x=20
-     * caption: 0.8x=13, body: 1x=16
-     */
-    fun getVariantFontSize(variant: String): Float {
-        return when (variant) {
-            "h1" -> 40f
-            "h2" -> 32f
-            "h3" -> 28f
-            "h4" -> 24f
-            "h5" -> 20f
-            "caption" -> 13f
-            "body" -> 16f
-            else -> 16f
-        }
+    private fun themeTypographyRole(variant: String): String = when (val role = variant.lowercase()) {
+        "h1", "h2", "h3", "h4", "h5", "caption", "body" -> role
+        else -> "body"
     }
 
-    /**
-     * Get font weight for a text variant.
-     * Headings (h1-h5) use bold weight.
-     */
-    fun getVariantFontWeight(variant: String): String? {
-        return when (variant) {
-            "h1", "h2", "h3", "h4", "h5" -> "bold"
-            else -> null
-        }
-    }
+    fun getVariantFontSize(variant: String, resolver: A2UIThemeResolver = A2UITheme.globalResolver): Float =
+        (resolver.typography(themeTypographyRole(variant))["fontSize"] as Number).toFloat()
 
-    /**
-     * Get text color for a text variant.
-     * Per guide: caption uses muted/lighter color, others inherit.
-     * Leaf components should never hardcode colors unless explicitly instructed.
-     * We use a default dark color for readability.
-     */
-    fun getVariantColor(variant: String): String {
-        return when (variant) {
-            "caption" -> "#666666"
-            else -> "#1A1A1A"
-        }
-    }
+    fun getVariantFontWeight(variant: String, resolver: A2UIThemeResolver = A2UITheme.globalResolver): String? =
+        resolver.typography(themeTypographyRole(variant))["fontWeight"] as? String
+
+    fun getVariantColor(variant: String, resolver: A2UIThemeResolver = A2UITheme.globalResolver): String =
+        resolver.typography(themeTypographyRole(variant))["color"] as String
 
     // ---- Image component property mapping ----
 
@@ -1095,14 +1046,13 @@ object A2UIComponentMapper {
         if (value is String) return A2UIValue.Literal(value)
         if (value is Number) return A2UIValue.Literal(value)
         if (value is Map<*, *>) {
-            // Data binding: {"path":"/key"} (v0.9) or {"@path":"/key"} (v1.0)
+            // Data binding: {"@path":"/key"}.
             val path = readBindingPath(value)
             if (path != null) {
                 val isAbsolute = path.startsWith("/")
                 return A2UIValue.PathBinding(path, isAbsolute)
             }
-            // Function call: {"call":"formatDate","args":{...}} (v0.9)
-            //            or {"@call":"formatDate","args":{...}} (v1.0)
+            // Function call: {"@call":"formatDate","args":{...}}.
             val call = readBindingCall(value)
             if (call != null) {
                 return A2UIValue.FunctionCall(value)

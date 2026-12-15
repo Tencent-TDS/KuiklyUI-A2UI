@@ -1,0 +1,104 @@
+{
+  "name": "openUrl · Row 多按钮",
+  "description": "三个按钮打开不同链接。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-url-2",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-url-2",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "row"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "##### 常用链接",
+            "variant": "body"
+          },
+          {
+            "id": "row",
+            "component": "Row",
+            "children": [
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "justify": "spaceAround"
+          },
+          {
+            "id": "b1",
+            "component": "Button",
+            "child": "b1_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "https://github.com/"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "b1_lbl",
+            "component": "Text",
+            "text": "GitHub"
+          },
+          {
+            "id": "b2",
+            "component": "Button",
+            "child": "b2_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "https://a2ui.org/"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "b2_lbl",
+            "component": "Text",
+            "text": "官网"
+          },
+          {
+            "id": "b3",
+            "component": "Button",
+            "child": "b3_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "https://a2ui.org/specification/v0_9/"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "b3_lbl",
+            "component": "Text",
+            "text": "文档"
+          }
+        ]
+      }
+    }
+  ]
+}

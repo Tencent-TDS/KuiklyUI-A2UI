@@ -99,6 +99,30 @@ interface A2UISurfaceViewListener {
     fun onOpenUrl(url: String) {}
 }
 
+object A2UITheme {
+    var onError: (String) -> Unit = { android.util.Log.e("A2UITheme", it) }
+
+    @JvmStatic
+    fun setDefaultTheme(designTokensJson: String) = dispatch(A2UIKotlinMethod.SET_DEFAULT_THEME, designTokensJson)
+
+    @JvmStatic
+    fun setColorMode(mode: String) {
+        require(mode == "light" || mode == "dark") { "Color mode must be 'light' or 'dark'" }
+        dispatch(A2UIKotlinMethod.SET_COLOR_MODE, mode)
+    }
+
+    private fun dispatch(method: Int, payload: String) {
+        KuiklyRenderCoreContextScheduler.scheduleTask {
+            try {
+                com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(method, null, payload, null)
+            } catch (error: Exception) {
+                val message = error.message ?: "Invalid theme"
+                android.os.Handler(android.os.Looper.getMainLooper()).post { onError(message) }
+            }
+        }
+    }
+}
+
 /**
  * Android A2UI Surface View.
  * This is the main entry point for embedding A2UI rendered content in an Android application.
@@ -120,11 +144,11 @@ interface A2UISurfaceViewListener {
  * val surfaceView = A2UISurfaceView(context)
  * surfaceView.init()
  * // Feed A2UI envelope messages one by one, aligned with the A2UI protocol
- * // stream unit (each envelope is a JSON object with exactly one of
+ * // stream unit (each surface-update envelope has exactly one of
  * // createSurface / updateComponents / updateDataModel / deleteSurface).
- * surfaceView.writeStream("""{"version":"v0.9","createSurface":{...}}""")
- * surfaceView.writeStream("""{"version":"v0.9","updateComponents":{...}}""")
- * surfaceView.writeStream("""{"version":"v0.9","updateDataModel":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","createSurface":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","updateComponents":{...}}""")
+ * surfaceView.writeStream("""{"version":"1.0","updateDataModel":{...}}""")
  * surfaceView.finishStream()
  * ```
  *
@@ -132,7 +156,7 @@ interface A2UISurfaceViewListener {
  * array. If your source data comes packaged as a JSON array (e.g. demo assets
  * that bundle multiple envelopes into a single file), the caller is responsible
  * for unpacking the array and feeding each envelope object individually via
- * [writeStream]. See [A2UI Protocol v0.9 §Envelope message structure].
+ * [writeStream]. See [A2UI Protocol 1.0 §Envelope message structure].
  */
 @SuppressLint("ViewConstructor")
 class A2UISurfaceView @JvmOverloads constructor(
@@ -247,7 +271,7 @@ class A2UISurfaceView @JvmOverloads constructor(
          *  - When `invokeMode = "async"` (void only), the handler runs on the
          *    Android main thread and its return value is ignored.
          *
-         * Reserved names (the 14 built-in A2UI v0.9 functions) cannot be
+         * Reserved names (built-in A2UI 1.0 functions) cannot be
          * overridden and will be silently ignored by the Kotlin registry.
          *
          * @param name        Function name as it appears in the A2UI catalog
@@ -745,6 +769,40 @@ class A2UISurfaceView @JvmOverloads constructor(
 
     // region A2UI public API
 
+    private val pendingThemeCommands = mutableListOf<Pair<Int, String?>>()
+
+    fun setTheme(designTokensJson: String) {
+        org.json.JSONObject(designTokensJson)
+        if (coreEntry == null) {
+            pendingThemeCommands.add(A2UIKotlinMethod.SET_THEME to designTokensJson)
+        } else {
+            dispatchThemeEvent(A2UIKotlinMethod.SET_THEME, designTokensJson)
+        }
+    }
+
+    fun clearTheme() {
+        if (coreEntry == null) {
+            pendingThemeCommands.clear()
+            pendingThemeCommands.add(A2UIKotlinMethod.CLEAR_THEME to null)
+        } else {
+            dispatchThemeEvent(A2UIKotlinMethod.CLEAR_THEME, null)
+        }
+    }
+
+    fun setColorMode(mode: String) = A2UITheme.setColorMode(mode)
+
+    private fun dispatchThemeEvent(method: Int, payload: String?) {
+        val entry = coreEntry ?: return
+        KuiklyRenderCoreContextScheduler.scheduleTask {
+            if (coreEntry !== entry) return@scheduleTask
+            try {
+                entry.callKotlinMethod(method, instanceId, payload, null)
+            } catch (error: Exception) {
+                mainHandler.post { surfaceListener?.onError(error.message ?: "Invalid theme") }
+            }
+        }
+    }
+
     private fun dispatchCatalogEvent(method: Int, payload: String) {
         val entry = coreEntry ?: return
         KuiklyRenderCoreContextScheduler.scheduleTask {
@@ -819,10 +877,15 @@ class A2UISurfaceView @JvmOverloads constructor(
         // (e.g. Modal/KRModalView) can size their Kuikly flex frame to the whole screen
         // rather than the self-sizing card. The surface itself stays content-driven.
         val effectiveConfig = injectDeviceSize(configJson)
+        val initialThemeCommands = pendingThemeCommands.toList()
+        pendingThemeCommands.clear()
 
         // Initialize the Kotlin A2UI instance on context thread
         KuiklyRenderCoreContextScheduler.scheduleTask {
             entry.callKotlinMethod(A2UIKotlinMethod.INIT, instanceId, effectiveConfig, null)
+            for ((method, payload) in initialThemeCommands) {
+                entry.callKotlinMethod(method, instanceId, payload, null)
+            }
             for (binding in catalogViewBindings.values) {
                 entry.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG_VIEW, instanceId, binding, null)
             }
@@ -894,20 +957,21 @@ class A2UISurfaceView @JvmOverloads constructor(
     /**
      * Feed one A2UI envelope message into the surface's message stream.
      *
-     * ### Contract (aligned with A2UI protocol v0.9 §Envelope message structure)
+     * ### Contract (aligned with A2UI protocol 1.0 §Envelope message structure)
      * A2UI's server-to-client channel is defined as **a stream of JSON objects**,
-     * where each object is a single envelope containing exactly one of:
-     * `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+     * where each object is a single envelope. Surface-update envelopes contain
+     * one of `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+     * RPC envelopes use `callRendererFunction` or `agentFunctionResponse`.
      *
      * The recommended way to call this method is once per protocol message:
      * ```
-     * surfaceView.writeStream("""{"version":"v0.9","createSurface":{...}}""")
-     * surfaceView.writeStream("""{"version":"v0.9","updateComponents":{...}}""")
-     * surfaceView.writeStream("""{"version":"v0.9","updateDataModel":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","createSurface":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","updateComponents":{...}}""")
+     * surfaceView.writeStream("""{"version":"1.0","updateDataModel":{...}}""")
      * ```
      *
      * ### Accepted input
-     * - A single, complete envelope object as a JSON string (e.g. `{"version":"v0.9","createSurface":{...}}`).
+     * - A single, complete envelope object as a JSON string (e.g. `{"version":"1.0","createSurface":{...}}`).
      * - A JSONL / newline-delimited concatenation of envelope objects (also permitted
      *   by the protocol as a valid transport framing) — the underlying parser will
      *   split them by top-level `{ ... }` boundaries.
@@ -933,7 +997,7 @@ class A2UISurfaceView @JvmOverloads constructor(
      */
     fun writeStream(chunk: String) {
         ensureInitialized()
-        // Reject non-protocol JSON-array wrapping. Per A2UI v0.9, server-to-client
+        // Reject non-protocol JSON-array wrapping. Per A2UI 1.0, server-to-client
         // is a stream of JSON objects; an outer array is not part of the protocol.
         // The caller (demo / integration layer) must unpack such arrays and feed
         // each envelope object individually.
@@ -1233,6 +1297,7 @@ class A2UISurfaceView @JvmOverloads constructor(
                         // Fatal exception from Core - log it
                         val message = arg1 as? String ?: "unknown"
                         println("[A2UI] FATAL: $message")
+                        mainHandler.post { surfaceListener?.onError(message) }
                     }
                     A2UINativeMethod.CALL_TDF_MODULE_METHOD -> {
                         // TDF module method calls - not yet supported in A2UI demo

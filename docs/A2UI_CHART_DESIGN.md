@@ -103,7 +103,7 @@ KuiklyChart 接收 `() -> ObservableList<T>`。适配器拥有响应式数据列
 - 动画适配后公开产物验证通过：Android SDK 全量 221 个单测及交互演示编译、iOS ARM64 与 Simulator ARM64 Debug framework 编译链接、OHOS ARM64 SDK shared library 编译链接。OHOS 使用已安装 Gradle 8.0 与 Kotlin 2.0.21-KBA-010，复用已有 DevEco sysroot 配置，未改 wrapper 或修补系统工具链；Android/iOS 使用 Kotlin 2.1.21。Core 实际解析保持 2.30.0。
 - Chart 8 个严格离线测试、现有 53 个 schema self-test、生成链路 13 个 Python 回归通过。真实 Core 回放覆盖动画帧调度、重复数据不重播、数据变化一次重播、清空和移除后旧帧回调失效；默认值现已改为入场与数据更新重播均开启。未重新接受 Golden 基线。
 - 三端产物依赖及上述 SDK 链接不再阻塞；真机视觉、点击命中区域和 release 体积仍需验证，未宣称设备渲染或应用打包验收通过。
-- Python 脚本全量回归存在一个历史缺失 fixture：`androidAppForTest/src/main/assets/v0_9/a2ui_examples/04_weather-current.json`。本次不补造该文件或放宽测试。
+- 上述 Python 全量回归记录曾包含一个历史归档 fixture 缺失，不能据此推导当前 1.0 样本覆盖率；本项目当前仅支持 A2UI 1.0，验证应使用现行样本与契约，不补造旧输入或放宽测试。
 - 共享演示页面为 `A2UIChartDemoPager`，路由 `A2UIChartDemo`；Android Kuikly Page 主菜单的“内置 Chart 图表”入口展示七类图表，提供动画开关、更新数据和清空数据按钮。演示显式开启入场及更新重播；SDK 缺省同样开启，业务无需注册。
 
 ## 8. 动画契约与适配（2026-12-04）

@@ -136,6 +136,13 @@ class A2UIDSLBridge(
      *  Parameters: dataModelJson (full snapshot), changedKey (the key that changed) */
     var onDataModelChanged: ((dataModelJson: String, changedKey: String) -> Unit)? = null
 
+    var onError: ((String) -> Unit)? = null
+
+    private var pendingTheme: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver? = null
+    private var themeListener: (() -> Unit)? = null
+    private var themeRefreshTask: (() -> Unit)? = null
+    private var unsubscribePlatformTheme: (() -> Unit)? = null
+
     /** Whether the bridge has been initialized */
     private var isInitialized = false
 
@@ -452,6 +459,92 @@ class A2UIDSLBridge(
         }
 
         isInitialized = true
+        val initialTheme = pendingTheme?.overrideSnapshot()
+        pendingTheme = null
+        if (initialTheme != null) {
+            setTheme(com.tencent.kuikly.a2ui.rpc.A2UIRpcJson.stringify(initialTheme) ?: error("Unable to encode theme overrides"))
+        } else {
+            applyTheme(emptyList())
+        }
+        val refreshTask: () -> Unit = {
+            try {
+                refreshTheme()
+            } catch (error: Throwable) {
+                println("[A2UI-DSL] Theme listener failed: ${error.message}")
+            }
+        }
+        themeRefreshTask = refreshTask
+        val listener: () -> Unit = {
+            if (isInitialized) {
+                try {
+                    com.tencent.kuikly.a2ui.bridge.scheduleA2UIThemeTask(activeHost.hostPagerId, refreshTask)
+                } catch (error: Throwable) {
+                    println("[A2UI-DSL] Theme scheduling failed: ${error.message}")
+                }
+            }
+        }
+        themeListener = listener
+        com.tencent.kuikly.a2ui.theme.A2UITheme.addListener(listener)
+        unsubscribePlatformTheme = com.tencent.kuikly.a2ui.bridge.subscribeA2UIPlatformTheme(
+            activeHost.hostPagerId, instanceId,
+        ) { message -> reportThemeError(message) }
+    }
+
+    fun setTheme(designTokensJson: String) {
+        if (!isInitialized) {
+            val resolver = pendingTheme ?: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
+            resolver.patch(designTokensJson)
+            pendingTheme = resolver
+            return
+        }
+        applyTheme(protocolAdapter?.setTheme(designTokensJson) ?: emptyList())
+    }
+
+    fun clearTheme() {
+        pendingTheme = null
+        if (!isInitialized) return
+        applyTheme(protocolAdapter?.clearTheme() ?: emptyList())
+    }
+
+    internal fun themeOverridesJson(): String? =
+        com.tencent.kuikly.a2ui.rpc.A2UIRpcJson.stringify(protocolAdapter?.theme?.overrideSnapshot() ?: pendingTheme?.overrideSnapshot())
+
+    fun refreshTheme() {
+        if (!isInitialized) return
+        val previousPageId = BridgeManager.currentPageId
+        try {
+            BridgeManager.currentPageId = host?.hostPagerId ?: instanceId
+            applyTheme(protocolAdapter?.refreshTheme() ?: emptyList())
+        } catch (error: Exception) {
+            reportThemeError(error.message ?: "Unable to refresh theme")
+        } finally {
+            BridgeManager.currentPageId = previousPageId
+        }
+    }
+
+    private fun applyTheme(messages: List<A2UIMessage>) {
+        val activeHost = host ?: return
+        val previousPageId = BridgeManager.currentPageId
+        try {
+            BridgeManager.currentPageId = activeHost.hostPagerId
+            activeHost.rootContainer.attr {
+                backgroundColor(com.tencent.kuikly.core.base.Color.TRANSPARENT)
+            }
+            messages.forEach(::handleMessage)
+            applier?.performLayout()
+            if (nativeBridge != null) {
+                nativeBridge.toNative(A2UINativeMethod.FLUSH_UI_TASKS, instanceId, null, null, null, null, null)
+            } else {
+                PagerManager.getPager(activeHost.hostPagerId)?.syncFlushUI()
+            }
+        } finally {
+            BridgeManager.currentPageId = previousPageId
+        }
+    }
+
+    internal fun reportThemeError(message: String) {
+        val callback = onError
+        if (callback != null) callback(message) else throw IllegalArgumentException(message)
     }
 
     /**
@@ -692,7 +785,8 @@ class A2UIDSLBridge(
         // result back through `A2UIBridgeManager.callKotlinMethod(PICKER_RESULT, …)`
         // — in Kuikly-page-embedded mode there is no `A2UISurfaceView` to
         // dispatch the result through. Native-page handlers ignore this field.
-        val configJson = "{\"tag\":$tag,\"enableDate\":$enableDate,\"enableTime\":$enableTime,\"value\":\"$currentValue\",\"label\":\"$label\",\"dslInstanceId\":\"$instanceId\"$minPart$maxPart}"
+        val colorMode = com.tencent.kuikly.a2ui.theme.A2UITheme.mode
+        val configJson = "{\"tag\":$tag,\"enableDate\":$enableDate,\"enableTime\":$enableTime,\"value\":\"$currentValue\",\"label\":\"$label\",\"dslInstanceId\":\"$instanceId\",\"colorMode\":\"$colorMode\"$minPart$maxPart}"
         if (externalHost == null) {
             // Native-page: send through the per-surface NativeBridge.
             // `A2UISurfaceView.callNative(SHOW_DATE_TIME_PICKER, …)` on each
@@ -761,7 +855,18 @@ class A2UIDSLBridge(
      * Destroy the bridge and release all resources.
      */
     fun destroy() {
-        if (!isInitialized) return
+        val wasInitialized = isInitialized
+        isInitialized = false
+        unsubscribePlatformTheme?.invoke()
+        unsubscribePlatformTheme = null
+        themeListener?.let { com.tencent.kuikly.a2ui.theme.A2UITheme.removeListener(it) }
+        themeListener = null
+        themeRefreshTask?.let {
+            com.tencent.kuikly.a2ui.bridge.cancelA2UIThemeTask(host?.hostPagerId ?: instanceId, it)
+        }
+        themeRefreshTask = null
+        pendingTheme = null
+        if (!wasInitialized) return
 
         applier?.destroy()
         streamParser?.reset()

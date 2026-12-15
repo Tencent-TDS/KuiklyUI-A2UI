@@ -24,19 +24,13 @@ import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
  * Progressive JSON stream parser for A2UI protocol messages.
  * Supports incremental parsing of chunked JSON data arriving over a stream.
  *
- * Supports two message formats:
- * 1. Standard A2UI protocol (v0.9, v0.9.1 and v1.0):
- *    `[{"version":"v0.9","createSurface":{...}}, {"version":"v0.9","updateComponents":{...}}, ...]`
- *    or, for v1.0:
- *    `[{"version":"1.0","createSurface":{...}}, {"version":"1.0","callRendererFunction":{...}}, ...]`
- * 2. Legacy internal format:
- *    `[{"type":"createSurface",...}, {"type":"createComponent",...}, ...]`
+ * Supports A2UI 1.0 wire envelopes and the internal renderer IR:
+ * 1. `[{"version":"1.0","createSurface":{...}}, {"version":"1.0","callRendererFunction":{...}}, ...]`
+ * 2. `[{"type":"createSurface",...}, {"type":"createComponent",...}, ...]`
  *
- * The format is auto-detected from the first message. Standard messages are
- * converted to internal format via [A2UIProtocolAdapter]; the adapter in turn
- * resolves the wire-protocol version (v0.9 vs v1.0) from the first envelope's
- * `"version"` field and routes subsequent envelopes through the matching
- * version-specific converter.
+ * The format is auto-detected from the first message. Wire envelopes are
+ * converted through [A2UIProtocolAdapter], which requires `"version":"1.0"`
+ * on every envelope. Internal IR is not a wire protocol.
  *
  * Messages are emitted as soon as they are fully parsed, enabling
  * progressive/incremental rendering.
@@ -53,13 +47,10 @@ class A2UIStreamParser(
     private var messageStartIndex = -1
     private var streamStarted = false
 
-    /** Protocol adapter for standard v0.9 format */
+    /** Protocol adapter for A2UI 1.0 wire envelopes. */
     val protocolAdapter = A2UIProtocolAdapter(catalogs)
 
-    /** Whether we've detected the message format */
-    private var formatDetected = false
-
-    /** Whether the stream uses standard v0.9 format */
+    /** Whether the latest message is a wire envelope rather than renderer IR. */
     private var isStandardFormat = false
 
     /**
@@ -113,7 +104,6 @@ class A2UIStreamParser(
         escaped = false
         messageStartIndex = -1
         streamStarted = false
-        formatDetected = false
         isStandardFormat = false
     }
 
@@ -167,32 +157,12 @@ class A2UIStreamParser(
         try {
             val map = parseJsonObject(jsonStr)
             if (map != null) {
-                // Auto-detect format from first message
-                if (!formatDetected) {
-                    formatDetected = true
-                    // Standard A2UI envelope keys recognised across v0.9 and v1.0.
-                    //   * v0.9:  createSurface, updateComponents, updateDataModel
-                    //   * v1.0:  all of the above PLUS the four bidirectional
-                    //            RPC envelopes (callRendererFunction /
-                    //            rendererFunctionResponse / callAgentFunction /
-                    //            agentFunctionResponse) and the explicit
-                    //            `version` field that v1.0 streams are REQUIRED
-                    //            to carry on the first envelope.
-                    // Any payload that is neither a standard envelope nor
-                    // carries a `type` field falls back to the legacy internal
-                    // parser path below.
-                    isStandardFormat = map.containsKey("version") ||
-                            map.containsKey("createSurface") ||
-                            map.containsKey("updateComponents") ||
-                            map.containsKey("updateDataModel") ||
-                            map.containsKey("callRendererFunction") ||
-                            map.containsKey("rendererFunctionResponse") ||
-                            map.containsKey("callAgentFunction") ||
-                            map.containsKey("agentFunctionResponse")
-                }
+                isStandardFormat = !map.containsKey("type") || map.containsKey("version") ||
+                    map.keys.any { it in setOf("createSurface", "deleteSurface", "updateComponents", "updateDataModel",
+                        "callRendererFunction", "rendererFunctionResponse", "callAgentFunction", "agentFunctionResponse") }
 
                 if (isStandardFormat) {
-                    // Standard A2UI v0.9 protocol - convert via adapter
+                    // Convert validated A2UI 1.0 envelopes to renderer IR.
                     val messages = protocolAdapter.convertMessage(map)
                     for (message in messages) {
                         listener?.onMessageParsed(message)

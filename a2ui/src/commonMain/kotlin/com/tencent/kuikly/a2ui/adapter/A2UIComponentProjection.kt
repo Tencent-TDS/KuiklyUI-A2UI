@@ -67,9 +67,13 @@ internal class A2UIComponentProjection(
     internal var currentCatalogId: String?
         get() = model.catalogId
         set(value) { model.catalogId = value }
+    internal val theme get() = model.theme
     internal var primaryColor: String
-        get() = model.primaryColor
-        set(value) { model.primaryColor = value }
+        get() = theme.color("brand_primary")
+        set(value) {
+            val color = if (value.startsWith("#")) value else theme.resolveColor(value)
+            theme.patch("""{"colors":{"brand_primary":{"light":"$color","dark":"$color"}}}""")
+        }
     internal var sendDataModel: Boolean
         get() = model.sendDataModel
         set(value) { model.sendDataModel = value }
@@ -124,7 +128,6 @@ internal class A2UIComponentProjection(
     internal fun unescapeAtKeysDeep(value: Any?) = decoder.unescapeAtKeysDeep(value)
     internal fun extractDataPaths(value: Any?) = values.paths(value)
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
-        if (_protocolVersion != A2UIProtocolVersion.V1_0) return null
         val explicit = readMixinKey(map, "catalogId")
         return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
     }
@@ -137,12 +140,10 @@ internal class A2UIComponentProjection(
                 com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) != null)
 
     internal fun resolveViewName(componentType: String, componentId: String): String {
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
-            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType)?.let { return it.viewName }
-            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
-            require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
-        }
+        val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
+        com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType)?.let { return it.viewName }
+        com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
+        require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
         return if (componentType == "TextField") A2UIComponentMapper.mapTextFieldViewName(componentVariantCache[componentId])
         else if (KuiklyComponentMapper.isKuiklyComponent(componentType)) KuiklyComponentMapper.mapComponentName(componentType)
         else A2UIComponentMapper.mapComponentName(componentType)
@@ -167,11 +168,8 @@ internal class A2UIComponentProjection(
     internal fun evaluateChecksForComponent(id: String): ValidationResult {
         val rules = pendingProperties?.checks?.get(id)?.rules ?: reactive.checksFor(id)
         for (rule in rules) {
-            val rawMessage = rule["message"] as? String
-            val message = rawMessage ?: run {
-                if (_protocolVersion == A2UIProtocolVersion.V1_0) decoder.reportBareKeyUnderV10("checks.message[missing]")
-                "Validation failed"
-            }
+            val message = rule["message"] as? String
+                ?: throw IllegalArgumentException("@checks rule requires a message string")
             if (!values.check(rule["condition"], context())) {
                 val name = (rule["condition"] as? Map<*, *>)?.let { readCallKey(it) }
                 return ValidationResult.failure(message, name)
@@ -324,7 +322,7 @@ internal class A2UIComponentProjection(
                                 viewName = "KRRichTextView",
                                 props = mapOf(
                                     "text" to icon,
-                                    "color" to if (isSelected) primaryColor else "#999999"
+                                    "color" to theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_border")
                                 )
                             ))
                         } else {
@@ -333,20 +331,14 @@ internal class A2UIComponentProjection(
                                 surfaceId = currentSurfaceId,
                                 tag = chipTag,
                                 viewName = "KRView",
-                                props = if (isSelected) mapOf(
-                                    "backgroundColor" to primaryColor,
-                                    "border" to normalizeHexInShorthand("0 solid #00000000")
-                                ) else mapOf(
-                                    "backgroundColor" to "#FFFFFF",
-                                    "border" to normalizeHexInShorthand("1 solid #CCCCCC")
-                                )
+                                props = buildChoiceChipProps(isSelected).filterKeys { it == "backgroundColor" || it == "border" || it == "__theme" }
                             ))
                             messages.add(A2UIMessage(
                                 type = A2UIMessageType.UPDATE_COMPONENT,
                                 surfaceId = currentSurfaceId,
                                 tag = chipTag + 1,
                                 viewName = "KRRichTextView",
-                                props = mapOf("color" to if (isSelected) "#FFFFFF" else "#333333")
+                                props = buildChoiceChipTextProps("", isSelected).filterKeys { it != "text" }
                             ))
                         }
                     }
@@ -390,24 +382,24 @@ internal class A2UIComponentProjection(
                 // path-bound style values (e.g. `styles.color = {path: "/theme/color"}`)
                 // refresh in place.
                 if (propKey == "styles" && propValue is Map<*, *>) {
-                    @Suppress("UNCHECKED_CAST")
-                    for ((sk, sv) in A2UIComponentMapper.expandStyles(componentType, propValue as Map<String, Any?>)) {
-                        updatedProps[sk] = resolveValue(sv, compId)
+                    for ((sk, sv) in expandThemeStyles(componentType, propValue, compId)) {
+                        updatedProps[sk] = sv
                     }
-                    clearDefaultsIfGradient(updatedProps)
+                    clearThemeDefaultsIfGradient(updatedProps, propValue, originalDef)
                     continue
                 }
                 val mapped = A2UIComponentMapper.mapProp(componentType, propKey, propValue)
                 if (mapped != null) {
                     val (mappedKey, mappedValue) = mapped
                     if (mappedKey.isNotEmpty()) {
-                        val resolved = resolveValue(mappedValue, compId)
-                        updatedProps[mappedKey] = if (_protocolVersion == A2UIProtocolVersion.V1_0 && mappedKey == "text") resolved?.toString().orEmpty() else resolved
+                        val resolved = resolveThemeProperty(mappedKey, mappedValue, compId)
+                        updatedProps[mappedKey] = if (mappedKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }
 
             if (updatedProps.isNotEmpty()) {
+                finalizeThemeProps(updatedProps)
                 messages.add(A2UIMessage(
                     type = A2UIMessageType.UPDATE_COMPONENT,
                     surfaceId = currentSurfaceId,
@@ -447,7 +439,8 @@ internal class A2UIComponentProjection(
                 if (btnTag != null) {
                     val disabled = errorMessage != null
                     val visualProps = mapOf<String, Any?>(
-                        "opacity" to if (disabled) 0.4f else 1.0f,
+                        "opacity" to buttonOpacity(originalDef, disabled, compId),
+                        "__disabled" to disabled,
                         "touchEnable" to if (disabled) 0 else 1
                     )
                     val existingMsg = messages.find { it.tag == btnTag && it.type == A2UIMessageType.UPDATE_COMPONENT }
@@ -496,7 +489,7 @@ internal class A2UIComponentProjection(
                         val existingMsg = messages.find { it.tag == compTag && it.type == A2UIMessageType.UPDATE_COMPONENT }
                         if (existingMsg != null) {
                             val mutableProps = existingMsg.props?.toMutableMap() ?: mutableMapOf()
-                mutableProps["border"] = if (errorMessage != null) normalizeHexInShorthand("1 solid #D32F2F") else normalizeHexInShorthand("1 solid #CCCCCC")
+                mutableProps["border"] = themeBorder(if (errorMessage != null) "function_red" else "input_border")
                             mutableProps.remove("__checkError") // No longer needed
                             val idx = messages.indexOf(existingMsg)
                             messages[idx] = existingMsg.copy(props = mutableProps)
@@ -508,7 +501,7 @@ internal class A2UIComponentProjection(
                             surfaceId = currentSurfaceId,
                             tag = compTag,
                             viewName = viewName,
-                            props = mapOf("border" to if (errorMessage != null) normalizeHexInShorthand("1 solid #D32F2F") else normalizeHexInShorthand("1 solid #CCCCCC"))
+                            props = mapOf("border" to themeBorder(if (errorMessage != null) "function_red" else "input_border"))
                         ))
                     }
                 }
@@ -518,64 +511,6 @@ internal class A2UIComponentProjection(
         return messages
     }
     internal fun handleCreateSurface(data: Map<String, Any?>): List<A2UIMessage> {
-        return when (_protocolVersion) {
-            A2UIProtocolVersion.V0_9, A2UIProtocolVersion.V0_9_1 ->
-                handleCreateSurfaceV09(data)
-            A2UIProtocolVersion.V1_0 ->
-                handleCreateSurfaceV10(data)
-        }
-    }
-
-    /**
-     * v0.9 / v0.9.1 implementation. Unchanged from pre-PR-3 behaviour so
-     * existing payloads render identically.
-     */
-    internal fun handleCreateSurfaceV09(data: Map<String, Any?>): List<A2UIMessage> {
-        val surfaceId = data["surfaceId"] as? String ?: return emptyList()
-        currentSurfaceId = surfaceId
-
-        // Parse sendDataModel flag (default false)
-        sendDataModel = data["sendDataModel"] as? Boolean ?: false
-
-        // Parse theme if provided
-        @Suppress("UNCHECKED_CAST")
-        val theme = data["theme"] as? Map<String, Any?>
-        if (theme != null) {
-            val themeColor = theme["primaryColor"] as? String
-            if (themeColor != null && themeColor.matches(Regex("^#[0-9a-fA-F]{6}$"))) {
-                primaryColor = themeColor
-            }
-        }
-
-        return listOf(A2UIMessage(
-            type = A2UIMessageType.CREATE_SURFACE,
-            surfaceId = surfaceId,
-            config = A2UISurfaceConfig(
-                width = 0f, // Will be set by the platform layer
-                height = 0f,
-                incrementalRender = true
-            )
-        ))
-    }
-
-    /**
-     * v1.0 implementation.
-     *
-     * Changes relative to v0.9:
-     *   1. `theme` is no longer accepted — strict-mode rejection happens
-     *      upstream in [convertMessageV10]; lenient mode silently drops
-     *      it here (NO primaryColor update).
-     *   2. `createSurface` may carry inline `components` and `dataModel`
-     *      fields that are expanded into equivalent updateComponents /
-     *      updateDataModel messages inside the SAME batch, so the surface
-     *      is renderable from a single envelope (per v1.0 spec
-     *      §"Single-envelope surface creation").
-     *   3. `catalogId` is plumbed through [A2UISurfaceConfig] for use by
-     *      the component mapper when resolving per-component `@catalogId`
-     *      overrides (full support lands in PR-8 — this PR just wires the
-     *      data).
-     */
-    internal fun handleCreateSurfaceV10(data: Map<String, Any?>): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: return emptyList()
         val catalogId = data["catalogId"] as? String
         require(currentSurfaceId.isEmpty()) { "INTEGRITY_ERROR: surface '$currentSurfaceId' already exists" }
@@ -633,31 +568,12 @@ internal class A2UIComponentProjection(
         //   readPathKey().
         val path = data["path"] as? String
 
-        // --- v1.0 strict-mode `value`-presence validation -------------
-        // Per `evolution_guide.md` §"updateDataModel tightened" the `value`
-        // field is MANDATORY in v1.0. v0.9 payloads often omitted it and
-        // were silently tolerated; v1.0 strict mode must reject such
-        // envelopes. We check for KEY PRESENCE here, not non-null, because
-        // `value: null` is the explicit v1.0 delete signal and must be
-        // allowed through.
-        if (_protocolVersion == A2UIProtocolVersion.V1_0 && strictV10 &&
-            !data.containsKey("value")
-        ) {
-            println(
-                "[A2UI] error: v1.0 strict: updateDataModel is missing the " +
-                    "required `value` field (path=$path). Reject envelope."
-            )
-            return emptyList()
-        }
+        require(data.containsKey("value")) { "updateDataModel requires value; null explicitly deletes the path" }
 
         // Per A2UI protocol, `value` can be any JSON type (string / number / boolean /
         // array / object). Keep it as Any? here and only narrow to Map where the
         // full-replace semantics require it.
-        // Under v1.0 we additionally apply the `@@xxx` → `@xxx` key-unescape
-        // rule across the entire structure so user-authored dictionaries
-        // that intentionally carry a literal `@`-prefixed key land in the
-        // data model with that literal name intact (per
-        // evolution_guide.md §"Reserved @ prefix"). For v0.9 this is a no-op.
+        // Unescape literal @@-prefixed keys throughout the data model.
         val value: Any? = unescapeAtKeysDeep(data["value"])
         @Suppress("UNCHECKED_CAST")
         val valueAsMap = value as? Map<String, Any?>
@@ -665,10 +581,9 @@ internal class A2UIComponentProjection(
         // v1.0 delete signal: `value: null` at a specific path means
         // "remove this leaf and notify downstream". We detect it here so
         // the UPDATE_DATA emit branch below can propagate the deletion.
-        val isV10DeleteSignal = _protocolVersion == A2UIProtocolVersion.V1_0 &&
-            path != null && data.containsKey("value") && value == null
+        val isDeleteSignal = path != null && value == null
 
-        if (value == null && path == null && !isV10DeleteSignal) return emptyList()
+        if (value == null && path == null && !isDeleteSignal) return emptyList()
 
         // Per protocol: if path is omitted or "/", replace entire data model
         // If path is specified, update at that path
@@ -720,7 +635,7 @@ internal class A2UIComponentProjection(
                 surfaceId = surfaceId,
                 data = mapOf(pathKey to value)
             ))
-        } else if (isV10DeleteSignal) {
+        } else if (isDeleteSignal) {
             val pathKey = path!!.removePrefix("/")
             messages.add(A2UIMessage(
                 type = A2UIMessageType.UPDATE_DATA,
@@ -730,11 +645,7 @@ internal class A2UIComponentProjection(
         }
 
         // Expand ChildList template bindings that depend on changed data
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            messages.addAll(reconcileChildLists(surfaceId, pendingOutput))
-        } else {
-            messages.addAll(expandChildListBindings(surfaceId))
-        }
+        messages.addAll(reconcileChildLists(surfaceId, pendingOutput))
 
         // Re-evaluate bindings that depend on changed keys
         val changedKeys = if (path != null && path != "/") setOf(path.removePrefix("/"))
@@ -784,7 +695,7 @@ internal class A2UIComponentProjection(
                                 viewName = "KRRichTextView",
                                 props = mapOf(
                                     "text" to icon,
-                                    "color" to if (isSelected) primaryColor else "#999999"
+                                    "color" to theme.color(if (isSelected) "choice_selected_bg" else "choice_unselected_border")
                                 )
                             ))
                         } else {
@@ -793,20 +704,14 @@ internal class A2UIComponentProjection(
                                 surfaceId = surfaceId,
                                 tag = chipTag,
                                 viewName = "KRView",
-                                props = if (isSelected) mapOf(
-                                    "backgroundColor" to primaryColor,
-                                    "border" to normalizeHexInShorthand("0 solid #00000000")
-                                ) else mapOf(
-                                    "backgroundColor" to "#FFFFFF",
-                                    "border" to normalizeHexInShorthand("1 solid #CCCCCC")
-                                )
+                                props = buildChoiceChipProps(isSelected).filterKeys { it == "backgroundColor" || it == "border" || it == "__theme" }
                             ))
                             messages.add(A2UIMessage(
                                 type = A2UIMessageType.UPDATE_COMPONENT,
                                 surfaceId = surfaceId,
                                 tag = chipTag + 1,
                                 viewName = "KRRichTextView",
-                                props = mapOf("color" to if (isSelected) "#FFFFFF" else "#333333")
+                                props = buildChoiceChipTextProps("", isSelected).filterKeys { it != "text" }
                             ))
                         }
                     }
@@ -849,17 +754,20 @@ internal class A2UIComponentProjection(
                 if (propKey in skipKeys) continue
                 // Kuikly `styles` extension: re-expand on data-model change.
                 if (propKey == "styles" && propValue is Map<*, *>) {
-                    @Suppress("UNCHECKED_CAST")
-                    for ((sk, sv) in A2UIComponentMapper.expandStyles(componentType, propValue as Map<String, Any?>)) {
-                        updatedProps[sk] = resolveValue(sv, compId)
+                    for ((sk, sv) in expandThemeStyles(componentType, propValue, compId)) {
+                        updatedProps[sk] = sv
                     }
-                    clearDefaultsIfGradient(updatedProps)
+                    clearThemeDefaultsIfGradient(updatedProps, propValue, originalDef)
                     continue
                 }
                 val mapped = A2UIComponentMapper.mapProp(componentType, propKey, propValue)
                 if (mapped != null) {
                     val (mappedKey, mappedValue) = mapped
                     if (mappedKey.isNotEmpty()) {
+                        if (mappedKey == "color" || mappedKey.endsWith("Color", true) || mappedKey in setOf("backgroundLinearGradient", "boxShadow", "textShadow", "border")) {
+                            updatedProps[mappedKey] = resolveThemeProperty(mappedKey, mappedValue, compId)
+                            continue
+                        }
                         when (mappedValue) {
                             is A2UIValue.PathBinding -> {
                                 // Type-safe path binding - resolve from data model
@@ -921,6 +829,7 @@ internal class A2UIComponentProjection(
             }
 
             if (updatedProps.isNotEmpty()) {
+                finalizeThemeProps(updatedProps)
                 messages.add(A2UIMessage(
                     type = A2UIMessageType.UPDATE_COMPONENT,
                     surfaceId = surfaceId,
@@ -978,7 +887,8 @@ internal class A2UIComponentProjection(
                 }
                 val disabled = errorMessage != null
                 val visualProps = mapOf<String, Any?>(
-                    "opacity" to if (disabled) 0.4f else 1.0f,
+                    "opacity" to buttonOpacity(originalDef, disabled, compId),
+                        "__disabled" to disabled,
                     "touchEnable" to if (disabled) 0 else 1
                 )
                 val existingMsg = messages.find { it.tag == tag && it.type == A2UIMessageType.UPDATE_COMPONENT }
@@ -1027,7 +937,7 @@ internal class A2UIComponentProjection(
                 val existingMsg = messages.find { it.tag == tag && it.type == A2UIMessageType.UPDATE_COMPONENT }
                 if (existingMsg != null) {
                     val mutableProps = existingMsg.props?.toMutableMap() ?: mutableMapOf()
-                mutableProps["border"] = if (errorMessage != null) normalizeHexInShorthand("1 solid #D32F2F") else normalizeHexInShorthand("1 solid #CCCCCC")
+                mutableProps["border"] = themeBorder(if (errorMessage != null) "function_red" else "input_border")
                     mutableProps.remove("__checkError")
                     val idx = messages.indexOf(existingMsg)
                     messages[idx] = existingMsg.copy(props = mutableProps)
@@ -1039,7 +949,7 @@ internal class A2UIComponentProjection(
                         viewName = viewName,
                         parentTag = -1,
                         index = -1,
-                props = mapOf("border" to if (errorMessage != null) normalizeHexInShorthand("1 solid #D32F2F") else normalizeHexInShorthand("1 solid #CCCCCC"))
+                props = mapOf("border" to themeBorder(if (errorMessage != null) "function_red" else "input_border"))
                     ))
                 }
             }

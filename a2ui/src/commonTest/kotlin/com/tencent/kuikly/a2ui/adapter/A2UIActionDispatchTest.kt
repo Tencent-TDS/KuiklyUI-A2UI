@@ -346,18 +346,81 @@ class A2UIActionDispatchTest {
     }
 
     @Test
-    fun v09RawShapeStaysStableWhileCallbackUsesV1Envelope() {
-        val adapter = A2UIProtocolAdapter().apply { actionClock = { fixedTime } }
-        adapter.convertMessage(mapOf("version" to "0.9", "createSurface" to mapOf("surfaceId" to "legacy")))
-        adapter.updateDataModelValue("input", "live")
-        adapter.convertMessage(mapOf("version" to "0.9", "updateComponents" to mapOf("surfaceId" to "legacy", "components" to listOf(
-            button(mapOf("event" to mapOf("name" to "legacy-submit", "context" to mapOf("value" to mapOf("path" to "/input"))))),
-            mapOf("id" to "label", "component" to "Text", "text" to "Submit"),
-        ))))
-        val tag = adapter.getActionTags().single()
-        assertEquals("{\"event\":{\"name\":\"legacy-submit\",\"context\":{\"value\":\"live\"}}}", adapter.getActionForTag(tag))
-        assertEquals("legacy", payload(adapter, tag).getString("surfaceId"))
-        assertEquals("legacy-submit", payload(adapter, tag).getString("name"))
+    fun rejectedVersionsCannotRegisterActionsOrReplaceLiveSurface() {
+        for (version in listOf<String?>(null, "0.9", "0.9.1", "2.0", "v1.0", "")) {
+            for (strict in listOf(true, false)) {
+                val adapter = adapter("live", mapOf("input" to "live")).apply { strictV10 = strict }
+                val errors = mutableListOf<Map<String, Any?>>()
+                adapter.onProtocolError = { errors += it }
+                fun envelope(command: String, body: Map<String, Any?>) =
+                    linkedMapOf<String, Any?>(command to body).apply { if (version != null) put("version", version) }
+                assertTrue(adapter.convertMessage(envelope("createSurface", mapOf("surfaceId" to "rejected", "catalogId" to catalog))).isEmpty())
+                assertTrue(adapter.convertMessage(envelope("updateComponents", mapOf("surfaceId" to "live", "components" to listOf(button(event()))))).isEmpty())
+                assertEquals("live", adapter.surfaceId)
+                assertTrue(adapter.getActionTags().isEmpty())
+                assertEquals(2, errors.size)
+                val tag = mount(adapter, event(mapOf("value" to mapOf("@path" to "/input"))))
+                assertEquals("live", payload(adapter, tag).getJSONObject("context").getString("value"))
+            }
+        }
+    }
+
+    @Test
+    fun bareMixinKeysAreRejectedWithoutRegisteringActions() {
+        val invalidDefinitions = listOf(
+            mapOf("text" to mapOf("path" to "/input")),
+            mapOf("text" to mapOf("call" to "formatString", "args" to mapOf("value" to "value"))),
+            mapOf("checks" to listOf(mapOf("condition" to true, "message" to "Valid"))),
+            mapOf("accessibility" to mapOf("description" to "Submit")),
+        )
+        for (strict in listOf(true, false)) {
+            for (invalid in invalidDefinitions) {
+                val adapter = adapter(data = mapOf("input" to "value")).apply { strictV10 = strict }
+                val errors = mutableListOf<Map<String, Any?>>()
+                adapter.onProtocolError = { errors += it }
+                val label = mapOf<String, Any?>("id" to "label", "component" to "Text", "text" to "Submit") + invalid.filterKeys { it == "text" }
+                val extra = invalid.filterKeys { it != "text" }
+                val root = mapOf("id" to "root", "component" to "Column", "children" to listOf("submit__declared"))
+                assertTrue(update(adapter, listOf(root, button(event(), extra), label)).isEmpty())
+                assertTrue(errors.isNotEmpty(), "Bare mixin must be reported: $invalid")
+                assertTrue(adapter.getActionTags().isEmpty())
+            }
+        }
+    }
+
+    @Test
+    fun businessDataAndLiteralFunctionArgumentsDoNotBecomeBareMixins() {
+        val business = mapOf<String, Any?>(
+            "path" to "/business", "call" to "businessCall",
+            "checks" to listOf("businessCheck"), "accessibility" to mapOf("description" to "Business data"),
+        )
+        for (strict in listOf(true, false)) {
+            val adapter = adapter(data = mapOf("business" to business)).apply { strictV10 = strict }
+            assertEquals("form-surface", adapter.surfaceId)
+            val errors = mutableListOf<Map<String, Any?>>()
+            adapter.onProtocolError = { errors += it }
+            var calls = 0
+            adapter.customFunctionInvoker = { name, args, _ ->
+                assertEquals("countOnce", name)
+                calls++
+                JSONObject(args).getString("path")
+            }
+            val tag = mount(adapter, event(mapOf("value" to mapOf(
+                "@call" to "countOnce", "catalogId" to catalog, "args" to mapOf("path" to "/profile"),
+            ))))
+            calls = 0
+            assertEquals("/profile", payload(adapter, tag).getJSONObject("context").getString("value"))
+            assertEquals(1, calls)
+            adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf(
+                "surfaceId" to adapter.surfaceId, "path" to "/business", "value" to business + mapOf("path" to "/updated"),
+            )))
+            val stored = JSONObject(adapter.getDataModelSnapshot()).getJSONObject("business")
+            assertEquals("/updated", stored.getString("path"))
+            assertEquals("businessCall", stored.getString("call"))
+            assertEquals("businessCheck", stored.getJSONArray("checks").optString(0))
+            assertEquals("Business data", stored.getJSONObject("accessibility").getString("description"))
+            assertTrue(errors.isEmpty(), "Business data and literal arguments must not be rejected: $errors")
+        }
     }
 
     @Test

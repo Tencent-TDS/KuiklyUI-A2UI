@@ -14,8 +14,8 @@ export const a2uiUnregisterCatalogView: (bindingJson: string) => void;
 // while `a2uiInvokeAgentFunction` sets up a `napi_threadsafe_function`
 // behind the scenes so the renderer→agent completion callback hops onto
 // the ArkTS main thread automatically. Returns the Kotlin-side
-// requestId, or "" on synchronous dispatch failure (unknown instance,
-// or stream still in v0.9 mode).
+// requestId, or "" on synchronous dispatch failure (for example, an
+// unknown instance).
 export const a2uiRespondToRpc: (instanceId: string, surfaceId: string, requestId: string, resultJson: string) => void;
 export const a2uiFailRpc: (instanceId: string, surfaceId: string, requestId: string, code: string, message: string, detailsJson: string) => void;
 export const a2uiInvokeAgentFunctionWithCatalog: (

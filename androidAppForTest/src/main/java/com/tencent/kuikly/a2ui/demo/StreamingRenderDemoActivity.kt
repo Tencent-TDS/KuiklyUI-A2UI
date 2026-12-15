@@ -42,7 +42,7 @@ import com.tencent.kuikly.a2ui.render.android.A2UISurfaceViewListener
  * Streaming Render Test Activity.
  *
  * Simulates the behavior of an LLM-driven A2UI session: the server emits
- * A2UI v0.9 protocol envelopes (createSurface / updateComponents /
+ * A2UI 1.0 protocol envelopes (createSurface / updateComponents /
  * updateDataModel) in multiple chunks. Each chunk is scheduled on the main
  * thread with a small delay to mimic network streaming, so that the surface
  * is built up and the data model is filled in progressively.
@@ -52,8 +52,8 @@ import com.tencent.kuikly.a2ui.render.android.A2UISurfaceViewListener
  * description, action buttons) so that any layout jitter / flicker during
  * progressive rendering is easy to observe.
  *
- * All messages feed are strict A2UI v0.9 basic-catalog envelopes compliant
- * with `/a2ui/specification/v0_9/catalogs/basic/catalog.json`.
+ * All messages use A2UI 1.0 mixin fields and the Kuikly 1.0 catalog
+ * (`kuikly_a2ui_catalog_v1_0.json`) for component styles.
  */
 class StreamingRenderDemoActivity : AppCompatActivity() {
 
@@ -61,7 +61,7 @@ class StreamingRenderDemoActivity : AppCompatActivity() {
         private const val TAG = "StreamingRenderDemo"
         private const val SURFACE_ID = "streaming-demo-surface"
         private const val CATALOG_ID =
-            "https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json"
+            "kuikly_a2ui_catalog_v1_0.json"
         /** Inter-chunk delay (ms) to make streaming visually observable. */
         private const val CHUNK_INTERVAL_MS = 180L
     }
@@ -282,8 +282,13 @@ class StreamingRenderDemoActivity : AppCompatActivity() {
     }
 
     private fun initSurface() {
-        surfaceView.init("{\"debug\": true}")
+        surfaceView.init(A2UIDemoAssetVersion.config("v1_0"))
         surfaceView.setListener(object : A2UISurfaceViewListener {
+            override fun onError(message: String) {
+                Log.e(TAG, "A2UI 1.0 streaming validation: $message")
+                statusText.text = "流式渲染失败: $message"
+                Toast.makeText(this@StreamingRenderDemoActivity, message, Toast.LENGTH_LONG).show()
+            }
             override fun onAction(surfaceId: String, tag: Int, action: String, params: String?) {
                 Log.d(TAG, "onAction: surfaceId=$surfaceId tag=$tag action=$action params=$params")
                 Toast.makeText(
@@ -481,7 +486,7 @@ class StreamingRenderDemoActivity : AppCompatActivity() {
             val body = mergedComponentsBody.toString().trimEnd(',', '\n', ' ')
             out += """
                 {
-                  "version": "v0.9",
+                  "version": "1.0",
                   "updateComponents": {
                     "surfaceId": "$sid",
                     "components": [
@@ -681,7 +686,7 @@ $body
     // region === Chunk builders ===
 
     /**
-     * Build an ordered list of A2UI v0.9 envelope JSON strings to be streamed
+     * Build an ordered list of A2UI 1.0 envelope JSON strings to be streamed
      * sequentially. The feed is intentionally split into many very-small
      * envelopes so that each step changes only a tiny portion of the UI, to
      * make progressive-rendering jitter easy to observe.
@@ -706,7 +711,8 @@ $body
         // ----- P1: skeleton, 5 small steps -----
         // (1a) root Card + empty main_col
         list += updateComponents(sid, """
-              { "id": "root", "component": "Card", "child": "main_col" },
+              { "id": "root", "component": "Card", "child": "main_col",
+                "styles": { "backgroundColor": "#FFFFFF", "borderRadius": 12 } },
               { "id": "main_col", "component": "Column", "children": [] }
         """)
         // (1b) attach header_section (empty) to main_col
@@ -739,8 +745,8 @@ $body
               {
                 "id": "cover_image",
                 "component": "Image",
-                "url": { "path": "/product/imageUrl" },
-                "description": { "path": "/product/name" },
+                "url": { "@path": "/product/imageUrl" },
+                "description": { "@path": "/product/name" },
                 "fit": "cover",
                 "variant": "largeFeature"
               },
@@ -752,7 +758,7 @@ $body
               {
                 "id": "product_name",
                 "component": "Text",
-                "text": { "path": "/product/name" },
+                "text": { "@path": "/product/name" },
                 "variant": "h3"
               },
               { "id": "header_section", "component": "Column",
@@ -763,7 +769,7 @@ $body
               {
                 "id": "product_subtitle",
                 "component": "Text",
-                "text": { "path": "/product/subtitle" },
+                "text": { "@path": "/product/subtitle" },
                 "variant": "caption"
               },
               { "id": "header_section", "component": "Column",
@@ -782,7 +788,7 @@ $body
               {
                 "id": "stars_text",
                 "component": "Text",
-                "text": { "path": "/product/stars" },
+                "text": { "@path": "/product/stars" },
                 "variant": "body"
               },
               { "id": "rating_row", "component": "Row",
@@ -794,11 +800,10 @@ $body
                 "id": "review_count_text",
                 "component": "Text",
                 "text": {
-                  "call": "formatString",
+                  "@call": "formatString",
                   "args": {
                     "value": "(${'$'}{formatNumber(value: ${'$'}{/product/reviewCount})} ${'$'}{pluralize(value: ${'$'}{/product/reviewCount}, one: 'review', other: 'reviews')})"
-                  },
-                  "returnType": "string"
+                  }
                 },
                 "variant": "caption"
               },
@@ -818,12 +823,11 @@ $body
                 "id": "current_price",
                 "component": "Text",
                 "text": {
-                  "call": "formatCurrency",
+                  "@call": "formatCurrency",
                   "args": {
-                    "value": { "path": "/product/price" },
+                    "value": { "@path": "/product/price" },
                     "currency": "USD"
-                  },
-                  "returnType": "string"
+                  }
                 },
                 "variant": "h2"
               },
@@ -836,12 +840,11 @@ $body
                 "id": "original_price",
                 "component": "Text",
                 "text": {
-                  "call": "formatCurrency",
+                  "@call": "formatCurrency",
                   "args": {
-                    "value": { "path": "/product/originalPrice" },
+                    "value": { "@path": "/product/originalPrice" },
                     "currency": "USD"
-                  },
-                  "returnType": "string"
+                  }
                 },
                 "variant": "caption"
               },
@@ -854,7 +857,7 @@ $body
               {
                 "id": "tag_item_tpl",
                 "component": "Text",
-                "text": { "path": "label" },
+                "text": { "@path": "label" },
                 "variant": "caption"
               },
               {
@@ -881,16 +884,15 @@ $body
                 "id": "review_author",
                 "component": "Text",
                 "text": {
-                  "call": "formatString",
-                  "args": { "value": "${'$'}{author}:" },
-                  "returnType": "string"
+                  "@call": "formatString",
+                  "args": { "value": "${'$'}{author}:" }
                 },
                 "variant": "caption"
               },
               {
                 "id": "review_body",
                 "component": "Text",
-                "text": { "path": "content" },
+                "text": { "@path": "content" },
                 "variant": "body"
               },
               {
@@ -919,7 +921,7 @@ $body
               {
                 "id": "description_text",
                 "component": "Text",
-                "text": { "path": "/product/description" },
+                "text": { "@path": "/product/description" },
                 "variant": "body"
               },
               { "id": "bottom_section", "component": "Column",
@@ -934,18 +936,27 @@ $body
         """)
         // (4f) buy button
         list += updateComponents(sid, """
-              { "id": "buy_btn_label", "component": "Text", "text": "Buy Now" },
+              { "id": "buy_btn_label", "component": "Text", "text": "Buy Now",
+                "styles": { "color": "#FFFFFF" } },
               {
                 "id": "buy_btn",
                 "component": "Button",
                 "child": "buy_btn_label",
                 "variant": "primary",
+                "styles": { "backgroundColor": "#FF6F3C" },
+                "@accessibility": { "label": "Buy product" },
+                "@checks": [
+                  {
+                    "condition": { "@call": "required", "args": { "value": { "@path": "/product/id" } } },
+                    "message": "等待商品数据到达"
+                  }
+                ],
                 "action": {
                   "event": {
                     "name": "buyNow",
                     "context": {
-                      "productId": { "path": "/product/id" },
-                      "price": { "path": "/product/price" }
+                      "productId": { "@path": "/product/id" },
+                      "price": { "@path": "/product/price" }
                     }
                   }
                 }
@@ -960,11 +971,10 @@ $body
                 "id": "fav_btn_label",
                 "component": "Text",
                 "text": {
-                  "call": "formatString",
+                  "@call": "formatString",
                   "args": {
                     "value": "♥ Favorite [${'$'}{/product/isFavorite}]"
-                  },
-                  "returnType": "string"
+                  }
                 }
               },
               {
@@ -976,7 +986,7 @@ $body
                   "event": {
                     "name": "toggleFavorite",
                     "context": {
-                      "productId": { "path": "/product/id" }
+                      "productId": { "@path": "/product/id" }
                     }
                   }
                 }
@@ -1040,7 +1050,7 @@ $body
      */
     private fun updateComponents(sid: String, body: String): String = """
         {
-          "version": "v0.9",
+          "version": "1.0",
           "updateComponents": {
             "surfaceId": "$sid",
             "components": [
@@ -1056,7 +1066,7 @@ $body
      */
     private fun updateDataModelPath(sid: String, path: String, valueJson: String): String = """
         {
-          "version": "v0.9",
+          "version": "1.0",
           "updateDataModel": {
             "surfaceId": "$sid",
             "path": "$path",
@@ -1067,14 +1077,11 @@ $body
 
     private fun chunkCreateSurface(sid: String): String = """
         {
-          "version": "v0.9",
+          "version": "1.0",
           "createSurface": {
             "surfaceId": "$sid",
             "catalogId": "$CATALOG_ID",
-            "theme": {
-              "primaryColor": "#FF6F3C",
-              "agentDisplayName": "StreamingTestAgent"
-            }
+            "dataModel": {}
           }
         }
     """.trimIndent()

@@ -25,15 +25,15 @@ import kotlin.test.assertTrue
 class A2UIInteractionArchitectureTest {
     private fun create(adapter: A2UIProtocolAdapter) {
         adapter.convertMessage(mapOf(
-            "version" to "0.9",
+            "version" to "1.0",
             "createSurface" to mapOf(
-                "surfaceId" to "s", "catalogId" to "catalog.json",
+                "surfaceId" to "s", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
             ),
         ))
     }
 
     private fun components(adapter: A2UIProtocolAdapter, vararg definitions: Map<String, Any?>): List<A2UIMessage> =
-        adapter.convertMessage(mapOf("updateComponents" to mapOf(
+        adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
             "surfaceId" to "s", "components" to definitions.toList(),
         )))
 
@@ -41,13 +41,13 @@ class A2UIInteractionArchitectureTest {
     fun choiceToggleAndFilterKeepModelAndVisualUpdatesSeparate() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
-        adapter.convertMessage(mapOf("updateDataModel" to mapOf(
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf(
             "surfaceId" to "s", "value" to mapOf("selected" to emptyList<String>()),
         )))
         val created = components(adapter,
             mapOf("id" to "root", "component" to "Column", "children" to listOf("picker")),
             mapOf("id" to "picker", "component" to "ChoicePicker", "variant" to "mutuallyExclusive",
-                "value" to mapOf("path" to "/selected"), "filterable" to true,
+                "value" to mapOf("@path" to "/selected"), "filterable" to true,
                 "options" to listOf(mapOf("label" to "Alpha", "value" to "a"),
                     mapOf("label" to "Beta", "value" to "b"))),
         )

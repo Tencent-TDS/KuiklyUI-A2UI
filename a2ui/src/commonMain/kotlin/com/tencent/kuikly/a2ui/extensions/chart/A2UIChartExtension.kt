@@ -11,7 +11,7 @@ internal object A2UIChartExtension {
         name = "Chart",
         viewName = VIEW_NAME,
         defaultProps = mapOf(
-            "height" to 240f,
+            "height" to null,
             "alignSelf" to "stretch",
             "title" to "",
             "chartData" to emptyList<Any?>(),

@@ -27,6 +27,7 @@ import com.tencent.kuikly.core.layout.FlexAlign
 import com.tencent.kuikly.core.reactive.handler.observable
 import com.tencent.kuikly.core.views.Text
 import com.tencent.kuikly.core.views.View
+import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues
 
 /**
  * DateTimeInputView - A2UI DateTimeInput component implementation.
@@ -43,6 +44,20 @@ import com.tencent.kuikly.core.views.View
  * completely independent of the A2UI card's clipping boundaries.
  */
 class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
+
+    private var visualProps: Map<String, Any?> by observable(emptyMap())
+
+    internal fun applyVisualProps(props: Map<String, Any?>) { visualProps = props }
+
+    private fun shape(prop: String, token: String): Float = A2UIRenderValues.toFloat(visualProps[prop] ?: A2UIRenderValues.theme(visualProps).shape(token))
+    private fun color(prop: String, token: String): Color = A2UIRenderValues.themedColor(visualProps[prop] ?: token, visualProps)
+    private fun typography(key: String): Any? = visualProps[key] ?: A2UIRenderValues.theme(visualProps).typography("input")[key]
+    private fun visualBorder(): Border {
+        val shorthand = visualProps["border"]?.toString()?.trim()?.split(Regex("\\s+"))
+        val width = visualProps["borderWidth"] ?: shorthand?.getOrNull(0) ?: A2UIRenderValues.theme(visualProps).shape("text_field_border_width")
+        val color = visualProps["borderColor"] ?: shorthand?.getOrNull(2) ?: "input_border"
+        return Border(A2UIRenderValues.toFloat(width), BorderStyle.SOLID, A2UIRenderValues.themedColor(color, visualProps))
+    }
 
     // Whether a value has been set (false = show placeholder)
     internal var hasValue by observable(false)
@@ -236,11 +251,14 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
             View {
                 attr {
                     allCenter()
-                    height(44f)
+                    flexDirectionRow()
+                    height(ctx.shape("height", "text_field_min_height"))
                     alignSelf(FlexAlign.STRETCH)
-                    borderRadius(4f)
-                    border(Border(1f, BorderStyle.SOLID, Color(0xFFCCCCCC.toInt())))
-                    padding(8f)
+                    borderRadius(ctx.shape("borderRadius", "text_field_corner_radius"))
+                    border(ctx.visualBorder())
+                    backgroundColor(ctx.color("backgroundColor", "input_bg"))
+                    paddingLeft(ctx.shape("paddingLeft", "text_field_padding_horizontal"))
+                    paddingRight(ctx.shape("paddingRight", "text_field_padding_horizontal"))
                 }
                 event {
                     click {
@@ -249,10 +267,21 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                 }
                 Text {
                     attr {
-                        fontSize(14f)
-                        // Use muted color for placeholder, normal color for actual value
-                        color(if (ctx.hasValue) Color(0xFF333333.toInt()) else Color(0xFF999999.toInt()))
-                        text("\uD83D\uDCC5 ${ctx.formatDisplay()}")
+                        fontSize(ctx.shape("iconSize", "text_field_accessory_size"))
+                        color(ctx.color("iconColor", "text_secondary"))
+                        text(ctx.visualProps["iconGlyph"]?.toString() ?: "▦")
+                        marginRight(ctx.shape("iconSpacing", "text_field_accessory_spacing"))
+                    }
+                }
+                Text {
+                    attr {
+                        fontSize(A2UIRenderValues.toFloat(ctx.typography("fontSize")))
+                        lineHeight(A2UIRenderValues.toFloat(ctx.typography("lineHeight")))
+                        fontFamily(ctx.typography("fontFamily")?.toString() ?: "")
+                        "fontWeight" with A2UIRenderValues.fontWeight(ctx.typography("fontWeight"))
+                        letterSpacing(A2UIRenderValues.toFloat(ctx.typography("letterSpacing")))
+                        color(if (ctx.hasValue) ctx.color("color", "text_primary") else ctx.color("placeholderColor", "text_tertiary"))
+                        text(ctx.formatDisplay())
                     }
                 }
             }

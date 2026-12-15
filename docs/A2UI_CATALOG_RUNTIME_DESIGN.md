@@ -2,6 +2,8 @@
 
 ## 现行设计：客户端只维护能力映射
 
+KuiklyUI-A2UI 仅支持 A2UI 1.0；每条 envelope 必须携带 `version: "1.0"`，不提供其他版本或混合流兼容入口。下文保留的旧方案与验收历史不是现行协议支持承诺。
+
 2026-12-02 用户明确替代此前 JSON-only 客户端方案。客户端不加载或解析 Catalog 文档，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 保留给服务端生成、离线物化和严格测试，不是客户端资源目录。本文后半段保存旧方案与真实验收历史，不作为现行实现要求；已批准 Golden 接受记录保持有效，不以此次架构迁移重置或自动接受基线。
 
 ### 身份与能力
@@ -55,7 +57,7 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 | 未到达的合法子引用 | 保持流式等待；树循环与生命周期保护保留 |
 | 本地权限/可信激活失败 | 客户端保持拒绝，不因删除 schema 放开 |
 | Catalog 物化 | 根目录 JSON 幂等，无客户端 schema 产物 |
-| 官方 0.9 API-built demo | 继续使用已登记的离线隔离 JSON fixture profile，不修改官方 archive |
+| 正式 Demo | 仅使用当前 1.0 目录与精确能力注册；历史归档不构成运行时兼容入口 |
 | Golden | 保留已接受记录；真实行为差异先审查，不自动接受 |
 
 当前决策是项目工程边界，不宣称官方协议要求所有 renderer 禁止 Catalog 文档。实现状态与构建/设备验证以本次实际命令结果为准，历史通过记录不能证明新能力映射版本完成跨端验收。
@@ -69,7 +71,6 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 | Android | render、demo 与 Test、NativePage、KuiklyPage、Agent 四个 App 的 compile 通过 |
 | iOS | Kotlin simulator compile、framework link 及 Swift 语法 parse 通过 |
 | `validate_v1_0_catalogs.py --check --self-test` | 根目录离线 JSON 检查与 53 个严格正负用例通过 |
-| Python 物化/正式迁移单测 | 13 项通过，覆盖只写根 `catalogs/` 和 check 不写盘 |
 | harness 相关单测 | 27 项通过 |
 | fixture / Golden corpus 一致性 | 436 条 fixture、420 条 Golden corpus 一致；不是快照基线已通过 |
 | `sync-rules --check` | 通过，最小正负测试确认 check 不写文件或创建目录 |
@@ -77,7 +78,7 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 
 2026-12-02 验收时 Golden 无缺失或删除 ID，仅有 8 条快照漂移：4 条为 checks/login 状态（含正式 TextField 重复覆盖），4 条为正式自定义函数在数据到达前展示 handler 默认值。当时未接受或修改基线，不恢复运行时校验来迎合旧快照。
 
-2026-12-03，用户明确要求“使用当前结果覆盖旧基线”。执行 `A2UI_USE_SOURCE=true node bin/ka2ui.mjs golden --accept` 重新采集并更新全部 420 条参考快照，实际只有上述 8 条发生变化，输入语料和 0.9 兼容锁均未改变。随后 `./gradlew :a2ui:testDebugUnitTest -Pa2ui.useSource=true --console=plain` 的 201 项全部通过（失败、错误、跳过均为 0），其中 Golden 5 项全部通过；`fixtures --check` 的 436 条和 `golden --check` 的 420 条一致性检查通过，临时采集文件已自动删除。
+2026-12-03，用户明确要求“使用当前结果覆盖旧基线”。执行 `A2UI_USE_SOURCE=true node bin/ka2ui.mjs golden --accept` 重新采集并更新全部 420 条参考快照，实际只有上述 8 条发生变化，当时的输入语料和历史归档锁均未改变；此历史接受记录不表示当前仍保留其他协议版本入口。随后 `./gradlew :a2ui:testDebugUnitTest -Pa2ui.useSource=true --console=plain` 的 201 项全部通过（失败、错误、跳过均为 0），其中 Golden 5 项全部通过；`fixtures --check` 的 436 条和 `golden --check` 的 420 条一致性检查通过，临时采集文件已自动删除。
 
 完整基线 diff 还包括表单错误提示隐藏、按钮 `touchEnable` 由 0 变 1，以及 `advanced-form-validator`/`login-form` 的 register/login action 从 null 变为可分派事件；不能只将这些变化描述为初始颜色/透明度变化。此次按用户决定接受当前行为，不表示表单校验语义、Agent 双向 RPC 或设备端问题已修复。历史批准和验收记录继续保留。
 
@@ -212,24 +213,20 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 | iOS | 主代理已验证 Swift 语法；原生代理报告阶段版本 Pods arm64 simulator 构建成功。未复验最终版本整包、平台桥链接或设备行为 |
 | OHOS | 原生代理报告阶段版本 HAR 构建成功。未复验最终版本平台桥/NAPI 链接或设备行为 |
 | `python3 scripts/validate_v1_0_catalogs.py --check --self-test` | 三份 catalog、生成文件及 53 个正负 schema 用例通过 |
-| `python3 scripts/migrate_formal_demo_v1_0.py --check` | 108 个正式示例同步检查通过 |
-| `python3 -m unittest discover -s scripts -p 'test_migrate_formal_demo_v1_0.py'` | 13 项通过 |
 | contracts `tests/rpc.test.mjs` + `tests/contracts.test.mjs` | 31 项通过 |
 | server `npm run typecheck && npm test` | 类型检查通过，117 项通过、1 项原有跳过 |
 | contracts 全量打包测试 | 临时打包目录清理受 `SAFE_DELETE_BULK_CONFIRM_REQUIRED` 环境保护阻塞；未绕过 |
 
 ### Golden 阻塞与下一步
 
-2026-12-02 已修复官方 `native-grid.json` 的离线上下文：harness `contracts/fixtures/catalogs/v0_9-native-grid.json` 是完整基础能力加 CustomGrid/CustomSlider 的隔离 JSON 测试契约；`scripts/lib/fixture-catalogs.mjs` 仅按已登记的官方 archive 路径选择，消息 ID 必须一致。未知字段、错误类型、非法子引用和未知组件均拒绝；任意 customComponents 元数据不能启用 profile；1.0 上下文不改变。新增五组正负回归通过，官方归档内容不变。
-
-此前把该示例归因为自身缺陷是不正确的：它引用官方 0.9 basic ID，官方宿主实际注册 API-built 扩展 DemoCatalog。本项目仅在测试侧将该契约等价表达为 JSON，不向客户端增加 Builder。
+2026-12-02 曾修复一个历史归档的离线 fixture 上下文，并通过五组正负回归。该隔离材料不是现行客户端能力注册入口，也不能通过任意 customComponents 元数据启用。本项目当前仅接受 1.0 契约，不向客户端增加 Builder。
 
 fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8 expect-invalid，defect 为 0。标准 `ka2ui golden` 已重建 420 条输入，`golden --check` 通过。正式扩展由“扩展默认包含 basic”改为“基础默认加显式 override”的输入现已同步，`A2UIFormalGoldenHostTest` 两项均通过；解析冒烟、非空、确定性与分块一致性均通过。
 
 剩余唯一 Kotlin 失败为基线比较，并非 native-grid 校验失败：
 
-- **87 条语料缺少基线**：44 条 0.9、43 条 1.0，包含去编号后的示例 ID、scaffold 和 native-grid。缺少基线不等同于对应内容全是新增。
-- **37 个旧基线 ID 不在当前语料**：36 个带编号的 0.9 examples，另一个为 1.0 `04_weather-current`；新语料使用不带编号的名称。没有删除锁记录或自动重命名基线。
+- **87 条历史语料缺少基线**：其中 43 条来自 1.0 用例，其余为当时的历史归档。缺少基线不等同于对应内容全是新增，该数量不是当前 1.0 corpus 覆盖声明。
+- **37 个历史基线 ID 不在当时语料**：主要是去编号的身份变更，含 1.0 `04_weather-current`；没有删除锁记录或自动重命名基线。
 - **兼容锁独立失败**：36 个原路径均有去编号后的对应文件，其中 33 个与锁记录逐字节相同，`task-card`、`workout-summary`、`stats-card` 三个 SHA-256 不同。缺失报错包含身份迁移和真实内容变化，不能笼统说文件消失，也不能仅去掉编号就当作锁已通过。
 - **17 条共有语料快照漂移**：8 条正式自定义组件/函数默认 catalog 变为基础 ID；2 条数字文本输出从数值变为字符串；3 条 Column/Row 模板布局属性变化；1 条 List 模板头像由空 src 变为 URL；2 条 TextField checks 边框颜色变化；1 条 formatDate 在数据到达前首次输出由 `##### ` 变为空。这些仅是首处差异，不能代替完整末态审查或声明全部预期。
 
@@ -244,11 +241,10 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 #### A. 用例身份迁移与新覆盖
 
 - 87 个“缺少基线”中，37 个是改名后的旧例，真正新覆盖为 50 个，不能将 87 项全部称为新增。
-- 36 个 0.9 examples 去掉编号。33 个输入字节完全相同；35 个重放输出与旧基线完全相同，唯一输出改变是 stats-card。task-card 与 workout-summary 输入说明变化而重放输出不变。
+- 当时 36 个历史 examples 去掉编号：33 个输入字节完全相同，35 个重放输出相同；stats-card 有实际输出变化，task-card 与 workout-summary 仅输入说明变化。具体旧协议名单不再作为当前接入材料。
 - 另一个改名是 1.0 `04_weather-current` → `weather-current`，完整输出相同。
-- 真正新覆盖：8 个 0.9 scaffold（01_card、02_row、03_column、04_list、05_modal、06_choice-picker、07_multiple-choice-picker、08_text-field）；36 个其他 1.0 官方 examples；5 个 1.0 a2ui_v10_tests（01_pr1_core_flow、02_pr3_checks_and_action、03_pr6_rpc_function_calls、04_pr8_multi_catalog、05_pr9_small_fields）；1 个 0.9 native-grid。
-- 36 个去编号的 0.9 example 名称：weather-current、location-map、food-recipe、task-card、news-digest、travel-itinerary、movie-card、alert-banner、calendar-agenda、fitness-dashboard、message-thread、grocery-checklist、workout-summary、booking-confirmation、delivery-status、reminder-chip、finance-expense-report、habit-tracker、music-player、study-flashcards、weather-weekly、transaction-receipt、stats-card、event-ticket、quick-actions、vehicle-status、iot-control-panel、stock-watchlist、faq-accordion、countdown-timer、system-status、note-taking、shopping-cart、restaurant-reservation、digital-business-card、contact-qr-code。
-- 36 个新增 1.0 examples 为上述名称中除 weather-current 的 35 个，加 native-grid。新增并不证明目标平台布局、事件和远端函数端到端已验证；采集仅确认无解析错误、流结束且非空。
+- 当时新增覆盖包括 36 个 1.0 官方 examples、5 个 1.0 a2ui_v10_tests，以及若干历史隔离测试；旧版 scaffold/目录说明已移除。
+- 上述是接受前历史统计，不是当前 1.0 corpus 规模。新增也不证明目标平台布局、事件和远端函数端到端已验证；采集仅确认无解析错误、流结束且非空。
 - 建议：保留改名关系，审查后迁移基线/兼容锁身份；不能删除锁条目或以 permissive 路径豁免。新用例先审查结果，再建立参考快照。
 
 #### B. 三份历史归档的内容变化
@@ -298,7 +294,7 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 执行标准命令 `ka2ui golden --accept --refresh-compatibility-lock`：
 
 - 重新实际重放全部 420 条 conformant 语料，精确检查采集 ID 集合、非空结果、流结束及采集期间语料未改变；更新 `A2UIGoldenBaseline.kt`。
-- 用户批准的旧例改名与内容变化同步到 `v0_9-compatibility-lock.json`，覆盖 278 条当前 0.9 归档，其中 264 条 conformant 记录实际快照 hash；未减少档案覆盖。
+- 用户当时批准的历史归档身份与内容变化同步到归档锁，覆盖 278 条当时归档，其中 264 条 conformant 记录实际快照 hash；未减少当时档案覆盖。此记录不构成当前旧协议兼容承诺。
 - 新增 `--refresh-compatibility-lock` 只允许与 `--accept` 一起显式使用；普通接受仍按现有锁拒绝旧版身份、内容和快照漂移。采集失败不更新基线，写入失败恢复原基线与锁。
 - 使用 `ka2ui fixtures` 更新清单到 436 条唯一 fixture（420 conformant、8 custom-catalog、8 expect-invalid），没有修改任何示例资产。
 
@@ -316,30 +312,19 @@ fixture 扫描目前 436 个唯一用例，420 conformant、8 custom-catalog、8
 
 当前 Golden 与兼容锁没有剩余失败。此前的差异清单作为接受前历史记录保留；平台桥缺口、目标平台端到端验证和函数/布局审阅关注点不因基线通过而自动关闭。
 
-### 官方 0.9 Native Grid 示例的 Catalog 来源
+### 现行 Catalog 来源与身份边界
 
-核查本地官方仓库 `a2ui` main 提交 `b4f91c26f`，并在线确认官方 `catalogs/basic/v0_9/examples/native-grid.json`。本地官方原件与 Android archive 拷贝逐字节一致。本结论针对该版本源码，不将当前 main 实现外推为全部历史 0.9 release。
+KuiklyUI-A2UI 仅接受 1.0 消息；标准 basic 目录依据 harness 的 `contracts/protocol/catalogs/basic/v1/catalog.json`，协议公共类型依据 `contracts/protocol/specification/v1_0/json/`。Kuikly 及业务扩展采用根 `catalogs/*_v1_0.json`，不得用历史目录 ID 或 demo 包装元数据启用客户端能力。
 
-1. 示例顶层 `customComponents: [CustomGrid, CustomSlider]` 是 demo/test 包装元数据，不是线上 A2UI envelope，也不是完整 catalog 定义。消息内默认 ID 为 `https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json`。
-2. Angular 的 `typescript/renderers/angular/a2ui_explorer/src/app/demo-catalog.ts` 将 BASIC_COMPONENTS、customSliderComponentDeclaration、customGridComponentDeclaration 合成一个 `AngularCatalog`，沿用该 0.9 basic ID；`demo.component.ts` 注入 DemoCatalog，renderer service 用它构造 MessageProcessor。Lit 的 `demo-catalog.ts` 与 `local-gallery.ts` 采用相同方式。
-3. 自定义 entry 不只是原生 creator：CustomSlider 的 API 用 Zod 声明 label/value/min/max 动态属性，CustomGrid 声明 title/description/ChildList，并绑定真实组件实现。MessageProcessor 按消息 ID 选中已注册 DemoCatalog，PayloadValidator 对已知 entry 调用 schema.safeParse。它们不依赖“未知组件自动放行”才能渲染。demo 默认验证仍较宽松，不能据此宣称所有额外字段被严格拒绝。
-4. 官方 `specification/scripts/validate.py` 有单独的 fixture 机制：读取顶层 customComponents，扩展当前 basic catalog 的 anyComponent，并允许声明的 custom 类型携带额外属性。该机制不导入 Angular/Lit 真实属性 schema，因此只能证明 fixture 级兼容，不能替代真实 custom 契约校验。
-5. 修复前本地 harness 的 0.9 context 固定将 catalog.json 映射到未扩展官方 basic，未注入官方 DemoCatalog 的等价契约，复现得到四个组件成员错误：一个 CustomGrid、三个 CustomSlider。现已仅为已登记 archive 文件加载隔离 JSON profile，不动态采信 doc.customComponents；普通 basic 上下文不变。
-6. 直接使用 contracts 内不完整的 pinned schema 根会缺少 0.9 server_to_client.json；harness wrapper 默认使用配置的外部官方源。本轮测试使用完整官方 0.9 schema。复现时应明确来源，不能将缺 schema 与缺组件契约混为一谈。
-
-0.9 协议明确 catalogId 是标识符，不要求存在可下载 JSON 文件；合法来源可以是 API-built catalog、内联定义或预配置 JSON，双方仍须约定同一 ID 对应同一契约。官方 demo 只注册其扩展版 0.9 catalog，不能据此让生产客户端将未扩展 basic 与扩展版以相同 ID 同时注册。建议生产能力使用独立业务 ID；保留官方 archive 时，可在隔离的 fixture profile 中复现其 API-built 同 ID catalog，不能污染全局 basic。
-
-后续修复优先采用明确的 0.9 demo fixture profile：从官方自定义 API 导出或等价维护真实 schema，连同 basic 构造自包含 DemoCatalog，并关联到已知示例来源。若复刻官方 customComponents 宽松验证模式，必须标为 fixture-only，不将不可信 metadata 直接变成客户端运行能力、不关闭正式 1.0 的成员/属性/身份校验。
+`catalogId` 是身份而非下载地址。客户端精确注册的 ID 必须与消息一致；业务扩展使用独立 ID，不能以不完整目录冒充 basic。离线 fixture/profile 不属于运行时注册 API，更不能让任意 `customComponents` 元数据转化成客户端能力。
 
 **已被替代的历史决策**：本工程此前选择 JSON-only 客户端 Catalog 契约，从受审查的 JSON 文件加载、校验并注册，并生成 bundled Kotlin 文档。2026-12-02 用户已明确取消该客户端加载链路、schema 层与 bundled 文档，改为本文开头的能力名集合和精确实现映射；不得将本段旧决策恢复为现行要求。
-
-官方历史 demo 仍通过隔离的离线测试 JSON 契约复现，不向客户端引入 Builder，也不采信任意 customComponents 元数据。现行规范源位于 harness 的 AGENTS.md、templates/rules/_common/00-constitution.md 和 a2ui-protocol.md，通过标准 `sync-rules` 下发，`sync-rules --check` 只读核对模板一致性。
 
 ### 历史能力边界（客户端 schema 层已被替代）
 
 - 轻量 KMP validator 不是完整通用 Draft 2020-12 引擎。支持类型、常量、枚举、对象/数组约束、联合与条件、当前官方 common refs、有限格式/正则等；未知 keyword、递归 leaf、未支持的外部引用在加载时拒绝。以 `A2UICatalogSchemaCheck.kt` 为准确支持清单。
 - schema-only binding/check 支持异步 Agent 结果关联与刷新；Action 的异步参数表达式当前明确拒绝并报告错误，而不是发出请求后吞掉点击。它不是异步 Action 参数续执行的完整实现。
-- Catalog 的原生 `void|async` 没有跨端统一可靠完成回调，严格 1.0 执行拒绝该模式；旧版协议保留原兼容入口。要声明此能力必须补齐完成/错误回调与可信激活生命周期。
+- 替代前 Catalog 的原生 `void|async` 没有跨端统一可靠完成回调，当时严格执行拒绝该模式。该历史结论不提供旧协议兼容入口，也不证明当前精确注册 API 的异步完成能力；需以完成/错误回调与可信激活生命周期的实际验证为准。
 - 原生 `getRendererCapabilities` 的宿主 metadata 接入和协商应以 commonMain 已校验注册实例为准；Native 侧存储 JSON 本身不等于完整 schema 验证。
 - Catalog 之外的全部 envelope、渲染输出 schema、可访问性及传输端到端认证不属于本轮已完成认证范围。iOS/OHOS 完整构建、线程和设备行为还需要目标平台验证。
 

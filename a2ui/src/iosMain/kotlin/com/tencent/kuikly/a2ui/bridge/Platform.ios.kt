@@ -31,3 +31,11 @@ internal actual fun isA2UIBridgeModuleAvailable(): Boolean {
     // own NSAssert path cannot do on our behalf.
     return objc_lookUpClass("A2UIBridgeModule") != null
 }
+
+internal actual fun scheduleA2UIThemeTask(pagerId: String, task: () -> Unit) {
+    task()
+}
+
+internal actual fun cancelA2UIThemeTask(pagerId: String, task: () -> Unit) {}
+
+internal actual fun subscribeA2UIPlatformTheme(pagerId: String, subscriptionId: String, onError: (String) -> Unit): (() -> Unit)? = null

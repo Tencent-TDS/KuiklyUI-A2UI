@@ -99,6 +99,11 @@ class A2UICoreEntry {
             A2UIBridgeManager.init()
         }
 
+        if (methodId == A2UIKotlinMethod.SET_DEFAULT_THEME || methodId == A2UIKotlinMethod.SET_COLOR_MODE) {
+            A2UIBridgeManager.callKotlinMethod(methodId, arg0, arg1, arg2)
+            return
+        }
+
         // Register NativeBridge on first call for this instance
         val currentInstanceId = arg0 as? String ?: return
         if (!hadRegisterNativeBridge) {
@@ -168,6 +173,32 @@ class A2UICoreEntry {
             arg4: Any?,
             arg5: Any?
         ): Any?
+    }
+}
+
+@OptIn(ExperimentalObjCName::class)
+@ObjCName("A2UIThemeBridge")
+class A2UIThemeBridge private constructor() {
+    @ObjCName("setDefaultTheme")
+    fun setDefaultTheme(designTokensJson: String): String? = themeCall {
+        com.tencent.kuikly.a2ui.theme.A2UITheme.setDefaultTheme(designTokensJson)
+    }
+
+    @ObjCName("setColorMode")
+    fun setColorMode(mode: String): String? = themeCall {
+        com.tencent.kuikly.a2ui.theme.A2UITheme.setColorMode(mode)
+    }
+
+    private fun themeCall(action: () -> Unit): String? = try {
+        action()
+        null
+    } catch (error: Exception) {
+        error.message ?: "Invalid theme"
+    }
+
+    companion object {
+        private val instance = A2UIThemeBridge()
+        fun shared(): A2UIThemeBridge = instance
     }
 }
 

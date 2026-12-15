@@ -11,7 +11,9 @@
 > `F-AGT-*`（agent 侧）与 `F-CORE-*` 中属于 MessageProcessor 的严格校验语义，
 > 只按"渲染器是否受影响"评级，不按"是否实现 agent 功能"评级。
 >
-> **审计日期**：2026-11-19
+> **审计日期**：2026-11-19。以下实现缺口与数量是该日期的历史观察，不代表当前实现仍未完成，也不构成全端验收结论。
+>
+> **现行协议口径**：KuiklyUI-A2UI 仅支持 A2UI 1.0，每条 envelope 使用 `version: "1.0"`；字段以 harness `contracts/protocol/specification/v1_0/json/` 与 `contracts/protocol/catalogs/basic/v1/catalog.json` 为准。历史官方数量与修复建议不是当前契约替代品。
 
 ---
 
@@ -94,18 +96,12 @@
 
 ## 2. P1 · 语义不符
 
-### P1-1 `@index` 忽略 `offset` / `step` 参数
+### P1-1 `@index` 的 `offset` 参数
 
-- **协议要求**：`@call: "@index"` 支持 `args: {offset, step}`，用于
-  `${index(offset:1)}` 式的 1-based 编号。
-- **现状**：`evaluateFunctionCall` 中 `@index` 分支直接返回
-  `currentTemplateIndex.toString()`，**在读取 `args` 之前就 return 了**，
-  `offset` / `step` 被静默丢弃。
-- **官方用例**：`index_function.yaml` → `test_index_function_with_offset`、
-  `test_index_function_nested_path`（期望 `1,2` 而当前会给 `0,1`）；
-  `message_processor_v1_0.yaml` → `test_v10_call_in_index_args_is_checked`。
-- **修复**：`@index` 分支移到 `args` 解析之后，按 `offset + index * step`
-  计算（缺省 offset=0、step=1）。
+- **协议要求**：`{"@call":"@index","args":{"offset":1}}` 在动态列表模板项上下文中返回一基下标；省略 args/offset 时返回零基下标。
+- 当前 `common_types.json#/$defs/IndexSystemFunction` 只定义可选 DynamicNumber `offset`，没有 `step` 字段，也不使用独立 `@index` 对象。
+- **历史缺口**：此前实现曾在解析 args 之前返回模板下标，导致 offset 被忽略；本记录不证明当前实现仍有该问题。
+- **验证重点**：结果应为 `index + offset`，默认 offset=0；覆盖嵌套模板 scope、动态 offset 和 scope 外拒绝，不以新增非规范 step 参数修复。
 
 ### P1-2 `createSurface` 字段名（已彻底修正）
 
@@ -205,9 +201,9 @@ agent 侧拿不到 UI 全量状态。官方用例：
 | Basic Catalog v1.0 组件 | 18（`AudioPlayer, Button, Card, CheckBox, ChoicePicker, Column, DateTimeInput, Divider, Icon, Image, List, Modal, Row, Slider, Tabs, Text, TextField, Video`） | 18/18 有实现 |
 | Basic Catalog v1.0 函数 | 14（`and, email, formatCurrency, formatDate, formatNumber, formatString, length, not, numeric, openUrl, or, pluralize, regex, required`） | 14/14 有实现 |
 | 邻接表模型 + `child`/`children` 双形态 | — | 已支持，含 `{path, componentId}` 模板形态 |
-| List 模板作用域 + `@index`（无参形态） | — | 已支持，含越界访问降级 |
-| v0.9 / v0.9.1 / v1.0 版本分流 | — | 已支持（按 message 粒度） |
-| `@path` / `@call` / `@accessibility` / `@checks` mixin | — | 已支持，含 `@@` 转义 |
+| List 模板作用域 + `{"@call":"@index"}` | — | 模板项上下文中的系统函数，允许可选 `args.offset` |
+| A2UI 1.0 单版本入口 | — | 仅接受 `version: "1.0"`，不支持混合版本消息流 |
+| `@path` / 字符串 `@call` / `@accessibility` / `@checks` | — | 按类型和 catalog 定义使用；checks 规则必须有 `condition` |
 | `callRendererFunction` / `agentFunctionResponse` 双向 RPC | — | 已支持 |
 | `formatString` 的 `${...}` 嵌套插值 | — | 已支持 |
 | Markdown 子集 | — | 有渲染，**未做 HTML sanitization**（`sanitiz*` 零命中），需在安全评审中确认 |

@@ -16,7 +16,7 @@ registration is still per-app and out of scope.
 | PR-6a | Kotlin core: `A2UIRpcDispatcher`, inbound parsing of 4 wire keys, outbound serialisation hooks, `BridgeManager` public API (typed). |
 | PR-6b | New `methodId = 108` (`SEND_RPC_ENVELOPE`) on the Kotlin→native channel; JSON-flavored `BridgeManager` APIs for Java/ObjC/ArkTS hosts; iOS `A2UIRpcBridge` facade; Android `A2UIRpcBridge` facade; OHOS pre-dispatch inside `A2UIOhosPager`. |
 
-No v0.9 semantics are affected.
+KuiklyUI-A2UI supports A2UI 1.0 only. Every wire envelope must carry `"version": "1.0"`; other versions and mixed-version streams are not supported. Native bridge parameter names are not wire-protocol aliases.
 
 ---
 
@@ -32,32 +32,43 @@ Four new top-level envelope keys on the v1.0 stream
 
 Common envelope shape:
 
-```jsonc
+```json
 {
   "version": "1.0",
   "callRendererFunction": {
     "surfaceId": "surface-1",
-    "requestId": "req-abcdef",
-    "name": "openPage",
-    "args": { "path": "/profile" },
-    "timeoutMs": 5000           // optional
+    "functionCallId": "req-abcdef",
+    "callFunction": {
+      "@call": "openPage",
+      "catalogId": "example.com:renderer_functions",
+      "args": { "route": "/profile" }
+    }
   }
 }
 ```
 
-Response shape (exactly one of `result` / `error`):
+`functionCallId` and `callFunction` are required; this direction also requires
+`callFunction.catalogId`. `surfaceId` is optional: without it, evaluation uses
+an empty surface-independent root context. The example business catalog and
+function must be explicitly registered by the host. `timeoutMs` belongs to
+host/native execution policy, not the A2UI wire envelope.
 
-```jsonc
+Response shape (exactly one of `value` / `error`):
+
+```json
 {
   "version": "1.0",
   "rendererFunctionResponse": {
-    "surfaceId": "surface-1",
-    "requestId": "req-abcdef",
-    "result": { "status": "ok" }
-    // OR  "error": { "code": "UNKNOWN_FUNCTION", "message": "...", "details": {...} }
+    "functionCallId": "req-abcdef",
+    "value": { "status": "ok" }
   }
 }
 ```
+
+Failure uses `"error": {"code":"UNKNOWN_FUNCTION","message":"No matching implementation"}`
+instead of `value`. Both response types require only the matching
+`functionCallId` plus exactly one result branch. They do not accept `surfaceId`,
+`requestId`, `result`, `details`, or timeout fields.
 
 Built-in error codes (see `A2UIRpcError.Codes`):
 
@@ -76,62 +87,23 @@ The Kotlin core parses the envelope, drops it into
 
 ### 3.1 Android (Java / Kotlin)
 
-```kotlin
-A2UIRpcBridge.get().setHandler(instanceId) { envelopeJson ->
-    // envelopeJson = {"surfaceId":"...","requestId":"...","name":"...","args":{...}}
-    val req = JSONObject(envelopeJson)
-    when (req.getString("name")) {
-        "openPage" -> {
-            router.push(req.getJSONObject("args").getString("path"))
-            A2UIRpcBridge.get().respond(
-                instanceId,
-                req.getString("surfaceId"),
-                req.getString("requestId"),
-                /* resultJson = */ "{\"status\":\"ok\"}"
-            )
-        }
-        else -> A2UIRpcBridge.get().fail(
-            instanceId,
-            req.getString("surfaceId"),
-            req.getString("requestId"),
-            code = "UNKNOWN_FUNCTION",
-            message = "no such function"
-        )
-    }
-}
-```
+Register the business function with the current platform's precise
+`(catalogId, name)` implementation API before writing the stream. The host
+handler receives evaluated arguments; routing and authorization remain host
+responsibilities. Do not decode an A2UI wire call as a flat
+`requestId/name/args` object. Its function expression is under `callFunction`,
+and the response must copy `functionCallId` as shown in §2. Consult the
+[current custom function guide](A2UI_CUSTOM_FUNCTION_GUIDE.md) for the native
+registration boundary; bridge facade signatures are platform-specific.
 
 ### 3.2 iOS (Swift)
 
-```swift
-A2UIRpcBridge.shared.setHandler(instanceId: instanceId) { envelopeJson in
-    guard let data = envelopeJson.data(using: .utf8),
-          let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-    else { return }
-    let surfaceId = obj["surfaceId"] as? String ?? ""
-    let requestId = obj["requestId"] as? String ?? ""
-    let name = obj["name"] as? String ?? ""
-    switch name {
-    case "openPage":
-        router.push(/* ... */)
-        A2UIRpcBridge.shared.respond(
-            instanceId: instanceId,
-            surfaceId: surfaceId,
-            requestId: requestId,
-            resultJson: #"{"status":"ok"}"#
-        )
-    default:
-        A2UIRpcBridge.shared.fail(
-            instanceId: instanceId,
-            surfaceId: surfaceId,
-            requestId: requestId,
-            code: "UNKNOWN_FUNCTION",
-            message: "no such function",
-            detailsJson: ""
-        )
-    }
-}
-```
+Use the current iOS precise function implementation registration API and
+follow the same identity and authorization rules as Android. Native return
+value decoding metadata belongs to registration, not the wire function call.
+Forward only the standard `rendererFunctionResponse` envelope to the agent:
+`functionCallId` plus exactly one `value` / `error`. Do not introduce response
+`surfaceId`, `requestId`, `result`, or `details` through Swift bridge arguments.
 
 ### 3.3 HarmonyOS (ArkTS)
 
@@ -145,7 +117,7 @@ rpcEnvelope(envelopeJson: string): string | null {
 ```
 
 Inbound (agent → renderer) arrives through the stream `WRITE_STREAM` path
-exactly like v0.9; ArkTS does not see it directly. To expose it to the
+as a standard A2UI 1.0 envelope; ArkTS does not see it directly. To expose it to the
 ArkTS layer, wrap `BridgeManager.setRendererFunctionJsonHandler` in a
 small NAPI shim and forward the JSON string up.
 
@@ -226,23 +198,24 @@ Three platforms implement this module today for other A2UI methods
 
 ## 6. Renderer-initiated RPCs (renderer → agent)
 
-Call from the host side when you need the agent to run something
-(e.g. fetch data, perform a backend action):
+Register the remote function and its routing policy explicitly; membership in
+a capability name set alone does not enable agent execution. The standard
+outbound wire shape is:
 
-```kotlin
-val reqId = A2UIRpcBridge.get().invoke(
-    instanceId, surfaceId, "fetchUser",
-    argsJson = "{\"id\":42}",
-    timeoutMs = 5_000L,
-    onComplete = { responseJson ->
-        // responseJson = {"surfaceId":"...","requestId":"...","result":...}
-        //             or {"surfaceId":"...","requestId":"...","error":{...}}
-    }
-)
+```json
+{"version":"1.0","callAgentFunction":{"surfaceId":"surface-1","functionCallId":"agent-1","callFunction":{"@call":"fetchUser","catalogId":"example.com:agent_functions","args":{"id":42}}}}
 ```
 
-`onComplete` fires **exactly once** — on agent reply, timeout, or
-surface close.
+`surfaceId`, `functionCallId`, and `callFunction` are required. The agent replies
+through the normal stream channel:
+
+```json
+{"version":"1.0","agentFunctionResponse":{"functionCallId":"agent-1","value":{"name":"Alice"}}}
+```
+
+On failure, replace `value` with `error: {code, message}`. The callback and timeout
+configuration are native execution concerns, not additional wire properties.
+Correlation and completion must be cleaned up on reply, timeout, or surface close.
 
 ---
 
@@ -251,7 +224,7 @@ surface close.
 * All APIs are expected to be called on the **Kuikly context thread**
   (same thread as `A2UICoreEntry.callKotlinMethod`). Hosts on other
   threads must hop first.
-* `respond` / `fail` for a given `requestId` is **idempotent-ish**:
+* Completion for a given wire `functionCallId` is **idempotent-ish**:
   late / duplicate calls after the dispatcher has already removed the
   pending (e.g. due to timeout) are dropped with a warn log.
 * Surface destruction (`A2UIBridgeManager.destroyInstance`) calls

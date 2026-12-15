@@ -57,13 +57,17 @@ Within a single A2UI Surface you can **freely mix** three kinds of components, e
 | **SDK built-in extensions** | Common capabilities installed automatically in the Kuikly catalog | `Chart` (including radar) / `Table` |
 | **Business custom components** | Platform-specific or business-specific capabilities such as WebView / maps | `A2UIWeb` / `A2UIMap` / custom chart views |
 
-Standard components describe business semantics through the A2UI v0.9 / v1.0 spec (`component` / `text` / `align` / `justify` / `action`, …) and optionally expose Kuikly's native presentation layer via the `styles` field. Both protocol versions are supported concurrently inside a single stream; see the [v1.0 migration guide](docs/A2UI_V10_MIGRATION.md) for the agent-side payload differences. Business custom components hold platform-native capabilities and participate in FlexBox layout through the Shadow mechanism — see the [custom component guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) for details.
+Standard components describe business semantics through the A2UI 1.0 spec (`component` / `text` / `align` / `justify` / `action`, …) and optionally expose Kuikly's native presentation layer via the `styles` field. **KuiklyUI-A2UI supports A2UI 1.0 only**: every message must carry `"version": "1.0"`; mixed-version streams are not supported. See the [1.0 payload guide](docs/A2UI_V10_MIGRATION.md) for the agent-side contract. Business custom components hold platform-native capabilities and participate in FlexBox layout through the Shadow mechanism — see the [custom component guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) for details.
 
 ---
 
 ## Protocol Extension: the `styles` Field
 
-The Kuikly A2UI catalog lives at [`catalogs/kuikly_a2ui_catalog.json`](catalogs/kuikly_a2ui_catalog.json). It reuses each component definition from the A2UI v0.9 official catalog via `allOf`, and then appends an **optional** `styles` property bag. **When `styles` is absent the protocol remains pure v0.9** with consistent behaviour across platforms — plain official v0.9 JSON runs unchanged in Kuikly A2UI; adding `styles` unlocks Kuikly's full native presentation layer.
+The Kuikly A2UI 1.0 catalog lives at [`catalogs/kuikly_a2ui_catalog_v1_0.json`](catalogs/kuikly_a2ui_catalog_v1_0.json). It materializes the official 1.0 basic catalog and adds an **optional** `styles` property bag plus SDK built-in components. Use `"catalogId": "kuikly_a2ui_catalog_v1_0.json"` for surfaces that use these extensions; official basic-only payloads use the supported official 1.0 basic catalog ID. Catalog JSON is for server-side generation and offline validation, not client runtime loading.
+
+The `styles` examples below are **fixed host-controlled cards**, not AI-generated
+payloads. Fixed-card colors use client-resolved snake_case tokens; AI-generated
+messages must omit `styles` entirely. See the [theme guide](theme/a2ui-theme.md).
 
 `styles` is split into two schemas:
 
@@ -72,11 +76,11 @@ The Kuikly A2UI catalog lives at [`catalogs/kuikly_a2ui_catalog.json`](catalogs/
 | `KuiklyCommonStyles` | 17 components (all except `Text`) | size / Flex / margin / padding / background / border / opacity / shadow / transform / absolute positioning |
 | `KuiklyTextStyles` | `Text` only | On top of `KuiklyCommonStyles`, adds 13 text-specific fields such as font, text decoration, textShadow, … |
 
-> **Note**: fields whose semantics overlap with A2UI protocol-level fields (`id` / `action` / `accessibility` / `touchEnable`) are deliberately excluded from `styles` to avoid ambiguity.
+> **Note**: fields whose semantics overlap with A2UI protocol-level fields (`id` / `action` / `@accessibility`) are deliberately excluded from `styles` to avoid ambiguity.
 
 ### Typical `KuiklyCommonStyles` fields
 
-The list below is grouped by function. **Full definitions** (including `oneOf` struct forms, patterns, enums, and defaults) are authoritative in [`catalogs/kuikly_a2ui_catalog.json`](catalogs/kuikly_a2ui_catalog.json).
+The list below is grouped by function. **Full definitions** (including `oneOf` struct forms, patterns, enums, and defaults) are authoritative in [`catalogs/kuikly_a2ui_catalog_v1_0.json`](catalogs/kuikly_a2ui_catalog_v1_0.json).
 
 | Group | Typical fields | Purpose |
 |------|---------|------|
@@ -84,7 +88,7 @@ The list below is grouped by function. **Full definitions** (including `oneOf` s
 | **Flex** | `flex` / `flexGrow` / `flexShrink` / `flexBasis` / `alignSelf` | Participation in parent Flex allocation (`alignSelf: auto\|flex-start\|flex-end\|center\|stretch\|baseline`) |
 | **Margin** | `margin` / `marginTop` / `marginBottom` / `marginLeft` / `marginRight` | Outer margins |
 | **Padding** | `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight` | Inner padding |
-| **Background & gradient** | `backgroundColor` / `backgroundLinearGradient` | Solid color (CSS hex) or a structured linear gradient (`direction` + `colorStops[]`) |
+| **Background & gradient** | `backgroundColor` / `backgroundLinearGradient` | Color token or a structured linear gradient (`direction` + token-valued `colorStops[]`) |
 | **Border** | `borderWidth` / `borderColor` / `borderStyle` / `borderRadius` | Border width / color / style (`solid\|dotted\|dashed`) + corner radius |
 | **Opacity & visibility** | `opacity` / `visibility` / `overflow` / `zIndex` | Common in overlay / clipping scenarios |
 | **Shadow** | `boxShadow` | Structured: `offsetX` / `offsetY` / `radius` / `color` / `fill` (`fill:true` = inner shadow) |
@@ -104,9 +108,12 @@ The list below is grouped by function. **Full definitions** (including `oneOf` s
 
 ### Example: a weather card using `styles`
 
+Before this update, create `weather-card` with `"version": "1.0"` and
+`"catalogId": "kuikly_a2ui_catalog_v1_0.json"`.
+
 ```json
 {
-  "version": "v0.9",
+  "version": "1.0",
   "updateComponents": {
     "surfaceId": "weather-card",
     "components": [
@@ -117,8 +124,8 @@ The list below is grouped by function. **Full definitions** (including `oneOf` s
           "backgroundLinearGradient": {
             "direction": "to-bottom",
             "colorStops": [
-              { "color": "#3A6DF0", "stop": 0.0 },
-              { "color": "#7A3FD8", "stop": 1.0 }
+              { "color": "brand_primary", "stop": 0.0 },
+              { "color": "text_primary", "stop": 1.0 }
             ]
           }
         }
@@ -127,15 +134,15 @@ The list below is grouped by function. **Full definitions** (including `oneOf` s
       {
         "id": "title", "component": "Text", "text": "Shenzhen · Today's Weather",
         "styles": {
-          "color": "#FFFFFF", "fontSize": 15, "fontWeight": "medium",
+          "color": "text_primary", "fontSize": 15, "fontWeight": "medium",
           "letterSpacing": 1, "textAlign": "center"
         }
       },
       {
         "id": "temp", "component": "Text", "text": "27°",
         "styles": {
-          "color": "#FFFFFF", "fontSize": 84, "fontWeight": "light",
-          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "#66000000" }
+          "color": "text_primary", "fontSize": 84, "fontWeight": "light",
+          "textShadow": { "offsetX": 0, "offsetY": 2, "radius": 12, "color": "text_tertiary" }
         }
       }
     ]
@@ -153,7 +160,7 @@ KuiklyUI-A2UI/                             # Project root (this repo)
 │   └── src/commonMain/kotlin/com/tencent/kuikly/a2ui/
 │       ├── adapter/                       # Protocol adapters
 │       │   ├── A2UIProtocolAdapter.kt        # Core protocol adaptation (data binding, component mapping)
-│       │   └── A2UIComponentMapper.kt        # A2UI v0.9 / v1.0 components + Kuikly `styles` mapping
+│       │   └── A2UIComponentMapper.kt        # A2UI 1.0 components + Kuikly `styles` mapping
 │       ├── bridge/                        # Native ↔ Kotlin bridge
 │       ├── dsl/                           # Kuikly DSL binding layer (core)
 │       │   ├── A2UIPager.kt                  # Kuikly Pager container (content-driven height)
@@ -170,7 +177,7 @@ KuiklyUI-A2UI/                             # Project root (this repo)
 ├── a2ui-render-ohos/                      # HarmonyOS render module (A2UISurfaceView)
 │
 ├── catalogs/                              # Protocol catalog
-│   └── kuikly_a2ui_catalog.json           # Full schema for v0.9 + Kuikly `styles` extension
+│   └── kuikly_a2ui_catalog_v1_0.json           # Full schema for 1.0 + Kuikly `styles` extension
 │
 ├── demo/                                  # Business KMP sample module (@Page samples)
 │
@@ -260,8 +267,8 @@ A2UI adopts an architecture that **plugs directly into the Kuikly DSL component 
 | **Text measurement** | Reuses RichTextView's built-in TextShadow; no custom MeasureFunction required |
 | **Container height** | Content-driven (WRAP_CONTENT); width is constrained externally, height is reported back by the Flex engine |
 | **Render pipeline** | Render instructions are pushed through Kuikly Core's standard NativeBridge, sharing the render layer with Kuikly DSL pages |
-| **Data binding** | `path` references and function-call bindings are handled inside `A2UIProtocolAdapter` |
-| **Protocol extension** | The `styles` field is appended via catalog `allOf`, so standard v0.9 JSON runs unmodified |
+| **Data binding** | `@path` references and string-valued `@call` bindings are handled inside `A2UIProtocolAdapter` |
+| **Protocol extension** | Optional `styles` are defined in the materialized Kuikly 1.0 catalog; extension payloads use its catalog ID |
 
 ---
 
@@ -284,10 +291,10 @@ val surface = A2UISurfaceView(this)
 surface.init("{}")
 surface.setListener(myListener)
 
-surface.writeStream("""{"version":"v0.9","createSurface":{"surfaceId":"hi"}}""")
-surface.writeStream("""{"version":"v0.9","updateComponents":{"surfaceId":"hi","components":[
+surface.writeStream("""{"version":"1.0","createSurface":{"surfaceId":"hi","catalogId":"kuikly_a2ui_catalog_v1_0.json"}}""")
+surface.writeStream("""{"version":"1.0","updateComponents":{"surfaceId":"hi","components":[
     {"id":"root","component":"Text","text":"Hello A2UI!",
-     "styles":{"fontSize":20,"color":"#333333"}}
+     "styles":{"fontSize":20,"color":"text_primary"}}
 ]}}""")
 surface.finishStream()
 ```
@@ -339,7 +346,7 @@ iOS / HarmonyOS APIs are **semantically identical** to Android (`initSurface` / 
 | Doc | Description |
 |------|------|
 | [Implementation design](docs/A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md) | A2UI core architecture, implementation details, extension guidance |
-| [Protocol catalog (schema)](catalogs/kuikly_a2ui_catalog.json) | Full JSON Schema for v0.9 + the Kuikly `styles` extension |
+| [Protocol catalog (schema)](catalogs/kuikly_a2ui_catalog_v1_0.json) | Full JSON Schema for 1.0 + the Kuikly `styles` extension |
 
 ---
 
@@ -355,7 +362,7 @@ Built-in demos are provided for Android / iOS / HarmonyOS:
   <img src="docs/a2ui_demo.gif" alt="Kuikly A2UI demo" width="200">
 </div>
 
-- **Component gallery**: full coverage of all 18 standard components defined by A2UI protocol v0.9 / v1.0 (Text / Image / Button / Card / Column / Row / List / Tabs / Slider / CheckBox / ChoicePicker / DateTimeInput / TextField / Video / AudioPlayer / Modal / Divider / Icon). The protocol parser auto-dispatches messages by their top-level `version` field, so v0.9 and v1.0 payloads may interleave in the same stream — see the [v1.0 migration guide](docs/A2UI_V10_MIGRATION.md).
+- **Component gallery**: full coverage of all 18 standard components defined by A2UI protocol 1.0 (Text / Image / Button / Card / Column / Row / List / Tabs / Slider / CheckBox / ChoicePicker / DateTimeInput / TextField / Video / AudioPlayer / Modal / Divider / Icon). Every message uses `"version": "1.0"`; see the [1.0 payload guide](docs/A2UI_V10_MIGRATION.md).
 
 <div style="display: inline-block; text-align: center; margin-left: 30px;">
   <img src="docs/a2ui_demo2.gif" alt="Kuikly A2UI component" width="200">
@@ -448,10 +455,10 @@ Extends Kuikly `Pager` and serves as the root container of the A2UI component tr
 
 ### A2UIProtocolAdapter (protocol adapter)
 
-Handles A2UI v0.9 / v1.0 + Kuikly `styles`-extended protocol:
+Handles A2UI 1.0 + Kuikly `styles`-extended protocol:
 
-- **Data binding**: resolves `{"path": "/xxx"}` (v0.9) and `{"@path": "/xxx"}` (v1.0 strict-mode mixin) references and re-evaluates on `updateDataModel`
-- **Component mapping**: maps v0.9 / v1.0 standard components (Text/Image/Button …) to Kuikly components
+- **Data binding**: resolves `{"@path": "/xxx"}` and string-valued `@call` expressions, then re-evaluates on `updateDataModel`
+- **Component mapping**: maps 1.0 standard components (Text/Image/Button …) to Kuikly components
 - **`styles` application**: converts `KuiklyCommonStyles` / `KuiklyTextStyles` into native Kuikly attributes
 - **Action registration**: collects component `action` properties and builds a tag → action map
 

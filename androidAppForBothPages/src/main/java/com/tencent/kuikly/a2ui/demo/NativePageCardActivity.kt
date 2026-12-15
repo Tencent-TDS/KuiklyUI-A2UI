@@ -72,15 +72,15 @@ class NativePageCardActivity : AppCompatActivity() {
                         "direction": "to-bottom",
                         "colorStops": [
                           {
-                            "color": "#3A6DF0",
+                            "color": "function_blue",
                             "stop": 0.0
                           },
                           {
-                            "color": "#5B4BE1",
+                            "color": "brand_primary",
                             "stop": 0.55
                           },
                           {
-                            "color": "#7A3FD8",
+                            "color": "button_primary",
                             "stop": 1.0
                           }
                         ]
@@ -103,7 +103,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "深圳 · 今日天气",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 15,
                       "fontWeight": "medium",
                       "letterSpacing": 1,
@@ -119,7 +119,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "周一 · 9月8日 · 体感 29°",
                     "variant": "caption",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 11,
                       "fontWeight": "normal",
                       "letterSpacing": 0.5,
@@ -131,7 +131,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 1,
                         "radius": 2,
-                        "color": "#40000000"
+                        "color": "card_shadow"
                       }
                     }
                   },
@@ -155,7 +155,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "component": "Text",
                     "text": "27°",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 84,
                       "fontWeight": "light",
                       "letterSpacing": -2,
@@ -177,7 +177,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 2,
                         "radius": 12,
-                        "color": "#66000000"
+                        "color": "card_shadow"
                       }
                     }
                   },
@@ -187,7 +187,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "多云转晴",
                     "variant": "body",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 17,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -199,7 +199,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 1,
                         "radius": 4,
-                        "color": "#4D000000"
+                        "color": "card_shadow"
                       }
                     }
                   },
@@ -225,7 +225,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "humText"
                     ],
                     "styles": {
-                      "backgroundColor": "#22FFFFFF",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -238,7 +238,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 2,
                         "radius": 6,
-                        "color": "#33000000",
+                        "color": "card_shadow",
                         "fill": false
                       }
                     }
@@ -249,7 +249,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "湿度 68%",
                     "variant": "caption",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -265,7 +265,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "windText"
                     ],
                     "styles": {
-                      "backgroundColor": "#22FFFFFF",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -277,7 +277,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 2,
                         "radius": 6,
-                        "color": "#33000000",
+                        "color": "card_shadow",
                         "fill": false
                       }
                     }
@@ -288,7 +288,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "东南风 3 级",
                     "variant": "caption",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,
@@ -304,7 +304,7 @@ class NativePageCardActivity : AppCompatActivity() {
                       "aqiText"
                     ],
                     "styles": {
-                      "backgroundColor": "#22FFFFFF",
+                      "backgroundColor": "bg_primary",
                       "borderRadius": 8,
                       "paddingLeft": 10,
                       "paddingRight": 10,
@@ -317,7 +317,7 @@ class NativePageCardActivity : AppCompatActivity() {
                         "offsetX": 0,
                         "offsetY": 2,
                         "radius": 6,
-                        "color": "#33000000",
+                        "color": "card_shadow",
                         "fill": false
                       }
                     }
@@ -328,7 +328,7 @@ class NativePageCardActivity : AppCompatActivity() {
                     "text": "空气 良 · 58",
                     "variant": "caption",
                     "styles": {
-                      "color": "#FFFFFF",
+                      "color": "button_primary_title",
                       "fontSize": 12,
                       "fontWeight": "medium",
                       "opacity": 0.9,

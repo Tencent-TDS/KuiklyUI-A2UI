@@ -26,8 +26,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 This project contains example JSON files and derivative catalogs based on the
-A2UI project by Google LLC, used for demonstrating A2UI v0.9 and v1.0 protocol
-rendering capabilities in the KuiklyUI project.
+A2UI project by Google LLC, used for demonstrating A2UI 1.0 protocol rendering
+capabilities in the KuiklyUI project. KuiklyUI-A2UI supports only A2UI 1.0.
 All paths below are relative to the KuiklyUI-A2UI project root.
 
 --------------------------------------------------------------------------------
@@ -39,26 +39,18 @@ Copyright:  Copyright Google LLC
 
 Files covered:
   A2UI example JSON resources (including adapted or migrated examples):
-  - androidAppForTest/src/main/assets/v0_9/a2ui_examples/         (Android, v0.9)
-  - androidAppForTest/src/main/assets/v1_0/a2ui_examples/         (Android, v1.0)
-  - iosAppForTest/Resources/v0_9/a2ui_examples/                   (iOS, v0.9)
-  - iosAppForTest/Resources/v1_0/a2ui_examples/                   (iOS, v1.0)
-  - ohosAppForTest/entry/src/main/resources/rawfile/v0_9/a2ui_examples/  (HarmonyOS, v0.9)
-  - ohosAppForTest/entry/src/main/resources/rawfile/v1_0/a2ui_examples/  (HarmonyOS, v1.0)
+  - androidAppForTest/src/main/assets/v1_0/a2ui_examples/         (Android, A2UI 1.0)
+  - iosAppForTest/Resources/v1_0/a2ui_examples/                   (iOS, A2UI 1.0)
+  - ohosAppForTest/entry/src/main/resources/rawfile/v1_0/a2ui_examples/  (HarmonyOS, A2UI 1.0)
 
   Derivative catalogs:
-  - catalogs/kuikly_a2ui_catalog.json                            (Explicit superset of the A2UI v0.9 basic catalog via `extends`)
   - catalogs/custom_components_catalog_v1_0.json
   - catalogs/custom_functions_catalog_v1_0.json
   - catalogs/kuikly_a2ui_catalog_v1_0.json
-  The v1.0 catalogs include copied A2UI v1.0 basic catalog definitions and
-  explicit Kuikly extensions.
+  These catalogs include A2UI 1.0 definitions and explicit Kuikly extensions.
 
-Additional catalog files that reference the A2UI v0.9 JSON Schemas via
-`$ref` (structural references only, no content copied) — listed here for
-transparency:
-  - catalogs/custom_components_catalog.json
-  - catalogs/custom_functions_catalog.json
+Additional native property reference (not a wire catalog inheriting the A2UI
+basic catalog), listed here for transparency:
   - catalogs/kuikly_components_catalog.json
 
 Note: These files may have been modified from their original versions to adapt

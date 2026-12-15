@@ -313,6 +313,42 @@ internal enum A2UICustomFunctionRegistryBridge {
 }
 
 
+@objc protocol A2UIThemeBridgeProtocol {
+    @objc(setDefaultThemeDesignTokensJson:)
+    func setDefaultTheme(designTokensJson: String) -> String?
+    @objc(setColorModeMode:)
+    func setColorMode(mode: String) -> String?
+}
+
+public enum A2UITheme {
+    public static var onError: (String) -> Void = { print("[A2UITheme] \($0)") }
+
+    public static func setDefaultTheme(_ designTokensJson: String) {
+        dispatch { $0.setDefaultTheme(designTokensJson: designTokensJson) }
+    }
+
+    public static func setColorMode(_ mode: String) {
+        guard mode == "light" || mode == "dark" else {
+            onError("Color mode must be 'light' or 'dark'")
+            return
+        }
+        dispatch { $0.setColorMode(mode: mode) }
+    }
+
+    private static func dispatch(_ action: @escaping (A2UIThemeBridgeProtocol) -> String?) {
+        A2UIRenderHelper.perform(onContextQueue: {
+            guard let bridge = A2UIFrameworkClassResolver.resolveSharedSingleton(
+                objCName: "A2UIThemeBridge", frameworkName: A2UISurfaceView.frameworkName,
+                as: A2UIThemeBridgeProtocol.self
+            ) else {
+                DispatchQueue.main.async { onError("A2UIThemeBridge is not linked") }
+                return
+            }
+            if let error = action(bridge) { DispatchQueue.main.async { onError(error) } }
+        })
+    }
+}
+
 @objc protocol A2UICatalogRegistryBridgeProtocol {
     @objc(registerCatalogViewJson:)
     func registerView(bindingJson: String)
@@ -540,7 +576,7 @@ public class A2UISurfaceView: UIView {
     /// Register a custom A2UI function **globally**. Once registered, the
     /// function is available to every A2UISurfaceView in this process.
     ///
-    /// - Note: Reserved names (the 14 built-in A2UI v0.9 functions) are
+    /// - Note: Reserved names (built-in A2UI 1.0 functions) are
     ///         ignored by the Kotlin registry.
     ///
     /// - Parameters:
@@ -1269,6 +1305,10 @@ public class A2UISurfaceView: UIView {
         static let registerCustomView = 12
         /// Reverse of registerCustomView.
         static let unregisterCustomView = 13
+        static let setTheme = 16
+        static let clearTheme = 17
+        static let setDefaultTheme = 18
+        static let setColorMode = 20
         static let registerCatalogView = 19
         static let unregisterCatalogView = 21
     }
@@ -1347,6 +1387,39 @@ public class A2UISurfaceView: UIView {
         }
         return bridge.invoke?(instanceId: instanceId, surfaceId: surfaceId, name: name,
             argsJson: argsJson, timeoutMs: timeoutMs, onComplete: onComplete) ?? nil
+    }
+
+    private var pendingThemeCommands: [(Int, String?)] = []
+
+    public func setTheme(_ designTokensJson: String) {
+        guard let object = try? JSONSerialization.jsonObject(with: Data(designTokensJson.utf8)),
+              object is [String: Any] else {
+            surfaceListener?.a2uiSurfaceView?(self, didEncounterError: "designTokensJson must be a JSON object string")
+            return
+        }
+        if coreEntry == nil {
+            pendingThemeCommands.append((KotlinMethod.setTheme, designTokensJson))
+        } else {
+            dispatchThemeEvent(method: KotlinMethod.setTheme, payload: designTokensJson)
+        }
+    }
+
+    public func clearTheme() {
+        if coreEntry == nil {
+            pendingThemeCommands = [(KotlinMethod.clearTheme, nil)]
+        } else {
+            dispatchThemeEvent(method: KotlinMethod.clearTheme, payload: nil)
+        }
+    }
+
+    public func setColorMode(_ mode: String) { A2UITheme.setColorMode(mode) }
+
+    private func dispatchThemeEvent(method: Int, payload: String?) {
+        guard let entry = coreEntry else { return }
+        A2UIRenderHelper.perform(onContextQueue: { [weak self] in
+            guard let self = self, self.coreEntry === entry else { return }
+            entry.callKotlinMethod(methodId: Int32(method), arg0: self.instanceId, arg1: payload, arg2: nil)
+        })
     }
 
     fileprivate func dispatchCatalogEvent(method: Int, payload: String) {
@@ -1466,6 +1539,8 @@ public class A2UISurfaceView: UIView {
         // overlays (e.g. Modal/KRModalView) size their Kuikly flex frame to the whole
         // screen instead of the self-sizing card.
         let effectiveConfig = Self.injectDeviceSize(into: configJson)
+        let initialThemeCommands = pendingThemeCommands
+        pendingThemeCommands.removeAll()
 
         // Initialize the Kotlin A2UI instance on context queue
         A2UIRenderHelper.perform(onContextQueue: { [weak self] in
@@ -1476,6 +1551,9 @@ public class A2UISurfaceView: UIView {
                 arg1: effectiveConfig,
                 arg2: nil
             )
+            for (method, payload) in initialThemeCommands {
+                self.coreEntry?.callKotlinMethod(methodId: Int32(method), arg0: self.instanceId, arg1: payload, arg2: nil)
+            }
             Self.viewCreatorsLock.lock()
             let bindings = Array(Self.catalogViewBindings.values)
             Self.viewCreatorsLock.unlock()
@@ -1616,16 +1694,17 @@ public class A2UISurfaceView: UIView {
 
     /// Feed one A2UI envelope message into the surface's message stream.
     ///
-    /// ### Contract (aligned with A2UI protocol v0.9 §Envelope message structure)
+    /// ### Contract (aligned with A2UI protocol 1.0 §Envelope message structure)
     /// A2UI's server-to-client channel is defined as **a stream of JSON objects**,
-    /// where each object is a single envelope containing exactly one of:
-    /// `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+    /// where each object is a single envelope. Surface-update envelopes contain
+    /// one of `createSurface`, `updateComponents`, `updateDataModel`, or `deleteSurface`.
+    /// RPC envelopes use `callRendererFunction` or `agentFunctionResponse`.
     ///
     /// The recommended way to call this method is once per protocol message:
     /// ```swift
-    /// surfaceView.writeStream(#"{"version":"v0.9","createSurface":{...}}"#)
-    /// surfaceView.writeStream(#"{"version":"v0.9","updateComponents":{...}}"#)
-    /// surfaceView.writeStream(#"{"version":"v0.9","updateDataModel":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","createSurface":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","updateComponents":{...}}"#)
+    /// surfaceView.writeStream(#"{"version":"1.0","updateDataModel":{...}}"#)
     /// ```
     ///
     /// ### Accepted input
@@ -1657,7 +1736,7 @@ public class A2UISurfaceView: UIView {
     ///   of them, or a continuation of a partial envelope from a previous call).
     public func writeStream(_ chunk: String) {
         ensureInitialized()
-        // Reject non-protocol JSON-array wrapping. Per A2UI v0.9, server-to-client
+        // Reject non-protocol JSON-array wrapping. Per A2UI 1.0, server-to-client
         // is a stream of JSON objects; an outer array is not part of the protocol.
         // The caller (demo / integration layer) must unpack such arrays and feed
         // each envelope object individually.
@@ -2080,6 +2159,10 @@ extension A2UISurfaceView: A2UICoreEntryDelegateProtocol {
             // Fatal exception from Core - log it
             let message = arg1 as? String ?? "unknown"
             print("[A2UI] FATAL: \(message)")
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.surfaceListener?.a2uiSurfaceView?(self, didEncounterError: message)
+            }
 
         case NativeMethod.measureShadowSize:
             // Synchronous measurement - runs on context queue
@@ -2241,10 +2324,9 @@ extension A2UISurfaceView {
     /// Execute a client-side function call per A2UI protocol.
     /// Handles standard functions like openUrl.
     ///
-    /// `showAlert` was removed from the built-in set: per A2UI v0.9 spec
-    /// only `openUrl` is a standard `action.functionCall` intent, so hosts
-    /// that want an alert must emit an `action.event` (e.g. `event.name =
-    /// "toast"`) and pop the dialog themselves in their delegate.
+    /// This native helper handles `openUrl`; hosts that want alerts or
+    /// other custom behavior should handle the emitted action in their
+    /// delegate.
     ///
     /// - Parameters:
     ///   - functionName: The function name (e.g. "openUrl")
@@ -2407,6 +2489,11 @@ extension A2UISurfaceView {
         let alertController = UIAlertController(title: label, message: "\n\n\n\n\n\n\n\n\n\n\n", preferredStyle: .actionSheet)
 
         let datePicker = UIDatePicker()
+        if let mode = config["colorMode"] as? String, mode == "light" || mode == "dark" {
+            let style: UIUserInterfaceStyle = mode == "dark" ? .dark : .light
+            alertController.overrideUserInterfaceStyle = style
+            datePicker.overrideUserInterfaceStyle = style
+        }
         datePicker.datePickerMode = pickerMode
         datePicker.date = initialDate
         if let minDate = minimumDate {

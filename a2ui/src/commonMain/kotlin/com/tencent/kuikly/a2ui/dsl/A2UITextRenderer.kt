@@ -49,8 +49,8 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
     fun apply(view: RichTextView, props: Map<String, Any?>) {
         val rawText = props["text"]?.toString()
 
-        // Per the A2UI v0.9 protocol, a Text's content is "simple Markdown" by
-        // default (no opt-in flag). When markers are present we render it as
+        // Text supports simple Markdown without an opt-in flag.
+        // When markers are present we render it as
         // styled spans; otherwise we keep the cheaper single-string path.
         if (rawText != null && MarkdownParser.containsMarkdown(rawText)) {
             applyMarkdownText(view, rawText, props)
@@ -101,7 +101,7 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
         view.attr {
             rawText?.let { text(it) }
             props["fontSize"]?.let { fontSize(toFloat(it)) }
-            props["color"]?.let { color(toColor(it)) }
+            props["color"]?.let { color(A2UIRenderValues.themedColor(it, props)) }
             props["fontWeight"]?.let {
                 when (it.toString().lowercase()) {
                     "bold", "700" -> fontWeightBold()
@@ -114,11 +114,7 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
                     else -> fontWeightNormal()
                 }
             }
-            props["fontStyle"]?.let {
-                if (it.toString().lowercase() == "italic") {
-                    fontStyleItalic()
-                }
-            }
+            if (props["fontStyle"]?.toString()?.lowercase() == "italic") fontStyleItalic() else fontStyleNormal()
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -136,7 +132,11 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
                     "line-through", "linethrough" -> textDecorationLineThrough()
                 }
             }
-            props["fontFamily"]?.let { fontFamily(it.toString()) }
+            fontFamily((props["fontFamily"] ?: A2UIRenderValues.theme(props).typography("body")["fontFamily"])?.toString() ?: "")
+            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("transparent", props))
+            if ("textDecoration" in props && props["textDecoration"] == null) "textDecoration" with "none"
+            if ("letterSpacing" in props && props["letterSpacing"] == null) letterSpacing(0f)
+            if ("fontWeight" in props && props["fontWeight"] == null) fontWeightNormal()
             props["textShadow"]?.let { shadow ->
                 if (shadow is Map<*, *>) {
                     val offsetX = toFloat(shadow["offsetX"])
@@ -325,11 +325,6 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
         registry.getTag(view)?.let { rowTextWidthAppliedTags.add(it) }
     }
 
-    /** Color used for rendered Markdown links. */
-    private val MARKDOWN_LINK_COLOR = Color(0xFF1A73E8L)
-    /** Color used for inline `code` runs. */
-    private val MARKDOWN_CODE_COLOR = Color(0xFFC7254EL)
-
     /**
      * Render a Markdown string as a set of styled [RichTextView] spans.
      *
@@ -345,11 +340,9 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
             return
         }
 
-        val baseFontSize = props["fontSize"]?.let { toFloat(it) }
-        val baseColor = props["color"]?.let { toColor(it) }
-        val baseBold = props["fontWeight"]?.toString()?.lowercase()?.let {
-            it == "bold" || it == "700" || it == "800" || it == "900" || it == "semibold" || it == "600"
-        } ?: false
+        val resolver = A2UIRenderValues.theme(props)
+        val baseStyle = resolver.typography("body") + props.filterKeys { it in setOf("fontSize", "lineHeight", "fontWeight", "color", "fontFamily", "letterSpacing") }
+        val explicitKeys = props["__explicitStyleKeys"] as? Collection<*> ?: emptyList<Any>()
 
         // Replace any previously-applied spans (e.g. when the text updates on a
         // data-model change) and trigger a relayout in one call.
@@ -360,18 +353,29 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
             view.Span {
                 text(span.text)
 
-                val size = headingFontSize(span.headingLevel) ?: baseFontSize
-                size?.let { fontSize(it) }
-
-                if (link != null) {
-                    color(MARKDOWN_LINK_COLOR)
-                } else if (span.code) {
-                    color(MARKDOWN_CODE_COLOR)
-                } else {
-                    baseColor?.let { color(it) }
+                val roleStyle = when {
+                    span.headingLevel in 1..6 -> resolver.typography("h${span.headingLevel}")
+                    span.code -> resolver.typography("code")
+                    else -> emptyMap()
                 }
-
-                if (span.bold || baseBold) fontWeightBold()
+                val style = baseStyle + roleStyle + props.filterKeys { it in explicitKeys }
+                style["fontSize"]?.let { fontSize(toFloat(it)) }
+                style["fontFamily"]?.let { fontFamily(it.toString()) }
+                style["letterSpacing"]?.let { letterSpacing(toFloat(it)) }
+                color(A2UIRenderValues.themedColor(when {
+                    link != null -> props["linkColor"] ?: "text_link"
+                    span.code -> props["codeColor"] ?: "markdown_code_text"
+                    else -> style["color"] ?: "text_primary"
+                }, props))
+                when (if (span.bold && span.headingLevel == 0) "bold" else style["fontWeight"]?.toString()?.lowercase()) {
+                    "bold", "700" -> fontWeightBold()
+                    "semibold", "600" -> fontWeightSemiBold()
+                    "medium", "500" -> fontWeightMedium()
+                    "light", "300" -> fontWeightLight()
+                    "800" -> fontWeightExtraBold()
+                    "900" -> fontWeightBlack()
+                    else -> fontWeightNormal()
+                }
                 if (span.italic) fontStyleItalic()
 
                 when {
@@ -448,17 +452,6 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
             // See applyTextProps for why we record this in rowTextHiddenTags.
             rowTextHiddenTags.add(tag)
         }
-    }
-
-    /** Map a Markdown heading level (1..6) to a font size; null when not a heading. */
-    private fun headingFontSize(level: Int): Float? = when (level) {
-        1 -> 40f
-        2 -> 32f
-        3 -> 28f
-        4 -> 24f
-        5 -> 20f
-        6 -> 18f
-        else -> null
     }
 
     fun enqueueCorrections(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {

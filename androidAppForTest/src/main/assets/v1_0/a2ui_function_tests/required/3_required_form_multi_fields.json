@@ -1,0 +1,107 @@
+{
+  "name": "required · 多字段表单校验",
+  "description": "姓名与邮箱两个字段均需 required 通过，Button 组合 and(required, required) 才启用。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-required-3",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-required-3",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "nameField",
+              "emailField",
+              "btn"
+            ]
+          },
+          {
+            "id": "nameField",
+            "component": "TextField",
+            "label": "姓名",
+            "value": {
+              "@path": "/form/name"
+            }
+          },
+          {
+            "id": "emailField",
+            "component": "TextField",
+            "label": "邮箱",
+            "value": {
+              "@path": "/form/email"
+            }
+          },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "submit"
+              }
+            },
+            "@checks": [
+              {
+                "condition": {
+                  "args": {
+                    "values": [
+                      {
+                        "args": {
+                          "value": {
+                            "@path": "/form/name"
+                          }
+                        },
+                        "@call": "required"
+                      },
+                      {
+                        "args": {
+                          "value": {
+                            "@path": "/form/email"
+                          }
+                        },
+                        "@call": "required"
+                      }
+                    ]
+                  },
+                  "@call": "and"
+                },
+                "message": "姓名和邮箱均不能为空"
+              }
+            ]
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "提交"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-required-3",
+        "value": {
+          "form": {
+            "name": "",
+            "email": ""
+          }
+        }
+      }
+    }
+  ]
+}

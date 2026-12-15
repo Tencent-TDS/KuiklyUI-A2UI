@@ -1,0 +1,96 @@
+{
+  "name": "numeric · 温度范围 [16,30]",
+  "description": "空调温度必须在 16~30 之间。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-numeric-3",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-numeric-3",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "hint",
+              "slider",
+              "btn"
+            ]
+          },
+          {
+            "id": "hint",
+            "component": "Text",
+            "text": {
+              "args": {
+                "value": "当前温度：${/form/temp}°C"
+              },
+              "@call": "formatString"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "value": {
+              "@path": "/form/temp"
+            },
+            "max": 40
+          },
+          {
+            "id": "btn",
+            "component": "Button",
+            "child": "btn_lbl",
+            "variant": "primary",
+            "action": {
+              "event": {
+                "name": "submit"
+              }
+            },
+            "@checks": [
+              {
+                "condition": {
+                  "args": {
+                    "value": {
+                      "@path": "/form/temp"
+                    },
+                    "min": 16,
+                    "max": 30
+                  },
+                  "@call": "numeric"
+                },
+                "message": "温度必须在 16~30 之间"
+              }
+            ]
+          },
+          {
+            "id": "btn_lbl",
+            "component": "Text",
+            "text": "确认"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "fn-numeric-3",
+        "value": {
+          "form": {
+            "temp": 10
+          }
+        }
+      }
+    }
+  ]
+}

@@ -23,7 +23,11 @@
           {
             "id": "root",
             "component": "Column",
-            "children": ["name_line", "custom_view", "web_embed"]
+            "children": [
+              "name_line",
+              "custom_view",
+              "web_embed"
+            ]
           },
           {
             "id": "name_line",
@@ -32,7 +36,11 @@
             "text": {
               "@call": "getGreeting",
               "catalogId": "custom_functions_catalog_v1_0.json",
-              "args": {"name": {"@path": "/user/name"}}
+              "args": {
+                "name": {
+                  "@path": "/user/name"
+                }
+              }
             }
           },
           {
@@ -40,7 +48,9 @@
             "component": "MyA2UIView",
             "@catalogId": "custom_components_catalog_v1_0.json",
             "text": "Explicit custom component catalog",
-            "textColor": "#6200EE"
+            "styles": {
+              "color": "text_primary"
+            }
           },
           {
             "id": "web_embed",

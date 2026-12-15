@@ -15,66 +15,20 @@
 
 package com.tencent.kuikly.a2ui.protocol
 
-import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion.V1_0
-
 /**
- * Centralised source of truth for protocol-level mixin key names that differ
- * between A2UI v0.9 and v1.0.
- *
- * In v1.0 a set of "reserved" keys moved to the `@`-prefixed namespace in
- * order to disambiguate them from arbitrary component/function property
- * names. For example, the dynamic value selector that used to be written as
- *
- * ```json
- * { "path": "user.name" }
- * ```
- *
- * is now written as
- *
- * ```json
- * { "@path": "user.name" }
- * ```
- *
- * Call-sites that need to read these fields must do so via [ProtocolKeys]
- * rather than hard-coding the literal string, so that both v0.9 and v1.0
- * envelopes are supported from the same code path:
- *
- * ```kotlin
- * val path = obj[ProtocolKeys.path(protocolVersion)] as? String
- * ```
- *
- * Keys that did NOT move in v1.0 (e.g. the `path` field inside
- * `updateDataModel`, or the `children` key inside a ChildList template) are
- * intentionally omitted here and should continue to be referenced as plain
- * string literals.
+ * Reserved A2UI 1.0 mixin keys.
+ * ChildList.path and updateDataModel.path remain ordinary protocol fields.
+ * Version parameters are retained for source compatibility.
  */
 object ProtocolKeys {
 
-    // ----- Keys whose name differs between v0.9 and v1.0 -----
+    fun path(v: A2UIProtocolVersion): String = AT_PATH
 
-    /** Dynamic value selector key: `"path"` (v0.9) / `"@path"` (v1.0). */
-    fun path(v: A2UIProtocolVersion): String =
-        if (v == V1_0) AT_PATH else BARE_PATH
+    fun call(v: A2UIProtocolVersion): String = AT_CALL
 
-    /** Function call key: `"call"` (v0.9) / `"@call"` (v1.0). */
-    fun call(v: A2UIProtocolVersion): String =
-        if (v == V1_0) AT_CALL else BARE_CALL
+    fun accessibility(v: A2UIProtocolVersion): String = AT_ACCESSIBILITY
 
-    /**
-     * Accessibility attributes bag on a component:
-     * `"accessibility"` (v0.9) / `"@accessibility"` (v1.0).
-     */
-    fun accessibility(v: A2UIProtocolVersion): String =
-        if (v == V1_0) AT_ACCESSIBILITY else BARE_ACCESSIBILITY
-
-    /**
-     * Validation rules bag on a component:
-     * `"checks"` (v0.9) / `"@checks"` (v1.0).
-     */
-    fun checks(v: A2UIProtocolVersion): String =
-        if (v == V1_0) AT_CHECKS else BARE_CHECKS
-
-    // ----- Keys that only exist in v1.0 (no v0.9 equivalent) -----
+    fun checks(v: A2UIProtocolVersion): String = AT_CHECKS
 
     /** Optional free-form metadata envelope. v1.0 only. */
     const val META: String = "@metadata"
@@ -92,11 +46,6 @@ object ProtocolKeys {
     const val AT_CALL: String = "@call"
     const val AT_ACCESSIBILITY: String = "@accessibility"
     const val AT_CHECKS: String = "@checks"
-
-    const val BARE_PATH: String = "path"
-    const val BARE_CALL: String = "call"
-    const val BARE_ACCESSIBILITY: String = "accessibility"
-    const val BARE_CHECKS: String = "checks"
 
     /**
      * The exhaustive set of `@`-prefixed reserved keys recognised by v1.0.

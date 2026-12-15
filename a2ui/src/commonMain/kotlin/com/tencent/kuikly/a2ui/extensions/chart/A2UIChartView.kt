@@ -1,7 +1,15 @@
 package com.tencent.kuikly.a2ui.extensions.chart
 
 import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
+import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues
 import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.base.ViewContainer
+import com.tencent.kuikly.core.layout.FlexDirection
+import com.tencent.kuikly.core.layout.FlexWrap
+import com.tencent.kuikly.core.views.CanvasView
+import com.tencent.kuikly.core.views.TextView
+import com.tencent.kuiklybase.chart.config.ChartThemeOptions
+import com.tencent.kuiklybase.chart.config.ScatterChartAttr
 import com.tencent.kuikly.core.layout.FlexAlign
 import com.tencent.kuikly.core.reactive.collection.ObservableList
 import com.tencent.kuikly.core.reactive.handler.observableList
@@ -28,8 +36,14 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
     private var chartType = "line"
     private var title = ""
     private var options = A2UIChartOptions()
+    private var visualProps = emptyMap<String, Any?>()
+    private var rawChartData: Any? = null
+    private var rawOptions: Any? = null
+    private var themeRevision: Long? = null
+    private var suppressPaintAnimation = false
     private var mounted = false
     private var chart: DeclarativeBaseView<*, *>? = null
+    private val legendContainers = mutableSetOf<ViewContainer<*, *>>()
     private var action: (() -> Unit)? = null
 
     override fun didInit() {
@@ -39,21 +53,36 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
     }
 
     override fun applyExtensionProps(props: Map<String, Any?>) {
+        visualProps = visualProps + props
+        val resolver = A2UIRenderValues.theme(visualProps)
+        getViewAttr().height(A2UIRenderValues.toFloat(visualProps["height"] ?: resolver.shape("chart_height")))
+        if ("chartData" in props) rawChartData = props["chartData"]
+        if ("options" in props) rawOptions = props["options"]
         val nextType = (props["type"] as? String)?.takeIf { it in A2UIChartData.types } ?: chartType
-        val nextOptions = if ("options" in props) A2UIChartOptions.from(props["options"]) else options
-        val rebuild = nextType != chartType || nextOptions != options
-        val nextSeries = if ("chartData" in props) A2UIChartData.series(props["chartData"]) else series.toList()
-        val nextSlices = if ("chartData" in props) A2UIChartData.slices(props["chartData"]) else slices.toList()
-        val nextRadar = if ("chartData" in props) A2UIChartData.radar(props["chartData"]) else radarData
+        val nextOptions = A2UIChartOptions.from(rawOptions, resolver)
+        val rebuild = nextType != chartType || nextOptions.copy(ringWidth = options.ringWidth) != options
+        val nextSeries = if (nextType !in setOf("pie", "doughnut", "radar")) A2UIChartData.series(rawChartData, resolver) else emptyList()
+        val nextSlices = if (nextType == "pie" || nextType == "doughnut") A2UIChartData.slices(rawChartData, resolver) else emptyList()
+        val nextRadar = if (nextType == "radar") A2UIChartData.radar(rawChartData, resolver) else A2UIRadarData()
+        val valuesChanged = nextType != chartType ||
+            nextSeries.map { it.name to it.points.map { point -> Triple(point.label, point.x, point.y) } } != series.map { it.name to it.points.map { point -> Triple(point.label, point.x, point.y) } } ||
+            nextSlices.map { it.label to it.value } != slices.map { it.label to it.value } ||
+            nextRadar.dimensions != radarData.dimensions || nextRadar.series.map { it.name to it.values } != radarData.series.map { it.name to it.values }
+        val nextRevision = (props["__themeRevision"] as? Number)?.toLong() ?: resolver.revision
+        if (valuesChanged) suppressPaintAnimation = false
+        else if (mounted && themeRevision != nextRevision) suppressPaintAnimation = true
+        themeRevision = nextRevision
         val hasData = hasRenderableData(nextType, nextSeries, nextSlices, nextRadar)
         if (mounted && (rebuild || nextOptions.animation.isActive && !hasData)) removeChart()
         chartType = nextType
         options = nextOptions
         if ("title" in props) title = props["title"] as? String ?: ""
+        chart?.let(::configureChart)
         if (nextRadar != radarData) {
+            val dataChanged = nextRadar.dimensions != radarData.dimensions || nextRadar.series.map { it.name to it.values } != radarData.series.map { it.name to it.values }
             radarData = nextRadar
             (chart as? RadarChartView)?.let {
-                it.selection = null
+                if (dataChanged) it.selection = null
                 if (it.getViewAttr().dimensions.toList() != nextRadar.dimensions) {
                     it.getViewAttr().dimensions = ObservableList(nextRadar.dimensions.toMutableList())
                 }
@@ -70,11 +99,88 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
     }
 
     private fun updateTitle() {
-        when (val current = chart) {
-            is CartesianChartView<*> -> current.getViewAttr().title = title
-            is PieChartView -> current.getViewAttr().title = title
-            is RadarChartView -> current.getViewAttr().title = title
+        val current = chart ?: return
+        configureChart(current)
+        refreshChart(current)
+    }
+
+    private fun applyTheme(target: ChartThemeOptions) {
+        val resolver = A2UIRenderValues.theme(visualProps)
+        val explicit = rawOptions as? Map<*, *> ?: emptyMap<Any?, Any?>()
+        fun color(key: String, token: String): Long = A2UIChartData.color(explicit[key] ?: visualProps[key] ?: token, resolver) ?: 0L
+        target.primaryColor = color("primaryColor", "brand_primary")
+        target.axisColor = color("axisColor", "divider_soft")
+        target.gridColor = color("gridColor", "divider_default")
+        target.textColor = color("textColor", "text_secondary")
+        target.backgroundColor = color("backgroundColor", "transparent")
+        target.fontSize = A2UIRenderValues.toFloat(explicit["fontSize"] ?: visualProps["fontSize"] ?: resolver.shape("chart_font_size"))
+        target.lineWidth = A2UIRenderValues.toFloat(explicit["lineWidth"] ?: resolver.shape("chart_line_width"))
+    }
+
+    private fun configureChart(current: DeclarativeBaseView<*, *>) {
+        val resolver = A2UIRenderValues.theme(visualProps)
+        when (current) {
+            is CartesianChartView<*> -> current.getViewAttr().let {
+                it.title = title
+                it.legend.show = options.showLegend
+                it.grid.show = options.showGrid
+                it.xAxis.show = options.showXAxis
+                it.yAxis.show = options.showYAxis
+                options.animation.applyTo(it.animation, chartType)
+                if (suppressPaintAnimation) it.animation.animateDataChange = false
+                applyTheme(it.theme)
+                when (it) {
+                    is LineChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: true; it.pointRadius = resolver.shape("chart_point_radius") }
+                    is AreaChartAttr -> { it.smooth = options.smooth; it.showPoints = options.showPoints ?: false; it.pointRadius = resolver.shape("chart_point_radius") }
+                    is BarChartAttr -> { it.stacked = options.stacked; it.horizontal = options.horizontal }
+                    is ScatterChartAttr -> it.pointRadius = resolver.shape("chart_scatter_point_radius")
+                }
+            }
+            is PieChartView -> current.getViewAttr().let {
+                it.title = title; it.legend.show = options.showLegend
+                options.animation.applyTo(it.animation, chartType)
+                if (suppressPaintAnimation) it.animation.animateDataChange = false
+                it.ringWidth = if (chartType == "doughnut") options.ringWidth else 0f
+                it.centerText = options.centerText
+                applyTheme(it.theme)
+            }
+            is RadarChartView -> current.getViewAttr().let {
+                it.title = title; it.legend.show = options.showLegend
+                options.animation.applyTo(it.animation, chartType)
+                if (suppressPaintAnimation) it.animation.animateDataChange = false
+                applyTheme(it.theme)
+            }
         }
+    }
+
+    private fun refreshChart(view: DeclarativeBaseView<*, *>) {
+        val resolver = A2UIRenderValues.theme(visualProps)
+        val props = visualProps
+        if (view is TextView) {
+            val isTitle = title.isNotEmpty() && view.getViewAttr().getProp("text") == title
+            val style = resolver.typography(if (isTitle) "chart_title" else "body")
+            view.attr {
+                fontSize(A2UIRenderValues.toFloat(props[if (isTitle) "titleFontSize" else "fontSize"] ?: if (isTitle) style["fontSize"] else resolver.shape("chart_font_size")))
+                lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
+                fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
+                "fontWeight" with A2UIRenderValues.fontWeight(props[if (isTitle) "titleFontWeight" else "fontWeight"] ?: style["fontWeight"])
+                color(A2UIRenderValues.themedColor(props[if (isTitle) "titleColor" else "textColor"] ?: if (isTitle) style["color"] else "text_secondary", props))
+                letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
+                if (isTitle) { marginBottom(resolver.shape("chart_title_gap")); marginLeft(resolver.shape("chart_padding")) }
+            }
+        }
+        if (view is ViewContainer<*, *>) {
+            if (view.flexNode.flexDirection == FlexDirection.ROW && view.flexNode.flexWrap == FlexWrap.WRAP) legendContainers.add(view)
+            if (view in legendContainers) {
+                val legendPadding = A2UIRenderValues.toFloat(props["legendPadding"] ?: (rawOptions as? Map<*, *>)?.get("legendPadding") ?: resolver.shape("chart_legend_padding"))
+                view.attr { padding(legendPadding) }
+            }
+            view.getSubviews().forEach { child ->
+                if (view === chart) child.attr { backgroundColor(A2UIRenderValues.themedColor(props["backgroundColor"] ?: "transparent", props)) }
+                refreshChart(child)
+            }
+        }
+        if (view is CanvasView) view.setFrameToRenderView(view.flexNode.layoutFrame)
     }
 
     private fun hasRenderableData(type: String, series: List<ChartSeries>, slices: List<ChartSlice>, radar: A2UIRadarData): Boolean =
@@ -90,6 +196,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
             removeChild(it)
         }
         chart = null
+        legendContainers.clear()
     }
 
     private fun rebuildChart() {
@@ -110,6 +217,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 flex(1f)
                 alignSelf(FlexAlign.STRETCH)
             }
+            ctx.configureChart(next)
             when (next) {
                 is CartesianChartView<*> -> {
                     next.attr {
@@ -158,5 +266,6 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
             }
         })
         insertDomSubView(next, getSubviews().lastIndex)
+        updateTitle()
     }
 }

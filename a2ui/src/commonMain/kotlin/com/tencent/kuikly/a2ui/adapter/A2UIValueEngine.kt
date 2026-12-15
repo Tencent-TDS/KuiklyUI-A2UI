@@ -33,7 +33,6 @@ import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDateString
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDouble
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.splitArguments
 
-import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
@@ -57,7 +56,6 @@ internal class A2UIEvaluationWorker(
         engine.onFunctionError?.invoke(message)
         println(message)
     }
-    private val _protocolVersion get() = decoder.protocolVersion
     private val currentCatalogId get() = context.catalogId
     private val currentTemplateIndex get() = context.index
     private fun readPathKey(map: Map<*, *>) = decoder.readPathKey(map)
@@ -65,13 +63,8 @@ internal class A2UIEvaluationWorker(
     private fun resolveNestedDataPath(key: String) = A2UIDataPath.resolveNestedDataPath(context.data, key)
     private fun getRootDataKey(key: String) = A2UIDataPath.getRootDataKey(key)
     private fun readMixinKey(map: Map<*, *>, key: String) = decoder.readMixinKey(map, key)
-    private val strictScope get() = _protocolVersion == A2UIProtocolVersion.V1_0 && decoder.strictV10
-
-    private fun resolveAbsoluteInScope(key: String, item: Map<String, Any?>): Any? {
-        val absolute = resolveNestedDataPath(key)
-        if (absolute != null || strictScope) return absolute ?: ""
-        return if (item.isNotEmpty()) resolveRelativePath(key, item) else ""
-    }
+    private fun resolveAbsoluteInScope(key: String, item: Map<String, Any?>): Any? =
+        resolveNestedDataPath(key) ?: ""
 
     private fun evaluateIndex(call: Map<*, *>, item: Map<String, Any?>? = null): String {
         val index = currentTemplateIndex ?: run {
@@ -100,13 +93,6 @@ internal class A2UIEvaluationWorker(
                 }
                 val call = readCallKey(obj)
                 if (call != null) {
-                    if (_protocolVersion != A2UIProtocolVersion.V1_0) {
-                        val args = obj["args"] as? Map<*, *> ?: emptyMap<String, Any?>()
-                        val prepared = engine.prepareFunction(obj, args.entries.associate { it.key.toString() to it.value }, context, true)
-                        if (prepared?.descriptor?.returnType == A2UIFunctionReturnType.VOID) {
-                            return obj.entries.associate { it.key.toString() to if (it.key == "args") resolveActionValue(it.value) else it.value }
-                        }
-                    }
                     return evaluateFunctionCall(obj)
                 }
                 obj.entries.associate { (k, v) -> k.toString() to resolveActionValue(v) }
@@ -186,11 +172,10 @@ internal class A2UIEvaluationWorker(
             }
         }
 
-        // Legacy fallback for raw values not wrapped in A2UIValue
+        // Resolve raw dynamic values that have not been wrapped in A2UIValue.
         if (value is String) return value
         if (value is Map<*, *>) {
-            // Data binding path reference: {"path":"/key"} (v0.9)
-            //                        or {"@path":"/key"} (v1.0)
+            // Data binding path reference: {"@path":"/key"}.
             val path = readPathKey(value)
             if (path != null) {
                 val key = path.removePrefix("/")
@@ -199,7 +184,7 @@ internal class A2UIEvaluationWorker(
                 }
                 return resolveNestedDataPath(key) ?: ""
             }
-            // FunctionCall: bare `call` in v0.9, `@call` in v1.0.
+            // FunctionCall uses @call.
             val call = readCallKey(value)
             if (call != null) {
                 if (tracked) {
@@ -243,8 +228,7 @@ internal class A2UIEvaluationWorker(
                 extractPathsFromTemplate(obj, paths)
             }
             is Map<*, *> -> {
-                // Check if this map is a DataBinding reference
-                // (bare `path` in v0.9, `@path` in v1.0 — see readPathKey).
+                // Check for an @path DataBinding reference.
                 val path = readPathKey(obj)
                 if (path != null) {
                     paths.add(path)
@@ -356,7 +340,6 @@ internal class A2UIEvaluationWorker(
             if (hasUnresolvedFunctions) return null
             val typedRaw = when {
                 prepared.builtin && descriptor.returnType == A2UIFunctionReturnType.VALIDATION_RESULT && raw is Boolean -> mapOf("valid" to raw)
-                _protocolVersion != A2UIProtocolVersion.V1_0 && prepared.builtin && descriptor.returnType == A2UIFunctionReturnType.STRING && raw == null -> ""
                 else -> raw
             }
             val result = coerceCustomReturn(typedRaw, descriptor.returnType)
@@ -419,7 +402,7 @@ internal class A2UIEvaluationWorker(
     /**
      * Evaluate formatNumber function.
      *
-     * Per A2UI v0.9 basic catalog, `formatNumber` accepts:
+     * The basic catalog `formatNumber` accepts:
      * - value (DynamicNumber, required)
      * - decimals (DynamicNumber, optional): digits after decimal point (with rounding).
      * - grouping (DynamicBoolean, optional, default true): whether to add thousands separator.
@@ -427,7 +410,6 @@ internal class A2UIEvaluationWorker(
      * Notes:
      * - Inline function calls (from formatString) may pass args as strings, so we accept
      *   "3" -> Int and "true"/"false" -> Boolean here.
-     * - `precision` is kept as a legacy alias for backward compatibility.
      */
     internal fun evaluateFormatNumber(args: Map<String, Any?>): String? {
         val value = resolveDynamicArg(args["value"]) ?: return null
@@ -439,7 +421,6 @@ internal class A2UIEvaluationWorker(
             else -> return value.toString()
         }
         val decimals = coerceToInt(resolveDynamicArg(args["decimals"]))
-            ?: coerceToInt(resolveDynamicArg(args["precision"])) // legacy alias
         val grouping = coerceToBool(resolveDynamicArg(args["grouping"])) ?: true
 
         val formatted = if (decimals != null) {
@@ -547,16 +528,14 @@ internal class A2UIEvaluationWorker(
             // Absolute path
             resolveNestedDataPath(expr.removePrefix("/"))
         } else {
-            // Relative path - resolve from itemData first, then fallback to dataModel
-            val fromItem = itemData?.let { resolveRelativePath(expr, it) }
-            if (fromItem != null && fromItem != "") fromItem else resolveNestedDataPath(expr)
+            if (itemData != null) resolveRelativePath(expr, itemData) else resolveNestedDataPath(expr)
         }
         return stringifyForInterpolation(resolved)
     }
 
     /**
      * Convert a resolved value to its interpolation string form.
-     * Per A2UI v0.9 protocol (docs/a2ui_protocol.md):
+     * Interpolation formatting:
      *   Objects/Arrays: Stringified as JSON to ensure consistency across different client implementations.
      *   Primitives are stringified using their natural representation.
      */
@@ -654,13 +633,13 @@ internal class A2UIEvaluationWorker(
     internal fun evaluateInlineFunctionCall(funcName: String, argsStr: String, itemData: Map<String, Any?>? = null): Any? {
         val args = parseInlineFunctionArgs(argsStr, itemData)
         val call = linkedMapOf<String, Any?>(
-            (if (_protocolVersion == A2UIProtocolVersion.V1_0) "@call" else "call") to funcName,
+            "@call" to funcName,
             "args" to args,
         )
-        if (_protocolVersion == A2UIProtocolVersion.V1_0 && interpolationCatalogId != null) {
+        if (interpolationCatalogId != null) {
             call["catalogId"] = interpolationCatalogId
         }
-        return evaluateTypedFunctionCall(call, itemData).also { if (it == null && _protocolVersion == A2UIProtocolVersion.V1_0) hasUnresolvedFunctions = true }
+        return evaluateTypedFunctionCall(call, itemData).also { if (it == null) hasUnresolvedFunctions = true }
     }
 
     /**
@@ -783,7 +762,7 @@ internal class A2UIEvaluationWorker(
             }
         }
 
-        // Legacy fallback for raw values not wrapped in A2UIValue
+        // Resolve raw dynamic values that have not been wrapped in A2UIValue.
         if (value is String) return value
         if (value is Map<*, *>) {
             val pathRef = readPathKey(value)
@@ -795,7 +774,7 @@ internal class A2UIEvaluationWorker(
                     return resolveRelativePath(pathRef, itemData)
                 }
             }
-            // FunctionCall: bare `call` in v0.9, `@call` in v1.0.
+            // FunctionCall uses @call.
             val call = readCallKey(value)
             if (call != null) {
                 return evaluateFunctionCallWithScope(value, itemData)
@@ -844,7 +823,7 @@ internal class A2UIEvaluationWorker(
 
         // Map: either DataBinding or FunctionCall
         if (condition is Map<*, *>) {
-            // DataBinding: bare `path` in v0.9, `@path` in v1.0.
+            // DataBinding uses @path.
             val path = readPathKey(condition)
             if (path != null) {
                 val key = path.removePrefix("/")
@@ -852,13 +831,9 @@ internal class A2UIEvaluationWorker(
                 return toBooleanValue(value)
             }
 
-            // FunctionCall: bare `call` in v0.9, `@call` in v1.0.
+            // FunctionCall uses @call.
             val call = readCallKey(condition)
             if (call != null) {
-                if (_protocolVersion != A2UIProtocolVersion.V1_0) {
-                    @Suppress("UNCHECKED_CAST")
-                    return evaluateCheckFunction(call, condition["args"] as? Map<String, Any?> ?: emptyMap())
-                }
                 val result = evaluateFunctionCall(condition)
                 return when (result) {
                     is Boolean -> result
@@ -896,24 +871,13 @@ internal class A2UIEvaluationWorker(
      * Supports: required, email, length, regex, numeric, and, or, not.
      */
     internal fun evaluateCheckFunction(call: String, args: Map<String, Any?>): Boolean {
-        if (_protocolVersion != A2UIProtocolVersion.V1_0) return when (call) {
-            "required" -> evaluateRequired(args)
-            "email" -> evaluateEmail(args)
-            "length" -> evaluateLength(args)
-            "regex" -> evaluateRegex(args)
-            "numeric" -> evaluateNumeric(args)
-            "and" -> evaluateAnd(args)
-            "or" -> evaluateOr(args)
-            "not" -> evaluateNot(args)
-            else -> evaluateCustomFunctionAsBoolean(call, args)
-        }
         return evaluateDynamicBoolean(mapOf("@call" to call, "args" to args))
     }
 
     /**
      * Evaluate "required" check: value must not be null, undefined, or empty.
      *
-     * Per A2UI v0.9, "required" means the user must have provided a value.
+     * "required" checks whether the user provided a value.
      * We interpret truthiness consistently with [toBooleanValue] so that the
      * check remains meaningful across all bindable types:
      *   - Boolean `false` counts as "not provided" (e.g. an unchecked CheckBox).
@@ -1019,13 +983,8 @@ internal class A2UIEvaluationWorker(
     /**
      * Evaluate "not" check: the value must be false.
      */
-    internal fun evaluateNot(args: Map<String, Any?>): Boolean {
-        val value = args["value"] ?: args["values"]
-        if (value is List<*> && value.isNotEmpty()) {
-            return !evaluateDynamicBoolean(value[0])
-        }
-        return !evaluateDynamicBoolean(value)
-    }
+    internal fun evaluateNot(args: Map<String, Any?>): Boolean =
+        !evaluateDynamicBoolean(args["value"])
 
     /**
      * Resolve a check function argument value.
@@ -1033,14 +992,14 @@ internal class A2UIEvaluationWorker(
      */
     internal fun resolveCheckArg(arg: Any?): Any? = resolveDynamicArg(arg)
     internal fun evaluateCustomFunctionAsString(call: String, args: Map<String, Any?>, catalogId: String? = null): String? {
-        val envelope = linkedMapOf<String, Any?>((if (_protocolVersion == A2UIProtocolVersion.V1_0) "@call" else "call") to call, "args" to args)
+        val envelope = linkedMapOf<String, Any?>("@call" to call, "args" to args)
         if (catalogId != null) envelope["catalogId"] = catalogId
         val value = evaluateFunctionCall(envelope) ?: return null
         return stringifyForInterpolation(value)
     }
 
     internal fun evaluateCustomFunctionAsBoolean(call: String, args: Map<String, Any?>, catalogId: String? = null): Boolean {
-        val envelope = linkedMapOf<String, Any?>((if (_protocolVersion == A2UIProtocolVersion.V1_0) "@call" else "call") to call, "args" to args)
+        val envelope = linkedMapOf<String, Any?>("@call" to call, "args" to args)
         if (catalogId != null) envelope["catalogId"] = catalogId
         return evaluateDynamicBoolean(envelope)
     }
@@ -1273,7 +1232,6 @@ internal class A2UIValueEngine(
     }
 
     internal fun preflightFunction(call: Map<*, *>, context: A2UIEvaluationContext, action: Boolean): Boolean {
-        if (decoder.protocolVersion != A2UIProtocolVersion.V1_0) return true
         return try {
             val name = decoder.readCallKey(call) ?: throw IllegalArgumentException("Function call requires @call")
             val catalogId = catalogs.resolve(call["catalogId"] as? String, context.catalogId, decoder.protocolVersion)
@@ -1294,22 +1252,10 @@ internal class A2UIValueEngine(
         val name = decoder.readCallKey(call) ?: return fail("Missing function name")
         if (!preflightFunction(call, context, action)) return null
         return try {
-            val builtin = A2UICustomFunctionRegistry.isReserved(name)
-            if (decoder.protocolVersion != A2UIProtocolVersion.V1_0) {
-                val descriptor = A2UICustomFunctionRegistry.lookup(name, call["catalogId"] as? String)
-                    ?: if (builtin) A2UICustomFunctionDescriptor(name,
-                        if (name in setOf("required", "email", "length", "regex", "numeric", "and", "or", "not")) A2UIFunctionReturnType.BOOLEAN
-                        else if (name == "openUrl") A2UIFunctionReturnType.VOID else A2UIFunctionReturnType.STRING,
-                        com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode.SYNC)
-                    else return fail("Unknown function '$name'")
-                if (!action && descriptor.returnType == A2UIFunctionReturnType.VOID) return fail("Void function '$name' cannot be used as an expression")
-                A2UIPreparedFunction(descriptor, descriptor.catalogId ?: "", builtin, true, resolvedArgs)
-            } else {
-                val catalogId = catalogs.resolve(call["catalogId"] as? String, context.catalogId, decoder.protocolVersion)
-                val descriptor = catalogs.resolveFunction(name, catalogId)
-                A2UIPreparedFunction(descriptor, catalogId, catalogs.isBuiltinFunction(catalogId, name),
-                    descriptor.hasLocalImplementation, resolvedArgs)
-            }
+            val catalogId = catalogs.resolve(call["catalogId"] as? String, context.catalogId, decoder.protocolVersion)
+            val descriptor = catalogs.resolveFunction(name, catalogId)
+            A2UIPreparedFunction(descriptor, catalogId, catalogs.isBuiltinFunction(catalogId, name),
+                descriptor.hasLocalImplementation, resolvedArgs)
         } catch (error: Exception) {
             fail(error.message ?: "Invalid function '$name'")
         }
@@ -1425,7 +1371,7 @@ internal class A2UIValueEngine(
     }
 
     private fun synchronousActionArguments(value: Any?, context: A2UIEvaluationContext): Boolean {
-        if (context.argsResolved || decoder.protocolVersion != A2UIProtocolVersion.V1_0) return true
+        if (context.argsResolved) return true
         return when (value) {
             is Map<*, *> -> {
                 val name = decoder.readCallKey(value)
@@ -1487,10 +1433,10 @@ internal class A2UIValueEngine(
         }
         if (!prepared.builtin && customFunctionInvoker == null) return fail("No local action invoker for '${prepared.descriptor.name}'")
         val resolved = linkedMapOf<String, Any?>(
-            (if (decoder.protocolVersion == A2UIProtocolVersion.V1_0) "@call" else "call") to prepared.descriptor.name,
+            "@call" to prepared.descriptor.name,
             "args" to prepared.args,
+            "catalogId" to prepared.catalogId,
         )
-        if (decoder.protocolVersion == A2UIProtocolVersion.V1_0) resolved["catalogId"] = prepared.catalogId
         return resolved
     }
 

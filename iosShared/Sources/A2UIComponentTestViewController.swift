@@ -17,16 +17,15 @@ import UIKit
 import OpenKuiklyA2UIIOSRender
 
 /// Component Test View Controller.
-    /// Renders all test-case JSON files under `Resources/a2ui_components/<componentDir>/`
-/// for a single A2UI component. Used to verify per-property rendering correctness.
+/// Renders A2UI 1.0 test-case JSON files under the selected `Resources/v1_0/` directory.
 ///
-/// Launched from `ComponentDemoViewController`. Pass:
-    ///  - `componentDir` : directory name under a2ui_components/ (e.g. "text")
-///  - `componentName`: display name shown in the title bar (e.g. "Text")
+/// Pass:
+///  - `componentDir`: subdirectory name under the selected test root (e.g. "required")
+///  - `componentName`: display name shown in the title bar
 class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate {
 
     /// Asset root directory inside the bundle. Overridable via init.
-    static let defaultRootDir = "a2ui_components"
+    static let defaultRootDir = "v1_0/a2ui_function_tests"
     static let defaultTitleSuffix = "组件测试"
 
     private let rootDir: String
@@ -132,10 +131,8 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
                 continue
             }
 
-            let versionDirectory = rootDir.components(separatedBy: "/").first ?? ""
-            let allowedVersions: Set<String>? = versionDirectory == "v0_9" ? ["v0.9", "v0.9.1"] : ["1.0"]
-            if let allowed = allowedVersions, messages.isEmpty || !messages.allSatisfy({ allowed.contains($0["version"] as? String ?? "") }) {
-                showEmptyState(reason: "\(fileName)：样本版本与目录不一致，或缺少显式 version")
+            guard !messages.isEmpty, messages.allSatisfy({ $0["version"] as? String == "1.0" }) else {
+                showEmptyState(reason: "\(fileName)：样本必须包含显式 version 1.0")
                 continue
             }
             index += 1
@@ -178,7 +175,7 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
             }
 
             // Card container - transparent layout wrapper, no extra styling
-            // (the inner Card component handles its own styling per v0.9 protocol)
+            // The inner Card component handles its own styling.
             let cardContainer = UIView()
             cardContainer.backgroundColor = .clear
             cardContainer.clipsToBounds = false
@@ -196,9 +193,7 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
                 surfaceView.bottomAnchor.constraint(equalTo: cardContainer.bottomAnchor)
             ])
 
-            let config = versionDirectory == "v0_9" ? "{\"protocolVersion\":\"0.9\",\"strictV10\":false}"
-                : "{\"protocolVersion\":\"1.0\",\"strictV10\":true}"
-            surfaceView.initSurface(configJson: config)
+            surfaceView.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}")
             surfaceView.surfaceListener = self
             A2UIDemoStreamUtil.writeMessages(surfaceView, messagesStr)
             surfaceView.finishStream()
@@ -224,6 +219,15 @@ class A2UIComponentTestViewController: UIViewController, A2UISurfaceViewDelegate
     }
 
     // MARK: - A2UISurfaceViewDelegate
+
+    func a2uiSurfaceView(_ surfaceView: A2UISurfaceView, didEncounterError message: String) {
+        NSLog("[ComponentTest][\(componentName)] Client/render validation: \(message)")
+        DispatchQueue.main.async { [weak self] in
+            let alert = UIAlertController(title: "客户端校验", message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default))
+            self?.present(alert, animated: true)
+        }
+    }
 
     func a2uiSurfaceView(_ surfaceView: A2UISurfaceView,
                          didReceiveAction action: String,

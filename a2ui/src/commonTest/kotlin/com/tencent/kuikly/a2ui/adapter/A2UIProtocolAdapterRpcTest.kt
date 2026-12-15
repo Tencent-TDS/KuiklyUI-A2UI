@@ -51,7 +51,7 @@ internal fun registerRpcTestCapabilities(registry: com.tencent.kuikly.a2ui.capab
 
 class A2UIProtocolAdapterRpcTest {
 
-    private fun newAdapter(strict: Boolean = false): A2UIProtocolAdapter {
+    private fun newAdapter(strict: Boolean = true): A2UIProtocolAdapter {
         val adapter = A2UIProtocolAdapter()
         adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
         adapter.strictV10 = strict
@@ -163,9 +163,9 @@ class A2UIProtocolAdapterRpcTest {
             "version" to "1.0",
             "callRendererFunction" to mapOf(
                 "surfaceId" to "s1",
-                "requestId" to "r-400",
-                // "name" missing
-                "args" to emptyMap<String, Any?>(),
+                "functionCallId" to "r-400",
+                "callFunction" to mapOf("catalogId" to "custom_functions_catalog_v1_0.json",
+                    "args" to emptyMap<String, Any?>()),
             )
         ))
 
@@ -316,14 +316,37 @@ class A2UIProtocolAdapterRpcTest {
     }
 
     @Test
-    fun strict_rejectsLegacyRequestAliases() {
-        val adapter = newAdapter(strict = true)
-        var called = false
-        adapter.onIncomingAgentCall = { called = true }
-        adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
-            "surfaceId" to "s1", "requestId" to "legacy", "name" to "getGreeting", "args" to emptyMap<String, Any?>())))
-        assertFalse(called)
-        assertFalse(adapter.rpcDispatcher.hasPending("legacy"))
+    fun legacyRequestAliasesAreRejectedRegardlessOfStrictFlag() {
+        for (strict in listOf(true, false)) {
+            val adapter = newAdapter(strict)
+            val received = mutableListOf<A2UIRpcRequest>()
+            adapter.onIncomingAgentCall = { received += it }
+            adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
+                "surfaceId" to "s1", "requestId" to "legacy", "name" to "getGreeting", "args" to emptyMap<String, Any?>())))
+            assertTrue(received.isEmpty())
+            assertFalse(adapter.rpcDispatcher.hasPending("legacy"))
+            adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
+                "surfaceId" to "s1", "functionCallId" to "official", "callFunction" to mapOf(
+                    "@call" to "getGreeting", "catalogId" to "custom_functions_catalog_v1_0.json", "args" to mapOf("name" to "Ada")))))
+            assertEquals("official", received.single().requestId)
+        }
+    }
+
+    @Test
+    fun legacyResponseAliasesCannotCompleteOfficialPendingCalls() {
+        for (strict in listOf(true, false)) {
+            val adapter = newAdapter(strict)
+            adapter.emitWireMessage = {}
+            var completed = false
+            val id = adapter.invokeAgentFunction("s1", "fetchUser", emptyMap(), null) { completed = true }
+            adapter.convertMessage(mapOf("version" to "1.0", "agentFunctionResponse" to mapOf(
+                "surfaceId" to "s1", "requestId" to id, "result" to "legacy")))
+            assertFalse(completed)
+            assertTrue(adapter.rpcDispatcher.hasPending(id))
+            adapter.convertMessage(officialReply(id, mapOf("name" to "Ada")))
+            assertTrue(completed)
+            assertFalse(adapter.rpcDispatcher.hasPending(id))
+        }
     }
 
     @Test
@@ -367,7 +390,7 @@ class A2UIProtocolAdapterRpcTest {
         assertTrue(sink.envelopes[0].contains("INVALID_FUNCTION_CALL"))
         assertTrue(sink.envelopes[1].contains("INVALID_FUNCTION_CALL"))
         assertEquals(0, adapter.rpcDispatcher.pendingCountFor())
-        assertNotNull(A2UICustomFunctionRegistry.lookup("globalOnlyRpc", "unknown_catalog.json"))
+        assertNull(A2UICustomFunctionRegistry.lookup("globalOnlyRpc", "unknown_catalog.json"))
         assertNull(A2UICustomFunctionRegistry.lookupExact("globalOnlyRpc", "unknown_catalog.json"))
         A2UICustomFunctionRegistry.unregister("globalOnlyRpc")
     }
@@ -439,7 +462,7 @@ class A2UIProtocolAdapterRpcTest {
     }
 
     @Test
-    fun catalogMetadata_parseAndQualifiedSnapshotPreserveLegacyExecutionSpec() {
+    fun catalogMetadata_parseAndQualifiedSnapshotPreserveHostExecutionSpec() {
         val spec = """{"name":"snapshotRpc","catalogId":"snapshot_catalog.json","returnType":"string","invokeMode":"async","allowedCallers":"rendererOrAgent","args":{"properties":{"name":{"type":"string"}},"required":["name"],"additionalProperties":false}}"""
         assertTrue(A2UICustomFunctionRegistry.register("snapshot_catalog.json::snapshotRpc", spec))
         val descriptor = assertNotNull(A2UICustomFunctionRegistry.lookupExact("snapshotRpc", "snapshot_catalog.json"))
@@ -466,9 +489,8 @@ class A2UIProtocolAdapterRpcTest {
         adapter.convertMessage(mapOf(
             "version" to "1.0",
             "rendererFunctionResponse" to mapOf(
-                "surfaceId" to "s1",
-                "requestId" to "whatever",
-                "result" to 1,
+                "functionCallId" to "whatever",
+                "value" to 1,
             )
         ))
 
@@ -640,7 +662,7 @@ class A2UIProtocolAdapterRpcTest {
 
     @Test
     fun agentOnlyInboundIsAllowedEvenWhenStrictFlagIsFalse() {
-        val adapter = newAdapter()
+        val adapter = newAdapter(strict = false)
         val sink = WireSink()
         adapter.emitWireMessage = sink.emitLambda
         val received = mutableListOf<A2UIRpcRequest>()

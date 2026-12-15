@@ -39,11 +39,8 @@ class DemoEntryParams {
 /**
  * A2UI Test Demo entry.
  *
- * Structure mirrors `iosAppForTest/A2UIDemoListViewController.swift` exactly:
- *   Group 1 — A2UI 协议测试：
- *     函数测试 / 数据绑定测试 / 主题测试
- *   Group 2 — A2UI 协议官方示例：
- *     A2UI v0.9 协议官方示例
+ * A2UI 1.0 protocol tests:
+ *   14 catalog functions / 12 data-binding capabilities / regression assets.
  *
  * This app intentionally does not register any A2UI icons — icon protocol
  * samples here render the built-in emoji glyphs as fallback, which is the
@@ -101,17 +98,24 @@ struct Index {
 
       Scroll() {
         Column() {
-          this.SectionHeader('按协议版本运行')
+          this.SectionHeader('A2UI 1.0 协议测试')
           this.DemoEntry(new DemoEntryParams(
-            'A2UI 0.9',
-            '原样归档的组件、绑定、函数、主题和官方示例，包含预期非法样本',
-            '0.9',
-            '#607D8B',
-            () => { router.pushUrl({ url: 'pages/AssetBrowserPage', params: { directory: 'v0_9' } }); }
+            '函数测试',
+            'A2UI 1.0 catalog 内建 14 个函数，按校验、格式化、副作用与逻辑分类',
+            '14',
+            '#00B894',
+            () => { router.pushUrl({ url: 'pages/FunctionDemoPage' }); }
           ))
           this.DemoEntry(new DemoEntryParams(
-            'A2UI 1.0',
-            '独立的 1.0 严格模式样本目录，不混入旧版语料',
+            '数据绑定测试',
+            'A2UI 1.0 的 12 项绑定能力，覆盖路径、模板、回写、函数与事件上下文',
+            '12',
+            '#0984E3',
+            () => { router.pushUrl({ url: 'pages/DataBindingDemoPage' }); }
+          ))
+          this.DemoEntry(new DemoEntryParams(
+            'A2UI 1.0 回归样本',
+            '仅运行 v1_0 目录，所有消息 version 必须为 1.0',
             '1.0',
             '#F39C12',
             () => { router.pushUrl({ url: 'pages/AssetBrowserPage', params: { directory: 'v1_0' } }); }

@@ -16,8 +16,43 @@
 package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.core.base.Color
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 
 internal object A2UIRenderValues {
+    fun theme(props: Map<String, Any?>): A2UIThemeResolver =
+        props["__theme"] as? A2UIThemeResolver ?: A2UITheme.globalResolver
+
+    fun themedColor(value: Any?, props: Map<String, Any?>): Color =
+        toColor(if (value is String && !value.startsWith("#") && value.toLongOrNull() == null) theme(props).color(value) else value)
+
+    fun gapLines(sizes: List<Float>, available: Float, gap: Float, wrap: Boolean): List<Int> {
+        var line = 0
+        var occupied = 0f
+        var count = 0
+        return sizes.map { raw ->
+            val size = raw.takeIf { it.isFinite() }?.coerceAtLeast(0f) ?: 0f
+            if (wrap && available > 0f && count > 0 && occupied + gap + size > available + 0.01f) {
+                line++
+                occupied = 0f
+                count = 0
+            }
+            occupied += size + if (count > 0) gap else 0f
+            count++
+            line
+        }
+    }
+
+    fun fontWeight(value: Any?): String = when (value?.toString()?.lowercase()) {
+        "light", "300" -> "300"
+        "medium", "500" -> "500"
+        "semibold", "600" -> "600"
+        "bold", "700" -> "700"
+        "800", "extrabold" -> "800"
+        "900", "black" -> "900"
+        else -> "400"
+    }
+
     fun toFloat(value: Any?): Float {
         return when (value) {
             is Number -> value.toFloat()

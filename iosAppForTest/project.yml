@@ -24,9 +24,6 @@ targets:
       # A2UIComponentTestViewController, etc.).
       - path: ../iosShared/Sources
         type: group
-      - path: Resources/v0_9
-        type: folder
-        buildPhase: resources
       - path: Resources/v1_0
         type: folder
         buildPhase: resources

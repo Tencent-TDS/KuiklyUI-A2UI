@@ -23,7 +23,6 @@ import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -150,7 +149,7 @@ class A2UIV10SamplesParseTest {
             runSamplesThroughParser(
                 listOf(
                     """{"version":"1.0","createSurface":{"surfaceId":"pr8-s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"user":{"name":"Alice"}}}}""",
-                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"#6200EE"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
+                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"text_primary"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
                 )
             )
         } finally {
@@ -223,37 +222,22 @@ class A2UIV10SamplesParseTest {
         )
     }
 
-    /**
-     * The pre-schema names are gone, not aliased: this renderer has no
-     * shipped payloads to stay compatible with, so `defaultCatalogId` /
-     * `initialDataModel` must be ignored outright. If someone re-introduces
-     * a fallback branch, this test fails.
-     */
     @Test
-    fun createSurface_ignoresNonSchemaAliases() {
-        val adapter = A2UIProtocolAdapter()
-        adapter.strictV10 = false
-        val messages = adapter.convertMessage(
-            mapOf(
-                "version" to "1.0",
-                "createSurface" to mapOf(
-                    "surfaceId" to "alias-s",
-                    "defaultCatalogId" to "https://example.com/1.0/basic",
-                    "initialDataModel" to mapOf("user" to mapOf("name" to "Alice")),
-                ),
-            ),
-        )
-
-        val create = messages.firstOrNull { it.type == A2UIMessageType.CREATE_SURFACE }
-        assertTrue(create != null, "createSurface envelope produced no CREATE_SURFACE message")
-        assertNull(
-            create!!.config?.catalogId,
-            "defaultCatalogId is not a schema field and must not populate catalogId",
-        )
-        assertTrue(
-            messages.none { it.type == A2UIMessageType.UPDATE_DATA },
-            "initialDataModel is not a schema field and must not seed the data model",
-        )
+    fun createSurface_rejectsNonSchemaAliasesRegardlessOfStrictFlag() {
+        for (strict in listOf(true, false)) {
+            val adapter = A2UIProtocolAdapter().apply { strictV10 = strict }
+            val errors = mutableListOf<Map<String, Any?>>()
+            adapter.onProtocolError = { errors += it }
+            val messages = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                "surfaceId" to "alias-s",
+                "defaultCatalogId" to "https://example.com/1.0/basic",
+                "initialDataModel" to mapOf("user" to mapOf("name" to "Alice")),
+            )))
+            assertTrue(messages.isEmpty(), "Non-schema createSurface aliases must reject the envelope")
+            assertEquals("VALIDATION_FAILED", errors.single()["code"])
+            assertEquals("", adapter.surfaceId)
+            assertEquals("{}", adapter.getDataModelSnapshot())
+        }
     }
 
     /**

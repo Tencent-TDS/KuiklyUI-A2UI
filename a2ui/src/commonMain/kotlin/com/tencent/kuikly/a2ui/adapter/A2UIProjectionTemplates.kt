@@ -44,25 +44,8 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
 
-internal fun A2UIComponentProjection.getChildrenIds(compMap: Map<String, Any?>): List<String> {
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) return componentChildReferences(compMap)
-        val result = mutableListOf<String>()
-        val children = compMap["children"]
-        val child = compMap["child"] as? String
-
-        if (children is List<*>) {
-            for (childId in children) {
-                if (childId is String) {
-                    result.add(childId)
-                }
-            }
-        }
-        // Note: children as Map (ChildList template binding) is handled separately
-        if (child != null) {
-            result.add(child)
-        }
-        return result
-    }
+internal fun A2UIComponentProjection.getChildrenIds(compMap: Map<String, Any?>): List<String> =
+    componentChildReferences(compMap)
 
     // region ChildList Template Binding
 
@@ -138,7 +121,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
         val messages = mutableListOf<A2UIMessage>()
         for ((parentId, binding) in childListBindings) {
             if (onlyParents != null && parentId !in onlyParents) continue
-            if (_protocolVersion == A2UIProtocolVersion.V1_0 && !isReachableFromRoot(parentId)) continue
+            if (!isReachableFromRoot(parentId)) continue
             // Modal content is created lazily when the modal opens. Its parent already
             // owns a tag, but there is no view for it yet, so expanding now would make
             // the applier fall back to the surface root and render the list outside
@@ -164,16 +147,14 @@ internal fun A2UIComponentProjection.expandChildListBindings(
             if (parentTag == null) {
                 continue
             }
-            if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-                if (!materialization.contains(parentTag) && parentTag !in pendingParentTags) continue
-                if (!hasCompleteTemplate(binding.templateId)) continue
-            }
+            if (!materialization.contains(parentTag) && parentTag !in pendingParentTags) continue
+            if (!hasCompleteTemplate(binding.templateId)) continue
             val templateDef = idToOriginalDef[binding.templateId]
             if (templateDef == null) {
                 continue
             }
             val templateComponentType = templateDef["component"] as? String ?: continue
-            val inputSnapshot = if (_protocolVersion == A2UIProtocolVersion.V1_0) templateInputSnapshot(binding.templateId) else null
+            val inputSnapshot = templateInputSnapshot(binding.templateId)
             val templateUnchanged = inputSnapshot == binding.templateInputSnapshot
 
             // ------------------------------------------------------------------
@@ -226,9 +207,8 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                 val hadOld = oldInstancesByIndex.containsKey(index)
 
                 val oldRootTag = idToTag["${binding.templateId}__$index"]
-                val reusable = _protocolVersion != A2UIProtocolVersion.V1_0 ||
-                    (templateUnchanged && oldRootTag != null &&
-                        (materialization.contains(oldRootTag) || oldRootTag in pendingParentTags))
+                val reusable = templateUnchanged && oldRootTag != null &&
+                    (materialization.contains(oldRootTag) || oldRootTag in pendingParentTags)
                 if (hadOld && oldItem == itemData && reusable) {
                     // Unchanged: preserve the entire subtree for this index.
                     val preservedIds = oldInstancesByIndex[index] ?: mutableListOf()
@@ -249,7 +229,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                         // children are torn down via removeInstanceTree so we
                         // don't double-REMOVE already-detached children.
                         if (oldInstanceId == "${binding.templateId}__$index") {
-                            if (_protocolVersion == A2UIProtocolVersion.V1_0 && !materialization.contains(oldInstanceTag)) {
+                            if (!materialization.contains(oldInstanceTag)) {
                                 removeInstanceTree(oldInstanceId, surfaceId, parentTag, mutableListOf())
                                 break
                             }
@@ -359,15 +339,12 @@ internal fun A2UIComponentProjection.getInlineChildListBinding(compDef: Map<Stri
     /**
      * Resolve a `path` (absolute or relative) into a value using the current
      * scope's `itemData`. Absolute paths (leading `/`) are resolved from the
-     * root data model with fallback to the relative form for spec-lenient
-     * cards; relative paths are resolved against `itemData` only.
+     * root data model only; relative paths are resolved against `itemData` only.
      */
 internal fun A2UIComponentProjection.resolveScopePathValue(path: String, itemData: Map<String, Any?>): Any? {
         return if (path.startsWith("/")) {
             val key = path.removePrefix("/")
-            val absolute = resolveNestedDataPath(key)
-            if (_protocolVersion == A2UIProtocolVersion.V1_0 && strictV10) absolute
-            else absolute ?: if (itemData.isNotEmpty()) resolveRelativePath(key, itemData) else null
+            resolveNestedDataPath(key)
         } else {
             resolveRelativePath(path, itemData)
         }
@@ -581,32 +558,7 @@ internal fun A2UIComponentProjection.collectTemplateTree(
         if (templateId in result) return
         val compMap = idToComp[templateId] ?: return
         result.add(templateId)
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            getChildrenIds(compMap).forEach { collectTemplateTree(it, idToComp, childToParent, result) }
-            return
-        }
-
-        // Collect children of this template
-        val children = compMap["children"]
-        if (children is List<*>) {
-            for (childId in children) {
-                if (childId is String) {
-                    collectTemplateTree(childId, idToComp, childToParent, result)
-                }
-            }
-        } else if (children is Map<*, *>) {
-            // Inline ChildList binding inside a template body — its `componentId`
-            // is itself a nested template that must NOT be created as a regular
-            // component. Recurse to also cover deeper inline ChildLists.
-            val innerTemplateId = children["componentId"] as? String
-            if (innerTemplateId != null) {
-                collectTemplateTree(innerTemplateId, idToComp, childToParent, result)
-            }
-        }
-        val child = compMap["child"] as? String
-        if (child != null) {
-            collectTemplateTree(child, idToComp, childToParent, result)
-        }
+        getChildrenIds(compMap).forEach { collectTemplateTree(it, idToComp, childToParent, result) }
     }
 
     // endregion

@@ -13,7 +13,7 @@ body:
     attributes:
       label: 文档路径
       placeholder: |
-        docs/A2UI_INTEGRATION_KUIKLY_PAGE.md, docs/A2UI_CUSTOM_COMPONENT_GUIDE.md, catalogs/kuikly_a2ui_catalog.json, README.md, SETUP.md 等
+        docs/A2UI_INTEGRATION_KUIKLY_PAGE.md, docs/A2UI_CUSTOM_COMPONENT_GUIDE.md, catalogs/kuikly_a2ui_catalog_v1_0.json, README.md, SETUP.md 等
     validations:
       required: true
 

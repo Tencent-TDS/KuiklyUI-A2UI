@@ -1,0 +1,162 @@
+{
+  "name": "openUrl · scheme allowlist（规范 Mandatory · 安全强制项）",
+  "description": "A2UI 1.0 openUrl 安全回归：真实用户点击后，渲染器仅允许 http/https，拒绝其他 scheme 并中止调用。四个拒绝用例不得打开目标；https 按钮为正向对照。data URL 从数据模型绑定传入，在符合协议报文结构的同时验证运行时 scheme 门禁。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "fn-url-5",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+        "dataModel": {
+          "blockedDataUrl": "data:text/html,<script>alert('xss')</script>"
+        }
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "fn-url-5",
+        "components": [
+          {
+            "id": "root",
+            "component": "Card",
+            "child": "col"
+          },
+          {
+            "id": "col",
+            "component": "Column",
+            "children": [
+              "title",
+              "hint",
+              "btn_js",
+              "btn_js_lbl",
+              "btn_data",
+              "btn_data_lbl",
+              "btn_file",
+              "btn_file_lbl",
+              "btn_ftp",
+              "btn_ftp_lbl",
+              "divider",
+              "safe_hint",
+              "btn_ok",
+              "btn_ok_lbl"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Text",
+            "text": "##### openUrl allowlist（Mandatory 安全强制项）",
+            "variant": "body"
+          },
+          {
+            "id": "hint",
+            "component": "Text",
+            "text": "规范要求：以下 4 个按钮点击后应被 renderer/host 主动拒绝，不打开任何目标。若浏览器/系统弹起或 Toast 无提示，说明实现未对齐规范。",
+            "variant": "caption"
+          },
+          {
+            "id": "btn_js",
+            "component": "Button",
+            "child": "btn_js_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "javascript:alert('xss-poc')"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "btn_js_lbl",
+            "component": "Text",
+            "text": "❌ javascript: (XSS)"
+          },
+          {
+            "id": "btn_data",
+            "component": "Button",
+            "child": "btn_data_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": { "@path": "/blockedDataUrl" }
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "btn_data_lbl",
+            "component": "Text",
+            "text": "❌ data:text/html (inline HTML)"
+          },
+          {
+            "id": "btn_file",
+            "component": "Button",
+            "child": "btn_file_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "file:///etc/passwd"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "btn_file_lbl",
+            "component": "Text",
+            "text": "❌ file:// (本地文件泄露)"
+          },
+          {
+            "id": "btn_ftp",
+            "component": "Button",
+            "child": "btn_ftp_lbl",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "ftp://example.com/secret.txt"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "btn_ftp_lbl",
+            "component": "Text",
+            "text": "❌ ftp:// (非 HTTP)"
+          },
+          {
+            "id": "divider",
+            "component": "Divider"
+          },
+          {
+            "id": "safe_hint",
+            "component": "Text",
+            "text": "以下按钮是合规对照（应正常打开）：",
+            "variant": "caption"
+          },
+          {
+            "id": "btn_ok",
+            "component": "Button",
+            "child": "btn_ok_lbl",
+            "variant": "primary",
+            "action": {
+              "functionCall": {
+                "args": {
+                  "url": "https://example.com/"
+                },
+                "@call": "openUrl"
+              }
+            }
+          },
+          {
+            "id": "btn_ok_lbl",
+            "component": "Text",
+            "text": "✅ https://example.com"
+          }
+        ]
+      }
+    }
+  ]
+}

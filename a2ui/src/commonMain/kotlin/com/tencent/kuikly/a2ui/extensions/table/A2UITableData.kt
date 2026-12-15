@@ -1,5 +1,8 @@
 package com.tencent.kuikly.a2ui.extensions.table
 
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
+
 internal data class A2UITableColumn(val title: String, val width: Float? = null, val align: String? = null, val type: String = "text") {
     val resolvedAlign: String get() = align ?: when (type) { "number" -> "end"; "boolean" -> "center"; else -> "start" }
 }
@@ -33,8 +36,12 @@ internal object A2UITableData {
             (if (rowCount == 0 || !hasColumns) 1 else rowCount) * options.rowHeight
 
     fun bounded(value: Any?, default: Float, min: Float, max: Float): Float = (value as? Number)?.toFloat()?.takeIf { it.isFinite() && it in min..max } ?: default
-    fun color(value: Any?, default: Long): Long {
-        val text = (value as? String)?.takeIf { it.startsWith("#") }?.drop(1) ?: return default
+    fun color(value: Any?, default: Long, resolver: A2UIThemeResolver = A2UITheme.globalResolver): Long {
+        if (value is Number) return value.toLong()
+        val raw = value as? String ?: return default
+        raw.toLongOrNull()?.let { return it }
+        val resolved = if (raw.startsWith("#")) raw else try { resolver.color(raw) } catch (_: IllegalArgumentException) { return default }
+        val text = resolved.takeIf { it.startsWith("#") }?.drop(1) ?: return default
         if ((text.length != 6 && text.length != 8) || text.any { it !in '0'..'9' && it !in 'a'..'f' && it !in 'A'..'F' }) return default
         val number = text.toLongOrNull(16) ?: return default
         return if (text.length == 6) number or 0xFF000000L else number
@@ -43,22 +50,25 @@ internal object A2UITableData {
 
 internal data class A2UITableOptions(
     val showHeader: Boolean = true, val fixedHeader: Boolean = true,
-    val rowHeight: Float = 44f, val headerHeight: Float = 44f, val cellPadding: Float = 8f,
+    val rowHeight: Float = A2UITheme.globalResolver.shape("table_row_height"), val headerHeight: Float = A2UITheme.globalResolver.shape("table_header_height"), val cellPadding: Float = A2UITheme.globalResolver.shape("table_cell_padding"),
     val bordered: Boolean = true, val striped: Boolean = false,
     val emptyText: String = "暂无数据", val emptyCellText: String = "—",
-    val headerColor: Long = 0xFFF3F4F6L, val stripeColor: Long = 0xFFF9FAFBL,
-    val minColumnWidth: Float = 80f, val maxHeight: Float = 320f,
+    val headerColor: Long = A2UITableData.color("table_header_bg", 0L), val stripeColor: Long = A2UITableData.color("table_stripe_bg", 0L),
+    val minColumnWidth: Float = A2UITheme.globalResolver.shape("table_min_column_width"), val maxHeight: Float = A2UITheme.globalResolver.shape("table_max_height"),
 ) {
     companion object {
-        fun from(value: Any?): A2UITableOptions {
+        fun from(value: Any?, resolver: A2UIThemeResolver = A2UITheme.globalResolver): A2UITableOptions {
             val map = value as? Map<*, *> ?: emptyMap<Any?, Any?>()
+            require("headerBackgroundColor" !in map && "stripeColor" !in map) {
+                "Table options colors are configured by the client theme, not A2UI JSON"
+            }
             return A2UITableOptions(
                 map["showHeader"] as? Boolean ?: true, map["fixedHeader"] as? Boolean ?: true,
-                A2UITableData.bounded(map["rowHeight"],44f,24f,200f), A2UITableData.bounded(map["headerHeight"],44f,24f,200f),
-                A2UITableData.bounded(map["cellPadding"],8f,0f,32f), map["bordered"] as? Boolean ?: true, map["striped"] as? Boolean ?: false,
+                A2UITableData.bounded(map["rowHeight"],resolver.shape("table_row_height"),24f,200f), A2UITableData.bounded(map["headerHeight"],resolver.shape("table_header_height"),24f,200f),
+                A2UITableData.bounded(map["cellPadding"],resolver.shape("table_cell_padding"),0f,32f), map["bordered"] as? Boolean ?: true, map["striped"] as? Boolean ?: false,
                 map["emptyText"] as? String ?: "暂无数据", map["emptyCellText"] as? String ?: "—",
-                A2UITableData.color(map["headerBackgroundColor"],0xFFF3F4F6L), A2UITableData.color(map["stripeColor"],0xFFF9FAFBL),
-                A2UITableData.bounded(map["minColumnWidth"],80f,24f,2000f), A2UITableData.bounded(map["maxHeight"],320f,24f,10000f))
+                A2UITableData.color("table_header_bg",0L,resolver), A2UITableData.color("table_stripe_bg",0L,resolver),
+                A2UITableData.bounded(map["minColumnWidth"],resolver.shape("table_min_column_width"),24f,2000f), A2UITableData.bounded(map["maxHeight"],resolver.shape("table_max_height"),24f,10000f))
         }
     }
 }

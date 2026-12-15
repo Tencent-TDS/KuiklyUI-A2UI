@@ -2,10 +2,8 @@
   "src": [
     "pages/Index",
     "pages/AssetBrowserPage",
-    "pages/OfficialExamplePage",
     "pages/ComponentTestPage",
     "pages/FunctionDemoPage",
-    "pages/DataBindingDemoPage",
-    "pages/ThemeDemoPage"
+    "pages/DataBindingDemoPage"
   ]
 }

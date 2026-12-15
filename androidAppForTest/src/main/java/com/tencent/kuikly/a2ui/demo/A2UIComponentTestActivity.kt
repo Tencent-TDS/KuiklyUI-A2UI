@@ -39,7 +39,8 @@ import org.json.JSONObject
  * Renders all test-case JSON files under assets/<rootDir>/<componentDir>/ for
  * a single A2UI component. Used to verify per-property rendering correctness.
  *
- * Launched from [ComponentDemoActivity]. The caller passes:
+ * Launched from [A2UIAssetBrowserActivity], [FunctionDemoActivity], or [DataBindingDemoActivity].
+ * The caller passes:
  *  - [EXTRA_COMPONENT_DIR] : sub-directory name under <rootDir>/ (e.g. "01_string_return")
  *  - [EXTRA_COMPONENT_NAME]: display name shown in the title bar (e.g. "Text")
  */
@@ -52,7 +53,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         const val EXTRA_ROOT_DIR = "extra_root_dir"
         /** Optional. Title suffix. Defaults to "组件测试" (component test). */
         const val EXTRA_TITLE_SUFFIX = "extra_title_suffix"
-        private const val DEFAULT_ROOT_DIR = "v0_9/a2ui_function_tests"
+        private const val DEFAULT_ROOT_DIR = "v1_0/a2ui_function_tests"
         private const val DEFAULT_TITLE_SUFFIX = "组件测试"
         private const val TAG = "A2UIComponentTest"
     }
@@ -71,6 +72,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         componentName = intent.getStringExtra(EXTRA_COMPONENT_NAME).orEmpty()
         if (componentName.isEmpty()) componentName = componentDir
         rootDir = intent.getStringExtra(EXTRA_ROOT_DIR)?.takeIf { it.isNotEmpty() } ?: DEFAULT_ROOT_DIR
+        A2UIDemoAssetVersion.config(rootDir)
         titleSuffix = intent.getStringExtra(EXTRA_TITLE_SUFFIX)?.takeIf { it.isNotEmpty() } ?: DEFAULT_TITLE_SUFFIX
         setContentView(buildLayout())
     }
@@ -245,7 +247,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             }
 
             // Card container - transparent layout wrapper, no extra styling
-            // (the inner Card component handles its own styling per v0.9 protocol)
+            // The inner Card component handles its own A2UI 1.0 styling.
             val cardContainer = FrameLayout(this).apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
@@ -266,6 +268,10 @@ class A2UIComponentTestActivity : AppCompatActivity() {
 
             surfaceView.init(A2UIDemoAssetVersion.config(rootDir))
             surfaceView.setListener(object : A2UISurfaceViewListener {
+                override fun onError(message: String) {
+                    Log.e(TAG, "[$name] Client/render validation: $message")
+                    runOnUiThread { Toast.makeText(this@A2UIComponentTestActivity, message, Toast.LENGTH_LONG).show() }
+                }
                 override fun onAction(surfaceId: String, tag: Int, action: String, params: String?) {
                     Log.d(TAG, "[$name] Action: surfaceId=$surfaceId, tag=$tag, action=$action, params=$params")
                     showActionDialog(name, action, params)

@@ -254,6 +254,7 @@ class A2UISurfaceDSLView
             catalogs = getViewAttr().catalogRegistry
         )
         wireBridgeCallbacks(bridge)
+        getViewAttr().takeInitialTheme()?.let { bridge.setTheme(it) }
         bridge.initialize()
         bridge.protocolAdapter?.let { adapter ->
             getViewAttr().expectedProtocolVersion?.let { adapter.setExpectedProtocolVersion(it) }
@@ -379,10 +380,17 @@ class A2UISurfaceDSLView
             bridge.destroy()
         }
         dslBridge = null
+        getViewAttr().onThemeChanged = null
         registry.clear()
     }
 
     // === Imperative API ===
+
+    fun setTheme(designTokensJson: String) = getViewAttr().setTheme(designTokensJson)
+
+    fun clearTheme() = getViewAttr().clearTheme()
+
+    fun setColorMode(mode: String) = com.tencent.kuikly.a2ui.theme.A2UITheme.setColorMode(mode)
 
     /**
      * Write a chunk of A2UI JSON protocol stream. Safe to call before [didInit]
@@ -422,6 +430,7 @@ class A2UISurfaceDSLView
      */
     fun resetStream() {
         val old = dslBridge
+        val overridesJson = old?.themeOverridesJson() ?: getViewAttr().takeInitialTheme()
         if (old != null) {
             A2UIBridgeManagerAccessor.unregisterDslBridge(instanceId)
             old.destroy()
@@ -442,6 +451,7 @@ class A2UISurfaceDSLView
             catalogs = getViewAttr().catalogRegistry
         )
         wireBridgeCallbacks(bridge)
+        overridesJson?.let { bridge.setTheme(it) }
         bridge.initialize()
         bridge.protocolAdapter?.let { adapter ->
             getViewAttr().expectedProtocolVersion?.let { adapter.setExpectedProtocolVersion(it) }
@@ -454,7 +464,13 @@ class A2UISurfaceDSLView
     // === Callback wiring ===
 
     private fun wireBridgeCallbacks(bridge: A2UIDSLBridge) {
+        getViewAttr().onThemeChanged = { tokens ->
+            if (tokens == null) bridge.clearTheme() else bridge.setTheme(tokens)
+        }
         val evt = getViewEvent() as? A2UISurfaceEvent ?: return
+        bridge.onError = { message ->
+            evt.onErrorCallback?.invoke(message) ?: throw IllegalArgumentException(message)
+        }
         bridge.onAction = { surfaceId, tag, actionJson ->
             // A2UI protocol: action.functionCall means "invoke a client-side
             // function locally" (e.g. openUrl / a user-registered custom void
@@ -494,6 +510,33 @@ class A2UISurfaceDSLView
  * is optional; omitted settings retain the library's compatibility defaults.
  */
 class A2UISurfaceAttr : DivAttr() {
+    private var pendingTheme: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver? = null
+    internal var onThemeChanged: ((String?) -> Unit)? = null
+
+    internal fun takeInitialTheme(): String? {
+        val snapshot = pendingTheme?.overrideSnapshot()
+        pendingTheme = null
+        return com.tencent.kuikly.a2ui.rpc.A2UIRpcJson.stringify(snapshot)
+    }
+
+    fun setTheme(designTokensJson: String) {
+        val callback = onThemeChanged
+        if (callback != null) {
+            callback(designTokensJson)
+        } else {
+            val resolver = pendingTheme ?: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
+            resolver.patch(designTokensJson)
+            pendingTheme = resolver
+        }
+    }
+
+    fun theme(designTokensJson: String) = setTheme(designTokensJson)
+    fun clearTheme() {
+        pendingTheme = null
+        onThemeChanged?.invoke(null)
+    }
+    fun setColorMode(mode: String) = com.tencent.kuikly.a2ui.theme.A2UITheme.setColorMode(mode)
+
     internal var expectedProtocolVersion: A2UIProtocolVersion? = null
     internal var strictProtocol: Boolean? = null
     internal var catalogRegistry = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
@@ -518,6 +561,10 @@ class A2UISurfaceAttr : DivAttr() {
  * All callbacks are optional. They fire on the Kuikly Context Thread.
  */
 class A2UISurfaceEvent : DivEvent() {
+
+    internal var onErrorCallback: ((String) -> Unit)? = null
+
+    fun onError(callback: (String) -> Unit) { onErrorCallback = callback }
 
     internal var onActionCallback: ((surfaceId: String, tag: Int, actionJson: String) -> Unit)? = null
     internal var onOpenUrlCallback: ((url: String) -> Unit)? = null

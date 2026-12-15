@@ -42,7 +42,7 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.4.2")
     implementation("androidx.core:core-ktx:1.7.0")
     implementation("com.github.bumptech.glide:glide:4.16.0")
-    // Video playback for the A2UI v0.9 "Video" component (KRVideoView adapter)
+    // Video playback for the A2UI "Video" component (KRVideoView adapter)
     implementation("com.google.android.exoplayer:exoplayer:2.16.1")
     testImplementation("junit:junit:4.13.2")
     androidTestImplementation("androidx.test:core:1.5.0")

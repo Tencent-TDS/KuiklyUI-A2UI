@@ -147,74 +147,72 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
 ): List<A2UIMessage> {
         val surfaceId = data["surfaceId"] as? String ?: currentSurfaceId
         val batch = data["components"] as? List<*> ?: return emptyList()
-        val graph = if (_protocolVersion == A2UIProtocolVersion.V1_0) preparedGraph ?: buildComponentGraph(batch) else null
-        val components: List<*> = graph?.definitions?.values?.toList() ?: batch
+        val graph = preparedGraph ?: buildComponentGraph(batch)
+        val components: List<*> = graph.definitions.values.toList()
 
         val messages = mutableListOf<A2UIMessage>()
         val recreatedIds = mutableSetOf<String>()
         val reopenModals = mutableSetOf<String>()
         val closedOverlayTags = mutableSetOf<Int>()
-        if (graph != null) {
-            for ((modalId, tags) in modalOverlayTags.toMap()) {
-                val subtree = mutableSetOf<String>()
-                collectTemplateTree(modalId, idToOriginalDef, originalChildToParent, subtree)
-                val changed = modalId !in graph.reachableIds || subtree.any { idToOriginalDef[it] != graph.definitions[it] }
-                if (!changed) continue
-                closedOverlayTags.addAll(tags.map { it.first })
-                messages.addAll(renderModalClose(modalId))
-                reopenModals.add(modalId)
-                for ((id, tag) in idToTag) {
-                    if (tag !in closedOverlayTags) continue
-                    recreatedIds.add(id)
-                    childListBindings[id]?.apply {
-                        lastInstancesByIndex.clear()
-                        lastItemSnapshots.clear()
-                        templateInputSnapshot = null
-                    }
-                }
-            }
-            val removedTags = mutableSetOf<Int>()
-            for ((id, definition) in graph.definitions) {
-                val tag = idToTag[id] ?: continue
-                if (!materialization.contains(tag) || tag in closedOverlayTags) continue
-                val oldDefinition = idToOriginalDef[id] ?: continue
-                val oldParent = originalChildToParent[id]
-                val newParent = graph.parents[id]
-                val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
-                val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
-                val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id]
-                if (!moved && !replaced && id in graph.reachableIds) continue
-                val outerTag = idToCheckWrapperTag[id] ?: tag
-                removedTags.add(outerTag)
-            }
-            fun removed(tag: Int): Boolean {
-                var current: Int? = tag
-                val seen = mutableSetOf<Int>()
-                while (current != null && seen.add(current)) {
-                    if (current in removedTags) return true
-                    current = materialization.parentOf(current)
-                }
-                return false
-            }
-            for (tag in removedTags) {
-                val parent = materialization.parentOf(tag)
-                if (parent == null || !removed(parent)) {
-                    messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag))
-                }
-            }
+        for ((modalId, tags) in modalOverlayTags.toMap()) {
+            val subtree = mutableSetOf<String>()
+            collectTemplateTree(modalId, idToOriginalDef, originalChildToParent, subtree)
+            val changed = modalId !in graph.reachableIds || subtree.any { idToOriginalDef[it] != graph.definitions[it] }
+            if (!changed) continue
+            closedOverlayTags.addAll(tags.map { it.first })
+            messages.addAll(renderModalClose(modalId))
+            reopenModals.add(modalId)
             for ((id, tag) in idToTag) {
-                if (!removed(tag)) continue
+                if (tag !in closedOverlayTags) continue
                 recreatedIds.add(id)
-                idToCheckWrapperTag.remove(id)
-                idToCheckErrorTag.remove(id)
-                idToFieldLabelTag.remove(id)
-                tabsContentWrapperTags.remove(id)
-                tabsHeaderTags.remove(id)
                 childListBindings[id]?.apply {
                     lastInstancesByIndex.clear()
                     lastItemSnapshots.clear()
                     templateInputSnapshot = null
                 }
+            }
+        }
+        val removedTags = mutableSetOf<Int>()
+        for ((id, definition) in graph.definitions) {
+            val tag = idToTag[id] ?: continue
+            if (!materialization.contains(tag) || tag in closedOverlayTags) continue
+            val oldDefinition = idToOriginalDef[id] ?: continue
+            val oldParent = originalChildToParent[id]
+            val newParent = graph.parents[id]
+            val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
+            val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
+            val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id]
+            if (!moved && !replaced && id in graph.reachableIds) continue
+            val outerTag = idToCheckWrapperTag[id] ?: tag
+            removedTags.add(outerTag)
+        }
+        fun removed(tag: Int): Boolean {
+            var current: Int? = tag
+            val seen = mutableSetOf<Int>()
+            while (current != null && seen.add(current)) {
+                if (current in removedTags) return true
+                current = materialization.parentOf(current)
+            }
+            return false
+        }
+        for (tag in removedTags) {
+            val parent = materialization.parentOf(tag)
+            if (parent == null || !removed(parent)) {
+                messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag))
+            }
+        }
+        for ((id, tag) in idToTag) {
+            if (!removed(tag)) continue
+            recreatedIds.add(id)
+            idToCheckWrapperTag.remove(id)
+            idToCheckErrorTag.remove(id)
+            idToFieldLabelTag.remove(id)
+            tabsContentWrapperTags.remove(id)
+            tabsHeaderTags.remove(id)
+            childListBindings[id]?.apply {
+                lastInstancesByIndex.clear()
+                lastItemSnapshots.clear()
+                templateInputSnapshot = null
             }
         }
 
@@ -226,35 +224,33 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                 if (!idToTag.containsKey(id)) {
                     idToTag[id] = nextTag++
                     newIds.add(id)
-                } else if (graph != null && !materialization.contains(idToTag.getValue(id))) {
+                } else if (!materialization.contains(idToTag.getValue(id))) {
                     newIds.add(id)
                 }
             }
         }
 
-        graph?.catalogIds?.forEach { (id, catalogId) -> model.rememberCatalog(id, catalogId) }
-        if (graph != null) {
-            modalDefinitions.clear()
-            modalTriggerToId.clear()
-            modalDeferredIds.clear()
-            tabsDefinitions.clear()
-            for ((parentId, binding) in childListBindings.toMap()) {
-                val inline = graph.definitions[parentId]?.let { getInlineChildListBinding(it) }
-                if (inline != null && inline.first == binding.dataPath && inline.second == binding.templateId) continue
-                for (instances in binding.lastInstancesByIndex.values) {
-                    val rootId = instances.firstOrNull() ?: continue
-                    val rootTag = idToTag[rootId] ?: continue
-                    if (materialization.contains(rootTag) && rootId !in recreatedIds) {
-                        messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = rootTag))
-                    }
+        graph.catalogIds.forEach { (id, catalogId) -> model.rememberCatalog(id, catalogId) }
+        modalDefinitions.clear()
+        modalTriggerToId.clear()
+        modalDeferredIds.clear()
+        tabsDefinitions.clear()
+        for ((parentId, binding) in childListBindings.toMap()) {
+            val inline = graph.definitions[parentId]?.let { getInlineChildListBinding(it) }
+            if (inline != null && inline.first == binding.dataPath && inline.second == binding.templateId) continue
+            for (instances in binding.lastInstancesByIndex.values) {
+                val rootId = instances.firstOrNull() ?: continue
+                val rootTag = idToTag[rootId] ?: continue
+                if (materialization.contains(rootTag) && rootId !in recreatedIds) {
+                    messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = rootTag))
                 }
-                for (instanceId in binding.generatedInstanceIds) {
-                    val tag = idToTag.remove(instanceId)
-                    if (tag != null) tagToComponentName.remove(tag)
-                    instanceScopePath.remove(instanceId)
-                }
-                childListBindings.remove(parentId)
             }
+            for (instanceId in binding.generatedInstanceIds) {
+                val tag = idToTag.remove(instanceId)
+                if (tag != null) tagToComponentName.remove(tag)
+                instanceScopePath.remove(instanceId)
+            }
+            childListBindings.remove(parentId)
         }
 
         // Second pass: build parent-child relationships and create messages
@@ -293,7 +289,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     val templateId = children["componentId"] as? String
                     if (dataPath != null && templateId != null) {
                         val previous = childListBindings[id]
-                        if (_protocolVersion != A2UIProtocolVersion.V1_0 || previous == null ||
+                        if (previous == null ||
                             previous.dataPath != dataPath || previous.templateId != templateId
                         ) {
                             childListBindings[id] = ChildListBinding(dataPath, templateId)
@@ -345,13 +341,11 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                 }
             }
         }
-        if (graph != null) {
-            childToParent.clear()
-            childToParent.putAll(graph.parents)
-            childOrder.clear()
-            childOrder.putAll(graph.childOrder)
-            model.replaceOriginalParents(graph.parents)
-        }
+        childToParent.clear()
+        childToParent.putAll(graph.parents)
+        childOrder.clear()
+        childOrder.putAll(graph.childOrder)
+        model.replaceOriginalParents(graph.parents)
         model.replaceBatchParents(childToParent)
 
         // Cache variant values for all components
@@ -388,26 +382,22 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             // If the trigger is already a child of another container (as in the movie
             // card, where it lives inside a Column), we leave it in place.
             if ((childToParent[modalDef.triggerId] == null ||
-                    (graph != null && childToParent[modalDef.triggerId] == modalId)) &&
+                    childToParent[modalDef.triggerId] == modalId) &&
                 modalDef.triggerId in idToComp
             ) {
                 val modalParent = childToParent[modalId]
                 if (modalParent != null) {
                     childToParent[modalDef.triggerId] = modalParent
                     childOrder[modalDef.triggerId] = childOrder[modalId] ?: 0
-                } else if (graph != null && modalId == "root") {
+                } else if (modalId == "root") {
                     childToParent.remove(modalDef.triggerId)
                 }
             }
             // The content subtree is created lazily when the modal opens, so exclude it
             // (and its descendants) from the initial component creation.
-            if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-                val deferred = mutableSetOf<String>()
-                collectTemplateTree(modalDef.contentId, idToOriginalDef, childToParent, deferred)
-                modalDeferredIds.addAll(deferred)
-            } else {
-                collectTemplateTree(modalDef.contentId, idToComp, childToParent, modalDeferredIds)
-            }
+            val deferred = mutableSetOf<String>()
+            collectTemplateTree(modalDef.contentId, idToOriginalDef, childToParent, deferred)
+            modalDeferredIds.addAll(deferred)
         }
         model.replaceBatchParents(childToParent)
 
@@ -464,7 +454,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
         // Generate messages in topological order
         // First, collect template component IDs and their descendants (they should NOT be created as regular components)
         val templateIds = mutableSetOf<String>()
-        val templateDefinitions = if (_protocolVersion == A2UIProtocolVersion.V1_0) idToOriginalDef else idToComp
+        val templateDefinitions = idToOriginalDef
         for ((_, binding) in childListBindings) {
             collectTemplateTree(binding.templateId, templateDefinitions, childToParent, templateIds)
         }
@@ -474,7 +464,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             if (id in templateIds) continue
             // Skip Modal content subtrees - created lazily when the modal opens
             if (id in modalDeferredIds) continue
-            if (graph != null && id !in graph.reachableIds) continue
+            if (id !in graph.reachableIds) continue
 
             val compMap = idToComp[id] ?: continue
             val componentType = compMap["component"] as? String ?: continue
@@ -594,14 +584,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                             viewName = "KRRichTextView",
                             parentTag = wrapperTag,
                             index = childIndex++,
-                            props = mapOf(
-                                "text" to fieldLabel,
-                                "fontSize" to 14f,
-                                "fontWeight" to "bold",
-                                "color" to "#333333",
-                                "marginBottom" to 4f,
-                                "alignSelf" to "stretch"
-                            )
+                            props = fieldLabelThemeProps(fieldLabel)
                         ))
                     }
 
@@ -621,14 +604,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         val errorTag = nextTag++
                         idToCheckErrorTag[id] = errorTag
                         tagToComponentName[errorTag] = "Text"
-                        val errorProps = mutableMapOf<String, Any?>(
-                            "text" to (errorMessage ?: ""),
-                            "fontSize" to 12f,
-                            "color" to "#D32F2F",
-                            "marginLeft" to 4f,
-                            "marginTop" to 4f,
-                            "alignSelf" to "stretch"
-                        )
+                        val errorProps = (errorThemeProps() + mapOf("text" to (errorMessage ?: ""))).toMutableMap()
                         // Hide if no error
                         if (errorMessage == null) {
                             errorProps["height"] = 0f
@@ -702,14 +678,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                                 viewName = "KRRichTextView",
                                 parentTag = wrapperTag!!,
                                 index = nextChildIndex++,
-                                props = mapOf(
-                                    "text" to pickerLabel,
-                                    "fontSize" to 14f,
-                                    "fontWeight" to "bold",
-                                    "color" to "#333333",
-                                    "marginBottom" to 4f,
-                                    "alignSelf" to "stretch"
-                                )
+                                props = fieldLabelThemeProps(pickerLabel)
                             ))
                         }
 
@@ -725,18 +694,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                                 viewName = "KRTextFieldView",
                                 parentTag = wrapperTag!!,
                                 index = nextChildIndex++,
-                                props = mapOf(
-                                    "placeholder" to "",
-                                    "fontSize" to 14f,
-                                    "height" to 36f,
-                                    "borderRadius" to 8f,
-                                    "border" to normalizeHexInShorthand("1 solid #CCCCCC"),
-                                    "paddingLeft" to 10f,
-                                    "paddingRight" to 10f,
-                                    "marginBottom" to 8f,
-                                    "alignSelf" to "stretch",
-                                    "__choicePickerFilterId" to id
-                                )
+                                props = choiceSearchThemeProps() + mapOf("placeholder" to "", "__choicePickerFilterId" to id)
                             ))
                         }
 
@@ -802,12 +760,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                                 viewName = "KRRichTextView",
                                 parentTag = chipTag,
                                 index = 0,
-                                props = mapOf(
-                                    "text" to icon,
-                                    "fontSize" to 18f,
-                                    "color" to if (isSelected) primaryColor else "#999999",
-                                    "marginRight" to 8f
-                                )
+                                props = choiceIconThemeProps(isSelected) + mapOf("text" to icon)
                             ))
 
                             // Create label text
@@ -820,11 +773,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                                 viewName = "KRRichTextView",
                                 parentTag = chipTag,
                                 index = 1,
-                                props = mapOf(
-                                    "text" to label,
-                                    "fontSize" to 14f,
-                                    "color" to "#333333"
-                                )
+                                props = textThemeProps("Label") + mapOf("text" to label, "color" to theme.color("choice_unselected_title"))
                             ))
                         }
                     } else {
@@ -912,13 +861,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         viewName = "KRView",
                         parentTag = tag,
                         index = 0,
-                        props = mapOf(
-                            "flexDirection" to "row",
-                            "alignSelf" to "stretch",
-                            "alignItems" to "center",
-                            "paddingLeft" to 4f,
-                            "paddingRight" to 4f
-                        )
+                        props = buildTabTrackProps()
                     ))
 
                     // 3. Create tab header buttons
@@ -929,7 +872,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         headerTags.add(tabHeaderTag)
                         tagToComponentName[tabHeaderTag] = "__TabHeader"
 
-                        val headerProps = buildTabHeaderProps().toMutableMap()
+                        val headerProps = buildTabHeaderProps(isSelected).toMutableMap()
                         headerProps["__tabsParentId"] = id
                         headerProps["__tabIndex"] = tabIndex
 
@@ -1032,7 +975,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     ))
 
                     // 2. The checkbox itself (index 0)
-                    mutableProps["marginRight"] = 8
+                    if ("marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
+                        mutableProps["marginRight"] = theme.shape("check_box_label_gap")
+                    }
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
                         surfaceId = surfaceId,
@@ -1053,12 +998,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         viewName = "KRRichTextView",
                         parentTag = rowTag,
                         index = 1,
-                        props = mapOf(
-                            "text" to labelText,
-                            "fontSize" to 16f,
-                            "color" to "#1A1A1A",
-                            "flex" to 1
-                        )
+                        props = textThemeProps("Body") + mapOf("text" to labelText, "flex" to 1)
                     ))
                 } else {
                     // Normal component: generate CREATE_COMPONENT
@@ -1073,23 +1013,6 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     ))
                 }
             } else {
-                // Existing component: handle children changes first
-                val newChildren = getChildrenIds(compMap)
-                val oldChildren = idToChildren[id] ?: emptyList()
-
-                // Remove old children that are no longer present
-                val newChildrenSet = newChildren.toSet()
-                for (oldChildId in oldChildren) {
-                    if (graph == null && oldChildId !in newChildrenSet) {
-                        val oldChildTag = idToTag[oldChildId] ?: continue
-                        messages.add(A2UIMessage(
-                            type = A2UIMessageType.REMOVE_COMPONENT,
-                            surfaceId = surfaceId,
-                            tag = oldChildTag
-                        ))
-                    }
-                }
-
                 // Generate UPDATE_COMPONENT to update props
                 messages.add(A2UIMessage(
                     type = A2UIMessageType.UPDATE_COMPONENT,
@@ -1103,19 +1026,14 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             }
 
             // Track current children for this component
-            val currentChildren = getChildrenIds(compMap)
-            if (graph != null || currentChildren.isNotEmpty()) {
-                idToChildren[id] = currentChildren
-            }
+            idToChildren[id] = getChildrenIds(compMap)
         }
 
-        if (_protocolVersion == A2UIProtocolVersion.V1_0) {
-            for (modalId in reopenModals) {
-                val opened = renderModalOpen(modalId)
-                if (opened.isEmpty()) interactions.setModalOpen(modalId, false)
-                messages.addAll(opened)
-            }
-            messages.addAll(reconcileChildLists(surfaceId, messages))
+        for (modalId in reopenModals) {
+            val opened = renderModalOpen(modalId)
+            if (opened.isEmpty()) interactions.setModalOpen(modalId, false)
+            messages.addAll(opened)
         }
+        messages.addAll(reconcileChildLists(surfaceId, messages))
         return messages
     }

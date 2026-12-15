@@ -16,6 +16,9 @@
 package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.base.BoxShadow
+import com.tencent.kuikly.core.base.Border
+import com.tencent.kuikly.core.base.BorderStyle
 import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.layout.FlexAlign
 import com.tencent.kuikly.core.layout.FlexDirection
@@ -52,6 +55,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         "flexDirection", "justifyContent", "alignItems", "alignContent", "flexWrap",
         // Margin
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
+        "gap", "rowGap", "columnGap",
         // Padding
         "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
         // Visual
@@ -102,7 +106,18 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
     private fun applyCommonProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         view.attr {
             for ((key, value) in props) {
-                if (value == null) continue
+                if (value == null) {
+                    when (key) {
+                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("transparent", props)))
+                        "border" -> border(Border(0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("transparent", props)))
+                        "borderWidth" -> "borderWidth" with "0"
+                        "borderColor" -> "borderColor" with A2UIRenderValues.theme(props).color("transparent")
+                        "borderRadius" -> borderRadius(0f)
+                        "backgroundColor" -> backgroundColor(A2UIRenderValues.themedColor("transparent", props))
+                        "opacity" -> opacity(1f)
+                    }
+                    continue
+                }
                 when (key) {
                     // Size
                     "width" -> width(toFloat(value))
@@ -126,7 +141,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     "marginRight" -> marginRight(toFloat(value))
 
                     // Visual
-                    "backgroundColor" -> backgroundColor(toColor(value))
+                    "backgroundColor" -> backgroundColor(A2UIRenderValues.themedColor(value, props))
                     // NOTE: The Kuikly Core DSL exposes this as
                     // `backgroundLinearGradient(Direction, vararg ColorStop)`, but under
                     // the hood it stringifies to CSS and writes the prop with the key
@@ -158,7 +173,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     // implemented in any KR render layer and are therefore not exposed.
                     "border" -> "border" with value.toString()
                     "borderWidth" -> "borderWidth" with value.toString()
-                    "borderColor" -> "borderColor" with value.toString()
+                    "borderColor" -> "borderColor" with (if (value is String && !value.startsWith("#") && value.toLongOrNull() == null) A2UIRenderValues.theme(props).color(value) else value.toString())
                     "borderStyle" -> "borderStyle" with value.toString()
 
                     // Box shadow (pass as raw string prop to native layer)
@@ -246,10 +261,10 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                             else -> false
                         }
                         if (disabled) {
-                            opacity(0.4f)
+                            opacity(toFloat(props["opacity"] ?: A2UIRenderValues.theme(props).shape("button_disabled_opacity")))
                             touchEnable(false)
                         } else {
-                            opacity(1.0f)
+                            opacity(toFloat(props["opacity"] ?: 1f))
                             touchEnable(true)
                         }
                     }

@@ -407,7 +407,7 @@ extern "C" void RpcCompletionTrampoline(void* ctx, const char* json) {
 //              argsJson: string, timeoutMs: number,
 //              onComplete: (responseJson: string) => void)
 // Returns the Kotlin-side requestId string, or "" on synchronous dispatch
-// failure (unknown instance / stream still v0.9).
+// failure (for example, an unknown instance).
 static napi_value A2UIInvokeAgentFunction(napi_env env, napi_callback_info info) {
     size_t argc = 7;
     napi_value argv[7];

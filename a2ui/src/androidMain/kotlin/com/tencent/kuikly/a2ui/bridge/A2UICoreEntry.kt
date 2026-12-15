@@ -79,6 +79,11 @@ class A2UICoreEntry {
             A2UIBridgeManager.init()
         }
 
+        if (methodId == A2UIKotlinMethod.SET_DEFAULT_THEME || methodId == A2UIKotlinMethod.SET_COLOR_MODE) {
+            A2UIBridgeManager.callKotlinMethod(methodId, arg0, arg1, arg2)
+            return
+        }
+
         // Register NativeBridge on first call for this instance
         val currentInstanceId = arg0 as? String ?: return
         if (!hadRegisterNativeBridge) {

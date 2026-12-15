@@ -243,6 +243,24 @@ object A2UIBridgeManager {
                 val name = arg1 as? String ?: return
                 A2UIIconRegistry.unregisterIcon(name)
             }
+            A2UIKotlinMethod.SET_THEME -> {
+                val instanceId = arg0 as? String ?: return
+                val bridge = dslBridgeMap[instanceId] ?: return
+                try {
+                    bridge.setTheme(arg1 as? String ?: return)
+                } catch (error: Exception) {
+                    bridge.reportThemeError(error.message ?: "Invalid theme")
+                }
+            }
+            A2UIKotlinMethod.CLEAR_THEME -> {
+                dslBridgeMap[arg0 as? String ?: return]?.clearTheme()
+            }
+            A2UIKotlinMethod.SET_DEFAULT_THEME -> {
+                com.tencent.kuikly.a2ui.theme.A2UITheme.setDefaultTheme(arg1 as? String ?: return)
+            }
+            A2UIKotlinMethod.SET_COLOR_MODE -> {
+                com.tencent.kuikly.a2ui.theme.A2UITheme.setColorMode(arg1 as? String ?: return)
+            }
             A2UIKotlinMethod.REGISTER_CATALOG_VIEW -> {
                 val binding = arg1 as? String ?: return
                 val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(binding)
@@ -532,20 +550,17 @@ object A2UIBridgeManager {
         val nativeBridge = nativeBridgeMap[instanceId] ?: return
 
         val catalogs = com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry.bundled()
+        dslBridgeMap.remove(instanceId)?.destroy()
         val dslBridge = A2UIDSLBridge(instanceId, nativeBridge, catalogs = catalogs)
+        dslBridge.onError = { message ->
+            nativeBridge.toNative(A2UINativeMethod.FIRE_FATAL_EXCEPTION, instanceId, message, null, null, null, null)
+        }
         dslBridgeMap[instanceId] = dslBridge
 
         // Parse real screen size from the config (used to size full-screen overlays like Modal).
         var deviceWidth = 0f
         var deviceHeight = 0f
-        // Protocol version / strict-mode knobs. These are optional: when the
-        // host omits them we fall back to the defaults declared in
-        // [com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults]. The actual
-        // wire version of each stream is still auto-detected by the adapter
-        // from the first envelope's `"version"` field; `expectedProtocolVersion`
-        // (when non-null) is used as a floor so hosts that have fully migrated
-        // to v1.0 can reject stale v0.9 payloads without having to filter
-        // them themselves.
+        // Optional host configuration does not replace the required wire version.
         var expectedProtocolVersion: com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion? = null
         var strictV10: Boolean =
             com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults.STRICT_V10_BY_DEFAULT
@@ -554,14 +569,9 @@ object A2UIBridgeManager {
                 val cfg = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(configJson)
                 deviceWidth = cfg.optDouble("deviceWidth", 0.0).toFloat()
                 deviceHeight = cfg.optDouble("deviceHeight", 0.0).toFloat()
-                // `protocolVersion` is an optional string: "v0.9" / "v0.9.1" /
-                // "1.0" / "v1.0". Unknown values are treated as "unspecified"
-                // (left null) so the adapter keeps its "accept any version
-                // declared on the wire" default.
-                val rawVersion = cfg.optString("protocolVersion", "").takeIf { it.isNotBlank() }
-                if (rawVersion != null) {
+                if (cfg.has("protocolVersion")) {
                     expectedProtocolVersion =
-                        com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion.fromWireString(rawVersion)
+                        com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion.fromWireString(cfg.optString("protocolVersion", ""))
                 }
                 // `strictV10` is an optional boolean; when the key is absent
                 // we leave `strictV10` at its [A2UIProtocolDefaults] default.
@@ -569,8 +579,9 @@ object A2UIBridgeManager {
                     strictV10 = cfg.optBoolean("strictV10", strictV10)
                 }
             } catch (e: Exception) {
-                // Ignore malformed config; overlays fall back to heuristic sizing
-                // and version-related knobs keep their defaults.
+                dslBridge.onError?.invoke(e.message ?: "Invalid A2UI configuration")
+                dslBridgeMap.remove(instanceId)?.destroy()
+                return
             }
         }
 
@@ -683,13 +694,20 @@ object A2UIBridgeManager {
             dslBridge.initialize(0f, effectiveDeviceWidth, effectiveDeviceHeight)
         }
 
-        // Propagate the parsed protocol-version knobs to the freshly-created
-        // adapter. We do this AFTER `initialize(...)` because the adapter is
-        // lazily created inside `initialize()`; attempting to set these fields
-        // before that call would no-op against a null adapter. The actual
-        // wire version is still auto-detected per stream; `expectedProtocolVersion`
-        // merely pre-seeds the adapter's pinned version so hosts that want to
-        // "declare and enforce" v1.0 can do so.
+        // Apply host configuration after initialize creates the adapter.
+        // Every incoming wire envelope still requires its own 1.0 version.
+        if (!configJson.isNullOrEmpty()) {
+            try {
+                val config = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(configJson)
+                if (config.has("designTokensJson")) {
+                    val tokens = config.opt("designTokensJson") as? String
+                        ?: throw IllegalArgumentException("configJson.designTokensJson must be a JSON string")
+                    dslBridge.setTheme(tokens)
+                }
+            } catch (error: Exception) {
+                dslBridge.reportThemeError(error.message ?: "Invalid theme configuration")
+            }
+        }
         dslBridge.protocolAdapter?.let { adapter ->
             adapter.strictV10 = strictV10
             if (expectedProtocolVersion != null) {
@@ -697,9 +715,7 @@ object A2UIBridgeManager {
             }
         }
 
-        // Attach the v1.0 RPC transport (noop under v0.9 streams because
-        // the adapter only emits/consumes RPC envelopes when the current
-        // protocolVersion is V1_0).
+        // Attach the A2UI 1.0 RPC transport.
         installRpcTransport(instanceId, dslBridge)
     }
 
@@ -863,13 +879,8 @@ object A2UIBridgeManager {
                 return true
             }
 
-            // Built-in function (per A2UI v0.9 only `openUrl` is reserved).
             if (!A2UICustomFunctionRegistry.isReserved(call)) {
-                println(
-                    "[A2UI] warn: action.functionCall '$call' is not a registered custom " +
-                        "function nor a reserved A2UI v0.9 built-in (only 'openUrl' is). " +
-                        "Consider emitting action.event instead — see A2UI_INTEGRATION_*.md."
-                )
+                println("[A2UI] warn: action.functionCall '$call' is not registered")
             }
             if (transport != null) {
                 // Native-page: EXECUTE_FUNCTION_CALL methodId=106 handled

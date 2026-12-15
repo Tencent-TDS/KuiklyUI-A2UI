@@ -19,7 +19,7 @@ A2UI 内置的 `Icon` 组件默认通过一套 Unicode / Emoji 字符表（`ICON
 │                                                          │
 │  {                                                       │
 │    "component": "Icon",                                  │
-│    "name": "home"    // 或 { "path": "/currentIcon" }    │
+│    "name": "home"    // 或 { "@path": "/currentIcon" }    │
 │  }                                                       │
 └────────────────────────┬────────────────────────────────┘
                          │
@@ -78,7 +78,7 @@ A2UI 内置的 `Icon` 组件默认通过一套 Unicode / Emoji 字符表（`ICON
 {
   "id": "dynamicIcon",
   "component": "Icon",
-  "name": { "path": "/currentIcon" }
+  "name": { "@path": "/currentIcon" }
 }
 ```
 
@@ -91,14 +91,14 @@ A2UI 内置的 `Icon` 组件默认通过一套 Unicode / Emoji 字符表（`ICON
   "id": "computedIcon",
   "component": "Icon",
   "name": {
-    "call": "pickIcon",
-    "args": { "type": { "path": "/status" } },
-    "returnType": "string"
+    "@call": "pickIcon",
+    "catalogId": "example.com:icon_functions",
+    "args": { "type": { "@path": "/status" } }
   }
 }
 ```
 
-自定义函数 `pickIcon` 返回的字符串会被用作图标 name，参与 registry 查询。
+自定义函数 `pickIcon` 返回的字符串会被用作图标 name，参与 registry 查询。示例业务 catalog 与函数须在宿主用 `(catalogId, name)` 精确注册；`returnType` 只属于 native 注册元数据，不写入 1.0 函数表达式。
 
 ---
 

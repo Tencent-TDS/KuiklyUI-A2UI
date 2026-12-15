@@ -43,9 +43,8 @@ data class MarkdownSpan(
 )
 
 /**
- * A small, dependency-free parser for the "simple Markdown" subset that the
- * A2UI v0.9 protocol specifies for `Text` content (see basic catalog
- * implementation guide: "Text should be rendered using a Markdown parser").
+ * A small, dependency-free parser for the simple Markdown subset used by
+ * A2UI `Text` content.
  *
  * Supported:
  * - Headings: `#` .. `######`

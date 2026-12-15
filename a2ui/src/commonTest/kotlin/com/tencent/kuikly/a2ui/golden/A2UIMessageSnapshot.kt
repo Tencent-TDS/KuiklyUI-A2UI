@@ -73,7 +73,9 @@ internal object A2UIMessageSnapshot {
             sb.append(']')
         }
 
-        msg.props?.let { renderMap("props", it, sb, indent) }
+        msg.props?.let { props ->
+            renderMap("props", props.filterKeys { it != "__themeRevision" }, sb, indent)
+        }
         msg.data?.let { renderMap("data", it, sb, indent) }
         msg.bindings?.let { b ->
             renderMap("bindings", b.mapValues { it.value as Any? }, sb, indent)
@@ -112,10 +114,16 @@ internal object A2UIMessageSnapshot {
         is Boolean, is Byte, is Short, is Int, is Long -> v.toString()
         is Float -> num(v)
         is Double -> v.toString()
+        is com.tencent.kuikly.a2ui.theme.A2UIThemeResolver -> value(mapOf(
+            "mode" to com.tencent.kuikly.a2ui.theme.A2UITheme.mode,
+            "overrides" to v.overrideSnapshot(),
+        ))
         is Map<*, *> -> v.entries
             .map { (k, item) -> (k as? String ?: error("快照 Map 的键不是字符串")) to item }
             .sortedBy { it.first }
             .joinToString(prefix = "{", postfix = "}") { "${quote(it.first)}: ${value(it.second)}" }
+        is Set<*> -> v.map { it as? String ?: error("快照 Set 的成员不是字符串") }
+            .sorted().joinToString(prefix = "[", postfix = "]") { quote(it) }
         is List<*> -> v.joinToString(prefix = "[", postfix = "]") { value(it) }
         is FloatArray -> v.joinToString(prefix = "[", postfix = "]") { num(it) }
         else -> error("快照不支持类型：${v::class.simpleName}")

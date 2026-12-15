@@ -129,7 +129,7 @@ class MyActivity : AppCompatActivity() {
         surface.setListener(object : A2UISurfaceViewListener {
             override fun onAction(surfaceId: String, tag: Int,
                                   action: String, params: String?) {
-                // A2UI v1.0 事件是包含 version/action 的标准消息；v0.9 保留 event。
+                // A2UI 1.0 事件是包含 version/action 的标准消息。
                 //   val message = JSONObject(action)
                 //   val evt = message.optJSONObject(if (message.optString("version") == "1.0") "action" else "event") ?: return
                 //   when (evt.optString("name")) {
@@ -480,7 +480,7 @@ struct MyPage {
 
 ```typescript
 A2UISurface({
-  messages: '[{"version":"v0.9","createSurface":{...}},{"version":"v0.9","updateComponents":{...}}]',
+  messages: '[{"version":"1.0","createSurface":{...}},{"version":"1.0","updateComponents":{...}}]',
   finished: true
 })
 ```
@@ -508,14 +508,14 @@ A2UI v1.0 的 `action.event` 在真实点击时由 SDK 转为官方 Renderer→A
 
 本地 `action.functionCall` 保留原调用结构与现有执行分支，不包装成用户事件，也不因此启用远程 RPC。`A2UIProtocolAdapter.getActionForTag()` 仍供原始声明求值及确定性快照使用；SDK 点击入口使用统一标准派发接口，不由各平台宿主重复封装。
 
-A2UI v0.9 协议里 `Button.action` 有两种形态，`onAction` 回调收到的 JSON 仍对应原来的两种结构：
+本项目仅支持 A2UI 1.0。`Button.action` 的声明是以下二选一结构；声明与点击回传的标准消息不是同一个对象：
 
-| Action 类型 | JSON 结构 | 语义 | Kuikly a2ui 内置支持 |
-|---|---|---|---|
-| `action.event` | `{"event":{"name":"...","context":{...}}}` | 通知宿主"发生了什么"，由宿主决定后续行为 | ✅ **推荐**，宿主在 `onAction` 里自行处理 |
-| `action.functionCall` | `{"functionCall":{"call":"...","args":{...},"returnType":"void"}}` | 直接调用一个客户端函数 | 仅 `openUrl` 是 spec 内置；其它需通过 `registerCustomFunction` 注册 |
+| Action 类型 | 组件中的声明 | 语义 |
+|---|---|---|
+| `action.event` | `{"event":{"name":"submit","context":{}}}` | 通知宿主；点击回传 `{"version":"1.0","action":{...}}`，从 `message.action` 读取事件 |
+| `action.functionCall` | `{"functionCall":{"@call":"openUrl","args":{"url":"https://example.com/"}}}` | 执行当前 catalog 中允许的函数；自定义函数需精确注册 `(catalogId, name)` |
 
-**为什么是这样**：A2UI v0.9 basic catalog 里内置 `action.functionCall` 只保留了 `openUrl` 一个 action 型函数。诸如"弹 alert"、"跳转页面"、"埋点"这类业务行为，spec 明确要求走 `action.event` —— 服务端下发事件、由宿主用原生 UI 响应。
+弹窗、路由、埋点等宿主业务可通过 `action.event` 处理。函数调用不携带 `returnType` 等 native 元数据，也不能使用未知名称绕过能力与本地权限检查。
 
 **Demo 里的约定**：本仓库 demo（`NativeCardDemoActivity` / `NativeCardDemoViewController` / `NativeCardDemoPage`）统一约定 `event.name == "toast"` 表示"弹一个原生 alert"，`event.context.title` / `event.context.message` 为标题和内容。宿主 App 可以按需自定义更多 `name`（如 `"track.play"`、`"cart.add"` 等），保持"服务端只描述事件、客户端决定 UI"的解耦。
 
@@ -530,26 +530,26 @@ A2UI 使用 **JSONL**（JSON Lines）。每次 `writeStream()` 只能传一个 J
 ```jsonc
 // envelope 1: 声明 surface
 {
-  "version": "v0.9",
-  "createSurface": { "surfaceId": "hello" }
+  "version": "1.0",
+  "createSurface": { "surfaceId": "hello", "catalogId": "kuikly_a2ui_catalog_v1_0.json" }
 }
 
 // envelope 2: 组件树
 {
-  "version": "v0.9",
+  "version": "1.0",
   "updateComponents": {
     "surfaceId": "hello",
     "components": [
       { "id": "root", "component": "Column", "children": ["title"],
-        "styles": { "padding": 16, "backgroundColor": "#FFFFFF" } },
+        "styles": { "padding": 16, "backgroundColor": "bg_primary" } },
       { "id": "title", "component": "Text", "text": "Hello A2UI!",
-        "styles": { "fontSize": 20, "fontWeight": "bold", "color": "#333333" } }
+        "styles": { "fontSize": 20, "fontWeight": "bold", "color": "text_primary" } }
     ]
   }
 }
 ```
 
-> `styles` 是 Kuikly 在 v0.9 标准之上的**可选扩展**。不写 `styles` 时协议仍然是纯 v0.9，多端行为一致。字段全集见 [`catalogs/kuikly_a2ui_catalog.json`](../catalogs/kuikly_a2ui_catalog.json)。
+> `styles` 是 Kuikly 1.0 catalog 的**可选扩展**，使用时需指定对应 catalog ID。字段全集见 [`catalogs/kuikly_a2ui_catalog_v1_0.json`](../catalogs/kuikly_a2ui_catalog_v1_0.json)。
 
 ---
 

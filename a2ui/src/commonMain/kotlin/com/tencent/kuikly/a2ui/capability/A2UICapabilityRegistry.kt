@@ -37,7 +37,6 @@ class A2UICapabilityRegistry {
         A2UICustomFunctionRegistry.hasCatalog(id)
 
     fun resolve(explicitId: String?, defaultId: String?, version: A2UIProtocolVersion): String {
-        require(version == A2UIProtocolVersion.V1_0) { "Catalog capabilities require protocol 1.0" }
         val id = explicitId ?: defaultId ?: throw IllegalArgumentException("Missing catalog ID")
         require(id.isNotBlank()) { "Catalog ID must not be blank" }
         require(contains(id)) { "Unknown catalog '$id'" }

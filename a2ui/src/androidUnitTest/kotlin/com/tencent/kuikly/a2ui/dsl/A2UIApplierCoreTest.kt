@@ -30,6 +30,8 @@ import com.tencent.kuikly.core.nvi.NativeBridge
 import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.core.views.DivView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
+import com.tencent.kuikly.core.layout.StyleSpace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -112,8 +114,47 @@ class A2UIApplierCoreTest {
     }
 
     @Test
+    fun gapLinePlanningIncludesOnlyInterItemSpacing() {
+        assertEquals(listOf(0, 0, 0), A2UIRenderValues.gapLines(listOf(20f, 20f, 20f), 100f, 8f, true))
+        assertEquals(listOf(0, 0, 1), A2UIRenderValues.gapLines(listOf(40f, 40f, 40f), 100f, 8f, true))
+        assertEquals(listOf(0, 0, 0), A2UIRenderValues.gapLines(listOf(40f, 40f, 40f), 100f, 8f, false))
+        for (weight in listOf("400", "500", "600", "700", "800", "900")) assertEquals(weight, A2UIRenderValues.fontWeight(weight))
+    }
+
+    @Test
+    fun gapsRespectExplicitMarginsAndDoNotAccumulateAcrossLayoutOrUpdates() = withPager { pager, applier, _ ->
+        applier.createComponent(1, "KRView", 0, 0, mapOf("width" to 200, "height" to 40, "flexDirection" to "row", "gap" to 8))
+        applier.createComponent(2, "KRView", 1, 0, mapOf("width" to 20, "height" to 20))
+        applier.createComponent(3, "KRView", 1, 1, mapOf("width" to 20, "height" to 20, "marginLeft" to 3))
+        val child = assertNotNull(pager.registry.getView(3))
+        applier.performLayout()
+        assertEquals(11f, child.flexNode.getMargin(StyleSpace.Type.LEFT))
+        applier.performLayout()
+        assertEquals(11f, child.flexNode.getMargin(StyleSpace.Type.LEFT))
+        applier.updateComponent(3, "KRView", mapOf("marginLeft" to 5))
+        applier.performLayout()
+        assertEquals(13f, child.flexNode.getMargin(StyleSpace.Type.LEFT))
+        applier.updateComponent(1, "KRView", mapOf("gap" to 0))
+        applier.performLayout()
+        assertEquals(5f, child.flexNode.getMargin(StyleSpace.Type.LEFT))
+    }
+
+    @Test
+    fun checkboxThemeRefreshUpdatesExistingBoxAndKeepsSelection() = withPager { pager, applier, _ ->
+        val resolver = A2UIThemeResolver()
+        applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 36, "height" to 36, "checked" to true, "__theme" to resolver))
+        val check = pager.registry.getView(1) as CheckBoxView
+        val box = check.getSubviews().first()
+        resolver.patch("""{"shape":{"check_box_size":30,"check_box_corner_radius":6}}""")
+        applier.updateComponent(1, "CheckBox", mapOf("__theme" to resolver, "__themeRevision" to resolver.revision))
+        assertSame(box, check.getSubviews().first())
+        assertEquals(30f, box.flexNode.styleWidth)
+        assertEquals(30f, box.flexNode.styleHeight)
+    }
+
+    @Test
     fun composeControlsReceivePropertiesBeforeCoreBodyInitialization() = withPager { pager, applier, _ ->
-        applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 24, "height" to 24, "checked" to true, "__primaryColor" to "#FF0000"))
+        applier.createComponent(1, "CheckBox", 0, 0, mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000"))
         val check = pager.registry.getView(1) as CheckBoxView
         assertEquals(24f, check.flexNode.styleWidth)
         assertTrue(check.getSubviews().isNotEmpty())
@@ -188,16 +229,6 @@ class A2UIApplierCoreTest {
         for (index in 0 until envelopes.length()) parser.feed(envelopes.optJSONObject(index)!!.toString())
         parser.finish()
         check(pager, output.filter { it.type == A2UIMessageType.CREATE_COMPONENT })
-    }
-
-    @Test
-    fun migratedListMountsSixChildrenInTheRealScrollContent() = withMigrationAsset("a2ui_components/list/1_list_direction_vertical.json") { pager, creates ->
-        val list = creates.single { it.viewName == "KRScrollView" }
-        val children = creates.filter { it.parentTag == list.tag }
-        val container = assertNotNull(pager.registry.getContainer(list.tag)).realContainerView()
-        assertEquals(6, children.size)
-        assertEquals(6, container.getSubviews().size)
-        children.forEach { assertTrue(container.getSubviews().contains(pager.registry.getView(it.tag))) }
     }
 
     @Test

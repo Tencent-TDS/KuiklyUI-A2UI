@@ -18,6 +18,8 @@ package com.tencent.kuikly.a2ui.golden
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -26,6 +28,18 @@ import kotlin.test.assertNotEquals
 class A2UIMessageSnapshotTest {
     private fun snapshot(msg: A2UIMessage) = A2UIMessageSnapshot.render(listOf(msg))
     private fun data(value: Any?) = A2UIMessageSnapshot.renderState("data", mapOf("value" to value))
+
+    @Test
+    fun themeSnapshotPreservesSparseSnakeCaseShapeOverrides() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"shape":{"row_padding":7,"card_shadow_offset_x":-2}}""")
+        assertEquals(data(mapOf(
+            "mode" to A2UITheme.mode,
+            "overrides" to mapOf("shape" to mapOf("row_padding" to 7L, "card_shadow_offset_x" to -2L)),
+        )), data(theme))
+        theme.patch("""{"shape":null}""")
+        assertEquals(data(mapOf("mode" to A2UITheme.mode, "overrides" to emptyMap<String, Any?>())), data(theme))
+    }
 
     @Test
     fun everyMessageFieldParticipatesInSnapshot() {
@@ -68,6 +82,22 @@ class A2UIMessageSnapshotTest {
             data(linkedMapOf("a" to linkedMapOf("c" to 3, "d" to 4), "b" to 2)),
         )
         assertNotEquals(data(listOf(1, 2)), data(listOf(2, 1)))
+    }
+
+    @Test
+    fun explicitStyleSetPreservesAllMembersWithoutIterationOrderDrift() {
+        val first = A2UIMessage(
+            A2UIMessageType.CREATE_COMPONENT,
+            "surface",
+            props = mapOf("__explicitStyleKeys" to linkedSetOf("width", "color")),
+        )
+        val reordered = first.copy(props = mapOf("__explicitStyleKeys" to linkedSetOf("color", "width")))
+        val changed = first.copy(props = mapOf("__explicitStyleKeys" to setOf("color")))
+        assertEquals(snapshot(first), snapshot(reordered))
+        assertNotEquals(snapshot(first), snapshot(changed))
+        assertNotEquals(snapshot(first), snapshot(first.copy(props = emptyMap())))
+        assertEquals(data(listOf("color", "width")), data(linkedSetOf("width", "color")))
+        assertFailsWith<IllegalStateException> { data(setOf(1)) }
     }
 
     @Test

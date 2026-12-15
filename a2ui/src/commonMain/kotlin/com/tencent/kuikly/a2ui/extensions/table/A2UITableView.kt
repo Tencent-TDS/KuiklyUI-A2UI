@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.extensions.table
 
 import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
+import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues
 import com.tencent.kuikly.core.base.Border
 import com.tencent.kuikly.core.base.BorderStyle
 import com.tencent.kuikly.core.base.Color
@@ -20,6 +21,9 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
     private var rows = emptyList<List<String>>()
     private var rawRows: Any? = null
     private var options = A2UITableOptions()
+    private var visualProps = emptyMap<String, Any?>()
+    private var rawOptions: Any? = null
+    private val headerCells = mutableListOf<TextView>()
     private var action: (() -> Unit)? = null
     private var mounted = false
     private var horizontal: ScrollerView<ScrollerAttr, ScrollerEvent>? = null
@@ -61,7 +65,9 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         updateViewport()
     }
 
-    override fun onPagerDidLayout() {
+    override fun onPagerDidLayout() = restoreScrollOffsets()
+
+    private fun restoreScrollOffsets() {
         if (!restoreScroll || !mounted) return
         restoreScroll = false
         offsetX = offsetX.coerceIn(0f, (tableWidth() - viewportWidth).coerceAtLeast(0f))
@@ -81,11 +87,14 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
     }
 
     override fun applyExtensionProps(props: Map<String, Any?>) {
+        visualProps = visualProps + props
+        if ("options" in props) rawOptions = props["options"]
         val nextColumns = if ("columns" in props) A2UITableData.columns(props["columns"]) else columns
-        val nextOptions = if ("options" in props) A2UITableOptions.from(props["options"]) else options
+        val nextOptions = A2UITableOptions.from(rawOptions, A2UIRenderValues.theme(visualProps))
         if ("rows" in props) rawRows = props["rows"]
         val nextRows = A2UITableData.rows(rawRows, nextColumns.size, nextOptions.emptyCellText)
-        val structural = nextColumns != columns || nextOptions != options || nextRows.size != rows.size
+        if (mounted && nextOptions != options) restoreScroll = true
+        val structural = nextColumns != columns || nextOptions.showHeader != options.showHeader || nextOptions.fixedHeader != options.fixedHeader || nextRows.size != rows.size
         columns = nextColumns
         options = nextOptions
         rows = nextRows
@@ -96,7 +105,10 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         getViewAttr().height(viewportHeight)
         columnWidths = A2UITableData.widths(columns, viewportWidth, options.minColumnWidth)
         if (mounted) {
-            if (structural) rebuild() else updateRows()
+            if (structural) rebuild() else {
+                updateRows()
+                if (!flexNode.isDirty) restoreScrollOffsets()
+            }
         }
     }
 
@@ -120,6 +132,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         horizontal?.let { remove(this, it) }
         rowViews.clear()
         columnCells.clear()
+        headerCells.clear()
         header = null
         emptyView = null
         horizontal = attach(this, ScrollerView<ScrollerAttr, ScrollerEvent>()) {
@@ -137,7 +150,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         if (options.showHeader && !options.fixedHeader) addHeader(body!!)
         if (rows.isEmpty() || columns.isEmpty()) {
             emptyView = attach(body!!, TextView()) {
-                attr { text(ctx.options.emptyText); width(ctx.tableWidth()); height(ctx.options.rowHeight); fontSize(14f); textAlignCenter() }
+                attr { text(ctx.options.emptyText); width(ctx.tableWidth()); height(ctx.options.rowHeight); textAlignCenter() }
             }
         } else {
             rows.forEach { row ->
@@ -163,7 +176,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         }
         header = next
         columns.forEachIndexed { index, column ->
-            addCell(next, index, column, options.headerHeight, column.title).getViewAttr().fontWeightSemiBold()
+            headerCells.add(addCell(next, index, column, options.headerHeight, column.title))
         }
     }
 
@@ -172,28 +185,57 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         val cell = attach(parent, DivView()) {
             attr {
                 width(ctx.columnWidths[index]); height(cellHeight)
-                padding(ctx.options.cellPadding.coerceAtMost((cellHeight - 16f).coerceAtLeast(0f) / 2f))
+                padding(ctx.options.cellPadding)
                 justifyContentCenter()
-                if (ctx.options.bordered) border(Border(0.5f, BorderStyle.SOLID, Color(0xFFE5E7EBL)))
+                border(Border(if (ctx.options.bordered) A2UIRenderValues.theme(ctx.visualProps).shape("table_border_width") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", ctx.visualProps)))
                 touchEnable(false)
             }
         }
         columnCells.add(index to cell)
         return attach(cell, TextView()) {
             attr {
-                text(value); lines(1); fontSize(14f); color(Color(0xFF262626L)); touchEnable(false); alignSelf(FlexAlign.STRETCH)
+                text(value); lines(1); touchEnable(false); alignSelf(FlexAlign.STRETCH)
                 when (column.resolvedAlign) { "center" -> textAlignCenter(); "end" -> textAlignRight(); else -> textAlignLeft() }
             }
         }
     }
 
+    private fun updateTextStyle(view: TextView, header: Boolean = false) {
+        val resolver = A2UIRenderValues.theme(visualProps)
+        val style = resolver.typography(if (header) "table_header" else "body")
+        val props = visualProps
+        view.attr {
+            fontSize(A2UIRenderValues.toFloat(props["fontSize"] ?: style["fontSize"]))
+            lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
+            fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
+            "fontWeight" with A2UIRenderValues.fontWeight(props[if (header) "headerFontWeight" else "fontWeight"] ?: style["fontWeight"])
+            letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
+            color(A2UIRenderValues.themedColor(props[if (header) "headerTextColor" else "color"] ?: style["color"] ?: "text_primary", props))
+        }
+    }
+
     private fun updateRows() {
+        val resolver = A2UIRenderValues.theme(visualProps)
+        val currentOptions = options
+        val props = visualProps
+        header?.attr { height(currentOptions.headerHeight); backgroundColor(Color(currentOptions.headerColor)) }
+        headerCells.forEach { updateTextStyle(it, true) }
+        emptyView?.let { it.attr { height(currentOptions.rowHeight); text(currentOptions.emptyText) }; updateTextStyle(it) }
+        columnCells.forEach { (_, cell) ->
+            val isHeader = header?.getSubviews()?.any { it === cell } == true
+            cell.attr {
+                height(if (isHeader) currentOptions.headerHeight else currentOptions.rowHeight)
+                padding(currentOptions.cellPadding)
+                border(Border(if (currentOptions.bordered) resolver.shape("table_border_width") else 0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("table_border", props)))
+            }
+        }
         rowViews.forEachIndexed { index, holder ->
             val row = rows.getOrNull(index) ?: return@forEachIndexed
-            val background = if (options.striped && index % 2 == 1) options.stripeColor else 0xFFFFFFFFL
-            holder.view.getViewAttr().backgroundColor(Color(background))
-            holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row[cellIndex]) }
+            val background = if (options.striped && index % 2 == 1) Color(options.stripeColor) else A2UIRenderValues.themedColor("bg_primary", visualProps)
+            holder.view.attr { height(currentOptions.rowHeight); backgroundColor(background) }
+            holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row[cellIndex]); updateTextStyle(cell) }
         }
+        updateViewport()
     }
 
     private fun acceptViewport(frame: Frame) {

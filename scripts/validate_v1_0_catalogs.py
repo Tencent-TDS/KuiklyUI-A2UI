@@ -71,6 +71,47 @@ def close_style_objects(node) -> None:
             close_style_objects(item)
 
 
+COLOR_TOKEN_PATTERN = "^[a-z][a-z0-9_]*$"
+COLOR_TOKEN_DESCRIPTION = "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
+COLOR_TOKEN_INSTRUCTIONS = "Theme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration."
+
+
+def token_only_colors(node) -> None:
+    if isinstance(node, list):
+        for item in node:
+            token_only_colors(item)
+    elif isinstance(node, dict):
+        for key, schema in node.get("properties", {}).items():
+            if key == "color" or key.endswith("Color"):
+                if "$ref" not in schema:
+                    schema.clear()
+                    schema.update(type="string", pattern=COLOR_TOKEN_PATTERN,
+                                  description=COLOR_TOKEN_DESCRIPTION)
+            elif key in {"backgroundLinearGradient", "boxShadow"} and "oneOf" in schema:
+                structured = next(branch for branch in schema["oneOf"]
+                                  if branch.get("type") == "object")
+                schema.clear()
+                schema.update(copy.deepcopy(structured))
+                schema["description"] = "Structured style with color design tokens; literal color values and native strings are forbidden."
+        for item in node.values():
+            token_only_colors(item)
+
+
+def token_border() -> dict:
+    return {
+        "oneOf": [
+            {"type": "string", "pattern": r"^(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+) (?:solid|dotted|dashed) [a-z][a-z0-9_]*$",
+             "description": "Width in dp/pt, line style and color token, e.g. '1 solid button_gray_border'."},
+            {"type": "object", "properties": {
+                "width": {"type": "number", "minimum": 0},
+                "style": {"type": "string", "enum": ["solid", "dotted", "dashed"]},
+                "color": {"type": "string", "pattern": COLOR_TOKEN_PATTERN,
+                          "description": COLOR_TOKEN_DESCRIPTION}},
+             "required": ["width", "style", "color"], "additionalProperties": False},
+        ]
+    }
+
+
 CUSTOM_COMPONENTS = ("A2UIWeb", "MyA2UIView")
 CUSTOM_FUNCTIONS = ("getGreeting", "formatPhone", "isVip", "calculateDiscount", "logEvent", "buildSummary", "fetchUser")
 
@@ -109,6 +150,8 @@ def retain_leaf_defs(catalog: dict, definitions: dict) -> None:
 def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
     extension = relative_refs(extension)
     styled = filename == "kuikly_a2ui_catalog_v1_0.json"
+    if styled:
+        basic = read_json(SPEC_ROOT / "catalogs/basic/v1/catalog.json")
     catalog = copy.deepcopy(basic) if styled else {
         "components": {}, "functions": {}, "$defs": {}
     }
@@ -117,10 +160,12 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
     catalog["protocolVersion"] = "1.0"
     if styled:
         catalog["instructions"] = basic["instructions"].replace(basic["catalogId"], catalog["catalogId"])
-        catalog["description"] = "Materialized official A2UI 1.0 basic catalog with optional Kuikly styles, merged closed text-style leaves, and registered custom Icon names and sizes."
+        catalog["description"] = "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with only optional Kuikly styles and merged closed text-style leaves."
         common = copy.deepcopy(extension["$defs"]["KuiklyCommonStyles"])
+        common["properties"]["border"] = token_border()
         text = copy.deepcopy(extension["$defs"]["KuiklyTextStyles"])
-        for branch in common["properties"]["backgroundLinearGradient"]["oneOf"]:
+        gradient = common["properties"]["backgroundLinearGradient"]
+        for branch in gradient.get("oneOf", [gradient]):
             if branch.get("type") == "object":
                 directions = branch["properties"]["direction"]["enum"]
                 if "to-bottom-right" not in directions:
@@ -136,8 +181,6 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
         for name, definition in catalog["components"].items():
             style = "KuiklyTextStyles" if name == "Text" else "KuiklyCommonStyles"
             definition.setdefault("properties", {})["styles"] = {"$ref": f"#/$defs/{style}"}
-        catalog["components"]["Icon"]["properties"]["name"]["oneOf"][0].pop("enum", None)
-        catalog["components"]["Icon"]["properties"]["size"] = {"type": "number", "minimum": 0}
         chart = read_json(ROOT.parent / "ka2ui-harness/contracts/catalogs/kuikly-chart-definition.json")
         catalog["components"].update(copy.deepcopy(chart["components"]))
         catalog["$defs"].update(copy.deepcopy(chart["$defs"]))
@@ -168,6 +211,9 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
         retain_leaf_defs(catalog, extension.get("$defs", {}))
     else:
         raise ValueError(f"Unsupported catalog product: {filename}")
+    if styled or filename == "custom_components_catalog_v1_0.json":
+        token_only_colors(catalog)
+        catalog["instructions"] += "\n\n" + COLOR_TOKEN_INSTRUCTIONS
     for kind, entry in (("components", "anyComponent"), ("functions", "anyFunction")):
         catalog["$defs"][entry] = {"oneOf": [{"$ref": f"#/{kind}/{name}"} for name in catalog[kind]]} if catalog[kind] else {"not": {}}
         if kind == "components" and catalog[kind]:

@@ -29,7 +29,6 @@ class A2UIFunctionRuntimeCatalogTest {
 
     private fun engine(registry: A2UICapabilityRegistry): A2UIValueEngine {
         val decoder = A2UIProtocolDecoder { "" }
-        decoder.decode(mapOf("version" to "1.0"))
         return A2UIValueEngine(decoder, registry)
     }
 

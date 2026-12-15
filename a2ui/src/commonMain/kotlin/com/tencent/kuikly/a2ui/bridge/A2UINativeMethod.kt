@@ -203,6 +203,15 @@ object A2UIKotlinMethod {
      */
     const val UNREGISTER_ICON = 15
 
+    /** Replace the surface's design tokens. args: instanceId, designTokensJson. */
+    const val SET_THEME = 16
+    /** Remove the surface's design-token overrides. args: instanceId. */
+    const val CLEAR_THEME = 17
+    /** Set process-wide default design tokens. args: unused, designTokensJson. */
+    const val SET_DEFAULT_THEME = 18
+    /** Set the process-wide color mode (light/dark). args: unused, mode. */
+    const val SET_COLOR_MODE = 20
+
     /** Bind a catalog component to a native render name. args: instanceId, bindingJson. */
     const val REGISTER_CATALOG_VIEW = 19
     const val UNREGISTER_CATALOG_VIEW = 21

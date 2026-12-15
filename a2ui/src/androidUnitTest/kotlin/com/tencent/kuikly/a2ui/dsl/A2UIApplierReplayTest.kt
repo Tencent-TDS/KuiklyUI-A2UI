@@ -23,6 +23,11 @@ import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.core.base.CrossPlatFeature
 import com.tencent.kuikly.core.base.ViewContainer
+import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.layout.FlexDirection
+import com.tencent.kuikly.core.layout.FlexWrap
+import com.tencent.kuikly.core.layout.StyleSpace
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 import com.tencent.kuikly.core.manager.BridgeManager
 import com.tencent.kuikly.core.manager.KotlinMethod
 import com.tencent.kuikly.core.manager.NativeMethod
@@ -207,7 +212,8 @@ class A2UIApplierReplayTest {
             val before = replay(true, embedded, scenario)
             val after = replay(false, embedded, scenario)
             assertTrue(before.any { it.startsWith("native:${NativeMethod.CREATE_RENDER_VIEW}:") })
-            assertEquals(before.size, after.size, "trace length, external root=$embedded")
+            val firstDifference = (0 until minOf(before.size, after.size)).firstOrNull { before[it] != after[it] }
+            assertEquals(before.size, after.size, "trace length, external root=$embedded; first difference=$firstDifference; before=${firstDifference?.let { before.drop(it).take(8) }}; after=${firstDifference?.let { after.drop(it).take(8) }}")
             before.indices.forEach { index -> assertEquals(before[index], after[index], "operation $index, external root=$embedded") }
         }
     }
@@ -247,7 +253,7 @@ class A2UIApplierReplayTest {
 
     @Test
     fun controlInitializationAndValueOnlyUpdatesMatchLegacyTrace() = compare { execution, _ ->
-        execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "__primaryColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
+        execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
         execution.update(1, mapOf("checked" to false))
         execution.update(1, mapOf("opacity" to 0.8))
         execution.create(2, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))
@@ -333,7 +339,7 @@ class A2UIApplierReplayTest {
 
     @Test
     fun parsedGoldenStreamRetainsWholeAndChunkedCoreExecutionTrace() {
-        val case = A2UIGoldenCorpus.cases.first()
+        val case = A2UIGoldenCorpus.cases.first { it.protocolVersion == "1.0" && it.sourcePath.startsWith("a2ui_components/") }
         fun run(legacy: Boolean, embedded: Boolean, chunkSize: Int) = replay(legacy, embedded) { execution, _ ->
             val parser = A2UIStreamParser()
             val tags = linkedSetOf<Int>()
@@ -370,6 +376,33 @@ class A2UIApplierReplayTest {
             val view = execution.registry.getView(1) as A2UISliderView
             view.getViewEvent().progressDidChangedHandlerFn?.invoke(0.31f)
             assertTrue(recorder.trace.contains("late:slider:1:range:14.0"))
+        }
+    }
+
+    @Test
+    fun chartLegendPaddingRestoresFromZeroWithoutReplacingChart() {
+        replay(false, false) { execution, _ ->
+            val resolver = A2UIThemeResolver()
+            resolver.patch("""{"shape":{"chart_legend_padding":0}}""")
+            execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                props = mapOf("width" to 320, "height" to 240, "type" to "pie", "__theme" to resolver,
+                    "options" to mapOf("animation" to mapOf("enabled" to false)),
+                    "chartData" to listOf(mapOf("label" to "A", "value" to 10))))
+            val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+            val chart = container.getSubviews().single()
+            fun findLegend(view: DeclarativeBaseView<*, *>): ViewContainer<*, *>? {
+                if (view !is ViewContainer<*, *>) return null
+                if (view.flexNode.flexDirection == FlexDirection.ROW && view.flexNode.flexWrap == FlexWrap.WRAP) return view
+                return view.getSubviews().firstNotNullOfOrNull(::findLegend)
+            }
+            val legend = assertNotNull(findLegend(chart))
+            assertEquals(0f, legend.flexNode.getPadding(StyleSpace.Type.TOP))
+            resolver.patch("""{"shape":{"chart_legend_padding":8}}""")
+            execution.update(1, mapOf("__themeRevision" to resolver.revision))
+            assertTrue(chart === container.getSubviews().single())
+            assertTrue(legend === findLegend(chart))
+            assertEquals(8f, legend.flexNode.getPadding(StyleSpace.Type.TOP))
+            assertEquals(8f, legend.flexNode.getPadding(StyleSpace.Type.LEFT))
         }
     }
 
@@ -548,6 +581,106 @@ class A2UIApplierReplayTest {
                 restored.forEach { (pager, ref) -> com.tencent.kuikly.core.global.GlobalFunctions.invokeFunction(pager, ref) }
                 assertEquals(removedCount, recorder.frameCallbacks.size)
             }
+        }
+    }
+
+    @Test
+    fun everyChartKindRefreshesClientPaletteWithoutRebuildingOrReplayingDataAnimation() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                for (type in com.tencent.kuikly.a2ui.extensions.chart.A2UIChartData.types) {
+                    val resolver = A2UIThemeResolver()
+                    fun data(value: Int): Any = when (type) {
+                        "pie", "doughnut" -> (0 until 12).map { mapOf("label" to "Slice$it", "value" to value + it) }
+                        "radar" -> mapOf("dimensions" to (1..3).map { mapOf("label" to "D$it", "maxValue" to 100) },
+                            "series" to (0 until 12).map { mapOf("name" to "S$it", "values" to listOf(value + it, 40, 60)) })
+                        else -> (0 until 12).map { mapOf("name" to "S$it", "points" to listOf(mapOf("x" to 0, "y" to value + it), mapOf("x" to 1, "y" to 50))) }
+                    }
+                    execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                        props = mapOf("width" to 320, "height" to 260, "type" to type, "chartData" to data(20), "__theme" to resolver,
+                            "options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                    execution.layout()
+                    val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                    val child = container.getSubviews().single()
+                    val animation = when (child) {
+                        is com.tencent.kuiklybase.chart.core.cartesian.CartesianChartView<*> -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.pie.PieChartView -> child.getViewAttr().animation
+                        is com.tencent.kuiklybase.chart.radar.RadarChartView -> child.getViewAttr().animation
+                        else -> error("Unexpected chart")
+                    }
+                    val timers = recorder.frameCallbacks.size
+                    assertTrue(timers > 0, "$type must schedule real frame callbacks")
+                    resolver.patch("""{"colors":{"chart_series_1":{"light":"#123456","dark":"#123456"},"chart_series_10":{"light":"#ABCDEF","dark":"#ABCDEF"},"chart_series_others":{"light":"#80442211","dark":"#80442211"}},"shape":{"chart_ring_width":24}}""")
+                    execution.update(1, mapOf("__themeRevision" to resolver.revision))
+                    execution.layout()
+                    assertTrue(child === container.getSubviews().single(), "$type theme refresh must preserve chart identity")
+                    assertEquals(timers, recorder.frameCallbacks.size, "$type palette refresh must not replay data animation")
+                    assertEquals(false, animation.animateDataChange)
+                    if (type == "doughnut") assertEquals(24f, (child as com.tencent.kuiklybase.chart.pie.PieChartView).getViewAttr().ringWidth)
+                    execution.update(1, mapOf("chartData" to data(30)))
+                    execution.layout()
+                    assertTrue(child === container.getSubviews().single(), "$type real data update must not rebuild")
+                    assertEquals(true, animation.animateDataChange)
+                    assertEquals(timers + 1, recorder.frameCallbacks.size, "$type real data changes must replay exactly once")
+                    execution.update(1, mapOf("chartData" to data(30)))
+                    execution.layout()
+                    assertEquals(timers + 1, recorder.frameCallbacks.size, "$type repeated data must not replay")
+                    execution.remove(1)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun radarThemePaintKeepsSelectionAndOnlyRealDataChangesReplayAnimation() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val resolver = A2UIThemeResolver()
+                val dimensions = (1..5).map { mapOf("label" to "D$it", "maxValue" to 100) }
+                fun data(value: Int) = mapOf("dimensions" to dimensions,
+                    "series" to listOf(mapOf("name" to "S", "values" to listOf(value, 80, 75, 70, 65))))
+                execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                    props = mapOf("width" to 320, "height" to 260, "type" to "radar", "chartData" to data(20),
+                        "__theme" to resolver, "__themeRevision" to resolver.revision,
+                        "options" to mapOf("animation" to mapOf("enabled" to true, "durationMs" to 10000, "animateDataChange" to true))))
+                execution.layout()
+                val container = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.chart.A2UIChartView
+                val child = container.getSubviews().single() as com.tencent.kuiklybase.chart.radar.RadarChartView
+                val selected = com.tencent.kuiklybase.chart.model.ChartSelection.Radar(0, 0)
+                child.selection = selected
+                val timers = recorder.frameCallbacks.size
+                val dimensionState = child.getViewAttr().dimensions
+                resolver.patch("""{"colors":{"chart_series_1":{"light":"#ABCDEF","dark":"#ABCDEF"}}}""")
+                execution.update(1, mapOf("__themeRevision" to resolver.revision))
+                assertTrue(child === container.getSubviews().single())
+                assertTrue(dimensionState === child.getViewAttr().dimensions)
+                assertEquals(selected, child.selection)
+                assertEquals(timers, recorder.frameCallbacks.size, "Pure theme paint must not restart data animation")
+                assertEquals(false, child.getViewAttr().animation.animateDataChange)
+                execution.update(1, mapOf("chartData" to data(90)))
+                assertTrue(child === container.getSubviews().single())
+                assertEquals(true, child.getViewAttr().animation.animateDataChange)
+                assertEquals(timers + 1, recorder.frameCallbacks.size, "Real data changes must still replay")
+            }
+        }
+    }
+
+    @Test
+    fun chartHeightUsesSurfaceDefaultAndExplicitHeightWinsRefresh() {
+        replay(false, false) { execution, _ ->
+            val resolver = A2UIThemeResolver()
+            resolver.patch("""{"shape":{"chart_height":280}}""")
+            execution.create(1, com.tencent.kuikly.a2ui.extensions.chart.A2UIChartExtension.VIEW_NAME,
+                props = mapOf("width" to 320, "__theme" to resolver, "options" to mapOf("animation" to mapOf("enabled" to false))))
+            val chart = assertNotNull(execution.registry.getView(1))
+            assertEquals(280f, chart.flexNode.styleHeight)
+            resolver.patch("""{"shape":{"chart_height":320}}""")
+            execution.update(1, mapOf("__themeRevision" to resolver.revision))
+            assertEquals(320f, chart.flexNode.styleHeight)
+            execution.update(1, mapOf("height" to 180))
+            resolver.patch("""{"shape":{"chart_height":400}}""")
+            execution.update(1, mapOf("__themeRevision" to resolver.revision))
+            assertEquals(180f, chart.flexNode.styleHeight)
         }
     }
 

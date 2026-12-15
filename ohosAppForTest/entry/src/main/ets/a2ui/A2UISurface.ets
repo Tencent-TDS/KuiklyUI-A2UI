@@ -41,7 +41,7 @@ export { A2UISurfaceView, A2UISurfaceViewController, A2UISurfaceViewListener };
  */
 @Component
 export struct A2UISurface {
-  @Prop config: string = '{}';
+  @Prop config: string = '{"protocolVersion":"1.0","strictV10":true}';
   @Prop messages: string = '[]';
   @Prop finished: boolean = false;
   listener?: A2UISurfaceViewListener;
@@ -67,14 +67,14 @@ export struct A2UISurface {
 
     try {
       const parsed = JSON.parse(this.messages) as Object;
-      if (Array.isArray(parsed)) {
-        // JSON array of envelopes - feed each one individually
-        for (const envelope of parsed as Object[]) {
-          ctrl.writeStream(JSON.stringify(envelope));
-        }
-      } else {
-        // Single envelope object
-        ctrl.writeStream(this.messages);
+      const envelopes: Record<string, Object>[] = Array.isArray(parsed) ?
+        parsed as Record<string, Object>[] : [parsed as Record<string, Object>];
+      if (!envelopes.every((envelope: Record<string, Object>) =>
+        envelope !== null && typeof envelope === 'object' && !Array.isArray(envelope) && envelope['version'] === '1.0')) {
+        throw new Error('Every A2UI message must have version 1.0');
+      }
+      for (const envelope of envelopes) {
+        ctrl.writeStream(JSON.stringify(envelope));
       }
 
       if (this.finished) {

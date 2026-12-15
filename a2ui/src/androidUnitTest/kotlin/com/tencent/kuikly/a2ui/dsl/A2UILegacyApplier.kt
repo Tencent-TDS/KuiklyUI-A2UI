@@ -16,6 +16,13 @@
 package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.core.base.Color
+import com.tencent.kuikly.core.base.Border
+import com.tencent.kuikly.core.base.BorderStyle
+import com.tencent.kuikly.core.base.BoxShadow
+import com.tencent.kuikly.core.reactive.handler.observable
+import com.tencent.kuikly.core.views.Canvas
+import com.tencent.kuikly.a2ui.theme.A2UITheme
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.base.Size
 import com.tencent.kuikly.core.base.ViewContainer
@@ -28,6 +35,7 @@ import com.tencent.kuikly.core.layout.StyleSpace
 import com.tencent.kuikly.core.manager.BridgeManager
 import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.core.views.DivView
+import com.tencent.kuikly.core.views.View
 import com.tencent.kuikly.core.views.ImageView
 import com.tencent.kuikly.core.views.InputView
 import com.tencent.kuikly.core.views.TextAreaView
@@ -55,8 +63,9 @@ import com.tencent.kuikly.a2ui.views.DateTimeInputView
 import com.tencent.kuikly.a2ui.markdown.MarkdownParser
 
 /**
- * Frozen pre-extraction reference for isolated Core replay tests; never used in production.
- * The algorithms below intentionally preserve the pre-extraction behavior.
+ * Independent pre-extraction reference for isolated Core replay tests; never used in production.
+ * Theme paint, reset, and delta-state contracts are updated alongside reviewed visual changes;
+ * lifecycle, layout corrections, and binding algorithms remain independent of the production pipeline.
  *
  * This operates on the Kuikly DSL component tree, letting Kuikly Core handle:
  * - FlexNode creation and layout calculation automatically
@@ -77,6 +86,33 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
 
     /** Root tag (the host's rootContainer acts as the A2UI protocol root) */
     private val ROOT_TAG = 0
+    private val effectiveProps = mutableMapOf<Int, Map<String, Any?>>()
+    private data class CheckPaint(val size: Float, val radius: Float, val borderWidth: Float, val primary: Color, val outline: Color, val mark: Color, val background: Color)
+    private class CheckPaintState(paint: CheckPaint) {
+        var paint by observable(paint)
+        var checkedBox: DivView? = null
+        var defaultBox: DivView? = null
+        var canvas: CanvasView? = null
+        fun refresh() {
+            val p = paint
+            checkedBox?.attr { size(p.size, p.size); borderRadius(p.radius); backgroundColor(p.primary); border(Border(p.borderWidth, BorderStyle.SOLID, p.primary)) }
+            defaultBox?.attr { size(p.size, p.size); borderRadius(p.radius); backgroundColor(p.background); border(Border(p.borderWidth, BorderStyle.SOLID, p.outline)) }
+            canvas?.let { node -> node.attr { size(p.size, p.size) }; node.setFrameToRenderView(node.flexNode.layoutFrame) }
+        }
+    }
+    private val checkPaint = mutableMapOf<Int, CheckPaintState>()
+    private fun theme(props: Map<String, Any?>): A2UIThemeResolver = props["__theme"] as? A2UIThemeResolver ?: A2UITheme.globalResolver
+    private fun themedColor(value: Any?, props: Map<String, Any?>): Color =
+        toColor(if (value is String && !value.startsWith("#") && value.toLongOrNull() == null) theme(props).color(value) else value)
+    private fun themeWeight(value: Any?): String = when (value?.toString()?.lowercase()) {
+        "light", "300" -> "300"
+        "medium", "500" -> "500"
+        "semibold", "600" -> "600"
+        "bold", "700" -> "700"
+        "extrabold", "800" -> "800"
+        "black", "900" -> "900"
+        else -> "400"
+    }
 
     /** Callback for two-way binding: slider value changed (tag, dataKey, newValue) */
     var onSliderValueChanged: ((Int, String, Float) -> Unit)? = null
@@ -210,6 +246,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
         "flexDirection", "justifyContent", "alignItems", "alignContent", "flexWrap",
         // Margin
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
+        "gap", "rowGap", "columnGap",
         // Padding
         "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
         // Visual
@@ -252,6 +289,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
         // Ensure currentPageId is set for ReactiveObserver lookup in attr{}
         BridgeManager.currentPageId = host.hostPagerId
         val view = createDSLView(viewName)
+        effectiveProps[tag] = props.orEmpty()
         host.registry.register(tag, view)
 
         // Insert into parent FIRST so that pagerId is set via internalAddChild.
@@ -348,7 +386,16 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
         // Ensure currentPageId is set for ReactiveObserver lookup in attr{}
         BridgeManager.currentPageId = host.hostPagerId
         val view = host.registry.getView(tag) ?: return
-        applyProps(view, viewName, props)
+        val effective = effectiveProps[tag].orEmpty() + props
+        effectiveProps[tag] = effective
+        val live = when (view) {
+            is InputView, is TextAreaView -> setOf("text")
+            is CheckBoxView -> setOf("checked")
+            is A2UISliderView -> setOf("value", "__sliderBindingPath")
+            is DateTimeInputView -> setOf("value")
+            else -> emptySet()
+        }
+        applyProps(view, viewName, effective.filterKeys { it !in live || it in props })
     }
 
     /**
@@ -375,12 +422,14 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             domContainer.removeChild(view)
         }
         host.registry.unregister(tag)
+        effectiveProps.remove(tag)
         // Clean up tag-scoped state to avoid stale entries when the same protocol id
         // (and therefore the same tag) is re-created later (e.g. Modal reopen).
         // In particular, checkBoxCreatorRegistered controls whether creators are
         // registered; leaking it causes the new CheckBoxView to skip creator setup
         // and fall back to the default empty-src Image renderer.
         checkBoxCreatorRegistered.remove(tag)
+        checkPaint.remove(tag)
         checkBoxBindingPaths.remove(tag)
         sliderBindingPaths.remove(tag)
         textFieldBindingPaths.remove(tag)
@@ -655,7 +704,18 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     private fun applyCommonProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         view.attr {
             for ((key, value) in props) {
-                if (value == null) continue
+                if (value == null) {
+                    when (key) {
+                        "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, themedColor("transparent", props)))
+                        "border" -> border(Border(0f, BorderStyle.SOLID, themedColor("transparent", props)))
+                        "borderWidth" -> "borderWidth" with "0"
+                        "borderColor" -> "borderColor" with theme(props).color("transparent")
+                        "borderRadius" -> borderRadius(0f)
+                        "backgroundColor" -> backgroundColor(themedColor("transparent", props))
+                        "opacity" -> opacity(1f)
+                    }
+                    continue
+                }
                 when (key) {
                     // Size
                     "width" -> width(toFloat(value))
@@ -799,10 +859,10 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                             else -> false
                         }
                         if (disabled) {
-                            opacity(0.4f)
+                            opacity(toFloat(props["opacity"] ?: theme(props).shape("button_disabled_opacity")))
                             touchEnable(false)
                         } else {
-                            opacity(1.0f)
+                            opacity(toFloat(props["opacity"] ?: 1f))
                             touchEnable(true)
                         }
                     }
@@ -926,7 +986,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     private fun applyTextProps(view: RichTextView, props: Map<String, Any?>) {
         val rawText = props["text"]?.toString()
 
-        // Per the A2UI v0.9 protocol, a Text's content is "simple Markdown" by
+        // A Text's content is "simple Markdown" by
         // default (no opt-in flag). When markers are present we render it as
         // styled spans; otherwise we keep the cheaper single-string path.
         if (rawText != null && MarkdownParser.containsMarkdown(rawText)) {
@@ -991,11 +1051,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                     else -> fontWeightNormal()
                 }
             }
-            props["fontStyle"]?.let {
-                if (it.toString().lowercase() == "italic") {
-                    fontStyleItalic()
-                }
-            }
+            if (props["fontStyle"]?.toString()?.lowercase() == "italic") fontStyleItalic() else fontStyleNormal()
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -1013,7 +1069,11 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                     "line-through", "linethrough" -> textDecorationLineThrough()
                 }
             }
-            props["fontFamily"]?.let { fontFamily(it.toString()) }
+            fontFamily((props["fontFamily"] ?: theme(props).typography("body")["fontFamily"])?.toString() ?: "")
+            if ("textShadow" in props && props["textShadow"] == null) textShadow(0f, 0f, 0f, themedColor("transparent", props))
+            if ("textDecoration" in props && props["textDecoration"] == null) "textDecoration" with "none"
+            if ("letterSpacing" in props && props["letterSpacing"] == null) letterSpacing(0f)
+            if ("fontWeight" in props && props["fontWeight"] == null) fontWeightNormal()
             props["textShadow"]?.let { shadow ->
                 if (shadow is Map<*, *>) {
                     val offsetX = toFloat(shadow["offsetX"])
@@ -1222,11 +1282,9 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             return
         }
 
-        val baseFontSize = props["fontSize"]?.let { toFloat(it) }
-        val baseColor = props["color"]?.let { toColor(it) }
-        val baseBold = props["fontWeight"]?.toString()?.lowercase()?.let {
-            it == "bold" || it == "700" || it == "800" || it == "900" || it == "semibold" || it == "600"
-        } ?: false
+        val resolver = theme(props)
+        val baseStyle = resolver.typography("body") + props.filterKeys { it in setOf("fontSize", "lineHeight", "fontWeight", "color", "fontFamily", "letterSpacing") }
+        val explicitKeys = props["__explicitStyleKeys"] as? Collection<*> ?: emptyList<Any>()
 
         // Replace any previously-applied spans (e.g. when the text updates on a
         // data-model change) and trigger a relayout in one call.
@@ -1237,18 +1295,29 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             view.Span {
                 text(span.text)
 
-                val size = headingFontSize(span.headingLevel) ?: baseFontSize
-                size?.let { fontSize(it) }
-
-                if (link != null) {
-                    color(MARKDOWN_LINK_COLOR)
-                } else if (span.code) {
-                    color(MARKDOWN_CODE_COLOR)
-                } else {
-                    baseColor?.let { color(it) }
+                val roleStyle = when {
+                    span.headingLevel in 1..6 -> resolver.typography("h${span.headingLevel}")
+                    span.code -> resolver.typography("code")
+                    else -> emptyMap()
                 }
-
-                if (span.bold || baseBold) fontWeightBold()
+                val style = baseStyle + roleStyle + props.filterKeys { it in explicitKeys }
+                style["fontSize"]?.let { fontSize(toFloat(it)) }
+                style["fontFamily"]?.let { fontFamily(it.toString()) }
+                style["letterSpacing"]?.let { letterSpacing(toFloat(it)) }
+                color(themedColor(when {
+                    link != null -> props["linkColor"] ?: "text_link"
+                    span.code -> props["codeColor"] ?: "markdown_code_text"
+                    else -> style["color"] ?: "text_primary"
+                }, props))
+                when (if (span.bold && span.headingLevel == 0) "bold" else style["fontWeight"]?.toString()?.lowercase()) {
+                    "bold", "700" -> fontWeightBold()
+                    "semibold", "600" -> fontWeightSemiBold()
+                    "medium", "500" -> fontWeightMedium()
+                    "light", "300" -> fontWeightLight()
+                    "800" -> fontWeightExtraBold()
+                    "900" -> fontWeightBlack()
+                    else -> fontWeightNormal()
+                }
                 if (span.italic) fontStyleItalic()
 
                 when {
@@ -1349,12 +1418,10 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             props["placeholderColor"]?.let { placeholderColor(toColor(it)) }
             props["fontSize"]?.let { fontSize(toFloat(it)) }
             props["color"]?.let { color(toColor(it)) }
-            props["fontWeight"]?.let {
-                when (it.toString().lowercase()) {
-                    "bold", "700" -> fontWeightBold()
-                    else -> {} // normal is default
-                }
-            }
+            "fontWeight" with themeWeight(props["fontWeight"] ?: theme(props).typography("input")["fontWeight"])
+            "fontFamily" with ((props["fontFamily"] ?: theme(props).typography("input")["fontFamily"])?.toString() ?: "")
+            "lineHeight" with toFloat(props["lineHeight"] ?: theme(props).typography("input")["lineHeight"])
+            "letterSpacing" with toFloat(props["letterSpacing"] ?: theme(props).typography("input")["letterSpacing"])
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -1428,12 +1495,10 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             props["placeholderColor"]?.let { placeholderColor(toColor(it)) }
             props["fontSize"]?.let { fontSize(toFloat(it)) }
             props["color"]?.let { color(toColor(it)) }
-            props["fontWeight"]?.let {
-                when (it.toString().lowercase()) {
-                    "bold", "700" -> fontWeightBold()
-                    else -> {} // normal is default
-                }
-            }
+            "fontWeight" with themeWeight(props["fontWeight"] ?: theme(props).typography("input")["fontWeight"])
+            "fontFamily" with ((props["fontFamily"] ?: theme(props).typography("input")["fontFamily"])?.toString() ?: "")
+            "lineHeight" with toFloat(props["lineHeight"] ?: theme(props).typography("input")["lineHeight"])
+            "letterSpacing" with toFloat(props["letterSpacing"] ?: theme(props).typography("input")["letterSpacing"])
             props["textAlign"]?.let {
                 when (it.toString().lowercase()) {
                     "center" -> textAlignCenter()
@@ -1524,21 +1589,13 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
         view.attr {
             // Normalize value from [min, max] to [0, 1]
             val normalizedProgress = if (max > min) (value - min) / (max - min) else 0f
-            currentProgress(normalizedProgress.coerceIn(0f, 1f))
-
-            // Color customization
-            props["progressColor"]?.let { progressColor(toColor(it)) }
-            props["trackColor"]?.let { trackColor(toColor(it)) }
-            props["thumbColor"]?.let { thumbColor(toColor(it)) }
-
-            // Track thickness
-            props["trackThickness"]?.let { trackThickness(toFloat(it)) }
-
-            // Thumb size
-            props["thumbSize"]?.let {
-                val size = toFloat(it)
-                thumbSize(Size(size, size))
-            }
+            if ("value" in props) currentProgress(normalizedProgress.coerceIn(0f, 1f))
+            progressColor(themedColor(props["progressColor"] ?: "brand_primary", props))
+            trackColor(themedColor(props["trackColor"] ?: "slider_track", props))
+            thumbColor(themedColor(props["thumbColor"] ?: "slider_thumb", props))
+            trackThickness(toFloat(props["trackThickness"] ?: theme(props).shape("slider_track_thickness")))
+            val size = toFloat(props["thumbSize"] ?: theme(props).shape("slider_thumb_size"))
+            thumbSize(Size(size, size))
         }
 
         // Register two-way binding: store binding path and register event
@@ -1608,51 +1665,60 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
         }
 
         val tag = host.registry.getTag(view)
-        val firstApply = tag != null && !checkBoxCreatorRegistered.contains(tag)
-
-        if (firstApply) {
-            // First-time setup: register glyph creators with theme-derived colors.
-            // Incremental updates (updateDataModel diff) only carry `checked` and must
-            // not re-run this block, otherwise the captured primaryColor would fall
-            // back to the default #00BFFF (theme color would be lost after every diff).
-            val primaryColorHex = props["__primaryColor"] as? String ?: "#00BFFF"
-            val primaryColor = toColor(primaryColorHex)
-            checkBoxCreatorRegistered.add(tag!!)
-
-            view.attr {
-                checked(checked)
-
-                // Provide unicode-based view creators for visual display
+        val paint = CheckPaint(
+            toFloat(props["checkBoxSize"] ?: theme(props).shape("check_box_size")),
+            toFloat(props["checkBoxCornerRadius"] ?: theme(props).shape("check_box_corner_radius")),
+            toFloat(props["checkBoxBorderWidth"] ?: theme(props).shape("check_box_border_width")),
+            themedColor(props["checkedColor"] ?: "brand_primary", props),
+            themedColor(props["uncheckedColor"] ?: "checkbox_off", props),
+            themedColor(props["checkMarkColor"] ?: "button_primary_title", props),
+            themedColor(props["checkBoxBackgroundColor"] ?: "input_bg", props),
+        )
+        val previous = tag?.let { checkPaint[it] }
+        val state = previous ?: CheckPaintState(paint)
+        state.paint = paint
+        if (tag != null) checkPaint[tag] = state
+        view.attr {
+            if ("checked" in props) checked(checked)
+            if (previous == null) {
                 checkedViewCreator {
-                    RichText {
+                    View {
+                        state.checkedBox = this
                         attr {
-                            flex(1f)
-                            text("☑")
-                            fontSize(20f)
-                            textAlignCenter()
-                            color(primaryColor)
+                            size(state.paint.size, state.paint.size)
+                            allCenter()
+                            borderRadius(state.paint.radius)
+                            backgroundColor(state.paint.primary)
+                            border(Border(state.paint.borderWidth, BorderStyle.SOLID, state.paint.primary))
+                            touchEnable(false)
+                        }
+                        Canvas({ state.canvas = this; attr { size(state.paint.size, state.paint.size); touchEnable(false) } }) { context, width, height ->
+                            context.beginPath()
+                            context.strokeStyle(state.paint.mark)
+                            context.lineWidth((state.paint.size * 0.12f).coerceAtLeast(state.paint.borderWidth))
+                            context.lineCapRound()
+                            context.moveTo(width * 0.22f, height * 0.51f)
+                            context.lineTo(width * 0.43f, height * 0.72f)
+                            context.lineTo(width * 0.78f, height * 0.28f)
+                            context.stroke()
                         }
                     }
                 }
                 defaultViewCreator {
-                    RichText {
+                    View {
+                        state.defaultBox = this
                         attr {
-                            flex(1f)
-                            text("□")
-                            fontSize(20f)
-                            textAlignCenter()
-                            color(Color(0xFF757575.toInt()))
+                            size(state.paint.size, state.paint.size)
+                            borderRadius(state.paint.radius)
+                            backgroundColor(state.paint.background)
+                            border(Border(state.paint.borderWidth, BorderStyle.SOLID, state.paint.outline))
+                            touchEnable(false)
                         }
                     }
                 }
             }
-        } else {
-            // Incremental update: only sync the checked state, keep the previously
-            // registered creators (and their captured theme color) intact.
-            view.attr {
-                checked(checked)
-            }
         }
+        state.refresh()
 
         // Register two-way binding: store binding path and register event.
         // Reuse the `tag` captured above (may be null if the view hasn't been mounted yet;
@@ -1677,6 +1743,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
      * Handles ISO 8601 value parsing, enableDate/enableTime flags, and native picker trigger.
      */
     private fun applyDateTimeInputProps(view: DateTimeInputView, props: Map<String, Any?>) {
+        view.applyVisualProps(props)
         // Set enableDate/enableTime flags via public methods
         props["enableDate"]?.let {
             view.setEnableDate(when (it) {
@@ -2067,7 +2134,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     /**
      * Apply video-specific properties to a VideoView.
      *
-     * The A2UI v0.9 Video component only carries a `url` (mapped to `src` by
+     * The A2UI Video component carries a `url` (mapped to `src` by
      * A2UIComponentMapper). The native KRVideoView lazily creates the underlying
      * player via the host-registered krVideoViewAdapter once `src` is set and the
      * view has non-zero bounds (height comes from buildProps' default of 200dp).
@@ -2112,7 +2179,7 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
     /**
      * Apply audio-specific properties to an AudioView.
      *
-     * The A2UI v0.9 AudioPlayer component carries a `url` (mapped to `src` by
+     * The A2UI AudioPlayer component carries a `url` (mapped to `src` by
      * A2UIComponentMapper) and an optional `description` (rendered as a separate Text
      * above the player in buildComponentTree). The native KRAudioView lazily creates
      * the underlying player via the host-registered krAudioViewAdapter once `src` is

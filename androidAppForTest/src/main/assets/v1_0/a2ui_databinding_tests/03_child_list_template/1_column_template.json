@@ -30,24 +30,25 @@
           {
             "id": "title",
             "component": "Text",
-            "text": "##### 今日 TODO"
+            "text": "##### 今日 TODO",
+            "variant": "body"
           },
           {
             "id": "list",
             "component": "Column",
             "children": {
-              "componentId": "todo_tpl",
+              "componentId": "todo-tpl",
               "path": "/todos"
             }
           },
           {
-            "id": "todo_tpl",
+            "id": "todo-tpl",
             "component": "Text",
             "text": {
-              "@call": "formatString",
               "args": {
                 "value": "• ${title}"
-              }
+              },
+              "@call": "formatString"
             },
             "variant": "body"
           }
