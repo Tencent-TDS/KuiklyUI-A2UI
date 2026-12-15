@@ -2,6 +2,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
@@ -91,7 +92,11 @@ object MavenRepositories {
                 doLast {
                     project.configurations.filter { configuration ->
                         configuration.isCanBeResolved && isPublicationClasspath(configuration.name)
-                    }.forEach { configuration -> configuration.resolve() }
+                    }.forEach { configuration ->
+                        configuration.incoming.resolutionResult.allDependencies
+                            .filterIsInstance<UnresolvedDependencyResult>()
+                            .forEach { throw it.failure }
+                    }
                 }
             }
             project.tasks.withType(PublishToMavenRepository::class.java).configureEach {

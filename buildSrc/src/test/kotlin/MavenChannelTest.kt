@@ -2,6 +2,8 @@ import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
+import org.gradle.api.artifacts.type.ArtifactTypeDefinition
+import org.gradle.api.attributes.Usage
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.gradle.testfixtures.ProjectBuilder
@@ -261,6 +263,51 @@ class MavenChannelTest {
         listOf("debugCompileClasspath", "releaseUnitTestRuntimeClasspath", "commonTestResolvableDependenciesMetadata").forEach {
             assertFalse(MavenRepositories.isPublicationClasspath(it))
         }
+    }
+
+    private fun validateInternalDependencies(project: Project) {
+        project.pluginManager.apply("maven-publish")
+        MavenRepositories.configurePublishing(project, project.extensions.getByType(PublishingExtension::class.java))
+        val task = project.tasks.getByName("validateInternalDependencies")
+        task.actions.forEach { it.execute(task) }
+    }
+
+    @Test fun publicationValidationDoesNotSelectProjectArtifactVariants() {
+        val project = project("kuikly.maven.channel" to "internal")
+        MavenRepositories.configureDependencies(project)
+        val producer = ProjectBuilder.builder().withName("a2ui").withParent(project).build()
+        val apiElements = producer.configurations.create("releaseApiElements") {
+            isCanBeResolved = false
+            attributes.attribute(Usage.USAGE_ATTRIBUTE, producer.objects.named(Usage::class.java, Usage.JAVA_API))
+        }
+        listOf("android-aidl", "android-lint-local-aar", "android-lint-model-metadata").forEach { type ->
+            apiElements.outgoing.variants.create(type) {
+                attributes.attribute(ArtifactTypeDefinition.ARTIFACT_TYPE_ATTRIBUTE, type)
+                artifact(producer.file("$type.jar"))
+            }
+        }
+        val configuration = project.configurations.create("releaseCompileClasspath") {
+            isCanBeConsumed = false
+            attributes.attribute(Usage.USAGE_ATTRIBUTE, project.objects.named(Usage::class.java, Usage.JAVA_API))
+        }
+        project.dependencies.add(configuration.name, project.dependencies.project(mapOf("path" to producer.path)))
+        validateInternalDependencies(project)
+        val failure = assertThrows(GradleException::class.java) { configuration.resolve() }
+        assertTrue(generateSequence<Throwable>(failure) { it.cause }.any {
+            it.message?.contains("cannot choose between") == true
+        })
+    }
+
+    @Test fun publicationValidationRejectsUnresolvedDependencies() {
+        val project = project("kuikly.maven.channel" to "internal")
+        project.repositories.maven { setUrl(temporary.newFolder().toURI()) }
+        MavenRepositories.configureDependencies(project)
+        val configuration = project.configurations.create("releaseCompileClasspath")
+        project.dependencies.add(configuration.name, "example:missing:1.0")
+        val failure = assertThrows(GradleException::class.java) { validateInternalDependencies(project) }
+        assertTrue(generateSequence<Throwable>(failure) { it.cause }.any {
+            it.message?.contains("example:missing:1.0") == true
+        })
     }
 
     @Test fun mixedOpenGroupsAreRejectedWithoutSubstitution() {
