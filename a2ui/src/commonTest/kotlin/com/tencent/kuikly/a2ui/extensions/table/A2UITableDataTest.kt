@@ -109,7 +109,7 @@ class A2UITableDataTest {
             "striped" to true, "emptyText" to "Empty", "emptyCellText" to "?"), surface)
         assertEquals(44f, options.rowHeight)
         assertEquals(200f, options.headerHeight)
-        assertEquals(8f, options.cellPadding)
+        assertEquals(6f, options.cellPadding)
         assertEquals(false, options.showHeader)
         assertEquals(false, options.fixedHeader)
         assertEquals(false, options.bordered)

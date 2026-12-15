@@ -172,6 +172,6 @@ class A2UIChartDataTest {
         assertEquals(false, options.showLegend)
         assertEquals(true, options.stacked)
         assertEquals(24f, options.ringWidth)
-        assertEquals(40f, A2UIChartOptions.from(mapOf("ringWidth" to -1)).ringWidth)
+        assertEquals(20f, A2UIChartOptions.from(mapOf("ringWidth" to -1)).ringWidth)
     }
 }

@@ -280,6 +280,33 @@ class A2UIThemeIntegrationTest {
     }
 
     @Test
+    fun defaultBlueThemeSwitchesModeWithoutChangingTagsOrBoundData() {
+        A2UITheme.setColorMode("light")
+        val adapter = adapter()
+        val initial = create(adapter, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("label", "toggle")),
+            mapOf("id" to "label", "component" to "Text", "text" to mapOf("@path" to "/label")),
+            mapOf("id" to "toggle", "component" to "CheckBox", "label" to "Selected", "value" to mapOf("@path" to "/selected")),
+        ), mapOf("label" to "Cool blue", "selected" to true))
+        val text = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Cool blue" }
+        val checkbox = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRCheckBoxView" }
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#243B53"), text.props?.get("color"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#2F6FCB"), checkbox.props?.get("checkedColor"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#FFFFFF"), checkbox.props?.get("checkMarkColor"))
+        val tags = initial.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.map { it.tag }.toSet()
+        val data = adapter.getDataModelSnapshot()
+        A2UITheme.setColorMode("dark")
+        val updates = adapter.refreshTheme()
+        assertTrue(updates.isNotEmpty() && updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT && it.tag in tags })
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#E6EFFB"), updates.first { it.tag == text.tag }.props?.get("color"))
+        val updatedCheckbox = updates.first { it.tag == checkbox.tag }.props.orEmpty()
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#73B9FF"), updatedCheckbox["checkedColor"])
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#10243A"), updatedCheckbox["checkMarkColor"])
+        assertEquals(true, checkbox.props?.get("checked"))
+        assertEquals(data, adapter.getDataModelSnapshot())
+    }
+
+    @Test
     fun cardShadowUsesSnakeCaseOffsetsAndCurrentColorModeOpacityWithoutRecreation() {
         A2UITheme.setColorMode("light")
         val adapter = adapter()

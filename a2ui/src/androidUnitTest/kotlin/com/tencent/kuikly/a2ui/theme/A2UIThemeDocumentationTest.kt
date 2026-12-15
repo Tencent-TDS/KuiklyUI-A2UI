@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.theme
 
 import java.io.File
+import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -11,6 +12,63 @@ class A2UIThemeDocumentationTest {
         val example = File("../theme/tokens.json")
         assertTrue(example.isFile, "The complete client configuration must be checked in")
         assertEquals(A2UIThemeJson.parse(A2UIThemeDefaults.JSON), A2UIThemeJson.parse(example.readText()))
+    }
+
+    @Test
+    fun defaultDayAndNightColorsAreDistinctAndReadable() {
+        val colors = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["colors"] as Map<*, *>
+        fun hex(token: String, mode: String) = (colors[token] as Map<*, *>)[mode] as String
+        fun luminance(hex: String): Double {
+            val channels = listOf(1, 3, 5).map { index ->
+                val value = hex.substring(index, index + 2).toInt(16) / 255.0
+                if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+            }
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+        }
+        for (token in colors.keys.map { it.toString() }.filter { it != "transparent" }) {
+            assertTrue(hex(token, "light") != hex(token, "dark"), "Identical day/night color: $token")
+        }
+        assertTrue(luminance(hex("bg_primary", "light")) > 0.9)
+        assertTrue(luminance(hex("bg_primary", "dark")) < 0.03)
+        for (mode in listOf("light", "dark")) {
+            for ((foreground, background) in listOf(
+                "text_primary" to "bg_primary", "text_secondary" to "bg_primary",
+                "text_tertiary" to "input_bg", "text_link" to "bg_primary",
+                "button_primary_title" to "button_primary", "button_gray_title" to "button_gray",
+                "choice_selected_title" to "choice_selected_bg", "choice_unselected_title" to "choice_unselected_bg",
+                "tabs_selected_title" to "tabs_selected_bg", "tabs_unselected_title" to "tabs_track",
+                "function_red" to "bg_primary", "markdown_code_text" to "bg_primary",
+            )) {
+                val first = luminance(hex(foreground, mode))
+                val second = luminance(hex(background, mode))
+                val contrast = (maxOf(first, second) + 0.05) / (minOf(first, second) + 0.05)
+                assertTrue(contrast >= 4.5, "$mode: $foreground/$background contrast is $contrast")
+            }
+            val palette = (1..10).map { hex("chart_series_$it", mode) }
+            assertEquals(10, palette.toSet().size)
+            assertTrue(palette.all { luminance(it) in 0.2..0.8 }, "Chart colors should stay light without washing out")
+        }
+    }
+
+    @Test
+    fun documentedTypographyAndShapeDefaultsMatchConfigurationValues() {
+        val document = File("../theme/a2ui-theme.md").readText()
+        val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        val row = Regex("(?m)^\\| `([a-z][a-z0-9_]*)` \\| (.*) \\|$")
+        val shapeRows = row.findAll(document.substringAfter("## 6.").substringBefore("\n## "))
+            .associate { it.groupValues[1] to it.groupValues[2].substringAfterLast(" | ").trim().trim('`') }
+        for ((key, value) in theme["shape"] as Map<*, *>) {
+            assertEquals(value.toString(), shapeRows[key], "Incorrect documented shape.$key")
+        }
+        val typeRows = row.findAll(document.substringAfter("## 5.").substringBefore("\n## "))
+            .associate { it.groupValues[1] to it.groupValues[2].split(" | ") }
+        for ((role, fields) in theme["typography"] as Map<*, *>) {
+            val values = fields as Map<*, *>
+            val columns = typeRows.getValue(role.toString())
+            val sizes = columns[1].split(" / ").map { it.toDouble() }
+            assertEquals(listOf("size", "line_height", "weight").map { (values[it] as Number).toDouble() }, sizes)
+            assertEquals(values["color"], columns[2].trim('`'), "Incorrect documented typography.$role.color")
+        }
     }
 
     @Test
