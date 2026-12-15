@@ -5,7 +5,7 @@ plugins {
     signing
 }
 
-group = MavenConfig.A2UI_GROUP
+group = MavenConfig.a2uiGroup(project)
 // Android/KMP-style Maven coordinate. When triggered via
 // `2.0_a2ui_ohos_build.sh` the `KUIKLY_KOTLIN_VERSION=2.0.21-KBA-010`
 // export causes `getArtifactVersion` to emit e.g.
@@ -13,25 +13,10 @@ group = MavenConfig.A2UI_GROUP
 version = A2uiVersion.getArtifactVersion(project)
 
 publishing {
-    repositories {
-        val username = MavenConfig.getUsername(project)
-        val password = MavenConfig.getPassword(project)
-        if (username.isNotEmpty() && password.isNotEmpty()) {
-            maven {
-                credentials {
-                    setUsername(username)
-                    setPassword(password)
-                }
-                url = uri(MavenConfig.getRepoUrl(version as String))
-            }
-        } else {
-            mavenLocal()
-        }
-
-        publications.withType<MavenPublication>().configureEach {
-            pom.configureMavenCentralMetadata()
-            signPublicationIfKeyPresent(project)
-        }
+    MavenRepositories.configurePublishing(project, this)
+    publications.withType<MavenPublication>().configureEach {
+        pom.configureMavenCentralMetadata()
+        signPublicationIfKeyPresent(project)
     }
 }
 
@@ -78,7 +63,7 @@ kotlin {
     sourceSets {
         val commonMain by getting {
             dependencies {
-                implementation("com.tencent.kuiklybase:KuiklyChart:${providers.gradleProperty("kuiklyChart.version").getOrElse("1.4.1-2.0.21-KBA-010")}")
+                implementation("com.tencent.kuiklybase:KuiklyChart:${KuiklyChartDep.version(project)}")
                 api(KuiklyDep.core(project))
             }
         }

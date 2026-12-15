@@ -127,23 +127,13 @@ object A2uiVersion {
      *                e.g. settings-time code).
      */
     fun getSemantic(project: org.gradle.api.Project? = null): String {
-        // 1) -Pa2ui.version=…
-        if (project != null) {
-            (project.findProperty(KEY_A2UI_VERSION_PROP) as? String)
-                ?.takeIf { it.isNotBlank() }
-                ?.let { return it }
+        return if (project != null) {
+            BuildProperties.read(project, KEY_A2UI_VERSION_PROP, KEY_A2UI_VERSION_ENV)
+                ?: DEFAULT_A2UI_SEMANTIC
+        } else {
+            System.getenv(KEY_A2UI_VERSION_ENV)?.trim()?.takeIf { it.isNotEmpty() }
+                ?: DEFAULT_A2UI_SEMANTIC
         }
-        // 2) A2UI_VERSION env var
-        System.getenv(KEY_A2UI_VERSION_ENV)?.takeIf { it.isNotBlank() }?.let { return it }
-        // 3) <root>/local.properties, then 4) <root>/gradle.properties
-        if (project != null) {
-            readFromPropertiesFile(java.io.File(project.rootDir, "local.properties"), KEY_A2UI_VERSION_PROP)
-                ?.let { return it }
-            readFromPropertiesFile(java.io.File(project.rootDir, "gradle.properties"), KEY_A2UI_VERSION_PROP)
-                ?.let { return it }
-        }
-        // 5) fallback
-        return DEFAULT_A2UI_SEMANTIC
     }
 
     /**
@@ -163,8 +153,10 @@ object A2uiVersion {
      *     with `ohos`                          →  `1.0.0-2.0.21-ohos`
      */
     fun getArtifactVersion(project: org.gradle.api.Project? = null): String {
-        val semantic = getSemantic(project)
-        val kotlin = Version.getKotlinVersion()
+        return formatArtifactVersion(getSemantic(project), Version.getKotlinVersion())
+    }
+
+    internal fun formatArtifactVersion(semantic: String, kotlin: String): String {
         val isSnapshot = semantic.endsWith(SNAPSHOT_SUFFIX)
         val artifact = if (isSnapshot) {
             // Insert `-${kotlin}` right before the `-SNAPSHOT` tail so the
@@ -182,21 +174,4 @@ object A2uiVersion {
         }
     }
 
-    // ── Internal: properties-file lookup ────────────────────────────────
-
-    /**
-     * Read [key] from a `.properties` file on disk, returning `null` if the
-     * file does not exist or the key is absent / blank.
-     *
-     * Kept inline (instead of extracted to a shared helper) to avoid a
-     * cross-cutting dependency on any other `buildSrc` util — this file is
-     * loaded very early during Gradle's settings phase.
-     */
-    private fun readFromPropertiesFile(file: java.io.File, key: String): String? {
-        if (!file.exists()) return null
-        val props = java.util.Properties().apply {
-            java.io.FileInputStream(file).use { load(it) }
-        }
-        return props.getProperty(key)?.takeIf { it.isNotBlank() }
-    }
 }

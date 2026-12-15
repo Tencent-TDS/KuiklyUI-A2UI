@@ -5,32 +5,18 @@ plugins {
     signing
 }
 
-group = MavenConfig.A2UI_GROUP
+group = MavenConfig.a2uiGroup(project)
 // Android/KMP Maven coordinate — keeps the Kotlin suffix so that this
 // AAR aligns with the coordinate scheme of `:a2ui` and Kuikly Core.
 version = A2uiVersion.getArtifactVersion(project)
 
 afterEvaluate {
     publishing {
-        repositories {
-            val username = MavenConfig.getUsername(project)
-            val password = MavenConfig.getPassword(project)
-            if (username.isNotEmpty() && password.isNotEmpty()) {
-                maven {
-                    credentials {
-                        setUsername(username)
-                        setPassword(password)
-                    }
-                    url = uri(MavenConfig.getRepoUrl(version as String))
-                }
-            } else {
-                mavenLocal()
-            }
-        }
+        MavenRepositories.configurePublishing(project, this)
 
         publications {
             create<MavenPublication>("maven") {
-                groupId = MavenConfig.A2UI_GROUP
+                groupId = MavenConfig.a2uiGroup(project)
                 artifactId = "a2ui-render-android"
                 version = A2uiVersion.getArtifactVersion(project)
                 from(components["release"])

@@ -14,9 +14,6 @@
  */
 
 import org.gradle.api.Project
-import java.io.File
-import java.io.FileInputStream
-import java.util.Properties
 
 /**
  * KuiklyUI dependency resolver — dual-mode support (source vs. published artifact).
@@ -82,12 +79,14 @@ object KuiklyDep {
     private const val KEY_KUIKLY_VERSION = "kuikly.version"
     private const val ENV_KUIKLY_VERSION = "KUIKLY_VERSION"
     private const val DEFAULT_KUIKLY_VERSION = "2.30.0"
+    private const val DEFAULT_INTERNAL_KUIKLY_VERSION = "2.30.0-beta"
 
     private const val SNAPSHOT_SUFFIX = "-SNAPSHOT"
     private const val OHOS_KOTLIN_MARKER = "KBA-010"
     private const val OHOS_ARTIFACT_SUFFIX = "ohos"
 
-    private const val KUIKLY_GROUP = "com.tencent.kuikly-open"
+    private const val KEY_ARTIFACT_VERSION = "kuikly.artifactVersion"
+    private const val ENV_ARTIFACT_VERSION = "KUIKLY_ARTIFACT_VERSION"
 
     // ── Mode ────────────────────────────────────────────────────────────
 
@@ -107,28 +106,35 @@ object KuiklyDep {
      */
     fun kuiklyBaseVersion(project: Project): String {
         val raw = readProperty(project, KEY_KUIKLY_VERSION, ENV_KUIKLY_VERSION)
-            ?: DEFAULT_KUIKLY_VERSION
+            ?: if (MavenChannel.isInternal(project)) DEFAULT_INTERNAL_KUIKLY_VERSION else DEFAULT_KUIKLY_VERSION
         return raw.trim()
     }
 
     /**
      * Maven coordinate version for Kuikly Core / Compose / KSP, composed
      * from [kuiklyBaseVersion] and [Version.getKotlinVersion].
-     * Formula is identical to the convention Kuikly Core uses when
-     * publishing its own core/compose/ksp artifacts.
+     * Internal OHOS artifacts use the published mini-009 suffix; open artifacts
+     * use the legacy OHOS alias. This does not change compiler compatibility.
+     * `kuikly.artifactVersion` overrides both.
      */
     fun kuiklyCoordinateVersion(project: Project): String {
-        val base = kuiklyBaseVersion(project)
-        val kotlin = Version.getKotlinVersion()
+        readProperty(project, KEY_ARTIFACT_VERSION, ENV_ARTIFACT_VERSION)?.let { return it }
+        return formatCoordinateVersion(
+            kuiklyBaseVersion(project), Version.getKotlinVersion(), MavenChannel.isInternal(project)
+        )
+    }
+
+    internal fun formatCoordinateVersion(base: String, kotlin: String, internal: Boolean): String {
+        val artifactKotlin = if (internal && kotlin == "2.0.21-KBA-010") "2.0.21-mini-009" else kotlin
         val isSnapshot = base.endsWith(SNAPSHOT_SUFFIX)
         val composed = if (isSnapshot) {
             StringBuilder(base)
-                .insert(base.indexOf(SNAPSHOT_SUFFIX), "-$kotlin")
+                .insert(base.indexOf(SNAPSHOT_SUFFIX), "-$artifactKotlin")
                 .toString()
         } else {
-            "$base-$kotlin"
+            "$base-$artifactKotlin"
         }
-        return if (composed.contains(OHOS_KOTLIN_MARKER)) {
+        return if (!internal && composed.contains(OHOS_KOTLIN_MARKER)) {
             composed.replace(OHOS_KOTLIN_MARKER, OHOS_ARTIFACT_SUFFIX)
         } else {
             composed
@@ -152,27 +158,14 @@ object KuiklyDep {
         return if (useSource(project)) {
             project.project(":$moduleName")
         } else {
-            "$KUIKLY_GROUP:$moduleName:${kuiklyCoordinateVersion(project)}"
+            "${MavenConfig.kuiklyGroup(project)}:$moduleName:${kuiklyCoordinateVersion(project)}"
         }
     }
 
     // ── Internal: unified property/env/local/gradle lookup ──────────────
 
     private fun readProperty(project: Project, propKey: String, envKey: String): String? {
-        (project.findProperty(propKey) as? String)?.takeIf { it.isNotBlank() }?.let { return it }
-        System.getenv(envKey)?.takeIf { it.isNotBlank() }?.let { return it }
-        readFromPropertiesFile(File(project.rootDir, "local.properties"), propKey)
-            ?.let { return it }
-        readFromPropertiesFile(File(project.rootDir, "gradle.properties"), propKey)
-            ?.let { return it }
-        return null
+        return BuildProperties.read(project, propKey, envKey)
     }
 
-    private fun readFromPropertiesFile(file: File, key: String): String? {
-        if (!file.exists()) return null
-        val props = Properties().apply {
-            FileInputStream(file).use { load(it) }
-        }
-        return props.getProperty(key)?.takeIf { it.isNotBlank() }
-    }
 }

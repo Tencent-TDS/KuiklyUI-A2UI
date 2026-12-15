@@ -24,6 +24,7 @@ buildscript {
 }
 
 allprojects {
+    MavenRepositories.configureDependencies(project)
     repositories {
         google()
         mavenCentral()
@@ -46,7 +47,7 @@ allprojects {
     if (KuiklyDep.useSource(project)) {
         configurations.all {
             resolutionStrategy.dependencySubstitution {
-                substitute(module("${MavenConfig.GROUP}:compose")).using(project(":compose"))
+                substitute(module("${MavenConfig.kuiklyGroup(project)}:compose")).using(project(":compose"))
             }
         }
     }

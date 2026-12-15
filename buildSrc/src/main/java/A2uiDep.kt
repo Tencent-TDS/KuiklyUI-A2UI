@@ -14,9 +14,6 @@
  */
 
 import org.gradle.api.Project
-import java.io.File
-import java.io.FileInputStream
-import java.util.Properties
 
 /**
  * A2UI dependency resolver — dual-mode support for this repository's own
@@ -103,27 +100,14 @@ object A2uiDep {
         return if (useSource(project)) {
             project.project(":$moduleName")
         } else {
-            "${MavenConfig.A2UI_GROUP}:$moduleName:${a2uiCoordinateVersion(project)}"
+            "${MavenConfig.a2uiGroup(project)}:$moduleName:${a2uiCoordinateVersion(project)}"
         }
     }
 
     // ── Internal: unified property/env/local/gradle lookup ──────────────
 
     private fun readProperty(project: Project, propKey: String, envKey: String): String? {
-        (project.findProperty(propKey) as? String)?.takeIf { it.isNotBlank() }?.let { return it }
-        System.getenv(envKey)?.takeIf { it.isNotBlank() }?.let { return it }
-        readFromPropertiesFile(File(project.rootDir, "local.properties"), propKey)
-            ?.let { return it }
-        readFromPropertiesFile(File(project.rootDir, "gradle.properties"), propKey)
-            ?.let { return it }
-        return null
+        return BuildProperties.read(project, propKey, envKey)
     }
 
-    private fun readFromPropertiesFile(file: File, key: String): String? {
-        if (!file.exists()) return null
-        val props = Properties().apply {
-            FileInputStream(file).use { load(it) }
-        }
-        return props.getProperty(key)?.takeIf { it.isNotBlank() }
-    }
 }

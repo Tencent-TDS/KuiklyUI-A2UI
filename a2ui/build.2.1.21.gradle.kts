@@ -7,7 +7,7 @@ plugins {
     signing
 }
 
-group = MavenConfig.A2UI_GROUP
+group = MavenConfig.a2uiGroup(project)
 // Android/KMP Maven coordinate — includes the Kotlin suffix
 // (`1.0.0-2.1.21`) to match Kuikly Core's convention and to
 // keep the two build files (2.1.21 vs 2.0.ohos) from overwriting each
@@ -15,25 +15,10 @@ group = MavenConfig.A2UI_GROUP
 version = A2uiVersion.getArtifactVersion(project)
 
 publishing {
-    repositories {
-        val username = MavenConfig.getUsername(project)
-        val password = MavenConfig.getPassword(project)
-        if (username.isNotEmpty() && password.isNotEmpty()) {
-            maven {
-                credentials {
-                    setUsername(username)
-                    setPassword(password)
-                }
-                url = uri(MavenConfig.getRepoUrl(version as String))
-            }
-        } else {
-            mavenLocal()
-        }
-
-        publications.withType<MavenPublication>().configureEach {
-            pom.configureMavenCentralMetadata()
-            signPublicationIfKeyPresent(project)
-        }
+    MavenRepositories.configurePublishing(project, this)
+    publications.withType<MavenPublication>().configureEach {
+        pom.configureMavenCentralMetadata()
+        signPublicationIfKeyPresent(project)
     }
 }
 
@@ -72,7 +57,7 @@ kotlin {
         val commonMain by getting {
             dependencies {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
-                implementation("com.tencent.kuiklybase:KuiklyChart:${providers.gradleProperty("kuiklyChart.version").getOrElse("1.4.1-2.1.21")}")
+                implementation("com.tencent.kuiklybase:KuiklyChart:${KuiklyChartDep.version(project)}")
                 api(KuiklyDep.core(project))
             }
         }
