@@ -37,7 +37,10 @@ if (mavenChannel == "internal") {
             }
             exclusiveContent {
                 forRepositories(release, snapshot)
-                filter { includeGroup("com.tencent.kuikly") }
+                filter {
+                    includeGroup("com.tencent.kuikly")
+                    includeGroup("com.tencent.kuikly-a2ui")
+                }
             }
             maven {
                 name = "TencentInternalPublic"

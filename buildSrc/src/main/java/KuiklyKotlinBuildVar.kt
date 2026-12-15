@@ -47,6 +47,7 @@ object MavenConfig {
     const val A2UI_GROUP = "com.tencent.kuikly-a2ui-open"
     const val GROUP_WEB = "com.tencent.kuikly-open.core-render-web"
     const val INTERNAL_GROUP = "com.tencent.kuikly"
+    const val INTERNAL_A2UI_GROUP = "com.tencent.kuikly-a2ui"
     const val INTERNAL_REPO_URL = "https://mirrors.tencent.com/repository/maven/kuikly"
     const val INTERNAL_SNAPSHOT_REPO_URL = "https://mirrors.tencent.com/repository/maven/kuikly-snapshot"
     const val INTERNAL_PUBLIC_REPO_URL = "https://mirrors.tencent.com/repository/maven/tencent_public"
@@ -58,7 +59,7 @@ object MavenConfig {
         if (MavenChannel.isInternal(project)) INTERNAL_GROUP else GROUP
 
     fun a2uiGroup(project: Project): String =
-        if (MavenChannel.isInternal(project)) INTERNAL_GROUP else A2UI_GROUP
+        if (MavenChannel.isInternal(project)) INTERNAL_A2UI_GROUP else A2UI_GROUP
 
     const val RENDER_ANDROID_ARTIFACT_ID = "core-render-android"
     const val RENDER_WEB_BASE_ARTIFACT_ID = "core-render-web-base"

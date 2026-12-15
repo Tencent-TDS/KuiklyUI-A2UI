@@ -104,8 +104,10 @@ class MavenChannelTest {
 
     @Test fun a2uiConsumersSwitchBothPublishedModules() {
         val project = project("kuikly.maven.channel" to "internal", "a2ui.useSource" to "false")
-        assertTrue(A2uiDep.a2ui(project).toString().startsWith("com.tencent.kuikly:a2ui:"))
-        assertTrue(A2uiDep.a2uiRenderAndroid(project).toString().startsWith("com.tencent.kuikly:a2ui-render-android:"))
+        assertEquals("com.tencent.kuikly-a2ui", MavenConfig.a2uiGroup(project))
+        assertEquals("com.tencent.kuikly", MavenConfig.kuiklyGroup(project))
+        assertTrue(A2uiDep.a2ui(project).toString().startsWith("com.tencent.kuikly-a2ui:a2ui:"))
+        assertTrue(A2uiDep.a2uiRenderAndroid(project).toString().startsWith("com.tencent.kuikly-a2ui:a2ui-render-android:"))
     }
 
     @Test fun sourceModeStillReturnsLocalProjects() {
@@ -189,17 +191,21 @@ class MavenChannelTest {
     @Test fun internalCoordinatesDoNotFallBackToOtherRepositories() {
         val project = project("kuikly.maven.channel" to "internal")
         val fallback = temporary.newFolder()
-        val pom = fallback.resolve("com/tencent/kuikly/core/1.0/core-1.0.pom")
-        pom.parentFile.mkdirs()
-        pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>com.tencent.kuikly</groupId><artifactId>core</artifactId><version>1.0</version></project>")
+        val modules = listOf("com.tencent.kuikly" to "core", "com.tencent.kuikly-a2ui" to "a2ui")
+        modules.forEach { (group, module) ->
+            val pom = fallback.resolve("${group.replace('.', '/')}/$module/1.0/$module-1.0.pom")
+            pom.parentFile.mkdirs()
+            pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>$module</artifactId><version>1.0</version></project>")
+        }
         project.repositories.maven { setUrl(fallback.toURI()) }
         MavenRepositories.configureDependencies(project)
         listOf("KuiklyInternalRelease", "KuiklyInternalSnapshot").forEach { name ->
             (project.repositories.getByName(name) as MavenArtifactRepository).setUrl(temporary.newFolder().toURI())
         }
         val configuration = project.configurations.create("releaseCompileClasspath")
-        project.dependencies.add(configuration.name, "com.tencent.kuikly:core:1.0")
-        assertTrue(configuration.incoming.resolutionResult.allDependencies.any { it is UnresolvedDependencyResult })
+        modules.forEach { (group, module) -> project.dependencies.add(configuration.name, "$group:$module:1.0") }
+        val failures = configuration.incoming.resolutionResult.allDependencies.filterIsInstance<UnresolvedDependencyResult>()
+        assertEquals(2, failures.size)
     }
 
     @Test fun openDownloadRepositoriesAreUntouched() {

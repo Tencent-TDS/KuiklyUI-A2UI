@@ -21,7 +21,10 @@ object MavenRepositories {
         }
         repositories.exclusiveContent {
             forRepositories(release, snapshot)
-            filter { includeGroup(MavenConfig.INTERNAL_GROUP) }
+            filter {
+                includeGroup(MavenConfig.INTERNAL_GROUP)
+                includeGroup(MavenConfig.INTERNAL_A2UI_GROUP)
+            }
         }
         repositories.maven {
             name = "TencentInternalPublic"
