@@ -43,6 +43,8 @@ cd "$PROJECT_ROOT" || { echo "Can't cd project's root path: $PROJECT_ROOT"; exit
 # script robust to repos tuned for App-side artefact-mode testing.
 # ─────────────────────────────────────────────────────────────────────
 export A2UI_USE_SOURCE=true
+export KUIKLY_KOTLIN_VERSION="${KUIKLY_KOTLIN_VERSION:-2.0.21-KBA-010}"
+echo "Kotlin version: $KUIKLY_KOTLIN_VERSION"
 
 # Ensure the .kuikly-external symlink is present.
 ./scripts/link-kuikly.sh
@@ -64,13 +66,13 @@ trap restore_replacements EXIT
 # 2. Build TWO artifacts (Release).
 echo ""
 echo "[Step 2a] :a2ui   → runtime-only libshared.so (for NativePage + Test)"
-KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-KBA-010" \
+KUIKLY_AGP_VERSION="7.4.2" \
     ./gradlew -c settings.2.0.ohos.gradle.kts \
     :a2ui:linkSharedReleaseSharedOhosArm64 --stacktrace
 
 echo ""
 echo "[Step 2b] :demo   → runtime + demo Pager libshared.so (for KuiklyPage + BothPages)"
-KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-KBA-010" \
+KUIKLY_AGP_VERSION="7.4.2" \
     ./gradlew -c settings.2.0.ohos.gradle.kts \
     :demo:linkSharedReleaseSharedOhosArm64 --stacktrace
 
