@@ -22,6 +22,7 @@ export const a2uiNotifyPickerResult: (dslInstanceId: string, tag: number, isoStr
 // custom component's intrinsic size changes asynchronously (e.g. after a
 // WebView finishes loading its content).
 export const a2uiNotifyCustomViewResize: (pagerId: string, nativeRef: number, width: number, height: number) => void;
+export const a2uiNotifyCustomPropertyChanged: (pagerId: string, nativeRef: number, property: string, valueJson: string, token: string) => void;
 
 // A2UI v1.0 bidirectional-RPC writers. The first two are pure parameter
 // forwarders; `a2uiInvokeAgentFunction` sets up a napi_threadsafe_function

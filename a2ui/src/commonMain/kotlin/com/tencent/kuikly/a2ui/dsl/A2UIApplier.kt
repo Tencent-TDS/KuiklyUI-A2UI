@@ -82,10 +82,16 @@ class A2UIApplier(private val host: A2UIHost) {
     var onViewClick: ((Int) -> Unit)?
         get() = callbacks.onViewClick
         set(value) { callbacks.onViewClick = value }
+    var onCustomPropertyChanged: ((Int, String, Any?, String) -> Unit)?
+        get() = callbacks.onCustomPropertyChanged
+        set(value) { callbacks.onCustomPropertyChanged = value }
 
     fun createComponent(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>? = null) {
         componentProps[tag] = props.orEmpty()
         val mount = runtime.prepareMount(tag, viewName, parentTag, index, true) { view ->
+            if (view is com.tencent.kuikly.a2ui.views.A2UICustomComponentView) {
+                view.onPropertyChanged = { property, value, token -> callbacks.onCustomPropertyChanged?.invoke(tag, property, value, token) }
+            }
             properties.apply(view, props.orEmpty())
         }
         runtime.commitNativeMount(mount, props)
@@ -101,6 +107,7 @@ class A2UIApplier(private val host: A2UIHost) {
             is com.tencent.kuikly.core.views.CheckBoxView -> setOf("checked")
             is com.tencent.kuikly.a2ui.views.A2UISliderView -> setOf("value", "__sliderBindingPath")
             is com.tencent.kuikly.a2ui.views.DateTimeInputView -> setOf("value")
+            is com.tencent.kuikly.a2ui.views.A2UICustomComponentView -> effective.keys.filterNot { it.startsWith("__") }.toSet()
             else -> emptySet()
         }
         properties.apply(view, effective.filterKeys { it !in liveKeys || it in props })
@@ -154,6 +161,7 @@ class A2UIApplier(private val host: A2UIHost) {
 
     fun destroy() {
         gapMargins.keys.toList().forEach(::restoreGap)
+        callbacks.onCustomPropertyChanged = null
         componentProps.clear()
         // Pager cleanup remains owned by the host/bridge lifecycle.
     }

@@ -253,6 +253,19 @@ class A2UIDSLBridge(
 
         // Create applier bound to the active host
         applier = A2UIApplier(activeHost)
+        applier!!.onCustomPropertyChanged = custom@{ tag, property, value, token ->
+            val adapter = protocolAdapter ?: return@custom
+            val update = adapter.updateCustomPropertyValue(tag, property, value, token)
+            if (update != null) {
+                for (message in update.messages) {
+                    val props = if (message.tag == tag && message.type == A2UIMessageType.UPDATE_COMPONENT)
+                        message.props?.filterKeys { it != property } else message.props
+                    if (props == null || props.isNotEmpty()) handleMessage(message.copy(props = props))
+                }
+                applier?.performLayout()
+                if (adapter.sendDataModel) onDataModelChanged?.invoke(adapter.getDataModelSnapshot(), update.path)
+            }
+        }
 
         // Wire up two-way binding: slider value changes update the data model
         applier!!.onSliderValueChanged = { tag, dataKey, newValue ->

@@ -37,6 +37,16 @@ import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
 internal object A2UIViewFactory {
+    private val standardViewNames = setOf(
+        "KRView", "View", "KRRichTextView", "KRGradientRichTextView", "RichText", "Text",
+        "KRImageView", "KRWrapperImageView", "Image", "KRVideoView", "Video", "KRAudioView", "AudioPlayer",
+        "KRTextFieldView", "TextField", "KRTextAreaView", "KRSliderView", "Slider", "KRCheckBoxView", "CheckBox",
+        "KRDateTimeInputView", "DateTimeInput", "KRModalView", "Modal", "KRScrollView", "KRListView", "Scroller", "List",
+        "KRBlurView", "KRActivityIndicatorView", "KRHoverView", "KRPAGView", "KRAPNGView", "KRCanvasView",
+    )
+
+    fun usesNativeCustomView(viewName: String): Boolean = viewName !in standardViewNames
+
     fun create(viewName: String): DeclarativeBaseView<*, *> {
         com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.create(viewName)?.let { return it }
         return when (viewName) {

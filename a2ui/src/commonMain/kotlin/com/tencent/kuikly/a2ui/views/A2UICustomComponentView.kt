@@ -70,6 +70,15 @@ import com.tencent.kuikly.core.views.DivView
  * @param customViewName The registered custom component name (e.g., "A2UIWeb", "MyA2UIView")
  */
 internal class A2UICustomComponentView(private val customViewName: String) : DivView(), MeasureFunction {
+    var onPropertyChanged: ((String, Any?, String) -> Unit)? = null
+    var applyingProperties: Boolean = false
+    val bindingPagerId: String get() = pagerId
+    val bindingNativeRef: Int get() = nativeRef
+
+    fun handleNativePropertyChanged(property: String, value: Any?, token: String) {
+        if (!applyingProperties) onPropertyChanged?.invoke(property, value, token)
+    }
+
 
     /**
      * Snapshot of the most recently applied cross/main-axis dimensions. Used
@@ -108,6 +117,7 @@ internal class A2UICustomComponentView(private val customViewName: String) : Div
     override fun didRemoveFromParentView() {
         super.didRemoveFromParentView()
         flexNode.measureFunction = null
+        onPropertyChanged = null
         A2UICustomComponentViewRegistry.unregister(pagerId, nativeRef)
         lastAppliedWidth = -1f
         lastAppliedHeight = -1f

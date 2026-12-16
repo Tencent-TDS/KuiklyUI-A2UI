@@ -39,7 +39,7 @@ class A2UIFormalDemoTest {
             }
             return count
         }
-        assertEquals(108, listOf("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions").sumOf(::visit))
+        assertEquals(110, listOf("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions").sumOf(::visit))
     }
 
     @Test
@@ -67,7 +67,7 @@ class A2UIFormalDemoTest {
 
     @Test
     fun formalCustomComponentHasActualContentAndIntrinsicHeight() = withDirectory("a2ui_custom_components", "02_my_view") { scenario ->
-        await(scenario) { surfaces -> surfaces.size == 1 && surfaces.flatMap { descendants(it).toList() }.filterIsInstance<TextView>().any {
+        await(scenario) { surfaces -> surfaces.size == 3 && surfaces.flatMap { descendants(it).toList() }.filterIsInstance<TextView>().any {
             it.text.toString().startsWith("Hello from MyA2UIView!") && it.width > 0 && it.height > 0
         } }
     }

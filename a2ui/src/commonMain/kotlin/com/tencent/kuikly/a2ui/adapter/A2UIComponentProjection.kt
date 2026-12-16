@@ -80,6 +80,26 @@ internal class A2UIComponentProjection(
 
     internal var pendingProperties: A2UIProjectionDraft? = null
     internal val materialization = A2UIMaterializationState()
+    internal val customBindings = A2UICustomPropertyBindings()
+    private var evaluationItem: Map<String, Any?>? = null
+    private var evaluationScopePath: String = ""
+
+    internal fun <T> withEvaluationScope(instanceId: String?, item: Map<String, Any?>?, scopePath: String, block: () -> T): T {
+        val previousItem = evaluationItem
+        val previousScope = evaluationScopePath
+        val currentScope = scopePath.ifEmpty { instanceId?.let { instanceScopePath[it] }.orEmpty() }
+        val index = if (item != null) currentScope.substringAfterLast('/').toIntOrNull() else null
+        evaluationItem = item
+        evaluationScopePath = currentScope
+        if (index != null) templateIndexStack.addLast(index)
+        try {
+            return block()
+        } finally {
+            if (index != null) templateIndexStack.removeLast()
+            evaluationItem = previousItem
+            evaluationScopePath = previousScope
+        }
+    }
 
     internal fun tabCount(id: String): Int? = tabsDefinitions[id]?.size
     internal fun modalContentId(id: String): String? = modalDefinitions[id]?.contentId
@@ -88,26 +108,47 @@ internal class A2UIComponentProjection(
     internal fun context(item: Map<String, Any?>? = null): A2UIEvaluationContext {
         val initial = pendingProperties?.initialValues.orEmpty()
         val data = if (initial.isEmpty()) model.data else model.data + initial
-        return A2UIEvaluationContext(data, item, currentTemplateIndex, model.catalogId, surfaceId = model.surfaceId)
+        return A2UIEvaluationContext(data, item ?: evaluationItem, currentTemplateIndex, model.catalogId, surfaceId = model.surfaceId)
+    }
+
+    private fun registerValueDependencies(value: Any?, componentId: String, scopePath: String) {
+        val absolutePaths = extractDataPaths(value).mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
+        val definition = idToOriginalDef[componentId]
+        val componentType = idToTag[componentId]?.let { tagToComponentName[it] } ?: definition?.get("component") as? String
+        val catalogId = if (componentType != null) catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion) else null
+        val ordinaryBasic = scopePath.isEmpty() && componentId !in instanceScopePath && componentType != null && componentType in BASIC_COMPONENTS &&
+            catalogId != null && !com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(catalogId, componentType) &&
+            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) == null
+        val rootPaths = absolutePaths.mapTo(linkedSetOf()) { path ->
+            if (path == "/") path else "/${path.removePrefix("/").substringBefore('/')}"
+        }
+        val paths = if (ordinaryBasic) rootPaths else absolutePaths
+        fun containsCall(expression: Any?): Boolean = when (expression) {
+            is A2UIValue.FunctionCall -> true
+            is Map<*, *> -> readCallKey(expression) != null || expression.values.any(::containsCall)
+            is List<*> -> expression.any(::containsCall)
+            else -> false
+        }
+        val functions = if (containsCall(value)) absolutePaths + paths + "__a2uiFunction__" else emptySet()
+        val draft = pendingProperties
+        if (draft == null) {
+            paths.forEach { reactive.registerPath(componentId, it) }
+            functions.forEach { reactive.registerFunction(componentId, it) }
+        } else {
+            draft.pathDependencies.getOrPut(componentId) { linkedSetOf() }.addAll(paths)
+            draft.functionDependencies.getOrPut(componentId) { linkedSetOf() }.addAll(functions)
+        }
     }
 
     internal fun resolveValue(value: Any?, componentId: String? = null): Any? {
-        val result = values.evaluate(value, context(), componentId != null)
-        if (componentId != null) {
-            val draft = pendingProperties
-            if (draft == null) {
-                result.paths.forEach { reactive.registerPath(componentId, it) }
-                result.functions.forEach { reactive.registerFunction(componentId, it) }
-            } else {
-                draft.pathDependencies.getOrPut(componentId) { linkedSetOf() }.addAll(result.paths)
-                draft.functionDependencies.getOrPut(componentId) { linkedSetOf() }.addAll(result.functions)
-            }
-        }
-        return result.value
+        if (componentId != null) registerValueDependencies(value, componentId, evaluationScopePath)
+        return values.evaluate(value, context(), false).value
     }
 
-    internal fun resolveValueWithScope(value: Any?, item: Map<String, Any?>, instanceId: String?): Any? =
-        values.evaluate(value, context(item), false).value
+    internal fun resolveValueWithScope(value: Any?, item: Map<String, Any?>, instanceId: String?): Any? {
+        if (instanceId != null) registerValueDependencies(value, instanceId, instanceScopePath[instanceId] ?: evaluationScopePath)
+        return values.evaluate(value, context(item), false).value
+    }
 
     internal fun resolveRelativePath(path: String, item: Map<String, Any?>): Any? =
         A2UIEvaluationWorker(context(item), decoder, values.customFunctionInvoker, values).resolveRelativePath(path, item)
@@ -126,7 +167,15 @@ internal class A2UIComponentProjection(
     internal fun readMixinKey(map: Map<*, *>, key: String) = decoder.readMixinKey(map, key)
     internal fun bindingSkipKeys(extra: Set<String> = emptySet()) = decoder.bindingSkipKeys(extra)
     internal fun unescapeAtKeysDeep(value: Any?) = decoder.unescapeAtKeysDeep(value)
-    internal fun extractDataPaths(value: Any?) = values.paths(value)
+    internal fun extractDataPaths(value: Any?): Set<String> = when (value) {
+        is A2UIValue.PathBinding -> setOf(value.path)
+        is A2UIValue.IconPathBinding -> setOf(value.binding.path)
+        is A2UIValue.FunctionCall -> extractDataPaths(value.definition)
+        is A2UIValue.Literal -> emptySet()
+        is Map<*, *> -> values.paths(value) + value.values.flatMap(::extractDataPaths)
+        is List<*> -> value.flatMap(::extractDataPaths).toSet()
+        else -> values.paths(value)
+    }
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
         val explicit = readMixinKey(map, "catalogId")
         return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
@@ -155,7 +204,9 @@ internal class A2UIComponentProjection(
     )
 
     internal fun registerChecks(id: String, checks: List<*>) {
-        val paths = checks.filterIsInstance<Map<*, *>>().flatMap { extractDataPaths(it["condition"]) }.toSet()
+        val scopePath = instanceScopePath[id] ?: evaluationScopePath
+        val paths = checks.filterIsInstance<Map<*, *>>().flatMap { extractDataPaths(it["condition"]) }
+            .mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
         val draft = pendingProperties
         if (draft == null) {
             reactive.registerChecks(id, checks, paths)
@@ -167,10 +218,25 @@ internal class A2UIComponentProjection(
     }
     internal fun evaluateChecksForComponent(id: String): ValidationResult {
         val rules = pendingProperties?.checks?.get(id)?.rules ?: reactive.checksFor(id)
+        val scopePath = instanceScopePath[id]
+        @Suppress("UNCHECKED_CAST")
+        val item = scopePath?.let { model.read(it) as? Map<String, Any?> } ?: evaluationItem
+        val index = scopePath?.substringAfterLast('/')?.toIntOrNull() ?: currentTemplateIndex
+        val evaluationContext = context(item).copy(index = index)
+        fun absoluteCondition(expression: Any?): Any? = when (expression) {
+            is Map<*, *> -> expression.mapValues { (key, value) ->
+                if (key == "@path" && value is String) A2UIDataPath.resolveScopedPath(value, scopePath ?: evaluationScopePath)
+                else absoluteCondition(value)
+            }
+            is List<*> -> expression.map(::absoluteCondition)
+            is A2UIValue.PathBinding -> mapOf("@path" to A2UIDataPath.resolveScopedPath(expression.path, scopePath ?: evaluationScopePath))
+            is A2UIValue.FunctionCall -> absoluteCondition(expression.definition)
+            else -> expression
+        }
         for (rule in rules) {
             val message = rule["message"] as? String
                 ?: throw IllegalArgumentException("@checks rule requires a message string")
-            if (!values.check(rule["condition"], context())) {
+            if (!values.check(absoluteCondition(rule["condition"]), evaluationContext)) {
                 val name = (rule["condition"] as? Map<*, *>)?.let { readCallKey(it) }
                 return ValidationResult.failure(message, name)
             }
@@ -184,8 +250,103 @@ internal class A2UIComponentProjection(
         tagToComponentName.clear()
         childListBindings.clear()
         instanceScopePath.clear()
+        customBindings.reset()
+        reactive.reset()
+        idToChildren.clear()
+        idToCheckErrorTag.clear()
+        idToCheckWrapperTag.clear()
+        idToFieldLabelTag.clear()
+        idToFieldLabelSpec.clear()
+        choicePickerChipTags.clear()
+        choicePickerChipValues.clear()
+        choicePickerChipLabels.clear()
+        choicePickerDisplayStyles.clear()
+        choicePickerVariants.clear()
+        choicePickerFilterInputTag.clear()
+        tabsDefinitions.clear()
+        tabsHeaderTags.clear()
+        tabsContentWrapperTags.clear()
+        modalDefinitions.clear()
+        modalTriggerToId.clear()
+        modalDeferredIds.clear()
+        modalOverlayTags.clear()
+        evaluationItem = null
+        evaluationScopePath = ""
+        pendingProperties = null
+        lastMaterializedIds.clear()
         nextTag = 1
         templateIndexStack.clear()
+    }
+
+    private val lastMaterializedIds = mutableMapOf<Int, String>()
+
+    internal fun releaseInstance(instanceId: String, tag: Int) {
+        reactive.release(instanceId)
+        reactive.release("__childlist__$instanceId")
+        customBindings.release(tag)
+        interactions.release(tag)
+        tagToComponentName.remove(tag)
+        idToCheckErrorTag.remove(instanceId)
+        idToCheckWrapperTag.remove(instanceId)
+        idToFieldLabelTag.remove(instanceId)
+        idToFieldLabelSpec.remove(instanceId)
+    }
+
+    internal fun releaseDetachedInstances(messages: List<A2UIMessage>): Map<Int, Map<String, String>> {
+        val removed = mutableSetOf<Int>()
+        val recreated = mutableSetOf<Int>()
+        val parents = materialization.snapshot().associate { it.tag to it.parentTag }.toMutableMap()
+        for (message in messages) {
+            when (message.type) {
+                A2UIMessageType.CREATE_COMPONENT -> {
+                    parents[message.tag] = message.parentTag
+                    recreated.add(message.tag)
+                }
+                A2UIMessageType.REMOVE_COMPONENT -> {
+                    val detached = mutableSetOf(message.tag)
+                    do {
+                        val children = parents.filter { (tag, parent) -> parent in detached && tag !in detached }.keys
+                        detached.addAll(children)
+                    } while (children.isNotEmpty())
+                    removed.addAll(detached)
+                    detached.forEach { parents.remove(it); recreated.remove(it) }
+                }
+                else -> Unit
+            }
+        }
+        val renewedTokens = (removed intersect recreated).associateWith { customBindings.renew(it) }.filterValues { it.isNotEmpty() }
+        val ids = lastMaterializedIds + idToTag.entries.associate { it.value to it.key }
+        for (tag in removed - recreated) {
+            val id = ids[tag]
+            val replacementTag = id?.let { idToTag[it] }
+            if (id != null && (replacementTag == null || replacementTag == tag)) {
+                releaseInstance(id, tag)
+                instanceScopePath.remove(id)
+            } else {
+                customBindings.release(tag)
+                interactions.release(tag)
+                tagToComponentName.remove(tag)
+            }
+            lastMaterializedIds.remove(tag)
+        }
+        idToTag.forEach { (id, tag) -> lastMaterializedIds[tag] = id }
+        return renewedTokens
+    }
+
+    private fun replanLiveProperties(componentId: String, componentType: String, definition: Map<String, Any?>): Map<String, Any?>? {
+        val scopePath = instanceScopePath[componentId]
+        if (scopePath == null) return commitProperties(planProperties(componentType, definition,
+            kuikly = KuiklyComponentMapper.isKuiklyComponent(componentType)))
+        @Suppress("UNCHECKED_CAST")
+        val item = model.read(scopePath) as? Map<String, Any?> ?: return null
+        return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))
+    }
+
+    private fun requiresLivePlan(componentId: String, componentType: String, definition: Map<String, Any?>): Boolean {
+        if (componentId in instanceScopePath) return true
+        val selected = resolveComponentCatalogId(definition) ?: return false
+        return com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(selected, componentType) ||
+            com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType) != null
     }
 
     /** Map from string component ID to integer tag */
@@ -269,22 +430,26 @@ internal class A2UIComponentProjection(
     /** Top of [templateIndexStack], or `null` outside any template scope. */
     internal val currentTemplateIndex: Int?
         get() = templateIndexStack.lastOrNull()
-    fun refreshBindingValue(change: A2UIDataChange): List<A2UIMessage> {
-        val key = change.paths.firstOrNull().orEmpty()
-
-        // Re-evaluate bindings that depend on this key. Path dependents are registered
-        // under the ROOT data key (getRootDataKey), e.g. a Text bound to "/event/name" is
-        // tracked under "event", so a change to the nested key "event/name" must also look
-        // up the root key. Without this, sibling components bound to the same object (e.g.
-        // a preview Text mirroring a TextField's "/event/name") never re-render.
+    fun refreshBindingValue(change: A2UIDataChange, excludedPathComponents: Set<String> = emptySet()): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
-        val impact = reactive.impact(change)
-        val affectedComponentIds = impact.components
+        val impact = reactive.impact(change, excludedPathComponents)
+        val affectedComponentIds = impact.components + impact.checks.filter { id ->
+            val definition = idToOriginalDef[getOriginalComponentId(id)] ?: return@filter false
+            val type = definition["component"] as? String ?: return@filter false
+            requiresLivePlan(id, type, definition)
+        }
 
         for (compId in affectedComponentIds) {
-            val originalDef = idToOriginalDef[compId] ?: continue
+            val originalDef = idToOriginalDef[getOriginalComponentId(compId)] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            if (!materialization.contains(tag)) continue
+            if (requiresLivePlan(compId, componentType, originalDef)) {
+                val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
+                messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                continue
+            }
             val extension = componentCatalogIds[compId]?.let {
                 com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
             }
@@ -414,8 +579,9 @@ internal class A2UIComponentProjection(
         val checksAffectedIds = impact.checks
 
         for (compId in checksAffectedIds) {
-            val originalDef = idToOriginalDef[compId] ?: continue
+            val originalDef = idToOriginalDef[getOriginalComponentId(compId)] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            if (requiresLivePlan(compId, componentType, originalDef)) continue
             // PR-5: evaluateChecksForComponent now returns a structured
             // ValidationResult; existing downstream code only needs the
             // user-facing message, which keeps the `String?` null-means-pass
@@ -583,26 +749,11 @@ internal class A2UIComponentProjection(
         // the UPDATE_DATA emit branch below can propagate the deletion.
         val isDeleteSignal = path != null && value == null
 
-        if (value == null && path == null && !isDeleteSignal) return emptyList()
-
         // Per protocol: if path is omitted or "/", replace entire data model
         // If path is specified, update at that path
         if (path == null || path == "/") {
-            // Replace entire data model — value must be a Map here.
-            if (valueAsMap != null) {
-                model.clearData()
-                // A2UI extends flatten paths (e.g. "chart.items[0].label") in value
-                // keys. If any key contains such syntax, unflatten it into nested
-                // Map/List structure so downstream binding resolution works.
-                val hasFlattenKey = valueAsMap.keys.any { k -> k.contains('.') || k.contains('[') }
-                if (hasFlattenKey) {
-                    for ((k, v) in valueAsMap) {
-                        setNestedDataPath(k, v)
-                    }
-                } else {
-                    model.replaceData(valueAsMap, A2UIUpdateOrigin.WIRE)
-                }
-            }
+            require(value == null || valueAsMap != null) { "The data model root must be an object or null" }
+            model.replaceData(valueAsMap ?: emptyMap(), A2UIUpdateOrigin.WIRE)
         } else {
             // Update at specific path (e.g., "/user/firstName" -> nested update).
             // value may be any JSON type; setNestedDataPath supports arbitrary leaf values.
@@ -648,17 +799,26 @@ internal class A2UIComponentProjection(
         messages.addAll(reconcileChildLists(surfaceId, pendingOutput))
 
         // Re-evaluate bindings that depend on changed keys
-        val changedKeys = if (path != null && path != "/") setOf(path.removePrefix("/"))
-            else valueAsMap?.keys ?: setOf("")
-        // Path dependents are registered under the ROOT data key (getRootDataKey), so a
-        // change to a nested key like "event/name" must also resolve the root key "event".
+        val changedKeys = if (path != null && path != "/") setOf(A2UIDataPath.resolveScopedPath(path))
+            else setOf("/")
         val impact = reactive.impact(A2UIDataChange(changedKeys.toSet(), A2UIUpdateOrigin.WIRE))
-        val affectedComponentIds = impact.components
+        val affectedComponentIds = impact.components + impact.checks.filter { id ->
+            val definition = idToOriginalDef[getOriginalComponentId(id)] ?: return@filter false
+            val type = definition["component"] as? String ?: return@filter false
+            requiresLivePlan(id, type, definition)
+        }
 
         for (compId in affectedComponentIds) {
-            val originalDef = idToOriginalDef[compId] ?: continue
+            val originalDef = idToOriginalDef[getOriginalComponentId(compId)] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            if (!materialization.contains(tag)) continue
+            if (requiresLivePlan(compId, componentType, originalDef)) {
+                val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
+                messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                continue
+            }
             val extension = componentCatalogIds[compId]?.let {
                 com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
             }
@@ -772,14 +932,9 @@ internal class A2UIComponentProjection(
                             is A2UIValue.PathBinding -> {
                                 // Type-safe path binding - resolve from data model
                                 val resolved = resolveNestedDataPath(mappedValue.key)
-                                if (resolved != null) {
-                                    // For Icon component, map resolved name to unicode char
-                                    if (componentType == "Icon" && mappedKey == "text") {
-                                        updatedProps[mappedKey] = A2UIComponentMapper.resolveIconNameToChar(resolved.toString())
-                                    } else {
-                                        updatedProps[mappedKey] = resolved
-                                    }
-                                }
+                                updatedProps[mappedKey] = if (componentType == "Icon" && mappedKey == "text") {
+                                    A2UIComponentMapper.resolveIconNameToChar(resolved?.toString().orEmpty())
+                                } else if (mappedKey == "text") resolved?.toString().orEmpty() else resolved
                             }
                             is A2UIValue.IconPathBinding -> {
                                 // Data-bound Icon name in image mode: resolve the underlying
@@ -862,9 +1017,10 @@ internal class A2UIComponentProjection(
         val checksAffectedIds = impact.checks
 
         for (compId in checksAffectedIds) {
-            val originalDef = idToOriginalDef[compId] ?: continue
+            val originalDef = idToOriginalDef[getOriginalComponentId(compId)] ?: continue
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
+            if (requiresLivePlan(compId, componentType, originalDef)) continue
             val viewName = resolveViewName(componentType, compId)
 
             // PR-5: see note above — only .errorMessage is consumed here.

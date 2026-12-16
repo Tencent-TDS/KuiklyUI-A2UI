@@ -316,12 +316,37 @@ export function notifyA2UICustomViewSizeChanged(
   width: number,
   height: number
 ): void {
-  const pagerId = view.getInstanceId();
-  const nativeRef = view.getViewTag();
+  const pagerId: string = view.getInstanceId();
+  const nativeRef: number = view.getViewTag();
   if (pagerId.length === 0 || nativeRef <= 0) {
     return;
   }
   a2uiNativeManager.notifyCustomViewResizeInKmp(pagerId, nativeRef, width, height);
+}
+
+export const A2UI_BINDING_TOKENS_PROP: string = '__a2uiBindingTokens';
+
+/** Read and cache the token received by setProp for the corresponding user interaction. */
+export function getA2UICustomPropertyBindingToken(tokensJson: string, property: string): string | undefined {
+  try {
+    const tokens: Record<string, string> = JSON.parse(tokensJson) as Record<string, string>;
+    const token: string = tokens[property];
+    return typeof token === 'string' && token.length > 0 ? token : undefined;
+  } catch (_) {
+    return undefined;
+  }
+}
+
+/** valueJson is one standard JSON value. Never call this from programmatic setProp. */
+export function notifyA2UICustomPropertyChanged(
+  view: KuiklyRenderBaseView,
+  property: string,
+  valueJson: string,
+  token: string
+): boolean {
+  return a2uiNativeManager.notifyCustomPropertyChangedInKmp(
+    view.getInstanceId(), view.getViewTag(), property, valueJson, token
+  );
 }
 
 // endregion
@@ -464,11 +489,13 @@ export function registerA2UICatalogRenderView(
   catalogId: string,
   componentType: string,
   creator: KRRenderViewExportCreator,
-  measurer?: A2UICustomViewMeasurer
+  measurer?: A2UICustomViewMeasurer,
+  writableProperties: Record<string, string> = {}
 ): string {
   const viewName = catalogA2UIRenderViewName(catalogId, componentType);
   registerA2UICustomRenderView(viewName, creator, measurer);
-  const binding = JSON.stringify({ catalogId: catalogId, componentType: componentType, viewName: viewName });
+  const binding = JSON.stringify({ catalogId: catalogId, componentType: componentType, viewName: viewName,
+    writableProperties: writableProperties });
   a2uiCatalogViewBindings.set(customFunctionKey(componentType, catalogId), binding);
   a2uiNativeManager.registerCatalogViewInKmp(binding);
   for (const controller of a2uiLiveControllers) controller.dispatchCatalogEvent(A2UIEvent.REGISTER_CATALOG_VIEW, binding);

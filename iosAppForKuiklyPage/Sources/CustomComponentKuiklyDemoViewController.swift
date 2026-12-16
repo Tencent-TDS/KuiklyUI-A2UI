@@ -60,11 +60,11 @@ final class CustomComponentKuiklyDemoViewController: UIViewController,
                 color: UIColor(red: 0.91, green: 0.12, blue: 0.39, alpha: 1.0)
             )
         ]),
-        ComponentSection(title: "简单自定义组件", entries: [
+        ComponentSection(title: "双向绑定自定义组件", entries: [
             ComponentInfo(
                 dir: "02_my_view",
-                name: "MyA2UIView → UILabel",
-                description: "最简单的自定义组件，支持 text 和 textColor 属性。演示自定义属性处理。",
+                name: "MyA2UIView → 双向绑定面板",
+                description: "保留文字样式展示，体验 A2UI 1.0 五种类型的双向编辑、同源预览与只读镜像。",
                 icon: "🏷️",
                 color: UIColor(red: 0.38, green: 0.0, blue: 0.93, alpha: 1.0)
             )
@@ -105,7 +105,8 @@ final class CustomComponentKuiklyDemoViewController: UIViewController,
             creator: { MyA2UIView() },
             measurer: { constraintWidth, _ in
                 A2UISurfaceView.A2UICustomViewSize(width: constraintWidth, height: 200)
-            }
+            },
+            writableProperties: MyA2UIView.writableProperties
         )
         print("✅ [CustomComponentKuikly] All custom components registered: A2UIWeb, MyA2UIView")
     }
@@ -134,7 +135,7 @@ final class CustomComponentKuiklyDemoViewController: UIViewController,
 
         let headerView = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 70))
         let headerLabel = UILabel()
-        headerLabel.text = "✅ 已注册 2 个自定义组件（宿主：Kuikly Page）\nA2UIWeb (WKWebView), MyA2UIView (UILabel)"
+        headerLabel.text = "✅ 已注册 2 个自定义组件（宿主：Kuikly Page）\nA2UIWeb (WKWebView), MyA2UIView (双向绑定面板)"
         headerLabel.font = .systemFont(ofSize: 12)
         headerLabel.textColor = .secondaryLabel
         headerLabel.numberOfLines = 0

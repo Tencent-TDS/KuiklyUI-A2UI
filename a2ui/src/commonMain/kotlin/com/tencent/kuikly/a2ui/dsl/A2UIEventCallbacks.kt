@@ -16,6 +16,8 @@
 package com.tencent.kuikly.a2ui.dsl
 
 internal class A2UIEventCallbacks {
+    var onCustomPropertyChanged: ((Int, String, Any?, String) -> Unit)? = null
+
     /** Callback for two-way binding: slider value changed (tag, dataKey, newValue) */
     var onSliderValueChanged: ((Int, String, Float) -> Unit)? = null
 

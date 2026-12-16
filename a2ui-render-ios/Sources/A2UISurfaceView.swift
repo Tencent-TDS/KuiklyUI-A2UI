@@ -370,6 +370,53 @@ internal enum A2UICatalogRegistryBridge {
     }
 }
 
+@objc protocol A2UICustomPropertyBridgeProtocol {
+    @objc(notifyPagerId:nativeRef:property:valueJson:token:)
+    func notify(pagerId: String, nativeRef: Int32, property: String, valueJson: String, token: String)
+}
+
+/// Native custom views cache tokens from setProp and report user changes only.
+/// Programmatic setProp must never invoke this helper; Kotlin owns the model path.
+@objc(A2UICustomPropertyBinding)
+public final class A2UICustomPropertyBinding: NSObject {
+    public static let bindingTokensProp = "__a2uiBindingTokens"
+
+    @objc public static func bindingToken(tokensJson: String, property: String) -> String? {
+        guard let data = tokensJson.data(using: .utf8),
+              let tokens = (try? JSONSerialization.jsonObject(with: data)) as? [String: String],
+              let token = tokens[property], !token.isEmpty else { return nil }
+        return token
+    }
+
+    /// valueJson is one standard JSON value, including scalar values and null.
+    /// Supports standalone and embedded hosts; dispatch is always on Kuikly's context queue.
+    @discardableResult
+    @objc public static func notify(
+        pagerId: String,
+        nativeRef: Int32,
+        property: String,
+        valueJson: String,
+        token: String
+    ) -> Bool {
+        guard !pagerId.isEmpty, nativeRef > 0, !property.isEmpty, !token.isEmpty,
+              let data = valueJson.data(using: .utf8),
+              let value = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
+              let normalized = try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]),
+              let json = String(data: normalized, encoding: .utf8) else { return false }
+        A2UIRenderHelper.perform(onContextQueue: {
+            guard let bridge = A2UIFrameworkClassResolver.resolveSharedSingleton(
+                objCName: "A2UICustomPropertyBridge", frameworkName: A2UISurfaceView.frameworkName,
+                as: A2UICustomPropertyBridgeProtocol.self
+            ) else {
+                NSLog("[A2UI] A2UICustomPropertyBridge is not linked")
+                return
+            }
+            bridge.notify(pagerId: pagerId, nativeRef: nativeRef, property: property, valueJson: json, token: token)
+        })
+        return true
+    }
+}
+
 @objc protocol A2UINativeRpcBridgeProtocol {
     @objc(invokeInstanceId:surfaceId:name:argsJson:timeoutMs:onComplete:)
     optional func invoke(instanceId: String, surfaceId: String, name: String,
@@ -1042,11 +1089,12 @@ public class A2UISurfaceView: UIView {
         catalogId: String,
         componentType: String,
         creator: @escaping RenderViewCreator,
-        measurer: A2UICustomViewMeasurer? = nil
+        measurer: A2UICustomViewMeasurer? = nil,
+        writableProperties: [String: String] = [:]
     ) -> String {
         let viewName = catalogRenderViewName(catalogId: catalogId, componentType: componentType)
         registerCustomRenderView(viewName: viewName, creator: creator, measurer: measurer)
-        let data = try! JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "componentType": componentType, "viewName": viewName])
+        let data = try! JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "componentType": componentType, "viewName": viewName, "writableProperties": writableProperties])
         let binding = String(data: data, encoding: .utf8)!
         viewCreatorsLock.lock()
         catalogViewBindings[FunctionKey(catalogId: catalogId, name: componentType)] = binding

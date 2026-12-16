@@ -103,6 +103,32 @@ internal fun A2UIComponentProjection.templateInputSnapshot(templateId: String): 
     return A2UIJsonValue.buildJsonString(listOf(definitions, rootPaths.associateWith { model.read(it.removePrefix("/")) }))
 }
 
+internal fun A2UIComponentProjection.preserveEditedTemplateSnapshot(instanceId: String, path: String) {
+    val changedPath = A2UIDataPath.resolveScopedPath(path)
+    for (binding in childListBindings.values) {
+        val listPath = A2UIDataPath.resolveScopedPath(binding.dataPath)
+        if (changedPath == listPath || listPath.startsWith("$changedPath/")) continue
+        var structural = false
+        for (id in binding.generatedInstanceIds) {
+            val definition = idToOriginalDef[getOriginalComponentId(id)] ?: continue
+            val nested = getInlineChildListBinding(definition) ?: continue
+            val nestedPath = A2UIDataPath.resolveScopedPath(nested.first, instanceScopePath[id].orEmpty())
+            if (changedPath == nestedPath || nestedPath.startsWith("$changedPath/") ||
+                changedPath.startsWith("$nestedPath/") && !changedPath.removePrefix("$nestedPath/").contains('/')) {
+                structural = true
+                break
+            }
+        }
+        if (structural) continue
+        for ((index, ids) in binding.lastInstancesByIndex) {
+            if (instanceId !in ids) continue
+            val itemPath = "$listPath/$index"
+            if (changedPath.startsWith("$itemPath/")) binding.lastItemSnapshots[index] = model.read(itemPath)
+        }
+        binding.templateInputSnapshot = templateInputSnapshot(binding.templateId)
+    }
+}
+
 internal fun A2UIComponentProjection.isInClosedModalContent(componentId: String): Boolean {
         if (componentId !in modalDeferredIds) return false
         val tag = idToTag[componentId] ?: return true
@@ -138,10 +164,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
             }
 
             val dataKey = binding.dataPath.removePrefix("/")
-            val arrayData = resolveNestedDataPath(dataKey)
-            if (arrayData !is List<*>) {
-                continue
-            }
+            val arrayData = (resolveNestedDataPath(dataKey) as? List<*>) ?: emptyList<Any?>()
 
             val parentTag = idToTag[parentId]
             if (parentTag == null) {
@@ -191,7 +214,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
 
             val oldInstancesByIndex = binding.lastInstancesByIndex.toMap()
             val oldSnapshots = binding.lastItemSnapshots.toMap()
-            val oldCount = oldSnapshots.size
+            val oldCount = (oldInstancesByIndex.keys.maxOrNull() ?: -1) + 1
 
             val newInstancesByIndex = mutableMapOf<Int, MutableList<String>>()
             val newSnapshots = mutableMapOf<Int, Any?>()
@@ -200,7 +223,14 @@ internal fun A2UIComponentProjection.expandChildListBindings(
             binding.generatedInstanceIds.clear()
 
             for ((index, item) in arrayData.withIndex()) {
-                if (item !is Map<*, *>) continue
+                if (item !is Map<*, *>) {
+                    val rootId = "${binding.templateId}__$index"
+                    idToTag[rootId]?.let { tag ->
+                        messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag, parentTag = parentTag))
+                        removeInstanceTree(rootId, surfaceId, parentTag, messages)
+                    }
+                    continue
+                }
                 @Suppress("UNCHECKED_CAST")
                 val itemData = item as Map<String, Any?>
                 val oldItem = oldSnapshots[index]
@@ -480,6 +510,7 @@ internal fun A2UIComponentProjection.instantiateSubtree(
     }
 
 internal fun A2UIComponentProjection.getOriginalComponentId(instanceId: String): String {
+        if (instanceId in idToOriginalDef && instanceId !in instanceScopePath) return instanceId
         val separatorIndex = instanceId.lastIndexOf("__")
         return if (separatorIndex > 0) {
             instanceId.substring(0, separatorIndex)
@@ -539,9 +570,19 @@ internal fun A2UIComponentProjection.isParentRow(instanceId: String): Boolean {
      * Remove all generated instances in a template instance tree.
      */
 internal fun A2UIComponentProjection.removeInstanceTree(instanceId: String, surfaceId: String, parentTag: Int, messages: MutableList<A2UIMessage>) {
-        // Clean up scope path and tag mappings
-        instanceScopePath.remove(instanceId)
-        idToTag.remove(instanceId)
+        val marker = instanceId.lastIndexOf("__")
+        val indexPath = if (marker >= 0) instanceId.substring(marker + 2) else null
+        val ownedIds = childListBindings.values.firstOrNull { instanceId in it.lastInstancesByIndex.values.flatten() }
+            ?.lastInstancesByIndex?.values?.flatten() ?: instanceScopePath.keys.toList()
+        val removedIds = if (indexPath == null) listOf(instanceId) else ownedIds.filter { id ->
+            val suffix = id.substringAfterLast("__", "")
+            suffix == indexPath || suffix.startsWith("${indexPath}_")
+        }
+        for (removedId in removedIds) {
+            idToTag[removedId]?.let { releaseInstance(removedId, it) }
+            instanceScopePath.remove(removedId)
+            idToTag.remove(removedId)
+        }
     }
 
     /**

@@ -43,7 +43,7 @@
 
 `createSurface` 隐式创建不可修改的 Surface 容器，child 固定为 root；业务树不得下发 `component: "Surface"`。上例中 Column/Text 使用 surface 默认 basic 目录，自定义组件使用自己的覆盖，不混淆目录身份。
 
-现有 [`custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json) 仅声明 `A2UIWeb` 与 `MyA2UIView`。`source` / `text` 是静态字符串，不应在未修改契约时用动态对象替代。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
+现有 [`custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json) 仅声明 `A2UIWeb` 与 `MyA2UIView`。`source` / `text` 引用官方 `DynamicString`，允许字面字符串、`{"@path":"…"}` 或 `@call`。动态展示不自动授予用户写回权限；输入属性还需要原生精确注册的 `writableProperties`。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
 
 组件通用字段使用 `@accessibility` / `@metadata` / `@catalogId`。accessibility 只含 `label`、`description`、`live`、`hidden`，metadata 扩展放在 `extensions` 中；只有 catalog 声明为 Checkable 的组件支持 `@checks`，规则必须有 `condition`。详见 [1.0 报文指南](A2UI_V10_MIGRATION.md)。
 
@@ -57,6 +57,31 @@
 - 若内容异步改变尺寸，通过可信 native resize 通道通知二次布局。
 
 契约合法性由服务端生成与离线验证保证，不在客户端动态加载 schema。WebView 的地址、安全配置与业务访问权限仍由宿主独立检查，不因组件已注册而信任服务端任意 URL。
+
+## MyA2UIView 原生绑定实验室
+
+在正式 demo 的“自定义组件 → MyA2UIView”中打开以下案例：
+
+- `1_my_view.json`：原有文本展示，`mode` 默认 `display`，保留 200 逻辑像素的默认测量。
+- `2_typed_binding.json`：原生编辑面板、只读模型镜像、共享路径的基础 TextField / CheckBox。文本与开关即时提交，数字和 JSON 通过应用按钮提交；标签支持多选和空数组。修改基础组件也会更新原生面板。
+- `3_scoped_binding.json`：两个模板实例使用相对属性路径，标题使用共享绝对路径；函数结果和标准 Button checks 随本行数据更新，点击提交才产生显式 action。
+
+| 属性 | 官方动态类型 | 原生交互 |
+| --- | --- | --- |
+| `text` | DynamicString | 文本输入 |
+| `count` | DynamicNumber | 有限数字输入与步进 |
+| `enabled` | DynamicBoolean | 开关；不是禁用属性 |
+| `labels` | DynamicStringList | Kotlin / Native / A2UI 多选 |
+| `payload` | DynamicValue | JSON 编辑器，支持对象、数组、字符串、数字、布尔；null 删除绑定条目 |
+| `title` / `textPreview` | DynamicString | 只读标题与同源预览，展示路径或函数求值 |
+
+`mode` 为 `display` / `editor` / `mirror`。Catalog 已声明可选 `height`，编辑面板和镜像分别使用 560 / 300 逻辑像素，内容在原生滚动区内展示。只读镜像不发送用户修改；字面量和函数结果没有可写模型路径。
+
+五个可交互属性由精确原生注册的 `writableProperties` 授权。客户端内部 `__a2uiBindingPagerId`、`__a2uiBindingNativeRef`、`__a2uiBindingTokens`、`__a2uiPropertyValueTypes` 只用于宿主身份、真实原生引用、绑定代次和属性传输类型，不能出现在 A2UI 协议消息里。类型标记按增量合并，原生缓存原始属性值并在类型改变时重新解码，确保 JSON 字符串 `"true"` 与布尔 `true` 即使共用同一原生字符串也不混淆。
+
+两个新案例使用标准 `sendDataModel: true`。这允许宿主维护当前模型快照，不意味着每次原生输入都自动发送网络请求。
+
+验证：新 Catalog 和两个消息案例通过官方 1.0 schema；68 项绑定/资源专项通过；Android 真机已验证五类型原生输入、跨组件镜像、JSON 类型切换、非法 JSON 不提交、null 删除和模型反向更新。两份 Android demo 与 iOS KuiklyPage demo 构建通过。补充核对已移除 iOS 对当前 SDK 不存在的 hrv_viewTag getter 的依赖，改用 Kotlin 同源注入的 pagerId/nativeRef；身份、示例和原生回放专项 33 项通过，并再次完成 iOS App 构建，但尚未完成 iOS 用户交互端到端验收。HarmonyOS KuiklyPage 面板已实现，最终构建剩余 25 项旧 renderer/宿主依赖与类型错误，新增 MyA2UIView 注册和面板区域未报独立错误，尚未完成端到端验证；runtime-only NativePage/Test 宿主尚未接通该属性回调。
 
 ## 平台精确注册
 

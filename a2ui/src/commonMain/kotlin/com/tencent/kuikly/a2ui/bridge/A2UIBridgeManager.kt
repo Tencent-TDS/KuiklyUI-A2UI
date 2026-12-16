@@ -264,13 +264,31 @@ object A2UIBridgeManager {
             A2UIKotlinMethod.REGISTER_CATALOG_VIEW -> {
                 val binding = arg1 as? String ?: return
                 val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(binding)
+                val writable = (com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(binding) as? Map<*, *>)
+                    ?.get("writableProperties") as? Map<*, *>
+                val properties = writable.orEmpty().entries.associate { (key, value) ->
+                    require(key is String && value is String) { "Invalid writable property descriptor" }
+                    key to value
+                }
                 A2UICustomViewRegistry.registerCatalog(
-                    json.optString("catalogId"), json.optString("componentType"), json.optString("viewName"),
+                    json.optString("catalogId"), json.optString("componentType"), json.optString("viewName"), properties,
                 )
             }
             A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW -> {
                 val json = com.tencent.kuikly.core.nvi.serialization.json.JSONObject(arg1 as? String ?: return)
                 A2UICustomViewRegistry.unregisterCatalog(json.optString("catalogId"), json.optString("componentType"))
+            }
+            A2UIKotlinMethod.CUSTOM_PROPERTY_CHANGED -> {
+                val pagerId = arg0 as? String ?: return
+                val json = arg1 as? String ?: return
+                val packet = runCatching { com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(json) as? Map<*, *> }.getOrNull() ?: return
+                val reference = packet["nativeRef"] as? Number ?: return
+                val nativeRef = reference.toInt()
+                if (nativeRef <= 0 || reference.toDouble() != nativeRef.toDouble() || !packet.containsKey("value")) return
+                val property = packet["property"] as? String ?: return
+                val token = packet["token"] as? String ?: return
+                com.tencent.kuikly.a2ui.views.A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef)
+                    ?.handleNativePropertyChanged(property, packet["value"], token)
             }
         }
     }
@@ -454,6 +472,14 @@ object A2UIBridgeManager {
         val view = com.tencent.kuikly.a2ui.views
             .A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef) ?: return
         view.handleNativeResize(newWidth, newHeight)
+    }
+
+    fun notifyCustomPropertyChanged(pagerId: String, nativeRef: Int, property: String, valueJson: String, token: String) {
+        if (nativeRef <= 0 || property.isEmpty() || token.isEmpty()) return
+        val parsed = runCatching { com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(valueJson) }
+        if (parsed.isFailure) return
+        com.tencent.kuikly.a2ui.views.A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef)
+            ?.handleNativePropertyChanged(property, parsed.getOrNull(), token)
     }
 
     // region Private Methods

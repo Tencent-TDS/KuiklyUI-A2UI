@@ -27,18 +27,18 @@ internal class A2UIReactiveEngine {
     private val checkReads = mutableMapOf<String, MutableSet<String>>()
     private val rules = mutableMapOf<String, List<Map<String, Any?>>>()
 
-    fun functionDependents(key: String): Set<String> = functionReads[key]?.toSet() ?: emptySet()
-    fun pathDependents(key: String): Set<String> = pathReads[key]?.toSet() ?: emptySet()
-    fun checksDependents(key: String): Set<String> = checkReads[key]?.toSet() ?: emptySet()
+    fun functionDependents(key: String): Set<String> = functionReads[A2UIDataPath.resolveScopedPath(key)]?.toSet() ?: emptySet()
+    fun pathDependents(key: String): Set<String> = pathReads[A2UIDataPath.resolveScopedPath(key)]?.toSet() ?: emptySet()
+    fun checksDependents(key: String): Set<String> = checkReads[A2UIDataPath.resolveScopedPath(key)]?.toSet() ?: emptySet()
     fun hasChecks(id: String): Boolean = rules.containsKey(id)
     fun checksFor(id: String): List<Map<String, Any?>> = rules[id] ?: emptyList()
 
     fun registerPath(id: String, key: String) {
-        pathReads.getOrPut(key) { mutableSetOf() }.add(id)
+        pathReads.getOrPut(A2UIDataPath.resolveScopedPath(key)) { mutableSetOf() }.add(id)
     }
 
     fun registerFunction(id: String, key: String) {
-        functionReads.getOrPut(key) { mutableSetOf() }.add(id)
+        functionReads.getOrPut(A2UIDataPath.resolveScopedPath(key)) { mutableSetOf() }.add(id)
     }
 
     fun registerChecks(id: String, checks: List<*>, paths: Set<String>) {
@@ -49,7 +49,7 @@ internal class A2UIReactiveEngine {
         if (validRules.isEmpty()) return
         rules[id] = validRules
         for (path in paths) {
-            checkReads.getOrPut(path.removePrefix("/")) { mutableSetOf() }.add(id)
+            checkReads.getOrPut(A2UIDataPath.resolveScopedPath(path)) { mutableSetOf() }.add(id)
         }
     }
 
@@ -61,20 +61,19 @@ internal class A2UIReactiveEngine {
         val affected = linkedSetOf<String>()
         val checked = linkedSetOf<String>()
         for (key in change.paths) {
-            val root = A2UIDataPath.getRootDataKey(key)
-            val lookups = if (change.origin == A2UIUpdateOrigin.CHOICE) linkedSetOf(root)
-                else linkedSetOf(key, root)
-            for (lookup in lookups) {
-                affected.addAll(functionDependents(lookup))
-                affected.addAll(pathDependents(lookup).filterNot {
-                    it.startsWith("__childlist__") || it in excludedPathComponents
-                })
+            val changed = A2UIDataPath.resolveScopedPath(key)
+            fun overlaps(read: String): Boolean {
+                val path = A2UIDataPath.resolveScopedPath(read)
+                return changed == "/" || path == "/" || path == changed ||
+                    path.startsWith("$changed/") || changed.startsWith("$path/")
             }
-            if (change.origin != A2UIUpdateOrigin.CHOICE) checked.addAll(checksDependents(key))
+            functionReads.filterKeys(::overlaps).values.forEach { affected.addAll(it) }
+            pathReads.filterKeys(::overlaps).values.forEach { ids ->
+                affected.addAll(ids.filterNot { it.startsWith("__childlist__") || it in excludedPathComponents })
+            }
+            checkReads.filterKeys(::overlaps).values.forEach { checked.addAll(it) }
         }
-        if (change.origin != A2UIUpdateOrigin.CHOICE) {
-            checked.addAll(affected.filter(::hasChecks))
-        }
+        checked.addAll(affected.filter(::hasChecks))
         return A2UIImpactSet(affected, checked)
     }
 
@@ -83,10 +82,14 @@ internal class A2UIReactiveEngine {
         pathReads.values.forEach { it.remove(id) }
         checkReads.values.forEach { it.remove(id) }
         rules.remove(id)
+        functionReads.keys.filter { functionReads[it].isNullOrEmpty() }.forEach(functionReads::remove)
+        pathReads.keys.filter { pathReads[it].isNullOrEmpty() }.forEach(pathReads::remove)
+        checkReads.keys.filter { checkReads[it].isNullOrEmpty() }.forEach(checkReads::remove)
     }
 
-    /** Keep the legacy reset scope during structural migration. */
     fun reset() {
+        functionReads.clear()
+        pathReads.clear()
         rules.clear()
         checkReads.clear()
     }

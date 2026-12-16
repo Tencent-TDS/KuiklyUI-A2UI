@@ -285,6 +285,51 @@ public fun a2uiNotifyCustomViewResize(
     })
 }
 
+/** NAPI producer; model writes always run on the owning Kuikly Context Thread. */
+@OptIn(ExperimentalForeignApi::class)
+public fun a2uiNotifyCustomPropertyChanged(
+    pagerId: String,
+    nativeRef: Int,
+    property: String,
+    valueJson: String,
+    token: String
+) {
+    if (pagerId.isEmpty() || nativeRef <= 0 || property.isEmpty() || token.isEmpty() || valueJson.isBlank()) return
+    val contextPagerId = A2UIBridgeManager.getHostPagerIdForDsl(pagerId) ?: pagerId
+    A2UICustomPropertyRelay.enqueue(contextPagerId, pagerId, nativeRef, property, valueJson, token)
+    com_tencent_kuikly_ScheduleContextTask(contextPagerId, staticCFunction { pagerIdBytes: CPointer<ByteVar>? ->
+        val id = pagerIdBytes?.toKString() ?: return@staticCFunction
+        A2UICustomPropertyRelay.drainAndDispatch(id)
+    })
+}
+
+private object A2UICustomPropertyRelay : SynchronizedObject() {
+    private data class Entry(
+        val pagerId: String,
+        val nativeRef: Int,
+        val property: String,
+        val valueJson: String,
+        val token: String
+    )
+
+    private val queues = mutableMapOf<String, MutableList<Entry>>()
+
+    fun enqueue(contextPagerId: String, pagerId: String, nativeRef: Int, property: String, valueJson: String, token: String) {
+        synchronized(this) {
+            queues.getOrPut(contextPagerId) { mutableListOf() }.add(Entry(pagerId, nativeRef, property, valueJson, token))
+        }
+    }
+
+    fun drainAndDispatch(contextPagerId: String) {
+        val entries = synchronized(this) { queues.remove(contextPagerId)?.toList() ?: emptyList() }
+        for (entry in entries) {
+            A2UIBridgeManager.notifyCustomPropertyChanged(
+                entry.pagerId, entry.nativeRef, entry.property, entry.valueJson, entry.token
+            )
+        }
+    }
+}
+
 /**
  * Companion relay for [a2uiNotifyCustomViewResize]. Same contract as
  * [A2UIPickerResultRelay]: the ArkTS main thread enqueues, the Kuikly
