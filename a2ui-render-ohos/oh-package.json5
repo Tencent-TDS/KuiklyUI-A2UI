@@ -24,5 +24,7 @@
     // rewrites this field to `"file:../core-render-ohos"` so DevEco
     // picks up the local Kuikly checkout mirror instead.
     "@kuikly-open/render": "2.30.0"
+    // 流水线发布 Internal 版本时替换为如下依赖
+    // "@kuikly/render": "2.30.0-fix2-beta"
   }
 }
