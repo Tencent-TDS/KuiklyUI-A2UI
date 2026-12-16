@@ -17,7 +17,7 @@
           "const": "A2UIWeb"
         },
         "source": {
-          "type": "string",
+          "$ref": "common_types.json#/$defs/DynamicString",
           "format": "uri",
           "description": "The URL of the web page to load and display in the WebView."
         }
@@ -38,7 +38,7 @@
           "const": "MyA2UIView"
         },
         "text": {
-          "type": "string",
+          "$ref": "common_types.json#/$defs/DynamicString",
           "description": "The text content to display in the custom view."
         },
         "styles": {

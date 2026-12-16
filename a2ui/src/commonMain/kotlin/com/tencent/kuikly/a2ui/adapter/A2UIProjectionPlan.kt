@@ -19,6 +19,10 @@ import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 
 internal data class A2UICheckRegistration(val rules: List<Map<String, Any?>>, val paths: Set<String>)
+internal data class A2UICustomPropertyRegistration(
+    val instanceId: String,
+    val specs: Map<String, A2UICustomPropertyBindingSpec>,
+)
 
 internal data class A2UIProjectionPlan(
     val props: Map<String, Any?>,
@@ -29,6 +33,8 @@ internal data class A2UIProjectionPlan(
     val disabledActions: Map<Int, Boolean>,
     val checks: Map<String, A2UICheckRegistration>,
     val initialValues: Map<String, Any?>,
+    val customBindings: Map<Int, A2UICustomPropertyRegistration> = emptyMap(),
+    val dependencyOwners: Set<String> = emptySet(),
 )
 
 internal class A2UIProjectionDraft {
@@ -39,11 +45,14 @@ internal class A2UIProjectionDraft {
     val disabledActions = linkedMapOf<Int, Boolean>()
     val checks = linkedMapOf<String, A2UICheckRegistration>()
     val initialValues = linkedMapOf<String, Any?>()
+    val customBindings = linkedMapOf<Int, A2UICustomPropertyRegistration>()
+    val dependencyOwners = linkedSetOf<String>()
 
     fun finish(props: Map<String, Any?>) = A2UIProjectionPlan(
         props.toMap(), pathDependencies.mapValues { it.value.toSet() },
         functionDependencies.mapValues { it.value.toSet() }, definitions.toMap(),
         actions.toMap(), disabledActions.toMap(), checks.toMap(), initialValues.toMap(),
+        customBindings.toMap(), dependencyOwners.toSet(),
     )
 }
 
@@ -59,27 +68,61 @@ internal fun A2UIComponentProjection.planProperties(
     val draft = A2UIProjectionDraft()
     pendingProperties = draft
     try {
-        val props = when {
-            item != null && instanceId != null -> computeScopedProperties(componentType, definition, instanceId, item, scopePath)
-            kuikly -> computeKuiklyProperties(componentType, definition)
-            else -> computeProperties(componentType, definition)
+        return withEvaluationScope(instanceId, item, scopePath) {
+            val props = when {
+                item != null && instanceId != null -> computeScopedProperties(componentType, definition, instanceId, item, scopePath)
+                kuikly -> computeKuiklyProperties(componentType, definition)
+                else -> computeProperties(componentType, definition)
+            }.toMutableMap()
+            val componentId = definition["id"] as? String
+            val renderedId = instanceId ?: componentId
+            val tag = renderedId?.let { idToTag[it] }
+            if (item != null && instanceId != null) {
+                readChecksKey(definition)?.let { checks ->
+                    registerChecks(instanceId, checks)
+                    val errorMessage = evaluateChecksForComponent(instanceId).errorMessage
+                    props["__checkError"] = errorMessage
+                    if (componentType == "Button") {
+                        val disabled = errorMessage != null
+                        if (tag != null) planDisabled(tag, disabled)
+                        props["__disabled"] = disabled
+                        props["touchEnable"] = if (disabled) 0 else 1
+                        props["opacity"] = buttonOpacity(definition, disabled, instanceId)
+                    }
+                }
+            }
+            if (renderedId != null) draft.dependencyOwners.add(renderedId)
+            if (tag != null && componentId != null) {
+                draft.actions[tag] = A2UIActionRegistration(
+                    definition["action"], componentId, scopePath,
+                    if (item != null) currentTemplateIndex else null,
+                )
+                val catalogId = resolveComponentCatalogId(definition)
+                if (catalogId != null && com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+                        .usesNativeCustomView(catalogId, componentType)) {
+                    val writable = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.writableProperties(catalogId, componentType)
+                    val specs = linkedMapOf<String, A2UICustomPropertyBindingSpec>()
+                    for ((property, type) in writable) {
+                        val expression = definition[property]
+                        val path = when (expression) {
+                            is Map<*, *> -> readPathKey(expression)
+                            is A2UIValue.PathBinding -> expression.path
+                            else -> null
+                        } ?: continue
+                        specs[property] = A2UICustomPropertyBindingSpec(A2UIDataPath.resolveScopedPath(path, scopePath), type)
+                    }
+                    draft.customBindings[tag] = A2UICustomPropertyRegistration(checkNotNull(renderedId), specs)
+                }
+            }
+            draft.finish(props)
         }
-        val componentId = definition["id"] as? String
-        val renderedId = instanceId ?: componentId
-        val tag = renderedId?.let { idToTag[it] }
-        if (tag != null && componentId != null) {
-            draft.actions[tag] = A2UIActionRegistration(
-                definition["action"], componentId, scopePath,
-                if (item != null) currentTemplateIndex else null,
-            )
-        }
-        return draft.finish(props)
     } finally {
         pendingProperties = previous
     }
 }
 
 internal fun A2UIComponentProjection.commitProperties(plan: A2UIProjectionPlan): Map<String, Any?> {
+    plan.dependencyOwners.forEach(reactive::release)
     plan.pathDependencies.forEach { (id, paths) -> paths.forEach { reactive.registerPath(id, it) } }
     plan.functionDependencies.forEach { (id, paths) -> paths.forEach { reactive.registerFunction(id, it) } }
     plan.definitions.forEach { (id, definition) -> model.rememberDefinition(id, definition) }
@@ -87,7 +130,12 @@ internal fun A2UIComponentProjection.commitProperties(plan: A2UIProjectionPlan):
     plan.disabledActions.forEach { (tag, disabled) -> interactions.setDisabled(tag, disabled) }
     plan.initialValues.forEach { (path, value) -> model.write(path, value, A2UIUpdateOrigin.BINDING) }
     plan.checks.forEach { (id, registration) -> reactive.registerChecks(id, registration.rules, registration.paths) }
-    return plan.props
+    val previouslyBoundTags = plan.customBindings.keys.filterTo(mutableSetOf()) { customBindings.tokens(it).isNotEmpty() }
+    plan.customBindings.forEach { (tag, registration) -> customBindings.replace(tag, registration.instanceId, registration.specs) }
+    val tag = plan.customBindings.keys.singleOrNull() ?: return plan.props
+    val tokens = customBindings.tokens(tag)
+    return if (tokens.isEmpty() && tag !in previouslyBoundTags) plan.props
+        else plan.props + mapOf("__a2uiBindingTokens" to tokens)
 }
 
 internal fun A2UIComponentProjection.planDefinition(id: String, definition: Map<String, Any?>) {
@@ -331,9 +379,12 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
 }
 
 internal fun A2UIComponentProjection.commitBatch(batch: A2UIProjectionBatch): List<A2UIMessage> {
+    val renewedTokens = releaseDetachedInstances(batch.messages)
     val messages = batch.messages.map { message ->
         if (message.type == A2UIMessageType.CREATE_COMPONENT || message.type == A2UIMessageType.UPDATE_COMPONENT) {
-            message.copy(props = message.props.orEmpty() + mapOf("__theme" to theme, "__themeRevision" to theme.revision))
+            val props = message.props.orEmpty() + mapOf("__theme" to theme, "__themeRevision" to theme.revision)
+            val tokens = renewedTokens[message.tag]
+            message.copy(props = if (tokens == null) props else props + mapOf("__a2uiBindingTokens" to tokens))
         } else message
     }
     materialization.commit(A2UIProjectionBatch(messages))

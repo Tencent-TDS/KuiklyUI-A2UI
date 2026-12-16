@@ -339,14 +339,26 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
      * to reach the native IKuiklyRenderViewExport.setProp() method.
      */
     private fun applyCustomComponentProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+        val custom = view as? com.tencent.kuikly.a2ui.views.A2UICustomComponentView
         val customProps = props.filter { (key, value) ->
-            value != null && !key.startsWith("__") && key !in COMMON_HANDLED_KEYS
+            !key.startsWith("__") && key !in COMMON_HANDLED_KEYS && (custom != null || value != null)
         }
-        if (customProps.isEmpty()) return
-        view.attr {
-            for ((key, value) in customProps) {
-                key with value.toString()
+        custom?.applyingProperties = true
+        try {
+            view.attr {
+                props["__a2uiBindingTokens"]?.let {
+                    "__a2uiBindingTokens" with com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.stringify(it)
+                }
+                for ((key, value) in customProps) {
+                    key with when (value) {
+                        null -> ""
+                        is String -> value
+                        else -> com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.stringify(value)
+                    }
+                }
             }
+        } finally {
+            custom?.applyingProperties = false
         }
     }
     /**

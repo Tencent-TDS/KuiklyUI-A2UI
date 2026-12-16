@@ -208,9 +208,17 @@ class A2UIApplierReplayTest {
     }
 
     private fun compare(scenario: (Execution, Recorder) -> Unit) {
+        fun normalizeJsonProperties(trace: List<String>) = trace.map { operation ->
+            if (!operation.contains("|customProp|")) operation else {
+                val fields = operation.split('|').toMutableList()
+                fields[3] = com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.stringify(
+                    com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(fields[3]))
+                fields.joinToString("|")
+            }
+        }
         for (embedded in listOf(false, true)) {
-            val before = replay(true, embedded, scenario)
-            val after = replay(false, embedded, scenario)
+            val before = normalizeJsonProperties(replay(true, embedded, scenario))
+            val after = normalizeJsonProperties(replay(false, embedded, scenario))
             assertTrue(before.any { it.startsWith("native:${NativeMethod.CREATE_RENDER_VIEW}:") })
             val firstDifference = (0 until minOf(before.size, after.size)).firstOrNull { before[it] != after[it] }
             assertEquals(before.size, after.size, "trace length, external root=$embedded; first difference=$firstDifference; before=${firstDifference?.let { before.drop(it).take(8) }}; after=${firstDifference?.let { after.drop(it).take(8) }}")

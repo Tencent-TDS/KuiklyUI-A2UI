@@ -96,19 +96,22 @@ class A2UIAdapterExtractionTest {
     }
 
     @Test
-    fun dataPathMaintainsExactKeyPrecedenceAndNullDeletion() {
+    fun dataPathPreservesLiteralKeysAndUsesJsonPointerForNestedValues() {
         val model = mutableMapOf<String, Any?>(
             "chart" to mutableMapOf("items" to mutableListOf(mutableMapOf("label" to "nested"))),
-            "chart.items[0].label" to "exact",
+            "chart.items[0].label" to "literal",
+            "chart/items/0/label" to "not a pointer target",
         )
-        assertEquals("exact", A2UIDataPath.resolveNestedDataPath(model, "chart.items[0].label"))
+        assertEquals("literal", A2UIDataPath.resolveNestedDataPath(model, "/chart.items[0].label"))
+        assertEquals("nested", A2UIDataPath.resolveNestedDataPath(model, "/chart/items/0/label"))
         model.remove("chart.items[0].label")
-        A2UIDataPath.setNestedDataPath(model, "chart/items/0/label", "updated")
-        assertEquals("updated", A2UIDataPath.resolveNestedDataPath(model, "chart.items[0].label"))
-        A2UIDataPath.setNestedDataPath(model, "chart/items/0/label", null)
-        assertNull(A2UIDataPath.resolveNestedDataPath(model, "chart.items[0].label"))
-        assertEquals("chart", A2UIDataPath.getRootDataKey("chart.items[0].label"))
-        assertEquals(listOf("a", "b", "[unclosed"), A2UIDataPath.parsePathSegments("a/b[unclosed"))
+        A2UIDataPath.setNestedDataPath(model, "/chart/items/0/label", "updated")
+        assertEquals("updated", A2UIDataPath.resolveNestedDataPath(model, "/chart/items/0/label"))
+        assertNull(A2UIDataPath.resolveNestedDataPath(model, "/chart.items[0].label"))
+        A2UIDataPath.setNestedDataPath(model, "/chart/items/0/label", null)
+        assertNull(A2UIDataPath.resolveNestedDataPath(model, "/chart/items/0/label"))
+        assertEquals("chart.items[0].label", A2UIDataPath.getRootDataKey("/chart.items[0].label"))
+        assertEquals(listOf("a", "b[unclosed"), A2UIDataPath.parsePathSegments("/a/b[unclosed"))
     }
 
     @Test

@@ -43,7 +43,7 @@
 
 `createSurface` 隐式创建不可修改的 Surface 容器，child 固定为 root；业务树不得下发 `component: "Surface"`。上例中 Column/Text 使用 surface 默认 basic 目录，自定义组件使用自己的覆盖，不混淆目录身份。
 
-现有 [`custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json) 仅声明 `A2UIWeb` 与 `MyA2UIView`。`source` / `text` 是静态字符串，不应在未修改契约时用动态对象替代。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
+现有 [`custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json) 仅声明 `A2UIWeb` 与 `MyA2UIView`。`source` / `text` 引用官方 `DynamicString`，允许字面字符串、`{"@path":"…"}` 或 `@call`。动态展示不自动授予用户写回权限；输入属性还需要原生精确注册的 `writableProperties`。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
 
 组件通用字段使用 `@accessibility` / `@metadata` / `@catalogId`。accessibility 只含 `label`、`description`、`live`、`hidden`，metadata 扩展放在 `extensions` 中；只有 catalog 声明为 Checkable 的组件支持 `@checks`，规则必须有 `condition`。详见 [1.0 报文指南](A2UI_V10_MIGRATION.md)。
 

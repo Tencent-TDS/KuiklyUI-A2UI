@@ -122,6 +122,65 @@ object A2UIAndroidCustomViewRegistry {
 
     // region public API
 
+    const val BINDING_TOKENS_PROP = "__a2uiBindingTokens"
+
+    /** Read the token delivered by setProp; cache it with the corresponding user interaction. */
+    @JvmStatic
+    fun bindingToken(tokensJson: String, property: String): String? = try {
+        (org.json.JSONObject(tokensJson).opt(property) as? String)?.takeIf { it.isNotEmpty() }
+    } catch (_: org.json.JSONException) {
+        null
+    }
+
+    /**
+     * Report a user-originated change only, never from programmatic setProp.
+     * value accepts null, String, Boolean, finite Number, List and string-keyed Map.
+     * Both standalone and embedded hosts use the owning Kuikly pager id/nativeRef.
+     * Missing/stale tokens are rejected by Kotlin; native never chooses a model path.
+     */
+    @JvmStatic
+    fun notifyCustomPropertyChanged(
+        pagerId: String,
+        nativeRef: Int,
+        property: String,
+        value: Any?,
+        token: String
+    ): Boolean {
+        if (pagerId.isEmpty() || nativeRef <= 0 || property.isEmpty() || token.isEmpty()) return false
+        val payload = try {
+            org.json.JSONObject().put("nativeRef", nativeRef).put("property", property)
+                .put("value", jsonValue(value)).put("token", token).toString()
+        } catch (_: IllegalArgumentException) {
+            return false
+        } catch (_: org.json.JSONException) {
+            return false
+        }
+        com.tencent.kuikly.core.render.android.scheduler.KuiklyRenderCoreContextScheduler.scheduleTask {
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+                com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.CUSTOM_PROPERTY_CHANGED,
+                pagerId, payload, null
+            )
+        }
+        return true
+    }
+
+    private fun jsonValue(value: Any?): Any = when (value) {
+        null -> org.json.JSONObject.NULL
+        is String, is Boolean -> value
+        is Number -> {
+            require(value.toDouble().isFinite()) { "Custom property numbers must be finite" }
+            value
+        }
+        is List<*> -> org.json.JSONArray().also { array -> value.forEach { array.put(jsonValue(it)) } }
+        is Map<*, *> -> org.json.JSONObject().also { obj ->
+            value.forEach { (key, item) ->
+                require(key is String) { "Custom property object keys must be strings" }
+                obj.put(key, jsonValue(item))
+            }
+        }
+        else -> throw IllegalArgumentException("Custom property value is not a JSON value")
+    }
+
     /**
      * Register a custom render view **globally**. Existing hosts (both native-
      * page A2UISurfaceView and Kuikly-embedded A2UISurfaceDSLView) pick up the

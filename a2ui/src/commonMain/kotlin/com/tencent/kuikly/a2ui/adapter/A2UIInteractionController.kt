@@ -43,9 +43,15 @@ internal class A2UIInteractionState {
     fun setModalOpen(id: String, open: Boolean) {
         if (open) openModals.add(id) else openModals.remove(id)
     }
+    fun release(tag: Int) {
+        actions.remove(tag)
+        disabledActions.remove(tag)
+    }
     fun reset() {
         actions.clear()
         disabledActions.clear()
+        selectedTabs.clear()
+        openModals.clear()
     }
 }
 
@@ -111,7 +117,46 @@ internal class A2UIInteractionController(
 
     fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> {
         val change = model.write(key, value, A2UIUpdateOrigin.BINDING)
-        return commit(projection.refreshBindingValue(change))
+        val path = change.paths.firstOrNull().orEmpty()
+        val instances = projection.instanceScopePath.filterValues { path.startsWith("$it/") }.keys.toList()
+        if (instances.isEmpty()) projection.preserveEditedTemplateSnapshot("", path)
+        else instances.forEach { projection.preserveEditedTemplateSnapshot(it, path) }
+        return commit(projection.reconcileChildLists(model.surfaceId, emptyList()) + projection.refreshBindingValue(change))
+    }
+
+    private fun sameJsonValue(previous: Any?, next: Any?): Boolean = when {
+        previous is Number && next is Number -> previous.toDouble() == next.toDouble()
+        previous is List<*> && next is List<*> -> previous.size == next.size && previous.indices.all { sameJsonValue(previous[it], next[it]) }
+        previous is Map<*, *> && next is Map<*, *> -> previous.keys == next.keys && previous.keys.all { sameJsonValue(previous[it], next[it]) }
+        else -> previous == next
+    }
+
+    fun getCustomPropertyBindingTokens(tag: Int): Map<String, String> =
+        if (model.surfaceId.isNotEmpty() && projection.materialization.contains(tag) && tag in projection.idToTag.values)
+            projection.customBindings.tokens(tag) else emptyMap()
+
+    fun updateCustomPropertyValue(tag: Int, property: String, value: Any?, token: String): A2UICustomPropertyUpdate? {
+        if (model.surfaceId.isEmpty() || !projection.materialization.contains(tag)) return null
+        val instanceId = projection.idToTag.entries.firstOrNull { it.value == tag }?.key ?: return null
+        val binding = projection.customBindings.resolve(tag, property, token, value) ?: return null
+        if (binding.instanceId != instanceId) return null
+        val originalId = projection.getOriginalComponentId(instanceId)
+        val definition = model.definitions[originalId] ?: return null
+        val componentType = definition["component"] as? String ?: return null
+        val catalogId = projection.resolveComponentCatalogId(definition) ?: return null
+        if (!projection.hasComponentImplementation(catalogId, componentType)) return null
+        if (com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.writableProperties(catalogId, componentType)[property] != binding.type) return null
+        val scopePath = projection.instanceScopePath[instanceId]
+        if (scopePath != null && model.read(scopePath) !is Map<*, *>) return null
+        if (sameJsonValue(model.read(binding.path), value)) return null
+        val change = try {
+            model.write(binding.path, value, A2UIUpdateOrigin.BINDING)
+        } catch (_: IllegalArgumentException) {
+            return null
+        }
+        projection.preserveEditedTemplateSnapshot(instanceId, binding.path)
+        val messages = projection.reconcileChildLists(model.surfaceId, emptyList()) + projection.refreshBindingValue(change)
+        return A2UICustomPropertyUpdate(binding.path, commit(messages))
     }
 
     fun updateChoicePickerSelection(componentId: String, selectedValue: String): List<A2UIMessage> {
@@ -139,8 +184,9 @@ internal class A2UIInteractionController(
                 else selection + selectedValue
             else -> listOf(selectedValue)
         }
-        model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)
-        return commit(projection.renderChoiceSelection(componentId, updated, bindingPath, variant))
+        val change = model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)
+        val chips = projection.renderChoiceSelection(componentId, updated, null, variant)
+        return commit(chips + projection.refreshBindingValue(change, excludedPathComponents = setOf(componentId)))
     }
 
     fun filterChoicePickerOptions(componentId: String, filterText: String): List<A2UIMessage> =

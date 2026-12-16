@@ -69,14 +69,16 @@ internal class A2UISurfaceModel {
     fun read(path: String): Any? = A2UIDataPath.resolveNestedDataPath(values, path)
 
     fun write(path: String, value: Any?, origin: A2UIUpdateOrigin): A2UIDataChange {
-        A2UIDataPath.setNestedDataPath(values, path, value)
-        return A2UIDataChange(linkedSetOf(path), origin)
+        val absolutePath = A2UIDataPath.resolveScopedPath(path)
+        A2UIDataPath.setNestedDataPath(values, absolutePath, value)
+        return A2UIDataChange(linkedSetOf(absolutePath), origin)
     }
 
     fun replaceData(value: Map<String, Any?>, origin: A2UIUpdateOrigin): A2UIDataChange {
+        val replacement = value.toMap()
         values.clear()
-        values.putAll(value)
-        return A2UIDataChange(value.keys.toSet(), origin)
+        values.putAll(replacement)
+        return A2UIDataChange(setOf("/"), origin)
     }
 
     fun clearData() { values.clear() }

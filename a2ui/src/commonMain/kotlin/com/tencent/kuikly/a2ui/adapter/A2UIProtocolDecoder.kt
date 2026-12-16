@@ -29,7 +29,11 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
     private var expectedProtocolVersion: A2UIProtocolVersion? = null
     fun setExpectedProtocolVersion(version: A2UIProtocolVersion?) { expectedProtocolVersion = version }
     fun reset() { expectedProtocolVersion = null }
-    internal fun readPathKey(map: Map<*, *>): String? = readMixinKey(map, "path")
+    internal fun readPathKey(map: Map<*, *>): String? {
+        if (!map.containsKey("@path")) return null
+        require(map.size == 1 && map["@path"] is String) { "DataBinding requires only a string @path" }
+        return map["@path"] as String
+    }
 
     internal fun readCallKey(map: Map<*, *>): String? = readMixinKey(map, "call")
 

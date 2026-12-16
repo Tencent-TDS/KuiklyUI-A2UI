@@ -48,8 +48,8 @@ class A2UIArchitectureStateTest {
         val wire = reactive.impact(A2UIDataChange(setOf("person/name"), A2UIUpdateOrigin.WIRE))
         assertEquals(linkedSetOf("exactDependent", "rootDependent"), wire.components)
         val choice = reactive.impact(A2UIDataChange(setOf("person"), A2UIUpdateOrigin.CHOICE))
-        assertEquals(setOf("rootDependent"), choice.components)
-        assertTrue(choice.checks.isEmpty())
+        assertEquals(linkedSetOf("exactDependent", "rootDependent"), choice.components)
+        assertEquals(setOf("checkOnly"), choice.checks)
     }
 
     @Test

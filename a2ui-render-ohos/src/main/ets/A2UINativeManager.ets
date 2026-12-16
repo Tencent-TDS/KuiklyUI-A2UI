@@ -145,6 +145,26 @@ class A2UINativeManager extends KuiklyNativeManager {
     }
   }
 
+  /** Report user changes only; Kotlin validates the token and owns the bound model path. */
+  notifyCustomPropertyChangedInKmp(
+    pagerId: string, nativeRef: number, property: string, valueJson: string, token: string
+  ): boolean {
+    if (pagerId.length === 0 || nativeRef <= 0 || nativeRef > 2147483647 ||
+      !Number.isInteger(nativeRef) || property.length === 0 || token.length === 0) return false;
+    try {
+      JSON.parse(valueJson);
+    } catch (_) {
+      return false;
+    }
+    const napi = Napi as Record<string, Object>;
+    const fn = napi['a2uiNotifyCustomPropertyChanged'];
+    if (typeof fn !== 'function') return false;
+    (fn as (pagerId: string, nativeRef: number, property: string, valueJson: string, token: string) => void)(
+      pagerId, nativeRef, property, valueJson, token
+    );
+    return true;
+  }
+
   registerCatalogViewInKmp(bindingJson: string): boolean {
     const napi = Napi as Record<string, Object>;
     const fn = napi['a2uiRegisterCatalogView'];

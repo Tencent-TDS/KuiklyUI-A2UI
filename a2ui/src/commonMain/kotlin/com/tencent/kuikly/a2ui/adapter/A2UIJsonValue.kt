@@ -33,9 +33,16 @@ internal object A2UIJsonValue {
         else -> "\"${escapeJsonString(obj.toString())}\""
     }
 
-    private fun escapeJsonString(str: String): String = str.replace("\\", "\\\\")
-        .replace("\"", "\\\"")
-        .replace("\n", "\\n")
-        .replace("\r", "\\r")
-        .replace("\t", "\\t")
+    private fun escapeJsonString(str: String): String = buildString {
+        for (character in str) {
+            when (character) {
+                '\\' -> append("\\\\")
+                '"' -> append("\\\"")
+                '\n' -> append("\\n")
+                '\r' -> append("\\r")
+                '\t' -> append("\\t")
+                else -> if (character < ' ') append("\\u${character.code.toString(16).padStart(4, '0')}") else append(character)
+            }
+        }
+    }
 }

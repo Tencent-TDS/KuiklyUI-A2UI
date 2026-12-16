@@ -1,6 +1,7 @@
 .gradle
 .kotlin
 */build
+build/
 
 # ─── Standalone A2UI project — infrastructure ─────────────────────────────
 local.properties

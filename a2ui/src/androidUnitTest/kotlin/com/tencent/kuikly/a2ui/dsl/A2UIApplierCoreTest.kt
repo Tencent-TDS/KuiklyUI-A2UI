@@ -81,7 +81,7 @@ class A2UIApplierCoreTest {
     }
 
     @Test
-    fun publicJvmSignaturesRemainCompatibleWithLegacy() {
+    fun publicJvmSignaturesIncludeCustomPropertyCallback() {
         fun signatures(type: Class<*>): Set<String> = type.declaredMethods
             .filter {
                 java.lang.reflect.Modifier.isPublic(it.modifiers) &&
@@ -91,8 +91,58 @@ class A2UIApplierCoreTest {
                 val parameters = method.parameterTypes.joinToString { if (it == type) "Self" else it.name }
                 "${method.name}($parameters):${method.returnType.name}"
             }.toSet()
-        assertEquals(signatures(A2UILegacyApplier::class.java), signatures(A2UIApplier::class.java))
+        val additions = setOf(
+            "getOnCustomPropertyChanged():kotlin.jvm.functions.Function4",
+            "setOnCustomPropertyChanged(kotlin.jvm.functions.Function4):void",
+        )
+        assertEquals(signatures(A2UILegacyApplier::class.java) + additions, signatures(A2UIApplier::class.java))
         assertEquals(listOf(A2UIHost::class.java), A2UIApplier::class.java.constructors.single().parameterTypes.toList())
+    }
+
+    @Test
+    fun customPropertiesPreserveJsonAndRouteNativeReferencesToProtocolTags() = withPager { pager, applier, native ->
+        A2UICustomViewRegistry.registerCatalog("native-binding-test", "Editor", "BindingNativeView", mapOf("value" to "string"))
+        try {
+            val changes = mutableListOf<List<Any?>>()
+            applier.onCustomPropertyChanged = { tag, property, value, token -> changes.add(listOf(tag, property, value, token)) }
+            applier.createComponent(27, "BindingNativeView", 0, 0, mapOf(
+                "value" to "old", "payload" to mapOf("selected" to listOf("a", "b"), "enabled" to true),
+                "__a2uiBindingTokens" to mapOf("value" to "token-1"),
+            ))
+            val view = pager.registry.getView(27) as com.tencent.kuikly.a2ui.views.A2UICustomComponentView
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "payload" &&
+                it.second.getOrNull(3) == "{\"selected\":[\"a\",\"b\"],\"enabled\":true}" })
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "__a2uiBindingTokens" &&
+                it.second.getOrNull(3) == "{\"value\":\"token-1\"}" })
+            val initialValueUpdates = native.calls.count { it.second.getOrNull(2) == "value" }
+            applier.updateComponent(27, "BindingNativeView", mapOf("label" to "updated", "payload" to null))
+            assertEquals(initialValueUpdates, native.calls.count { it.second.getOrNull(2) == "value" })
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "payload" && it.second.getOrNull(3) == "" })
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.notifyCustomPropertyChanged(
+                "applier-core-test", view.nativeRef, "value", "\"new\"", "token-1")
+            assertEquals<List<List<Any?>>>(listOf(listOf(27, "value", "new", "token-1")), changes)
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.notifyCustomPropertyChanged(
+                "applier-core-test", view.nativeRef, "value", "true trailing", "token-1")
+            assertEquals(1, changes.size)
+            view.applyingProperties = true
+            view.handleNativePropertyChanged("value", "echo", "token-1")
+            assertEquals(1, changes.size)
+            view.applyingProperties = false
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+                com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.CUSTOM_PROPERTY_CHANGED, "applier-core-test",
+                "{\"nativeRef\":${view.nativeRef},\"property\":\"value\",\"value\":false,\"token\":\"token-1\"}", null)
+            assertEquals<List<Any?>>(listOf(27, "value", false, "token-1"), changes.last())
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(
+                com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod.CUSTOM_PROPERTY_CHANGED, "applier-core-test",
+                "{\"nativeRef\":${view.nativeRef},\"property\":\"value\",\"token\":\"token-1\"}", null)
+            assertEquals(2, changes.size)
+            applier.removeComponent(27, 0)
+            com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.notifyCustomPropertyChanged(
+                "applier-core-test", view.nativeRef, "value", "\"late\"", "token-1")
+            assertEquals(2, changes.size)
+        } finally {
+            A2UICustomViewRegistry.unregisterCatalog("native-binding-test", "Editor")
+        }
     }
 
     @Test

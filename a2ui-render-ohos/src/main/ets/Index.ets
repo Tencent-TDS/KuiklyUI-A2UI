@@ -64,7 +64,10 @@ export {
 export {
   registerA2UICustomRenderView,
   unregisterA2UICustomRenderView,
-  notifyA2UICustomViewSizeChanged
+  notifyA2UICustomViewSizeChanged,
+  notifyA2UICustomPropertyChanged,
+  getA2UICustomPropertyBindingToken,
+  A2UI_BINDING_TOKENS_PROP
 } from './A2UISurfaceView';
 export { registerA2UIIcons, registerA2UIIcon, unregisterA2UIIcon, A2UI_ICON_FALLBACK_KEY } from './A2UISurfaceView';
 export { setA2UICustomFunctionErrorHandler } from './A2UISurfaceView';

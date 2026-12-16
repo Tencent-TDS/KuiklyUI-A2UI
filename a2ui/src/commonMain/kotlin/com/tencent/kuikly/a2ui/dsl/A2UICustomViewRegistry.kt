@@ -48,17 +48,32 @@ object A2UICustomViewRegistry {
      */
     private val viewNames: MutableSet<String> = mutableSetOf()
     private val catalogBindings = mutableMapOf<Pair<String, String>, String>()
+    private val propertyBindings = mutableMapOf<Pair<String, String>, Map<String, String>>()
 
-    fun registerCatalog(catalogId: String, componentType: String, viewName: String) {
+    fun registerCatalog(
+        catalogId: String,
+        componentType: String,
+        viewName: String,
+        writableProperties: Map<String, String> = emptyMap(),
+    ) {
         require(catalogId.isNotBlank() && componentType.isNotBlank() && viewName.isNotBlank())
+        require(writableProperties.all { (name, type) -> name.isNotBlank() && !name.startsWith("@") &&
+            !name.startsWith("__") && type in com.tencent.kuikly.a2ui.adapter.A2UICustomPropertyBindings.types })
         val key = catalogId to componentType
         require(catalogBindings[key] == null || catalogBindings[key] == viewName) { "Conflicting catalog component implementation" }
         catalogBindings[key] = viewName
+        propertyBindings[key] = writableProperties.toMap()
         viewNames.add(viewName)
     }
 
     fun lookupCatalog(catalogId: String, componentType: String): String? =
         catalogBindings[catalogId to componentType]
+
+    fun usesNativeCustomView(catalogId: String, componentType: String): Boolean =
+        lookupCatalog(catalogId, componentType)?.let(A2UIViewFactory::usesNativeCustomView) == true
+
+    fun writableProperties(catalogId: String, componentType: String): Map<String, String> =
+        propertyBindings[catalogId to componentType].orEmpty()
 
     fun catalogIds(): Set<String> = catalogBindings.keys.mapTo(linkedSetOf()) { it.first }
 
@@ -68,7 +83,9 @@ object A2UICustomViewRegistry {
         catalogBindings.keys.filter { it.first == catalogId }.mapTo(linkedSetOf()) { it.second }
 
     fun unregisterCatalog(catalogId: String, componentType: String) {
-        val viewName = catalogBindings.remove(catalogId to componentType) ?: return
+        val key = catalogId to componentType
+        val viewName = catalogBindings.remove(key) ?: return
+        propertyBindings.remove(key)
         if (viewName !in catalogBindings.values) viewNames.remove(viewName)
     }
 
@@ -108,5 +125,6 @@ object A2UICustomViewRegistry {
     fun clearAll() {
         viewNames.clear()
         catalogBindings.clear()
+        propertyBindings.clear()
     }
 }

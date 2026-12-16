@@ -783,29 +783,8 @@ internal class A2UIEvaluationWorker(
         return value
     }
 
-    /**
-     * Resolve a relative path against item data.
-     * Supports nested paths like "address/city", or the extended flatten form
-     * with `.`/`[N]` (e.g. `items[0].name`). Returns "" when any segment misses
-     * so the caller can render an empty placeholder gracefully.
-     */
-    internal fun resolveRelativePath(path: String, itemData: Map<String, Any?>): Any? {
-        val segments = parsePathSegments(path)
-        if (segments.isEmpty()) return ""
-        var current: Any? = itemData
-        for (part in segments) {
-            current = when (current) {
-                is Map<*, *> -> current[part]
-                is List<*> -> {
-                    val idx = part.toIntOrNull()
-                    if (idx != null && idx < current.size) current[idx] else null
-                }
-                else -> null
-            }
-            if (current == null) return ""
-        }
-        return current ?: ""
-    }
+    internal fun resolveRelativePath(path: String, itemData: Map<String, Any?>): Any? =
+        A2UIDataPath.resolveNestedDataPath(itemData, path) ?: ""
 
     /**
      * Evaluate a function call with scope-aware argument resolution.

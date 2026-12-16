@@ -183,12 +183,14 @@ class A2UISurfaceView @JvmOverloads constructor(
             catalogId: String,
             componentType: String,
             creator: (Context) -> IKuiklyRenderViewExport,
-            measurer: A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer? = null
+            measurer: A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer? = null,
+            writableProperties: Map<String, String> = emptyMap()
         ): String {
             val viewName = catalogRenderViewName(catalogId, componentType)
             registerCustomRenderView(viewName, creator, measurer)
             val binding = org.json.JSONObject().put("catalogId", catalogId)
-                .put("componentType", componentType).put("viewName", viewName).toString()
+                .put("componentType", componentType).put("viewName", viewName)
+                .put("writableProperties", org.json.JSONObject(writableProperties)).toString()
             catalogViewBindings[catalogId to componentType] = binding
             KuiklyRenderCoreContextScheduler.scheduleTask {
                 com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.callKotlinMethod(

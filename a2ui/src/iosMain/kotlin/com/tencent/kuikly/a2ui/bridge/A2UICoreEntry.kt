@@ -390,6 +390,20 @@ class A2UICatalogRegistryBridge private constructor() {
     }
 }
 
+@OptIn(ExperimentalObjCName::class)
+@ObjCName("A2UICustomPropertyBridge")
+class A2UICustomPropertyBridge private constructor() {
+    @ObjCName("notify")
+    fun notify(pagerId: String, nativeRef: Int, property: String, valueJson: String, token: String) {
+        A2UIBridgeManager.notifyCustomPropertyChanged(pagerId, nativeRef, property, valueJson, token)
+    }
+
+    companion object {
+        @ObjCName("shared")
+        val shared: A2UICustomPropertyBridge = A2UICustomPropertyBridge()
+    }
+}
+
 /**
  * ObjC-facing bridge that lets the iOS Swift/ObjC layer push a native
  * date/time picker result back into the KMP `A2UIBridgeManager`.

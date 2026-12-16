@@ -40,6 +40,7 @@
 #include "napi/native_api.h"
 #include "thirdparty/biz_entry/libshared_api.h"
 
+#include <cmath>
 #include <cstdlib>  // malloc / free used by A2UI registry writers below
 #include <cstring>  // strdup / memcpy for the RPC callback bridge below
 #include <string>
@@ -253,6 +254,41 @@ static napi_value A2UINotifyCustomViewResize(napi_env env, napi_callback_info in
             pagerId, nativeRef, (float)widthD, (float)heightD);
     }
     if (pagerId) free(pagerId);
+    return nullptr;
+}
+
+static napi_value A2UINotifyCustomPropertyChanged(napi_env env, napi_callback_info info) {
+    size_t argc = 6;
+    napi_value argv[6];
+    if (napi_get_cb_info(env, info, &argc, argv, nullptr, nullptr) != napi_ok || argc != 5) {
+        return nullptr;
+    }
+    double reference = 0;
+    if (napi_get_value_double(env, argv[1], &reference) != napi_ok || !std::isfinite(reference) ||
+        reference < 1 || reference > 2147483647.0 || std::floor(reference) != reference) {
+        return nullptr;
+    }
+    auto readString = [env](napi_value argument, std::string& result) {
+        size_t length = 0;
+        if (napi_get_value_string_utf8(env, argument, nullptr, 0, &length) != napi_ok || length == 0) {
+            return false;
+        }
+        result.resize(length + 1);
+        size_t written = 0;
+        if (napi_get_value_string_utf8(env, argument, result.data(), result.size(), &written) != napi_ok ||
+            written != length) {
+            return false;
+        }
+        result.resize(written);
+        return result.find('\0') == std::string::npos;
+    };
+    std::string pagerId, property, valueJson, token;
+    if (!readString(argv[0], pagerId) || !readString(argv[2], property) ||
+        !readString(argv[3], valueJson) || !readString(argv[4], token)) {
+        return nullptr;
+    }
+    libshared_symbols()->kotlin.root.a2uiNotifyCustomPropertyChanged(
+        pagerId.c_str(), static_cast<int32_t>(reference), property.c_str(), valueJson.c_str(), token.c_str());
     return nullptr;
 }
 
@@ -519,6 +555,7 @@ static napi_value Init(napi_env env, napi_value exports) {
         {"a2uiUnregisterIcon", nullptr, A2UIUnregisterIcon, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiNotifyPickerResult", nullptr, A2UINotifyPickerResult, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiNotifyCustomViewResize", nullptr, A2UINotifyCustomViewResize, nullptr, nullptr, nullptr, napi_default, nullptr},
+        {"a2uiNotifyCustomPropertyChanged", nullptr, A2UINotifyCustomPropertyChanged, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiRespondToRpc", nullptr, A2UIRespondToRpc, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiFailRpc", nullptr, A2UIFailRpc, nullptr, nullptr, nullptr, napi_default, nullptr},
         {"a2uiInvokeAgentFunction", nullptr, A2UIInvokeAgentFunction, nullptr, nullptr, nullptr, napi_default, nullptr},

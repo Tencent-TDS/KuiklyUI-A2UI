@@ -470,8 +470,27 @@ internal fun A2UIComponentProjection.computeKuiklyProperties(componentType: Stri
         finalizeThemeProps(props)
         return props
     }
+internal fun A2UIComponentProjection.resolveCustomProperty(
+    expression: Any?,
+    instanceId: String?,
+    item: Map<String, Any?>? = null,
+    scopePath: String = "",
+): Any? {
+    val resolved = if (item == null) resolveValue(expression, instanceId) else resolveValueWithScope(expression, item, instanceId)
+    val path = when (expression) {
+        is Map<*, *> -> readPathKey(expression)
+        is A2UIValue.PathBinding -> expression.path
+        else -> null
+    }
+    if (path != null) return model.read(A2UIDataPath.resolveScopedPath(path, scopePath))
+    return resolved
+}
+
 internal fun A2UIComponentProjection.computeProperties(componentType: String, compMap: Map<String, Any?>): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
+        val nativeCustom = resolveComponentCatalogId(compMap)?.let {
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(it, componentType)
+        } == true
 
         // Determine if this is the root component (no parent in childToParent)
         val id = compMap["id"] as? String
@@ -972,19 +991,20 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 continue
             }
 
-            val mapped = A2UIComponentMapper.mapProp(componentType, key, value)
+            val mapped = if (nativeCustom) key to value else A2UIComponentMapper.mapProp(componentType, key, value)
             if (mapped != null) {
                 val (propKey, propValue) = mapped
                 if (propKey == "__variant") continue
                 if (propKey.isNotEmpty()) {
-                    val resolved = resolveThemeProperty(propKey, propValue, id)
+                    val resolved = if (nativeCustom) resolveCustomProperty(propValue, id)
+                        else resolveThemeProperty(propKey, propValue, id)
                     // For Icon component with data-bound name (PathBinding),
                     // map the resolved name to unicode char.
                     // Static icon names are already mapped by mapIconProp (wrapped in Literal).
-                    if (componentType == "Icon" && propKey == "text" && propValue is A2UIValue.PathBinding && resolved is String && resolved.isNotEmpty()) {
+                    if (!nativeCustom && componentType == "Icon" && propKey == "text" && propValue is A2UIValue.PathBinding && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = if (propKey == "text") resolved?.toString().orEmpty() else resolved
+                        props[propKey] = if (!nativeCustom && propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }
@@ -1191,6 +1211,9 @@ internal fun A2UIComponentProjection.computeScopedProperties(
         scopePath: String
     ): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
+        val nativeCustom = resolveComponentCatalogId(compMap)?.let {
+            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(it, componentType)
+        } == true
         val id = compMap["id"] as? String
         resolveComponentCatalogId(compMap)?.let {
             com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
@@ -1218,7 +1241,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                 continue
             }
 
-            val mapped = A2UIComponentMapper.mapProp(componentType, key, value)
+            val mapped = if (nativeCustom) key to value else A2UIComponentMapper.mapProp(componentType, key, value)
             if (mapped != null) {
                 val (propKey, propValue) = mapped
                 if (propKey == "__variant") continue
@@ -1226,12 +1249,13 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                     // For data bindings, resolve using the ORIGINAL value (before mapProp processing)
                     // because mapProp's resolveTextValue may have extracted the path string,
                     // losing the Map structure needed for scope-aware resolution.
-                    val resolved = resolveThemeProperty(propKey, value, instanceId, itemData)
+                    val resolved = if (nativeCustom) resolveCustomProperty(value, instanceId, itemData, scopePath)
+                        else resolveThemeProperty(propKey, value, instanceId, itemData)
                     // For Icon component, map resolved name to unicode char
-                    if (componentType == "Icon" && propKey == "text" && resolved is String && resolved.isNotEmpty()) {
+                    if (!nativeCustom && componentType == "Icon" && propKey == "text" && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
                     } else {
-                        props[propKey] = if (propKey == "text") resolved?.toString().orEmpty() else resolved
+                        props[propKey] = if (!nativeCustom && propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
             }

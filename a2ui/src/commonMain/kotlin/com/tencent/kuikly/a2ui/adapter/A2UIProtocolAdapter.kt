@@ -261,6 +261,9 @@ class A2UIProtocolAdapter(
     fun getActionTags(): Set<Int> = interactions.getActionTags()
     fun getDataModelSnapshot(): String = A2UIJsonValue.buildJsonString(model.data)
     fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> = interactions.updateDataModelValue(key, value)
+    fun updateCustomPropertyValue(tag: Int, property: String, value: Any?, token: String): A2UICustomPropertyUpdate? =
+        interactions.updateCustomPropertyValue(tag, property, value, token)
+    fun getCustomPropertyBindingTokens(tag: Int): Map<String, String> = interactions.getCustomPropertyBindingTokens(tag)
     fun resolveDataBindings(): List<A2UIMessage> = emptyList()
     fun evaluateChecksForComponent(componentId: String): ValidationResult = projection.evaluateChecksForComponent(componentId)
     fun filterChoicePickerOptions(componentId: String, filterText: String): List<A2UIMessage> =
