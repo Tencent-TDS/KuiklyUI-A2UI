@@ -1,6 +1,9 @@
 plugins {
-    kotlin("multiplatform") version "2.0.21-KBA-010" apply false
-    kotlin("plugin.compose") version "2.0.21-KBA-010" apply false
+    val kuiklyKotlinVersion = System.getenv("KUIKLY_KOTLIN_VERSION")
+        ?.takeIf { it.isNotEmpty() } ?: "2.0.21-KBA-010"
+
+    kotlin("multiplatform") version kuiklyKotlinVersion apply false
+    kotlin("plugin.compose") version kuiklyKotlinVersion apply false
     id("com.android.application") version "7.4.2" apply false
     id("com.android.library") version "7.4.2" apply false
     id("org.jetbrains.compose") version "1.7.3" apply false
@@ -21,6 +24,7 @@ buildscript {
 }
 
 allprojects {
+    MavenRepositories.configureDependencies(project)
     // Project-level repositories mirror `build.2.1.21.gradle.kts`. On
     // some CI runners the `settings.*.gradle.kts` repository list is
     // transparently rewritten by an injected `init.gradle` to internal
@@ -54,7 +58,7 @@ allprojects {
     if (KuiklyDep.useSource(project)) {
         configurations.all {
             resolutionStrategy.dependencySubstitution {
-                substitute(module("${MavenConfig.GROUP}:compose")).using(project(":compose"))
+                substitute(module("${MavenConfig.kuiklyGroup(project)}:compose")).using(project(":compose"))
             }
         }
     }

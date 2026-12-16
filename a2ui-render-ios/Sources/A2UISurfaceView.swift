@@ -14,7 +14,11 @@
  */
 
 import UIKit
+#if canImport(KuiklyIOSRender)
+import KuiklyIOSRender
+#else
 import OpenKuiklyIOSRender
+#endif
 import ObjectiveC.runtime
 
 // MARK: - Shadow protocols for A2UI Kotlin bridge

@@ -17,9 +17,6 @@ import org.gradle.api.Project
 import org.gradle.api.publish.maven.MavenPom
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.plugins.signing.SigningExtension
-import java.io.File
-import java.io.FileInputStream
-import java.util.Properties
 
 /**
  * Build-script helpers for the KuiklyUI-A2UI repository.
@@ -31,10 +28,8 @@ import java.util.Properties
  *   - [configureMavenCentralMetadata] / [signPublicationIfKeyPresent] /
  *     [getSensitiveProperty] — publication POM + signing helpers.
  *
- * Note: Kuikly artifact coordinates (group / module / version) are **not**
- * declared here. They are owned entirely by [KuiklyDep] (see
- * `buildSrc/src/main/java/KuiklyDep.kt`), which is the single source of
- * truth for `kuikly.version` resolution and source/artifact mode switching.
+ * [MavenConfig] owns channel-specific groups and repository URLs.
+ * [KuiklyDep] owns upstream versions and source/artifact mode switching.
  */
 
 object BuildPlugin {
@@ -48,25 +43,20 @@ object BuildPlugin {
 }
 
 object MavenConfig {
-    /**
-     * Kuikly's Maven group — used to reference upstream Kuikly artifacts
-     * (e.g. `:core`, `:compose`, `:core-render-android`). Do NOT reuse this
-     * for A2UI's own publications: A2UI publishes under its own group
-     * ([A2UI_GROUP]) so that A2UI releases and Kuikly releases can rev
-     * independently.
-     */
     const val GROUP = "com.tencent.kuikly-open"
-
-    /**
-     * A2UI's own Maven group — used by **this repository's** publications
-     * (`:a2ui`, `:a2ui-render-android`, `:demo` artifacts). Kept separate
-     * from Kuikly's [GROUP] so the two release trains don't collide.
-     */
     const val A2UI_GROUP = "com.tencent.kuikly-a2ui-open"
-
     const val GROUP_WEB = "com.tencent.kuikly-open.core-render-web"
+    const val INTERNAL_GROUP = "com.tencent.kuikly"
+    const val INTERNAL_A2UI_GROUP = "com.tencent.kuikly-a2ui"
     const val REPO_URL = ""
     const val SNAPSHOT_REPO_URL = "https://central.sonatype.com/repository/maven-snapshots/"
+
+    fun kuiklyGroup(project: Project): String =
+        if (MavenChannel.isInternal(project)) INTERNAL_GROUP else GROUP
+
+    fun a2uiGroup(project: Project): String =
+        if (MavenChannel.isInternal(project)) INTERNAL_A2UI_GROUP else A2UI_GROUP
+
     const val RENDER_ANDROID_ARTIFACT_ID = "core-render-android"
     const val RENDER_WEB_BASE_ARTIFACT_ID = "core-render-web-base"
     const val RENDER_WEB_H5_ARTIFACT_ID = "core-render-web-h5"
@@ -75,49 +65,25 @@ object MavenConfig {
     private const val KEY_USER_NAME = "username"
     private const val KEY_USER_PASSWORD = "password"
 
-    fun getUsername(project: Project) : String {
-        var username = ""
-        if (project.hasProperty(KEY_USER_NAME)) {
-            return project.property(KEY_USER_NAME) as String
-        }
-        if (username.isEmpty()) {
-            val propertiesFile = File(project.rootDir, "local.properties")
-            if (!propertiesFile.exists()) {
-                return ""
-            }
-            val prop = Properties().apply {
-                load(FileInputStream(propertiesFile))
-            }
-            username = prop.getProperty(KEY_USER_NAME) ?: ""
-        }
-        println("kuikly username is $username")
-        return username
-    }
+    fun getUsername(project: Project): String =
+        BuildProperties.read(project, KEY_USER_NAME, "KUIKLY_MAVEN_USERNAME") ?: ""
 
-    fun getPassword(project: Project) : String {
-        var password = ""
-        if (project.hasProperty(KEY_USER_PASSWORD)) {
-            return project.property(KEY_USER_PASSWORD) as String
-        }
-        if (password.isEmpty()) {
-            val propertiesFile = File(project.rootDir, "local.properties")
-            if (!propertiesFile.exists()) {
-                return ""
-            }
-            val prop = Properties().apply {
-                load(FileInputStream(propertiesFile))
-            }
-            password = prop.getProperty(KEY_USER_PASSWORD) ?: ""
-        }
-        return password
-    }
+    fun getPassword(project: Project): String =
+        BuildProperties.read(project, KEY_USER_PASSWORD, "KUIKLY_MAVEN_PASSWORD") ?: ""
 
-    fun getRepoUrl(version: String) : String {
-        if (version.endsWith("-SNAPSHOT")) {
-            return SNAPSHOT_REPO_URL
-        }
-        return REPO_URL
-    }
+    fun getReleaseRepoUrl(project: Project): String =
+        BuildProperties.read(project, "a2ui.maven.releaseUrl", "A2UI_MAVEN_RELEASE_URL") ?: REPO_URL
+
+    fun getSnapshotRepoUrl(project: Project): String =
+        BuildProperties.read(project, "a2ui.maven.snapshotUrl", "A2UI_MAVEN_SNAPSHOT_URL") ?: SNAPSHOT_REPO_URL
+
+    fun getRepoUrl(project: Project, version: String): String =
+        repoUrl(version, getReleaseRepoUrl(project), getSnapshotRepoUrl(project))
+
+    fun getRepoUrl(version: String): String = repoUrl(version, REPO_URL, SNAPSHOT_REPO_URL)
+
+    internal fun repoUrl(version: String, release: String, snapshot: String): String =
+        if (version.endsWith("-SNAPSHOT")) snapshot else release
 }
 
 object Version {
@@ -178,6 +144,7 @@ fun MavenPom.configureMavenCentralMetadata() {
 }
 
 fun MavenPublication.signPublicationIfKeyPresent(project: Project) {
+    if (MavenChannel.isInternal(project)) return
     val keyId = getSensitiveProperty(project, "signing.keyId")
     val secretKey = getSensitiveProperty(project, "signing.secretKey")
     val password = getSensitiveProperty(project, "signing.password")

@@ -38,6 +38,7 @@ dependencyResolutionManagement {
 
 val buildFileName = "build.2.0.ohos.gradle.kts"
 rootProject.buildFileName = buildFileName
+apply(from = "gradle/maven-channel.settings.gradle.kts")
 
 // ── Resolve `kuikly.useSource` (settings scripts run *before* buildSrc, so
 // we can't `import KuiklyDep` here — keep the lookup inline). Resolution
@@ -57,7 +58,7 @@ val useKuiklySource: Boolean = run {
         (settings.startParameter.projectProperties[KEY])?.takeIf { it.isNotBlank() }
             ?: System.getenv(ENV_KEY)?.takeIf { it.isNotBlank() }
             ?: readFromProps(java.io.File(settings.rootDir, "local.properties"))
-            ?: readFromProps(java.io.File(settings.rootDir, "gradle.properties"))
+            ?: providers.gradleProperty(KEY).orNull?.takeIf { it.isNotBlank() }
     raw?.trim().equals("true", ignoreCase = true)
 }
 
@@ -78,7 +79,7 @@ val useA2uiSource: Boolean = run {
         (settings.startParameter.projectProperties[KEY])?.takeIf { it.isNotBlank() }
             ?: System.getenv(ENV_KEY)?.takeIf { it.isNotBlank() }
             ?: readFromProps(java.io.File(settings.rootDir, "local.properties"))
-            ?: readFromProps(java.io.File(settings.rootDir, "gradle.properties"))
+            ?: providers.gradleProperty(KEY).orNull?.takeIf { it.isNotBlank() }
     (raw?.trim() ?: "true").equals("true", ignoreCase = true)
 }
 

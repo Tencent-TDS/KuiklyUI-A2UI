@@ -14,7 +14,11 @@
  */
 
 import Foundation
+#if canImport(KuiklyIOSRender)
+import KuiklyIOSRender
+#else
 import OpenKuiklyIOSRender
+#endif
 
 // The KMP-side `A2UICustomViewRegistry` singleton is reached through the
 // `A2UICustomViewRegistryBridgeProtocol` runtime bridge declared inside

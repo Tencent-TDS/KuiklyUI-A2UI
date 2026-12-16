@@ -39,8 +39,10 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 17)
 # script robust to repos tuned for App-side artefact-mode testing.
 # ─────────────────────────────────────────────────────────────────────
 export A2UI_USE_SOURCE=true
+export KUIKLY_KOTLIN_VERSION="${KUIKLY_KOTLIN_VERSION:-2.0.21-KBA-010}"
 
 echo "=== A2UI OHOS Build Script (standalone A2UI project) ==="
+echo "Kotlin version: $KUIKLY_KOTLIN_VERSION"
 
 # Verify we're in the A2UI project root.
 if [ ! -f "gradlew" ] || [ ! -f "settings.2.0.ohos.gradle.kts" ]; then
@@ -58,8 +60,7 @@ fi
 ORIGIN_DISTRIBUTION_URL=$(grep "distributionUrl" gradle/wrapper/gradle-wrapper.properties | cut -d "=" -f 2)
 echo "Original Gradle URL: $ORIGIN_DISTRIBUTION_URL"
 
-# 2. Switch Gradle version (Kotlin 2.0.21-KBA-010 already declared in
-#    build.2.0.ohos.gradle.kts — matches the external Kuikly ohos build).
+# 2. Switch Gradle version.
 NEW_DISTRIBUTION_URL="https\:\/\/services.gradle.org\/distributions\/gradle-8.0-bin.zip"
 sed -i.bak "s/distributionUrl=.*$/distributionUrl=$NEW_DISTRIBUTION_URL/" gradle/wrapper/gradle-wrapper.properties
 echo "New Gradle URL: $(grep "distributionUrl" gradle/wrapper/gradle-wrapper.properties | cut -d "=" -f 2)"
@@ -76,14 +77,14 @@ trap restore_files EXIT
 #    A2UI-runtime-only artifact (small): :a2ui
 echo ""
 echo "[Build 1/2] :a2ui   → runtime-only libshared.so (for NativePage + Test)"
-KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-KBA-010" \
+KUIKLY_AGP_VERSION="7.4.2" \
     ./gradlew -c settings.2.0.ohos.gradle.kts \
     :a2ui:linkSharedDebugSharedOhosArm64 --stacktrace
 
 #    Runtime + demo-Pager artifact (larger): :demo (api-exports :a2ui)
 echo ""
 echo "[Build 2/2] :demo   → runtime + demo Pager libshared.so (for KuiklyPage + BothPages)"
-KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-KBA-010" \
+KUIKLY_AGP_VERSION="7.4.2" \
     ./gradlew -c settings.2.0.ohos.gradle.kts \
     :demo:linkSharedDebugSharedOhosArm64 --stacktrace
 
