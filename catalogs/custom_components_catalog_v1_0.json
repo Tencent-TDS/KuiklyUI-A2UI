@@ -39,13 +39,48 @@
         },
         "text": {
           "$ref": "common_types.json#/$defs/DynamicString",
-          "description": "The text content to display in the custom view."
+          "description": "Text displayed or edited by the native input. In editor mode a DataBinding is updated on user input."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["display", "editor", "mirror"],
+          "default": "display",
+          "description": "Client presentation: display retains a simple label, editor exposes native typed inputs, mirror displays the current values without editing."
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Explicit native panel viewport height in dp/pt/vp. Use 560 for editor and 300 for mirror; content scrolls inside the viewport."
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Read-only panel heading. Path and function bindings are evaluated by the renderer."
+        },
+        "textPreview": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Read-only native label. Binding this to the same path as text demonstrates refreshing another property on the originating component."
+        },
+        "count": {
+          "$ref": "common_types.json#/$defs/DynamicNumber",
+          "description": "Finite numeric value edited with the native number input or stepper."
+        },
+        "enabled": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Boolean value edited with the native switch; it is data, not an input-disable flag."
+        },
+        "labels": {
+          "$ref": "common_types.json#/$defs/DynamicStringList",
+          "description": "String list edited with native multi-select chips. Empty selection writes an empty array."
+        },
+        "payload": {
+          "$ref": "common_types.json#/$defs/DynamicValue",
+          "description": "JSON value edited by an explicit Apply JSON operation. Object, array, string, number and boolean types are preserved. Applying null deletes the bound model entry under A2UI 1.0; literals and function results are not writable paths."
         },
         "styles": {
           "$ref": "#/$defs/MyA2UIViewStyles"
         }
       },
-      "description": "A simple custom view that displays text using the client theme. Only fixed styles.color may reference a color design token; top-level theme color properties are forbidden. AI-generated messages must omit styles entirely. Registered via registerCustomRenderView on the client side.",
+      "description": "A native binding showcase with display, editor and mirror presentations. The editor supports string, number, boolean, string-list and JSON user edits. Only text, count, enabled, labels and payload declared as DataBinding are writable; title and textPreview are read-only. Function expressions have no inverse setter. Register the exact catalog/component implementation and writable property types on the client. Only fixed styles.color may reference a color design token; top-level theme color properties are forbidden. AI-generated messages must omit styles entirely.",
       "required": [
         "component",
         "text"

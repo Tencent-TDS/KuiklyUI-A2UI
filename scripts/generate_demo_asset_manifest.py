@@ -9,10 +9,16 @@ OUTPUT = ROOT / "ohosAppForTest/entry/src/main/resources/rawfile/a2ui_manifest.j
 VERSIONS = {"v1_0": {"1.0"}}
 
 
-def build_manifest(source=SOURCE):
+FORMAL_SOURCE = ROOT / "androidAppForKuiklyPage/src/main/assets"
+FORMAL_DIRECTORIES = ("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions")
+FORMAL_OUTPUTS = [ROOT / f"ohosAppFor{host}/entry/src/main/resources/rawfile/a2ui_manifest.json"
+                  for host in ("KuiklyPage", "NativePage")]
+
+
+def build_manifest(source=SOURCE, versions=None):
     directories = {}
     files = {}
-    for version, allowed in VERSIONS.items():
+    for version, allowed in (VERSIONS if versions is None else versions).items():
         base = source / version
         if not base.is_dir():
             raise ValueError(f"Missing version directory: {base}")
@@ -47,13 +53,17 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--check-sync", action="store_true")
     args = parser.parse_args()
-    text = json.dumps(build_manifest(), ensure_ascii=False, indent=2) + "\n"
-    if args.check or args.check_sync:
-        if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != text:
-            raise SystemExit("Demo asset manifest is stale; run scripts/generate_demo_asset_manifest.py")
-    else:
-        OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-        OUTPUT.write_text(text, encoding="utf-8")
+    products = [(OUTPUT, build_manifest())]
+    formal = build_manifest(FORMAL_SOURCE, {directory: {"1.0"} for directory in FORMAL_DIRECTORIES})
+    products.extend((output, formal) for output in FORMAL_OUTPUTS)
+    for output, manifest in products:
+        text = json.dumps(manifest, ensure_ascii=False, indent=2) + "\n"
+        if args.check or args.check_sync:
+            if not output.is_file() or output.read_text(encoding="utf-8") != text:
+                raise SystemExit(f"Demo asset manifest is stale: {output}; run scripts/generate_demo_asset_manifest.py")
+        else:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(text, encoding="utf-8")
     if args.check_sync:
         check_synced_assets()
         print("Versioned Android/iOS/OHOS JSON assets are byte-identical")

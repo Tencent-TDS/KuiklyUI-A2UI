@@ -145,7 +145,7 @@ sync_ohos() {
 
 # ─── Entry ────────────────────────────────────────────────────────────────
 TARGET="${1:-all}"
-python3 "$SCRIPT_DIR/scripts/check_formal_demo_assets.py"
+python3 "$SCRIPT_DIR/scripts/check_formal_demo_assets.py" --source-only
 python3 "$SCRIPT_DIR/scripts/generate_demo_asset_manifest.py"
 
 case "$TARGET" in
@@ -158,5 +158,10 @@ case "$TARGET" in
         exit 1
         ;;
 esac
+
+if [ "$TARGET" = "all" ]; then
+    python3 "$SCRIPT_DIR/scripts/check_formal_demo_assets.py"
+    python3 "$SCRIPT_DIR/scripts/generate_demo_asset_manifest.py" --check-sync
+fi
 
 echo "=== Asset sync complete ==="

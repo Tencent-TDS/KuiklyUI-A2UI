@@ -21,6 +21,11 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.util.JsonReader
+import android.util.JsonToken
 import android.util.Log
 import android.util.SizeF
 import android.util.TypedValue
@@ -30,15 +35,22 @@ import android.view.View
 import android.view.ViewParent
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidCustomViewRegistry
 import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 import com.tencent.kuikly.core.render.android.export.IKuiklyRenderViewExport
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.StringReader
 
 /**
  * Custom Component Demo Activity.
@@ -107,9 +119,14 @@ class CustomComponentDemoActivity : AppCompatActivity() {
                 catalogId = "custom_components_catalog_v1_0.json",
                 componentType = "MyA2UIView",
                 creator = { context -> MyA2UIView(context) },
+                // Legacy display defaults to 200dp; catalog height overrides editor/mirror to 560/300dp.
                 measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { cwDp, _ ->
                     SizeF(cwDp, 200f)
-                }
+                },
+                writableProperties = mapOf(
+                    "text" to "string", "count" to "number", "enabled" to "boolean",
+                    "labels" to "stringList", "payload" to "json"
+                )
             )
             Log.i(TAG, "All custom components registered: A2UIWeb, MyA2UIView")
         }
@@ -370,56 +387,427 @@ class A2UIWebView(context: Context) : FrameLayout(context), IKuiklyRenderViewExp
     }
 }
 
-/**
- * MyA2UIView: A simple custom view for A2UI.
- * Supports "text" and "textColor" properties.
- *
- * This class implements [IKuiklyRenderViewExport] by extending [FrameLayout]
- * and embedding a [TextView] inside.
- */
+/** Native A2UI 1.0 multi-property editor, read-only mirror and legacy text display. */
 class MyA2UIView(context: Context) : FrameLayout(context), IKuiklyRenderViewExport {
-
-    private val textView: TextView = TextView(context).apply {
+    private var applyingModel = false
+    private var mode = "display"
+    private var owningPagerId = ""
+    private var tokensJson = "{}"
+    private val propertyTypes = mutableMapOf<String, String>()
+    private val rawPropertyValues = mutableMapOf<String, Any>()
+    private val values = linkedMapOf<String, Any?>()
+    private var countDirty = false
+    private var payloadDirty = false
+    private var countDraftToken: String? = null
+    private var payloadDraftToken: String? = null
+    private val textView = TextView(context).apply {
         textSize = 16f
         gravity = Gravity.CENTER
         setTextColor(Color.parseColor("#333333"))
-        layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
     }
+    private val panel = ScrollView(context).apply { isFillViewport = true }
+    private val content = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(16), dp(14), dp(16), dp(16))
+    }
+    private val heading = caption("A2UI 1.0", 18f).apply { typeface = Typeface.DEFAULT_BOLD }
+    private val preview = caption("", 12f).apply {
+        tag = "MyA2UIView.preview"
+        contentDescription = "MyA2UIView.preview"
+        typeface = Typeface.MONOSPACE
+        setTextIsSelectable(true)
+        setPadding(dp(10), dp(8), dp(10), dp(8))
+        background = rounded("#EEF2FF")
+    }
+    private val textPreview = caption("", 12f)
+    private val editor = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+    private val textInput = input("输入 text").apply { contentDescription = "MyA2UIView.textInput" }
+    private val countInput = input("有限数字，留空清除").apply {
+        contentDescription = "MyA2UIView.countInput"
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+    }
+    private val enabledInput = Switch(context).apply {
+        text = "enabled · Boolean"
+        setTextColor(Color.parseColor("#334155"))
+    }
+    private val labelInputs = listOf("Kotlin", "Native", "A2UI").map { label ->
+        CheckBox(context).apply {
+            text = label
+            textSize = 12f
+            setTextColor(Color.parseColor("#334155"))
+        }
+    }
+    private val payloadInput = input("对象、数组、字符串、数字、布尔值或 null").apply {
+        contentDescription = "MyA2UIView.payloadInput"
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+        isSingleLine = false
+        minLines = 3
+        maxLines = 6
+        gravity = Gravity.TOP or Gravity.START
+        typeface = Typeface.MONOSPACE
+    }
+    private val feedback = caption("只将用户操作写回模型；模型预览等待同步。", 11f)
 
     init {
         setBackgroundColor(Color.parseColor("#E8F5E9"))
-        addView(textView)
+        addView(textView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        addView(panel, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        panel.addView(content)
+        content.addView(heading)
+        content.addView(caption("同源模型 · 多类型双向绑定", 11f))
+        content.addView(preview, fullWidth().apply { topMargin = dp(8) })
+        content.addView(textPreview, fullWidth().apply { topMargin = dp(6) })
+        content.addView(editor)
+        editor.addView(caption("text · String", 12f))
+        editor.addView(textInput, fullWidth())
+        editor.addView(caption("count · Number", 12f))
+        editor.addView(countInput, fullWidth())
+        val numberActions = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        listOf("−" to { stepCount(-1.0) }, "+" to { stepCount(1.0) }, "应用数字" to { submitCount() }).forEach { (label, action) ->
+            numberActions.addView(button(label, action), LinearLayout.LayoutParams(0, dp(44), 1f))
+        }
+        editor.addView(numberActions, fullWidth())
+        editor.addView(enabledInput, fullWidth())
+        editor.addView(caption("labels · StringList（可多选）", 12f))
+        val labelsRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        labelInputs.forEach { labelsRow.addView(it, LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)) }
+        editor.addView(labelsRow, fullWidth())
+        editor.addView(caption("payload · JSON（编辑后点击应用）", 12f))
+        editor.addView(payloadInput, fullWidth())
+        editor.addView(button("应用 JSON") { submitPayload() }, fullWidth())
+        editor.addView(feedback, fullWidth())
+        watch(textInput) { report("text", it, token("text")) }
+        watch(countInput) {
+            if (!countDirty) countDraftToken = token("count")
+            countDirty = true
+            countInput.error = null
+        }
+        watch(payloadInput) {
+            if (!payloadDirty) payloadDraftToken = token("payload")
+            payloadDirty = true
+            feedback.text = "JSON 草稿未提交；点击“应用 JSON”写回。"
+            feedback.setTextColor(Color.parseColor("#64748B"))
+        }
+        enabledInput.setOnCheckedChangeListener { _, checked ->
+            if (!applyingModel && mode == "editor") report("enabled", checked, token("enabled"))
+        }
+        labelInputs.forEach { check ->
+            check.setOnCheckedChangeListener { _, _ ->
+                if (!applyingModel && mode == "editor") {
+                    val selected = labelInputs.filter { it.isChecked }.map { it.text.toString() }
+                    report("labels", selected, token("labels"))
+                }
+            }
+        }
+        applyModel { refresh("mode") }
     }
 
+    override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (mode != "display") {
+            var ancestor = parent
+            val disallow = event.actionMasked != android.view.MotionEvent.ACTION_UP && event.actionMasked != android.view.MotionEvent.ACTION_CANCEL
+            while (ancestor != null) {
+                ancestor.requestDisallowInterceptTouchEvent(disallow)
+                ancestor = ancestor.parent
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+    private fun fullWidth() = LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
+    private fun rounded(color: String) = GradientDrawable().apply {
+        setColor(Color.parseColor(color))
+        cornerRadius = dp(10).toFloat()
+    }
+    private fun caption(value: String, size: Float) = TextView(context).apply {
+        text = value
+        textSize = size
+        setTextColor(Color.parseColor("#334155"))
+        setPadding(0, dp(5), 0, dp(3))
+    }
+    private fun input(hintText: String) = EditText(context).apply {
+        hint = hintText
+        textSize = 14f
+        setTextColor(Color.parseColor("#0F172A"))
+        setHintTextColor(Color.parseColor("#94A3B8"))
+        setPadding(dp(10), dp(8), dp(10), dp(8))
+        background = rounded("#F1F5F9")
+        setSingleLine(true)
+    }
+    private fun button(label: String, action: () -> Unit) = Button(context).apply {
+        text = label
+        textSize = 12f
+        isAllCaps = false
+        minimumWidth = 0
+        minWidth = 0
+        setPadding(dp(4), 0, dp(4), 0)
+        setOnClickListener { if (!applyingModel && mode == "editor") action() }
+    }
+    private fun watch(input: EditText, changed: (String) -> Unit) {
+        input.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (!applyingModel && mode == "editor") changed(s?.toString().orEmpty())
+            }
+        })
+    }
+    private inline fun applyModel(action: () -> Unit) {
+        val previous = applyingModel
+        applyingModel = true
+        try { action() } finally { applyingModel = previous }
+    }
+    private fun token(property: String) = A2UIAndroidCustomViewRegistry.bindingToken(tokensJson, property)
+    private fun report(property: String, value: Any?, capturedToken: String?): Boolean {
+        if (applyingModel || mode != "editor") return false
+        if (capturedToken == null) {
+            feedback.text = "$property 没有可写 path 绑定，未写回。"
+            return false
+        }
+        val queued = A2UIAndroidCustomViewRegistry.notifyCustomPropertyChanged(owningPagerId, getViewTag(), property, value, capturedToken)
+        if (queued && capturedToken == token(property)) {
+            values[property] = value
+            applyModel { refresh(property) }
+            feedback.text = "$property 本地已提交预览（已排队，非模型确认）。"
+            feedback.setTextColor(Color.parseColor("#64748B"))
+        }
+        return queued
+    }
+    private fun submitCount() {
+        val draft = countInput.text.toString().trim()
+        val number = if (draft.isEmpty()) null else draft.toDoubleOrNull()?.takeIf { it.isFinite() }
+        if (draft.isNotEmpty() && number == null) {
+            countInput.error = "请输入有限数字"
+            return
+        }
+        if (report("count", number, if (countDirty) countDraftToken else token("count"))) {
+            countDirty = false
+            countDraftToken = null
+        }
+    }
+    private fun stepCount(delta: Double) {
+        val draft = countInput.text.toString().trim()
+        val base = if (draft.isEmpty()) 0.0 else draft.toDoubleOrNull()
+        val next = base?.plus(delta)?.takeIf { it.isFinite() }
+        if (next == null) {
+            countInput.error = "请输入有限数字"
+            return
+        }
+        val capturedToken = if (countDirty) countDraftToken else token("count")
+        if (report("count", next, capturedToken)) {
+            countDirty = false
+            countDraftToken = null
+            applyModel { replaceText(countInput, next.toString()) }
+        }
+    }
+    private fun submitPayload() {
+        val parsed = runCatching { parseJson(payloadInput.text.toString()) }
+        if (parsed.isFailure) {
+            feedback.text = "无效 JSON：请检查双引号、逗号、有限数字和尾随内容。"
+            feedback.setTextColor(Color.parseColor("#DC2626"))
+            return
+        }
+        if (report("payload", parsed.getOrNull(), if (payloadDirty) payloadDraftToken else token("payload"))) {
+            payloadDirty = false
+            payloadDraftToken = null
+            feedback.text = "JSON 本地已提交预览（已排队，非模型确认）。"
+            feedback.setTextColor(Color.parseColor("#15803D"))
+        }
+    }
+    private fun replaceText(input: EditText, value: String) {
+        if (input.text.toString() == value) return
+        input.setText(value)
+        input.setSelection(input.text.length)
+    }
+    private fun refresh(property: String) {
+        textView.text = values["text"]?.toString().orEmpty()
+        heading.text = values["title"]?.toString()?.takeIf { it.isNotEmpty() }
+            ?: if (mode == "mirror") "实时模型镜像 · 只读" else "多类型绑定编辑器"
+        textPreview.text = "textPreview（只读同源）: ${values["textPreview"] ?: "null"}"
+        preview.text = listOf("text", "count", "enabled", "labels", "payload").joinToString("\n") { "$it = ${jsonText(values[it])}" }
+        if (property == "text") replaceText(textInput, values["text"]?.toString().orEmpty())
+        if (property == "count" && !countDirty) replaceText(countInput, values["count"]?.toString().orEmpty())
+        if (property == "payload" && !payloadDirty) replaceText(payloadInput, jsonText(values["payload"]))
+        if (property == "enabled") enabledInput.isChecked = values["enabled"] == true
+        if (property == "labels") labelInputs.forEach { it.isChecked = (values["labels"] as? List<*>)?.contains(it.text.toString()) == true }
+        textView.visibility = if (mode == "display") View.VISIBLE else View.GONE
+        panel.visibility = if (mode == "display") View.GONE else View.VISIBLE
+        editor.visibility = if (mode == "editor") View.VISIBLE else View.GONE
+        if (property == "mode") background = rounded(if (mode == "display") "#E8F5E9" else "#FFFFFF")
+    }
+    private fun decode(property: String, value: Any?): Any? {
+        if (value == null || value === JSONObject.NULL || propertyTypes[property] == "null") return null
+        if (property == "payload" && propertyTypes[property] == "string") return value.toString()
+        return when (property) {
+            "count" -> (value as? Number)?.takeIf { it.toDouble().isFinite() }
+                ?: value.toString().toDoubleOrNull()?.takeIf { it.isFinite() }
+            "enabled" -> if (value is Boolean) value else when (value.toString()) { "true" -> true; "false" -> false; else -> null }
+            "labels" -> when (value) {
+                is List<*> -> value.filterIsInstance<String>()
+                is JSONArray -> (0 until value.length()).mapNotNull { value.opt(it) as? String }
+                else -> runCatching { parseJson(value.toString()) as? List<*> }.getOrNull()?.filterIsInstance<String>()
+            }
+            "payload" -> when (value) {
+                is JSONObject, is JSONArray -> parseJson(value.toString())
+                is String -> if (value.isEmpty()) null else runCatching { parseJson(value) }.getOrElse { value }
+                else -> value
+            }
+            else -> value.toString()
+        }
+    }
+    private fun jsonText(value: Any?): String = when (value) {
+        null -> "null"
+        is Map<*, *> -> JSONObject(value).toString(2)
+        is List<*> -> JSONArray(value).toString()
+        is String -> JSONObject.quote(value)
+        else -> value.toString()
+    }
+    private fun parseJson(source: String): Any? {
+        require(source.isNotBlank())
+        validateStrings(source)
+        return JsonReader(StringReader("[$source]")).use { reader ->
+            reader.isLenient = false
+            reader.beginArray()
+            val value = readJson(reader, 0)
+            reader.endArray()
+            require(reader.peek() == JsonToken.END_DOCUMENT)
+            value
+        }
+    }
+    private fun readJson(reader: JsonReader, depth: Int): Any? {
+        require(depth < 64) { "JSON nesting is too deep" }
+        return when (reader.peek()) {
+            JsonToken.BEGIN_OBJECT -> linkedMapOf<String, Any?>().also { result ->
+                reader.beginObject()
+                while (reader.hasNext()) result[reader.nextName()] = readJson(reader, depth + 1)
+                reader.endObject()
+            }
+            JsonToken.BEGIN_ARRAY -> mutableListOf<Any?>().also { result ->
+                reader.beginArray()
+                while (reader.hasNext()) result.add(readJson(reader, depth + 1))
+                reader.endArray()
+            }
+            JsonToken.STRING -> reader.nextString()
+            JsonToken.BOOLEAN -> reader.nextBoolean()
+            JsonToken.NULL -> { reader.nextNull(); null }
+            JsonToken.NUMBER -> {
+                val number = reader.nextString()
+                require(number.matches(Regex("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?")))
+                number.toLongOrNull() ?: number.toDouble().also { require(it.isFinite()) }
+            }
+            else -> error("Expected a JSON value")
+        }
+    }
+    private fun validateStrings(source: String) {
+        var quoted = false
+        var index = 0
+        while (index < source.length) {
+            val char = source[index++]
+            if (char == '"') quoted = !quoted
+            else if (quoted && char == '\\') {
+                require(index < source.length)
+                val escaped = source[index++]
+                require(escaped in "\"\\/bfnrtu")
+                if (escaped == 'u') {
+                    require(index + 4 <= source.length)
+                    require(source.substring(index, index + 4).all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' })
+                    index += 4
+                }
+            } else if (quoted) require(char.code >= 0x20)
+            else require(char in " \t\r\n{}[],:-+.eE0123456789truefalsn")
+        }
+        require(!quoted)
+    }
     override fun setProp(propKey: String, propValue: Any): Boolean {
-        when (propKey) {
-            "text" -> {
-                textView.text = propValue.toString()
-                return true
-            }
-            "textColor" -> {
-                val value = propValue.toString().trim()
-                val color = value.toLongOrNull()?.toInt()
-                    ?: runCatching { Color.parseColor(value) }.getOrNull()
-                if (color != null) textView.setTextColor(color)
-                return true
-            }
+        if (propKey == "__a2uiBindingPagerId") {
+            owningPagerId = if (propValue === JSONObject.NULL) "" else propValue as? String ?: ""
+            return true
         }
-        return super.setProp(propKey, propValue)
+        if (propKey == "__a2uiPropertyValueTypes") {
+            runCatching { JSONObject(propValue.toString()) }.getOrNull()?.let { patch ->
+                patch.keys().forEach { key ->
+                    val type = patch.opt(key) as? String ?: return@forEach
+                    val changed = propertyTypes[key] != type
+                    propertyTypes[key] = type
+                    if (changed && rawPropertyValues.containsKey(key) && key in setOf("title", "text", "textPreview", "count", "enabled", "labels", "payload")) {
+                        applyModel {
+                            values[key] = decode(key, rawPropertyValues[key])
+                            refresh(key)
+                        }
+                    }
+                }
+            }
+            return true
+        }
+        if (propKey == A2UIAndroidCustomViewRegistry.BINDING_TOKENS_PROP) {
+            tokensJson = runCatching { JSONObject(propValue.toString()).toString() }.getOrDefault("{}")
+            return true
+        }
+        rawPropertyValues[propKey] = propValue
+        if (propKey == "textColor") {
+            val value = propValue.toString().trim()
+            val color = value.toLongOrNull()?.toInt() ?: runCatching { Color.parseColor(value) }.getOrNull()
+            applyModel { if (color != null) { textView.setTextColor(color); textInput.setTextColor(color) } }
+            return true
+        }
+        if (propKey !in setOf("mode", "title", "text", "textPreview", "count", "enabled", "labels", "payload")) return super.setProp(propKey, propValue)
+        applyModel {
+            if (propKey == "mode") mode = propValue.toString().takeIf { it == "editor" || it == "mirror" } ?: "display"
+            else {
+                values[propKey] = decode(propKey, propValue)
+                if (values[propKey] == null && propKey == "count") { countDirty = false; countDraftToken = null; countInput.error = null }
+                if (values[propKey] == null && propKey == "payload") { payloadDirty = false; payloadDraftToken = null; feedback.text = "JSON 已清除。" }
+            }
+            refresh(propKey)
+        }
+        return true
     }
-
     override fun resetProp(propKey: String): Boolean {
-        when (propKey) {
-            "text" -> {
-                textView.text = ""
-                return true
-            }
-            "textColor" -> {
-                textView.setTextColor(Color.parseColor("#333333"))
-                return true
-            }
+        rawPropertyValues.remove(propKey)
+        if (propKey == "__a2uiBindingPagerId") { owningPagerId = ""; return true }
+        if (propKey == "__a2uiPropertyValueTypes") { propertyTypes.clear(); rawPropertyValues.clear(); return true }
+        if (propKey == A2UIAndroidCustomViewRegistry.BINDING_TOKENS_PROP) {
+            tokensJson = "{}"
+            clearDrafts()
+            return true
         }
-        return super.resetProp(propKey)
+        if (propKey == "textColor") {
+            applyModel { textView.setTextColor(Color.parseColor("#333333")); textInput.setTextColor(Color.parseColor("#333333")) }
+            return true
+        }
+        if (propKey !in setOf("mode", "title", "text", "textPreview", "count", "enabled", "labels", "payload")) return super.resetProp(propKey)
+        tokensJson = runCatching { JSONObject(tokensJson).apply { remove(propKey) }.toString() }.getOrDefault("{}")
+        propertyTypes.remove(propKey)
+        applyModel {
+            values.remove(propKey)
+            if (propKey == "mode") { mode = "display"; clearDrafts() }
+            if (propKey == "count") { countDirty = false; countDraftToken = null; countInput.error = null }
+            if (propKey == "payload") { payloadDirty = false; payloadDraftToken = null; feedback.text = "JSON 已清除。" }
+            refresh(propKey)
+        }
+        return true
+    }
+    private fun clearDrafts() {
+        countDirty = false
+        payloadDirty = false
+        countDraftToken = null
+        payloadDraftToken = null
+        applyModel {
+            countInput.error = null
+            replaceText(countInput, values["count"]?.toString().orEmpty())
+            replaceText(payloadInput, jsonText(values["payload"]))
+            feedback.text = "草稿已清除。"
+        }
+    }
+    override fun onDestroy() {
+        owningPagerId = ""
+        tokensJson = "{}"
+        propertyTypes.clear()
+        rawPropertyValues.clear()
+        values.clear()
+        clearDrafts()
+        super.onDestroy()
     }
 }
 

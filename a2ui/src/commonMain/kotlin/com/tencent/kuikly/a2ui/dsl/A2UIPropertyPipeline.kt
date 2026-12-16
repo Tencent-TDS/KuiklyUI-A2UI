@@ -346,6 +346,24 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         custom?.applyingProperties = true
         try {
             view.attr {
+                if (custom != null && (customProps.isNotEmpty() || props.containsKey("__a2uiBindingTokens"))) {
+                    "__a2uiBindingPagerId" with custom.bindingPagerId
+                    "__a2uiBindingNativeRef" with custom.bindingNativeRef.toString()
+                }
+                if (custom != null && customProps.isNotEmpty()) {
+                    val valueTypes = customProps.mapValues { (_, value) ->
+                        when (value) {
+                            null -> "null"
+                            is String -> "string"
+                            is Boolean -> "boolean"
+                            is Number -> "number"
+                            is List<*> -> "array"
+                            is Map<*, *> -> "object"
+                            else -> error("Custom component property must be JSON")
+                        }
+                    }
+                    "__a2uiPropertyValueTypes" with com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.stringify(valueTypes)
+                }
                 props["__a2uiBindingTokens"]?.let {
                     "__a2uiBindingTokens" with com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.stringify(it)
                 }

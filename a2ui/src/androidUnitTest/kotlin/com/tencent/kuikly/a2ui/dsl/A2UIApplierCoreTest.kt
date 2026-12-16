@@ -114,10 +114,24 @@ class A2UIApplierCoreTest {
                 it.second.getOrNull(3) == "{\"selected\":[\"a\",\"b\"],\"enabled\":true}" })
             assertTrue(native.calls.any { it.second.getOrNull(2) == "__a2uiBindingTokens" &&
                 it.second.getOrNull(3) == "{\"value\":\"token-1\"}" })
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "__a2uiBindingPagerId" &&
+                it.second.getOrNull(3) == "applier-core-test" })
+            assertTrue(view.bindingNativeRef > 0)
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "__a2uiBindingNativeRef" &&
+                it.second.getOrNull(3) == view.nativeRef.toString() })
             val initialValueUpdates = native.calls.count { it.second.getOrNull(2) == "value" }
             applier.updateComponent(27, "BindingNativeView", mapOf("label" to "updated", "payload" to null))
             assertEquals(initialValueUpdates, native.calls.count { it.second.getOrNull(2) == "value" })
             assertTrue(native.calls.any { it.second.getOrNull(2) == "payload" && it.second.getOrNull(3) == "" })
+            val nullTypes = native.calls.last { it.second.getOrNull(2) == "__a2uiPropertyValueTypes" }.second[3].toString()
+            assertEquals("null", (com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(nullTypes) as Map<*, *>)["payload"])
+            applier.updateComponent(27, "BindingNativeView", mapOf("payload" to "true"))
+            val stringTypes = native.calls.last { it.second.getOrNull(2) == "__a2uiPropertyValueTypes" }.second[3].toString()
+            assertEquals("string", (com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(stringTypes) as Map<*, *>)["payload"])
+            assertTrue(native.calls.any { it.second.getOrNull(2) == "payload" && it.second.getOrNull(3) == "true" })
+            applier.updateComponent(27, "BindingNativeView", mapOf("payload" to true))
+            val booleanTypes = native.calls.last { it.second.getOrNull(2) == "__a2uiPropertyValueTypes" }.second[3].toString()
+            assertEquals("boolean", (com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(booleanTypes) as Map<*, *>)["payload"])
             com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.notifyCustomPropertyChanged(
                 "applier-core-test", view.nativeRef, "value", "\"new\"", "token-1")
             assertEquals<List<List<Any?>>>(listOf(listOf(27, "value", "new", "token-1")), changes)

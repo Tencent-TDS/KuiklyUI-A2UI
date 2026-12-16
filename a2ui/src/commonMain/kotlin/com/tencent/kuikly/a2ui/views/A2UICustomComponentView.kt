@@ -72,6 +72,8 @@ import com.tencent.kuikly.core.views.DivView
 internal class A2UICustomComponentView(private val customViewName: String) : DivView(), MeasureFunction {
     var onPropertyChanged: ((String, Any?, String) -> Unit)? = null
     var applyingProperties: Boolean = false
+    val bindingPagerId: String get() = pagerId
+    val bindingNativeRef: Int get() = nativeRef
 
     fun handleNativePropertyChanged(property: String, value: Any?, token: String) {
         if (!applyingProperties) onPropertyChanged?.invoke(property, value, token)

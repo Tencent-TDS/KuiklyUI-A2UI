@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import argparse
 import json
 from pathlib import Path
 
@@ -7,11 +8,11 @@ SOURCE = ROOT / "androidAppForKuiklyPage/src/main/assets"
 DIRECTORIES = ("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions")
 
 
-def check_formal_assets():
+def check_formal_assets(source_only=False):
     originals = {asset.relative_to(SOURCE).as_posix(): asset.read_bytes()
                  for directory in DIRECTORIES for asset in (SOURCE / directory).rglob("*.json")}
-    if len(originals) != 108:
-        raise ValueError(f"Expected 108 formal source assets, found {len(originals)}")
+    if len(originals) != 110:
+        raise ValueError(f"Expected 110 formal source assets, found {len(originals)}")
     for relative, raw in originals.items():
         document = json.loads(raw)
         for index, message in enumerate(document["messages"]):
@@ -22,6 +23,9 @@ def check_formal_assets():
         for key in ("name", "description"):
             if "0.9" in document.get(key, "") or "v0_9" in document.get(key, ""):
                 raise ValueError(f"Legacy demo wording: {relative}, {key}")
+    if source_only:
+        print(f"{len(originals)} formal source assets: explicit 1.0, catalogId present, no legacy labels")
+        return
     targets = [ROOT / "androidAppForNativePage/src/main/assets"]
     targets += [ROOT / f"iosAppFor{kind}/Resources" for kind in ("KuiklyPage", "NativePage")]
     targets += [ROOT / f"ohosAppFor{kind}/entry/src/main/resources/rawfile" for kind in ("KuiklyPage", "NativePage")]
@@ -38,8 +42,10 @@ def check_formal_assets():
                 relative = asset.relative_to(directory).as_posix()
                 if relative not in originals or originals[relative] != asset.read_bytes():
                     raise ValueError(f"Stale BothPages asset: {asset}")
-    print("108 formal assets: explicit 1.0, catalogId present, no legacy labels; all five consumer copies byte-identical")
+    print(f"{len(originals)} formal assets: explicit 1.0, catalogId present, no legacy labels; all five consumer copies byte-identical")
 
 
 if __name__ == "__main__":
-    check_formal_assets()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source-only", action="store_true")
+    check_formal_assets(source_only=parser.parse_args().source_only)
