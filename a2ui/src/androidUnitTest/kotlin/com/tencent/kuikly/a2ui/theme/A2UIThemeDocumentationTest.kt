@@ -46,7 +46,11 @@ class A2UIThemeDocumentationTest {
             }
             val palette = (1..10).map { hex("chart_series_$it", mode) }
             assertEquals(10, palette.toSet().size)
-            assertTrue(palette.all { luminance(it) in 0.2..0.8 }, "Chart colors should stay light without washing out")
+            val background = luminance(hex("bg_primary", mode))
+            assertTrue(palette.all {
+                val foreground = luminance(it)
+                (maxOf(foreground, background) + 0.05) / (minOf(foreground, background) + 0.05) >= 3.0
+            }, "Chart colors must remain distinguishable against the current background")
         }
     }
 
@@ -183,6 +187,51 @@ class A2UIThemeDocumentationTest {
         }
         for (field in listOf("size", "line_height", "weight", "color", "font_family", "letter_spacing")) {
             assertTrue(document.contains("| `$field` |"), "Missing typography field documentation: $field")
+        }
+    }
+
+    @Test
+    fun warmClientThemeIsCompleteAndReadableInBothModes() {
+        val file = File("../androidAppForTest/src/main/assets/v1_0/theme_config/tokens2.json")
+        val json = file.readText()
+        val warm = A2UIThemeJson.parse(json)
+        val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        for (section in listOf("colors", "typography", "shape")) {
+            assertEquals((defaults[section] as Map<*, *>).keys, (warm[section] as Map<*, *>).keys)
+        }
+        val resolver = A2UIThemeResolver()
+        fun luminance(hex: String): Double {
+            val channels = listOf(1, 3, 5).map { index ->
+                val value = hex.substring(index, index + 2).toInt(16) / 255.0
+                if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+            }
+            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+        }
+        try {
+            A2UITheme.setDefaultTheme(json)
+            assertEquals(warm, A2UITheme.defaultThemeSnapshot())
+            for (mode in listOf("light", "dark")) {
+                A2UITheme.setColorMode(mode)
+                val brand = resolver.color("brand_primary")
+                assertTrue(brand.substring(1, 3).toInt(16) > brand.substring(5, 7).toInt(16), "Warm brand must favor red over blue")
+                assertEquals(10, (1..10).map { resolver.color("chart_series_$it") }.toSet().size)
+                for ((foreground, background) in listOf(
+                    "text_primary" to "bg_primary", "text_secondary" to "bg_primary",
+                    "text_tertiary" to "input_bg", "text_link" to "bg_primary",
+                    "button_primary_title" to "button_primary", "button_gray_title" to "button_gray",
+                    "choice_selected_title" to "choice_selected_bg", "choice_unselected_title" to "choice_unselected_bg",
+                    "tabs_selected_title" to "tabs_selected_bg", "tabs_unselected_title" to "tabs_track",
+                    "function_red" to "bg_primary", "markdown_code_text" to "bg_primary",
+                )) {
+                    val first = luminance(resolver.color(foreground))
+                    val second = luminance(resolver.color(background))
+                    val contrast = (maxOf(first, second) + 0.05) / (minOf(first, second) + 0.05)
+                    assertTrue(contrast >= 4.5, "$mode: $foreground/$background contrast is $contrast")
+                }
+            }
+        } finally {
+            A2UITheme.setDefaultTheme(A2UIThemeDefaults.JSON)
+            A2UITheme.setColorMode("light")
         }
     }
 }

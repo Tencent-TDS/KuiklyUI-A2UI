@@ -16,18 +16,25 @@
 package com.tencent.kuikly.a2ui.demo
 
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.FrameLayout
+import android.widget.Spinner
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatSpinner
 
 /**
  * A2UI Test main Activity — the "kitchen-sink" test harness.
@@ -39,6 +46,15 @@ import androidx.appcompat.app.AppCompatActivity
  *  3. A2UI 1.0 流式渲染测试
  */
 class A2UIDemoActivity : AppCompatActivity() {
+
+    private lateinit var themeSpinner: AppCompatSpinner
+    private lateinit var colorModeSpinner: AppCompatSpinner
+    private val demoApplication: A2UIDemoApplication
+        get() = application as A2UIDemoApplication
+    private val themeListener: (Int) -> Unit = { themeSpinner.setSelection(it) }
+    private val colorModeListener: (String) -> Unit = {
+        colorModeSpinner.setSelection(if (it == "dark") 1 else 0)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,16 +79,48 @@ class A2UIDemoActivity : AppCompatActivity() {
         val titleText = TextView(this).apply {
             text = "A2UI Test"
             setTextColor(Color.WHITE)
-            textSize = 20f
+            textSize = 18f
             typeface = Typeface.DEFAULT_BOLD
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), 0, 0, 0)
+            setSingleLine()
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT
-            )
+            ).apply { marginEnd = dp(208) }
         }
         titleBar.addView(titleText)
+        val selectors = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                dp(48),
+                Gravity.END or Gravity.CENTER_VERTICAL
+            ).apply { marginEnd = dp(12) }
+        }
+        themeSpinner = createHeaderSpinner(
+            demoApplication.themeOptions.map { it.name },
+            "选择应用主题", dp(104), demoApplication.selectedThemeIndex
+        ) { position ->
+            if (position != demoApplication.selectedThemeIndex) {
+                demoApplication.selectTheme(position)
+            }
+        }
+        colorModeSpinner = createHeaderSpinner(
+            listOf("日间", "夜间"),
+            "选择日夜模式", dp(72), if (demoApplication.colorMode == "dark") 1 else 0
+        ) { position ->
+            val mode = if (position == 1) "dark" else "light"
+            if (mode != demoApplication.colorMode) {
+                demoApplication.selectColorMode(mode)
+            }
+        }
+        selectors.addView(themeSpinner)
+        selectors.addView(colorModeSpinner, LinearLayout.LayoutParams(dp(72), dp(48)).apply {
+            marginStart = dp(8)
+        })
+        titleBar.addView(selectors)
         rootLayout.addView(titleBar)
 
         // Scrollable content
@@ -148,6 +196,62 @@ class A2UIDemoActivity : AppCompatActivity() {
         rootLayout.addView(scrollView)
 
         setContentView(rootLayout)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        demoApplication.addThemeListener(themeListener)
+        demoApplication.addColorModeListener(colorModeListener)
+    }
+
+    override fun onStop() {
+        demoApplication.removeThemeListener(themeListener)
+        demoApplication.removeColorModeListener(colorModeListener)
+        super.onStop()
+    }
+
+    private fun createHeaderSpinner(
+        options: List<String>, description: String, width: Int,
+        selectedIndex: Int, onSelected: (Int) -> Unit
+    ): AppCompatSpinner {
+        return AppCompatSpinner(this, Spinner.MODE_DROPDOWN).apply {
+            contentDescription = description
+            prompt = description
+            adapter = object : ArrayAdapter<String>(
+                this@A2UIDemoActivity, android.R.layout.simple_spinner_item, options
+            ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    return (super.getView(position, convertView, parent) as TextView).apply {
+                        text = "${getItem(position)} ▾"
+                        textSize = 13f
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(Color.parseColor("#6200EE"))
+                        gravity = Gravity.CENTER
+                        setSingleLine()
+                        setPadding(0, 0, 0, 0)
+                    }
+                }
+            }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            val capsule = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(10).toFloat()
+            }
+            background = InsetDrawable(
+                RippleDrawable(ColorStateList.valueOf(Color.parseColor("#226200EE")), capsule, null),
+                0, dp(8), 0, dp(8)
+            )
+            setPadding(dp(8), 0, dp(8), 0)
+            isSaveEnabled = false
+            setSelection(selectedIndex)
+            layoutParams = LinearLayout.LayoutParams(width, dp(48))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    onSelected(position)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
     }
 
     private fun createSectionHeader(title: String): View {

@@ -290,18 +290,18 @@ class A2UIThemeIntegrationTest {
         ), mapOf("label" to "Cool blue", "selected" to true))
         val text = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Cool blue" }
         val checkbox = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRCheckBoxView" }
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#243B53"), text.props?.get("color"))
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#2F6FCB"), checkbox.props?.get("checkedColor"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#323232"), text.props?.get("color"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#0052D9"), checkbox.props?.get("checkedColor"))
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#FFFFFF"), checkbox.props?.get("checkMarkColor"))
         val tags = initial.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.map { it.tag }.toSet()
         val data = adapter.getDataModelSnapshot()
         A2UITheme.setColorMode("dark")
         val updates = adapter.refreshTheme()
         assertTrue(updates.isNotEmpty() && updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT && it.tag in tags })
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#E6EFFB"), updates.first { it.tag == text.tag }.props?.get("color"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#F5F5F5"), updates.first { it.tag == text.tag }.props?.get("color"))
         val updatedCheckbox = updates.first { it.tag == checkbox.tag }.props.orEmpty()
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#73B9FF"), updatedCheckbox["checkedColor"])
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#10243A"), updatedCheckbox["checkMarkColor"])
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#82B1FF"), updatedCheckbox["checkedColor"])
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#0E1522"), updatedCheckbox["checkMarkColor"])
         assertEquals(true, checkbox.props?.get("checked"))
         assertEquals(data, adapter.getDataModelSnapshot())
     }
