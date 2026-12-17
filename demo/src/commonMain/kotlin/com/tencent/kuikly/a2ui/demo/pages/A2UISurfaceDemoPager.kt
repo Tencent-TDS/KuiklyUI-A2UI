@@ -433,7 +433,7 @@ class A2UICustomDSLPager : Pager() {
 }
 
 internal object A2UICustomDSLDemo {
-    const val CATALOG_ID = "demo_dsl_catalog_v1_0.json"
+    const val CATALOG_ID = "dsl_custom_catalog_v1_0.json"
     const val COMPONENT = "MyA2UIDSLView"
     const val SURFACE_ID = "custom-dsl"
     val registered = A2UIExtensionRegistry.register(A2UIComponentExtension(

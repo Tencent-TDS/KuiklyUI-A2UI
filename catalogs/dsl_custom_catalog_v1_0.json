@@ -76,10 +76,10 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "demo_dsl_catalog_v1_0.json",
+  "$id": "dsl_custom_catalog_v1_0.json",
   "title": "A2UI Kuikly DSL Demo Catalog (v1.0)",
   "description": "A2UI 1.0 shared Kuikly DSL component leaf catalog for MyA2UIDSLView. Basic components and functions are not included.",
-  "catalogId": "demo_dsl_catalog_v1_0.json",
+  "catalogId": "dsl_custom_catalog_v1_0.json",
   "protocolVersion": "1.0",
-  "instructions": "Use a basic catalog as the surface default. Select MyA2UIDSLView with @catalogId = demo_dsl_catalog_v1_0.json. Bind name, count, enabled, labels and payload with standard @path expressions to enable typed local user edits. title and namePreview are read-only. Literals and function results have no writable target. No writer, token, twoWay or edit-session fields belong in A2UI messages."
+  "instructions": "Use a basic catalog as the surface default. Select MyA2UIDSLView with @catalogId = dsl_custom_catalog_v1_0.json. Bind name, count, enabled, labels and payload with standard @path expressions to enable typed local user edits. title and namePreview are read-only. Literals and function results have no writable target. No writer, token, twoWay or edit-session fields belong in A2UI messages."
 }

@@ -71,7 +71,7 @@
 
 三端 KuiklyPage demo 菜单中的“Kuikly DSL 自定义组件与双向绑定”打开 `@Page("A2UICustomDSL")`。参考源码为 [`A2UISurfaceDemoPager.kt`](../demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UISurfaceDemoPager.kt) 中的 `A2UICustomDSLPager`、单例 `A2UICustomDSLDemo` 和 `MyA2UIDSLView : DivView(), A2UIExtensionView`。本页与既有 MyA2UIView 原生示例并存，不替换 NativePage 入口。
 
-精确身份为 `catalogId = "demo_dsl_catalog_v1_0.json"`、`name = viewName = "MyA2UIDSLView"`；surface 默认使用 `kuikly_a2ui_catalog_v1_0.json`，自定义节点带自己的 `@catalogId`。离线契约见 [`demo_dsl_catalog_v1_0.json`](../catalogs/demo_dsl_catalog_v1_0.json)，该 leaf catalog 明确声明五类型动态属性、只读展示属性及 `action`，不包含 basic 组件和函数；catalog 与示例消息已由主代理通过严格官方 schema 验证，不等于三端设备端到端验收。注册描述只提供客户端能力映射，不能替代服务端业务 catalog 或离线 schema 验证。注册 API 与组件接口定义见 [`A2UIComponentExtension.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/extensions/A2UIComponentExtension.kt)；实际页面示例负责检查注册返回值，组件实现展示 `DivView` 的属性、writer 和动作接口，不在本文重复长代码。
+精确身份为 `catalogId = "dsl_custom_catalog_v1_0.json"`、`name = viewName = "MyA2UIDSLView"`；surface 默认使用 `kuikly_a2ui_catalog_v1_0.json`，自定义节点带自己的 `@catalogId`。离线契约见 [`dsl_custom_catalog_v1_0.json`](../catalogs/dsl_custom_catalog_v1_0.json)，该 leaf catalog 明确声明五类型动态属性、只读展示属性及 `action`，不包含 basic 组件和函数；catalog 与示例消息已由主代理通过严格官方 schema 验证，不等于三端设备端到端验收。注册描述只提供客户端能力映射，不能替代服务端业务 catalog 或离线 schema 验证。注册 API 与组件接口定义见 [`A2UIComponentExtension.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/extensions/A2UIComponentExtension.kt)；实际页面示例负责检查注册返回值，组件实现展示 `DivView` 的属性、writer 和动作接口，不在本文重复长代码。
 
 | 输入属性 | SDK 类型提示 | 页面交互 |
 | --- | --- | --- |
