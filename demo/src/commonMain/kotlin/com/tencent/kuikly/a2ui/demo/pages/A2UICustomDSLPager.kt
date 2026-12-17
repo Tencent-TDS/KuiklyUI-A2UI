@@ -106,7 +106,7 @@ class A2UICustomDSLPager : Pager() {
         if (title == "删除 / 重建表面") {
             deleted = !deleted
             if (deleted) {
-                target.writeStream(A2UICustomDSLDemo.envelope("deleteSurface", mapOf("surfaceId" to A2UICustomDSLDemo.SURFACE_ID)))
+                target.writeStream(A2UICustomDSLDemo.deleteMessage())
                 controlStatus = "已发送标准 deleteSurface；旧组件 writer 与 action 已失效"
             } else {
                 alternatePath = false
@@ -165,54 +165,311 @@ internal object A2UICustomDSLDemo {
         creator = { MyA2UIDSLView() },
     ))
 
-    fun envelope(type: String, body: Map<String, Any?>): String = dslJson(mapOf("version" to "1.0", type to body))
-    private fun path(value: String) = mapOf("@path" to value)
-    private fun form(name: String, count: Number, enabled: Boolean) = mapOf(
-        "name" to name, "count" to count, "enabled" to enabled, "labels" to listOf("Kotlin"),
-        "payload" to mapOf("name" to name, "items" to listOf(1, false, mapOf("nested" to true))),
-    )
+    fun deleteMessage(): String = """
+        {
+          "version": "1.0",
+          "deleteSurface": {
+            "surfaceId": "$SURFACE_ID"
+          }
+        }
+    """.trimIndent()
 
-    fun modelMessage(revision: Int) = envelope("updateDataModel", mapOf("surfaceId" to SURFACE_ID, "value" to mapOf(
-        "sharedTitle" to "共享绝对路径标题 · 第 $revision 轮",
-        "form" to form("Hello DSL · $revision", 3.5 + revision, true),
-        "alternate" to form("另一个模型路径 · $revision", 8 + revision, false),
-        "rows" to listOf(form("第一行 · $revision", 1 + revision, true), form("第二行 · $revision", 2 + revision, false)),
-    )))
+    fun modelMessage(revision: Int): String = """
+        {
+          "version": "1.0",
+          "updateDataModel": {
+            "surfaceId": "$SURFACE_ID",
+            "value": {
+              "sharedTitle": "共享绝对路径标题 · 第 $revision 轮",
+              "form": {
+                "name": "Hello DSL · $revision",
+                "count": ${3.5 + revision},
+                "enabled": true,
+                "labels": ["Kotlin"],
+                "payload": {
+                  "name": "Hello DSL · $revision",
+                  "items": [1, false, {"nested": true}]
+                }
+              },
+              "alternate": {
+                "name": "另一个模型路径 · $revision",
+                "count": ${8 + revision},
+                "enabled": false,
+                "labels": ["Kotlin"],
+                "payload": {
+                  "name": "另一个模型路径 · $revision",
+                  "items": [1, false, {"nested": true}]
+                }
+              },
+              "rows": [
+                {
+                  "name": "第一行 · $revision",
+                  "count": ${1 + revision},
+                  "enabled": true,
+                  "labels": ["Kotlin"],
+                  "payload": {
+                    "name": "第一行 · $revision",
+                    "items": [1, false, {"nested": true}]
+                  }
+                },
+                {
+                  "name": "第二行 · $revision",
+                  "count": ${2 + revision},
+                  "enabled": false,
+                  "labels": ["Kotlin"],
+                  "payload": {
+                    "name": "第二行 · $revision",
+                    "items": [1, false, {"nested": true}]
+                  }
+                }
+              ]
+            }
+          }
+        }
+    """.trimIndent()
 
-    private fun definition(id: String, title: Any?, prefix: String, mode: String = "editor", literal: Boolean = false,
-        action: Boolean = true): Map<String, Any?> {
-        val properties = linkedMapOf<String, Any?>("id" to id, "component" to COMPONENT, "@catalogId" to CATALOG_ID,
-            "mode" to mode, "title" to title)
-        val values = form("只读字面量", 9, false)
-        values.forEach { (property, value) -> properties[property] = if (literal) value else path(if (prefix.isEmpty()) property else "$prefix/$property") }
-        properties["namePreview"] = properties["name"]
-        if (action) properties["action"] = mapOf("event" to mapOf("name" to "submit_dsl", "context" to
-            values.mapValues { (property, value) -> if (literal) value else path(if (prefix.isEmpty()) property else "$prefix/$property") }))
-        return properties
+    fun editorMessage(alternatePath: Boolean, literal: Boolean, action: Boolean): String {
+        val prefix = if (alternatePath) "/alternate" else "/form"
+        val actionJson = when {
+            !action -> ""
+            literal -> """
+                ,
+                "action": {
+                  "event": {
+                    "name": "submit_dsl",
+                    "context": {
+                      "name": "只读字面量",
+                      "count": 9,
+                      "enabled": false,
+                      "labels": ["Kotlin"],
+                      "payload": {
+                        "name": "只读字面量",
+                        "items": [1, false, {"nested": true}]
+                      }
+                    }
+                  }
+                }
+            """.trimIndent()
+            else -> """
+                ,
+                "action": {
+                  "event": {
+                    "name": "submit_dsl",
+                    "context": {
+                      "name": {"@path": "$prefix/name"},
+                      "count": {"@path": "$prefix/count"},
+                      "enabled": {"@path": "$prefix/enabled"},
+                      "labels": {"@path": "$prefix/labels"},
+                      "payload": {"@path": "$prefix/payload"}
+                    }
+                  }
+                }
+            """.trimIndent()
+        }
+        return if (literal) """
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "$SURFACE_ID",
+                "components": [
+                  {
+                    "id": "editor",
+                    "component": "$COMPONENT",
+                    "@catalogId": "$CATALOG_ID",
+                    "mode": "editor",
+                    "title": "五类型 DSL 编辑器",
+                    "name": "只读字面量",
+                    "count": 9,
+                    "enabled": false,
+                    "labels": ["Kotlin"],
+                    "payload": {
+                      "name": "只读字面量",
+                      "items": [1, false, {"nested": true}]
+                    },
+                    "namePreview": "只读字面量"
+                    ${actionJson.prependIndent("                    ").trimStart()}
+                  }
+                ]
+              }
+            }
+        """.trimIndent() else """
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "$SURFACE_ID",
+                "components": [
+                  {
+                    "id": "editor",
+                    "component": "$COMPONENT",
+                    "@catalogId": "$CATALOG_ID",
+                    "mode": "editor",
+                    "title": "五类型 DSL 编辑器",
+                    "name": {"@path": "$prefix/name"},
+                    "count": {"@path": "$prefix/count"},
+                    "enabled": {"@path": "$prefix/enabled"},
+                    "labels": {"@path": "$prefix/labels"},
+                    "payload": {"@path": "$prefix/payload"},
+                    "namePreview": {"@path": "$prefix/name"}
+                    ${actionJson.prependIndent("                    ").trimStart()}
+                  }
+                ]
+              }
+            }
+        """.trimIndent()
     }
 
-    fun editorMessage(alternatePath: Boolean, literal: Boolean, action: Boolean) = envelope("updateComponents", mapOf(
-        "surfaceId" to SURFACE_ID, "components" to listOf(definition("editor", "五类型 DSL 编辑器",
-            if (alternatePath) "/alternate" else "/form", literal = literal, action = action)),
-    ))
-
     fun initialMessages(revision: Int): List<String> = listOf(
-        envelope("createSurface", mapOf("surfaceId" to SURFACE_ID, "catalogId" to KUIKLY_BASIC_CATALOG_ID, "sendDataModel" to true)),
+        """
+            {
+              "version": "1.0",
+              "createSurface": {
+                "surfaceId": "$SURFACE_ID",
+                "catalogId": "$KUIKLY_BASIC_CATALOG_ID",
+                "sendDataModel": true
+              }
+            }
+        """.trimIndent(),
         modelMessage(revision),
-        envelope("updateComponents", mapOf("surfaceId" to SURFACE_ID, "components" to listOf(
-            mapOf("id" to "root", "component" to "Column", "children" to listOf("help", "editor", "mirror", "nameInput", "enabledInput", "countInput", "labelsInput", "sharedInput", "rows")),
-            mapOf("id" to "help", "component" to "Text", "text" to "五类值共享模型：name/string、count/number、enabled/boolean、labels/stringList、payload/JSON。输入只写模型；提交发送 action.event，context 读取最新模型。记录旧 writer 后切换路径、转字面量或模型更新，再重放验证失效。"),
-            definition("editor", "五类型 DSL 编辑器", "/form"),
-            definition("mirror", "同源模型 · 只读镜像", "/form", "mirror", action = false),
-            mapOf("id" to "nameInput", "component" to "TextField", "label" to "标准 TextField · /form/name", "value" to path("/form/name")),
-            mapOf("id" to "enabledInput", "component" to "CheckBox", "label" to "标准 CheckBox · /form/enabled", "value" to path("/form/enabled")),
-            mapOf("id" to "countInput", "component" to "Slider", "label" to "标准 Slider · /form/count", "min" to 0, "max" to 20, "value" to path("/form/count")),
-            mapOf("id" to "labelsInput", "component" to "ChoicePicker", "label" to "标准 ChoicePicker · /form/labels", "variant" to "multipleSelection", "displayStyle" to "chips", "value" to path("/form/labels"),
-                "options" to listOf(mapOf("label" to "Kotlin", "value" to "Kotlin"), mapOf("label" to "A2UI", "value" to "A2UI"))),
-            mapOf("id" to "sharedInput", "component" to "TextField", "label" to "模板共享绝对路径 /sharedTitle", "value" to path("/sharedTitle")),
-            mapOf("id" to "rows", "component" to "List", "direction" to "vertical", "children" to mapOf("componentId" to "rowEditor", "path" to "/rows")),
-            definition("rowEditor", path("/sharedTitle"), ""),
-        ))),
+        """
+            {
+              "version": "1.0",
+              "updateComponents": {
+                "surfaceId": "$SURFACE_ID",
+                "components": [
+                  {
+                    "id": "root",
+                    "component": "Column",
+                    "children": [
+                      "help",
+                      "editor",
+                      "mirror",
+                      "nameInput",
+                      "enabledInput",
+                      "countInput",
+                      "labelsInput",
+                      "sharedInput",
+                      "rows"
+                    ]
+                  },
+                  {
+                    "id": "help",
+                    "component": "Text",
+                    "text": "五类值共享模型：name/string、count/number、enabled/boolean、labels/stringList、payload/JSON。输入只写模型；提交发送 action.event，context 读取最新模型。记录旧 writer 后切换路径、转字面量或模型更新，再重放验证失效。"
+                  },
+                  {
+                    "id": "editor",
+                    "component": "$COMPONENT",
+                    "@catalogId": "$CATALOG_ID",
+                    "mode": "editor",
+                    "title": "五类型 DSL 编辑器",
+                    "name": {"@path": "/form/name"},
+                    "count": {"@path": "/form/count"},
+                    "enabled": {"@path": "/form/enabled"},
+                    "labels": {"@path": "/form/labels"},
+                    "payload": {"@path": "/form/payload"},
+                    "namePreview": {"@path": "/form/name"},
+                    "action": {
+                      "event": {
+                        "name": "submit_dsl",
+                        "context": {
+                          "name": {"@path": "/form/name"},
+                          "count": {"@path": "/form/count"},
+                          "enabled": {"@path": "/form/enabled"},
+                          "labels": {"@path": "/form/labels"},
+                          "payload": {"@path": "/form/payload"}
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "id": "mirror",
+                    "component": "$COMPONENT",
+                    "@catalogId": "$CATALOG_ID",
+                    "mode": "mirror",
+                    "title": "同源模型 · 只读镜像",
+                    "name": {"@path": "/form/name"},
+                    "count": {"@path": "/form/count"},
+                    "enabled": {"@path": "/form/enabled"},
+                    "labels": {"@path": "/form/labels"},
+                    "payload": {"@path": "/form/payload"},
+                    "namePreview": {"@path": "/form/name"}
+                  },
+                  {
+                    "id": "nameInput",
+                    "component": "TextField",
+                    "label": "标准 TextField · /form/name",
+                    "value": {"@path": "/form/name"}
+                  },
+                  {
+                    "id": "enabledInput",
+                    "component": "CheckBox",
+                    "label": "标准 CheckBox · /form/enabled",
+                    "value": {"@path": "/form/enabled"}
+                  },
+                  {
+                    "id": "countInput",
+                    "component": "Slider",
+                    "label": "标准 Slider · /form/count",
+                    "min": 0,
+                    "max": 20,
+                    "value": {"@path": "/form/count"}
+                  },
+                  {
+                    "id": "labelsInput",
+                    "component": "ChoicePicker",
+                    "label": "标准 ChoicePicker · /form/labels",
+                    "variant": "multipleSelection",
+                    "displayStyle": "chips",
+                    "value": {"@path": "/form/labels"},
+                    "options": [
+                      {"label": "Kotlin", "value": "Kotlin"},
+                      {"label": "A2UI", "value": "A2UI"}
+                    ]
+                  },
+                  {
+                    "id": "sharedInput",
+                    "component": "TextField",
+                    "label": "模板共享绝对路径 /sharedTitle",
+                    "value": {"@path": "/sharedTitle"}
+                  },
+                  {
+                    "id": "rows",
+                    "component": "List",
+                    "direction": "vertical",
+                    "children": {
+                      "componentId": "rowEditor",
+                      "path": "/rows"
+                    }
+                  },
+                  {
+                    "id": "rowEditor",
+                    "component": "$COMPONENT",
+                    "@catalogId": "$CATALOG_ID",
+                    "mode": "editor",
+                    "title": {"@path": "/sharedTitle"},
+                    "name": {"@path": "name"},
+                    "count": {"@path": "count"},
+                    "enabled": {"@path": "enabled"},
+                    "labels": {"@path": "labels"},
+                    "payload": {"@path": "payload"},
+                    "namePreview": {"@path": "name"},
+                    "action": {
+                      "event": {
+                        "name": "submit_dsl",
+                        "context": {
+                          "name": {"@path": "name"},
+                          "count": {"@path": "count"},
+                          "enabled": {"@path": "enabled"},
+                          "labels": {"@path": "labels"},
+                          "payload": {"@path": "payload"}
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+        """.trimIndent(),
     )
 }
 

@@ -12,6 +12,52 @@ import kotlin.test.assertTrue
 
 class A2UICustomDSLDemoTest {
     @Test
+    fun multilineMessagesKeepAllControlVariantsValid() {
+        assertTrue(A2UICustomDSLDemo.registered)
+        val initial = A2UICustomDSLDemo.initialMessages(2)
+        val updates = mutableListOf<String>()
+        val adapter = A2UIProtocolAdapter()
+        initial.forEach { adapter.convertMessage(assertNotNull(SimpleJsonParser.parse(it))) }
+        for (alternate in listOf(false, true)) {
+            for (literal in listOf(false, true)) {
+                for (action in listOf(false, true)) {
+                    val json = A2UICustomDSLDemo.editorMessage(alternate, literal, action)
+                    assertTrue(json.contains('\n'))
+                    val envelope = assertNotNull(SimpleJsonParser.parse(json))
+                    val update = envelope["updateComponents"] as Map<*, *>
+                    val component = (update["components"] as List<*>).single() as Map<*, *>
+                    assertEquals(action, component.containsKey("action"))
+                    val prefix = if (alternate) "/alternate" else "/form"
+                    if (literal) {
+                        assertEquals("只读字面量", component["name"])
+                        assertEquals(false, component["enabled"])
+                    } else {
+                        assertEquals(mapOf("@path" to "$prefix/name"), component["name"])
+                    }
+                    if (action) {
+                        val event = (component["action"] as Map<*, *>)["event"] as Map<*, *>
+                        val context = event["context"] as Map<*, *>
+                        assertEquals("submit_dsl", event["name"])
+                        assertEquals(setOf("name", "count", "enabled", "labels", "payload"), context.keys)
+                        context.forEach { (property, value) -> assertEquals(component[property], value) }
+                    }
+                    adapter.convertMessage(envelope)
+                    updates.add(json)
+                }
+            }
+        }
+        val messages = initial + updates + A2UICustomDSLDemo.modelMessage(3) + A2UICustomDSLDemo.deleteMessage()
+        messages.forEach {
+            assertTrue(it.contains('\n'))
+            assertNotNull(SimpleJsonParser.parse(it))
+        }
+        File("build/test-fixtures/custom-dsl-controls.json").apply {
+            assertNotNull(parentFile).mkdirs()
+            writeText(messages.joinToString(prefix = "[", postfix = "]"))
+        }
+    }
+
+    @Test
     fun initialMessagesBindAllTypesAndKeepTemplateWritesScoped() {
         assertTrue(A2UICustomDSLDemo.registered)
         val initial = A2UICustomDSLDemo.initialMessages(1)
