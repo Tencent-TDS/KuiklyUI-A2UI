@@ -41,7 +41,7 @@
 
 `writableProperties`、writer 和内部 token 是 SDK 与组件的实现契约，不是新增 A2UI 消息字段。字面量和函数结果没有反向写入目标。
 
-实现和验收方法见 [自定义组件指南](A2UI_CUSTOM_COMPONENT_GUIDE.md)；共享示例见 [`A2UICustomDSLPager` / `MyA2UIDSLView`](../demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UISurfaceDemoPager.kt)，服务端契约见 [DSL demo catalog](../catalogs/dsl_custom_catalog_v1_0.json)。
+实现和验收方法见 [自定义组件指南](A2UI_CUSTOM_COMPONENT_GUIDE.md)；共享示例见 [`A2UICustomDSLPager` / `MyA2UIDSLView`](../demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UICustomDSLPager.kt)，服务端契约见 [DSL demo catalog](../catalogs/dsl_custom_catalog_v1_0.json)。
 
 ## Kuikly Compose DSL：未来方案
 
