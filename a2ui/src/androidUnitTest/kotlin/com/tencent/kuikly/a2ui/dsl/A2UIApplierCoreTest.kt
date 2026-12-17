@@ -15,6 +15,13 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.extensions.A2UIComponentExtension
+import com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry
+import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
 import com.tencent.kuikly.a2ui.parser.A2UIParseError
 import com.tencent.kuikly.a2ui.parser.A2UIStreamParser
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
@@ -77,6 +84,373 @@ class A2UIApplierCoreTest {
             BridgeManager.init(oldCatch)
             CrossPlatFeature.isIgnoreRenderViewForFlatLayer = oldFlat
             NativeBridge.isContextThread = oldContext
+        }
+    }
+
+    private class RecordingExtensionView : DivView(), A2UIExtensionView {
+        var props: Map<String, Any?> = emptyMap()
+        var propsAtInit: Map<String, Any?>? = null
+        var action: (() -> Unit)? = null
+        var writer: ((String, Any?) -> Unit)? = null
+        val writesDuringApply = mutableListOf<Any?>()
+
+        override fun applyExtensionProps(props: Map<String, Any?>) {
+            this.props = this.props + props
+            if (props.containsKey("value")) {
+                writesDuringApply.add(props["value"])
+                writer?.invoke("value", props["value"])
+            }
+        }
+
+        override fun didInit() {
+            propsAtInit = props.toMap()
+            super.didInit()
+        }
+
+        override fun bindExtensionAction(action: (() -> Unit)?) { this.action = action }
+        override fun bindPropertyWriter(writer: ((String, Any?) -> Unit)?) { this.writer = writer }
+    }
+
+    private val dslCatalog = "dsl-runtime-core-test"
+    private val dslViewName = "DslRuntimeCoreEditor"
+
+    private fun withDslPager(block: (A2UIPager, A2UIApplier, A2UIProtocolAdapter, MutableList<RecordingExtensionView>) -> Unit) {
+        val views = mutableListOf<RecordingExtensionView>()
+        val descriptor = A2UIComponentExtension(dslCatalog, "Editor", dslViewName,
+            mapOf("label" to "default label"), mapOf("value" to "string")) {
+            RecordingExtensionView().also { views.add(it) }
+        }
+        assertTrue(A2UIExtensionRegistry.register(descriptor))
+        try {
+            withPager { pager, applier, _ ->
+                val adapter = A2UIProtocolAdapter(A2UICapabilityRegistry.bundled()).apply {
+                    strictV10 = true
+                    onProtocolError = { error("Unexpected DSL protocol error: $it") }
+                }
+                try {
+                    block(pager, applier, adapter, views)
+                } finally {
+                    applier.destroy()
+                }
+            }
+        } finally {
+            A2UIExtensionRegistry.unregister(dslCatalog, "Editor")
+        }
+    }
+
+    private fun applyDslMessages(applier: A2UIApplier, messages: List<A2UIMessage>) {
+        messages.forEach { message ->
+            when (message.type) {
+                A2UIMessageType.CREATE_COMPONENT -> applier.createComponent(message.tag, message.viewName ?: "KRView", message.parentTag, message.index, message.props)
+                A2UIMessageType.UPDATE_COMPONENT -> message.props?.let { applier.updateComponent(message.tag, message.viewName ?: "KRView", it) }
+                A2UIMessageType.REMOVE_COMPONENT -> applier.removeComponent(message.tag, message.parentTag)
+                A2UIMessageType.DESTROY_SURFACE -> applier.destroy()
+                else -> Unit
+            }
+        }
+    }
+
+    private fun dslEditor(value: Any?, withAction: Boolean = true): Map<String, Any?> =
+        mapOf<String, Any?>("id" to "editor", "component" to "Editor", "@catalogId" to dslCatalog,
+            "value" to value, "width" to 120, "height" to 40) +
+            if (withAction) mapOf("action" to mapOf("event" to mapOf("name" to "edited",
+                "context" to mapOf("value" to mapOf("@path" to "/first"))))) else emptyMap()
+
+    private fun dslRoot(children: List<String> = listOf("editor")): Map<String, Any?> =
+        mapOf("id" to "root", "component" to "Column", "children" to children)
+
+    private fun dslCreate(adapter: A2UIProtocolAdapter): List<A2UIMessage> = adapter.convertMessage(mapOf(
+        "version" to "1.0", "createSurface" to mapOf("surfaceId" to "dsl-runtime",
+            "catalogId" to OFFICIAL_BASIC_CATALOG_ID, "dataModel" to mapOf("first" to "initial", "second" to "rebound"),
+            "components" to listOf(dslRoot(), dslEditor(mapOf("@path" to "/first"))))))
+
+    private fun dslComponents(adapter: A2UIProtocolAdapter, vararg definitions: Map<String, Any?>): List<A2UIMessage> =
+        adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "dsl-runtime", "components" to definitions.toList())))
+
+    @Test
+    fun realDslViewReceivesPropsBeforeInitAndKeepsItsInstanceAndActionsOnUpdate() = withDslPager { pager, applier, adapter, views ->
+        val changes = mutableListOf<List<Any?>>()
+        val clicks = mutableListOf<Int>()
+        val actions = mutableListOf<JSONObject>()
+        applier.onCustomPropertyChanged = { tag, property, value, token -> changes.add(listOf(tag, property, value, token)) }
+        applier.onViewClick = { tag ->
+            clicks.add(tag)
+            val raw = assertNotNull(JSONObject(assertNotNull(adapter.getActionForTag(tag))).optJSONObject("event"))
+            assertEquals("edited", raw.optString("name"))
+            val envelope = JSONObject(assertNotNull(adapter.getDispatchActionForTag(tag)))
+            assertEquals("1.0", envelope.optString("version"))
+            actions.add(assertNotNull(envelope.optJSONObject("action")))
+        }
+        val initial = dslCreate(adapter)
+        val created = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == dslViewName }
+        assertEquals(true, created.props?.get("__a2uiHasAction"))
+        applyDslMessages(applier, initial)
+        val view = views.single()
+        assertSame(view, pager.registry.getView(created.tag))
+        assertEquals("initial", assertNotNull(view.propsAtInit)["value"])
+        assertEquals("default label", view.propsAtInit?.get("label"))
+        assertEquals(120f, view.flexNode.styleWidth)
+        assertTrue(view.writesDuringApply.isNotEmpty())
+        assertTrue(changes.isEmpty())
+        assertNotNull(view.action).invoke()
+        assertEquals(listOf(created.tag), clicks)
+        val action = actions.single()
+        assertEquals("edited", action.optString("name"))
+        assertEquals("dsl-runtime", action.optString("surfaceId"))
+        assertEquals("editor", action.optString("sourceComponentId"))
+        assertTrue(action.optString("timestamp").isNotBlank())
+        assertEquals("initial", assertNotNull(action.optJSONObject("context")).optString("value"))
+        val updated = adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf(
+            "surfaceId" to "dsl-runtime", "path" to "/first", "value" to "from-model")))
+        applyDslMessages(applier, updated)
+        assertSame(view, pager.registry.getView(created.tag))
+        assertEquals(1, views.size)
+        assertEquals("from-model", view.props["value"])
+        assertTrue(changes.isEmpty())
+        val withoutAction = dslComponents(adapter, dslEditor(mapOf("@path" to "/first"), false))
+        assertTrue(withoutAction.any { it.tag == created.tag && it.props?.get("__a2uiHasAction") == false })
+        applyDslMessages(applier, withoutAction)
+        assertNull(view.action)
+        assertNull(adapter.getActionForTag(created.tag))
+        assertNull(adapter.getDispatchActionForTag(created.tag))
+        assertEquals(1, actions.size)
+        applyDslMessages(applier, dslComponents(adapter, dslEditor(mapOf("@path" to "/first"))))
+        assertNotNull(view.action).invoke()
+        assertEquals(listOf(created.tag, created.tag), clicks)
+        assertEquals(2, actions.size)
+        assertEquals("from-model", assertNotNull(actions.last().optJSONObject("context")).optString("value"))
+        assertSame(view, pager.registry.getView(created.tag))
+    }
+
+    @Test
+    fun dslWriterClearsOnLiteralRebindsAndRejectsCapturedOldWriters() = withDslPager { pager, applier, adapter, views ->
+        val changes = mutableListOf<List<Any?>>()
+        applier.onCustomPropertyChanged = { tag, property, value, token -> changes.add(listOf(tag, property, value, token)) }
+        val initial = dslCreate(adapter)
+        val tag = initial.single { it.viewName == dslViewName }.tag
+        applyDslMessages(applier, initial)
+        val view = views.single()
+        val first = assertNotNull(view.writer)
+        val firstToken = adapter.getCustomPropertyBindingTokens(tag).getValue("value")
+        first("missing", "ignored")
+        assertTrue(changes.isEmpty())
+        first("value", "first edit")
+        assertEquals<List<Any?>>(listOf(tag, "value", "first edit", firstToken), changes.single())
+        val literal = dslComponents(adapter, dslEditor("literal"))
+        assertTrue(literal.any { it.tag == tag && it.props?.get("__a2uiBindingTokens") == emptyMap<String, String>() })
+        applyDslMessages(applier, literal)
+        assertNull(view.writer)
+        first("value", "stale after clear")
+        assertEquals(1, changes.size)
+        applyDslMessages(applier, dslComponents(adapter, dslEditor(mapOf("@path" to "/second"))))
+        val second = assertNotNull(view.writer)
+        val secondToken = adapter.getCustomPropertyBindingTokens(tag).getValue("value")
+        assertTrue(secondToken != firstToken)
+        first("value", "stale after rebind")
+        assertEquals(1, changes.size)
+        second("value", "second edit")
+        assertEquals<List<Any?>>(listOf(tag, "value", "second edit", secondToken), changes.last())
+        applyDslMessages(applier, dslComponents(adapter, dslRoot(emptyList())))
+        assertNull(pager.registry.getView(tag))
+        assertNull(view.writer)
+        assertNull(view.action)
+        second("value", "late after remove")
+        assertEquals(2, changes.size)
+        applyDslMessages(applier, dslComponents(adapter, dslRoot(), dslEditor(mapOf("@path" to "/second"))))
+        assertEquals(2, views.size)
+        val replacement = views.last()
+        assertTrue(replacement !== view)
+        second("value", "late after replacement")
+        assertEquals(2, changes.size)
+        assertNotNull(replacement.writer).invoke("value", "live replacement")
+        assertEquals(3, changes.size)
+    }
+
+    @Test
+    fun realDslWriterCommitsTheModelAndRendersItselfAndTheOtherReaderWithoutEcho() = withDslPager { pager, applier, adapter, views ->
+        val changes = mutableListOf<List<Any?>>()
+        applier.onCustomPropertyChanged = { tag, property, value, token ->
+            changes.add(listOf(tag, property, value, token))
+            adapter.updateCustomPropertyValue(tag, property, value, token)?.let { applyDslMessages(applier, it.messages) }
+        }
+        val bound = mapOf("@path" to "/value")
+        val initial = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "dsl-runtime", "catalogId" to OFFICIAL_BASIC_CATALOG_ID,
+            "dataModel" to mapOf("value" to "initial"), "components" to listOf(
+                dslRoot(listOf("editor", "reader")), dslEditor(bound), dslEditor(bound) + ("id" to "reader")))))
+        val tags = initial.filter { it.viewName == dslViewName }.map { it.tag }
+        applyDslMessages(applier, initial)
+        assertEquals(2, views.size)
+        assertTrue(changes.isEmpty())
+        val writer = assertNotNull(views[0].writer)
+        writer("value", "committed")
+        assertEquals(1, changes.size)
+        assertEquals("{\"value\":\"committed\"}", adapter.getDataModelSnapshot())
+        views.forEachIndexed { index, view ->
+            assertSame(view, pager.registry.getView(tags[index]))
+            assertEquals("committed", view.props["value"])
+            assertEquals("committed", view.writesDuringApply.last())
+        }
+        assertEquals(2, views.size)
+    }
+
+    @Test
+    fun deleteSurfaceUnbindsDslWritersAndActionsAndRejectsCapturedCallbacks() = withDslPager { _, applier, adapter, views ->
+        val changes = mutableListOf<List<Any?>>()
+        val clicks = mutableListOf<Int>()
+        applier.onCustomPropertyChanged = { tag, property, value, token -> changes.add(listOf(tag, property, value, token)) }
+        applier.onViewClick = { clicks.add(it) }
+        applyDslMessages(applier, dslCreate(adapter))
+        val view = views.single()
+        val writer = assertNotNull(view.writer)
+        val action = assertNotNull(view.action)
+        val deleted = adapter.convertMessage(mapOf("version" to "1.0", "deleteSurface" to mapOf("surfaceId" to "dsl-runtime")))
+        assertTrue(deleted.any { it.type == A2UIMessageType.DESTROY_SURFACE })
+        applyDslMessages(applier, deleted)
+        assertNull(view.writer)
+        assertNull(view.action)
+        assertNull(applier.onCustomPropertyChanged)
+        writer("value", "late after destroy")
+        action()
+        assertTrue(changes.isEmpty())
+        assertTrue(clicks.isEmpty())
+        applier.destroy()
+        assertNull(view.writer)
+        assertNull(view.action)
+    }
+
+    private fun errorLog(block: () -> Unit): String {
+        val previous = System.out
+        val output = java.io.ByteArrayOutputStream()
+        val stream = java.io.PrintStream(output)
+        try {
+            System.setOut(stream)
+            block()
+            stream.flush()
+            return output.toString()
+        } finally {
+            System.setOut(previous)
+            stream.close()
+        }
+    }
+
+    @Test
+    fun dslRegistryRejectsConflictsWithoutInvokingOrReplacingCreators() {
+        val catalog = "dsl-registry-core-test"
+        var creations = 0
+        val defaults = mutableMapOf<String, Any?>("label" to "original")
+        val writable = mutableMapOf("value" to "string")
+        val descriptor = A2UIComponentExtension(catalog, "Editor", "DslRegistryEditor", defaults, writable) {
+            creations++
+            error("Registration must not invoke creator")
+        }
+        try {
+            assertTrue(A2UIExtensionRegistry.register(descriptor))
+            val installed = assertNotNull(A2UIExtensionRegistry.lookup(catalog, "Editor"))
+            defaults["label"] = "mutated"
+            writable["value"] = "number"
+            assertEquals("original", installed.defaultProps["label"])
+            assertEquals("string", installed.writableProperties["value"])
+            val conflicts = listOf(
+                descriptor.copy(viewName = "DslReplacementEditor"),
+                descriptor.copy(name = "DuplicateView"),
+                descriptor.copy(catalogId = "", name = "BlankCatalog"),
+                descriptor.copy(name = ""),
+                descriptor.copy(name = "BlankView", viewName = " "),
+                descriptor.copy(catalogId = OFFICIAL_BASIC_CATALOG_ID, name = "ReservedOfficial"),
+                descriptor.copy(catalogId = KUIKLY_BASIC_CATALOG_ID, name = "ReservedKuikly"),
+            ) + listOf("", "@path", "__private", "value").mapIndexed { index, property ->
+                descriptor.copy(name = "InvalidProperty$index", viewName = "DslInvalidProperty$index",
+                    writableProperties = mapOf(property to if (property == "value") "unsupported" else "string"))
+            }
+            conflicts.forEach { candidate ->
+                val log = errorLog { assertFalse(A2UIExtensionRegistry.register(candidate)) }
+                assertTrue(log.contains("[A2UI] error:"))
+                assertTrue(log.contains("registration rejected"))
+                assertSame(installed, A2UIExtensionRegistry.lookup(catalog, "Editor"))
+                if (candidate.catalogId == catalog && candidate.name != "Editor") {
+                    assertNull(A2UIExtensionRegistry.lookup(catalog, candidate.name))
+                }
+            }
+            assertEquals(0, creations)
+        } finally {
+            A2UIExtensionRegistry.unregister(catalog, "Editor")
+        }
+    }
+
+    @Test
+    fun dslRegistryRejectsStandardAndBuiltinViewNamesWithoutCreatingViews() {
+        val catalog = "dsl-reserved-views-core-test"
+        var creations = 0
+        val reserved = listOf("KRView", "View", "Text", "Row", "Column", "Button", "Image", "List",
+            "CheckBox", "TextField", "Slider", "Modal", "KRRichTextView", "KRCanvasView",
+            "Chart", "Table", "A2UIBuiltinChart", "A2UIBuiltinTable")
+        reserved.forEachIndexed { index, viewName ->
+            val descriptor = A2UIComponentExtension(catalog, "Reserved$index", viewName, emptyMap()) {
+                creations++
+                error("Rejected creator must not run")
+            }
+            try {
+                assertTrue(errorLog { assertFalse(A2UIExtensionRegistry.register(descriptor)) }.contains("[A2UI] error:"))
+                assertNull(A2UIExtensionRegistry.lookup(catalog, descriptor.name))
+            } finally {
+                A2UIExtensionRegistry.unregister(catalog, descriptor.name)
+            }
+        }
+        assertNotNull(A2UIExtensionRegistry.lookup(KUIKLY_BASIC_CATALOG_ID, "Chart"))
+        assertNotNull(A2UIExtensionRegistry.lookup(KUIKLY_BASIC_CATALOG_ID, "Table"))
+        assertEquals(0, creations)
+    }
+
+    @Test
+    fun dslAndNativeRegistrationsRejectIdentityAndViewConflictsInBothDirections() {
+        val catalog = "dsl-native-conflicts-core-test"
+        val nativeCatalog = "dsl-native-existing-core-test"
+        val nativeView = "DslConflictNativeEditor"
+        val descriptor = A2UIComponentExtension(catalog, "Editor", "DslConflictSharedEditor", emptyMap()) {
+            error("Conflict checks must not invoke creator")
+        }
+        A2UICustomViewRegistry.registerCatalog(nativeCatalog, "Editor", nativeView, mapOf("value" to "string"))
+        A2UICustomViewRegistry.register("DslStandaloneNativeEditor")
+        try {
+            assertTrue(errorLog {
+                assertFalse(A2UIExtensionRegistry.register(descriptor.copy(catalogId = nativeCatalog)))
+            }.contains("[A2UI] error:"))
+            assertTrue(errorLog {
+                assertFalse(A2UIExtensionRegistry.register(descriptor.copy(viewName = nativeView)))
+            }.contains("[A2UI] error:"))
+            assertTrue(errorLog {
+                assertFalse(A2UIExtensionRegistry.register(descriptor.copy(viewName = "DslStandaloneNativeEditor")))
+            }.contains("[A2UI] error:"))
+            assertEquals(nativeView, A2UICustomViewRegistry.lookupCatalog(nativeCatalog, "Editor"))
+            assertTrue(A2UIExtensionRegistry.register(descriptor))
+            val installed = A2UIExtensionRegistry.lookup(catalog, "Editor")
+            assertTrue(errorLog {
+                A2UICustomViewRegistry.registerCatalog(catalog, "Editor", "DslRejectedNativeEditor")
+            }.contains("[A2UI] error:"))
+            assertNull(A2UICustomViewRegistry.lookupCatalog(catalog, "Editor"))
+            assertFalse(A2UICustomViewRegistry.isRegistered("DslRejectedNativeEditor"))
+            assertTrue(errorLog {
+                A2UICustomViewRegistry.registerCatalog(catalog, "Other", descriptor.viewName)
+            }.contains("[A2UI] error:"))
+            assertNull(A2UICustomViewRegistry.lookupCatalog(catalog, "Other"))
+            assertFalse(A2UICustomViewRegistry.isRegistered(descriptor.viewName))
+            assertTrue(errorLog { A2UICustomViewRegistry.register(descriptor.viewName) }.contains("[A2UI] error:"))
+            assertFalse(A2UICustomViewRegistry.isRegistered(descriptor.viewName))
+            assertSame(installed, A2UIExtensionRegistry.lookup(catalog, "Editor"))
+            assertEquals("", errorLog {
+                A2UICustomViewRegistry.registerCatalog(nativeCatalog, "Editor", nativeView, mapOf("value" to "string"))
+                A2UICustomViewRegistry.register(nativeView)
+            })
+            assertEquals(nativeView, A2UICustomViewRegistry.lookupCatalog(nativeCatalog, "Editor"))
+            assertEquals(mapOf("value" to "string"), A2UICustomViewRegistry.writableProperties(nativeCatalog, "Editor"))
+        } finally {
+            A2UIExtensionRegistry.unregister(catalog, "Editor")
+            A2UICustomViewRegistry.unregisterCatalog(catalog, "Editor")
+            A2UICustomViewRegistry.unregisterCatalog(catalog, "Other")
+            A2UICustomViewRegistry.unregisterCatalog(nativeCatalog, "Editor")
+            A2UICustomViewRegistry.unregister("DslStandaloneNativeEditor")
         }
     }
 

@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.capability
 
 import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+import com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
 import com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode
@@ -34,7 +35,7 @@ class A2UICapabilityRegistry {
     }
 
     fun contains(id: String): Boolean = id in catalogs || A2UICustomViewRegistry.hasCatalog(id) ||
-        A2UICustomFunctionRegistry.hasCatalog(id)
+        A2UICustomFunctionRegistry.hasCatalog(id) || (id !in BASIC_IDS && A2UIExtensionRegistry.hasCatalog(id))
 
     fun resolve(explicitId: String?, defaultId: String?, version: A2UIProtocolVersion): String {
         val id = explicitId ?: defaultId ?: throw IllegalArgumentException("Missing catalog ID")
@@ -44,7 +45,8 @@ class A2UICapabilityRegistry {
     }
 
     fun supportsComponent(id: String, name: String): Boolean =
-        name in catalogs[id]?.components.orEmpty() || A2UICustomViewRegistry.lookupCatalog(id, name) != null
+        name in catalogs[id]?.components.orEmpty() || A2UICustomViewRegistry.lookupCatalog(id, name) != null ||
+            (id !in BASIC_IDS && A2UIExtensionRegistry.lookup(id, name) != null)
 
     fun resolveFunction(
         name: String,
@@ -69,7 +71,7 @@ class A2UICapabilityRegistry {
             val nonEmpty = names.components.isNotEmpty() || names.functions.isNotEmpty()
             val componentsImplemented = names.components.all { name ->
                 id in BASIC_IDS && name in BASIC_COMPONENTS || A2UICustomViewRegistry.lookupCatalog(id, name) != null ||
-                    com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(id, name) != null
+                    A2UIExtensionRegistry.lookup(id, name) != null
             }
             val functionsImplemented = names.functions.all { name ->
                 isBuiltinFunction(id, name) || (id to name) in functionDescriptors ||
@@ -78,6 +80,7 @@ class A2UICapabilityRegistry {
             if (nonEmpty && componentsImplemented && functionsImplemented) ids += id
         }
         ids.addAll(A2UICustomViewRegistry.catalogIds())
+        A2UIExtensionRegistry.catalogIds().filterTo(ids) { it !in BASIC_IDS && it !in catalogs }
         A2UICustomFunctionRegistry.descriptors().mapNotNullTo(ids) { it.catalogId }
         return mapOf("1.0" to mapOf("supportedCatalogIds" to ids.toList()))
     }
@@ -116,7 +119,7 @@ class A2UICapabilityRegistry {
         fun bundled(): A2UICapabilityRegistry = A2UICapabilityRegistry().apply {
             BASIC_IDS.forEach { catalogs[it] = BASIC_NAMES }
             register(KUIKLY_BASIC_CATALOG_ID,
-                components = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.componentNames(KUIKLY_BASIC_CATALOG_ID))
+                components = A2UIExtensionRegistry.componentNames(KUIKLY_BASIC_CATALOG_ID))
         }
     }
 }

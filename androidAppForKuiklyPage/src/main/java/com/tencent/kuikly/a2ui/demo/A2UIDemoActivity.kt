@@ -125,6 +125,15 @@ class A2UIDemoActivity : AppCompatActivity() {
         })
 
         contentLayout.addView(createDemoEntry(
+            title = "Kuikly DSL 自定义组件与双向绑定",
+            description = "公共 Kotlin 自定义组件：五类型编辑、同源镜像、标准控件联动、模板作用域及绑定切换",
+            iconText = "DSL",
+            color = "#4F46E5"
+        ) {
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UICustomDSL"))
+        })
+
+        contentLayout.addView(createDemoEntry(
             title = "自定义 Icon 图片",
             description = "通过 A2UIIconRegistry 注册业务侧 Icon 图片，替换协议内建的 emoji / unicode 字形",
             iconText = "🖼️",

@@ -23,7 +23,10 @@ internal enum class A2UICommandKind { CREATE, DELETE, COMPONENTS, DATA, CALL_REN
 internal data class A2UICommand(val kind: A2UICommandKind, val payload: Map<String, Any?>?)
 internal data class A2UIDecodedEnvelope(val commands: List<A2UICommand>)
 
-internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
+internal class A2UIProtocolDecoder(
+    private val getCatalogId: () -> String? = { null },
+    private val getSurfaceId: () -> String,
+) {
     val protocolVersion = A2UIProtocolVersion.V1_0
     var strictV10 = A2UIProtocolDefaults.STRICT_V10_BY_DEFAULT
     private var expectedProtocolVersion: A2UIProtocolVersion? = null
@@ -190,7 +193,11 @@ internal class A2UIProtocolDecoder(private val getSurfaceId: () -> String) {
             for (key in setOf("checks", "accessibility", "catalogId")) {
                 require(!definition.containsKey(key)) { "$location requires @$key, not $key" }
             }
-            val basic = definition["component"] in setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column",
+            val catalogId = definition["@catalogId"] as? String ?: create?.get("catalogId") as? String ?: getCatalogId()
+            val componentName = definition["component"] as? String
+            val customExtension = catalogId != null && catalogId != com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID &&
+                componentName != null && com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentName) != null
+            val basic = !customExtension && definition["component"] in setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column",
                 "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput")
             val scalarFields = setOf("text", "url", "posterUrl", "description", "name", "label", "value", "placeholder",
                 "min", "max", "minValue", "maxValue", "step", "enabled", "disabled", "weight")

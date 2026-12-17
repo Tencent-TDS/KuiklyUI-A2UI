@@ -1,0 +1,85 @@
+{
+  "components": {
+    "MyA2UIDSLView": {
+      "type": "object",
+      "description": "A shared Kuikly DSL editor or read-only mirror. User edits write five typed DataBinding properties to the local model; submitting invokes the standard action. Register this exact catalog/component implementation before creating surfaces.",
+      "properties": {
+        "weight": {
+          "$ref": "#/$defs/Weight"
+        },
+        "component": {
+          "const": "MyA2UIDSLView"
+        },
+        "action": {
+          "$ref": "common_types.json#/$defs/Action"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "editor",
+            "mirror"
+          ],
+          "default": "editor"
+        },
+        "title": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Read-only heading, including absolute-path bindings in list templates."
+        },
+        "namePreview": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Read-only preview of the name property."
+        },
+        "name": {
+          "$ref": "common_types.json#/$defs/DynamicString",
+          "description": "Text input; only a DataBinding grants a writable model target."
+        },
+        "count": {
+          "$ref": "common_types.json#/$defs/DynamicNumber",
+          "description": "Finite numeric value changed through the stepper."
+        },
+        "enabled": {
+          "$ref": "common_types.json#/$defs/DynamicBoolean",
+          "description": "Boolean data changed through the toggle, not an input-disable flag."
+        },
+        "labels": {
+          "$ref": "common_types.json#/$defs/DynamicStringList",
+          "description": "Selected string labels; empty selection writes an empty array."
+        },
+        "payload": {
+          "$ref": "common_types.json#/$defs/DynamicValue",
+          "description": "JSON data preserves object, array, scalar and null values. Writing null removes the bound data entry."
+        }
+      },
+      "required": [
+        "component"
+      ]
+    }
+  },
+  "functions": {},
+  "$defs": {
+    "Weight": {
+      "type": "number",
+      "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+    },
+    "anyComponent": {
+      "oneOf": [
+        {
+          "$ref": "#/components/MyA2UIDSLView"
+        }
+      ],
+      "discriminator": {
+        "propertyName": "component"
+      }
+    },
+    "anyFunction": {
+      "not": {}
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "dsl_custom_catalog_v1_0.json",
+  "title": "A2UI Kuikly DSL Demo Catalog (v1.0)",
+  "description": "A2UI 1.0 shared Kuikly DSL component leaf catalog for MyA2UIDSLView. Basic components and functions are not included.",
+  "catalogId": "dsl_custom_catalog_v1_0.json",
+  "protocolVersion": "1.0",
+  "instructions": "Use a basic catalog as the surface default. Select MyA2UIDSLView with @catalogId = dsl_custom_catalog_v1_0.json. Bind name, count, enabled, labels and payload with standard @path expressions to enable typed local user edits. title and namePreview are read-only. Literals and function results have no writable target. No writer, token, twoWay or edit-session fields belong in A2UI messages."
+}

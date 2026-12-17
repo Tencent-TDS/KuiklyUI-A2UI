@@ -47,7 +47,9 @@ struct KuiklyPageCardDemoPage {
 
   aboutToAppear(): void {
     const params = router.getParams() as Record<string, string>;
-    if (params && params.pageName === 'A2UITableDemo') this.pageName = params.pageName;
+    if (params && (params.pageName === 'A2UITableDemo' || params.pageName === 'A2UICustomDSL')) {
+      this.pageName = params.pageName;
+    }
   }
 
   /** Wrap a fresh empty delegate; `wrap()` handles A2UI-specific plumbing. */

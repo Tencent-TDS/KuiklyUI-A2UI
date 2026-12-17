@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.layout.FlexDirection
 import com.tencent.kuikly.core.layout.FlexPositionType
@@ -32,6 +33,7 @@ class A2UIApplier(private val host: A2UIHost) {
     private val media = A2UIMediaRenderer(host.registry, layout)
     private val properties = A2UIPropertyPipeline(text, controls, media, bindings)
     private val componentProps = mutableMapOf<Int, Map<String, Any?>>()
+    private val applyingExtensions = mutableSetOf<A2UIExtensionView>()
     private data class GapMargin(val base: Float, val added: Float)
     private val gapMargins = mutableMapOf<DeclarativeBaseView<*, *>, MutableMap<StyleSpace.Type, GapMargin>>()
 
@@ -92,9 +94,33 @@ class A2UIApplier(private val host: A2UIHost) {
             if (view is com.tencent.kuikly.a2ui.views.A2UICustomComponentView) {
                 view.onPropertyChanged = { property, value, token -> callbacks.onCustomPropertyChanged?.invoke(tag, property, value, token) }
             }
-            properties.apply(view, props.orEmpty())
+            if (view is A2UIExtensionView) bindPropertyWriter(view, tag, props.orEmpty())
+            applyProperties(view, props.orEmpty())
         }
         runtime.commitNativeMount(mount, props)
+    }
+
+    private fun applyProperties(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+        val extension = view as? A2UIExtensionView
+        if (extension != null) applyingExtensions.add(extension)
+        try {
+            properties.apply(view, props)
+        } finally {
+            if (extension != null) applyingExtensions.remove(extension)
+        }
+    }
+
+    private fun bindPropertyWriter(view: A2UIExtensionView, tag: Int, props: Map<String, Any?>) {
+        val tokens = (props["__a2uiBindingTokens"] as? Map<*, *>)?.toMap() ?: return
+        if (tokens.isEmpty()) return view.bindPropertyWriter(null)
+        view.bindPropertyWriter { property, value ->
+            val token = tokens[property] as? String
+            val current = componentProps[tag]?.get("__a2uiBindingTokens") as? Map<*, *>
+            if (view !in applyingExtensions && token != null && current?.get(property) == token &&
+                host.registry.getView(tag) === view) {
+                callbacks.onCustomPropertyChanged?.invoke(tag, property, value, token)
+            }
+        }
     }
 
     fun updateComponent(tag: Int, viewName: String, props: Map<String, Any?>) {
@@ -102,6 +128,7 @@ class A2UIApplier(private val host: A2UIHost) {
         restoreGap(view)
         val effective = componentProps[tag].orEmpty() + props
         componentProps[tag] = effective
+        if (view is A2UIExtensionView) bindPropertyWriter(view, tag, props)
         val liveKeys = when (view) {
             is com.tencent.kuikly.core.views.InputView, is com.tencent.kuikly.core.views.TextAreaView -> setOf("text")
             is com.tencent.kuikly.core.views.CheckBoxView -> setOf("checked")
@@ -110,12 +137,17 @@ class A2UIApplier(private val host: A2UIHost) {
             is com.tencent.kuikly.a2ui.views.A2UICustomComponentView -> effective.keys.filterNot { it.startsWith("__") }.toSet()
             else -> emptySet()
         }
-        properties.apply(view, effective.filterKeys { it !in liveKeys || it in props })
+        applyProperties(view, effective.filterKeys { it !in liveKeys || it in props })
     }
 
     fun removeComponent(tag: Int, parentTag: Int) {
-        host.registry.getView(tag)?.let(::restoreGap)
+        val view = host.registry.getView(tag)
+        view?.let(::restoreGap)
         if (!runtime.remove(tag, parentTag)) return
+        if (view is A2UIExtensionView) {
+            view.bindPropertyWriter(null)
+            view.bindExtensionAction(null)
+        }
         componentProps.remove(tag)
         controls.remove(tag)
         bindings.remove(tag)
@@ -161,7 +193,14 @@ class A2UIApplier(private val host: A2UIHost) {
 
     fun destroy() {
         gapMargins.keys.toList().forEach(::restoreGap)
+        componentProps.keys.forEach { tag ->
+            (host.registry.getView(tag) as? A2UIExtensionView)?.let { view ->
+                view.bindPropertyWriter(null)
+                view.bindExtensionAction(null)
+            }
+        }
         callbacks.onCustomPropertyChanged = null
+        callbacks.onViewClick = null
         componentProps.clear()
         // Pager cleanup remains owned by the host/bridge lifecycle.
     }

@@ -31,7 +31,7 @@ class A2UIProtocolAdapter(
     companion object {}
 
     private val model = A2UISurfaceModel()
-    private val decoder = A2UIProtocolDecoder { model.surfaceId }
+    private val decoder = A2UIProtocolDecoder(getCatalogId = { model.catalogId }) { model.surfaceId }
     private val values = A2UIValueEngine(decoder, catalogs)
     private val reactive = A2UIReactiveEngine()
     private val interactionState = A2UIInteractionState()

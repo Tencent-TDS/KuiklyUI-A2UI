@@ -40,7 +40,7 @@ Kuikly A2UI 核心 SDK 内部直接对接 Kuikly DSL 组件树，将服务端下
 - **Action 机制**：完整的用户交互事件处理链路，支持服务端事件和本地函数调用
 - **多种页面接入模式**：既能以原生 View（`A2UISurfaceView`）嵌入 Activity/UIViewController/ArkTS 页，也能以 DSL 组件（`A2UISurface { }`）嵌入 Kuikly Pager，同一 App 内可同时共存
 - **自定义函数扩展**：客户端注册的业务函数可在 JSON 协议的属性绑定和 Action 中调用（[使用指南](docs/A2UI_CUSTOM_FUNCTION_GUIDE.md)）
-- **自定义组件扩展**：客户端注册的原生自定义组件（WebView、地图、图表 …）可在 JSON 协议中直接引用并参与 FlexBox 布局（[使用指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)）
+- **自定义组件扩展**：支持业务注册共享 Kuikly DSL 组件，复用标准数据绑定和 Action，无需另写平台业务 View；也保留原生组件（WebView、地图等）的精确注册与测量（[使用指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)）
 - **自定义 Icon 图片扩展**：客户端可用业务图片替换默认字符渲染，服务端 JSON 无需改动（[使用指南](docs/A2UI_CUSTOM_ICON_GUIDE.md)）
 - **内容自适应高度**：容器高度由内容布局自动决定（WRAP_CONTENT 模式）
 - **跨平台**：基于 Kotlin Multiplatform，一套核心逻辑同时支持 Android、iOS、HarmonyOS
@@ -333,7 +333,10 @@ iOS / HarmonyOS 的 API 语义与 Android **完全一致**（`initSurface` / `wr
 | 文档 | 说明 |
 |------|------|
 | [自定义函数使用指南](docs/A2UI_CUSTOM_FUNCTION_GUIDE.md) | 自定义函数的 JSON 协议格式、三端注册 API、完整示例 |
-| [自定义组件使用指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) | 自定义组件的原理、Shadow 测量、三端注册 API、Demo 参考 |
+| [自定义组件使用指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) | 共享 Kuikly DSL 扩展、三端原生注册与测量、标准绑定/动作、Demo 参考 |
+| [DSL 自定义组件方案比较](docs/A2UI_DSL_CUSTOM_COMPONENT_OPTIONS.md) | Kuikly DSL 与两种 Compose 路线的依赖、流程、复杂度及本次支持范围 |
+| [组件与函数扩展规范](docs/A2UI_EXTENSION_SPEC.md) | 精确实现身份、注册冲突、生命周期和 SDK 内部 writer 契约 |
+| [自定义属性绑定设计](docs/A2UI_CUSTOM_PROPERTY_BINDING_DESIGN.md) | 原生与共享 DSL 输入通道；区分标准 `@path` 与 SDK 内部绑定状态 |
 | [自定义 Icon 图片使用指南](docs/A2UI_CUSTOM_ICON_GUIDE.md) | Icon 图片资源约定、三端注册 API、Fallback 策略 |
 
 ### 底层实现

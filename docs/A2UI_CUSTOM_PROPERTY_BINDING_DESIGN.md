@@ -10,6 +10,7 @@
 - https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/common_types.json ：DataBinding、DynamicString、DynamicNumber、DynamicBoolean、DynamicStringList、DynamicValue。
 - https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/renderer_to_agent.json
 - https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/renderer_data_model.json
+- https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/agent_to_renderer.json ：`updateComponents`、`deleteSurface`。
 
 实施时以官方 1.0 正文和 JSON Schema 为准；官方链接指向 main，不能用旧版文档补充或覆盖其语义。
 
@@ -21,9 +22,13 @@
 4. 用户输入立即更新 renderer 本地数据模型；路径不存在时创建。其他依赖组件随之刷新。
 5. 绝对路径从根模型解析，模板相对路径从当前实例作用域解析。读、写、订阅必须使用同一套标准路径逻辑，支持 RFC 6901 的 `~1`、`~0`，不将普通点号或 `[N]` 当作层级语法。路径归一化遵循官方 1.0 正文。
 6. 被动输入不自动发送网络消息。显式 action 在本地写回后求值 context；sendDataModel 在实际出站消息的传输元数据中附带最新完整模型，不生成上行 updateDataModel。
-7. Catalog 只用于服务端生成和离线契约校验。客户端不加载 catalog 文档、不恢复运行时 schema 校验。可交互属性名称及类型提示属于原生实现注册信息，不属于 A2UI wire 协议。
+7. Catalog 只用于服务端生成和离线契约校验。客户端不加载 catalog 文档、不恢复运行时 schema 校验。可交互属性名称及类型提示属于原生或共享 DSL 实现的 SDK 注册信息；`writableProperties` 本身不是官方 catalog 或 A2UI wire 字段。
+8. 仅复用已有 `@path`、`action`、`updateComponents`、`deleteSurface`；不增加解绑消息、`deleteComponent` 或编辑会话协议。官方上述正文与 schema 未明确规定同 ID 组件替换/合并、省略属性/action 即清除，或更新列表省略组件即删除，不能从这些空白推导新增语义。
+9. `deleteSurface` 清理 surface 及其关联组件和数据；未知或已删除 ID 为 no-op，不报错，删除后 ID 可复用。SDK 释放实例、绑定、动作及防晚到回写的状态是实现保障，token/writer 不是标准字段。
 
-## 当前缺口
+## 历史实施背景
+
+以下记录原生通用绑定落地前的缺口，不代表当前实现仍然缺失；现行原生与共享 DSL 接入见本文实施记录及自定义组件指南。
 
 - 基础输入组件有专用路径标记和专用回调；没有通用自定义属性写回接口。
 - 自定义顶层属性已能使用通用求值和普通依赖刷新，但当前示例 catalog 的 source/text 为静态 string。
@@ -59,6 +64,16 @@
 同时提供公共入口 notifyCustomPropertyChanged(pagerId, nativeRef, property, valueJson, token)。Android/iOS/OHOS 都在 Kuikly Context Thread 路由；OHOS 通过 NAPI relay 实现线程切换。原生 setProp 不得自动当作用户输入上报。
 
 字符串通道可以保留，但复杂值必须使用标准 JSON。字符串、数值、布尔和字符串数组不进行含糊的字符串猜测。非法非 JSON 值、类型不匹配及过期 token 不修改模型。
+
+### 3.1 共享 Kuikly DSL 变化通道
+
+共享组件通过 `A2UIExtensionRegistry.register(A2UIComponentExtension(...))` 精确安装，creator 每次返回全新的 `DeclarativeBaseView<*, *>` 并实现 `A2UIExtensionView`。注册只在 Kuikly 线程、surface 创建前一次；错误或冲突记录日志并返回 `false`，保留先注册者，不调用失败注册的 creator。一个 `(catalogId, name)` 不能同时具有 DSL 与原生实现；标准语义名、`Chart` / `Table` 语义名、标准 native 别名、内置 Chart/Table viewName 和已有原生 viewName 均不能被占用。注销限相关 surface 全部销毁后，不支持运行时热替换注册。
+
+SDK 先调用 `applyExtensionProps` 再进入组件 `didInit`；之后属性更新只渲染，不回写。对象、数组、布尔和数字直接传递真实 Kotlin 值，纯 DSL 不需要新增 Native→Kotlin 方法或 Compose/平台业务 View 依赖。
+
+`bindPropertyWriter(writer)` 注入当前属性写入闭包，业务在用户交互开始或异步回调建立时捕获它，提交属性名与真实值。`null` 表示清除保存的 writer；路径只由合法 `@path` 与 SDK 绑定表决定。换路径、转字面量/函数、移除物化实例或销毁 surface 时，旧 writer 通过既有 token/实例状态校验失效，不能在晚到旧回调里改用最新 writer。这是复用 SDK 防护，不是新的标准 token 或编辑会话协议。
+
+`bindExtensionAction(action)` 同理保存或清空当前动作闭包；仅由用户手势触发，复用标准 `action.event` / `action.functionCall` 分派。当前有效定义移除 action 或实例销毁时解绑；context 在实际触发时求值，函数执行继续受可信激活与精确权限约束。`functionCall` 有本地实现时本地执行，无本地实现且显式安装远端能力时可通过标准 `callAgentFunction` 路由；不是所有 functionCall 都必定本地，也不为未知名称自动授权远端执行。完整接入见 [自定义组件指南](A2UI_CUSTOM_COMPONENT_GUIDE.md)。
 
 ### 4. 模型写回与刷新
 

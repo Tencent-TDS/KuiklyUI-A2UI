@@ -4,14 +4,96 @@
 
 ## 当前 1.0 接入：能力注册与精确实现
 
-客户端只维护 `catalogId → 组件名/函数名集合` 与精确原生实现，不加载或解析 Catalog JSON，不运行 schema/属性/参数契约校验，也不打包 bundled schema。根 `catalogs/` 仅供服务端生成与离线严格测试；自定义属性必须在该侧满足契约，不是无限制 wire 字段。此设计替代旧 JSON-only 客户端加载方案。
+客户端只维护 `catalogId → 组件名/函数名集合` 与精确实现，不加载或解析 Catalog JSON，不运行 schema/属性/参数契约校验，也不打包 bundled schema。根 `catalogs/` 仅供服务端生成与离线严格测试；自定义属性必须在该侧满足契约，不是无限制 wire 字段。此设计替代旧 JSON-only 客户端加载方案。
 
-1. 在加载消息流前，在原生侧调用一次 `registerCatalogRenderView`，精确绑定 `(catalogId, componentName)` 的 creator 和可选 measurer。该注册自动建立对应 catalog ID/组件名能力映射，无需逐个 `A2UISurfaceView` 重复注册成员名；不传 schema，不读取 Catalog 文件。creator/measurer 类型和逻辑尺寸单位沿用平台实现。
-2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = setOf("A2UIWeb", "MyA2UIView"), functions = emptySet())`；名字集合不替代原生 creator/measurer 注册。
+| 实现路线 | 注册入口 | 适用场景 |
+| --- | --- | --- |
+| 共享 Kuikly DSL 组件 | Kotlin `A2UIExtensionRegistry.register(A2UIComponentExtension(...))` | 用 `commonMain` 的 Kuikly 组件组合业务 UI；不增加 Compose 或平台业务 RenderView 依赖 |
+| 平台原生自定义组件 | 各平台 `registerCatalogRenderView` | WebView、地图等需要平台业务 View 的能力；保留本文全部原生注册和 NativePage 示例 |
+
+1. 在创建 surface 和加载消息流前安装所选精确实现。共享 DSL 路线在 Kuikly 线程注册；原生路线精确绑定 `(catalogId, componentName)` 的 creator 和可选 measurer。两者都不传 schema，不读取 Catalog 文件，同一身份只能选择一种实现。
+2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = setOf("A2UIWeb", "MyA2UIView"), functions = emptySet())`；名字集合不替代真实 creator 注册。
 3. surface 默认使用 basic catalog，自定义组件逐项写 `@catalogId`。不要将仅自定义组件的 catalog 当成含有 `Text`/`Column` 的基础目录。
 4. 核心 `getRendererCapabilities()` 无参数、无 `includeInline`，当前握手导出 `1.0.supportedCatalogIds`，成员名保存在本地能力映射，不发送文档。没有精确注册的组件不能因“未知名称”自动成为可用自定义能力；不同 catalog 同名组件不串用，显式无效 ID 不回退。
 
-尺寸仍走 `A2UIBridgeModule.calculateCustomViewSize` 与可信原生 resize 通道；消息流解析、树构建/循环保护、流式引用等待、挂载/删除与生命周期清理保持，删除 schema 校验不意味着删除运行安全保护。
+原生组件尺寸仍走 `A2UIBridgeModule.calculateCustomViewSize` 与可信原生 resize 通道；共享 DSL 组件使用自身 Kuikly 子树与 Flex 布局。消息流解析、树构建/循环保护、流式引用等待、挂载/删除与生命周期清理保持，删除 schema 校验不意味着删除运行安全保护。
+
+## 共享 Kuikly DSL Extension 接入
+
+此处扩展的是 A2UI 自定义组件的共享实现，不是把宿主 `A2UISurface { }` 再包装成新协议组件。业务 KMP 模块依赖当前 A2UI SDK 与 Kuikly Core；纯 Kuikly DSL 实现无需新增 Kuikly Compose、Compose 编译插件或三端业务 View 注册。已有宿主的 renderer、页面注册及线程初始化要求仍须满足。
+
+### 注册与实例约定
+
+1. 在业务 catalog 中声明组件与属性；可绑定属性引用官方 `Dynamic*`，消息通过组件 `@catalogId` 精确选中该目录。需要动作的组件必须在自己的 schema 中显式声明 `action` 并引用 `common_types.json#/$defs/Action`；`action` 不是 `ComponentCommon` 的通用字段，不能假设所有组件都支持。业务目录不得冒充官方 basic 或 SDK Kuikly catalog。
+2. 用 `A2UIComponentExtension` 声明 `catalogId`、`name`、`viewName`、`defaultProps`、可选 `writableProperties` 和 `creator`，再调用 `A2UIExtensionRegistry.register`。这是 SDK 实现描述，不是下发 JSON 或运行时 schema。
+3. `register` 返回 `Boolean`。身份、名称或类型提示非法及冲突时记录错误并返回 `false`，保留先注册者，不调用失败注册的 creator。业务检查返回值，失败时记录/展示错误并停止依赖该能力的演示，不用 `check/require` 将注册失败转为 crash。`catalogId/name` 不得同时存在 DSL 与原生实现；`viewName` 不得占用标准语义名称、`Chart` / `Table` 语义名、标准 native 别名、内置 Chart/Table 的 viewName 或已注册原生名称。原生晚注册与 DSL 冲突同样拒绝；原生自身既有的幂等声明规则不改变。
+4. 每次 `creator` 必须返回全新的 `DeclarativeBaseView<*, *>`，且实现 `A2UIExtensionView`；不能复用已挂载实例或只返回普通 Kuikly View。SDK 负责内部 lookup/create，业务不调用这些 internal 方法。
+5. 创建时先投影并应用属性，再执行组件 `didInit`；业务可在初始化子树时读取已收到的值。后续 `applyExtensionProps(props: Map<String, Any?>)` 只更新展示，保留对象、数组、布尔和数字的真实类型，不用 `toString()` 模拟 JSON，也不把程序更新回写为用户输入。
+6. 注册限 Kuikly 线程、surface 创建前一次；`unregister(catalogId, name)` 只在使用该能力的 surface 全部销毁后调用。本次不支持运行时热替换注册。
+
+### 用户输入、动作与解绑
+
+- `writableProperties` 声明实际接受输入的属性及 `string`、`number`、`boolean`、`stringList`、`json` 类型提示，默认空表没有模型写回能力。它是自定义组件与 SDK 实现的约定，不是官方 catalog 或 A2UI 消息中的标准字段。
+- `bindPropertyWriter(writer)` 接收 SDK 当前可用的属性 writer；用户交互开始或异步回调建立时捕获它，再以属性名和真实 Kotlin 值提交。模型路径只来自当前合法 `{"@path":"…"}`，组件不能自己选择写入路径。字面量和 `@call` 没有可写目标。
+- `writer == null` 表示当前没有有效写入通道，应清除本地保存的 writer。换路径、转字面量或函数、物化实例移除、surface 销毁后，旧 writer 使用既有 SDK token/实例校验防止晚到写回；不能在旧异步回调完成时改读新 writer 冒充当前输入。这不是编辑会话协议，也不要求 Agent 下发 token。
+- `bindExtensionAction(action)` 接收当前动作分派闭包，用户点击时调用；`null` 时清除旧动作。声明仍是标准 `action.event` 或 `action.functionCall`，由既有链路处理实时 context、完整出站 action、函数权限和可信用户激活，不自行拼造动作报文。`functionCall` 不等于必定本地执行：有本地实现时走本地调用；无本地实现且对应远端能力已显式安装时可走标准 `callAgentFunction`，不能只凭未知函数名自动远端执行。当前有效定义移除 action 或实例销毁时解绑旧闭包。
+- 被动输入即时更新本地模型并刷新依赖，不自动请求 Agent。需要上行时触发标准 action；`sendDataModel` 随真实出站消息同步模型，不生成上行 `updateDataModel`。
+
+### 标准规范与 SDK 生命周期边界
+
+依据官方 [1.0 正文](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/docs/a2ui_protocol.md)、[common types](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/common_types.json) 和 [Agent→Renderer schema](https://github.com/a2ui-project/a2ui/blob/main/specification/v1_0/json/agent_to_renderer.json)，仅复用既有 `@path`、`action`、`updateComponents` 与 `deleteSurface`。DataBinding 仅含 `@path`；Action 为 `event` / `functionCall` 二选一。不得新增 `twoWay`、`bindingPath`、解绑消息、`deleteComponent` 或编辑会话 wire 字段。
+
+`deleteSurface` 删除 surface 及全部关联组件和数据；未知或已删除 ID 为 no-op，不报错，ID 可在后续 `createSurface` 重用。SDK 同时释放其物化实例、动作和绑定。
+
+官方上述正文与 schema 未明确规定同 ID 组件更新是属性合并还是整体替换，也未明确规定省略属性/action 即清空、或更新列表中省略组件即删除。从 `children` 移除引用、SDK 移除物化实例与删除存储定义需区分；旧动作/writer 的撤销是 SDK 对当前有效状态的生命周期保障，不是新增标准删除语义。内部 token、writer 和 `writableProperties` 不进入 A2UI 消息。
+
+### Kuikly DSL / Kuikly Compose / 标准 Compose 方案取舍
+
+纯 Kuikly DSL 是本次实现路线。自定义组件实现与宿主页面不同：Compose 页面能嵌入 A2UI surface，不等于可以直接注册 Composable 自定义组件。本次不增加两种 Compose 实现、依赖或公共注册 API。完整依赖、流程和复杂度比较保存在 [DSL 自定义组件方案比较](A2UI_DSL_CUSTOM_COMPONENT_OPTIONS.md)。
+
+| 维度 | Kuikly DSL（本次） | Kuikly Compose（未来可选） | 标准 Compose（未来评估） |
+| --- | --- | --- | --- |
+| 组件宿主 | 全新 `DeclarativeBaseView` + `A2UIExtensionView` | 需要 Kuikly Compose 的公开组件级宿主；现有 Pager 容器不足 | 需要目标平台的 Compose UI 宿主和 Kuikly 适配层 |
+| 依赖 | A2UI SDK、Kuikly Core；宿主页面按需使用 annotations/KSP | 另需 Kuikly Compose、runtime 和匹配的 Compose 编译插件 | 另需目标平台 Compose UI/runtime、编译插件和平台桥接 |
+| 属性 | 真实 Kotlin Map，先属性后 `didInit`，程序更新只渲染 | 未来将属性接入 state，管理重组与 disposal | 未来处理跨运行时状态与平台 UI 调度 |
+| 布局 | 现有 Kuikly 子树/Flex | 需公开测量、布局、挂载接口并验证与 Kuikly 树一致 | 需协调 Compose 测量与 Kuikly intrinsic size/resize |
+| 输入/动作 | 已有 SDK writer 和标准 action | 未来仍复用同一绑定/动作契约 | 未来仍复用同一绑定/动作契约，平台事件桥更复杂 |
+| 生命周期 | 挂载、更新、移除、surface 删除与旧闭包清理 | 另需 composition 创建/重组/销毁和旧闭包失效 | 另需平台宿主、composition、线程和资源销毁 |
+| 复杂度与状态 | 较低；本次实现，验收以实际报告为准 | 中高；本次未实现，依赖公开组件级宿主 | 高；本次未实现，不宣称三端统一可用 |
+
+现有 [`ComposeSampleWithA2UIPager`](../demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/ComposeSampleWithA2UIPager.kt) 使用 `ComposeContainer`（Pager）、`setContent` 和 `MakeKuiklyComposeNode`，从 Compose 使用 Kuikly `A2UISurfaceDSLView`；这是反方向互操作，不能直接充当 A2UI 自定义组件 creator。未来若取得 Kuikly Compose 公开组件级宿主，应将依赖隔离在可选 `a2ui-compose` 模块，不令基础 SDK 强依赖 Compose，也不依靠未经确认的内部接口拼装另一套布局或绑定协议。
+
+标准 Compose 方案还需逐平台确认宿主、线程调度、测量/resize、composition 销毁和事件桥；只有 Composable 函数或页面演示不证明跨端自定义组件能力。原生路线仍适合 WebView/地图等平台能力，不必为此引入 Compose。
+
+根 [`build.2.1.21.gradle.kts`](../build.2.1.21.gradle.kts) 当前声明 Kotlin `2.1.21`、Kotlin Compose compiler plugin `2.1.21`、JetBrains Compose plugin `1.7.3`；[`demo/build.2.1.21.gradle.kts`](../demo/build.2.1.21.gradle.kts) 因既有 Compose 页面示例依赖 Kuikly Compose。这些是当前配置，不是纯 DSL 新增依赖要求或全部平台兼容、性能、端到端验证结论。
+
+### MyA2UIDSLView 共享绑定实验室
+
+三端 KuiklyPage demo 菜单中的“Kuikly DSL 自定义组件与双向绑定”打开 `@Page("A2UICustomDSL")`。参考源码为 [`A2UICustomDSLPager.kt`](../demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UICustomDSLPager.kt) 中的 `A2UICustomDSLPager`、单例 `A2UICustomDSLDemo` 和 `MyA2UIDSLView : DivView(), A2UIExtensionView`。本页与既有 MyA2UIView 原生示例并存，不替换 NativePage 入口。
+
+精确身份为 `catalogId = "dsl_custom_catalog_v1_0.json"`、`name = viewName = "MyA2UIDSLView"`；surface 默认使用 `kuikly_a2ui_catalog_v1_0.json`，自定义节点带自己的 `@catalogId`。离线契约见 [`dsl_custom_catalog_v1_0.json`](../catalogs/dsl_custom_catalog_v1_0.json)，该 leaf catalog 明确声明五类型动态属性、只读展示属性及 `action`，不包含 basic 组件和函数；catalog 与示例消息已由主代理通过严格官方 schema 验证，不等于三端设备端到端验收。注册描述只提供客户端能力映射，不能替代服务端业务 catalog 或离线 schema 验证。注册 API 与组件接口定义见 [`A2UIComponentExtension.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/extensions/A2UIComponentExtension.kt)；实际页面示例负责检查注册返回值，组件实现展示 `DivView` 的属性、writer 和动作接口，不在本文重复长代码。
+
+| 输入属性 | SDK 类型提示 | 页面交互 |
+| --- | --- | --- |
+| `name` | `string` | 文本输入，与标准 TextField 同源 |
+| `count` | `number` | 数字步进，与标准 Slider 同源 |
+| `enabled` | `boolean` | 切换，与标准 CheckBox 同源 |
+| `labels` | `stringList` | Kotlin / A2UI 标签切换或清空，与标准 ChoicePicker 同源 |
+| `payload` | `json` | JSON 对象、数组和 null；null 删除绑定值 |
+
+`title`、`namePreview`、`mode` 为展示/模式属性，不在五个 `writableProperties` 中。`applyExtensionProps` 保存并渲染模型值；用户事件经 writer 提交，不直接篡改本地属性缓存。`mode = "mirror"` 只读。提交按钮调用 SDK action 闭包，声明为 `action.event.name = "submit_dsl"`，context 读取五个当前模型路径；普通输入只写模型，不自动触发 action。消息内没有 writer 或 token。
+
+建议按以下顺序实验；这些是验收步骤，不代表三端交互已经通过：
+
+1. 修改五类值，观察同源只读 mirror、标准 TextField / CheckBox / Slider / ChoicePicker 联动；输入 JSON null，检查绑定值删除与所有读者刷新。
+2. 点击提交，检查完整标准 action 的 context 使用最新五值；不点击时应只有本地模型变化。
+3. 点击“模型更新”，验证共享组件、mirror、标准控件与模板均从模型刷新，程序更新不被当成用户输入回写。
+4. 两行模板分别使用相对 `name/count/enabled/labels/payload`；`title` 绑定绝对 `/sharedTitle`。修改共享 TextField，观察两行标题同步，单行输入不串写另一行。
+5. 在组件内记录旧 writer，点击“切换绑定路径”在 `/form` 与 `/alternate` 间切换，再重放旧 writer 的 `count = 99`，检查旧写回无效。mirror 与标准控件始终绑定 `/form`。
+6. 点击“字面量 / 恢复”，检查字面量不反写、恢复 `@path` 后可写；点击“action 开 / 关”，检查当前动作解绑/恢复。此案例发送完整 component definition，省略 action 采用当前 renderer 的定义替换行为，不将其称为官方标准清除规则。
+7. 点击“删除 / 重建表面”，发送标准 `deleteSurface` 并以同 ID 重建，检查旧实例 writer/action 无效。注册保留为单例，不在仍有 surface 使用时注销。
+
+平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。编译和设备验收以当前实际验证报告为准。
 
 ## JSON 消息示例
 

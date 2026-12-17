@@ -145,7 +145,7 @@ internal class A2UIInteractionController(
         val componentType = definition["component"] as? String ?: return null
         val catalogId = projection.resolveComponentCatalogId(definition) ?: return null
         if (!projection.hasComponentImplementation(catalogId, componentType)) return null
-        if (com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.writableProperties(catalogId, componentType)[property] != binding.type) return null
+        if (projection.writableProperties(catalogId, componentType)[property] != binding.type) return null
         val scopePath = projection.instanceScopePath[instanceId]
         if (scopePath != null && model.read(scopePath) !is Map<*, *>) return null
         if (sameJsonValue(model.read(binding.path), value)) return null

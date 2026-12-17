@@ -3,6 +3,8 @@ package com.tencent.kuikly.a2ui.adapter
 import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
 import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
 import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+import com.tencent.kuikly.a2ui.extensions.A2UIComponentExtension
+import com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import kotlin.test.Test
@@ -44,6 +46,246 @@ class A2UICustomPropertyBindingTest {
     private fun updateProps(messages: List<A2UIMessage>, tag: Int): Map<String, Any?> =
         messages.filter { it.type == A2UIMessageType.UPDATE_COMPONENT && it.tag == tag }.fold(emptyMap()) { props, message -> props + message.props.orEmpty() }
     private fun token(adapter: A2UIProtocolAdapter, tag: Int, property: String) = adapter.getCustomPropertyBindingTokens(tag).getValue(property)
+
+    @Test fun sharedDslComponentBindsAndRejectsStaleWrites() {
+        val catalog = "test.dsl"
+        val registry = A2UICapabilityRegistry.bundled()
+        val descriptor = A2UIComponentExtension(catalog, "Toggle", "TestToggle", emptyMap(),
+            mapOf("selected" to "boolean")) { error("Projection must not create a view") }
+        A2UIExtensionRegistry.register(descriptor)
+        try {
+            assertTrue(registry.supportsComponent(catalog, "Toggle"))
+            assertFalse(registry.supportsComponent(catalog, "Card"))
+            assertFalse(registry.supportsComponent(OFFICIAL_BASIC_CATALOG_ID, "Toggle"))
+            assertNull(A2UICustomViewRegistry.lookupCatalog(catalog, "Toggle"))
+            val adapter = A2UIProtocolAdapter(registry).apply { strictV10 = true }
+            fun toggle(value: Any) = mapOf("id" to "toggle", "component" to "Toggle", "@catalogId" to catalog,
+                "selected" to value, "options" to path("/options"))
+            val messages = create(adapter, mapOf("favorite" to false, "options" to listOf("a")), listOf(
+                column("root", listOf("toggle", "peer")), toggle(path("/favorite")),
+                mapOf("id" to "peer", "component" to "CheckBox", "value" to path("/favorite"), "label" to "Peer")
+            ))
+            val shared = messages.single { it.viewName == descriptor.viewName &&
+                it.type == A2UIMessageType.CREATE_COMPONENT }
+            val peer = messages.single { it.viewName == "KRCheckBoxView" && it.type == A2UIMessageType.CREATE_COMPONENT }
+            assertFalse(A2UICustomViewRegistry.usesNativeCustomView(catalog, "Toggle"))
+            assertEquals(listOf("a"), shared.props?.get("options"))
+            val first = token(adapter, shared.tag, "selected")
+            assertNull(adapter.updateCustomPropertyValue(shared.tag, "selected", "true", first))
+            val result = assertNotNull(adapter.updateCustomPropertyValue(shared.tag, "selected", true, first))
+            assertEquals(true, updateProps(result.messages, peer.tag)["checked"])
+            assertEquals(false, updateProps(adapter.updateDataModelValue("favorite", false), shared.tag)["selected"])
+            components(adapter, toggle(path("/other")))
+            assertNull(adapter.updateCustomPropertyValue(shared.tag, "selected", true, first))
+            components(adapter, toggle(false))
+            assertTrue(adapter.getCustomPropertyBindingTokens(shared.tag).isEmpty())
+        } finally {
+            A2UIExtensionRegistry.unregister(catalog, "Toggle")
+        }
+        assertFalse(registry.contains(catalog))
+    }
+
+    private val sharedCatalog = "custom-dsl-property-binding-test"
+    private val sharedViewName = "SharedDslBindingTestEditor"
+
+    private fun withSharedDslEditor(block: (A2UIProtocolAdapter) -> Unit) {
+        val descriptor = A2UIComponentExtension(sharedCatalog, "Editor", sharedViewName,
+            mapOf("label" to "Shared editor"), writable) { error("Projection must not create a DSL view") }
+        assertTrue(A2UIExtensionRegistry.register(descriptor))
+        try {
+            val adapter = A2UIProtocolAdapter(A2UICapabilityRegistry.bundled()).apply {
+                strictV10 = true
+                onProtocolError = { error("Unexpected DSL protocol error: $it") }
+            }
+            assertNull(A2UICustomViewRegistry.lookupCatalog(sharedCatalog, "Editor"))
+            assertFalse(A2UICustomViewRegistry.isRegistered(sharedViewName))
+            block(adapter)
+        } finally {
+            A2UIExtensionRegistry.unregister(sharedCatalog, "Editor")
+        }
+    }
+
+    private fun sharedEditor(id: String, properties: Map<String, Any?>): Map<String, Any?> =
+        mapOf<String, Any?>("id" to id, "component" to "Editor", "@catalogId" to sharedCatalog) + properties
+
+    private fun sharedCreates(messages: List<A2UIMessage>): List<A2UIMessage> =
+        messages.filter { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == sharedViewName }
+
+    @Test fun businessCheckBoxNameKeepsCustomJsonPropsForExplicitAndDefaultCatalogs() {
+        val catalog = "business-checkbox-dsl-binding-test"
+        val businessViewName = "BusinessCheckBoxDslBindingView"
+        val descriptor = A2UIComponentExtension(catalog, "CheckBox", businessViewName, emptyMap(),
+            mapOf("value" to "json")) { error("Projection must not invoke the business CheckBox creator") }
+        assertTrue(A2UIExtensionRegistry.register(descriptor))
+        try {
+            val adapter = A2UIProtocolAdapter(A2UICapabilityRegistry.bundled()).apply {
+                strictV10 = true
+                onProtocolError = { error("Unexpected business CheckBox protocol error: $it") }
+            }
+            val original = mapOf("color" to "raw-value", "nested" to listOf(mapOf("backgroundColor" to false), null))
+            val businessChecked = mapOf("textColor" to "not-a-boolean")
+            fun business(id: String): Map<String, Any?> = mapOf("id" to id, "component" to "CheckBox",
+                "value" to path("/custom"), "checked" to businessChecked, "payload" to original)
+            val initial = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                "surfaceId" to "s", "catalogId" to catalog, "dataModel" to mapOf("custom" to original, "flag" to false),
+                "components" to listOf(column("root", listOf("default", "explicit", "basic")) + ("@catalogId" to OFFICIAL_BASIC_CATALOG_ID),
+                    business("default"), business("explicit") + ("@catalogId" to catalog),
+                    mapOf("id" to "basic", "component" to "CheckBox", "@catalogId" to OFFICIAL_BASIC_CATALOG_ID,
+                        "value" to path("/flag"), "label" to "Basic CheckBox")))))
+            val inputs = initial.filter { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == businessViewName }
+            assertEquals(2, inputs.size)
+            inputs.forEach {
+                assertEquals(original, it.props?.get("value"))
+                assertEquals(original, it.props?.get("payload"))
+                assertEquals(businessChecked, it.props?.get("checked"))
+                assertEquals(setOf("value"), adapter.getCustomPropertyBindingTokens(it.tag).keys)
+            }
+            val basic = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRCheckBoxView" }
+            assertEquals(false, basic.props?.get("checked"))
+            assertNull(A2UICustomViewRegistry.lookupCatalog(catalog, "CheckBox"))
+            val replacement = listOf(mapOf("color" to false), mapOf("nested" to listOf(2.5, null)))
+            val tag = inputs.first().tag
+            val token = token(adapter, tag, "value")
+            val changed = assertNotNull(adapter.updateCustomPropertyValue(tag, "value", replacement, token))
+            assertEquals("/custom", changed.path)
+            inputs.forEach { assertEquals(replacement, updateProps(changed.messages, it.tag)["value"]) }
+            assertTrue(updateProps(changed.messages, basic.tag).isEmpty())
+            val cleared = assertNotNull(adapter.updateCustomPropertyValue(tag, "value", null, token))
+            inputs.forEach {
+                assertTrue(updateProps(cleared.messages, it.tag).containsKey("value"))
+                assertNull(updateProps(cleared.messages, it.tag)["value"])
+            }
+            val literal = mapOf("color" to "literal-business-value", "nested" to listOf(false, null))
+            val literalUpdate = components(adapter, business("default") + ("value" to literal))
+            assertEquals(literal, updateProps(literalUpdate, tag)["value"])
+            assertTrue(adapter.getCustomPropertyBindingTokens(tag).isEmpty())
+        } finally {
+            A2UIExtensionRegistry.unregister(catalog, "CheckBox")
+        }
+    }
+
+    @Test fun sharedDslAllWritableTypesAndNullRefreshTheWriterAndBothReaders() = withSharedDslEditor { adapter ->
+        val originalJson = mapOf("color" to "raw-data", "nested" to listOf(mapOf("backgroundColor" to false), null, 2.5))
+        val original = mapOf("name" to "first", "count" to 3, "enabled" to false, "labels" to listOf("a"), "payload" to originalJson)
+        val props = writable.keys.associateWith { path("/form/$it") }
+        val initial = create(adapter, mapOf("form" to original), listOf(
+            column("root", listOf("first", "reader", "preview")), sharedEditor("first", props),
+            sharedEditor("reader", props), text("preview", path("/form/name")),
+        ))
+        val inputs = sharedCreates(initial)
+        assertEquals(2, inputs.size)
+        val first = inputs[0]
+        val preview = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRRichTextView" }
+        inputs.forEach { input ->
+            original.forEach { (property, value) -> assertEquals(value, input.props?.get(property)) }
+            assertEquals("Shared editor", input.props?.get("label"))
+            assertEquals(writable.keys, adapter.getCustomPropertyBindingTokens(input.tag).keys)
+        }
+        val tokens = adapter.getCustomPropertyBindingTokens(first.tag)
+        assertEquals(tokens, first.props?.get("__a2uiBindingTokens"))
+        val replacement = mapOf<String, Any?>("name" to "edited", "count" to 4.5, "enabled" to true,
+            "labels" to listOf("b", "c"), "payload" to listOf(mapOf("textColor" to "still-data", "nested" to listOf(true, null))))
+        replacement.forEach { (property, value) ->
+            val changed = assertNotNull(adapter.updateCustomPropertyValue(first.tag, property, value, tokens.getValue(property)))
+            assertEquals("/form/$property", changed.path)
+            inputs.forEach { assertEquals(value, updateProps(changed.messages, it.tag)[property]) }
+            assertFalse(changed.messages.any { it.type in setOf(A2UIMessageType.CREATE_COMPONENT, A2UIMessageType.REMOVE_COMPONENT) })
+            if (property == "name") assertEquals(value, updateProps(changed.messages, preview.tag)["text"])
+            assertNull(adapter.updateCustomPropertyValue(first.tag, property, value, tokens.getValue(property)))
+            assertEquals(tokens, adapter.getCustomPropertyBindingTokens(first.tag))
+        }
+        replacement.keys.forEach { property ->
+            val cleared = assertNotNull(adapter.updateCustomPropertyValue(first.tag, property, null, tokens.getValue(property)))
+            inputs.forEach {
+                assertTrue(updateProps(cleared.messages, it.tag).containsKey(property))
+                assertNull(updateProps(cleared.messages, it.tag)[property])
+            }
+            if (property == "name") assertEquals("", updateProps(cleared.messages, preview.tag)["text"])
+            assertEquals(tokens, adapter.getCustomPropertyBindingTokens(first.tag))
+        }
+        val restored = data(adapter, "/form", original)
+        inputs.forEach { input -> original.forEach { (property, value) -> assertEquals(value, updateProps(restored, input.tag)[property]) } }
+    }
+
+    @Test fun sharedDslRejectsWrongTypesAndStaleTokensAcrossRebindingAndSurfaceDeletion() = withSharedDslEditor { adapter ->
+        val bound = writable.keys.associateWith { path("/$it") }
+        val initial = create(adapter, mapOf("name" to "A", "other" to "B", "count" to 1), listOf(
+            column("root", listOf("editor")), sharedEditor("editor", bound),
+        ))
+        val tag = sharedCreates(initial).single().tag
+        val old = adapter.getCustomPropertyBindingTokens(tag)
+        val before = adapter.getDataModelSnapshot()
+        listOf("name" to 1, "count" to "1", "count" to Double.NaN, "count" to Double.POSITIVE_INFINITY,
+            "enabled" to "true", "labels" to listOf(1), "payload" to mapOf(1 to "invalid")).forEach { (property, value) ->
+            assertNull(adapter.updateCustomPropertyValue(tag, property, value, old.getValue(property)))
+        }
+        assertNull(adapter.updateCustomPropertyValue(tag, "name", "invalid", "unknown-token"))
+        assertNull(adapter.updateCustomPropertyValue(tag, "missing", "invalid", old.getValue("name")))
+        assertEquals(before, adapter.getDataModelSnapshot())
+        components(adapter, sharedEditor("editor", bound + ("name" to path("/other"))))
+        val rebound = adapter.getCustomPropertyBindingTokens(tag)
+        assertNotEquals(old["name"], rebound["name"])
+        assertEquals(old["count"], rebound["count"])
+        assertNull(adapter.updateCustomPropertyValue(tag, "name", "stale", old.getValue("name")))
+        assertEquals("/other", assertNotNull(adapter.updateCustomPropertyValue(tag, "name", "fresh", rebound.getValue("name"))).path)
+        val literal = components(adapter, sharedEditor("editor", mapOf("name" to "literal")))
+        assertTrue(adapter.getCustomPropertyBindingTokens(tag).isEmpty())
+        assertTrue(literal.any { it.tag == tag && it.props?.get("__a2uiBindingTokens") == emptyMap<String, String>() })
+        assertNull(adapter.updateCustomPropertyValue(tag, "name", "stale", rebound.getValue("name")))
+        components(adapter, sharedEditor("editor", mapOf("name" to path("/name"))))
+        val live = token(adapter, tag, "name")
+        assertNotEquals(old["name"], live)
+        val deleted = adapter.convertMessage(mapOf("version" to "1.0", "deleteSurface" to mapOf("surfaceId" to "s")))
+        assertTrue(deleted.any { it.type == A2UIMessageType.DESTROY_SURFACE })
+        assertTrue(adapter.getCustomPropertyBindingTokens(tag).isEmpty())
+        assertNull(adapter.updateCustomPropertyValue(tag, "name", "late", live))
+        val recreated = create(adapter, mapOf("name" to "new"), listOf(column("root", listOf("editor")),
+            sharedEditor("editor", mapOf("name" to path("/name")))))
+        val replacementTag = sharedCreates(recreated).single().tag
+        assertNull(adapter.updateCustomPropertyValue(replacementTag, "name", "late", live))
+        assertNotNull(adapter.updateCustomPropertyValue(replacementTag, "name", "current", token(adapter, replacementTag, "name")))
+    }
+
+    @Test fun sharedDslTemplateWritesStayInScopeAndSynchronizeOnlyTheLocalReader() = withSharedDslEditor { adapter ->
+        fun scopedItem(name: String): Map<String, Any?> = mapOf("name" to name, "count" to 1, "enabled" to false,
+            "labels" to listOf(name), "payload" to mapOf("color" to "raw-$name", "nested" to listOf(true, null)))
+        val bound = writable.keys.associateWith { path(it) }
+        val definitions = listOf(column("root", listOf("list")),
+            mapOf("id" to "list", "component" to "List", "children" to mapOf("componentId" to "row", "path" to "/items")),
+            mapOf("id" to "row", "component" to "Row", "children" to listOf("editor", "reader", "preview")),
+            sharedEditor("editor", bound), sharedEditor("reader", bound), text("preview", path("name")))
+        val initial = create(adapter, mapOf("items" to listOf(scopedItem("A"), scopedItem("B"))), definitions)
+        val inputs = sharedCreates(initial)
+        val local = inputs.filter { it.props?.get("name") == "A" }
+        val other = inputs.filter { it.props?.get("name") == "B" }
+        assertEquals(2, local.size)
+        assertEquals(2, other.size)
+        val first = local.first()
+        val tokens = adapter.getCustomPropertyBindingTokens(first.tag)
+        val replacements = mapOf<String, Any?>("name" to "edited", "count" to 2.5, "enabled" to true,
+            "labels" to listOf("new"), "payload" to mapOf("backgroundColor" to false, "nested" to listOf(null, "raw")))
+        replacements.forEach { (property, value) ->
+            val changed = assertNotNull(adapter.updateCustomPropertyValue(first.tag, property, value, tokens.getValue(property)))
+            assertEquals("/items/0/$property", changed.path)
+            local.forEach { assertEquals(value, updateProps(changed.messages, it.tag)[property]) }
+            other.forEach { assertTrue(updateProps(changed.messages, it.tag).isEmpty()) }
+            assertFalse(changed.messages.any { it.type in setOf(A2UIMessageType.CREATE_COMPONENT, A2UIMessageType.REMOVE_COMPONENT) })
+            assertEquals(tokens, adapter.getCustomPropertyBindingTokens(first.tag))
+        }
+        val cleared = assertNotNull(adapter.updateCustomPropertyValue(first.tag, "payload", null, tokens.getValue("payload")))
+        local.forEach {
+            assertTrue(updateProps(cleared.messages, it.tag).containsKey("payload"))
+            assertNull(updateProps(cleared.messages, it.tag)["payload"])
+        }
+        other.forEach { assertTrue(updateProps(cleared.messages, it.tag).isEmpty()) }
+        val old = inputs.map { it.tag to token(adapter, it.tag, "name") }
+        val reordered = data(adapter, "/items", listOf(scopedItem("B"), scopedItem("A")))
+        assertEquals(4, sharedCreates(reordered).size)
+        old.forEach { (tag, token) -> assertNull(adapter.updateCustomPropertyValue(tag, "name", "stale row", token)) }
+        val current = sharedCreates(reordered).first()
+        val changed = assertNotNull(adapter.updateCustomPropertyValue(current.tag, "name", "new row", token(adapter, current.tag, "name")))
+        assertEquals("/items/0/name", changed.path)
+    }
 
     @Test fun multiplePropertiesKeepTypesAndSynchronizeAllReaders() {
         val adapter = adapter()

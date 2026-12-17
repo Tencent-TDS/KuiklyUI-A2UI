@@ -257,8 +257,10 @@ class A2UIDSLBridge(
             val adapter = protocolAdapter ?: return@custom
             val update = adapter.updateCustomPropertyValue(tag, property, value, token)
             if (update != null) {
+                // DSL controls render the committed model. Native editors already show their input.
+                val nativeEditor = activeHost.registry.getView(tag) is com.tencent.kuikly.a2ui.views.A2UICustomComponentView
                 for (message in update.messages) {
-                    val props = if (message.tag == tag && message.type == A2UIMessageType.UPDATE_COMPONENT)
+                    val props = if (nativeEditor && message.tag == tag && message.type == A2UIMessageType.UPDATE_COMPONENT)
                         message.props?.filterKeys { it != property } else message.props
                     if (props == null || props.isNotEmpty()) handleMessage(message.copy(props = props))
                 }
