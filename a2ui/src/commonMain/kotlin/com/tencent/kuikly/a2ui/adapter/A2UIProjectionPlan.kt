@@ -69,7 +69,12 @@ internal fun A2UIComponentProjection.planProperties(
     pendingProperties = draft
     try {
         return withEvaluationScope(instanceId, item, scopePath) {
+            val extension = resolveComponentCatalogId(definition)?.let {
+                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(it, componentType)
+            }
+            val customExtension = extension != null && extension.catalogId != com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
             val props = when {
+                customExtension -> computeExtensionProperties(checkNotNull(extension), definition, instanceId, item, scopePath)
                 item != null && instanceId != null -> computeScopedProperties(componentType, definition, instanceId, item, scopePath)
                 kuikly -> computeKuiklyProperties(componentType, definition)
                 else -> computeProperties(componentType, definition)
@@ -77,12 +82,13 @@ internal fun A2UIComponentProjection.planProperties(
             val componentId = definition["id"] as? String
             val renderedId = instanceId ?: componentId
             val tag = renderedId?.let { idToTag[it] }
+            if (customExtension) props["__a2uiHasAction"] = definition["action"] != null
             if (item != null && instanceId != null) {
                 readChecksKey(definition)?.let { checks ->
                     registerChecks(instanceId, checks)
                     val errorMessage = evaluateChecksForComponent(instanceId).errorMessage
                     props["__checkError"] = errorMessage
-                    if (componentType == "Button") {
+                    if (!customExtension && componentType == "Button") {
                         val disabled = errorMessage != null
                         if (tag != null) planDisabled(tag, disabled)
                         props["__disabled"] = disabled
@@ -98,9 +104,8 @@ internal fun A2UIComponentProjection.planProperties(
                     if (item != null) currentTemplateIndex else null,
                 )
                 val catalogId = resolveComponentCatalogId(definition)
-                if (catalogId != null && com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
-                        .usesNativeCustomView(catalogId, componentType)) {
-                    val writable = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.writableProperties(catalogId, componentType)
+                val writable = catalogId?.let { writableProperties(it, componentType) }.orEmpty()
+                if (writable.isNotEmpty()) {
                     val specs = linkedMapOf<String, A2UICustomPropertyBindingSpec>()
                     for ((property, type) in writable) {
                         val expression = definition[property]

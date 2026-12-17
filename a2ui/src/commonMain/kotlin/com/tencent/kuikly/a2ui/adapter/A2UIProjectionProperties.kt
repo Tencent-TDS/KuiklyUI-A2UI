@@ -486,6 +486,41 @@ internal fun A2UIComponentProjection.resolveCustomProperty(
     return resolved
 }
 
+internal fun A2UIComponentProjection.computeExtensionProperties(
+    extension: com.tencent.kuikly.a2ui.extensions.A2UIComponentExtension,
+    definition: Map<String, Any?>,
+    instanceId: String?,
+    item: Map<String, Any?>?,
+    scopePath: String,
+): Map<String, Any?> {
+    val id = instanceId ?: definition["id"] as? String
+    val props = extension.defaultProps.toMutableMap()
+    props["__theme"] = theme
+    props["__themeRevision"] = theme.revision
+    val skipKeys = bindingSkipKeys()
+    for ((key, value) in definition) {
+        if (key in skipKeys) continue
+        if (key == "styles" && value is Map<*, *>) {
+            for ((style, resolved) in expandThemeStyles(extension.name, value, id, item)) {
+                props[style] = resolved
+            }
+            clearThemeDefaultsIfGradient(props, value, definition)
+        } else {
+            props[key] = resolveCustomProperty(value, id, item, scopePath)
+        }
+    }
+    if (id != null) {
+        planDefinition(id, definition)
+        if (definition["action"] != null) {
+            idToTag[id]?.let { planAction(it, definition["action"]) }
+            props["touchEnable"] = 1
+        }
+    }
+    injectAccessibilityProps(definition, props)
+    finalizeThemeProps(props)
+    return props
+}
+
 internal fun A2UIComponentProjection.computeProperties(componentType: String, compMap: Map<String, Any?>): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
         val nativeCustom = resolveComponentCatalogId(compMap)?.let {

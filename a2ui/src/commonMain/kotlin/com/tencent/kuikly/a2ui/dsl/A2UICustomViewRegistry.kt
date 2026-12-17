@@ -60,7 +60,12 @@ object A2UICustomViewRegistry {
         require(writableProperties.all { (name, type) -> name.isNotBlank() && !name.startsWith("@") &&
             !name.startsWith("__") && type in com.tencent.kuikly.a2ui.adapter.A2UICustomPropertyBindings.types })
         val key = catalogId to componentType
-        require(catalogBindings[key] == null || catalogBindings[key] == viewName) { "Conflicting catalog component implementation" }
+        val extensions = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry
+        if (extensions.lookup(catalogId, componentType) != null || extensions.hasView(viewName) ||
+            (catalogBindings[key] != null && catalogBindings[key] != viewName)) {
+            println("[A2UI] error: native catalog registration rejected: $catalogId/$componentType -> $viewName")
+            return
+        }
         catalogBindings[key] = viewName
         propertyBindings[key] = writableProperties.toMap()
         viewNames.add(viewName)
@@ -93,7 +98,12 @@ object A2UICustomViewRegistry {
      * Register a custom viewName. No-op if [viewName] is blank.
      */
     fun register(viewName: String) {
-        if (viewName.isEmpty()) return
+        if (viewName.isBlank()) return
+        if (com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.hasView(viewName) ||
+            A2UIViewFactory.isReservedViewName(viewName)) {
+            println("[A2UI] error: native view registration rejected: reserved or duplicate view name: $viewName")
+            return
+        }
         viewNames.add(viewName)
     }
 

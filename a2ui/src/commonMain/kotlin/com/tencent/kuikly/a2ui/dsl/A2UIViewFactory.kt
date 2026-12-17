@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.adapter.A2UIComponentMapper
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.core.views.DivView
@@ -44,6 +45,12 @@ internal object A2UIViewFactory {
         "KRDateTimeInputView", "DateTimeInput", "KRModalView", "Modal", "KRScrollView", "KRListView", "Scroller", "List",
         "KRBlurView", "KRActivityIndicatorView", "KRHoverView", "KRPAGView", "KRAPNGView", "KRCanvasView",
     )
+
+    internal fun isReservedViewName(viewName: String): Boolean = viewName in standardViewNames ||
+        A2UIComponentMapper.mapComponentName(viewName) != viewName ||
+        viewName in com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.componentNames(
+            com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
+        )
 
     fun usesNativeCustomView(viewName: String): Boolean = viewName !in standardViewNames
 

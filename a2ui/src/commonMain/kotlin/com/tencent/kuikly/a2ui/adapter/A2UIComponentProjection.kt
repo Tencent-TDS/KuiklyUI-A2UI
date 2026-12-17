@@ -188,6 +188,14 @@ internal class A2UIComponentProjection(
                 com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null ||
                 com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) != null)
 
+    internal fun writableProperties(catalogId: String, componentType: String): Map<String, String> {
+        val extension = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType)
+        if (extension != null) return extension.writableProperties
+        val native = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+        return if (native.usesNativeCustomView(catalogId, componentType)) native.writableProperties(catalogId, componentType)
+            else emptyMap()
+    }
+
     internal fun resolveViewName(componentType: String, componentId: String): String {
         val selected = catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion)
         com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType)?.let { return it.viewName }

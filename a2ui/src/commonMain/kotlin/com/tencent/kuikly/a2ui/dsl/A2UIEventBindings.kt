@@ -181,8 +181,11 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
         }
         if (view is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView) {
             val tag = host.registry.getTag(view)
-            view.bindExtensionAction(if (isTouchEnabled && tag != null) {
-                { callbacks.onViewClick?.invoke(tag); Unit }
+            view.bindExtensionAction(if (isTouchEnabled && props["__a2uiHasAction"] != false && tag != null) {
+                {
+                    if (host.registry.getView(tag) === view) callbacks.onViewClick?.invoke(tag)
+                    Unit
+                }
             } else null)
             return
         }

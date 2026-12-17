@@ -42,7 +42,7 @@ Inside the Kuikly A2UI core SDK, the pipeline plugs directly into the Kuikly DSL
 - **Custom function extension**: client-registered business functions can be invoked from property bindings and Actions in the JSON protocol ([guide](docs/A2UI_CUSTOM_FUNCTION_GUIDE.md))
 - **Built-in Chart**: pie, doughnut, line, area, bar, scatter, and radar charts via KuiklyChart, with structured data bindings, standard Actions, and entrance animation and data-change replay enabled by default, configurable via `options.animation` (replays entrance rather than interpolating old-to-new values); no business registration required. Professional stock and advanced charts are not supported ([design](docs/A2UI_CHART_DESIGN.md))
 - **Built-in Table**: AI-friendly columns (required `title`; optional `width`, `align`, `type`) and two-dimensional string rows matched by position. Local layout distributes parent width with an automatic-column minimum of 80, shares leftover space equally, and defaults alignment by type (text left, number right, boolean center). Short tables shrink to content; tall tables scroll within a default maximum height of 320. Top-level bindings, fixed headers, display options, and standard Actions remain supported; no row selection, row objects, key/field declarations, business registration, or extra dependency. Sorting, pagination, editing, rich cell templates, and virtualization are not included ([design](docs/A2UI_TABLE_DESIGN.md)).
-- **Custom component extension**: client-registered native custom components (WebView, maps, business-specific charts, …) can be referenced directly from the JSON protocol and participate in FlexBox layout ([guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md))
+- **Custom component extension**: register shared Kuikly DSL components with standard bindings and Actions, without implementing platform-specific business views; native components such as WebView and maps retain precise registration and measurement ([guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md))
 - **Custom Icon image extension**: clients can substitute business images for the default character rendering with no server-side JSON changes ([guide](docs/A2UI_CUSTOM_ICON_GUIDE.md))
 - **Content-driven sizing**: container height is determined automatically from content layout (WRAP_CONTENT semantics)
 - **Cross-platform**: built on Kotlin Multiplatform, a single core codebase powers Android, iOS, and HarmonyOS
@@ -338,7 +338,10 @@ iOS / HarmonyOS APIs are **semantically identical** to Android (`initSurface` / 
 | Doc | Description |
 |------|------|
 | [Custom function guide](docs/A2UI_CUSTOM_FUNCTION_GUIDE.md) | JSON protocol format for custom functions, cross-platform registration API, complete examples |
-| [Custom component guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) | Custom-component internals, Shadow-based measurement, cross-platform registration API, demo pointers |
+| [Custom component guide](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md) | Shared Kuikly DSL extensions, native-component registration and measurement, standard bindings/actions, demo pointers |
+| [DSL custom component options](docs/A2UI_DSL_CUSTOM_COMPONENT_OPTIONS.md) | Dependencies, flows, complexity and scope for Kuikly DSL and the two Compose routes |
+| [Component extension rules](docs/A2UI_EXTENSION_SPEC.md) | Precise implementation identities, registration conflicts, lifecycle and SDK-internal writer contracts |
+| [Custom property binding design](docs/A2UI_CUSTOM_PROPERTY_BINDING_DESIGN.md) | Native and shared DSL input channels; standard `@path` versus SDK-internal binding state |
 | [Custom Icon guide](docs/A2UI_CUSTOM_ICON_GUIDE.md) | Icon resource conventions, cross-platform registration API, fallback strategy |
 
 ### Under the Hood

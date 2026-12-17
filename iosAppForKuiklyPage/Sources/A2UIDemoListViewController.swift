@@ -70,6 +70,13 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                     build: { CustomComponentKuiklyDemoViewController() }
                 ),
                 A2UIDemoEntry(
+                    title: "Kuikly DSL 自定义组件与双向绑定",
+                    description: "公共 Kotlin 自定义组件：五类型编辑、同源镜像、标准控件联动、模板作用域及绑定切换",
+                    icon: "DSL",
+                    color: UIColor(red: 0.31, green: 0.27, blue: 0.90, alpha: 1.0),
+                    build: { A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL") }
+                ),
+                A2UIDemoEntry(
                     title: "自定义 Icon 图片",
                     description: "通过 A2UIIconRegistry 注册业务侧 Icon 图片，替换协议内建的 emoji / unicode 字形",
                     icon: "🎯",
