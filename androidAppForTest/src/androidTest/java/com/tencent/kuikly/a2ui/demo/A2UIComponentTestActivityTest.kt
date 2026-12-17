@@ -103,6 +103,12 @@ class A2UIComponentTestActivityTest {
                 val path = "$directory/$name"
                 if (name.endsWith(".json")) {
                     val document = JSONObject(assets.open(path).bufferedReader().use { it.readText() })
+                    if (directory == A2UIDemoApplication.THEME_CONFIG_DIR) {
+                        for (section in listOf("colors", "typography", "shape")) {
+                            assertTrue("Missing theme section: $section", document.getJSONObject(section).length() > 0)
+                        }
+                        continue
+                    }
                     val messages = document.getJSONArray("messages")
                     A2UIDemoAssetVersion.validate((0 until messages.length()).map {
                         messages.optJSONObject(it)?.optString("version")

@@ -87,9 +87,9 @@ class A2UITableDataTest {
 
     @Test fun heightUsesDefaultsAndIncludesHeaderAndEmptyBody() {
         val defaults = A2UITableOptions()
-        assertEquals(132f, A2UITableData.contentHeight(2, true, defaults))
-        assertEquals(88f, A2UITableData.contentHeight(0, true, defaults))
-        assertEquals(88f, A2UITableData.contentHeight(50, false, defaults))
+        assertEquals(128f, A2UITableData.contentHeight(2, true, defaults))
+        assertEquals(84f, A2UITableData.contentHeight(0, true, defaults))
+        assertEquals(84f, A2UITableData.contentHeight(50, false, defaults))
         assertEquals(320f, A2UITableData.contentHeight(8, true, defaults).coerceAtMost(defaults.maxHeight))
         assertEquals(88f, A2UITableData.contentHeight(2, true, defaults.copy(showHeader = false)))
         assertEquals(320f, defaults.maxHeight)
@@ -109,7 +109,7 @@ class A2UITableDataTest {
             "striped" to true, "emptyText" to "Empty", "emptyCellText" to "?"), surface)
         assertEquals(44f, options.rowHeight)
         assertEquals(200f, options.headerHeight)
-        assertEquals(6f, options.cellPadding)
+        assertEquals(8f, options.cellPadding)
         assertEquals(false, options.showHeader)
         assertEquals(false, options.fixedHeader)
         assertEquals(false, options.bordered)

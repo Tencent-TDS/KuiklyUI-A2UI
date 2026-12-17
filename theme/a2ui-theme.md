@@ -21,8 +21,8 @@
 
 ### 默认日夜配色
 
-- 日间：`bg_primary=#F8FBFF`，`brand_primary=#2F6FCB`；主按钮使用同一蓝色背景和白色标题。
-- 夜间：`bg_primary=#111D2E`，`brand_primary=#73B9FF`；浅蓝主按钮及选中选项使用深色标题 `#10243A`，保证文字清晰。
+- 日间：`bg_primary=#FFFFFF`，`brand_primary=#0052D9`；主按钮使用同一蓝色背景和白色标题。
+- 夜间：`bg_primary=#151F30`，`brand_primary=#82B1FF`；浅蓝主按钮使用深色标题 `#0E1522`，选中选项使用深蓝背景和浅蓝标题，保证文字清晰。
 - 除完全透明色外，所有内置颜色 token 均提供不同的日间、夜间值；输入框、表格、Tab、分割线、状态色及图表配色随模式分别解析。透明色保持透明。
 
 SDK 只读取配置中当前模式的实际颜色，不做反色、调亮或颜色猜测。客户端可通过完整默认主题或 surface 增量进一步调整配色，单模式覆盖仍按既有继承规则处理。
@@ -130,7 +130,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
 | `transparent` | 完全透明色 | 无背景、清除边框／阴影等 |
 
-图表第 1～10 项使用完整的舒适明亮配色，以蓝、青、绿和紫为主，辅以柔和的暖色区分；夜间为各项提供适合深蓝背景的对应色。第 11 项及以后共享 `chart_series_others`，不循环取色。多类别图表不可仅靠颜色区分，应同时使用类别名称、图例、数据标签，并按图表能力辅以点形或线型；编号配色顺序不受字段字典排序影响。
+图表第 1～10 项使用蓝、青、绿、紫及暖色区分系列；日间使用较深色，夜间使用适合深蓝背景的较浅色，保证与当前背景的对比度。第 11 项及以后共享 `chart_series_others`，不循环取色。多类别图表不可仅靠颜色区分，应同时使用类别名称、图例、数据标签，并按图表能力辅以点形或线型；编号配色顺序不受字段字典排序影响。
 
 ## 5. 全部 typography token 中文说明
 
@@ -151,24 +151,24 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 | Token | 中文解释 | 默认字号 / 行高 / 字重 | 默认颜色 token |
 |---|---|---|---|
-| `body` | 正文 | 13 / 19.5 / 400 | `text_primary` |
-| `caption` | 说明／注释 | 11 / 16.5 / 400 | `text_secondary` |
-| `chart_legend` | 图表图例 | 11 / 16.5 / 400 | `text_secondary` |
-| `chart_title` | 图表标题 | 14 / 21 / 600 | `text_primary` |
-| `code` | Markdown 代码样式 | 12 / 18 / 400 | `markdown_code_text` |
-| `field_hint` | 表单校验提示 | 11 / 16.5 / 400 | `function_red` |
-| `field_label` | 表单持久标签 | 12 / 18 / 500 | `text_primary` |
-| `h1` | 一级标题 | 28 / 35 / 600 | `text_primary` |
-| `h2` | 二级标题 | 22 / 29 / 600 | `text_primary` |
-| `h3` | 三级标题 | 18 / 25 / 600 | `text_primary` |
-| `h4` | 四级标题 | 16 / 23 / 600 | `text_primary` |
-| `h5` | 五级标题 | 14 / 21 / 500 | `text_primary` |
+| `body` | 正文 | 16 / 26 / 400 | `text_primary` |
+| `caption` | 说明／注释 | 12 / 18 / 400 | `text_secondary` |
+| `chart_legend` | 图表图例 | 12 / 18 / 400 | `text_secondary` |
+| `chart_title` | 图表标题 | 16 / 24 / 600 | `text_primary` |
+| `code` | Markdown 代码样式 | 12 / 19.5 / 400 | `markdown_code_text` |
+| `field_hint` | 表单校验提示 | 12 / 18 / 400 | `function_red` |
+| `field_label` | 表单持久标签 | 14 / 22 / 500 | `text_primary` |
+| `h1` | 一级标题 | 24 / 32 / 600 | `text_primary` |
+| `h2` | 二级标题 | 18 / 28 / 600 | `text_primary` |
+| `h3` | 三级标题 | 16 / 24 / 600 | `text_primary` |
+| `h4` | 四级标题 | 14 / 22 / 600 | `text_primary` |
+| `h5` | 五级标题 | 13 / 20 / 500 | `text_primary` |
 | `h6` | 六级 Markdown 标题 | 12 / 18 / 500 | `text_primary` |
-| `input` | 输入值样式 | 13 / 19.5 / 400 | `text_primary` |
-| `table_cell` | 表格单元格文字 | 13 / 19.5 / 400 | `text_primary` |
-| `table_header` | 表格表头文字 | 13 / 19.5 / 600 | `text_primary` |
+| `input` | 输入值样式 | 16 / 26 / 400 | `text_primary` |
+| `table_cell` | 表格单元格文字 | 14 / 20 / 400 | `text_primary` |
+| `table_header` | 表格表头文字 | 12 / 18 / 500 | `text_secondary` |
 
-除 `code.font_family=monospace` 外默认字体为空，所有角色默认字间距为 0。按钮、chip 和 Tab 使用 `shape` 中的独立标题字段，不额外引入一套同名排版别名。原协议的 18 个组件保留官方属性约束，仅增加 `styles`；Text 不增加标签变体。
+默认字体为 `Noto Sans SC`，`code.font_family=IBM Plex Mono`；实际字体需客户端提供，所有角色默认字间距为 0。按钮、chip 和 Tab 使用 `shape` 中的独立标题字段，不额外引入一套同名排版别名。原协议的 18 个组件保留官方属性约束，仅增加 `styles`；Text 不增加标签变体。
 
 ## 6. 全部 shape token 中文说明
 
@@ -178,22 +178,22 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 |---|---|---|
 | `audio_height` | 音频播放器容器高度 | 64 |
 | `button_border_width` | 次级按钮边框宽度 | 1 |
-| `button_corner_radius` | 按钮圆角半径 | 6 |
-| `button_disabled_opacity` | 禁用按钮整体透明度，保留显式透明度乘数 | 0.4 |
-| `button_padding_horizontal` | 按钮左右内边距 | 10 |
-| `button_padding_vertical` | 按钮上下内边距 | 6 |
-| `button_title_line_height` | 按钮标题绝对行高 | 19.5 |
-| `button_title_size` | 按钮标题字号 | 13 |
+| `button_corner_radius` | 按钮圆角半径 | 8 |
+| `button_disabled_opacity` | 禁用按钮整体透明度，保留显式透明度乘数 | 0.45 |
+| `button_padding_horizontal` | 按钮左右内边距 | 16 |
+| `button_padding_vertical` | 按钮上下内边距 | 8 |
+| `button_title_line_height` | 按钮标题绝对行高 | 22 |
+| `button_title_size` | 按钮标题字号 | 14 |
 | `button_title_weight` | 按钮标题字重 | 500 |
 | `card_border_width` | 卡片边框宽度 | 1 |
 | `card_content_spacing` | 卡片内容项间距 | 0 |
-| `card_corner_radius` | 卡片圆角半径 | 8 |
-| `card_padding` | 卡片内边距 | 8 |
+| `card_corner_radius` | 卡片圆角半径 | 12 |
+| `card_padding` | 卡片内边距 | 16 |
 | `card_shadow_offset_x` | 卡片阴影水平偏移 | 0 |
-| `card_shadow_offset_y` | 卡片阴影垂直偏移 | 1 |
+| `card_shadow_offset_y` | 卡片阴影垂直偏移 | 2 |
 | `card_shadow_opacity_dark` | 夜间卡片阴影透明度 | 0 |
 | `card_shadow_opacity_light` | 日间卡片阴影透明度 | 0 |
-| `card_shadow_radius` | 卡片阴影模糊半径 | 2 |
+| `card_shadow_radius` | 卡片阴影模糊半径 | 3 |
 | `chart_font_size` | 图表轴／数据标签字号 | 12 |
 | `chart_height` | 图表默认容器高度 | 240 |
 | `chart_legend_padding` | 图表图例区域内边距 | 6 |
@@ -204,10 +204,10 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `chart_scatter_point_radius` | 散点图数据点半径 | 4 |
 | `chart_title_gap` | 图表标题与图表间距 | 6 |
 | `check_box_border_width` | 复选框未选中边框宽度 | 1 |
-| `check_box_corner_radius` | 复选框圆角半径 | 2 |
+| `check_box_corner_radius` | 复选框圆角半径 | 4 |
 | `check_box_label_gap` | 复选框与标签间距 | 6 |
 | `check_box_size` | 复选框外部宽高 | 16 |
-| `choice_chip_corner_radius` | 选项胶囊圆角半径 | 4 |
+| `choice_chip_corner_radius` | 选项胶囊圆角半径 | 6 |
 | `choice_chip_gap` | 相邻 chip 水平／换行间距 | 4 |
 | `choice_chip_padding_horizontal` | 选项胶囊左右内边距 | 8 |
 | `choice_chip_padding_vertical` | 选项胶囊上下内边距 | 4 |
@@ -225,7 +225,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `icon_size` | 图标外部尺寸 | 24 |
 | `image_avatar_corner_radius` | 头像圆角 | 20 |
 | `image_avatar_size` | 头像宽高 | 40 |
-| `image_corner_radius` | 其他图片默认圆角 | 0 |
+| `image_corner_radius` | 其他图片默认圆角 | 8 |
 | `image_header_max_height` | header 图片最大高度 | 200 |
 | `image_large_max_height` | largeFeature 自动尺寸最大高度 | 400 |
 | `image_large_row_size` | Row 中 largeFeature 图片宽高 | 150 |
@@ -243,48 +243,48 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `modal_header_padding` | 弹窗内容顶部内边距 | 6 |
 | `modal_min_height` | 弹窗最小内容高度 | 80 |
 | `modal_outer_padding` | 弹窗遮罩内的左右安全边距 | 16 |
-| `modal_padding` | 弹窗内容内边距 | 12 |
-| `modal_radius` | 弹窗内容圆角 | 8 |
+| `modal_padding` | 弹窗内容内边距 | 16 |
+| `modal_radius` | 弹窗内容圆角 | 14 |
 | `row_gap` | Row 主轴子项间距 | 0 |
 | `row_padding` | Row 默认内边距 | 0 |
 | `slider_height` | Slider 容器高度 | 40 |
 | `slider_thumb_size` | Slider 滑块尺寸 | 10 |
 | `slider_track_thickness` | Slider 轨道厚度 | 4 |
-| `table_border_width` | 表格边框宽度 | 0.5 |
-| `table_cell_padding` | 表格单元格内边距 | 6 |
-| `table_header_height` | 表格默认表头高度 | 44 |
+| `table_border_width` | 表格边框宽度 | 1 |
+| `table_cell_padding` | 表格单元格内边距 | 8 |
+| `table_header_height` | 表格默认表头高度 | 40 |
 | `table_max_height` | 表格默认视口最大高度 | 320 |
 | `table_min_column_width` | 表格默认最小列宽 | 80 |
 | `table_row_height` | 表格默认数据行高度 | 44 |
 | `tabs_header_padding_bottom` | 下划线 Tab 标题底部内边距 | 0 |
 | `tabs_header_padding_horizontal` | 下划线 Tab 标题左右内边距 | 10 |
 | `tabs_header_padding_top` | 下划线 Tab 标题顶部内边距 | 6 |
-| `tabs_height` | Tab 标题轨道高度，不包括内容区域 | 32 |
+| `tabs_height` | Tab 标题轨道高度，不包括内容区域 | 36 |
 | `tabs_indicator_height` | 下划线指示器厚度 | 2 |
 | `tabs_indicator_spacing` | 下划线与标题间距 | 4 |
-| `tabs_pill_corner_radius` | 选中胶囊圆角 | 4 |
+| `tabs_pill_corner_radius` | 选中胶囊圆角 | 7 |
 | `tabs_style` | Tabs 外观：`segmented` 胶囊或 `underline` 下划线 | `segmented` |
 | `tabs_title_line_height` | Tab 标题绝对行高 | 18 |
 | `tabs_title_size` | Tab 标题字号 | 12 |
 | `tabs_title_weight` | Tab 标题字重 | 500 |
-| `tabs_track_corner_radius` | 胶囊 Tabs 轨道圆角 | 6 |
-| `tabs_track_padding` | 胶囊 Tabs 轨道内边距 | 2 |
+| `tabs_track_corner_radius` | 胶囊 Tabs 轨道圆角 | 10 |
+| `tabs_track_padding` | 胶囊 Tabs 轨道内边距 | 3 |
 | `text_field_accessory_size` | 输入附属图标尺寸 | 14 |
 | `text_field_accessory_spacing` | 日期／输入图标与文字间距 | 6 |
 | `text_field_border_width` | 输入边框宽度 | 1 |
-| `text_field_corner_radius` | 单行输入圆角 | 6 |
-| `text_field_long_corner_radius` | 多行输入圆角 | 0 |
+| `text_field_corner_radius` | 单行输入圆角 | 8 |
+| `text_field_long_corner_radius` | 多行输入圆角 | 8 |
 | `text_field_long_height` | 多行输入固定高度 | 116 |
-| `text_field_long_min_height` | 多行输入最小高度约束 | 35 |
-| `text_field_long_padding` | 多行输入内边距 | 0 |
-| `text_field_min_height` | 单行输入最小高度 | 35 |
-| `text_field_padding_horizontal` | 单行输入左右内边距 | 8 |
-| `text_field_padding_vertical` | 单行输入上下内边距 | 6 |
+| `text_field_long_min_height` | 多行输入最小高度约束 | 64 |
+| `text_field_long_padding` | 多行输入内边距 | 8 |
+| `text_field_min_height` | 单行输入最小高度 | 40 |
+| `text_field_padding_horizontal` | 单行输入左右内边距 | 12 |
+| `text_field_padding_vertical` | 单行输入上下内边距 | 4 |
 | `video_height` | 视频播放器容器高度 | 200 |
 
 ### 6.2 组件使用说明
 
-- **Card / 布局**：`card_padding=8` 提供内容留白，`card_content_spacing=0`；Row、Column、List 的默认内边距及子项间距均为 0，避免嵌套时重复叠加。普通叶子外边距为 4，Card／Button 内部仍避免重复计入。卡片日夜阴影透明度均为 0，不以新增阴影制造层次。
+- **Card / 布局**：`card_padding=16` 提供内容留白，`card_content_spacing=0`；Row、Column、List 的默认内边距及子项间距均为 0，避免嵌套时重复叠加。普通叶子外边距为 4，Card／Button 内部仍避免重复计入。卡片日夜阴影透明度均为 0，不以新增阴影制造层次。
 - **Image**：头像尺寸为 `40×40`、半径为 20，保持圆形，不随其他组件的小圆角一起缩小。首次加载的 `1×1` 解码种子尺寸是技术参数，不是视觉 token。主题不能让首帧更新把已加载图片重置为这个种子尺寸。
 - **Slider**：范围、步进、数值属于数据语义，不作为主题覆盖。
 - **Table / Chart**：options 的显式配置优先。列宽、数据、系列选择和滚动位置不能因单纯换色而重置；主题字体／间距变化需要重新布局时，应保持既有节点和交互状态。
