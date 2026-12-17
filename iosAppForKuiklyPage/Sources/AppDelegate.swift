@@ -19,8 +19,6 @@ import OpenKuiklyA2UIIOSRender
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
-    var window: UIWindow?
-
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -34,11 +32,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         CustomComponentDemoViewController.install()
         CustomFunctionDemoViewController.install()
 
-        window = UIWindow(frame: UIScreen.main.bounds)
+        return true
+    }
+}
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+
+    var window: UIWindow?
+
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+
+        let window = UIWindow(windowScene: windowScene)
         let nav = UINavigationController(rootViewController: A2UIDemoListViewController())
         nav.navigationBar.prefersLargeTitles = false
-        window?.rootViewController = nav
-        window?.makeKeyAndVisible()
-        return true
+        window.rootViewController = nav
+        self.window = window
+        window.makeKeyAndVisible()
     }
 }
