@@ -36,7 +36,7 @@ import kotlin.experimental.ExperimentalObjCName
 //      back to the :a2ui original for the full "ObjC-selector / K/N
 //      quirks" rationale.
 //
-// All five `@ObjCName` strings — `A2UICoreEntry`,
+// All six `@ObjCName` strings — `A2UICoreEntry`, `A2UIThemeBridge`,
 // `A2UICustomViewRegistryBridge`, `A2UIIconRegistryBridge`,
 // `A2UICustomFunctionRegistryBridge`, `A2UIPickerResultBridge` — stay
 // unchanged, so the render pod's `NSClassFromString(...)` resolver and
@@ -58,7 +58,7 @@ import kotlin.experimental.ExperimentalObjCName
 // have been enough for Kotlin consumers, but ObjC runtime symbols need
 // the `export`.
 //
-// Hosting a thin-shell copy in `:demo/iosMain` turns these five classes
+// Hosting thin shells in `:demo/iosMain` turns these entry classes
 // into "base-module-owned" from `A2UIDemo.framework`'s point of view,
 // which lets us delete `export(project(":a2ui"))` from
 // `demo/build.2.1.21.gradle.kts` without losing any Swift-side symbol.
@@ -169,6 +169,32 @@ class A2UICoreEntry {
             arg4: Any?,
             arg5: Any?
         ): Any?
+    }
+}
+
+@OptIn(ExperimentalObjCName::class)
+@ObjCName("A2UIThemeBridge")
+class A2UIThemeBridge private constructor() {
+    @ObjCName("setDefaultTheme")
+    fun setDefaultTheme(designTokensJson: String): String? = themeCall {
+        com.tencent.kuikly.a2ui.theme.A2UITheme.setDefaultTheme(designTokensJson)
+    }
+
+    @ObjCName("setColorMode")
+    fun setColorMode(mode: String): String? = themeCall {
+        com.tencent.kuikly.a2ui.theme.A2UITheme.setColorMode(mode)
+    }
+
+    private fun themeCall(action: () -> Unit): String? = try {
+        action()
+        null
+    } catch (error: Exception) {
+        error.message ?: "Invalid theme"
+    }
+
+    companion object {
+        private val instance = A2UIThemeBridge()
+        fun shared(): A2UIThemeBridge = instance
     }
 }
 

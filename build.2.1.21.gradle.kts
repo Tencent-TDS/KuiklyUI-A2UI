@@ -23,6 +23,21 @@ buildscript {
     }
 }
 
+val syncAndroidDemoAssets by tasks.registering(Exec::class) {
+    group = "build setup"
+    description = "Sync Android demo assets from their canonical sources"
+    workingDir(rootDir)
+    commandLine("bash", rootProject.file("sync_demo_assets.sh").absolutePath, "android")
+}
+
+subprojects {
+    plugins.withId("com.android.application") {
+        tasks.matching { it.name == "preBuild" }.configureEach {
+            dependsOn(syncAndroidDemoAssets)
+        }
+    }
+}
+
 allprojects {
     MavenRepositories.configureDependencies(project)
     repositories {

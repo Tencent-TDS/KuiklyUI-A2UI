@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from generate_demo_asset_manifest import ROOT, VERSIONS, build_manifest, check_synced_assets
+from generate_demo_asset_manifest import ROOT, VERSIONS, build_manifest, check_synced_assets, check_synced_themes
 
 
 class DemoAssetManifestTest(unittest.TestCase):
@@ -29,6 +29,56 @@ class DemoAssetManifestTest(unittest.TestCase):
         self.assertEqual(["text"], manifest["directories"]["v1_0/a2ui_components"])
         self.assertEqual(["1_text.json"], manifest["files"]["v1_0/a2ui_components/text"])
         self.assertEqual(["1_inline.json"], manifest["files"]["v1_0/a2ui_v10_tests"])
+
+    def test_theme_tokens_are_not_protocol_examples(self):
+        self.write_asset("v1_0/a2ui_components/1_text.json", ["1.0"])
+        theme = self.source / "v1_0/theme_config/tokens1.json"
+        theme.parent.mkdir()
+        theme.write_text(json.dumps({"colors": {"brand_primary": "#0052D9"}}))
+        manifest = build_manifest(self.source)
+        self.assertEqual(["a2ui_components"], manifest["directories"]["v1_0"])
+        self.assertNotIn("v1_0/theme_config", manifest["directories"])
+        self.assertNotIn("v1_0/theme_config", manifest["files"])
+
+    def test_generated_default_theme_does_not_break_sync_check(self):
+        canonical = self.source / "canonical_theme"
+        canonical.mkdir()
+        (canonical / "tokens1.json").write_text("{}")
+        target = self.source / "synced"
+        directory = target / "v1_0/theme_config"
+        directory.mkdir(parents=True)
+        (directory / "tokens1.json").write_bytes((canonical / "tokens1.json").read_bytes())
+        (directory / "default.json").write_text("{}")
+        check_synced_assets(self.source, [target])
+        check_synced_themes(canonical, [directory])
+        (directory / "tokens1.json").write_text("changed")
+        check_synced_assets(self.source, [target])
+        with self.assertRaisesRegex(ValueError, "synchronized themes"):
+            check_synced_themes(canonical, [directory])
+
+    def test_missing_and_extra_theme_copies_are_rejected(self):
+        canonical = self.source / "canonical_theme"
+        canonical.mkdir()
+        (canonical / "tokens1.json").write_text("{}")
+        target = self.source / "androidTest/v1_0/theme_config"
+        with self.assertRaisesRegex(ValueError, "synchronized themes"):
+            check_synced_themes(canonical, [target])
+        target.mkdir(parents=True)
+        (target / "tokens1.json").write_text("{}")
+        check_synced_themes(canonical, [target])
+        (target / "tokens2.json").write_text("{}")
+        with self.assertRaisesRegex(ValueError, "synchronized themes"):
+            check_synced_themes(canonical, [target])
+
+    def test_missing_canonical_themes_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "canonical theme assets"):
+            check_synced_themes(self.source / "missing", [])
+
+    def test_non_theme_tokens_are_still_rejected(self):
+        asset = self.source / "v1_0/not_a_theme.json"
+        asset.write_text("{}")
+        with self.assertRaisesRegex(ValueError, "Missing messages"):
+            build_manifest(self.source)
 
     def test_missing_version_is_not_inherited(self):
         self.write_asset("v1_0/a2ui_v10_tests/1_bad.json", ["1.0", None])

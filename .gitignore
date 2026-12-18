@@ -143,3 +143,11 @@ AGENTS.md
 .codebuddy/
 
 androidAppForAgent/release/
+
+# Theme assets generated from androidAppForKuiklyPage and theme/tokens.json.
+androidAppForNativePage/src/main/assets/v1_0/theme_config/
+androidAppForBothPages/src/main/assets/v1_0/theme_config/
+androidAppForAgent/src/main/assets/v1_0/theme_config/
+androidAppForTest/src/main/assets/v1_0/theme_config/
+iosAppFor*/Resources/v1_0/theme_config/
+ohosAppFor*/entry/src/main/resources/rawfile/v1_0/theme_config/

@@ -192,7 +192,7 @@ class A2UIThemeDocumentationTest {
 
     @Test
     fun warmClientThemeIsCompleteAndReadableInBothModes() {
-        val file = File("../androidAppForTest/src/main/assets/v1_0/theme_config/tokens2.json")
+        val file = File("../androidAppForKuiklyPage/src/main/assets/v1_0/theme_config/tokens2.json")
         val json = file.readText()
         val warm = A2UIThemeJson.parse(json)
         val defaults = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)

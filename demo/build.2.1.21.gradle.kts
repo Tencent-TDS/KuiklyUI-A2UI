@@ -105,7 +105,7 @@ kotlin {
                 implementation(KuiklyDep.core(project))
                 implementation(KuiklyDep.coreAnnotations(project))
                 // `implementation` is sufficient now that the framework
-                // block no longer `export`s `:a2ui`. The five
+                // block no longer `export`s `:a2ui`. The
                 // `@ObjCName` entry classes needed by the render pod
                 // live as thin shells in `:demo/iosMain` and forward
                 // to `:a2ui`'s commonMain singletons — none of

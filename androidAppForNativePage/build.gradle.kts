@@ -62,20 +62,8 @@ dependencies {
 // The destination directory is intentionally ignored by git — see the entry
 // in a2ui/.gitignore for `androidAppForNativePage/src/main/assets/`.
 // -----------------------------------------------------------------------------
-val syncAssetsFromKuiklyPage by tasks.registering(Copy::class) {
-    // Standalone A2UI project layout: rootProject IS the A2UI repo root,
-    // so the source-of-truth assets live at
-    // `<root>/androidAppForKuiklyPage/src/main/assets` (no `a2ui/` prefix).
-    val sourceDir = rootProject.file("androidAppForKuiklyPage/src/main/assets")
-    val destDir = projectDir.resolve("src/main/assets")
-
-    from(sourceDir)
-    into(destDir)
-    // Prevent copying macOS metadata files.
-    exclude("**/.DS_Store")
-    doFirst {
-        destDir.mkdirs()
-    }
+val syncAssetsFromKuiklyPage by tasks.registering {
+    dependsOn(rootProject.tasks.named("syncAndroidDemoAssets"))
 }
 
 tasks.named("preBuild") {
