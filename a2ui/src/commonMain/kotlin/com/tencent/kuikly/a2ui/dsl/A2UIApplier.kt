@@ -194,6 +194,7 @@ class A2UIApplier(private val host: A2UIHost) {
     fun destroy() {
         gapMargins.keys.toList().forEach(::restoreGap)
         componentProps.keys.forEach { tag ->
+            bindings.remove(tag)
             (host.registry.getView(tag) as? A2UIExtensionView)?.let { view ->
                 view.bindPropertyWriter(null)
                 view.bindExtensionAction(null)

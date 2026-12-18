@@ -26,11 +26,18 @@ import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
 import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.snapSliderValue
+import com.tencent.kuikly.core.timer.clearTimeout
+import com.tencent.kuikly.core.timer.setTimeout
 
 @Suppress("DEPRECATION")
 internal class A2UIEventBindings(private val host: A2UIHost, private val callbacks: A2UIEventCallbacks) {
     /** Map from slider view tag to its bound data key (for two-way binding) */
     private val sliderBindingPaths = mutableMapOf<Int, SliderBindingInfo>()
+    private class SliderDragUpdate {
+        var value: Float? = null
+        var callbackRef: String? = null
+    }
+    private val sliderDragUpdates = mutableMapOf<Int, SliderDragUpdate>()
 
     /** Map from checkbox view tag to its bound data key (for two-way binding) */
     private val checkBoxBindingPaths = mutableMapOf<Int, String>()
@@ -58,6 +65,8 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
     fun sliderInfo(tag: Int): SliderBindingInfo? = sliderBindingPaths[tag]
     fun remove(tag: Int) {
         checkBoxBindingPaths.remove(tag)
+        cancelPendingSliderUpdate(tag)
+        sliderDragUpdates.remove(tag)
         sliderBindingPaths.remove(tag)
         textFieldBindingPaths.remove(tag)
         dateTimeBindingPaths.remove(tag)
@@ -124,13 +133,47 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
                         // bound value quantised regardless of how fine-grained
                         // the pan gesture was.
                         val snapped = snapSliderValue(denormalized, info.min, info.max, info.steps)
-                        callbacks.onSliderValueChanged?.invoke(effectiveTag, info.dataKey, snapped)
+                        val drag = sliderDragUpdates[effectiveTag]
+                        if (drag == null) {
+                            callbacks.onSliderValueChanged?.invoke(effectiveTag, info.dataKey, snapped)
+                        } else {
+                            drag.value = snapped
+                            if (drag.callbackRef == null) {
+                                drag.callbackRef = setTimeout(host.hostPagerId, 100) {
+                                    if (sliderDragUpdates[effectiveTag] === drag) flushSliderUpdate(effectiveTag)
+                                }
+                            }
+                        }
+                    }
+                    beginDragSlider {
+                        cancelPendingSliderUpdate(effectiveTag)
+                        sliderDragUpdates[effectiveTag] = SliderDragUpdate()
+                    }
+                    endDragSlider {
+                        flushSliderUpdate(effectiveTag)
+                        sliderDragUpdates.remove(effectiveTag)
                     }
                 }
             }
+            if (sliderBindingPaths[effectiveTag] != bindingInfo) cancelPendingSliderUpdate(effectiveTag)
             sliderBindingPaths[effectiveTag] = bindingInfo
         }
     }
+
+    fun cancelPendingSliderUpdate(tag: Int) {
+        val drag = sliderDragUpdates[tag] ?: return
+        drag.callbackRef?.let { host.rootContainer.clearTimeout(it) }
+        drag.callbackRef = null
+        drag.value = null
+    }
+
+    private fun flushSliderUpdate(tag: Int) {
+        val value = sliderDragUpdates[tag]?.value ?: return
+        cancelPendingSliderUpdate(tag)
+        val info = sliderBindingPaths[tag] ?: return
+        callbacks.onSliderValueChanged?.invoke(tag, info.dataKey, value)
+    }
+
     fun bindCheckBox(view: CheckBoxView, tag: Int?, props: Map<String, Any?>) {
         val bindingPath = props["__checkBoxBindingPath"] as? String
         if (bindingPath != null && tag != null) {
