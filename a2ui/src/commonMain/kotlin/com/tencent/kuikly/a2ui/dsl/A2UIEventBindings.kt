@@ -50,17 +50,16 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
     /** Set of static (non-bound) DateTimeInput tags that have registered click handlers */
     private val dateTimeStaticTags = mutableSetOf<Int>()
 
-    /** Set of chip tags that have already registered click handlers (to avoid duplicates) */
-    private val choiceChipRegistered = mutableSetOf<Int>()
+    private class ViewEvents(val view: DeclarativeBaseView<*, *>) {
+        var onClick: (() -> Unit)? = null
+        var filterId: String? = null
+        var modalId: String? = null
+        var clickRegistered = false
+        var filterRegistered = false
+        var dismissRegistered = false
+    }
 
-    /** Set of filter input tags that have already been registered for text change events */
-    private val choiceFilterRegistered = mutableSetOf<Int>()
-
-    /** Set of tab header tags that have already registered click handlers (to avoid duplicates) */
-    private val tabHeaderRegistered = mutableSetOf<Int>()
-
-    /** Set of tags that have already registered Modal-related click handlers (to avoid duplicates) */
-    private val modalClickRegistered = mutableSetOf<Int>()
+    private val viewEvents = mutableMapOf<Int, ViewEvents>()
 
     fun sliderInfo(tag: Int): SliderBindingInfo? = sliderBindingPaths[tag]
     fun remove(tag: Int) {
@@ -71,6 +70,11 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
         textFieldBindingPaths.remove(tag)
         dateTimeBindingPaths.remove(tag)
         dateTimeStaticTags.remove(tag)
+        viewEvents.remove(tag)?.let { events ->
+            events.onClick = null
+            events.filterId = null
+            events.modalId = null
+        }
     }
     /**
      * Get the binding path for a DateTimeInput component.
@@ -87,6 +91,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             if (!textFieldBindingPaths.containsKey(tag)) {
                 view.event {
                     textDidChange { params ->
+                        if (host.registry.getView(tag) !== view) return@textDidChange
                         val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
                         callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
                     }
@@ -103,6 +108,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             if (!textFieldBindingPaths.containsKey(tag)) {
                 view.event {
                     textDidChange { params ->
+                        if (host.registry.getView(tag) !== view) return@textDidChange
                         val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
                         callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
                     }
@@ -125,6 +131,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             if (!sliderBindingPaths.containsKey(effectiveTag)) {
                 view.event {
                     progressDidChanged { progress ->
+                        if (host.registry.getView(effectiveTag) !== view) return@progressDidChanged
                         // Denormalize: convert [0,1] back to [min, max]
                         val info = sliderBindingPaths[effectiveTag] ?: return@progressDidChanged
                         val denormalized = info.min + progress * (info.max - info.min)
@@ -146,10 +153,12 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
                         }
                     }
                     beginDragSlider {
+                        if (host.registry.getView(effectiveTag) !== view || effectiveTag !in sliderBindingPaths) return@beginDragSlider
                         cancelPendingSliderUpdate(effectiveTag)
                         sliderDragUpdates[effectiveTag] = SliderDragUpdate()
                     }
                     endDragSlider {
+                        if (host.registry.getView(effectiveTag) !== view) return@endDragSlider
                         flushSliderUpdate(effectiveTag)
                         sliderDragUpdates.remove(effectiveTag)
                     }
@@ -181,6 +190,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             if (!checkBoxBindingPaths.containsKey(tag)) {
                 view.event {
                     checkedDidChanged { newChecked ->
+                        if (host.registry.getView(tag) !== view) return@checkedDidChanged
                         val dataKey = checkBoxBindingPaths[tag] ?: return@checkedDidChanged
                         callbacks.onCheckBoxValueChanged?.invoke(tag, dataKey, newChecked)
                     }
@@ -195,6 +205,8 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
         // Only register click handler once (first time)
         if (!dateTimeBindingPaths.containsKey(tag) && !dateTimeStaticTags.contains(tag)) {
             view.setOnClickListener {
+                if (host.registry.getView(tag) !== view ||
+                    (tag !in dateTimeBindingPaths && tag !in dateTimeStaticTags)) return@setOnClickListener
                 // Request native picker dialog with min/max constraints
                 callbacks.onShowDateTimePicker?.invoke(
                     tag,
@@ -214,130 +226,92 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             dateTimeStaticTags.add(tag)
         }
     }
-    fun applyGenericClick(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
-        val touchEnableValue = props["touchEnable"]
-        val isTouchEnabled = when (touchEnableValue) {
-            is Number -> touchEnableValue.toInt() == 1
-            is Boolean -> touchEnableValue
-            is String -> touchEnableValue == "1" || touchEnableValue == "true"
-            else -> false
+    fun apply(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+        val tag = host.registry.getTag(view) ?: return
+        val previous = viewEvents[tag]
+        if (previous != null && previous.view !== view) remove(tag)
+        val events = viewEvents.getOrPut(tag) { ViewEvents(view) }
+        events.onClick = resolveClick(view, tag, props)
+        val dispatch: () -> Unit = {
+            if (isCurrent(tag, events)) events.onClick?.invoke()
         }
         if (view is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView) {
-            val tag = host.registry.getTag(view)
-            view.bindExtensionAction(if (isTouchEnabled && props["__a2uiHasAction"] != false && tag != null) {
-                {
-                    if (host.registry.getView(tag) === view) callbacks.onViewClick?.invoke(tag)
-                    Unit
-                }
-            } else null)
-            return
+            view.bindExtensionAction(if (events.onClick != null) dispatch else null)
+        } else if (events.onClick != null && !events.clickRegistered) {
+            events.clickRegistered = true
+            view.event { click { dispatch() } }
         }
-        if (isTouchEnabled) {
-            val tag = host.registry.getTag(view)
-            if (tag != null) {
-                view.event {
-                    click {
-                        callbacks.onViewClick?.invoke(tag)
-                    }
-                }
-            }
+        if (events.clickRegistered && (isEnabled(props["__disabled"]) ||
+                ("touchEnable" in props && !isEnabled(props["touchEnable"])))) {
+            view.attr { touchEnable(false) }
         }
-    }
-    fun applyComposite(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
-        // Handle ChoicePicker chip click registration
-        val choiceParentId = props["__choicePickerParentId"] as? String
-        val choiceOptionValue = props["__choiceOptionValue"] as? String
-        if (choiceParentId != null && choiceOptionValue != null && view is DivView) {
-            val tag = host.registry.getTag(view) ?: return
-            // Only register click handler once
-            if (!choiceChipRegistered.contains(tag)) {
-                choiceChipRegistered.add(tag)
-                view.event {
-                    click {
-                        callbacks.onChoicePickerValueChanged?.invoke(tag, choiceParentId, choiceOptionValue)
+
+        events.filterId = props["__choicePickerFilterId"] as? String
+        if (view is InputView && events.filterId != null && !events.filterRegistered) {
+            events.filterRegistered = true
+            view.event {
+                textDidChange { params ->
+                    if (isCurrent(tag, events)) {
+                        events.filterId?.let { callbacks.onChoicePickerFilter?.invoke(it, params.text) }
                     }
                 }
             }
         }
 
-        // Handle ChoicePicker filter input text change
-        val choiceFilterId = props["__choicePickerFilterId"] as? String
-        if (choiceFilterId != null && view is InputView) {
-            val tag = host.registry.getTag(view) ?: return
-            if (!choiceFilterRegistered.contains(tag)) {
-                choiceFilterRegistered.add(tag)
-                view.event {
-                    textDidChange { params ->
-                        callbacks.onChoicePickerFilter?.invoke(choiceFilterId, params.text)
-                    }
-                }
-            }
-        }
-
-        // Handle Tabs header click registration
-        val tabsParentId = props["__tabsParentId"] as? String
-        val tabIndex = props["__tabIndex"] as? Int
-        if (tabsParentId != null && tabIndex != null && view is DivView) {
-            val tag = host.registry.getTag(view) ?: return
-            if (!tabHeaderRegistered.contains(tag)) {
-                tabHeaderRegistered.add(tag)
-                view.event {
-                    click {
-                        callbacks.onTabSelected?.invoke(tabsParentId, tabIndex)
-                    }
-                }
-            }
-        }
-
-        // Handle Modal interactions (trigger to open, close button/backdrop to close,
-        // dialog to absorb taps, and modal window back-press dismissal).
-        applyModalProps(view, props)
-    }
-    /**
-     * Wire Modal-related click handlers based on the marker props injected by the adapter:
-     * - `__modalTriggerId`: tapping this view opens the modal.
-     * - `__modalClose`: tapping this view (close button / backdrop) closes the modal.
-     * - `__modalAbsorb`: this view swallows taps so they don't reach the backdrop.
-     * - `__modalId` (on the ModalView itself): wire system back-press to close.
-     */
-    private fun applyModalProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
-        val triggerModalId = props["__modalTriggerId"] as? String
-        val closeModalId = props["__modalClose"] as? String
-        val absorb = props["__modalAbsorb"] != null
-        val modalId = props["__modalId"] as? String
-
-        if (triggerModalId == null && closeModalId == null && !absorb && modalId == null) return
-
-        val tag = host.registry.getTag(view) ?: return
-        if (modalClickRegistered.contains(tag)) return
-        modalClickRegistered.add(tag)
-
-        // Click handlers are wired on container (DivView) targets, matching how the
-        // adapter builds the trigger, backdrop, dialog, and close row.
-        val divView = view as? DivView
-        if (divView != null) {
-            if (triggerModalId != null) {
-                divView.event { click { callbacks.onModalOpen?.invoke(triggerModalId) } }
-            }
-            if (closeModalId != null) {
-                divView.event { click { callbacks.onModalClose?.invoke(closeModalId) } }
-            }
-            if (absorb) {
-                // No-op click to keep the tap from bubbling to the backdrop close handler.
-                divView.event { click { } }
-            }
-        }
-        if (modalId != null && view is ModalView) {
-            // Size the Kuikly flex frame so the backdrop fills the (natively full-screen)
-            // modal window and child layout has real bounds to work with.
+        events.modalId = props["__modalId"] as? String
+        if (view is ModalView && events.modalId != null) {
             val (modalWidth, modalHeight) = host.fullScreenModalSize()
             view.attr {
                 width(modalWidth)
                 height(modalHeight)
             }
-            // System back-press dismisses the modal.
-            view.event { willDismiss { callbacks.onModalClose?.invoke(modalId) } }
         }
+        if (view is ModalView && events.modalId != null && !events.dismissRegistered) {
+            events.dismissRegistered = true
+            view.event {
+                willDismiss {
+                    if (isCurrent(tag, events)) {
+                        events.modalId?.let { callbacks.onModalClose?.invoke(it) }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun isCurrent(tag: Int, events: ViewEvents): Boolean =
+        viewEvents[tag] === events && host.registry.getView(tag) === events.view
+
+    private fun isEnabled(value: Any?): Boolean = when (value) {
+        is Number -> value.toInt() == 1
+        is Boolean -> value
+        is String -> value == "1" || value.equals("true", ignoreCase = true)
+        else -> false
+    }
+
+    /** Modal consumption takes priority over selection; protocol actions are fallback only. */
+    private fun resolveClick(view: DeclarativeBaseView<*, *>, tag: Int, props: Map<String, Any?>): (() -> Unit)? {
+        if (isEnabled(props["__disabled"]) ||
+            ("touchEnable" in props && !isEnabled(props["touchEnable"]))) return null
+        if (view is DivView && view !is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView) {
+            if (isEnabled(props["__modalAbsorb"])) return {}
+            (props["__modalClose"] as? String)?.let { id ->
+                return { callbacks.onModalClose?.invoke(id); Unit }
+            }
+            (props["__modalTriggerId"] as? String)?.let { id ->
+                return { callbacks.onModalOpen?.invoke(id); Unit }
+            }
+            val tabsId = props["__tabsParentId"] as? String
+            val tabIndex = props["__tabIndex"] as? Int
+            if (tabsId != null && tabIndex != null) return { callbacks.onTabSelected?.invoke(tabsId, tabIndex); Unit }
+            val choiceId = props["__choicePickerParentId"] as? String
+            val option = props["__choiceOptionValue"] as? String
+            if (choiceId != null && option != null) {
+                return { callbacks.onChoicePickerValueChanged?.invoke(tag, choiceId, option); Unit }
+            }
+        }
+        return if (isEnabled(props["touchEnable"]) && props["__a2uiHasAction"] != false) {
+            { callbacks.onViewClick?.invoke(tag); Unit }
+        } else null
     }
 }
 

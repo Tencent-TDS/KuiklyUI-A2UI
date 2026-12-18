@@ -41,7 +41,7 @@ import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toFloat
 import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toColor
 
 @Suppress("DEPRECATION")
-internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private val controls: A2UIControlRenderer, private val media: A2UIMediaRenderer, private val bindings: A2UIEventBindings) {
+internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private val controls: A2UIControlRenderer, private val media: A2UIMediaRenderer) {
     /** Keys already handled by applyCommonProps (layout/style/container props) - not forwarded to native for custom components */
     private val COMMON_HANDLED_KEYS = setOf(
         // Size
@@ -92,7 +92,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
             }
         }
         text.enqueueCorrections(view, props)
-        bindings.applyComposite(view, props)
     }
     private fun applyCommonProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         view.attr {
@@ -321,7 +320,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                 }
             }
         }
-        bindings.applyGenericClick(view, props)
     }
     /**
      * Forward custom component props to the native render view via setProp.
