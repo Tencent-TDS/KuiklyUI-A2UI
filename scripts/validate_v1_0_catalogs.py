@@ -194,7 +194,7 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
             catalog["components"][name] = component_leaf(extension["components"][name])
         catalog["instructions"] = "Use a basic catalog as the surface default. Select this catalog on A2UIWeb and MyA2UIView with @catalogId."
         retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
-    elif filename == "dsl_custom_catalog_v1_0.json":
+    elif filename == "demo_dsl_custom_catalog_v1_0.json":
         catalog["description"] = extension["description"]
         catalog["instructions"] = extension["instructions"]
         catalog["components"] = {
