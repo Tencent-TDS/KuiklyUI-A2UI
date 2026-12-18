@@ -94,7 +94,9 @@
 7. 点击“删除 / 重建表面”，发送标准 `deleteSurface` 并以同 ID 重建，检查旧实例 writer/action 无效。注册保留为单例，不在仍有 surface 使用时注销。
 8. 模板区域保留标准纵向 `List`，不是 `Column`。分别从列表区域与页面其他区域起手，验证内外层到顶、到底、反向拖动和惯性滚动；外层到顶后仍应能滚动内层内容。
 
-A2UI List 默认 `scrollWithParent = true`、双方向 `SELF_FIRST`，`nestedScroll` 使用类型化接口输出 JSON。Android 同向嵌套时，如果内层内容不超出视口，SDK 在布局后暂停其滚动拦截，避免无滚动范围的 List 只回弹却吞掉父级手势；内容变长后自动恢复独立滚动。独立 List、不同方向的嵌套、iOS 以及显式禁用的滚动不被该逻辑覆盖；`scrollWithParent = false` 保留内层自身处理。真实 List、模板绑定、布局尺寸和回弹配置均保留，不引入进程级滚动开关。这些是 SDK 渲染行为，不是新增 A2UI 1.0 字段。Android 设备测试覆盖慢拖和惯性到底后反向滚回顶部，内容增减与平台边界由单元测试覆盖；不据此宣称所有嵌套滚动组合均已验收。
+A2UI List 默认 `scrollWithParent = true`、双方向 `SELF_FIRST`，`nestedScroll` 使用类型化接口输出 JSON。Android 同向嵌套时，如果内层内容不超出视口，SDK 在布局后暂停其滚动拦截，避免无滚动范围的 List 只回弹却吞掉父级手势；内容变长后自动恢复独立滚动。独立 List、不同方向的嵌套、iOS 以及显式禁用的滚动不被该逻辑覆盖；`scrollWithParent = false` 保留内层自身处理。真实 List、模板绑定、布局尺寸和回弹配置均保留，不引入进程级滚动开关。这些是 SDK 渲染行为，不是新增 A2UI 1.0 字段。Android 嵌入表面还使用局部 `A2UINestedScrollHostView`，处理 Card 内真实溢出的 List：内层正常独立滚动，到边界后把剩余距离交给同向父级，避免第三方回弹分支先吞掉手势。宿主按 `SELF_FIRST` / `PARENT_FIRST` / `SELF_ONLY` 配置消费实际位移，边界接管后保留松手惯性；只注册于使用 `A2UIKuiklyBaseViewSupport.wrap` 的 Android 嵌入入口，不修改第三方库或进程级开关。原生 surface 和其他平台宿主保持原实现。双层均到边界时仍由原列表处理新手势的回弹，不能据此宣称所有回弹组合保持完全相同。Android 设备测试从 Card 内真正溢出的 List 区域起手，覆盖慢拖和惯性到底后反向交接外层、内层回顶及外层返回顶部；内容增减与平台边界另由单元测试覆盖。不据此宣称所有嵌套滚动组合均已验收。
+
+Android 的 A2UI List 使用专属渲染名 `A2UIListScrollView`。KuiklyPage 只为该名称安装滚动属性包装器，不再覆盖标准 `KRListView` / `KRScrollView` 工厂；宿主 delegate 预先注册的标准滚动实现保持原样，外层普通 Kuikly Scroller 仍可参与联动。独立原生 Surface 也注册该专属名称，但直接创建原有 `KRRecyclerView`，不安装嵌入宿主或改变原生滚动策略。iOS/OHOS 仍输出原渲染名，A2UI JSON 的 `List` 定义不变。`A2UIListScrollView` 与 `A2UINestedScrollHost` 属于 SDK 保留名，业务 DSL 和原生自定义组件注册会拒绝占用；业务 delegate 不应自行注册这些名称。注册隔离不等于任意多层嵌套已验收，仍须分别验证多指、异轴、三层及惯性交接场景。
 
 平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。编译和设备验收以当前实际验证报告为准。
 

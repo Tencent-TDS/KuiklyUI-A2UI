@@ -32,9 +32,10 @@ import com.tencent.kuikly.core.views.internal.GroupView
  * A2UISurfaceDSLView — the DSL/Compose entry point for embedding A2UI content
  * *inside* a user-written Kuikly page.
  *
- * Unlike the native A2UISurfaceView on Android/iOS/OHOS, this class is a plain
- * Kuikly DSL [DivView] that lives directly in the surrounding Kuikly component
- * tree. It implements [A2UIHost] and delegates its own DSL subtree to
+ * Unlike the native A2UISurfaceView on Android/iOS/OHOS, this class is a Kuikly
+ * DSL [GroupView] that lives directly in the surrounding component tree. Android
+ * uses a local native container to coordinate nested scrolling; other platforms
+ * retain the default container. It implements [A2UIHost] and delegates its subtree to
  * [A2UIDSLBridge] in "embedded" mode (no inner Pager, no separate NativeBridge).
  *
  * Threading: all interactions must be issued on the Kuikly Context Thread, as
@@ -225,14 +226,10 @@ class A2UISurfaceDSLView
 
     override fun createEvent(): A2UISurfaceEvent = A2UISurfaceEvent()
 
-    // NOTE: viewName() and isRenderView() are intentionally NOT overridden here.
-    // GroupView already provides sensible defaults:
-    //   - viewName()      -> ViewConst.TYPE_VIEW
-    //   - isRenderView()  -> isRenderViewForFlatLayer()  (internal helper,
-    //                        only reachable from the core module)
-    // These are exactly what DivView does. Overriding them again from an
-    // out-of-module subclass would require calling the internal helper, which
-    // is not accessible here — and would be redundant anyway.
+    override fun viewName(): String =
+        if (getPager().pageData.isAndroid) "A2UINestedScrollHost" else super.viewName()
+
+    override fun isRenderView(): Boolean = getPager().pageData.isAndroid || super.isRenderView()
 
     override fun didInit() {
         super.didInit()

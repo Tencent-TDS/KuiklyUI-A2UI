@@ -119,12 +119,10 @@ private class A2UIDelegateWrapper(
 ) : KuiklyRenderViewBaseDelegatorDelegate by inner {
 
     override fun registerExternalRenderView(kuiklyRenderExport: IKuiklyRenderExport) {
-        // 1) Let the app-supplied delegate install its own custom views and
-        //    modules first. If the app's delegate happens to register a view
-        //    or module with the same name as an A2UI one, the A2UI put below
-        //    wins for the current page — we treat that as intentional (the
-        //    A2UI-side registration is process-global and more recent).
+        // Host registrations stay intact; A2UI scrolling uses SDK-owned names.
         inner.registerExternalRenderView(kuiklyRenderExport)
+        kuiklyRenderExport.renderViewExport(A2UINestedScrollHostView.VIEW_NAME, { A2UINestedScrollHostView(it) })
+        A2UIScrollRenderView.install(kuiklyRenderExport)
         // 2) Attach so:
         //    - every currently-registered A2UI custom view is installed now,
         //    - any future `A2UIAndroidCustomViewRegistry.register(…)` also

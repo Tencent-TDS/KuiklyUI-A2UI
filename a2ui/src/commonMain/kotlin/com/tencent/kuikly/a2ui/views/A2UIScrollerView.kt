@@ -43,6 +43,9 @@ import com.tencent.kuikly.core.views.KRNestedScrollMode
  */
 internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>(), IPagerLayoutEventObserver {
 
+    override fun viewName(): String =
+        if (getPager().pageData.isAndroid) "A2UIListScrollView" else super.viewName()
+
     private var didInitContentViewConstraint = false
     private var requestedScrollEnabled: Boolean? = null
 

@@ -386,7 +386,7 @@ class A2UIApplierCoreTest {
         var creations = 0
         val reserved = listOf("KRView", "View", "Text", "Row", "Column", "Button", "Image", "List",
             "CheckBox", "TextField", "Slider", "Modal", "KRRichTextView", "KRCanvasView",
-            "Chart", "Table", "A2UIBuiltinChart", "A2UIBuiltinTable")
+            "Chart", "Table", "A2UIBuiltinChart", "A2UIBuiltinTable", "A2UIListScrollView", "A2UINestedScrollHost")
         reserved.forEachIndexed { index, viewName ->
             val descriptor = A2UIComponentExtension(catalog, "Reserved$index", viewName, emptyMap()) {
                 creations++
@@ -683,6 +683,26 @@ class A2UIApplierCoreTest {
             assertEquals(3, children.size)
             assertEquals(3, container.getSubviews().size)
             children.forEach { assertTrue(container.getSubviews().contains(pager.registry.getView(it.tag))) }
+        }
+    }
+
+    @Test
+    fun onlyAndroidA2uiListsUseTheDedicatedNativeViewName() {
+        for (platform in listOf("android", "iOS", "ohos")) {
+            withPager { pager, applier, native ->
+                pager.pageData.init(JSONObject("""{"rootViewWidth":375,"rootViewHeight":10000,"platform":"$platform","nativeBuild":2}"""))
+                val expected = if (platform == "android") "A2UIListScrollView" else "KRScrollView"
+                for ((index, name) in listOf("List", "Scroller", "KRListView", "KRScrollView").withIndex()) {
+                    val tag = index + 1
+                    applier.createComponent(tag, name, 0, index, mapOf("width" to 200, "height" to 120))
+                    val view = assertNotNull(pager.registry.getView(tag))
+                    assertTrue(view is A2UIScrollerView)
+                    assertEquals(expected, view.viewName())
+                    applier.performLayout()
+                    assertTrue(native.calls.any { it.first == NativeMethod.CREATE_RENDER_VIEW &&
+                        it.second[1] == view.nativeRef && it.second[2] == expected })
+                }
+            }
         }
     }
 

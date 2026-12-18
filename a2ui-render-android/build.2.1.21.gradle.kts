@@ -57,6 +57,7 @@ dependencies {
     compileOnly(project(":a2ui"))
     // Kuikly native render layer (KuiklyRenderLayerHandler, scheduler, components, etc.)
     compileOnly(KuiklyDep.coreRenderAndroid(project))
+    compileOnly("androidx.recyclerview:recyclerview:1.2.1")
     // AndroidX
     implementation("androidx.appcompat:appcompat:1.4.2")
 }

@@ -192,6 +192,10 @@ object A2UIAndroidCustomViewRegistry {
         measurer: A2UICustomViewMeasurer? = null
     ) {
         if (viewName.isEmpty()) return
+        if (viewName == A2UIScrollRenderView.VIEW_NAME || viewName == A2UINestedScrollHostView.VIEW_NAME) {
+            android.util.Log.e("A2UI", "Custom render view registration rejected: reserved SDK name $viewName")
+            return
+        }
         val entry = Entry(creator, measurer)
         entries[viewName] = entry
         // Fan-out to every already-attached host [IKuiklyRenderExport]. Doing
