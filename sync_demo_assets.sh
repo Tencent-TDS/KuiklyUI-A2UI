@@ -4,7 +4,7 @@
 #
 # Sources (in Android side after the 4-App split):
 #   - androidAppForKuiklyPage/src/main/assets/  → components / custom_components /
-#                                                 custom_functions / icons
+#                                                 custom_functions / icons / themes
 #   - androidAppForTest/src/main/assets/v1_0/   → 1.0 examples / function tests /
 #                                                 data binding / protocol tests
 #
@@ -12,7 +12,7 @@
 #   iOS (per 4-App split):
 #     - iosAppForNativePage/Resources/  ← components/custom_components/custom_functions/icons
 #     - iosAppForKuiklyPage/Resources/  ← components/custom_components/custom_functions/icons
-#     - iosAppForBothPages/Resources/   ← (none)
+#     - iosAppForBothPages/Resources/   ← themes
 #     - iosAppForTest/Resources/        ← everything used by the Test showcase
 #
 #   ohos (per 4-App split, matching the Android/iOS split one-for-one):
@@ -80,13 +80,25 @@ sync_dirs() {
     for dir in "${dirs[@]}"; do
         local from="$src/$dir"
         if [ -d "$from" ]; then
-            rsync -a --delete "$from/" "$target/$dir/"
+            rsync -a --delete --exclude='/theme_config/' "$from/" "$target/$dir/"
         fi
     done
 }
 
+sync_theme_assets() {
+    local target="$1/v1_0/theme_config"
+    mkdir -p "$target"
+    rsync -a --delete "$SRC_KUIKLYPAGE/v1_0/theme_config/" "$target/"
+    if [ "${2:-}" = "default" ]; then
+        cp "$SCRIPT_DIR/theme/tokens.json" "$target/default.json"
+    fi
+}
+
 sync_android() {
     echo "→ Syncing Android formal assets…"
+    for app in NativePage BothPages Agent Test; do
+        sync_theme_assets "$SCRIPT_DIR/androidAppFor$app/src/main/assets"
+    done
     sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppForNativePage/src/main/assets" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
     for dir in "${COMPONENT_DIRS[@]}"; do
         if [ -d "$SCRIPT_DIR/androidAppForBothPages/src/main/assets/$dir" ]; then
@@ -110,8 +122,9 @@ sync_ios() {
     echo "  · iosAppForTest/Resources ← androidAppForTest/assets"
     sync_dirs "$SRC_TEST" "$IOS_TEST_DIR" "${TEST_ONLY_DIRS[@]}"
 
-    # iosAppForBothPages: no JSON assets needed — parity with
-    # androidAppForBothPages which has an empty assets/ directory.
+    for app in KuiklyPage NativePage BothPages Test; do
+        sync_theme_assets "$SCRIPT_DIR/iosAppFor$app/Resources" default
+    done
 
     echo "  ✅ iOS assets synced"
 }
@@ -137,8 +150,9 @@ sync_ohos() {
     echo "  · ohosAppForTest rawfile ← androidAppForTest/assets"
     sync_dirs "$SRC_TEST" "$OHOS_TEST_RAWFILE" "${TEST_ONLY_DIRS[@]}"
 
-    # ohosAppForBothPages: intentionally empty rawfile/resfile — parity with
-    # androidAppForBothPages / iosAppForBothPages.
+    for app in KuiklyPage NativePage BothPages Test; do
+        sync_theme_assets "$SCRIPT_DIR/ohosAppFor$app/entry/src/main/resources/rawfile" default
+    done
 
     echo "  ✅ ohos assets synced"
 }

@@ -27,6 +27,9 @@ targets:
       # inside a Kuikly Pager (`A2UISurfaceDSLDemo`, `ComposePageDemo`)
       # are shipped as stubs in this milestone — the corresponding assets
       # will land alongside Phase 2 of the KuiklyPage integration work.
+      - path: Resources/v1_0
+        type: folder
+        buildPhase: resources
       - path: Resources/a2ui_components
         type: folder
         buildPhase: resources

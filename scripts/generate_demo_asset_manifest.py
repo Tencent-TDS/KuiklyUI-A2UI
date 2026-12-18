@@ -23,8 +23,10 @@ def build_manifest(source=SOURCE, versions=None):
         if not base.is_dir():
             raise ValueError(f"Missing version directory: {base}")
         for directory in sorted([base, *(p for p in base.rglob("*") if p.is_dir())]):
+            if "theme_config" in directory.relative_to(base).parts:
+                continue
             key = directory.relative_to(source).as_posix()
-            directories[key] = sorted(p.name for p in directory.iterdir() if p.is_dir())
+            directories[key] = sorted(p.name for p in directory.iterdir() if p.is_dir() and p.name != "theme_config")
             files[key] = sorted(p.name for p in directory.glob("*.json") if p.is_file())
             for name in files[key]:
                 asset = directory / name
@@ -41,11 +43,33 @@ def build_manifest(source=SOURCE, versions=None):
 def check_synced_assets(source=SOURCE, targets=None):
     targets = targets if targets is not None else [ROOT / "iosAppForTest/Resources", OUTPUT.parent]
     for version in VERSIONS:
-        originals = {asset.relative_to(source).as_posix(): asset.read_bytes() for asset in (source / version).rglob("*.json")}
+        originals = {asset.relative_to(source).as_posix(): asset.read_bytes()
+                     for asset in (source / version).rglob("*.json")
+                     if "theme_config" not in asset.relative_to(source).parts}
         for target in targets:
-            copies = {asset.relative_to(target).as_posix(): asset.read_bytes() for asset in (target / version).rglob("*.json")}
+            copies = {asset.relative_to(target).as_posix(): asset.read_bytes()
+                      for asset in (target / version).rglob("*.json")
+                      if "theme_config" not in asset.relative_to(target).parts}
             if originals != copies:
                 raise ValueError(f"Missing, extra or changed synchronized assets: {target / version}")
+
+
+def check_synced_themes(source=FORMAL_SOURCE / "v1_0/theme_config", targets=None):
+    if targets is None:
+        targets = [ROOT / f"androidAppFor{app}/src/main/assets/v1_0/theme_config"
+                   for app in ("NativePage", "BothPages", "Agent", "Test")]
+        targets += [ROOT / f"iosAppFor{app}/Resources/v1_0/theme_config"
+                    for app in ("KuiklyPage", "NativePage", "BothPages", "Test")]
+        targets += [ROOT / f"ohosAppFor{app}/entry/src/main/resources/rawfile/v1_0/theme_config"
+                    for app in ("KuiklyPage", "NativePage", "BothPages", "Test")]
+    originals = {asset.name: asset.read_bytes() for asset in source.glob("*.json")}
+    if not originals:
+        raise ValueError(f"Missing canonical theme assets: {source}")
+    for target in targets:
+        copies = {asset.name: asset.read_bytes() for asset in target.glob("*.json")
+                  if asset.name != "default.json"}
+        if originals != copies:
+            raise ValueError(f"Missing, extra or changed synchronized themes: {target}")
 
 
 def main():
@@ -66,7 +90,8 @@ def main():
             output.write_text(text, encoding="utf-8")
     if args.check_sync:
         check_synced_assets()
-        print("Versioned Android/iOS/OHOS JSON assets are byte-identical")
+        check_synced_themes()
+        print("Versioned Android/iOS/OHOS JSON assets and canonical theme copies are byte-identical")
     print("Versioned demo asset manifest is up to date")
 
 

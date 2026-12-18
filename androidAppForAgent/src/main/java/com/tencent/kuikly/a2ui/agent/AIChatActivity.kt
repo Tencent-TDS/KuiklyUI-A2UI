@@ -1,6 +1,14 @@
 package com.tencent.kuikly.a2ui.agent
 
 import android.content.Intent
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import androidx.appcompat.widget.AppCompatSpinner
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.RippleDrawable
@@ -41,6 +49,15 @@ import com.tencent.kuikly.a2ui.agent.ui.green
 import kotlinx.coroutines.launch
 
 class AIChatActivity : AppCompatActivity() {
+    private lateinit var themeSpinner: AppCompatSpinner
+    private lateinit var colorModeSpinner: AppCompatSpinner
+    private val demoApplication: AgentApplication
+        get() = application as AgentApplication
+    private val themeListener: (Int) -> Unit = { themeSpinner.setSelection(it) }
+    private val colorModeListener: (String) -> Unit = {
+        colorModeSpinner.setSelection(if (it == "dark") 1 else 0)
+    }
+
     private lateinit var binding: ActivityAiChatBinding
     private lateinit var model: ChatViewModel
     private lateinit var adapter: ChatMessageAdapter
@@ -70,6 +87,7 @@ class AIChatActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityAiChatBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupThemeSelectors()
         model = ViewModelProvider(this)[ChatViewModel::class.java]
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -155,6 +173,74 @@ class AIChatActivity : AppCompatActivity() {
         }
     }
 
+    private fun setupThemeSelectors() {
+        themeSpinner = createHeaderSpinner(
+            demoApplication.themeOptions.map { it.name },
+            "选择应用主题", dp(104), demoApplication.selectedThemeIndex
+        ) { position ->
+            if (position != demoApplication.selectedThemeIndex) {
+                demoApplication.selectTheme(position)
+            }
+        }
+        colorModeSpinner = createHeaderSpinner(
+            listOf("日间", "夜间"),
+            "选择日夜模式", dp(72), if (demoApplication.colorMode == "dark") 1 else 0
+        ) { position ->
+            val mode = if (position == 1) "dark" else "light"
+            if (mode != demoApplication.colorMode) {
+                demoApplication.selectColorMode(mode)
+            }
+        }
+        binding.themeSelectors.addView(themeSpinner)
+        binding.themeSelectors.addView(colorModeSpinner, LinearLayout.LayoutParams(dp(72), dp(48)).apply {
+            marginStart = dp(8)
+        })
+    }
+
+    private fun createHeaderSpinner(
+        options: List<String>, description: String, width: Int,
+        selectedIndex: Int, onSelected: (Int) -> Unit
+    ): AppCompatSpinner {
+        return AppCompatSpinner(this, Spinner.MODE_DROPDOWN).apply {
+            contentDescription = description
+            prompt = description
+            adapter = object : ArrayAdapter<String>(
+                this@AIChatActivity, android.R.layout.simple_spinner_item, options
+            ) {
+                override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                    return (super.getView(position, convertView, parent) as TextView).apply {
+                        text = "${getItem(position)} ▾"
+                        textSize = 13f
+                        typeface = Typeface.DEFAULT_BOLD
+                        setTextColor(green)
+                        gravity = Gravity.CENTER
+                        setSingleLine()
+                        setPadding(0, 0, 0, 0)
+                    }
+                }
+            }.apply { setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+            val capsule = GradientDrawable().apply {
+                setColor(Color.WHITE)
+                cornerRadius = dp(10).toFloat()
+            }
+            background = InsetDrawable(
+                RippleDrawable(ColorStateList.valueOf(Color.parseColor("#22138A55")), capsule, null),
+                0, dp(8), 0, dp(8)
+            )
+            setPadding(dp(8), 0, dp(8), 0)
+            isSaveEnabled = false
+            setSelection(selectedIndex)
+            layoutParams = LinearLayout.LayoutParams(width, dp(48))
+            onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    onSelected(position)
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
+            }
+        }
+    }
+
     private fun setupQuickPrompts() {
         val prompts = resources.getStringArray(R.array.quick_prompts)
         prompts.forEachIndexed { index, prompt ->
@@ -186,8 +272,19 @@ class AIChatActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    override fun onStart() { super.onStart(); model.foreground(true) }
-    override fun onStop() { model.foreground(false); super.onStop() }
+    override fun onStart() {
+        super.onStart()
+        demoApplication.addThemeListener(themeListener)
+        demoApplication.addColorModeListener(colorModeListener)
+        model.foreground(true)
+    }
+
+    override fun onStop() {
+        demoApplication.removeThemeListener(themeListener)
+        demoApplication.removeColorModeListener(colorModeListener)
+        model.foreground(false)
+        super.onStop()
+    }
     override fun onDestroy() {
         bottomScrollTask?.let { binding.messages.removeCallbacks(it) }
         bottomScrollTask = null

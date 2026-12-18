@@ -22,8 +22,9 @@ targets:
       # Shared sources across all iosAppFor* targets.
       - path: ../iosShared/Sources
         type: group
-      # BothPages parity with androidAppForBothPages: no JSON assets shipped.
-      # The two showcase cards use inline JSON strings.
+      - path: Resources/v1_0
+        type: folder
+        buildPhase: resources
     settings:
       base:
         INFOPLIST_FILE: Resources/Info.plist

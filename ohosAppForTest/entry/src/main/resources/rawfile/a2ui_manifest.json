@@ -4,6 +4,7 @@
       "a2ui_databinding_tests",
       "a2ui_examples",
       "a2ui_function_tests",
+      "a2ui_theme_examples",
       "a2ui_v10_tests"
     ],
     "v1_0/a2ui_databinding_tests": [
@@ -63,6 +64,7 @@
     "v1_0/a2ui_function_tests/pluralize": [],
     "v1_0/a2ui_function_tests/regex": [],
     "v1_0/a2ui_function_tests/required": [],
+    "v1_0/a2ui_theme_examples": [],
     "v1_0/a2ui_v10_tests": []
   },
   "files": {
@@ -275,6 +277,7 @@
       "4_required_null_value.json",
       "5_required_undefined_path.json"
     ],
+    "v1_0/a2ui_theme_examples": [],
     "v1_0/a2ui_v10_tests": [
       "01_pr2_mixin_keys.json",
       "02_pr3_createsurface_inline_datamodel.json",

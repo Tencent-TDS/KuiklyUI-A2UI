@@ -124,6 +124,10 @@ open class A2UIDemoBaseListViewController: UIViewController, UITableViewDataSour
 
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private let headerSubtitleLabel = UILabel()
+    private let navigationTitleLabel = UILabel()
+    private let themeButton = UIButton(type: .system)
+    private let colorModeButton = UIButton(type: .system)
+    private var themeObservers: [NSObjectProtocol] = []
 
     /// Concrete subclasses override to declare their sections.
     open var sections: [A2UIDemoSection] { [] }
@@ -140,6 +144,101 @@ open class A2UIDemoBaseListViewController: UIViewController, UITableViewDataSour
         title = listTitle
         view.backgroundColor = .systemGroupedBackground
         setupTableView()
+        setupThemeControls()
+    }
+
+    override open func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        updateThemeControls()
+        let center = NotificationCenter.default
+        themeObservers.append(center.addObserver(forName: A2UIDemoThemeSettings.didChange, object: nil, queue: .main) { [weak self] _ in
+            self?.updateThemeControls()
+        })
+        themeObservers.append(center.addObserver(forName: A2UIDemoThemeSettings.didFail, object: nil, queue: .main) { [weak self] notification in
+            guard let self = self, self.presentedViewController == nil else { return }
+            let alert = UIAlertController(title: "主题应用失败", message: notification.userInfo?["message"] as? String, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "确定", style: .default))
+            self.present(alert, animated: true)
+        })
+    }
+
+    override open func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        themeObservers.forEach { NotificationCenter.default.removeObserver($0) }
+        themeObservers.removeAll()
+    }
+
+    deinit {
+        themeObservers.forEach { NotificationCenter.default.removeObserver($0) }
+    }
+
+    override open func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        navigationTitleLabel.frame.size = CGSize(width: max(60, min(180, view.bounds.width - 220)), height: 44)
+    }
+
+    private func setupThemeControls() {
+        navigationItem.title = ""
+        navigationItem.backButtonTitle = "返回"
+        navigationTitleLabel.text = listTitle
+        navigationTitleLabel.font = .boldSystemFont(ofSize: 17)
+        navigationTitleLabel.textColor = .label
+        navigationTitleLabel.lineBreakMode = .byTruncatingTail
+        navigationTitleLabel.frame = CGRect(x: 0, y: 0, width: max(60, min(180, view.bounds.width - 220)), height: 44)
+        navigationItem.leftBarButtonItem = UIBarButtonItem(customView: navigationTitleLabel)
+
+        for (button, width, label) in [(themeButton, CGFloat(100), "选择主题"), (colorModeButton, CGFloat(64), "选择日夜模式")] {
+            var configuration = UIButton.Configuration.tinted()
+            configuration.cornerStyle = .fixed
+            configuration.background.cornerRadius = 10
+            configuration.background.backgroundInsets = NSDirectionalEdgeInsets(top: 6, leading: 0, bottom: 6, trailing: 0)
+            configuration.image = UIImage(systemName: "chevron.down")
+            configuration.imagePlacement = .trailing
+            configuration.imagePadding = 4
+            configuration.preferredSymbolConfigurationForImage = UIImage.SymbolConfiguration(pointSize: 10)
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6)
+            configuration.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { attributes in
+                var attributes = attributes
+                attributes.font = .systemFont(ofSize: 13)
+                return attributes
+            }
+            button.configuration = configuration
+            button.showsMenuAsPrimaryAction = true
+            button.accessibilityLabel = label
+            button.translatesAutoresizingMaskIntoConstraints = false
+            NSLayoutConstraint.activate([
+                button.widthAnchor.constraint(equalToConstant: width),
+                button.heightAnchor.constraint(equalToConstant: 44)
+            ])
+        }
+        let controls = UIStackView(arrangedSubviews: [themeButton, colorModeButton])
+        controls.spacing = 8
+        let controlsItem = UIBarButtonItem(customView: controls)
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            controlsItem.hidesSharedBackground = true
+        }
+        #endif
+        navigationItem.rightBarButtonItem = controlsItem
+        updateThemeControls()
+    }
+
+    private func updateThemeControls() {
+        let settings = A2UIDemoThemeSettings.shared
+        themeButton.configuration?.title = settings.themeOptions[settings.selectedThemeIndex].name
+        themeButton.accessibilityValue = settings.themeOptions[settings.selectedThemeIndex].name
+        themeButton.menu = UIMenu(children: settings.themeOptions.enumerated().map { index, option in
+            UIAction(title: option.name, state: index == settings.selectedThemeIndex ? .on : .off) { _ in
+                settings.selectTheme(index)
+            }
+        })
+        colorModeButton.configuration?.title = settings.colorMode == "dark" ? "夜间" : "日间"
+        colorModeButton.accessibilityValue = settings.colorMode == "dark" ? "夜间" : "日间"
+        colorModeButton.menu = UIMenu(children: [("日间", "light"), ("夜间", "dark")].map { title, mode in
+            UIAction(title: title, state: mode == settings.colorMode ? .on : .off) { _ in
+                settings.selectColorMode(mode)
+            }
+        })
     }
 
     private func setupTableView() {

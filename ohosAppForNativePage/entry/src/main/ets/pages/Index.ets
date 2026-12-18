@@ -16,6 +16,99 @@
 import { router } from '@kit.ArkUI';
 import { window } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
+import { promptAction } from '@kit.ArkUI';
+import { resourceManager } from '@kit.LocalizationKit';
+import { util } from '@kit.ArkTS';
+import { A2UITheme } from '@kuikly-a2ui-open/render';
+
+class DemoThemeOption {
+  name: string;
+  assetPath: string;
+  number: number;
+
+  constructor(name: string, assetPath: string, number: number) {
+    this.name = name;
+    this.assetPath = assetPath;
+    this.number = number;
+  }
+}
+
+class DemoThemeState {
+  static readonly directory: string = 'v1_0/theme_config';
+  static options: DemoThemeOption[] = [
+    new DemoThemeOption('默认主题', 'v1_0/theme_config/default.json', 0)
+  ];
+  static selectedThemeIndex: number = 0;
+  static colorMode: string = 'light';
+  private static discovered: boolean = false;
+  private static themeError: string = '';
+
+  static initialize(resMgr: resourceManager.ResourceManager): void {
+    A2UITheme.onError = (message: string): void => {
+      DemoThemeState.themeError = message;
+      DemoThemeState.showError(message);
+    };
+    if (DemoThemeState.discovered) return;
+    try {
+      const configured: DemoThemeOption[] = [];
+      const files = resMgr.getRawFileListSync(DemoThemeState.directory);
+      files.forEach((file: string): void => {
+        const match = /^tokens([0-9]+)\.json$/.exec(file);
+        if (match !== null) {
+          const number = Number(match[1]);
+          if (Number.isSafeInteger(number)) {
+            configured.push(new DemoThemeOption(`主题${number}`, `${DemoThemeState.directory}/${file}`, number));
+          }
+        }
+      });
+      configured.sort((left: DemoThemeOption, right: DemoThemeOption): number =>
+        left.number - right.number || left.assetPath.localeCompare(right.assetPath));
+      DemoThemeState.options = [DemoThemeState.options[0]].concat(configured);
+      DemoThemeState.discovered = true;
+    } catch (error) {
+      DemoThemeState.showError(`无法发现主题资源：${error}`);
+    }
+  }
+
+  static selectTheme(index: number, resMgr: resourceManager.ResourceManager): boolean {
+    if (index < 0 || index >= DemoThemeState.options.length) return false;
+    if (index === DemoThemeState.selectedThemeIndex) return true;
+    DemoThemeState.themeError = '';
+    try {
+      const bytes = resMgr.getRawFileContentSync(DemoThemeState.options[index].assetPath);
+      const tokens = util.TextDecoder.create('utf-8').decodeToString(bytes);
+      A2UITheme.setDefaultTheme(tokens);
+      if (DemoThemeState.themeError.length > 0) return false;
+      DemoThemeState.selectedThemeIndex = index;
+      return true;
+    } catch (error) {
+      DemoThemeState.showError(`无法读取主题资源：${error}`);
+      return false;
+    }
+  }
+
+  static selectColorMode(mode: string): boolean {
+    DemoThemeState.themeError = '';
+    try {
+      A2UITheme.setColorMode(mode);
+      if (DemoThemeState.themeError.length > 0) return false;
+      DemoThemeState.colorMode = mode;
+      return true;
+    } catch (error) {
+      DemoThemeState.showError(`无法切换日夜模式：${error}`);
+      return false;
+    }
+  }
+
+  private static showError(message: string): void {
+    console.error(`[A2UIDemoTheme] ${message}`);
+    try {
+      promptAction.showToast({ message: `主题应用失败：${message}`, duration: 3000 });
+    } catch (error) {
+      console.error(`[A2UIDemoTheme] Unable to show error: ${error}`);
+    }
+  }
+}
 
 /**
  * Parameters for a demo entry item.
@@ -53,9 +146,54 @@ class DemoEntryParams {
 @Component
 struct Index {
   @State statusBarHeightVp: number = 0;
+  @State themeOptions: DemoThemeOption[] = DemoThemeState.options;
+  @State themeIndex: number = DemoThemeState.selectedThemeIndex;
+  @State colorMode: string = DemoThemeState.colorMode;
 
   aboutToAppear(): void {
     this.resolveStatusBarHeight();
+    this.refreshThemeState();
+  }
+
+  onPageShow(): void {
+    this.refreshThemeState();
+  }
+
+  private refreshThemeState(): void {
+    const ctx = getContext(this) as common.UIAbilityContext;
+    DemoThemeState.initialize(ctx.resourceManager);
+    this.themeOptions = DemoThemeState.options;
+    this.themeIndex = DemoThemeState.selectedThemeIndex;
+    this.colorMode = DemoThemeState.colorMode;
+  }
+
+  @Builder
+  ThemeMenu() {
+    Menu() {
+      ForEach(this.themeOptions, (option: DemoThemeOption, index: number) => {
+        MenuItem({ content: option.name + (index === this.themeIndex ? '（已选）' : '') })
+          .onClick(() => {
+            const ctx = getContext(this) as common.UIAbilityContext;
+            if (DemoThemeState.selectTheme(index, ctx.resourceManager)) {
+              this.themeIndex = DemoThemeState.selectedThemeIndex;
+            }
+          })
+      }, (option: DemoThemeOption): string => option.assetPath)
+    }
+  }
+
+  @Builder
+  ColorModeMenu() {
+    Menu() {
+      MenuItem({ content: '日间' + (this.colorMode === 'light' ? '（已选）' : '') })
+        .onClick(() => {
+          if (DemoThemeState.selectColorMode('light')) this.colorMode = DemoThemeState.colorMode;
+        })
+      MenuItem({ content: '夜间' + (this.colorMode === 'dark' ? '（已选）' : '') })
+        .onClick(() => {
+          if (DemoThemeState.selectColorMode('dark')) this.colorMode = DemoThemeState.colorMode;
+        })
+    }
   }
 
   /**
@@ -91,6 +229,29 @@ struct Index {
           .fontSize(20)
           .fontWeight(FontWeight.Bold)
           .fontColor(Color.White)
+          .layoutWeight(1)
+          .maxLines(1)
+          .textOverflow({ overflow: TextOverflow.Ellipsis })
+        Text(this.themeOptions[this.themeIndex].name + ' ▾')
+          .fontSize(12)
+          .fontColor(Color.White)
+          .height(36)
+          .padding({ left: 8, right: 8 })
+          .backgroundColor('#20FFFFFF')
+          .borderRadius(6)
+          .margin({ left: 8, right: 8 })
+          .accessibilityText('主题选择：' + this.themeOptions[this.themeIndex].name)
+          .bindMenu(this.ThemeMenu)
+        Text((this.colorMode === 'dark' ? '夜间' : '日间') + ' ▾')
+          .fontSize(12)
+          .fontColor(Color.White)
+          .height(36)
+          .padding({ left: 8, right: 8 })
+          .backgroundColor('#20FFFFFF')
+          .borderRadius(6)
+          .margin({ right: 16 })
+          .accessibilityText('日夜模式选择：' + (this.colorMode === 'dark' ? '夜间' : '日间'))
+          .bindMenu(this.ColorModeMenu)
       }
       .width('100%')
       .height(56 + this.statusBarHeightVp)
