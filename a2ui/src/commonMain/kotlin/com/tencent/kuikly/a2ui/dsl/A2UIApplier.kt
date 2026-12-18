@@ -17,6 +17,7 @@ package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.layout.FlexDirection
 import com.tencent.kuikly.core.layout.FlexPositionType
 import com.tencent.kuikly.core.layout.FlexWrap
@@ -31,8 +32,10 @@ class A2UIApplier(private val host: A2UIHost) {
     private val text = A2UITextRenderer(host.registry, layout, callbacks)
     private val controls = A2UIControlRenderer(host.registry, bindings)
     private val media = A2UIMediaRenderer(host.registry, layout)
-    private val properties = A2UIPropertyPipeline(text, controls, media, bindings)
+    private val properties = A2UIPropertyPipeline(text, controls, media)
     private val componentProps = mutableMapOf<Int, Map<String, Any?>>()
+    private val componentParents = mutableMapOf<Int, Int>()
+    private var destroyed = false
     private val applyingExtensions = mutableSetOf<A2UIExtensionView>()
     private data class GapMargin(val base: Float, val added: Float)
     private val gapMargins = mutableMapOf<DeclarativeBaseView<*, *>, MutableMap<StyleSpace.Type, GapMargin>>()
@@ -89,6 +92,7 @@ class A2UIApplier(private val host: A2UIHost) {
         set(value) { callbacks.onCustomPropertyChanged = value }
 
     fun createComponent(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>? = null) {
+        if (destroyed) return
         componentProps[tag] = props.orEmpty()
         val mount = runtime.prepareMount(tag, viewName, parentTag, index, true) { view ->
             if (view is com.tencent.kuikly.a2ui.views.A2UICustomComponentView) {
@@ -97,14 +101,16 @@ class A2UIApplier(private val host: A2UIHost) {
             if (view is A2UIExtensionView) bindPropertyWriter(view, tag, props.orEmpty())
             applyProperties(view, props.orEmpty())
         }
+        componentParents[tag] = host.registry.getTag(mount.parent) ?: 0
         runtime.commitNativeMount(mount, props)
     }
 
-    private fun applyProperties(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+    private fun applyProperties(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>, eventProps: Map<String, Any?> = props) {
         val extension = view as? A2UIExtensionView
         if (extension != null) applyingExtensions.add(extension)
         try {
             properties.apply(view, props)
+            bindings.apply(view, eventProps)
         } finally {
             if (extension != null) applyingExtensions.remove(extension)
         }
@@ -124,6 +130,7 @@ class A2UIApplier(private val host: A2UIHost) {
     }
 
     fun updateComponent(tag: Int, viewName: String, props: Map<String, Any?>) {
+        if (destroyed) return
         val view = runtime.viewForUpdate(tag) ?: return
         restoreGap(view)
         val effective = componentProps[tag].orEmpty() + props
@@ -137,20 +144,45 @@ class A2UIApplier(private val host: A2UIHost) {
             is com.tencent.kuikly.a2ui.views.A2UICustomComponentView -> effective.keys.filterNot { it.startsWith("__") }.toSet()
             else -> emptySet()
         }
-        applyProperties(view, effective.filterKeys { it !in liveKeys || it in props })
+        applyProperties(view, effective.filterKeys { it !in liveKeys || it in props }, effective)
     }
 
     fun removeComponent(tag: Int, parentTag: Int) {
-        val view = host.registry.getView(tag)
+        val view = host.registry.getView(tag) ?: return
+        val removed = collectSubtree(view)
+        val mountedParent = componentParents[tag] ?: parentTag
+        removed.forEach { (childTag, child) -> clearComponent(childTag, child) }
+        runtime.remove(tag, mountedParent)
+        removed.forEach { (childTag, child) ->
+            if (host.registry.getView(childTag) === child) host.registry.unregister(childTag)
+        }
+    }
+
+    private fun collectSubtree(root: DeclarativeBaseView<*, *>): List<Pair<Int, DeclarativeBaseView<*, *>>> {
+        val visited = mutableSetOf<DeclarativeBaseView<*, *>>()
+        val registered = mutableListOf<Pair<Int, DeclarativeBaseView<*, *>>>()
+        fun visit(view: DeclarativeBaseView<*, *>) {
+            if (!visited.add(view)) return
+            if (view is ViewContainer<*, *>) {
+                (view.getSubviews().toList() + view.realContainerView().getSubviews().toList()).forEach(::visit)
+            }
+            host.registry.getTag(view)?.let { registered.add(it to view) }
+        }
+        visit(root)
+        return registered
+    }
+
+    private fun clearComponent(tag: Int, view: DeclarativeBaseView<*, *>?) {
+        bindings.remove(tag)
         view?.let(::restoreGap)
-        if (!runtime.remove(tag, parentTag)) return
         if (view is A2UIExtensionView) {
             view.bindPropertyWriter(null)
             view.bindExtensionAction(null)
         }
+        if (view is com.tencent.kuikly.a2ui.views.A2UICustomComponentView) view.onPropertyChanged = null
         componentProps.remove(tag)
+        componentParents.remove(tag)
         controls.remove(tag)
-        bindings.remove(tag)
         text.remove(tag)
         media.remove(tag)
     }
@@ -192,17 +224,11 @@ class A2UIApplier(private val host: A2UIHost) {
     fun getDateTimeBindingPath(tag: Int): String? = bindings.getDateTimeBindingPath(tag)
 
     fun destroy() {
+        if (destroyed) return
+        destroyed = true
+        callbacks.clear()
         gapMargins.keys.toList().forEach(::restoreGap)
-        componentProps.keys.forEach { tag ->
-            bindings.remove(tag)
-            (host.registry.getView(tag) as? A2UIExtensionView)?.let { view ->
-                view.bindPropertyWriter(null)
-                view.bindExtensionAction(null)
-            }
-        }
-        callbacks.onCustomPropertyChanged = null
-        callbacks.onViewClick = null
-        componentProps.clear()
+        componentProps.keys.toList().forEach { tag -> clearComponent(tag, host.registry.getView(tag)) }
         // Pager cleanup remains owned by the host/bridge lifecycle.
     }
 }

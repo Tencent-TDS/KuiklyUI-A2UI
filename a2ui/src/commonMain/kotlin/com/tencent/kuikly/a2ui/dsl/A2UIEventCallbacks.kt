@@ -50,4 +50,19 @@ internal class A2UIEventCallbacks {
 
     /** Callback for view click (action dispatch): invoked when a touchEnable=1 view is tapped */
     var onViewClick: ((Int) -> Unit)? = null
+
+    fun clear() {
+        onCustomPropertyChanged = null
+        onSliderValueChanged = null
+        onCheckBoxValueChanged = null
+        onTextFieldValueChanged = null
+        onShowDateTimePicker = null
+        onChoicePickerValueChanged = null
+        onChoicePickerFilter = null
+        onTabSelected = null
+        onModalOpen = null
+        onModalClose = null
+        onMarkdownLinkClick = null
+        onViewClick = null
+    }
 }

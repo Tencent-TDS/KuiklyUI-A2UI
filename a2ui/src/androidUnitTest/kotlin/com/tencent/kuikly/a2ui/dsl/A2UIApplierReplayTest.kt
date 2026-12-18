@@ -139,6 +139,13 @@ class A2UIApplierReplayTest {
         fun layout() { if (old != null) old.performLayout() else current!!.performLayout() }
         fun destroy() { if (old != null) old.destroy() else current!!.destroy() }
         fun installClickCallback(callback: (Int) -> Unit) { current!!.onViewClick = callback }
+        fun installTabCallback(callback: (String, Int) -> Unit) { current!!.onTabSelected = callback }
+        fun installChoiceCallback(callback: (Int, String, String) -> Unit) { current!!.onChoicePickerValueChanged = callback }
+        fun installFilterCallback(callback: (String, String) -> Unit) { current!!.onChoicePickerFilter = callback }
+        fun installModalCallbacks(open: (String) -> Unit, close: (String) -> Unit) {
+            current!!.onModalOpen = open
+            current.onModalClose = close
+        }
         fun installCallbacks(label: String) {
             val input: (Int, String, String) -> Unit = { tag, key, value -> recorder.trace.add("$label:input:$tag:$key:$value") }
             val choice: (Int, String, String) -> Unit = { tag, parent, option -> recorder.trace.add("$label:choice:$tag:$parent:$option") }
@@ -210,6 +217,10 @@ class A2UIApplierReplayTest {
         return recorder.trace.toList()
     }
 
+    private fun currentOnly(scenario: (Execution, Recorder) -> Unit) {
+        for (embedded in listOf(false, true)) replay(false, embedded, scenario)
+    }
+
     private fun compare(scenario: (Execution, Recorder) -> Unit) {
         fun normalizeJsonProperties(trace: List<String>) = trace.map { operation ->
             if (!operation.contains("|customProp|")) operation else {
@@ -278,10 +289,14 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun callbackReplacementBindingChangesAndCompositeClicksMatchLegacyTrace() = compare { execution, recorder ->
+    fun callbackReplacementBindingChangesAndCompositeClicksUseLatestTargets() = currentOnly { execution, recorder ->
         execution.create(1, "TextField", props = mapOf("width" to 200, "height" to 40, "text" to "start", "__textFieldBindingPath" to "old"))
         execution.installCallbacks("first")
         execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "one"))
+        assertEquals(1, recorder.trace.count { it == "first:input:1:old:one" })
+        execution.create(5, "Slider", props = mapOf("min" to 10, "max" to 20, "value" to 10, "__sliderBindingPath" to "range"))
+        (execution.registry.getView(5) as A2UISliderView).getViewEvent().progressDidChangedHandlerFn?.invoke(0.5f)
+        assertEquals(1, recorder.trace.count { it == "first:slider:5:range:15.0" })
         execution.update(1, mapOf("__textFieldBindingPath" to "new"))
         execution.installCallbacks("replacement")
         execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "two"))
@@ -291,12 +306,87 @@ class A2UIApplierReplayTest {
         execution.fire(2, "click")
         execution.create(3, "View", props = mapOf("touchEnable" to true, "__tabsParentId" to "tabs", "__tabIndex" to 1))
         execution.fire(3, "click")
+        execution.update(3, mapOf("__tabsParentId" to "otherTabs", "__tabIndex" to 2))
+        execution.fire(3, "click")
         execution.create(4, "View", props = mapOf("touchEnable" to true, "__modalTriggerId" to "modal"))
         execution.fire(4, "click")
         assertTrue(recorder.trace.contains("replacement:input:1:new:two"))
-        assertTrue(recorder.trace.contains("replacement:choice:2:choice:a"))
-        assertTrue(recorder.trace.contains("replacement:tab:tabs:1"))
+        assertEquals(listOf("replacement:choice:2:choice:a", "replacement:choice:2:other:b"),
+            recorder.trace.filter { it.startsWith("replacement:choice:") })
+        assertEquals(listOf("replacement:tab:tabs:1", "replacement:tab:otherTabs:2"),
+            recorder.trace.filter { it.startsWith("replacement:tab:") })
         assertTrue(recorder.trace.contains("replacement:modal:modal"))
+    }
+
+    @Test
+    fun tabHeaderClicksKeepSwitchingAfterSelectionUpdates() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+                adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                    "surfaceId" to "s",
+                    "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+                ))).forEach(execution::consume)
+                val created = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+                    "surfaceId" to "s", "components" to listOf(
+                        mapOf("id" to "root", "component" to "Column", "children" to listOf("tabs")),
+                        mapOf("id" to "tabs", "component" to "Tabs", "tabs" to listOf(
+                            mapOf("title" to "One", "child" to "one"),
+                            mapOf("title" to "Two", "child" to "two"),
+                            mapOf("title" to "Three", "child" to "three"),
+                        )),
+                        mapOf("id" to "one", "component" to "Text", "text" to "First"),
+                        mapOf("id" to "two", "component" to "Text", "text" to "Second"),
+                        mapOf("id" to "three", "component" to "Text", "text" to "Third"),
+                    ),
+                )))
+                created.forEach(execution::consume)
+                val headers = created.filter { adapter.getTabsIdForHeaderTag(it.tag) == "tabs" }
+                    .sortedBy { adapter.getTabIndexForHeaderTag(it.tag) }
+                assertEquals(3, headers.size)
+                val panels = listOf("First", "Second", "Third").map { text ->
+                    assertNotNull(execution.registry.getView(created.single { it.props?.get("text") == text }.parentTag))
+                }
+                val selected = mutableListOf<Int>()
+                val genericClicks = mutableListOf<Int>()
+                execution.installClickCallback { genericClicks.add(it) }
+                execution.installTabCallback { id, index ->
+                    selected.add(index)
+                    adapter.switchTab(id, index).forEach(execution::consume)
+                    execution.layout()
+                }
+                val data = adapter.getDataModelSnapshot()
+                val sequence = listOf(1, 2, 0, 2, 1, 0)
+                sequence.forEachIndexed { step, index ->
+                    execution.fire(headers[index].tag, "click")
+                    assertEquals(sequence.take(step + 1), selected)
+                    assertTrue(genericClicks.isEmpty())
+                    panels.forEachIndexed { panelIndex, panel ->
+                        if (panelIndex == index) assertTrue(panel.flexNode.styleHeight.isNaN())
+                        else assertEquals(0f, panel.flexNode.styleHeight)
+                    }
+                    assertEquals(data, adapter.getDataModelSnapshot())
+                }
+                execution.fire(headers[0].tag, "click")
+                assertEquals(sequence + 0, selected)
+            }
+        }
+    }
+
+    @Test
+    fun recreatedTabHeaderRegistersItsClickHandlerAgain() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val props = mapOf("touchEnable" to 1, "__tabsParentId" to "tabs", "__tabIndex" to 1)
+                execution.installCallbacks("tabs")
+                execution.create(1, "View", props = props)
+                execution.fire(1, "click")
+                execution.remove(1)
+                execution.create(1, "View", props = props)
+                execution.fire(1, "click")
+                assertEquals(2, recorder.trace.count { it == "tabs:tab:tabs:1" })
+            }
+        }
     }
 
     @Test
@@ -321,7 +411,7 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun removalAndLateLayoutRetainLegacyLifecycleBehavior() = compare { execution, recorder ->
+    fun removalAndLateLayoutAllowCompositeRecreation() = currentOnly { execution, recorder ->
         execution.create(1, "View", props = mapOf("width" to 300))
         execution.create(2, "Text", 1, mapOf("text" to "queued", "__textAlignPostLayout" to "center"))
         execution.remove(2, 1)
@@ -334,14 +424,250 @@ class A2UIApplierReplayTest {
         execution.installCallbacks("after")
         execution.fire(3, "click")
         assertTrue(recorder.trace.contains("before:choice:3:choice:a"))
-        assertTrue(recorder.trace.none { it == "after:choice:3:choice:b" })
+        assertEquals(1, recorder.trace.count { it == "after:choice:3:choice:b" })
         execution.create(4, "Modal", props = mapOf("__modalId" to "modal"))
         assertEquals(812f, assertNotNull(execution.registry.getView(4)).flexNode.styleHeight)
         execution.remove(4)
         execution.create(4, "Modal", props = mapOf("__modalId" to "modal"))
-        assertEquals(0f, assertNotNull(execution.registry.getView(4)).flexNode.styleHeight)
+        assertEquals(812f, assertNotNull(execution.registry.getView(4)).flexNode.styleHeight)
         execution.layout()
         execution.snapshot(1..4)
+    }
+
+    @Test
+    fun choiceChipsKeepSelectingAndDeselectingAfterStyleAndThemeUpdates() = currentOnly { execution, _ ->
+        val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+        adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "s", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+        ))).forEach(execution::consume)
+        adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf(
+            "surfaceId" to "s", "value" to mapOf("selected" to emptyList<String>()),
+        ))).forEach(execution::consume)
+        val created = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "s", "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("picker")),
+                mapOf("id" to "picker", "component" to "ChoicePicker", "variant" to "mutuallyExclusive",
+                    "value" to mapOf("@path" to "/selected"), "options" to listOf(
+                        mapOf("label" to "Alpha", "value" to "a"), mapOf("label" to "Beta", "value" to "b"))),
+            ),
+        )))
+        created.forEach(execution::consume)
+        val chips = created.filter { adapter.getChoicePickerIdForChipTag(it.tag) == "picker" }
+            .associateBy { adapter.getChoiceOptionValueForChipTag(it.tag) }
+        assertEquals(2, chips.size)
+        val selected = mutableListOf<String>()
+        val generic = mutableListOf<Int>()
+        execution.installClickCallback { generic.add(it) }
+        execution.installChoiceCallback { _, id, value ->
+            selected.add(value)
+            adapter.updateChoicePickerSelection(id, value).forEach(execution::consume)
+            execution.layout()
+        }
+        val sequence = listOf("a", "b", "b", "a", "a", "b")
+        val expected = listOf("[\"a\"]", "[\"b\"]", "[]", "[\"a\"]", "[]", "[\"b\"]")
+        sequence.forEachIndexed { step, value ->
+            if (step == 2) adapter.setTheme("""{"color":{"choice_selected_bg":"#123456"}}""").forEach(execution::consume)
+            execution.fire(assertNotNull(chips[value]).tag, "click")
+            assertEquals(sequence.take(step + 1), selected)
+            assertTrue(adapter.getDataModelSnapshot().contains("\"selected\":${expected[step]}"))
+            assertTrue(generic.isEmpty())
+        }
+    }
+
+    @Test
+    fun clickRoutesConsumeModalEventsAndRespectLatestActionAndTouchState() = currentOnly { execution, recorder ->
+        execution.installCallbacks("route")
+        val generic = mutableListOf<Int>()
+        execution.installClickCallback { generic.add(it) }
+        execution.create(1, "View", props = mapOf("touchEnable" to 1, "__modalTriggerId" to "first"))
+        repeat(3) {
+            execution.fire(1, "click")
+            execution.update(1, mapOf("opacity" to 0.9))
+        }
+        execution.update(1, mapOf("__modalTriggerId" to "second"))
+        execution.fire(1, "click")
+        execution.update(1, mapOf("__modalClose" to "closed"))
+        execution.fire(1, "click")
+        execution.update(1, mapOf("__modalAbsorb" to 1))
+        execution.fire(1, "click")
+        assertEquals(listOf("first", "first", "first", "second", "closed"),
+            recorder.trace.filter { it.startsWith("route:modal:") }.map { it.substringAfter("route:modal:") })
+        assertTrue(generic.isEmpty())
+        execution.update(1, mapOf("__modalAbsorb" to null, "__modalClose" to null, "__modalTriggerId" to null))
+        execution.fire(1, "click")
+        assertEquals(listOf(1), generic)
+        execution.update(1, mapOf("__a2uiHasAction" to false))
+        execution.fire(1, "click")
+        execution.update(1, mapOf("__a2uiHasAction" to true, "touchEnable" to 0))
+        execution.fire(1, "click")
+        execution.update(1, mapOf("touchEnable" to true, "__disabled" to true))
+        execution.fire(1, "click")
+        assertEquals(listOf(1), generic)
+        execution.update(1, mapOf("__disabled" to false))
+        execution.fire(1, "click")
+        assertEquals(listOf(1, 1), generic)
+        execution.update(1, mapOf("__tabsParentId" to "tabs", "__tabIndex" to 1, "__disabled" to true))
+        execution.fire(1, "click")
+        assertTrue(recorder.trace.none { it.startsWith("route:tab:") })
+        execution.update(1, mapOf("__disabled" to false))
+        execution.fire(1, "click")
+        assertEquals(1, recorder.trace.count { it == "route:tab:tabs:1" })
+        execution.update(1, mapOf("__tabsParentId" to null, "__tabIndex" to null))
+        execution.fire(1, "click")
+        assertEquals(listOf(1, 1, 1), generic)
+        val ref = recorder.ref(assertNotNull(execution.registry.getView(1)).nativeRef)
+        assertEquals(1, recorder.trace.count { it.startsWith("native:") && it.contains("|$ref|click|") })
+        execution.create(2, "View", props = mapOf("touchEnable" to 1, "__disabled" to true,
+            "__tabsParentId" to "initiallyDisabled", "__tabIndex" to 0))
+        execution.fire(2, "click")
+        assertTrue(recorder.trace.none { it == "route:tab:initiallyDisabled:0" })
+        execution.update(2, mapOf("__disabled" to false))
+        execution.fire(2, "click")
+        execution.update(2, mapOf("opacity" to 0.9))
+        execution.fire(2, "click")
+        assertEquals(2, recorder.trace.count { it == "route:tab:initiallyDisabled:0" })
+        val enabledRef = recorder.ref(assertNotNull(execution.registry.getView(2)).nativeRef)
+        assertEquals(1, recorder.trace.count { it.startsWith("native:") && it.contains("|$enabledRef|click|") })
+    }
+
+    @Test
+    fun modalReopensAfterThemeUpdatesAndClosesThroughEachDedicatedRoute() = currentOnly { execution, _ ->
+        val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+        adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "s", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+        ))).forEach(execution::consume)
+        val created = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "s", "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("modal")),
+                mapOf("id" to "modal", "component" to "Modal", "trigger" to "trigger", "content" to "body"),
+                mapOf("id" to "trigger", "component" to "Column", "children" to listOf("label")),
+                mapOf("id" to "label", "component" to "Text", "text" to "Open"),
+                mapOf("id" to "body", "component" to "Text", "text" to "Body"),
+            ),
+        )))
+        created.forEach(execution::consume)
+        val trigger = created.single { adapter.getModalIdForTriggerTag(it.tag) == "modal" }
+        var opened = emptyList<A2UIMessage>()
+        var opens = 0
+        var closes = 0
+        val generic = mutableListOf<Int>()
+        val stale = mutableListOf<DeclarativeBaseView<*, *>>()
+        execution.installClickCallback { generic.add(it) }
+        execution.installModalCallbacks({ id ->
+            opens++
+            opened = adapter.openModal(id)
+            opened.forEach(execution::consume)
+            execution.layout()
+        }, { id ->
+            closes++
+            adapter.closeModal(id).forEach(execution::consume)
+            execution.layout()
+        })
+        repeat(3) { round ->
+            execution.update(trigger.tag, mapOf("opacity" to 0.9))
+            execution.fire(trigger.tag, "click")
+            assertEquals(round + 1, opens)
+            val window = opened.single { it.props?.get("__modalId") == "modal" }
+            val dialog = opened.single { it.props?.get("__modalAbsorb") == 1 }
+            val backdrop = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == window.tag }
+            val close = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == dialog.tag }
+            adapter.setTheme("""{"color":{"modal_backdrop_bg":"#${if (round == 1) "222222" else "111111"}"}}""")
+                .forEach(execution::consume)
+            listOf(dialog, backdrop, close).forEach { execution.update(it.tag, mapOf("opacity" to 0.8)) }
+            stale.forEach { it.onFireEvent("click", JSONObject()) }
+            execution.fire(dialog.tag, "click")
+            assertEquals(round, closes)
+            stale.add(assertNotNull(execution.registry.getView(close.tag)))
+            when (round) {
+                0 -> execution.fire(close.tag, "click")
+                1 -> execution.fire(backdrop.tag, "click")
+                else -> execution.fire(window.tag, "onWillDismiss")
+            }
+            assertEquals(round + 1, closes)
+            assertEquals(null, execution.registry.getView(window.tag))
+            assertTrue(generic.isEmpty())
+        }
+    }
+
+    @Test
+    fun choiceFilterUsesLatestIdAndRejectsRemovedAndDestroyedInstances() = currentOnly { execution, _ ->
+        val filters = mutableListOf<Pair<String, String>>()
+        execution.installFilterCallback { id, text -> filters.add(id to text) }
+        execution.create(1, "TextField", props = mapOf("__choicePickerFilterId" to "first"))
+        execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "a"))
+        execution.update(1, mapOf("__choicePickerFilterId" to "second"))
+        execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "b"))
+        execution.update(1, mapOf("__choicePickerFilterId" to null))
+        execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "ignored"))
+        val stale = assertNotNull(execution.registry.getView(1))
+        execution.remove(1)
+        execution.create(1, "TextField", props = mapOf("__choicePickerFilterId" to "third"))
+        stale.onFireEvent(InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "stale"))
+        execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "c"))
+        assertEquals(listOf("first" to "a", "second" to "b", "third" to "c"), filters)
+        execution.destroy()
+        execution.installFilterCallback { id, text -> filters.add(id to text) }
+        execution.fire(1, InputEvent.TEXT_DID_CHANGE, JSONObject().put("text", "destroyed"))
+        assertEquals(3, filters.size)
+    }
+
+    @Test
+    fun deletingOnlyAParentInvalidatesDescendantClicksAndPendingSliderUpdates() = currentOnly { execution, recorder ->
+        execution.installCallbacks("tree")
+        execution.create(1, "List", props = mapOf("height" to 200))
+        execution.create(2, "View", 1, mapOf("__tabsParentId" to "tabs", "__tabIndex" to 0))
+        execution.create(3, "Slider", 1, mapOf("min" to 0, "max" to 20, "value" to 4, "__sliderBindingPath" to "range"))
+        val stale = assertNotNull(execution.registry.getView(2))
+        val slider = (execution.registry.getView(3) as A2UISliderView).getViewEvent()
+        slider.beginDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "start", 0f, 0f))
+        slider.progressDidChangedHandlerFn?.invoke(0.8f)
+        val pending = recorder.sliderCallbacks.last()
+        execution.remove(1)
+        assertEquals(null, execution.registry.getView(2))
+        assertEquals(null, execution.registry.getView(3))
+        assertEquals(null, execution.registry.getTagByNativeRef(stale.nativeRef))
+        execution.remove(2, 1)
+        execution.create(2, "View", props = mapOf("__tabsParentId" to "new", "__tabIndex" to 1))
+        stale.onFireEvent("click", JSONObject())
+        BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, pending.first, pending.second)
+        slider.endDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "end", 0f, 0f))
+        execution.fire(2, "click")
+        assertEquals(listOf("tree:tab:new:1"), recorder.trace.filter { it.startsWith("tree:tab:") })
+        assertTrue(recorder.trace.none { it.startsWith("tree:slider:") })
+        val current = assertNotNull(execution.registry.getView(2))
+        execution.destroy()
+        execution.installCallbacks("late")
+        current.onFireEvent("click", JSONObject())
+        execution.update(2, mapOf("__tabIndex" to 2))
+        current.onFireEvent("click", JSONObject())
+        assertTrue(recorder.trace.none { it.startsWith("late:tab:") })
+    }
+
+    @Test
+    fun modalDismissUsesLatestIdAndIgnoresClearedAndRecreatedViews() = currentOnly { execution, recorder ->
+        execution.installCallbacks("dismiss")
+        execution.create(1, "Modal", props = mapOf("__modalId" to "first", "width" to 100, "height" to 200))
+        execution.update(1, mapOf("opacity" to 0.9))
+        execution.update(1, mapOf("width" to 120, "height" to 220))
+        val window = assertNotNull(execution.registry.getView(1))
+        assertEquals(375f, window.flexNode.styleWidth)
+        assertEquals(812f, window.flexNode.styleHeight)
+        execution.fire(1, "onWillDismiss")
+        execution.update(1, mapOf("__modalId" to "second"))
+        execution.fire(1, "onWillDismiss")
+        execution.update(1, mapOf("__modalId" to null))
+        execution.fire(1, "onWillDismiss")
+        val stale = assertNotNull(execution.registry.getView(1))
+        execution.remove(1)
+        execution.create(1, "Modal", props = mapOf("__modalId" to "third"))
+        stale.onFireEvent("onWillDismiss", JSONObject())
+        execution.fire(1, "onWillDismiss")
+        assertEquals(listOf("dismiss:modal:first", "dismiss:modal:second", "dismiss:modal:third"),
+            recorder.trace.filter { it.startsWith("dismiss:modal:") }, recorder.trace.joinToString("\n"))
+        execution.destroy()
+        execution.installCallbacks("late")
+        execution.fire(1, "onWillDismiss")
+        assertTrue(recorder.trace.none { it.startsWith("late:modal:") })
     }
 
     @Test
