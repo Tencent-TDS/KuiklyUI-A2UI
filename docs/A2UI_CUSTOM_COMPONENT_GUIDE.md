@@ -92,6 +92,9 @@
 5. 在组件内记录旧 writer，点击“切换绑定路径”在 `/form` 与 `/alternate` 间切换，再重放旧 writer 的 `count = 99`，检查旧写回无效。mirror 与标准控件始终绑定 `/form`。
 6. 点击“字面量 / 恢复”，检查字面量不反写、恢复 `@path` 后可写；点击“action 开 / 关”，检查当前动作解绑/恢复。此案例发送完整 component definition，省略 action 采用当前 renderer 的定义替换行为，不将其称为官方标准清除规则。
 7. 点击“删除 / 重建表面”，发送标准 `deleteSurface` 并以同 ID 重建，检查旧实例 writer/action 无效。注册保留为单例，不在仍有 surface 使用时注销。
+8. 模板区域保留标准纵向 `List`，不是 `Column`。分别从列表区域与页面其他区域起手，验证内外层到顶、到底、反向拖动和惯性滚动；外层到顶后仍应能滚动内层内容。
+
+A2UI List 默认 `scrollWithParent = true`、双方向 `SELF_FIRST`，`nestedScroll` 使用类型化接口输出 JSON。Android 同向嵌套时，如果内层内容不超出视口，SDK 在布局后暂停其滚动拦截，避免无滚动范围的 List 只回弹却吞掉父级手势；内容变长后自动恢复独立滚动。独立 List、不同方向的嵌套、iOS 以及显式禁用的滚动不被该逻辑覆盖；`scrollWithParent = false` 保留内层自身处理。真实 List、模板绑定、布局尺寸和回弹配置均保留，不引入进程级滚动开关。这些是 SDK 渲染行为，不是新增 A2UI 1.0 字段。Android 设备测试覆盖慢拖和惯性到底后反向滚回顶部，内容增减与平台边界由单元测试覆盖；不据此宣称所有嵌套滚动组合均已验收。
 
 平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。编译和设备验收以当前实际验证报告为准。
 

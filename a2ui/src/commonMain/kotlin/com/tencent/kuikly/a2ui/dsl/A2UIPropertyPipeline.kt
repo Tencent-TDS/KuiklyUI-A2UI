@@ -37,6 +37,7 @@ import com.tencent.kuikly.core.views.PAGView
 import com.tencent.kuikly.core.views.APNGVView
 import com.tencent.kuikly.core.views.ActivityIndicatorView
 import com.tencent.kuikly.core.views.ScrollerView
+import com.tencent.kuikly.core.views.KRNestedScrollMode
 import com.tencent.kuikly.core.views.VideoView
 import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
@@ -420,6 +421,15 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
      */
     private fun applyScrollerProps(view: ScrollerView<*, *>, props: Map<String, Any?>) {
         view.attr {
+            if (props.containsKey("scrollWithParent")) {
+                val enable = when (val value = props["scrollWithParent"]) {
+                    is Boolean -> value
+                    is Number -> value.toInt() != 0
+                    is String -> value == "true" || value == "1"
+                    else -> true
+                }
+                scrollWithParent(enable)
+            }
             props["scrollEnable"]?.let {
                 val enable = when (it) {
                     is Boolean -> it
@@ -427,6 +437,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     is String -> it == "true" || it == "1"
                     else -> true
                 }
+                (view as? com.tencent.kuikly.a2ui.views.A2UIScrollerView)?.setRequestedScrollEnabled(enable)
                 scrollEnable(enable)
             }
             props["bouncesEnable"]?.let {
@@ -465,10 +476,20 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                 }
                 flingEnable(enable)
             }
-            props["nestedScroll"]?.let { nested ->
-                if (nested is Map<*, *>) {
-                    // Pass nested scroll config as raw prop for native layer
-                    "nestedScroll" with nested.toString()
+            if (props.containsKey("nestedScroll")) {
+                val nested = props["nestedScroll"]
+                val modes = KRNestedScrollMode.values()
+                val forward = if (nested is Map<*, *>) nested["forward"] else null
+                val backward = if (nested is Map<*, *>) nested["backward"] else null
+                if ((nested == null || nested is Map<*, *>) &&
+                    (forward == null || modes.any { it.value == forward }) &&
+                    (backward == null || modes.any { it.value == backward })) {
+                    nestedScroll(
+                        modes.firstOrNull { it.value == forward } ?: KRNestedScrollMode.SELF_FIRST,
+                        modes.firstOrNull { it.value == backward } ?: KRNestedScrollMode.SELF_FIRST,
+                    )
+                } else {
+                    println("[A2UI] Invalid nestedScroll configuration: $nested")
                 }
             }
         }

@@ -16,6 +16,7 @@
 package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
+import com.tencent.kuikly.a2ui.views.A2UIScrollerView
 import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
 import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
 import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
@@ -683,6 +684,122 @@ class A2UIApplierCoreTest {
             assertEquals(3, container.getSubviews().size)
             children.forEach { assertTrue(container.getSubviews().contains(pager.registry.getView(it.tag))) }
         }
+    }
+
+    @Test
+    fun listsKeepScrollingAndDefaultToChildFirstInBothDirections() = withPager { pager, applier, _ ->
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200, "height" to 120))
+        applier.createComponent(2, "List", 1, 0, mapOf("width" to 200, "height" to 60))
+        applier.createComponent(3, "List", 0, 1, mapOf("width" to 200, "flexDirection" to "row"))
+        for (tag in 1..3) {
+            val attr = assertNotNull(pager.registry.getView(tag)).getViewAttr()
+            val nested = JSONObject(attr.getProp("nestedScroll") as String)
+            assertEquals("SELF_FIRST", nested.optString("forward"))
+            assertEquals("SELF_FIRST", nested.optString("backward"))
+            assertEquals(1, attr.getProp("scrollWithParent"))
+            assertTrue(attr.getProp("scrollEnabled") != 0)
+            assertTrue(attr.getProp("bouncesEnable") != 0)
+        }
+    }
+
+    @Test
+    fun nonOverflowingAndroidListYieldsAndRegainsScrollingAsContentChanges() = withPager { pager, applier, _ ->
+        pager.pageData.init(JSONObject("""{"rootViewWidth":375,"rootViewHeight":10000,"platform":"android","nativeBuild":2}"""))
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200, "height" to 100))
+        applier.createComponent(2, "List", 1, 0, mapOf("width" to 200, "height" to 60))
+        applier.createComponent(3, "Text", 2, 0, mapOf("text" to "List content"))
+        val outer = pager.registry.getView(1) as A2UIScrollerView
+        val inner = pager.registry.getView(2) as A2UIScrollerView
+        outer.flexNode.layoutFrame = outer.flexNode.layoutFrame.copy(height = 100f)
+        assertNotNull(outer.contentView).let { it.flexNode.layoutFrame = it.flexNode.layoutFrame.copy(height = 200f) }
+        inner.flexNode.layoutFrame = inner.flexNode.layoutFrame.copy(height = 60f)
+        val content = assertNotNull(inner.contentView)
+        content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(height = 60f)
+        inner.updateScrollParticipation()
+        assertEquals(0, inner.getViewAttr().getProp("scrollEnabled"))
+        assertTrue(inner.getViewAttr().getProp("bouncesEnable") != 0)
+        content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(height = 160f)
+        inner.updateScrollParticipation()
+        assertEquals(1, inner.getViewAttr().getProp("scrollEnabled"))
+        content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(height = 50f)
+        inner.updateScrollParticipation()
+        assertEquals(0, inner.getViewAttr().getProp("scrollEnabled"))
+        applier.updateComponent(2, "List", mapOf("scrollWithParent" to false))
+        inner.updateScrollParticipation()
+        assertEquals(1, inner.getViewAttr().getProp("scrollEnabled"))
+        applier.updateComponent(2, "List", mapOf("scrollEnable" to false))
+        content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(height = 160f)
+        inner.updateScrollParticipation()
+        assertEquals(0, inner.getViewAttr().getProp("scrollEnabled"))
+    }
+
+    @Test
+    fun standaloneCrossAxisAndIosListsKeepTheirRequestedScrolling() = withPager { pager, applier, _ ->
+        fun platform(value: String) {
+            pager.pageData.init(JSONObject("""{"rootViewWidth":375,"rootViewHeight":10000,"platform":"$value","nativeBuild":2}"""))
+        }
+        platform("android")
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200, "height" to 100))
+        applier.createComponent(2, "List", 1, 0, mapOf("width" to 60, "height" to 60, "flexDirection" to "row"))
+        applier.createComponent(3, "List", 1, 1, mapOf("width" to 100, "height" to 60))
+        applier.createComponent(4, "Text", 2, 0, mapOf("text" to "Horizontal content"))
+        applier.createComponent(5, "Text", 3, 0, mapOf("text" to "Vertical content"))
+        for (tag in 1..3) {
+            val view = pager.registry.getView(tag) as A2UIScrollerView
+            view.flexNode.layoutFrame = view.flexNode.layoutFrame.copy(width = 100f, height = 60f)
+            assertNotNull(view.contentView).let {
+                it.flexNode.layoutFrame = it.flexNode.layoutFrame.copy(width = 100f, height = 60f)
+            }
+        }
+        (pager.registry.getView(1) as A2UIScrollerView).updateScrollParticipation()
+        (pager.registry.getView(2) as A2UIScrollerView).updateScrollParticipation()
+        assertTrue(assertNotNull(pager.registry.getView(1)).getViewAttr().getProp("scrollEnabled") != 0)
+        assertTrue(assertNotNull(pager.registry.getView(2)).getViewAttr().getProp("scrollEnabled") != 0)
+        platform("iOS")
+        (pager.registry.getView(3) as A2UIScrollerView).updateScrollParticipation()
+        assertTrue(assertNotNull(pager.registry.getView(3)).getViewAttr().getProp("scrollEnabled") != 0)
+    }
+
+    @Test
+    fun nestedScrollUsesTypedJsonAndPreservesExplicitModesOnUpdates() = withPager { pager, applier, native ->
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200, "height" to 120,
+            "scrollWithParent" to false,
+            "nestedScroll" to mapOf("forward" to "PARENT_FIRST", "backward" to "SELF_ONLY")))
+        val attr = assertNotNull(pager.registry.getView(1)).getViewAttr()
+        fun assertModes(forward: String, backward: String) {
+            val nested = JSONObject(attr.getProp("nestedScroll") as String)
+            assertEquals(forward, nested.optString("forward"))
+            assertEquals(backward, nested.optString("backward"))
+        }
+        assertModes("PARENT_FIRST", "SELF_ONLY")
+        assertEquals(0, attr.getProp("scrollWithParent"))
+        applier.updateComponent(1, "List", mapOf("backgroundColor" to "#112233"))
+        assertModes("PARENT_FIRST", "SELF_ONLY")
+        applier.updateComponent(1, "List", mapOf("nestedScroll" to mapOf("forward" to "SELF_ONLY")))
+        assertModes("SELF_ONLY", "SELF_FIRST")
+        applier.updateComponent(1, "List", mapOf("nestedScroll" to null, "scrollWithParent" to null))
+        assertModes("SELF_FIRST", "SELF_FIRST")
+        assertEquals(1, attr.getProp("scrollWithParent"))
+        val forwarded = native.calls.filter { it.first == NativeMethod.SET_VIEW_PROP && it.second[2] == "nestedScroll" }
+        assertTrue(forwarded.isNotEmpty())
+        forwarded.forEach {
+            val json = JSONObject(it.second[3] as String)
+            assertTrue(json.optString("forward") in setOf("SELF_FIRST", "SELF_ONLY", "PARENT_FIRST"))
+            assertTrue(json.optString("backward") in setOf("SELF_FIRST", "SELF_ONLY", "PARENT_FIRST"))
+        }
+    }
+
+    @Test
+    fun invalidNestedScrollNeverReachesTheNativeParser() = withPager { pager, applier, native ->
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200))
+        val attr = assertNotNull(pager.registry.getView(1)).getViewAttr()
+        val original = attr.getProp("nestedScroll")
+        val before = native.calls.count { it.first == NativeMethod.SET_VIEW_PROP && it.second[2] == "nestedScroll" }
+        for (invalid in listOf<Any>(mapOf("forward" to "unknown"), mapOf("backward" to 1), "{forward=SELF_FIRST}")) {
+            applier.updateComponent(1, "List", mapOf("nestedScroll" to invalid))
+            assertEquals(original, attr.getProp("nestedScroll"))
+        }
+        assertEquals(before, native.calls.count { it.first == NativeMethod.SET_VIEW_PROP && it.second[2] == "nestedScroll" })
     }
 
     @Test
