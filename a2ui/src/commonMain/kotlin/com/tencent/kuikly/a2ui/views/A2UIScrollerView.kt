@@ -180,7 +180,7 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
         if (!isHorizontal) {
             val listWidth = flexNode.layoutFrame.width
             if (listWidth > 0f) {
-                val maxHeight = listWidth * 2f
+                val maxHeight = listWidth * 1.0f
                 if (targetHeight > maxHeight) {
                     targetHeight = maxHeight
                 }
