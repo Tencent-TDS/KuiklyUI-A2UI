@@ -22,6 +22,7 @@ import com.tencent.kuikly.core.pager.IPagerLayoutEventObserver
 import com.tencent.kuikly.core.views.ScrollerAttr
 import com.tencent.kuikly.core.views.ScrollerEvent
 import com.tencent.kuikly.core.views.ScrollerView
+import com.tencent.kuikly.core.views.KRNestedScrollMode
 
 /**
  * A2UIScrollerView - A ScrollerView subclass tailored for A2UI's content-driven layout.
@@ -42,7 +43,15 @@ import com.tencent.kuikly.core.views.ScrollerView
  */
 internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>(), IPagerLayoutEventObserver {
 
+    override fun viewName(): String =
+        if (getPager().pageData.isAndroid) "A2UIListScrollView" else super.viewName()
+
     private var didInitContentViewConstraint = false
+    private var requestedScrollEnabled: Boolean? = null
+
+    internal fun setRequestedScrollEnabled(enable: Boolean) {
+        requestedScrollEnabled = enable
+    }
 
     override fun onPagerWillCalculateLayoutFinish() {}
 
@@ -66,11 +75,21 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
         //    If styleHeight changes, this markDirty()s our node and the while-loop in
         //    Pager.layoutIfNeed() will run another pass before the observer fires again.
         backfillCrossAxisSize()
+        updateScrollParticipation()
     }
 
     override fun onPagerDidLayout() {}
 
     override fun didInit() {
+        if (requestedScrollEnabled == null) {
+            requestedScrollEnabled = getViewAttr().getProp("scrollEnabled") != 0
+        }
+        if (getViewAttr().getProp("scrollWithParent") == null) {
+            attr { scrollWithParent(true) }
+        }
+        if (getViewAttr().getProp("nestedScroll") == null) {
+            attr { nestedScroll(KRNestedScrollMode.SELF_FIRST, KRNestedScrollMode.SELF_FIRST) }
+        }
         super.didInit()
         getPager().addPagerLayoutEventObserver(this)
     }
@@ -79,6 +98,34 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
         getPager().removePagerLayoutEventObserver(this)
         super.willRemoveFromParentView()
     }
+
+    internal fun updateScrollParticipation() {
+        if (!getPager().pageData.isAndroid) return
+        val cv = contentView ?: return
+        val horizontal = isHorizontal(this)
+        val contentSize = if (horizontal) cv.flexNode.layoutFrame.width else cv.flexNode.layoutFrame.height
+        val viewportSize = if (horizontal) flexNode.layoutFrame.width else flexNode.layoutFrame.height
+        if (!contentSize.isFinite() || !viewportSize.isFinite() || contentSize < 0f || viewportSize <= 0f) return
+        var ancestor = parent
+        var sameAxisScroller = false
+        while (ancestor != null) {
+            if (ancestor is ScrollerView<*, *> && isHorizontal(ancestor) == horizontal &&
+                ancestor.getViewAttr().getProp("scrollEnabled") != 0) {
+                sameAxisScroller = true
+                break
+            }
+            ancestor = ancestor.parent
+        }
+        val canHandOff = getViewAttr().getProp("scrollWithParent") != 0
+        val yieldToParent = sameAxisScroller && canHandOff && contentSize <= viewportSize + 0.5f
+        val enabled = requestedScrollEnabled != false && !yieldToParent
+        if (getViewAttr().getProp("scrollEnabled") != if (enabled) 1 else 0) {
+            attr { scrollEnable(enabled) }
+        }
+    }
+
+    private fun isHorizontal(view: ScrollerView<*, *>): Boolean =
+        view.flexNode.flexDirection == FlexDirection.ROW || view.flexNode.flexDirection == FlexDirection.ROW_REVERSE
 
     /**
      * Remove contentView's cross-axis absolute-position pin exactly once.

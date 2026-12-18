@@ -46,7 +46,8 @@ internal object A2UIViewFactory {
         "KRBlurView", "KRActivityIndicatorView", "KRHoverView", "KRPAGView", "KRAPNGView", "KRCanvasView",
     )
 
-    internal fun isReservedViewName(viewName: String): Boolean = viewName in standardViewNames ||
+    internal fun isReservedViewName(viewName: String): Boolean =
+        viewName in setOf("A2UIListScrollView", "A2UINestedScrollHost") || viewName in standardViewNames ||
         A2UIComponentMapper.mapComponentName(viewName) != viewName ||
         viewName in com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.componentNames(
             com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,

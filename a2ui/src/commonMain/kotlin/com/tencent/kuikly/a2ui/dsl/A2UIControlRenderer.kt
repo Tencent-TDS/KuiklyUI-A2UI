@@ -194,6 +194,7 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
      */
     fun applySliderProps(view: A2UISliderView, props: Map<String, Any?>) {
         val tag = registry.getTag(view)
+        if (tag != null && "value" in props) bindings.cancelPendingSliderUpdate(tag)
 
         // When called from updateDataModel re-evaluation, props may only contain "value"
         // without min/max. Fall back to stored binding info for correct normalization.

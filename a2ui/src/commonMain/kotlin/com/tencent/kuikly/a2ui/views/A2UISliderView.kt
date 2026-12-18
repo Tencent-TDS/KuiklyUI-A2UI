@@ -120,8 +120,7 @@ internal class A2UISliderView : ComposeView<A2UISliderAttr, A2UISliderEvent>() {
                     }
                     event {
                         progressDidChanged { progress ->
-                            // Keep wrapper attr in sync so external bindings always see
-                            // the latest value even if they re-read ctx.attr.currentProgress.
+                            if (progress.valueEquals(ctx.attr.currentProgress)) return@progressDidChanged
                             ctx.attr.currentProgress = progress
                             ctx.event.progressDidChangedHandlerFn?.invoke(progress)
                         }

@@ -12,6 +12,37 @@ import kotlin.test.assertTrue
 
 class A2UICustomDSLDemoTest {
     @Test
+    fun templateRowsKeepTheListAndScopedBindings() {
+        assertTrue(A2UICustomDSLDemo.registered)
+        val initial = A2UICustomDSLDemo.initialMessages(0)
+        val definitions = assertNotNull(SimpleJsonParser.parse(initial.last()))
+        val update = definitions["updateComponents"] as Map<*, *>
+        val components = (update["components"] as List<*>).map { it as Map<*, *> }
+        val root = components.single { it["id"] == "root" }
+        assertEquals("Card", root["component"])
+        assertEquals("content", root["child"])
+        val content = components.single { it["id"] == root["child"] }
+        assertEquals("Column", content["component"])
+        assertTrue((content["children"] as List<*>).containsAll(listOf("editor", "mirror", "rows")))
+        val rows = components.single { it["id"] == "rows" }
+        assertEquals("List", rows["component"])
+        assertEquals("vertical", rows["direction"])
+        assertEquals(mapOf("componentId" to "rowEditor", "path" to "/rows"), rows["children"])
+        val adapter = A2UIProtocolAdapter()
+        val creates = initial.flatMap { adapter.convertMessage(assertNotNull(SimpleJsonParser.parse(it))) }
+            .filter { it.type == A2UIMessageType.CREATE_COMPONENT }
+        assertEquals(1, creates.count { it.viewName in setOf("KRScrollView", "KRListView") })
+        val templateViews = creates.filter { it.viewName == A2UICustomDSLDemo.COMPONENT }
+            .filter { it.props?.get("title") == "共享绝对路径标题 · 第 0 轮" }
+        assertEquals(2, templateViews.size)
+        assertEquals(setOf("第一行 · 0", "第二行 · 0"), templateViews.map { it.props?.get("name") }.toSet())
+        templateViews.forEach {
+            assertEquals(setOf("name", "count", "enabled", "labels", "payload"),
+                adapter.getCustomPropertyBindingTokens(it.tag).keys)
+        }
+    }
+
+    @Test
     fun multilineMessagesKeepAllControlVariantsValid() {
         assertTrue(A2UICustomDSLDemo.registered)
         val initial = A2UICustomDSLDemo.initialMessages(2)

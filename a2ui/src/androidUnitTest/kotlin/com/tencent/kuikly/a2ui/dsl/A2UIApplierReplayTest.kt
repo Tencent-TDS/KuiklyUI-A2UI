@@ -24,6 +24,7 @@ import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.core.base.CrossPlatFeature
 import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.base.DeclarativeBaseView
+import com.tencent.kuikly.core.base.event.PanGestureParams
 import com.tencent.kuikly.core.layout.FlexDirection
 import com.tencent.kuikly.core.layout.FlexWrap
 import com.tencent.kuikly.core.layout.StyleSpace
@@ -48,6 +49,7 @@ class A2UIApplierReplayTest {
     private class Recorder : NativeBridge.NativeBridgeDelegate {
         val trace = mutableListOf<String>()
         val frameCallbacks = mutableListOf<Pair<String, String>>()
+        val sliderCallbacks = mutableListOf<Pair<String, String>>()
         private val callbackIds = linkedMapOf<String, Int>()
         private val refs = linkedMapOf<Int, Int>()
         fun ref(value: Int): String = if (value < 0) "root:$value" else "ref-${refs.getOrPut(value) { refs.size }}"
@@ -66,6 +68,7 @@ class A2UIApplierReplayTest {
             if (methodId == NativeMethod.SET_TIMEOUT) {
                 val callback = args[2] as String
                 if ((arg1 as? Number)?.toInt() == 16) frameCallbacks.add((arg0 as String) to callback)
+                if ((arg1 as? Number)?.toInt() == 100) sliderCallbacks.add((arg0 as String) to callback)
                 args[2] = "callback-${callbackIds.getOrPut(callback) { callbackIds.size }}"
             }
             if (methodId == NativeMethod.CALL_VIEW_METHOD || methodId == NativeMethod.CALL_MODULE_METHOD) {
@@ -384,6 +387,92 @@ class A2UIApplierReplayTest {
             val view = execution.registry.getView(1) as A2UISliderView
             view.getViewEvent().progressDidChangedHandlerFn?.invoke(0.31f)
             assertTrue(recorder.trace.contains("late:slider:1:range:14.0"))
+        }
+    }
+
+    @Test
+    fun sliderDragCoalescesUpdatesOnTheOwningPagerAndFlushesTheTail() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40,
+                    "min" to 10, "max" to 20, "steps" to 5, "value" to 10, "__sliderBindingPath" to "range"))
+                execution.installCallbacks("drag")
+                val event = (execution.registry.getView(1) as A2UISliderView).getViewEvent()
+                event.beginDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "start", 0f, 0f))
+                val before = recorder.sliderCallbacks.size
+                repeat(50) { event.progressDidChangedHandlerFn?.invoke(it / 100f) }
+                assertEquals(before + 1, recorder.sliderCallbacks.size)
+                assertTrue(recorder.trace.none { it.startsWith("drag:slider:") })
+                val frame = recorder.sliderCallbacks.last()
+                assertEquals("applier-replay", frame.first)
+                BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, frame.first, frame.second)
+                assertEquals(listOf("drag:slider:1:range:14.0"), recorder.trace.filter { it.startsWith("drag:slider:") })
+                event.progressDidChangedHandlerFn?.invoke(0.91f)
+                val tail = recorder.sliderCallbacks.last()
+                event.endDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "end", 0f, 0f))
+                assertEquals(listOf("drag:slider:1:range:14.0", "drag:slider:1:range:20.0"),
+                    recorder.trace.filter { it.startsWith("drag:slider:") })
+                BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, tail.first, tail.second)
+                assertEquals(2, recorder.trace.count { it.startsWith("drag:slider:") })
+            }
+        }
+    }
+
+    @Test
+    fun sliderPendingDragDoesNotOverwriteExternalUpdatesOrOutliveItsBinding() {
+        for (embedded in listOf(false, true)) {
+            for (change in listOf("value", "path", "remove", "destroy")) {
+                replay(false, embedded) { execution, recorder ->
+                    execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40,
+                        "min" to 0, "max" to 20, "value" to 4, "__sliderBindingPath" to "range"))
+                    execution.installCallbacks("drag")
+                    val view = execution.registry.getView(1) as A2UISliderView
+                    val event = view.getViewEvent()
+                    event.beginDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "start", 0f, 0f))
+                    event.progressDidChangedHandlerFn?.invoke(0.8f)
+                    val pending = recorder.sliderCallbacks.last()
+                    when (change) {
+                        "value" -> execution.update(1, mapOf("value" to 6))
+                        "path" -> execution.update(1, mapOf("__sliderBindingPath" to "other"))
+                        "remove" -> execution.remove(1)
+                        "destroy" -> execution.destroy()
+                    }
+                    BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, pending.first, pending.second)
+                    event.endDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "end", 0f, 0f))
+                    assertTrue(recorder.trace.none { it.startsWith("drag:slider:") }, "Stale write after $change, embedded=$embedded")
+                    if (change == "value") assertEquals(0.3f, view.getCurrentProgress())
+                }
+            }
+        }
+    }
+
+    @Test
+    fun programmaticSliderProgressDoesNotEchoBackIntoTheModel() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40,
+                    "min" to 0, "max" to 20, "value" to 4, "__sliderBindingPath" to "range"))
+                execution.installCallbacks("model")
+                val view = execution.registry.getView(1) as A2UISliderView
+                fun runFrames() {
+                    repeat(4) {
+                        val frames = recorder.frameCallbacks.toList()
+                        recorder.frameCallbacks.clear()
+                        frames.forEach { BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, it.first, it.second) }
+                    }
+                }
+                execution.layout()
+                runFrames()
+                fun findSlider(node: DeclarativeBaseView<*, *>): com.tencent.kuikly.core.views.SliderView? =
+                    if (node is com.tencent.kuikly.core.views.SliderView) node
+                    else (node as? ViewContainer<*, *>)?.getSubviews()?.firstNotNullOfOrNull(::findSlider)
+                val slider = assertNotNull(findSlider(view))
+                execution.update(1, mapOf("value" to 16))
+                execution.layout()
+                runFrames()
+                assertEquals(0.8f, slider.getCurrentProgress())
+                assertTrue(recorder.trace.none { it.startsWith("model:slider:") })
+            }
         }
     }
 

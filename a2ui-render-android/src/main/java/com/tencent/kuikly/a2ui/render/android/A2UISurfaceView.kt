@@ -1563,6 +1563,7 @@ class A2UISurfaceView @JvmOverloads constructor(
             renderViewExport(KRWrapperImageView.VIEW_NAME, { context -> KRWrapperImageView(context) })
             renderViewExport(KRRecyclerView.VIEW_NAME, { context -> KRRecyclerView(context) })
             renderViewExport(KRRecyclerView.VIEW_NAME_SCROLL_VIEW, { context -> KRRecyclerView(context) })
+            renderViewExport(A2UIScrollRenderView.VIEW_NAME, { context -> KRRecyclerView(context) })
             renderViewExport(KRRecyclerContentView.VIEW_NAME, { context -> KRRecyclerContentView(context) })
             renderViewExport(KRTextFieldView.VIEW_NAME, { context -> KRTextFieldView(context, android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) })
             renderViewExport(KRTextAreaView.VIEW_NAME, { context -> KRTextAreaView(context, android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE) })
