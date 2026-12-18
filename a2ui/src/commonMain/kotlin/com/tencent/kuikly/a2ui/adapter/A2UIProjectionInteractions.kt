@@ -679,9 +679,8 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
         val tag = idToTag[compId]!!
         tagToComponentName[tag] = componentType
 
-        val isKuiklyComponent = KuiklyComponentMapper.isKuiklyComponent(componentType)
         val viewName = resolveViewName(componentType, compId)
-        val propertyPlan = planProperties(componentType, def, kuikly = isKuiklyComponent)
+        val propertyPlan = planProperties(componentType, def)
         val props = commitProperties(propertyPlan)
 
         // TextField/DateTimeInput/Slider label wrapper: same logic as handleUpdateComponents

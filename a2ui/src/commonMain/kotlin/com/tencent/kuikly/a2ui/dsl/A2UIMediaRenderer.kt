@@ -22,8 +22,6 @@ import com.tencent.kuikly.core.layout.StyleSpace
 import com.tencent.kuikly.core.views.ImageView
 import com.tencent.kuikly.core.views.AudioView
 import com.tencent.kuikly.core.views.AudioPlayControl
-import com.tencent.kuikly.core.views.PAGView
-import com.tencent.kuikly.core.views.APNGVView
 import com.tencent.kuikly.core.views.VideoView
 import com.tencent.kuikly.core.views.VideoPlayControl
 
@@ -416,51 +414,6 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
                     "pause" -> playControl(AudioPlayControl.PAUSE)
                     "stop" -> playControl(AudioPlayControl.STOP)
                 }
-            }
-        }
-    }
-    /**
-     * Apply PAG-specific properties to a PAGView.
-     */
-    fun applyPAGProps(view: PAGView, props: Map<String, Any?>) {
-        view.attr {
-            props["src"]?.let { src(it.toString()) }
-            props["repeatCount"]?.let { repeatCount(toFloat(it).toInt()) }
-            props["scaleMode"]?.let {
-                when (it.toString().lowercase()) {
-                    "none" -> scaleModeNone()
-                    "stretch" -> scaleModeStretch()
-                    "letterbox" -> scaleModeLetterBox()
-                    "zoom" -> scaleModeZoom()
-                }
-            }
-            props["autoPlay"]?.let {
-                val auto = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> true
-                }
-                autoPlay(auto)
-            }
-        }
-    }
-
-    /**
-     * Apply APNG-specific properties to an APNGVView.
-     */
-    fun applyAPNGProps(view: APNGVView, props: Map<String, Any?>) {
-        view.attr {
-            props["src"]?.let { src(it.toString()) }
-            props["repeatCount"]?.let { repeatCount(toFloat(it).toInt()) }
-            props["autoPlay"]?.let {
-                val auto = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> true
-                }
-                autoPlay(auto)
             }
         }
     }

@@ -35,7 +35,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `A2UIProjectionStructure.kt` | `handleUpdateComponents()`、批处理与父子结构、组件创建/更新和辅助结构 |
-| `A2UIProjectionProperties.kt` | `computeProperties()`、`computeKuiklyProperties()`、`computeScopedProperties()`、布局、label 与 accessibility |
+| `A2UIProjectionProperties.kt` | `computeProperties()`、`computeScopedProperties()`、1.0 语义属性与 `styles` 展开、布局、label 与 accessibility |
 | `A2UIProjectionTemplates.kt` | ChildList 展开、子树实例化、scope/index、实例复用与清理 |
 | `A2UIProjectionInteractions.kt` | ChoicePicker/Tab 视觉更新、Modal overlay 与懒创建内容；不是交互意图所有者 |
 | `A2UIProjectionPlan.kt` | 属性计划、暂存草稿、属性提交、消息批提交及物化状态 |
@@ -97,7 +97,7 @@ flowchart TD
 
 1. `convertMessage()` 调用 `decoder.decode()`，协商版本并执行 envelope 校验。
 2. 解码结果为 `A2UIDecodedEnvelope`，含按顺序排列的 `A2UICommand`；命令携带原 payload，并非完全规范化的组件 IR。
-3. 仅接受 `version: "1.0"` 的 envelope。解码当前方向的一个消息字段；创建 surface 时先应用内联数据，再求值内联组件，RPC 走独立派发路径。
+3. 仅接受 `version: "1.0"` 的 envelope，不接受 `KR*` 原生组件直通或 renderer IR JSON。组件按精确 `(catalogId, component)` 身份解析，内部 `KR*` 渲染名称不属于 wire 协议。解码当前方向的一个消息字段；创建 surface 时先应用内联数据，再求值内联组件，RPC 走独立派发路径。
 4. 门面逐条分派：RPC 交给 `A2UIRpcAdapter`，创建、组件与数据交给投影处理。
 5. 投影处理事实变更、求值与依赖、组件/辅助结构消息；属性创建路径使用计划与提交。
 6. 分派结束后调用 `rpcDispatcher.tick()`，再通过 `commitBatch()` 更新物化输出记录并返回消息。

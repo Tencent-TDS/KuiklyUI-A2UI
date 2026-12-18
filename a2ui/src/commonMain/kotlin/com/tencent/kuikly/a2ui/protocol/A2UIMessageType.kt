@@ -68,10 +68,4 @@ enum class A2UIMessageType(val value: String) {
 
     // Unknown
     UNKNOWN("unknown");
-
-    companion object {
-        fun fromValue(value: String): A2UIMessageType {
-            return entries.find { it.value == value } ?: UNKNOWN
-        }
-    }
 }

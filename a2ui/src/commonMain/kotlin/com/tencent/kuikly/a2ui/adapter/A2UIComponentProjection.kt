@@ -202,7 +202,6 @@ internal class A2UIComponentProjection(
         com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(selected, componentType)?.let { return it }
         require(hasComponentImplementation(selected, componentType)) { "Component '$componentType' has no implementation in '$selected'" }
         return if (componentType == "TextField") A2UIComponentMapper.mapTextFieldViewName(componentVariantCache[componentId])
-        else if (KuiklyComponentMapper.isKuiklyComponent(componentType)) KuiklyComponentMapper.mapComponentName(componentType)
         else A2UIComponentMapper.mapComponentName(componentType)
     }
 
@@ -343,8 +342,7 @@ internal class A2UIComponentProjection(
 
     private fun replanLiveProperties(componentId: String, componentType: String, definition: Map<String, Any?>): Map<String, Any?>? {
         val scopePath = instanceScopePath[componentId]
-        if (scopePath == null) return commitProperties(planProperties(componentType, definition,
-            kuikly = KuiklyComponentMapper.isKuiklyComponent(componentType)))
+        if (scopePath == null) return commitProperties(planProperties(componentType, definition))
         @Suppress("UNCHECKED_CAST")
         val item = model.read(scopePath) as? Map<String, Any?> ?: return null
         return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))

@@ -31,11 +31,6 @@ import com.tencent.kuikly.core.views.InputView
 import com.tencent.kuikly.core.views.TextAreaView
 import com.tencent.kuikly.core.views.RichTextView
 import com.tencent.kuikly.core.views.AudioView
-import com.tencent.kuikly.core.views.BlurView
-import com.tencent.kuikly.core.views.HoverView
-import com.tencent.kuikly.core.views.PAGView
-import com.tencent.kuikly.core.views.APNGVView
-import com.tencent.kuikly.core.views.ActivityIndicatorView
 import com.tencent.kuikly.core.views.ScrollerView
 import com.tencent.kuikly.core.views.KRNestedScrollMode
 import com.tencent.kuikly.core.views.VideoView
@@ -88,11 +83,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
             is A2UISliderView -> controls.applySliderProps(view, props)
             is CheckBoxView -> controls.applyCheckBoxProps(view, props)
             is DateTimeInputView -> controls.applyDateTimeInputProps(view, props)
-            is BlurView -> applyBlurProps(view, props)
-            is HoverView -> applyHoverProps(view, props)
-            is ActivityIndicatorView -> applyActivityIndicatorProps(view, props)
-            is PAGView -> media.applyPAGProps(view, props)
-            is APNGVView -> media.applyAPNGProps(view, props)
             is ScrollerView<*, *> -> applyScrollerProps(view, props)
             else -> {
                 // For custom components (DivView fallback), forward unknown props
@@ -378,41 +368,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
             }
         } finally {
             custom?.applyingProperties = false
-        }
-    }
-    /**
-     * Apply blur-specific properties to a BlurView.
-     */
-    private fun applyBlurProps(view: BlurView, props: Map<String, Any?>) {
-        view.attr {
-            props["blurRadius"]?.let { blurRadius(toFloat(it)) }
-        }
-    }
-
-    /**
-     * Apply hover-specific properties to a HoverView.
-     */
-    private fun applyHoverProps(view: HoverView, props: Map<String, Any?>) {
-        view.attr {
-            props["bringIndex"]?.let { "bringIndex" with toFloat(it).toInt() }
-            props["hoverMarginTop"]?.let { "hoverMarginTop" with toFloat(it) }
-        }
-    }
-
-    /**
-     * Apply activity-indicator-specific properties to an ActivityIndicatorView.
-     */
-    private fun applyActivityIndicatorProps(view: ActivityIndicatorView, props: Map<String, Any?>) {
-        view.attr {
-            props["isGrayStyle"]?.let {
-                val isGray = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> false
-                }
-                if (isGray) "isGrayStyle" with "1"
-            }
         }
     }
     /**

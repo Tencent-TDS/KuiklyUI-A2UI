@@ -54,7 +54,7 @@ Kuikly A2UI 核心 SDK 内部直接对接 Kuikly DSL 组件树，将服务端下
 | **A2UI 协议标准组件（含 Kuikly `styles` 扩展）** | AI 生成、跨平台标准协议 | `Text` / `Image` / `Button` / `Card` / `Column` / `Row` / `Tabs` / ... |
 | **业务自定义组件** | WebView / 地图 / 图表等平台特有能力 | `A2UIWeb` / `A2UIChart` / `A2UIMap` |
 
-标准组件用 A2UI 1.0 协议规范描述业务语义（`component` / `text` / `align` / `justify` / `action` 等），并通过可选的 `styles` 字段暴露 Kuikly 原生表现层能力。**KuiklyUI-A2UI 仅支持 A2UI 1.0**：每条消息必须携带 `"version": "1.0"`，不支持混合版本消息流。Agent 下发契约见 [1.0 报文指南](docs/A2UI_V10_MIGRATION.md)。业务自定义组件用于承载平台原生能力，通过 Shadow 机制参与 FlexBox 布局，详见[自定义组件指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)。
+标准组件用 A2UI 1.0 协议规范描述业务语义（`component` / `text` / `align` / `justify` / `action` 等），并通过可选的 `styles` 字段暴露 Kuikly 原生表现层能力。**KuiklyUI-A2UI 仅支持 A2UI 1.0**：每条 envelope 必须携带 `"version": "1.0"`，不支持混合版本消息流、`KR*` 原生组件/属性直接 JSON 或 renderer IR JSON。组件要求精确 `(catalogId, component)` 身份；内部 `KR*` 渲染名称和 Kuikly Core 保持不变。Agent 下发契约见 [1.0 报文指南](docs/A2UI_V10_MIGRATION.md)。业务自定义组件保留精确注册的共享 DSL 或平台原生实现，布局与测量详见[自定义组件指南](docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)。
 
 ---
 
