@@ -59,7 +59,6 @@ internal class A2UIProjectionDraft {
 internal fun A2UIComponentProjection.planProperties(
     componentType: String,
     definition: Map<String, Any?>,
-    kuikly: Boolean = false,
     instanceId: String? = null,
     item: Map<String, Any?>? = null,
     scopePath: String = "",
@@ -76,7 +75,6 @@ internal fun A2UIComponentProjection.planProperties(
             val props = when {
                 customExtension -> computeExtensionProperties(checkNotNull(extension), definition, instanceId, item, scopePath)
                 item != null && instanceId != null -> computeScopedProperties(componentType, definition, instanceId, item, scopePath)
-                kuikly -> computeKuiklyProperties(componentType, definition)
                 else -> computeProperties(componentType, definition)
             }.toMutableMap()
             val componentId = definition["id"] as? String

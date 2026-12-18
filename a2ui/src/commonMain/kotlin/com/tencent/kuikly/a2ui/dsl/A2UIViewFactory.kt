@@ -25,12 +25,6 @@ import com.tencent.kuikly.core.views.TextAreaView
 import com.tencent.kuikly.core.views.ModalView
 import com.tencent.kuikly.core.views.RichTextView
 import com.tencent.kuikly.core.views.AudioView
-import com.tencent.kuikly.core.views.BlurView
-import com.tencent.kuikly.core.views.CanvasView
-import com.tencent.kuikly.core.views.HoverView
-import com.tencent.kuikly.core.views.PAGView
-import com.tencent.kuikly.core.views.APNGVView
-import com.tencent.kuikly.core.views.ActivityIndicatorView
 import com.tencent.kuikly.core.views.VideoView
 import com.tencent.kuikly.a2ui.views.A2UIScrollerView
 import com.tencent.kuikly.a2ui.views.A2UICustomComponentView
@@ -43,11 +37,14 @@ internal object A2UIViewFactory {
         "KRImageView", "KRWrapperImageView", "Image", "KRVideoView", "Video", "KRAudioView", "AudioPlayer",
         "KRTextFieldView", "TextField", "KRTextAreaView", "KRSliderView", "Slider", "KRCheckBoxView", "CheckBox",
         "KRDateTimeInputView", "DateTimeInput", "KRModalView", "Modal", "KRScrollView", "KRListView", "Scroller", "List",
+    )
+    private val platformReservedViewNames = setOf(
         "KRBlurView", "KRActivityIndicatorView", "KRHoverView", "KRPAGView", "KRAPNGView", "KRCanvasView",
     )
 
     internal fun isReservedViewName(viewName: String): Boolean =
         viewName in setOf("A2UIListScrollView", "A2UINestedScrollHost") || viewName in standardViewNames ||
+        viewName in platformReservedViewNames ||
         A2UIComponentMapper.mapComponentName(viewName) != viewName ||
         viewName in com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.componentNames(
             com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
@@ -72,12 +69,6 @@ internal object A2UIViewFactory {
             // A2UI List -> A2UIScrollerView (extends ScrollerView with cross-axis
             // size backfill to fix content-driven layout height collapse).
             "KRScrollView", "KRListView", "Scroller", "List" -> A2UIScrollerView()
-            "KRBlurView" -> BlurView()
-            "KRActivityIndicatorView" -> ActivityIndicatorView()
-            "KRHoverView" -> HoverView()
-            "KRPAGView" -> PAGView()
-            "KRAPNGView" -> APNGVView()
-            "KRCanvasView" -> CanvasView()
             // Custom component branch:
             //  - If the host app has registered `viewName` via
             //    `A2UISurfaceView.registerCustomRenderView(...)`, route it to

@@ -415,61 +415,6 @@ internal fun A2UIComponentProjection.checkErrorTextProps(errorMessage: String?):
             mapOf("text" to "", "height" to 0f, "opacity" to 0f)
         }
     }
-internal fun A2UIComponentProjection.computeKuiklyProperties(componentType: String, compMap: Map<String, Any?>): Map<String, Any?> {
-        val props = mutableMapOf<String, Any?>()
-        val id = compMap["id"] as? String
-
-        // Apply default props (currently empty for Kuikly components)
-        props.putAll(KuiklyComponentMapper.buildDefaultProps(componentType))
-
-        // Pass through all non-structural properties directly
-        for ((key, value) in compMap) {
-            val mapped = KuiklyComponentMapper.mapProp(componentType, key, value)
-            if (mapped != null) {
-                val (propKey, propValue) = mapped
-                props[propKey] = resolveThemeProperty(propKey, propValue, id)
-            }
-        }
-
-        // Merge borderWidth + borderColor into "border" property (Kuikly DSL format: "width style color")
-        val borderWidth = props.remove("borderWidth")
-        val borderColor = props.remove("borderColor")
-        if (borderWidth != null || borderColor != null) {
-            val width = borderWidth?.toString() ?: "1"
-            val rawColor = borderColor?.toString() ?: theme.color("button_gray_border")
-            // iOS renderer parses the shorthand color via [NSString longLongValue]
-            // (decimal only) - hex literals collapse to transparent. Normalize here.
-            val color = hexToKuiklyColor(rawColor)
-            props["border"] = "$width solid $color"
-        }
-
-        // Ensure borderRadius is String (Kuikly native expects String)
-        val borderRadius = props["borderRadius"]
-        if (borderRadius is Number) {
-            props["borderRadius"] = borderRadius.toString()
-        }
-
-        // Store original definition for re-evaluation on data model updates
-        if (id != null) {
-            planDefinition(id, compMap)
-        }
-
-        // Extract and store action definition, set touchEnable for clickable Kuikly components
-        val action = compMap["action"]
-        if (action != null && id != null) {
-            val tag = idToTag[id]
-            if (tag != null) {
-                // Store the raw action object; path references inside the action's
-                // context (e.g. {"data": {"path": "/formData"}}) are resolved against
-                // the live data model at dispatch time in getActionForTag().
-                planAction(tag, action)
-                props["touchEnable"] = 1
-            }
-        }
-
-        finalizeThemeProps(props)
-        return props
-    }
 internal fun A2UIComponentProjection.resolveCustomProperty(
     expression: Any?,
     instanceId: String?,

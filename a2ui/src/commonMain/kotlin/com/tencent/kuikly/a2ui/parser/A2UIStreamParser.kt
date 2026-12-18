@@ -17,20 +17,16 @@ package com.tencent.kuikly.a2ui.parser
 
 import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
-import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
-import com.tencent.kuikly.a2ui.protocol.A2UISurfaceConfig
 
 /**
  * Progressive JSON stream parser for A2UI protocol messages.
  * Supports incremental parsing of chunked JSON data arriving over a stream.
  *
- * Supports A2UI 1.0 wire envelopes and the internal renderer IR:
- * 1. `[{"version":"1.0","createSurface":{...}}, {"version":"1.0","callRendererFunction":{...}}, ...]`
- * 2. `[{"type":"createSurface",...}, {"type":"createComponent",...}, ...]`
+ * Accepts A2UI 1.0 wire envelopes:
+ * `[{"version":"1.0","createSurface":{...}}, {"version":"1.0","callRendererFunction":{...}}, ...]`
  *
- * The format is auto-detected from the first message. Wire envelopes are
- * converted through [A2UIProtocolAdapter], which requires `"version":"1.0"`
- * on every envelope. Internal IR is not a wire protocol.
+ * Every envelope is converted through [A2UIProtocolAdapter] and must declare
+ * `"version":"1.0"`. Internal renderer messages are not accepted as JSON input.
  *
  * Messages are emitted as soon as they are fully parsed, enabling
  * progressive/incremental rendering.
@@ -49,9 +45,6 @@ class A2UIStreamParser(
 
     /** Protocol adapter for A2UI 1.0 wire envelopes. */
     val protocolAdapter = A2UIProtocolAdapter(catalogs)
-
-    /** Whether the latest message is a wire envelope rather than renderer IR. */
-    private var isStandardFormat = false
 
     /**
      * Set the listener for parsed messages.
@@ -82,11 +75,6 @@ class A2UIStreamParser(
         if (messageStartIndex >= 0 && braceDepth == 0) {
             tryParseMessage()
         }
-        // For standard format, emit a streamEnd message if we have a surface
-        if (isStandardFormat) {
-            // The protocol adapter handles streamEnd internally when convertMessages is used,
-            // but for streaming mode we need to emit it here via the listener's onStreamEnd
-        }
         listener?.onStreamEnd()
         // Only reset parser state, NOT the protocol adapter state.
         // The protocol adapter retains tagToAction, idToTag etc. for the lifetime of the surface.
@@ -104,7 +92,6 @@ class A2UIStreamParser(
         escaped = false
         messageStartIndex = -1
         streamStarted = false
-        isStandardFormat = false
     }
 
     /**
@@ -155,25 +142,9 @@ class A2UIStreamParser(
         messageStartIndex = -1
 
         try {
-            val map = parseJsonObject(jsonStr)
-            if (map != null) {
-                isStandardFormat = !map.containsKey("type") || map.containsKey("version") ||
-                    map.keys.any { it in setOf("createSurface", "deleteSurface", "updateComponents", "updateDataModel",
-                        "callRendererFunction", "rendererFunctionResponse", "callAgentFunction", "agentFunctionResponse") }
-
-                if (isStandardFormat) {
-                    // Convert validated A2UI 1.0 envelopes to renderer IR.
-                    val messages = protocolAdapter.convertMessage(map)
-                    for (message in messages) {
-                        listener?.onMessageParsed(message)
-                    }
-                } else {
-                    // Legacy internal format
-                    val message = parseMessageJson(map)
-                    if (message != null) {
-                        listener?.onMessageParsed(message)
-                    }
-                }
+            val map = requireNotNull(SimpleJsonParser.parse(jsonStr)) { "Expected a JSON object" }
+            for (message in protocolAdapter.convertMessage(map)) {
+                listener?.onMessageParsed(message)
             }
         } catch (e: Exception) {
             listener?.onError(A2UIParseError("Failed to parse message: ${e.message}", jsonStr))
@@ -181,85 +152,6 @@ class A2UIStreamParser(
 
         // Clear processed content from buffer
         buffer.clear()
-    }
-
-    /**
-     * Parse a single JSON message object into an A2UIMessage (legacy internal format).
-     */
-    private fun parseMessageJson(map: Map<String, Any?>): A2UIMessage? {
-        val typeStr = map["type"] as? String ?: return null
-        val type = A2UIMessageType.fromValue(typeStr)
-        val surfaceId = map["surfaceId"] as? String ?: ""
-
-        return A2UIMessage(
-            type = type,
-            surfaceId = surfaceId,
-            tag = (map["tag"] as? Number)?.toInt() ?: -1,
-            viewName = map["viewName"] as? String,
-            parentTag = (map["parentTag"] as? Number)?.toInt() ?: -1,
-            index = (map["index"] as? Number)?.toInt() ?: -1,
-            props = parseProps(map["props"]),
-            frame = parseFrame(map["frame"]),
-            bindings = parseBindings(map["bindings"]),
-            method = map["method"] as? String,
-            params = map["params"] as? String,
-            data = parseProps(map["data"]),
-            config = parseSurfaceConfig(map["config"])
-        )
-    }
-
-    private fun parseProps(value: Any?): Map<String, Any?>? {
-        if (value == null) return null
-        @Suppress("UNCHECKED_CAST")
-        return value as? Map<String, Any?>
-    }
-
-    private fun parseFrame(value: Any?): FloatArray? {
-        if (value == null) return null
-        val list = value as? List<*> ?: return null
-        if (list.size < 4) return null
-        return floatArrayOf(
-            (list[0] as? Number)?.toFloat() ?: 0f,
-            (list[1] as? Number)?.toFloat() ?: 0f,
-            (list[2] as? Number)?.toFloat() ?: 0f,
-            (list[3] as? Number)?.toFloat() ?: 0f
-        )
-    }
-
-    private fun parseBindings(value: Any?): Map<String, String>? {
-        if (value == null) return null
-        @Suppress("UNCHECKED_CAST")
-        val map = value as? Map<String, Any?> ?: return null
-        return map.mapValues { it.value?.toString() ?: "" }
-    }
-
-    private fun parseSurfaceConfig(value: Any?): A2UISurfaceConfig? {
-        if (value == null) return null
-        @Suppress("UNCHECKED_CAST")
-        val map = value as? Map<String, Any?> ?: return null
-        return A2UISurfaceConfig(
-            width = (map["width"] as? Number)?.toFloat() ?: 0f,
-            height = (map["height"] as? Number)?.toFloat() ?: 0f,
-            backgroundColor = map["backgroundColor"] as? String,
-            incrementalRender = map["incrementalRender"] as? Boolean ?: true,
-            // Per A2UI v1.0 spec (§createSurface), the surface-level catalog
-            // field is `catalogId`. No alias is read: the v1.0 property set
-            // is exact and this renderer has no shipped payloads to keep
-            // compatible with.
-            catalogId = map["catalogId"] as? String
-        )
-    }
-
-    /**
-     * Minimal JSON object parser.
-     * Parses a JSON object string into a Map<String, Any?>.
-     */
-    private fun parseJsonObject(json: String): Map<String, Any?>? {
-        return try {
-            SimpleJsonParser.parse(json)
-        } catch (e: Exception) {
-            null
-        }
     }
 
     /**

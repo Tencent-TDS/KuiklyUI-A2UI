@@ -381,6 +381,16 @@ class A2UIApplierCoreTest {
     }
 
     @Test
+    fun retiredNativeComponentsHaveNoBuiltinDslCreator() = withPager { _, _, _ ->
+        val names = listOf("KRBlurView", "KRActivityIndicatorView", "KRHoverView", "KRPAGView", "KRAPNGView", "KRCanvasView")
+        for (name in names) {
+            assertTrue(A2UIViewFactory.usesNativeCustomView(name), name)
+            assertTrue(A2UIViewFactory.isReservedViewName(name), name)
+            assertTrue(A2UIViewFactory.create(name) is DivView, name)
+        }
+    }
+
+    @Test
     fun dslRegistryRejectsStandardAndBuiltinViewNamesWithoutCreatingViews() {
         val catalog = "dsl-reserved-views-core-test"
         var creations = 0

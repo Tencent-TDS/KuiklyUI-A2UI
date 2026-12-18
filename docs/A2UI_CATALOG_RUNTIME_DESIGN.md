@@ -2,7 +2,7 @@
 
 ## 现行设计：客户端只维护能力映射
 
-KuiklyUI-A2UI 仅支持 A2UI 1.0；每条 envelope 必须携带 `version: "1.0"`，不提供其他版本或混合流兼容入口。下文保留的旧方案与验收历史不是现行协议支持承诺。
+KuiklyUI-A2UI 仅支持 A2UI 1.0；每条 envelope 必须携带 `version: "1.0"`，不提供其他版本或混合流兼容入口。组件按精确 `(catalogId, component)` 身份解析，不支持 `KR*` 原生组件直通、原生属性包或 renderer IR JSON；内部 `KR*` 渲染名、Kuikly Core 和精确注册的自定义组件保留。下文保留的旧方案与验收历史不是现行协议支持承诺。
 
 2026-12-02 用户明确替代此前 JSON-only 客户端方案。客户端不加载或解析 Catalog 文档，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 保留给服务端生成、离线物化和严格测试，不是客户端资源目录。本文后半段保存旧方案与真实验收历史，不作为现行实现要求；已批准 Golden 接受记录保持有效，不以此次架构迁移重置或自动接受基线。
 
@@ -122,7 +122,7 @@ Agent 双向 RPC 尚有已核实的集成缺口：`A2UICardHostView` 为同一 c
 
 注册同 ID 同内容可幂等；同 ID 不同内容拒绝，不静默热覆盖。运行时模型保存 surface 默认 ID 与组件解析身份，reset 不销毁宿主注册配置。
 
-统一 resolver 为 surface、组件、属性、check、action 和 RPC 提供明确的身份解析。1.0 禁止 legacy name-only fallback；旧协议保留独立兼容入口。
+统一 resolver 为 surface、组件、属性、check、action 和 RPC 提供明确的身份解析。现行实现仅支持 1.0，禁止 name-only fallback；不保留旧协议、`KR*` 原生组件直通或 renderer IR JSON 兼容入口。
 
 注册时校验元 schema之外的协议约束：常量与 map key 一致、命名合法、保留实体、引用目标、组件扁平结构、函数接口与调用权限。先验证消息再修改正式状态，失败通过标准错误通道反馈。
 
@@ -160,7 +160,7 @@ JSON 是契约唯一来源。构建期生成 bundled Kotlin catalog 文档，运
 
 ## 迁移原则
 
-旧协议 name-only 组件/函数 API 保留；1.0 新 API显式注册整个 catalog 并绑定 catalog-qualified 实现。仅调用旧的 registerCustomFunction 或 registerCustomRenderView 不构成完整 catalog 注册。
+现行组件/函数 API 只建立成员名能力映射并绑定 catalog-qualified 实现，不保留旧协议 name-only fallback，也不加载整个 catalog 文档。仅按原生名称调用 `registerCustomFunction` 或 `registerCustomRenderView` 不构成 A2UI 1.0 精确身份注册。
 
 旧示例中以 custom catalog 默认来使用 basic entries 的，需要迁移为基础默认加逐项 override。`fetchUser` 若用于 UI 发起 agent fallback，不得声明 agentOnly。离线 harness 的 RPC 权限矩阵应与 runtime 同步。
 

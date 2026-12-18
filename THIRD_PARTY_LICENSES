@@ -49,10 +49,6 @@ Files covered:
   - catalogs/kuikly_a2ui_catalog_v1_0.json
   These catalogs include A2UI 1.0 definitions and explicit Kuikly extensions.
 
-Additional native property reference (not a wire catalog inheriting the A2UI
-basic catalog), listed here for transparency:
-  - catalogs/kuikly_components_catalog.json
-
 Note: These files may have been modified from their original versions to adapt
 to the KuiklyUI rendering engine. All modifications are Copyright (C) Tencent.
 

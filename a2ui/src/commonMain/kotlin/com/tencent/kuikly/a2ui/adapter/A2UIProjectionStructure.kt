@@ -494,12 +494,8 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                 }
             }
 
-            // Route to appropriate mapper based on component type
-            val isKuiklyComponent = KuiklyComponentMapper.isKuiklyComponent(componentType)
             val viewName = resolveViewName(componentType, id)
-
-            // Build props using the appropriate strategy
-            val propertyPlan = planProperties(componentType, compMap, kuikly = isKuiklyComponent)
+            val propertyPlan = planProperties(componentType, compMap)
             val builtProps = commitProperties(propertyPlan)
             // If this component is a Modal trigger, make it tappable and tag it so the
             // applier wires a click that opens the modal.

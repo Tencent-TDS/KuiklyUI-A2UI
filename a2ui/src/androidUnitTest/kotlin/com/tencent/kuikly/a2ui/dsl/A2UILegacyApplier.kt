@@ -46,12 +46,7 @@ import com.tencent.kuikly.core.views.RichTextView
 import com.tencent.kuikly.core.views.Span
 import com.tencent.kuikly.core.views.AudioView
 import com.tencent.kuikly.core.views.AudioPlayControl
-import com.tencent.kuikly.core.views.BlurView
 import com.tencent.kuikly.core.views.CanvasView
-import com.tencent.kuikly.core.views.HoverView
-import com.tencent.kuikly.core.views.PAGView
-import com.tencent.kuikly.core.views.APNGVView
-import com.tencent.kuikly.core.views.ActivityIndicatorView
 import com.tencent.kuikly.core.views.ScrollerView
 import com.tencent.kuikly.core.views.VideoView
 import com.tencent.kuikly.core.views.VideoPlayControl
@@ -484,12 +479,6 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             // A2UI List -> A2UIScrollerView (extends ScrollerView with cross-axis
             // size backfill to fix content-driven layout height collapse).
             "KRScrollView", "KRListView", "Scroller", "List" -> A2UIScrollerView()
-            "KRBlurView" -> BlurView()
-            "KRActivityIndicatorView" -> ActivityIndicatorView()
-            "KRHoverView" -> HoverView()
-            "KRPAGView" -> PAGView()
-            "KRAPNGView" -> APNGVView()
-            "KRCanvasView" -> CanvasView()
             // Custom component branch:
             //  - If the host app has registered `viewName` via
             //    `A2UISurfaceView.registerCustomRenderView(...)`, route it to
@@ -531,11 +520,6 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
             is A2UISliderView -> applySliderProps(view, props)
             is CheckBoxView -> applyCheckBoxProps(view, props)
             is DateTimeInputView -> applyDateTimeInputProps(view, props)
-            is BlurView -> applyBlurProps(view, props)
-            is HoverView -> applyHoverProps(view, props)
-            is ActivityIndicatorView -> applyActivityIndicatorProps(view, props)
-            is PAGView -> applyPAGProps(view, props)
-            is APNGVView -> applyAPNGProps(view, props)
             is ScrollerView<*, *> -> applyScrollerProps(view, props)
             else -> {
                 // For custom components (DivView fallback), forward unknown props
@@ -2196,88 +2180,6 @@ internal class A2UILegacyApplier(private val host: A2UIHost) {
                     "pause" -> playControl(AudioPlayControl.PAUSE)
                     "stop" -> playControl(AudioPlayControl.STOP)
                 }
-            }
-        }
-    }
-
-    /**
-     * Apply blur-specific properties to a BlurView.
-     */
-    private fun applyBlurProps(view: BlurView, props: Map<String, Any?>) {
-        view.attr {
-            props["blurRadius"]?.let { blurRadius(toFloat(it)) }
-        }
-    }
-
-    /**
-     * Apply hover-specific properties to a HoverView.
-     */
-    private fun applyHoverProps(view: HoverView, props: Map<String, Any?>) {
-        view.attr {
-            props["bringIndex"]?.let { "bringIndex" with toFloat(it).toInt() }
-            props["hoverMarginTop"]?.let { "hoverMarginTop" with toFloat(it) }
-        }
-    }
-
-    /**
-     * Apply activity-indicator-specific properties to an ActivityIndicatorView.
-     */
-    private fun applyActivityIndicatorProps(view: ActivityIndicatorView, props: Map<String, Any?>) {
-        view.attr {
-            props["isGrayStyle"]?.let {
-                val isGray = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> false
-                }
-                if (isGray) "isGrayStyle" with "1"
-            }
-        }
-    }
-
-    /**
-     * Apply PAG-specific properties to a PAGView.
-     */
-    private fun applyPAGProps(view: PAGView, props: Map<String, Any?>) {
-        view.attr {
-            props["src"]?.let { src(it.toString()) }
-            props["repeatCount"]?.let { repeatCount(toFloat(it).toInt()) }
-            props["scaleMode"]?.let {
-                when (it.toString().lowercase()) {
-                    "none" -> scaleModeNone()
-                    "stretch" -> scaleModeStretch()
-                    "letterbox" -> scaleModeLetterBox()
-                    "zoom" -> scaleModeZoom()
-                }
-            }
-            props["autoPlay"]?.let {
-                val auto = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> true
-                }
-                autoPlay(auto)
-            }
-        }
-    }
-
-    /**
-     * Apply APNG-specific properties to an APNGVView.
-     */
-    private fun applyAPNGProps(view: APNGVView, props: Map<String, Any?>) {
-        view.attr {
-            props["src"]?.let { src(it.toString()) }
-            props["repeatCount"]?.let { repeatCount(toFloat(it).toInt()) }
-            props["autoPlay"]?.let {
-                val auto = when (it) {
-                    is Boolean -> it
-                    is Number -> it.toInt() != 0
-                    is String -> it == "true" || it == "1"
-                    else -> true
-                }
-                autoPlay(auto)
             }
         }
     }

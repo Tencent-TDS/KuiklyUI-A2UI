@@ -1,6 +1,6 @@
 # A2UI 自定义组件使用指南
 
-> KuiklyUI-A2UI 仅支持 A2UI 1.0。所有消息使用 `"version": "1.0"`；自定义组件必须在对应 catalog 下精确注册，不因未知组件名自动启用。
+> KuiklyUI-A2UI 仅支持 A2UI 1.0。所有消息使用 `"version": "1.0"`；自定义组件必须在对应 catalog 下精确注册，不因未知组件名或 `KR*` 前缀自动启用。不接受 Kuikly 原生组件/属性直通或 renderer IR JSON；共享 DSL 自定义组件是精确注册的实现，不是新的 JSON 协议。
 
 ## 当前 1.0 接入：能力注册与精确实现
 

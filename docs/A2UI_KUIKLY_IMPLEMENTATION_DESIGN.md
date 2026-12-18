@@ -52,7 +52,7 @@ Kuikly A2UI 采用的 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v
 | **A2UI 协议标准组件（含 `styles` 扩展）** | AI 生成、跨平台标准协议 | `Text` / `Image` / `Button` / `Card` / `Column` / `Row` / `Tabs` / … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) |
 | **业务自定义组件（Custom View）** | WebView / 地图 / 图表等平台特有能力 | `A2UIWeb` / `A2UIChart` / `A2UIMap` | [`A2UICustomViewRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) + [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) |
 
-> **历史遗留说明**：`KuiklyComponentMapper.isKuiklyComponent(...)` 走"KR 前缀组件直通"的旧分支在代码中仍存在（`buildKuiklyProps` 路径），但对外不再作为一等对外扩展方式宣传——扩展新组件请统一走**自定义组件**通道（`A2UICustomViewRegistry` + 平台 View 注册），详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)。
+> **协议边界**：只接受显式 `version: "1.0"` 的 A2UI envelope。标准组件与 Kuikly 扩展按精确 `(catalogId, component)` 身份解析；不支持直接下发 Kuikly `KR*` 组件名、原生属性包或 renderer IR JSON。内部 `KR*` 渲染名称和 Kuikly Core 保持不变。业务扩展使用共享 DSL 的 `A2UIExtensionRegistry` 或平台 `registerCatalogRenderView` 精确注册，详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)。
 
 #### 1.4 KuiklyUI 提供了什么
 
@@ -152,7 +152,7 @@ flowchart LR
 | `styles` 展开 | 通过 `A2UIComponentMapper.expandStyles(...)` 把可选 `styles` 键映射为 Kuikly 原生 prop | [`A2UIComponentMapper.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) |
 | 组件 → 视图 | `A2UIApplier` 把消息直接翻译为 Kuikly DSL `addChild` / `attr {}` / `removeChild` | [`A2UIApplier.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIApplier.kt) |
 | 布局 | 完全复用 Kuikly FlexNode 引擎，A2UI 不做手动布局 | `A2UIPager` 走内容驱动 |
-| 文本测量 | 复用 RichTextView 内置 Shadow，无需手动 MeasureFunction | `KuiklyComponentMapper.SHADOW_COMPONENTS` |
+| 文本测量 | 复用 RichTextView 内置 Shadow，无需手动 MeasureFunction | Kuikly Core `RichTextView` / `A2UITextRenderer` |
 | 双向绑定 | TextField / CheckBox / Slider / ChoicePicker / DateTimeInput 走 `__xxxBindingPath` | `Applier.onXxxValueChanged` 回调链 |
 | 容器自适应高度 | WRAP_CONTENT：root FlexNode 算完高度后回报给 Native | `pageViewHeight = 10000` 哨兵 + `onContentHeightChanged` |
 | Kuikly 页嵌入 | 用 `A2UISurface { }` DSL 组件把 A2UI 子树挂到宿主 Pager 的 Flex 树 | [`embed/A2UISurface.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurface.kt) / [`A2UISurfaceDSLView.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) |
@@ -328,7 +328,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
    ```
 4. **Pass 4：屏蔽模板树** —— 对每个 `childListBindings`，把 templateId 及其后代 id 全部加入 `templateIds`，避免它们作为普通组件创建（仅在数据到来时实例化）
 5. **Pass 5：按拓扑顺序生成消息**——这是真正的核心：
-   - 普通组件：`buildKuiklyProps` (KR 前缀直通) 或 `buildProps`(1.0 语义映射) → 一条 `CREATE_COMPONENT`
+   - 普通组件：先解析精确 catalog 身份，再由 `computeProperties` / `computeScopedProperties` 执行 1.0 语义映射与 `styles` 展开 → 一条内部 `CREATE_COMPONENT`；该内部消息不是可直接下发的 JSON 协议
    - **TextField with checks**：自动扩展为 `Column(wrapper) → [TextField, Text(error)]`，error 文本初始隐藏（`height=0, opacity=0`），分配额外两个 tag
    - **ChoicePicker**：扩展为 `Row → chip[…]`，每个 chip 是 `KRView + KRRichTextView`，chip 上注入 `__choicePickerParentId` / `__choiceOptionValue` / `__choicePickerVariant`，点击事件由 `A2UIApplier` 注册一次
    - **Tabs**：扩展为 `Column → [HeaderRow → headers..., ContentWrapper0, ContentWrapper1, ...]`；非选中 wrapper `height=0`，选中 wrapper `flex=1`；headers 注入 `__tabsParentId` / `__tabIndex`
@@ -411,7 +411,7 @@ Video / AudioPlayer → KRView (placeholder)
 | `value` (CheckBox) | `checked` | 抽 `__checkBoxBindingPath` |
 | `value`/`min`/`max` (Slider) | 直接传 + 在 Applier 里 `[min,max]→[0,1]` 归一化 | |
 
-KR 前缀的 Kuikly 组件在代码中仍保留一条直通路径 [`KuiklyComponentMapper.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/KuiklyComponentMapper.kt)（组件名照原样、属性照原样、不注入语义默认值）——这是早期 A2UI 允许 JSON 里直接写 `{"component": "KRView", ...}` 时的实现痕迹。**新版本不再作为一等对外扩展方式宣传**，业务扩展请统一走"自定义组件"通道（`A2UICustomViewRegistry` + [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt)），详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)。
+上述 `KR*` 名称仅用于内部渲染映射，不接受在 A2UI JSON 中直接写原生组件名或照原样透传 Kuikly 属性。入站组件必须属于已解析的精确 catalog 身份；业务扩展通过共享 DSL `A2UIExtensionRegistry` 或平台 `registerCatalogRenderView` 注册，不能因名称带 `KR` 前缀而跳过注册或获得实现。详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)。
 
 ##### 5.3.6 `styles` 扩展的展开：`A2UIComponentMapper.expandStyles`
 
@@ -817,28 +817,23 @@ KuiklyUI-A2UI 工程没有重写 Kuikly 组件，而是直接复用：
 | 组件体系 | 命名 | 适配路径 | 属性 | 默认样式 |
 |---|---|---|---|---|
 | **A2UI 协议标准组件（含 `styles` 扩展）** | `Text` `Image` `Button` `Card` `Column` `Row` `Tabs` … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | 1.0 协议语义 + `KuiklyCommonStyles` / `KuiklyTextStyles` | 注入实现指南要求的默认值（margin/padding/border/...） |
-| **业务自定义组件** | 自定义 viewName（如 `A2UIWeb` / `A2UIChart`） | [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) + [`A2UICustomViewRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) | 全部走 Shadow 测量 + 原生 View | 由业务侧决定 |
+| **业务自定义组件** | catalog-qualified 语义名（如 `A2UIWeb` / `MyA2UIView` / `MyA2UIDSLView`） | `A2UIExtensionRegistry` 共享 DSL 实现，或 `registerCatalogRenderView` + [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) 原生实现 | 共享 DSL 使用自身 Flex 子树；原生实现使用测量/resize 通道 | 由业务侧决定 |
 
-判定逻辑主要发生在 `handleUpdateComponents` 的 Pass 5：
+判定逻辑主要发生在 `handleUpdateComponents` 的 Pass 5：先解析组件自身 `@catalogId` 或 surface 默认 `catalogId`，再查找该精确身份的共享 DSL/原生实现；标准组件仅在对应基础 catalog 中执行 1.0 语义映射与 `styles` 展开。
 
-```kotlin
-val viewName = A2UIComponentMapper.mapComponentName(componentType)
-val props    = buildProps(id, componentType, compMap, isKuiklyComponent = false)
-```
+内部 `resolveViewName` 选择渲染名称，属性计划通过 `computeProperties` / `computeScopedProperties` 或已注册扩展的 `computeExtensionProperties` 计算属性。未找到精确实现时不搜索其他 catalog 的同名组件，也不按 `KR*` 前缀创建原生视图。
 
-若某组件名在 `A2UICustomViewRegistry` 中已注册，则 Applier 会把它挂到 `A2UICustomComponentView`（详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)）。
-
-> **历史遗留说明**：`KuiklyComponentMapper.isKuiklyComponent(...)` 走"KR 前缀直通"的旧分支在代码中仍存在（`buildKuiklyProps` 路径），但对外不再作为一等扩展方式宣传——新业务扩展请统一走"自定义组件"通道。
+自定义组件通过精确注册映射到共享 DSL 视图或 `A2UICustomComponentView`，详见 [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md)。这些实现仍消费 A2UI 1.0 envelope，不提供独立的 Kuikly DSL JSON 或 renderer IR JSON 输入入口。
 
 #### 9.2 三大对外扩展
 
 | 扩展 | 注册表（KMP common） | 三端注册 API | 文档 |
 |---|---|---|---|
-| **自定义函数** | [`A2UICustomFunctionRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/function/A2UICustomFunction.kt) | 通过 `REGISTER_CUSTOM_FUNCTION` methodId 全局注册；宿主实现体走 `INVOKE_CUSTOM_FUNCTION` 回调 | [自定义函数指南](./A2UI_CUSTOM_FUNCTION_GUIDE.md) |
-| **自定义组件** | [`A2UICustomViewRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) | 通过 `REGISTER_CUSTOM_VIEW` methodId 全局注册 viewName；平台侧同时注册对应 View 工厂 | [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md) |
+| **自定义函数** | [`A2UICustomFunctionRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/function/A2UICustomFunction.kt) + 实例能力映射 | `registerCatalogFunctionImplementation` 精确绑定 catalog/name 与 handler；远端能力显式 `registerCatalogFunction` | [自定义函数指南](./A2UI_CUSTOM_FUNCTION_GUIDE.md) |
+| **自定义组件** | `A2UIExtensionRegistry` / [`A2UICustomViewRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) + 实例能力映射 | 共享 DSL `A2UIExtensionRegistry.register` 或平台 `registerCatalogRenderView` 精确绑定 catalog/name 与 creator/measurer | [自定义组件指南](./A2UI_CUSTOM_COMPONENT_GUIDE.md) |
 | **自定义 Icon 图片** | [`A2UIIconRegistry`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIIconRegistry.kt) | 通过 `REGISTER_ICON` methodId 注册 `name → uri`；一旦任意 icon 注册，所有 A2UI `Icon` 都自动切到 `KRImageView` 走 URI 查表 | [自定义 Icon 图片指南](./A2UI_CUSTOM_ICON_GUIDE.md) |
 
-三大扩展均为**全局注册、进程内跨实例生效**，注册状态由 KMP common 层的注册表统一维护。
+共享 DSL/原生实现可由 KMP 注册表复用，但每个 renderer 实例只解析自身能力映射中的精确 catalog 身份，不能因为存在全局同名 viewName/函数就获得该能力。Icon 维持原有 `name → uri` 注册，不构成新的协议组件。
 
 ---
 
@@ -894,7 +889,7 @@ KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可�
 | 协议 | [A2UIMessage.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/protocol/A2UIMessage.kt) / [A2UIMessageType.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/protocol/A2UIMessageType.kt) | 78 / 64 |
 | 解析 | [A2UIStreamParser.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/parser/A2UIStreamParser.kt) / [SimpleJsonParser.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/parser/SimpleJsonParser.kt) | 285 / 184 |
 | 适配（核心） | [A2UIProtocolAdapter.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt) | 6330 |
-| 组件映射 & styles 展开 | [A2UIComponentMapper.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) / [KuiklyComponentMapper.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/KuiklyComponentMapper.kt) | 1120 / — |
+| 组件映射 & styles 展开 | [A2UIComponentMapper.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | — |
 | 类型安全值 | [A2UIValue.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIValue.kt) | 71 |
 | Icon 注册表 | [A2UIIconRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIIconRegistry.kt) | — |
 | DSL 桥接 | [A2UIPager.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIPager.kt) / [A2UIApplier.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIApplier.kt) / [A2UIDSLBridge.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIDSLBridge.kt) | 376 / 1855 / 750 |

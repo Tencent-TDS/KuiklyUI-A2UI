@@ -38,7 +38,7 @@ Applier 不实现 `IMessageApplier`，也不是旧手动 FlexNode Dispatcher 的
 | `A2UIPropertyPipeline.kt` | 通用属性、实际视图类型分派、简单效果与 Scroller 属性、自定义属性透传、执行阶段协调 | 可变绑定表、文本/图片注册状态 |
 | `A2UITextRenderer.kt` | Text、Markdown spans、Row 宽度预算、隐藏/恢复、Column/Row 后置修正、frame/shadow 同步 | 控件绑定、native picker、图片尺寸 |
 | `A2UIControlRenderer.kt` | Input/TextArea/Slider/CheckBox/DateTime 呈现、CheckBox creator、DateTime 值更新 | 数据绑定表和业务模型写入 |
-| `A2UIMediaRenderer.kt` | Image/Video/Audio/PAG/APNG 属性、图片 resolution 注册和几何回填 | 所有事件的通用注册、播放宿主实现 |
+| `A2UIMediaRenderer.kt` | Image/Video/Audio 属性、图片 resolution 注册和几何回填 | 所有事件的通用注册、播放宿主实现 |
 | `A2UIEventBindings.kt` | 输入/Slider/CheckBox/DateTime 绑定、通用 click、Choice/Tab/Modal 专用事件、Modal 尺寸和 dismiss 接线 | 文本/图片算法、业务选择状态、Runtime 操作 |
 
 Modal 的首次尺寸处理仍与其事件注册 gate 同属 EventBindings，是保留旧兼容边界，不表示所有视觉属性都已完全与事件解耦。

@@ -312,16 +312,12 @@ class A2UIApplierReplayTest {
         execution.create(2, "Video", props = mapOf("src" to "video.mp4", "resizeMode" to "contain", "muted" to true))
         execution.update(2, mapOf("muted" to false))
         execution.create(3, "AudioPlayer", props = mapOf("src" to "audio.mp3", "playControl" to "pause"))
-        execution.create(4, "KRBlurView", props = mapOf("blurRadius" to 4, "blurStyle" to "dark"))
-        execution.create(5, "KRActivityIndicatorView", props = mapOf("color" to "#FF0000", "animating" to 1))
-        execution.create(6, "KRPAGView", props = mapOf("src" to "effect.pag", "repeatCount" to 2))
-        execution.create(7, "KRAPNGView", props = mapOf("src" to "effect.png", "repeatCount" to 2))
-        execution.create(8, "Image", props = mapOf("src" to "header.png", "__featureAutoSizeHeader" to true, "__featureAutoSizeMaxHeightDp" to 200))
-        execution.fire(8, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 300).put("imageHeight", 100))
-        assertEquals(125f, assertNotNull(execution.registry.getView(8)).flexNode.styleHeight)
+        execution.create(4, "Image", props = mapOf("src" to "header.png", "__featureAutoSizeHeader" to true, "__featureAutoSizeMaxHeightDp" to 200))
+        execution.fire(4, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 300).put("imageHeight", 100))
+        assertEquals(125f, assertNotNull(execution.registry.getView(4)).flexNode.styleHeight)
         execution.layout()
         assertTrue(recorder.trace.count { it == "layout" } >= 4)
-        execution.snapshot(1..8)
+        execution.snapshot(1..4)
     }
 
     @Test
