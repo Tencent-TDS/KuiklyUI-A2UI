@@ -338,6 +338,11 @@ internal object A2UICustomDSLDemo {
                 "components": [
                   {
                     "id": "root",
+                    "component": "Card",
+                    "child": "content"
+                  },
+                  {
+                    "id": "content",
                     "component": "Column",
                     "children": [
                       "help",

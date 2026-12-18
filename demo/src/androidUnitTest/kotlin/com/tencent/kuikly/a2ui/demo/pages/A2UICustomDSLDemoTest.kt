@@ -18,6 +18,12 @@ class A2UICustomDSLDemoTest {
         val definitions = assertNotNull(SimpleJsonParser.parse(initial.last()))
         val update = definitions["updateComponents"] as Map<*, *>
         val components = (update["components"] as List<*>).map { it as Map<*, *> }
+        val root = components.single { it["id"] == "root" }
+        assertEquals("Card", root["component"])
+        assertEquals("content", root["child"])
+        val content = components.single { it["id"] == root["child"] }
+        assertEquals("Column", content["component"])
+        assertTrue((content["children"] as List<*>).containsAll(listOf("editor", "mirror", "rows")))
         val rows = components.single { it["id"] == "rows" }
         assertEquals("List", rows["component"])
         assertEquals("vertical", rows["direction"])
