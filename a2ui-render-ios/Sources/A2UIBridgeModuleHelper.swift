@@ -16,6 +16,11 @@
 import UIKit
 import Foundation
 
+@objc private protocol A2UIPickerResultBridgeProtocol: NSObjectProtocol {
+    @objc(sendDslInstanceId:tag:isoString:)
+    func send(dslInstanceId: String, tag: Int32, isoString: String)
+}
+
 /// Swift helper backing `A2UIBridgeModule.m`.
 ///
 /// `A2UIBridgeModule.m` deliberately stays free of Swift / Kuikly-Swift
@@ -215,28 +220,25 @@ public final class A2UIBridgeModuleHelper: NSObject {
         tag: Int,
         isoString: String
     ) {
-        // Resolve the bridge class by name so we neither need an `@import`
-        // (the exported ObjC class name is pinned via @ObjCName on the
-        // Kotlin side) nor force the helper to compile against a specific
-        // KMP framework name (A2UICore vs A2UIDemo).
-        guard let bridgeCls = objc_lookUpClass("A2UIPickerResultBridge") as? NSObject.Type else {
-            NSLog("[A2UIBridgeModuleHelper] A2UIPickerResultBridge class not linked")
+        guard let bridgeTag = Int32(exactly: tag) else {
+            NSLog("[A2UIBridgeModuleHelper] showPicker: tag outside Kotlin Int range")
             return
         }
-        let sharedSel = NSSelectorFromString("shared")
-        guard bridgeCls.responds(to: sharedSel),
-              let shared = bridgeCls.perform(sharedSel)?.takeUnretainedValue() as? NSObject else {
-            return
-        }
-        let sendSel = NSSelectorFromString("sendDslInstanceId:tag:isoString:")
-        guard shared.responds(to: sendSel) else { return }
-        // Hop onto the Kuikly Context Queue so the KMP side touches
-        // `dslBridgeMap` under the invariant it was designed for.
+        let frameworkName = A2UISurfaceView.frameworkName
         A2UIRenderHelper.perform(onContextQueue: {
-            typealias Fn = @convention(c) (NSObject, Selector, NSString, Int, NSString) -> Void
-            let imp = shared.method(for: sendSel)
-            let fn = unsafeBitCast(imp, to: Fn.self)
-            fn(shared, sendSel, dslInstanceId as NSString, tag, isoString as NSString)
+            guard let bridge = A2UIFrameworkClassResolver.resolveSharedSingleton(
+                objCName: "A2UIPickerResultBridge",
+                frameworkName: frameworkName,
+                as: A2UIPickerResultBridgeProtocol.self
+            ) else {
+                NSLog("[A2UIBridgeModuleHelper] A2UIPickerResultBridge singleton not found in %@", frameworkName ?? "<unspecified>")
+                return
+            }
+            guard bridge.responds(to: #selector(A2UIPickerResultBridgeProtocol.send(dslInstanceId:tag:isoString:))) else {
+                NSLog("[A2UIBridgeModuleHelper] A2UIPickerResultBridge missing picker result selector")
+                return
+            }
+            bridge.send(dslInstanceId: dslInstanceId, tag: bridgeTag, isoString: isoString)
         })
     }
 
