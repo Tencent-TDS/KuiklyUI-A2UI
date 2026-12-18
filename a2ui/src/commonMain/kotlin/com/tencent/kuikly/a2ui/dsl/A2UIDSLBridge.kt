@@ -436,6 +436,12 @@ class A2UIDSLBridge(
         // Create stream parser
         streamParser = A2UIStreamParser(catalogs)
         protocolAdapter = streamParser?.protocolAdapter
+        protocolAdapter?.onProtocolError = { error ->
+            val message = "${error["code"]}: ${error["message"]}"
+            val callback = onError
+            if (callback != null) callback(message)
+            else println("[A2UI-DSL] Protocol error: $message")
+        }
 
         // Wire the protocol adapter's expression-time custom function invoker.
         // This calls back into the native (platform) layer via NativeBridge
@@ -457,7 +463,9 @@ class A2UIDSLBridge(
             }
 
             override fun onError(error: com.tencent.kuikly.a2ui.parser.A2UIParseError) {
-                println("[A2UI-DSL] Parse error: ${error.message}")
+                val callback = this@A2UIDSLBridge.onError
+                if (callback != null) callback(error.message)
+                else println("[A2UI-DSL] Parse error: ${error.message}")
             }
 
             override fun onStreamEnd() {

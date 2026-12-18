@@ -1,0 +1,101 @@
+# Kuikly A2UI Web SDK 方案与实施记录
+
+## 目标与边界
+
+将 Kuikly A2UI 的 Kotlin 公共实现编译到 JavaScript，配套 Kuikly Web renderer，供 React、Vue、原生 JavaScript 和 Kuikly Web 业务接入。四端共享协议、DataModel、表达式、组件投影和布局实现；浏览器字体、控件、测量仍需兼容性和视觉回归，不能承诺绝对像素一致。
+
+当前 `ka2ui-web` 使用 `@a2ui/react`、`@a2ui/web_core`，不是 Kuikly A2UI 同核。本阶段保留现有 React 渲染，不自动切换业务，不上传远端制品。
+
+参考工程：`/Users/etkm/git_kuikly/KuiklyUI1008`。其中 `core-render-web/base`、`core-render-web/h5` 和 `KuiklyView` 提供 Web 基础能力；`h5App`、`h5App-js` 是应用示例，不是可直接发布的 SDK。参考工程默认版本与 A2UI 默认 Kuikly 2.30.0 不同，必须核实链接兼容性并记录来源版本。
+
+## 推荐架构
+
+业务消息/SSE 解帧 → JS/TS SDK → Kotlin/JS A2UI 公共核心 → Kuikly DSL/Core → Kuikly Web renderer → DOM。
+
+- `a2ui` 增加 JS IR target 和 JS 平台 actual，继续作为 KMP 库发布。
+- `a2ui-render-web` 提供专用 Kuikly 页面，内部承载 `A2UISurfaceDSLView`，实现 Web `A2UIBridgeModule`、容器生命周期和事件回传。
+- npm 包 `@kuikly-a2ui/web` 为建议名称，发布前确认 scope 权限。稳定 JS facade 隔离 Kotlin 集合、Long 和内部桥接 ABI。
+- SDK 不接管业务路由，不内置某个服务器，不在 import 时挂载页面。鉴权、SSE framing、重试仍属于业务。
+- 核心、renderer、宿主从源码/KLib统一链接，不能拼接多个完整 webpack bundle。显式安装并校验 `callKotlinMethod`、`registerCallNative`，保护已有 Kuikly runtime，支持多实例和销毁。
+- 首版单 runtime 包；资源随 npm 包交付，CDN 为可选加速渠道。Compose/demo 不进入 SDK。
+
+## 产物与分发
+
+| 产物 | 用户 | 发布位置 |
+| --- | --- | --- |
+| 完整 npm SDK，含 JS、types、runtime、必要 CSS/assets、manifest、许可证 | 普通 Web 业务 | 企业 npm 制品仓优先；开源稳定后 npmjs |
+| a2ui JS variant 和 Web 适配 KMP 库 | Kuikly/Kotlin Web 业务 | 现有 Maven 仓 |
+| 带不可覆盖版本目录的 runtime/assets/manifest | 可选静态加载 | 企业 CDN/对象存储，支持业务自托管 |
+| Web 示例应用 | 接入验证 | 静态站点，非 SDK 依赖 |
+
+建议 npm 结构：`dist/index.js`、`dist/index.d.ts`、`dist/runtime/kuikly-a2ui-web.js`、必要 `dist/styles.css`、`dist/assets/`、`dist/manifest.json`、`LICENSE`、`THIRD_PARTY_LICENSES`。
+
+npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI、Kotlin、Kuikly、renderer 来源及已验收能力，不能把未实现能力标为支持。发布仓地址、凭据和 npm scope 待配置；发布动作必须独立于本地构建。
+
+## API 方向
+
+- mount/destroy、pause/resume、resize。
+- writeStream/finishStream、applyMessages、reset。
+- setTheme/setColorMode。
+- onAction/onError/onOpenUrl/onDataModelChanged/onContentHeightChanged。
+- 后续：RPC 入站/出站、Catalog/View/Function 注册、自定义测量和日期选择宿主接口。
+
+同步自定义函数不能以 Promise 替代同步返回。pagerId、embedded instanceId、协议 surfaceId 必须分别管理。reset 重建 bridge 后重新挂接 RPC；超时 tick、主题监听、ResizeObserver、DOM 实例须销毁清理。
+
+## 实施阶段与验收
+
+1. JS 编译：补 a2ui target/actual，解析 Core、Chart、coroutines 的 JS variant，保持三端构建不变。
+2. 最小闭环：真实 DOM 挂载，流式协议、基础组件、Action、重置、尺寸变化、多实例、销毁。
+3. 能力补齐：Module、自定义 View、Chart/Table/媒体、RPC、主题、资源和测量，维护兼容矩阵。
+4. 产物发布：可重现 npm 构建/pack，KMP Maven JS 发布，必要 CDN 上传。检查许可证、依赖图和重复 runtime。
+5. 业务切换：适配 ka2ui-web 消息/快照/revision/Action/RPC，使用 harness fixtures 做协议、交互和四端视觉回归。
+
+## 初始调研与本轮状态
+
+2026-12-18：方案已保存，开始第一阶段实施。
+
+已确认：a2ui 主线 Kotlin 2.1.21 缺 JS target，公共核心只有五个 expect 平台 API；Core 2.30.0 JS klib 已有本机缓存，Chart 元数据声明 JS variant，但 Chart JS/coroutines JS/Web renderer 缓存不完整。不能据此宣称已通过构建或全部能力可用。
+
+本地源码引用应只读参考 checkout，所有编译输出写入当前工程。若 renderer Maven 坐标/发布版本尚不可用，提供明确配置的源码开发构建路径，并在 manifest 标记来源；正式发布前必须锁定 upstream commit 与兼容 Core 版本。
+
+## 本轮实施结果（2026-12-18）
+
+### 已实现
+
+- `a2ui/build.2.1.21.gradle.kts` 增加 JS IR 库目标，`a2ui/src/jsMain` 补齐五项平台 actual。JS 主题任务支持取消；系统主题订阅暂由业务显式 setColorMode，不自动跟随 matchMedia。
+- `settings.web.gradle.kts` 提供独立 Web 构建入口；`a2ui-render-web/upstream/base,h5` 只读编译上游源码，所有输出留在本工程。
+- `a2ui-render-web` 统一链接 A2UI Core、Kuikly Core 和 Web renderer。专用页面承载公共 embedded Surface，注册 A2UIBridgeModule；显式安装 NativeBridge 和 H5 展平开关，拒绝覆盖其他 runtime。
+- 提供 mount、流消息、reset、主题、Action、内容高度、resize、暂停恢复、销毁和日期结果回传。同步宿主请求保留字符串协议，未实现请求报错。RPC仅提供出站观察，不宣称完整双向支持。
+- SDK DOM 根尺寸与 Core 同步，修复绝对布局子节点导致零高度裁剪的问题。公共 embedded bridge 的解析错误和协议校验错误接入原有 onError，避免静默丢弃。
+- `a2ui-render-web/npm` 提供 ESM 门面、TypeScript 类型、CSS、生产 runtime、manifest、许可证、锁定依赖、构建/pack/发布前校验、双实例示例和 Chromium 测试。
+
+### 实际产物
+
+- npm 包：`@kuikly-a2ui/web@1.0.0-alpha.1`。
+- 本地文件：`a2ui-render-web/npm/kuikly-a2ui-web-1.0.0-alpha.1.tgz`，约347 kB压缩、1.2 MB展开。runtime约1.10 MB，尚未做专项体积优化。
+- 目录：`a2ui-render-web/npm/dist/`，含 `index.js`、`index.d.ts`、`styles.css`、`runtime/kuikly-a2ui-web.js`、`manifest.json`、`licenses/`。本轮没有额外必需图片/字体资源，也没有交付 source map。
+- Maven核心JS：生成 `com.tencent.kuikly-a2ui-open:a2ui-js:1.0.0-2.1.21` 的 klib POM，未上传。
+- 实际Core：`com.tencent.kuikly-open:core-js:2.30.0-2.1.21`；Chart JS：`com.tencent.kuiklybase:KuiklyChart-js:1.4.3-2.1.21`；Kotlin：2.1.21。运行时依赖图校验只有一套 Core JS。
+- renderer源码基线commit：`80ea8e5335557fd6fea7fb0ae54325fd51984d74`。参考checkout本身存在未提交修改，manifest标记 `dirty: true`。因此是本地集成验证版本，不是可重现的正式发布基线。
+
+### 已验证
+
+- `:a2ui:compileKotlinJs`、`:a2ui-render-web:jsBrowserProductionWebpack`、npm完整构建成功。
+- 五项 Chromium 集成测试通过：双实例真实DOM/双实例Action、reset/resize/destroy、重复挂载与remount、错误协议回传、分块JSON/主题/自动resize/runtime隔离、下载失败重试（其中相关项合并为测试用例）。无 force click、无 mock renderer。
+- SSR安全导入测试1项通过；npm pack与版本/文件/SRI校验通过。
+- 核心JS Maven POM生成成功。源码renderer模式禁止Web适配库生成远端不可消费的Maven POM；正式Maven发布须配置真实上游坐标。
+- IDE检查未发现新增诊断；git diff空白检查通过。
+
+### 回归与剩余风险
+
+Android `:a2ui:testDebugUnitTest` 共366项，363通过、3失败：Table的两个replay测试布局高度断言不一致，以及Golden的249条快照背景色漂移。本轮未修改Table/主题默认值/Golden基线，也没有以接受新基线消除失败；未执行修改前对照构建，故不声称已经确认是既有失败。测试报告位于 `a2ui/build/reports/tests/testDebugUnitTest/index.html`。
+
+iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Table/媒体/自定义View、RPC入站与超时维护、资源解析、自动系统主题仍待后续实施和验收。`setColorMode` 当前沿用公共全局主题管理，影响同一runtime内全部实例。
+
+未替换 `ka2ui-web` 的React renderer，未上传npm/Maven/CDN，未提交Git。发布前需要确认企业npm地址/scope权限、锁定干净且兼容的renderer来源、补齐上述能力及回归。上游KuiklyUI许可证对增加动态代码加载/热更新能力有专项限制，交付保留原许可证，本阶段不提供业务代码热更新；正式分发仍需许可证审阅。
+
+### 本机后续使用
+
+在 `a2ui-render-web/npm` 执行 `npm ci`；以 `A2UI_WEB_RENDERER_DIR=/Users/etkm/git_kuikly/KuiklyUI1008 npm run build` 重建，`npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。
+
+普通Web业务从tgz安装后使用 `mount` 门面；真实制品仓发布另行执行且需显式registry与实验版确认。后续首先锁定renderer版本并定位Android回归，再扩展组件矩阵，最后切换ka2ui-web和做四端视觉验收。

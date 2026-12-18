@@ -1,0 +1,26 @@
+{
+  "name": "@kuikly-a2ui/web",
+  "version": "1.0.0-alpha.1",
+  "description": "Kuikly A2UI Kotlin/JS browser SDK (experimental)",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" },
+    "./styles.css": "./dist/styles.css",
+    "./manifest.json": "./dist/manifest.json"
+  },
+  "files": ["dist", "LICENSE", "THIRD_PARTY_LICENSES", "README.md"],
+  "sideEffects": ["**/*.css", "**/runtime/*.js"],
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/check-package.mjs",
+    "prepublishOnly": "node scripts/check-publish.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:browser": "playwright test",
+    "demo": "node scripts/serve.mjs"
+  },
+  "publishConfig": { "access": "restricted", "tag": "alpha" },
+  "devDependencies": { "@playwright/test": "1.56.1" }
+}
