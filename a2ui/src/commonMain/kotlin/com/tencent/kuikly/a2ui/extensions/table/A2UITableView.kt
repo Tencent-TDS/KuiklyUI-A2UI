@@ -202,7 +202,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
 
     private fun updateTextStyle(view: TextView, header: Boolean = false) {
         val resolver = A2UIRenderValues.theme(visualProps)
-        val style = resolver.typography(if (header) "table_header" else "body")
+        val style = resolver.typography(if (header) "table_header" else "table_cell")
         val props = visualProps
         view.attr {
             fontSize(A2UIRenderValues.toFloat(props["fontSize"] ?: style["fontSize"]))
@@ -239,8 +239,11 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
     }
 
     private fun acceptViewport(frame: Frame) {
-        if (frame.height.isFinite()) viewportHeight = frame.height.coerceAtLeast(0f)
-        if (frame.width.isFinite()) viewportWidth = frame.width.coerceAtLeast(0f)
+        val nextHeight = if (frame.height.isFinite()) frame.height.coerceAtLeast(0f) else viewportHeight
+        val nextWidth = if (frame.width.isFinite()) frame.width.coerceAtLeast(0f) else viewportWidth
+        if (nextHeight != viewportHeight || nextWidth != viewportWidth) restoreScroll = true
+        viewportHeight = nextHeight
+        viewportWidth = nextWidth
         val nextWidths = A2UITableData.widths(columns, viewportWidth, options.minColumnWidth)
         if (nextWidths != columnWidths) {
             columnWidths = nextWidths

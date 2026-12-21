@@ -166,11 +166,19 @@ class A2UITableProjectionTest {
         val adapter = A2UIProtocolAdapter()
         create(adapter)
         val created = components(adapter, listOf(table())).first { it.type == A2UIMessageType.CREATE_COMPONENT }
+        assertEquals(1, created.props?.get("touchEnable"))
+        assertFalse(created.props.orEmpty().containsKey("__a2uiHasAction"))
         assertNull(adapter.getDispatchActionForTag(created.tag))
-        components(adapter, listOf(table(mapOf("action" to mapOf("event" to mapOf("name" to "clicked"))))))
+        val clickable = components(adapter, listOf(table(mapOf("action" to mapOf("event" to mapOf("name" to "clicked")))))).first { it.type == A2UIMessageType.UPDATE_COMPONENT }
+        assertEquals(1, clickable.props?.get("touchEnable"))
+        assertFalse(clickable.props.orEmpty().containsKey("__a2uiHasAction"))
         assertNotNull(adapter.getDispatchActionForTag(created.tag))
-        components(adapter, listOf(table()))
+        val cancelled = components(adapter, listOf(table())).first { it.type == A2UIMessageType.UPDATE_COMPONENT }
+        assertEquals(1, cancelled.props?.get("touchEnable"))
+        assertFalse(cancelled.props.orEmpty().containsKey("__a2uiHasAction"))
         assertNull(adapter.getDispatchActionForTag(created.tag))
+        components(adapter, listOf(table(mapOf("action" to mapOf("event" to mapOf("name" to "beforeReset"))))))
+        assertNotNull(adapter.getDispatchActionForTag(created.tag))
         adapter.reset()
         assertNull(adapter.getDispatchActionForTag(created.tag))
     }

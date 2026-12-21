@@ -1280,9 +1280,9 @@ class A2UIApplierReplayTest {
                 fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 fun headerWidths(): List<Float> = (content().getSubviews()[0] as DivView).getSubviews().map { it.flexNode.layoutFrame.width }
                 fun dataRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
-                assertEquals(132f, table.flexNode.layoutFrame.height)
-                assertEquals(132f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
-                assertEquals(88f, body().flexNode.layoutFrame.height)
+                assertEquals(120f, table.flexNode.layoutFrame.height)
+                assertEquals(120f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
+                assertEquals(80f, body().flexNode.layoutFrame.height)
                 assertEquals(listOf(100f, 100f, 100f), headerWidths())
                 assertEquals(headerWidths(), dataRow().getSubviews().map { it.flexNode.layoutFrame.width })
                 fun alignments(view: DivView): List<Any?> = view.getSubviews().map { (it as DivView).getSubviews().single().getViewAttr().getProp("textAlign") }
@@ -1308,10 +1308,10 @@ class A2UIApplierReplayTest {
                 execution.update(1, mapOf("rows" to List(20) { listOf("Row $it", "$it") }))
                 execution.layout()
                 assertEquals(320f, table.flexNode.layoutFrame.height)
-                assertEquals(276f, body().flexNode.layoutFrame.height)
+                assertEquals(280f, body().flexNode.layoutFrame.height)
                 execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
                 execution.layout()
-                assertEquals(88f, table.flexNode.layoutFrame.height)
+                assertEquals(80f, table.flexNode.layoutFrame.height)
                 execution.update(1, mapOf("height" to 220))
                 execution.layout()
                 assertEquals(220f, table.flexNode.layoutFrame.height)
@@ -1339,6 +1339,88 @@ class A2UIApplierReplayTest {
     }
 
     @Test
+    fun builtinTableThemeOptionsAndFixedHeightKeepHeaderBodyAligned() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val surface = com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
+                execution.create(1, "A2UIBuiltinTable", props = mapOf("width" to 200,
+                    "columns" to listOf(mapOf("title" to "Name"), mapOf("title" to "Count", "type" to "number")),
+                    "rows" to listOf(listOf("A", "1"), listOf("B", "2")), "__theme" to surface))
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                fun content(): DivView = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                fun header(): DivView = content().getSubviews()[0] as DivView
+                fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                fun firstRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
+                fun firstText(row: DivView): com.tencent.kuikly.core.views.TextView = (row.getSubviews()[0] as DivView).getSubviews().single() as com.tencent.kuikly.core.views.TextView
+                fun assertGeometry(height: Float, headerHeight: Float, rowHeight: Float, width: Float) {
+                    assertEquals(height, table.flexNode.layoutFrame.height)
+                    assertEquals(height, content().flexNode.layoutFrame.height)
+                    assertEquals(headerHeight, header().flexNode.layoutFrame.height)
+                    assertEquals(0f, header().flexNode.layoutFrame.y)
+                    assertEquals(headerHeight, body().flexNode.layoutFrame.y)
+                    assertEquals((height - headerHeight).coerceAtLeast(0f), body().flexNode.layoutFrame.height)
+                    assertEquals(rowHeight, firstRow().flexNode.layoutFrame.height)
+                    assertEquals(listOf(width, width), header().getSubviews().map { it.flexNode.layoutFrame.width })
+                    assertEquals(header().getSubviews().map { it.flexNode.layoutFrame.width }, firstRow().getSubviews().map { it.flexNode.layoutFrame.width })
+                }
+                execution.layout()
+                assertGeometry(120f, 40f, 40f, 100f)
+                assertEquals(14f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                assertEquals(20f, firstText(firstRow()).getViewAttr().getProp("lineHeight"))
+                assertEquals(12f, firstText(header()).getViewAttr().getProp("fontSize"))
+                val horizontal = table.getSubviews().single()
+                val reusedRow = firstRow()
+                val reusedText = firstText(reusedRow)
+                surface.patch("""{"shape":{"table_row_height":52,"table_header_height":60,"table_cell_padding":10,"table_min_column_width":110,"table_max_height":180},"typography":{"table_cell":{"size":17,"line_height":22},"table_header":{"size":13,"line_height":19}}}""")
+                execution.update(1, mapOf("__theme" to surface))
+                execution.layout()
+                assertGeometry(164f, 60f, 52f, 110f)
+                assertTrue(horizontal === table.getSubviews().single())
+                assertTrue(reusedRow === firstRow())
+                assertTrue(reusedText === firstText(firstRow()))
+                assertEquals(17f, reusedText.getViewAttr().getProp("fontSize"))
+                assertEquals(22f, reusedText.getViewAttr().getProp("lineHeight"))
+                assertEquals(13f, firstText(header()).getViewAttr().getProp("fontSize"))
+                execution.update(1, mapOf("options" to mapOf("rowHeight" to 32, "headerHeight" to 36,
+                    "cellPadding" to 4, "minColumnWidth" to 80, "maxHeight" to 100)))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertTrue(reusedRow === firstRow())
+                execution.update(1, mapOf("rows" to List(10) { listOf("Row $it", "$it") }))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertEquals(320f, body().realContainerView().flexNode.layoutFrame.height)
+                surface.patch("""{"shape":{"table_row_height":60,"table_header_height":64},"typography":{"table_cell":{"size":19}}}""")
+                execution.update(1, mapOf("__theme" to surface, "fontSize" to 23, "lineHeight" to 28))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertEquals(23f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                assertEquals(28f, firstText(firstRow()).getViewAttr().getProp("lineHeight"))
+                execution.update(1, mapOf("options" to null, "fontSize" to null, "lineHeight" to null))
+                execution.layout()
+                assertGeometry(180f, 64f, 60f, 110f)
+                assertEquals(19f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                execution.update(1, mapOf("height" to 240))
+                execution.layout()
+                assertGeometry(240f, 64f, 60f, 110f)
+                execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
+                execution.layout()
+                assertGeometry(240f, 64f, 60f, 110f)
+                execution.update(1, mapOf("height" to null))
+                execution.layout()
+                assertGeometry(124f, 64f, 60f, 110f)
+                execution.update(1, mapOf("rows" to emptyList<Any?>()))
+                execution.layout()
+                assertEquals(124f, table.flexNode.layoutFrame.height)
+                val empty = body().realContainerView().getSubviews().single() as com.tencent.kuikly.core.views.TextView
+                assertEquals("暂无数据", empty.getViewAttr().getProp("text"))
+                assertEquals(19f, empty.getViewAttr().getProp("fontSize"))
+                execution.remove(1)
+            }
+        }
+    }
+
+    @Test
     fun builtinTableSharesColumnWidthsKeepsViewportAndReusesRows() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, recorder ->
@@ -1357,9 +1439,9 @@ class A2UIApplierReplayTest {
                 assertEquals(320f, horizontal.flexNode.layoutFrame.width)
                 assertEquals(220f, horizontal.flexNode.layoutFrame.height)
                 assertEquals(600f, content.flexNode.layoutFrame.width)
-                assertEquals(44f, header.flexNode.layoutFrame.height)
-                assertEquals(176f, body.flexNode.layoutFrame.height)
-                assertEquals(1320f, body.realContainerView().flexNode.layoutFrame.height)
+                assertEquals(40f, header.flexNode.layoutFrame.height)
+                assertEquals(180f, body.flexNode.layoutFrame.height)
+                assertEquals(1200f, body.realContainerView().flexNode.layoutFrame.height)
                 assertEquals(listOf(400f, 200f), header.getSubviews().map { it.flexNode.layoutFrame.width })
                 assertEquals(listOf(400f, 200f), firstRow.getSubviews().map { it.flexNode.layoutFrame.width })
                 execution.update(1, mapOf("rows" to rows.map { listOf("Updated", it[1]) }))
@@ -1369,7 +1451,7 @@ class A2UIApplierReplayTest {
                 assertEquals("Updated", text.getViewAttr().getProp("text"))
                 execution.update(1, mapOf("height" to 260))
                 execution.layout()
-                assertEquals(216f, body.flexNode.layoutFrame.height)
+                assertEquals(220f, body.flexNode.layoutFrame.height)
                 horizontal.onFireEvent("scroll", JSONObject().apply { put("offsetX", 180); put("offsetY", 0) })
                 body.onFireEvent("scroll", JSONObject().apply { put("offsetX", 0); put("offsetY", 120) })
                 val scrollStart = recorder.trace.size
@@ -1384,6 +1466,9 @@ class A2UIApplierReplayTest {
                 assertEquals(2, emptyContent.getSubviews().size)
                 val emptyBody = emptyContent.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 assertEquals(1, emptyBody.realContainerView().getSubviews().size)
+                horizontal.onFireEvent("scroll", JSONObject().apply { put("offsetX", 999); put("offsetY", 0) })
+                body.onFireEvent("scroll", JSONObject().apply { put("offsetX", 0); put("offsetY", 999) })
+                val rebuildStart = recorder.trace.size
                 execution.update(1, mapOf("columns" to columns, "rows" to rows, "options" to mapOf("fixedHeader" to false)))
                 execution.layout()
                 val unfixedContent = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
@@ -1391,6 +1476,23 @@ class A2UIApplierReplayTest {
                 val unfixedBody = unfixedContent.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 assertEquals(31, unfixedBody.realContainerView().getSubviews().size)
                 assertEquals(260f, unfixedBody.flexNode.layoutFrame.height)
+                val unfixedHeader = unfixedBody.realContainerView().getSubviews()[0] as DivView
+                val unfixedRow = unfixedBody.realContainerView().getSubviews()[1] as DivView
+                assertEquals(40f, unfixedHeader.flexNode.layoutFrame.height)
+                assertEquals(40f, unfixedRow.flexNode.layoutFrame.y)
+                assertEquals(1240f, unfixedBody.realContainerView().flexNode.layoutFrame.height)
+                val afterRebuild = recorder.trace.drop(rebuildStart)
+                assertTrue(afterRebuild.any { it.contains("|contentOffset|180.0 0.0 0") })
+                assertTrue(afterRebuild.any { it.contains("|contentOffset|0.0 0.0 0") })
+                assertTrue(afterRebuild.none { it.contains("|contentOffset|280.0 0.0 0") || it.contains("|contentOffset|0.0 999.0 0") })
+                val resizeStart = recorder.trace.size
+                execution.update(1, mapOf("width" to 500))
+                execution.layout()
+                assertTrue(unfixedBody === unfixedContent.getSubviews().single())
+                assertEquals(500f, (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).flexNode.layoutFrame.width)
+                assertEquals(listOf(400f, 200f), unfixedHeader.getSubviews().map { it.flexNode.layoutFrame.width })
+                assertEquals(unfixedHeader.getSubviews().map { it.flexNode.layoutFrame.width }, unfixedRow.getSubviews().map { it.flexNode.layoutFrame.width })
+                assertTrue(recorder.trace.drop(resizeStart).any { it.contains("|contentOffset|100.0 0.0 0") })
                 execution.remove(1)
                 assertEquals(null, execution.registry.getView(1))
             }
@@ -1421,11 +1523,14 @@ class A2UIApplierReplayTest {
                     return body.realContainerView().getSubviews()[index] as DivView
                 }
                 val before = adapter.getDataModelSnapshot()
+                assertEquals(1, table.getViewAttr().getProp("touchEnable"))
+                val reusedActionRow = row(0)
                 row(0).onFireEvent("click", JSONObject())
                 assertTrue(notifications.isEmpty())
                 assertTrue(actions.isEmpty())
                 bridge.writeStream(definition(true))
                 bridge.finishStream()
+                assertTrue(reusedActionRow === row(0))
                 row(1).onFireEvent("click", JSONObject())
                 assertTrue(notifications.isEmpty())
                 assertEquals(1, actions.size)
@@ -1434,10 +1539,16 @@ class A2UIApplierReplayTest {
                 assertEquals(listOf(listOf("A"), listOf("B")), context["rows"])
                 assertEquals(null, context["table"])
                 assertEquals(before, adapter.getDataModelSnapshot())
+                bridge.writeStream(definition(true).replace("tableClicked", "latestTableClicked"))
+                bridge.finishStream()
+                assertTrue(reusedActionRow === row(0))
                 row(0).onFireEvent("click", JSONObject())
                 assertEquals(2, actions.size)
+                val latestEvent = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actions.last())?.get("action") as Map<*, *>
+                assertEquals("latestTableClicked", latestEvent["name"])
                 bridge.writeStream(definition(false))
                 bridge.finishStream()
+                assertEquals(1, table.getViewAttr().getProp("touchEnable"))
                 row(0).onFireEvent("click", JSONObject())
                 assertEquals(2, actions.size)
                 bridge.writeStream(definition(true))

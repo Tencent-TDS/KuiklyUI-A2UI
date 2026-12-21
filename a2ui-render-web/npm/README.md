@@ -1,6 +1,6 @@
 # Kuikly A2UI Web SDK（实验版）
 
-此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接，不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.4`，已支持 A2UI 1.0 Basic Catalog 的标准 18 组件与公共核心双向 RPC；不代表自定义 Catalog、同步自定义表达式或四端视觉能力全部验收。
+此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接，不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.5`，支持 A2UI 1.0 Basic Catalog 标准 18 组件、Kuikly Catalog 的 `Chart/Table` 与公共核心双向 RPC；不代表完整 Kuikly schema、自定义 Catalog、同步自定义表达式或四端视觉能力全部验收。
 
 ## 本地构建
 
@@ -30,6 +30,14 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 `Video`/`AudioPlayer` 使用真实 HTML 媒体元素、可用原生控制与可见错误；更新源会停止旧播放，reset/destroy 释放资源。日期宿主沿用 `onHostRequest('showDateTimePicker', payload)`，请求带唯一 `token`；确认调用 `pickerResult(tag, value, token)`，取消调用 `cancelPicker(tag, token)`，返回 boolean 表示请求是否仍有效。相同 tag 的连续请求必须携带 token，reset/destroy 或取消后的结果不回写。宿主需自行关闭旧选择 UI，SDK 不提供额外 `onPickerRequest`/`onPickerCancel` 回调。业务 `ka2ui-web` 已提供原生 date/time/datetime-local 模态选择器，支持 min/max、取消和明确清空，不将合法时区/秒强改为 `:00Z`。
 
+### Kuikly Chart/Table
+
+`createSurface.catalogId` 使用 `kuikly_a2ui_catalog_v1_0.json`；混合 Catalog 组件以 `@catalogId` 指定合法归属。`Chart` 复用公共 `A2UIChartView` → `KuiklyChart` Kotlin/JS → 浏览器真实 canvas，支持 `pie/doughnut/line/area/bar/scatter/radar`，无需额外 ECharts 依赖。数据形状、绑定、options 和 Action 遵循工程 Catalog；图形命中触发通用 Action，不额外制造选择明细。
+
+`Table` 复用公共 Div/Text/Scroller，接收 columns 与二维字符串 rows；自动列宽、显式列宽、类型对齐、空单元格、固定表头及横纵滚动使用同一核心布局。未指定高度时随内容收缩，默认上限 320；默认行高和表头高均为 40，可用 options 或客户端主题覆盖。数据更新保留有效滚动位置，结构/尺寸变化限幅；reset/delete/destroy 释放视图。规范未提供排序、分页、编辑、冻结列，不宣称这些能力已支持。
+
+颜色由客户端主题管理；服务端 Chart 数据与 Table options 不携带主题颜色。实例 `setTheme` 与 runtime 共享 `setColorMode` 的作用域不同。新增专项以真实像素、图形命中与鼠标滚轮验收，而非仅 canvas 存在；完整 Catalog styles/函数/四端视觉仍按 `docs/web-sdk-plan.md` 的剩余门槛处理。
+
 ### 双向 RPC
 
 - `mount` 的 `rpcFunctions` 声明实例级函数元数据、调用权限和可选 JS 异步 `handler`；函数元数据进入公共核心 Catalog，JS handler 不注入全局注册表。
@@ -40,8 +48,10 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 ## 验证与打包
 
 - `npm test`：1项 SSR import 契约通过。
+- alpha.5 新增 Chart19项和Table11项，表头恢复前50项真实 Chromium 测试全部通过；含无Action横纵滚轮、绑定/取消Action、固定表头、更新/尺寸限幅与table_cell字体，不使用CSS注入、force点击或偏移赋值绕过。
+- 最新默认表头和行高均40，显式headerHeight44和客户端主题覆盖不变；已重建/打包/安装，公共JVM452项451过仅既有Golden失败，业务236单测/162浏览器组件通过。SDK省略options测试已精确更新40/40/120，但本轮50项Playwright重跑被旧输出清理门槛阻断，未把恢复前结果当作恢复后通过；详见既有方案。
 - `npx playwright install chromium`：首次安装测试浏览器。
-- `npm run test:browser`：20 项真实 Chromium 测试通过，覆盖可选 `@checks.message`、结构化校验消息优先与错误恢复，并保留完整卡片、JSON 编辑、切换、Action、双实例生命周期与双向 RPC；新增可控 WAV 音频和浏览器录制 WebM 的实际播放/解码、媒体源更新、错误反馈、reset/destroy 资源释放，以及日期 token 连续请求/取消/重置/销毁隔离。业务侧另用 harness 的 100 份正式组件语料及 37 项内容/交互测试验收 Basic18，不用 SDK 原测试数量冒充组件覆盖率。
+- `npm run test:browser`：alpha.4 的原 20 项真实 Chromium 测试通过，覆盖可选 `@checks.message`、结构化校验消息优先与错误恢复，并保留完整卡片、JSON 编辑、切换、Action、双实例生命周期与双向 RPC；新增可控 WAV 音频和浏览器录制 WebM 的实际播放/解码、媒体源更新、错误反馈、reset/destroy 资源释放，以及日期 token 连续请求/取消/重置/销毁隔离。业务侧另用 harness 的 100 份正式组件语料及 37 项内容/交互测试验收 Basic18，不用 SDK 原测试数量冒充组件覆盖率。
 - `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品和聊天消息。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
 - 直达某张卡片：`/?card=product-card`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
 - 语料读取自 `androidAppForTest/src/main/assets/v1_0/a2ui_examples`，不改canonical JSON；生成文件不进入npm发布包。远程图片可能受网络/CSP影响，页面有提示；URL操作和购买/登录只记录事件，不自动执行实际业务。

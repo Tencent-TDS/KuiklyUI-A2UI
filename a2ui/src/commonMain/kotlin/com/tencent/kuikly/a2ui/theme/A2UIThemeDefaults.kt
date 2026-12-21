@@ -155,7 +155,7 @@ object A2UIThemeDefaults {
     "table_header_height": 40,
     "table_max_height": 320,
     "table_min_column_width": 80,
-    "table_row_height": 44,
+    "table_row_height": 40,
     "tabs_header_padding_bottom": 0,
     "tabs_header_padding_horizontal": 10,
     "tabs_header_padding_top": 6,

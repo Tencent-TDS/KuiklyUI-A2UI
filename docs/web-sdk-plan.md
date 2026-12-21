@@ -204,3 +204,30 @@ SDK 当前本地制品为 `1.0.0-alpha.3`，包含 alpha.2 的 React 卸载后�
 - Web：保留标准 18 项及双向 RPC，最终本地 alpha.4 重新构建/安装并回归；SDK 20 项浏览器、1 项 SSR，业务 typecheck/226 项单测/155 项浏览器及5 项生产子路径通过，普通根路径 dist 恢复。未上传 npm/Maven/CDN、未提交 Git。
 
 后续发布门槛：补齐 OHOS Chart/toolchain、iOS Native test 正式链接配置，运行三端同语料视觉与交互（Tabs/Choice/Modal/Slider/DateTime/Input binding/template）对照；不能把“无新增 JVM 失败”和“Web 18 项放行”等同于三端设备全部无影响。
+
+## Kuikly Chart/Table 接入（2026-12-21）
+
+### 实施与制品
+
+- `alpha.5` 复用公共 Chart → KuiklyChart Kotlin/JS → 真实 canvas，支持 pie/doughnut/line/area/bar/scatter/radar；Table 复用 Div/Text/Scroller，不新增 ECharts 或独立 HTML Table。
+- 业务按两种 Profile 和有效 Catalog 身份放行，合法组件 `@catalogId` 可混用；未知 Catalog、Basic 身份的 Chart/Table、同步 `getGreeting` 与扩展编辑保持门禁。新会话按当前 renderer 偏好请求 Basic 或 Kuikly20，切换不重建 Controller、不篡改已有会话能力。React 不支持 Kuikly Catalog，失败只显示明确提示与切换/重试，不伪装回退成功。
+- Table 最小修复：默认 touchEnable=1，让无 Action 表格仍能横纵滚动，业务 Action 继续按真实 binding 过滤；视口变更时恢复并夹紧 offset，修复显式列总宽恒定时漏限幅；正文与空态采用已有 table_cell 字体主题；按最新要求默认表头与行高均40，Catalog 默认与主题示例/文档同步。Catalog 仅修描述为内容驱动、默认上限320，不增加排序/分页/编辑等能力。
+- Android/iOS/OHOS/Web 共用 Table 默认表头恢复40：两行短表总高120，单行/空表80；默认长表总高320、固定表头 body 高280。隐藏表头、显式 headerHeight 和主题覆盖不变；滚动/限幅和 table_cell 字体修复不回退。builtin action marker 保持原字段缺席；新增测试曾错误假定 false/true，已按明确投影边界纠正为严格 absence，真实无/有/取消 Action 和 reset 前活跃绑定清理的强断言全部保留，未改公共 adapter 或 Golden。
+- 已完成最终 SDK build/prepack/pack 并安装业务；runtime/manifest 逐字一致，外网 Core/renderer 同为2.30.0-2.1.21，SRI 校验通过。当前本地 tgz 为 `a2ui-render-web/npm/kuikly-a2ui-web-1.0.0-alpha.5.tgz`，未上传 npm/Maven/CDN、未提交 Git。
+
+### 已验证与剩余阻碍
+
+- Chart 19 项在 alpha.5 真实 Chromium 通过：七种彩色像素/图形、绑定更新/清空恢复、实际鼠标各一次 Action 和空白不命中、类型/主题/尺寸与双实例、动画真实帧及 clear/reset/destroy 计时器归零。
+- 用户手动清理指定五个生成目录后，最终 SDK 原20+Chart19+Table11共50项真实 Chromium 全部通过。Table 含真实横纵滚轮、固定/滚动/隐藏表头、列宽/对齐、更新保留与限幅、空态、真实点击、绑定/取消 Action、reset/destroy 与主题；无 Action 横纵滚轮两项已在最终runtime正式通过，未注入CSS、force点击或偏移赋值。
+- 最终业务 typecheck、236 项单测、162 项真实浏览器组件测试再次通过；扩展 fixture 通过服务官方 Catalog schema 与实际解析，组件ID符合 UAX #31。重新打包安装后8项生产子路径测试全部通过。原业务端到端本轮10项9过1失败，模板副本已通过；服务 RPC 注册仍报请求过于频繁，未改服务限流或弱化断言。独立复核被再次累积的输出清理门槛阻断，保留失败trace，不宣称该套件全部通过。
+- 最终公共 JVM452项451过，仅既有 Golden 失败，原两项 Table 失败已修复；Android renderer 和 iOS 真机/模拟器公共核心编译通过，不代表设备验收。OHOS Chart variant、iOS Native test 链接等阻碍仍保留。
+- 已重新pack/install且runtime/manifest逐字一致、SSR/prepack/SRI校验通过；已执行普通 `npm run build` 并核查 `dist/index.html` 为 `/assets/` 根路径，不再是 `/kuikly-test/` 产物。未绕过安全门槛，未提交Git或上传npm/Maven/CDN。
+
+### 默认表头与行高均40（最新要求）
+
+- 恢复内建 table_header_height 和 table_row_height 为40；table_cell字体、无Action滚动、offset限幅与生命周期修复保持；options与主题的显式覆盖不变。SDK Catalog、harness规范源/物化Catalog、主题资料和设计示例同步40。
+- 默认两行短表120、单行/空表80，长表默认上限320且固定表头body280；公共测试精确调整默认几何，显式headerHeight44的SDK用例保留，数据行不指定时仍40。其24行正文960、默认maxHeight下最大offset684，12行缩短后offset204。
+- 本轮公共JVM452项451过仅既有Golden，所有Table回放/默认与主题测试通过；SDK重建、SSR/prepack/打包安装和根路径产物验证使用最新40/40默认；业务typecheck、236单测、162真实浏览器组件再次全部通过。
+- 本轮SDK50项Playwright重跑被既有test-results的累计清理门槛阻断，未绕过；上文50项与8项生产子路径通过属于表头恢复前，不能代替恢复后的专项复验。
+
+上述接入不等于完整 `kuikly_a2ui_catalog_v1_0.json` 所有函数、属性、styles、资源和四端视觉的穷举验收。后续仍需处理原业务服务RPC限流失败与既有Golden，补充完整Catalog及三端设备验收。

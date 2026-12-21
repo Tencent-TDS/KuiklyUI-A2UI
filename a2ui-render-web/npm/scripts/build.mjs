@@ -40,10 +40,11 @@ writeFileSync(resolve(dist, 'manifest.json'), JSON.stringify({
   ...info,
   runtime: { path: 'runtime/kuikly-a2ui-web.js', bytes: bytes.length, integrity: `sha384-${createHash('sha384').update(bytes).digest('base64')}` },
   capabilities: {
-    implementation: ['embeddedSurface', 'stream', 'action', 'reset', 'resize', 'theme', 'rpcBidirectional', 'rpcTimeout', 'rpcCancellation', 'basicCatalog18', 'audio', 'video', 'dateTimePicker', 'svgIcons'],
+    implementation: ['embeddedSurface', 'stream', 'action', 'reset', 'resize', 'theme', 'rpcBidirectional', 'rpcTimeout', 'rpcCancellation', 'basicCatalog18', 'chart', 'table', 'audio', 'video', 'dateTimePicker', 'svgIcons'],
     basicCatalogComponents: ['Text', 'Image', 'Icon', 'Video', 'AudioPlayer', 'Row', 'Column', 'List', 'Card', 'Tabs', 'Modal', 'Divider', 'Button', 'TextField', 'CheckBox', 'ChoicePicker', 'Slider', 'DateTimeInput'],
-    acceptance: 'See docs/web-sdk-plan.md',
-    pending: ['customViews', 'assetsResolver', 'fourPlatformVisualParity'],
+    kuiklyCatalog: { id: 'kuikly_a2ui_catalog_v1_0.json', additionalComponents: ['Chart', 'Table'], chartTypes: ['pie', 'doughnut', 'line', 'area', 'bar', 'scatter', 'radar'] },
+    acceptance: 'See docs/web-sdk-plan.md; catalog declaration is not exhaustive schema acceptance',
+    pending: ['fullKuiklyCatalogAcceptance', 'customViews', 'assetsResolver', 'fourPlatformVisualParity'],
   },
 }, null, 2) + '\n');
 if (!existsSync(resolve(dist, 'index.js'))) throw new Error('Missing SDK entry');

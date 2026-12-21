@@ -29,7 +29,7 @@ Table 是 SDK 自动安装的共享 Kotlin 扩展，加入现有 `kuikly_a2ui_ca
 
 位置就是列顺序，不使用 `key` 或 `field`。AI 不必生成 width、align、type 或行高；数字/布尔列可只补充 type，让本地自动对齐。
 
-options 均可选：showHeader=true、fixedHeader=true、rowHeight=44、headerHeight=44、cellPadding=8、bordered=true、striped=false、emptyText=暂无数据、emptyCellText=—；保留 headerBackgroundColor、stripeColor 两个 #RRGGBB/#AARRGGBB 颜色。minColumnWidth 默认80，范围24..2000；maxHeight 默认320，范围24..10000。行高/表头高范围24..200，padding范围0..32；垂直 padding 进一步限制以保留文本空间。selectionMode 和 selectedRowColor 仍不支持。
+options 均可选：showHeader=true、fixedHeader=true、rowHeight=40、headerHeight=40、cellPadding=8、bordered=true、striped=false、emptyText=暂无数据、emptyCellText=—；保留 headerBackgroundColor、stripeColor 两个 #RRGGBB/#AARRGGBB 颜色。minColumnWidth 默认80，范围24..2000；maxHeight 默认320，范围24..10000。行高/表头高范围24..200，padding范围0..32；垂直 padding 进一步限制以保留文本空间。selectionMode 和 selectedRowColor 仍不支持。
 
 `rows` 例如 `[["苹果", "12", "有货"], ["香蕉", "0", "缺货"]]`。合法空字符串、`"0"`、`"false"` 原样展示；不自动转换数字或布尔值。缺少单元格用 emptyCellText 填充，超出列数的单元格忽略。严格 schema 拒绝对象行和非字符串单元格；SDK 对无效行跳过，对无效单元格用占位文字兜底，不执行其中的表达式。文本单行截断，不根据最长文本扫描列宽。保留整个 columns/rows 的顶层绑定。
 
@@ -41,7 +41,7 @@ options 均可选：showHeader=true、fixedHeader=true、rowHeight=44、headerHe
 2. 以 Table 实际布局可用宽度作为父宽 P（已由父容器处理其 padding，Table 可通过 styles.width 缩窄），列数为 N。未指定 width 的基础列宽为 max(P/N, minColumnWidth)，默认最小80；指定 width 的列使用显式值作为基础宽。最小宽度只约束自动列，显式 width=60 仍合法。
 3. 基础列宽总和 S 小于 P 时，全列各加 (P-S)/N，包含显式宽度列；S 大于等于 P 时不缩小，超宽横向滚动。全部列共享同一计算结果，余量不是只补到最后一列，也不是在表末留白。0列显示空态，不做除法。父宽变化重新计算，尽量复用现有行。
 4. 未指定 align 时按 type 决定整列对齐：text=start（左）、number=end（右）、boolean=center（中）；显式 align 覆盖类型默认值。所有单元格仍是字符串。
-5. 未指定行高/表头高时均为44。内容总高 C=可见表头高度+行数×行高；空数据或无列时表体保留一个行高的空提示。默认 Table 高度=min(C, maxHeight)，maxHeight 默认320，包含表头；短表后续组件紧随内容，不预留320空白。
+5. 未指定行高或表头高时均为40。内容总高 C=可见表头高度+行数×行高；空数据或无列时表体保留一个行高的空提示。默认 Table 高度=min(C, maxHeight)，maxHeight 默认320，包含表头；短表后续组件紧随内容，不预留320空白。
 6. 超过上限时只有表体纵向滚动；fixedHeader=false 时表头也在滚动内容中，但总高度上限相同。showHeader=false 时不计表头高度。
 7. 显式 styles.height 保留固定高度模式（可超过 maxHeight）；移除该字段的完整组件快照恢复自动模式。内部 height=null 表示自动模式，不要求 AI 在协议中生成 null。局部只更新宽度/数据不取消此前固定高度。
 8. 行/配置/尺寸变化后滚动偏移按新内容范围限幅，避免长表变短或窄容器变宽后保留越界偏移。长文本依然单行截断，不扫描全文自动测量列宽。
@@ -87,10 +87,10 @@ surface 使用 Kuikly catalog 时无需业务注册；官方 catalog 下需组�
 
 | 示例 | 输入 | 预期 |
 |---|---|---|
-| 短表 | 3列无width/align；2行；数字/布尔列只指定type | 300父宽时每列100，总高132；表头及数据左/右/中对齐 |
-| 窄表 | styles.width=180；3列均无width；1行 | 每列80，总宽240横向滚动，总高88 |
-| 显式宽度不足 | styles.width=240；2列基础width为60和100；1行 | 余量80每列加40，最终100和140，整表总高88 |
-| 长表 | 4列自适应；24行绑定数据 | 默认总高320，固定表头44，表体276滚动；清空自动缩到88 |
+| 短表 | 3列无width/align；2行；数字/布尔列只指定type | 300父宽时每列100，总高120；表头及数据左/右/中对齐 |
+| 窄表 | styles.width=180；3列均无width；1行 | 每列80，总宽240横向滚动，总高80 |
+| 显式宽度不足 | styles.width=240；2列基础width为60和100；1行 | 余量80每列加40，最终100和140，整表总高80 |
+| 长表 | 4列自适应；24行绑定数据 | 默认总高320，固定表头40，表体280滚动；清空自动缩到80 |
 
 真实 Core 回归在 Pager 根宿主和嵌入宿主各执行一次，并覆盖父宽300→180→450、自动/指定混合宽度、自定义 minColumnWidth/maxHeight、固定/自动高度切换及短表后续兄弟位置。
 
