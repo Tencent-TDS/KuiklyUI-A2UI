@@ -1,4 +1,3 @@
-import java.io.ByteArrayOutputStream
 import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 
 plugins {
@@ -6,6 +5,8 @@ plugins {
     id("maven-publish")
     signing
 }
+
+KuiklyWebDep.validateConfiguration(project)
 
 group = MavenConfig.a2uiGroup(project)
 version = A2uiVersion.getArtifactVersion(project)
@@ -35,13 +36,8 @@ kotlin {
             languageSettings.optIn("kotlin.js.ExperimentalJsExport")
             dependencies {
                 api(project(":a2ui"))
-                val sourceRenderer = findProject(":web-render-h5")
-                if (sourceRenderer != null) {
-                    implementation(sourceRenderer)
-                } else {
-                    val coordinate = providers.gradleProperty("a2ui.web.rendererCoordinate").orNull
-                        ?: error("Configure a2ui.web.rendererDir or a verified a2ui.web.rendererCoordinate; see docs/web-sdk-plan.md")
-                    implementation(coordinate)
+                implementation(KuiklyWebDep.renderer(project)) {
+                    version { strictly(KuiklyWebDep.version(project)) }
                 }
             }
         }
@@ -57,42 +53,32 @@ tasks.register("writeWebBuildInfo") {
         val modules = configurations.getByName("jsRuntimeClasspath").incoming.resolutionResult.allComponents
             .mapNotNull { it.id as? org.gradle.api.artifacts.component.ModuleComponentIdentifier }
         val cores = modules.filter { it.module == "core-js" }.map { "${it.group}:${it.module}:${it.version}" }.distinct()
-        require(cores.size == 1) { "Expected exactly one Kuikly Core JS dependency, got $cores" }
-        val checkout = project.extra.properties["a2uiWebRendererDir"] as? File
-        fun git(vararg args: String): String? {
-            if (checkout == null) return null
-            val output = ByteArrayOutputStream()
-            val result = exec {
-                commandLine("git", "-C", checkout.absolutePath, *args)
-                standardOutput = output
-                errorOutput = ByteArrayOutputStream()
-                isIgnoreExitValue = true
+        val expectedVersion = KuiklyWebDep.version(project)
+        require(cores == listOf("${MavenConfig.GROUP}:core-js:$expectedVersion")) {
+            "Expected the configured open Core JS release $expectedVersion, got $cores"
+        }
+        val renderers = modules.filter { it.group == KuiklyWebDep.GROUP }
+        for (module in listOf("h5-js", "base-js")) {
+            require(renderers.any { it.module == module && it.version == expectedVersion }) {
+                "Missing configured open Web renderer $module:$expectedVersion"
             }
-            return output.toString().trim().takeIf { result.exitValue == 0 }
         }
         val info = mapOf(
             "a2uiVersion" to A2uiVersion.getSemantic(project),
             "kotlinVersion" to Version.getKotlinVersion(),
             "coreCoordinate" to cores.single(),
+            "mavenChannel" to MavenChannel.OPEN,
             "renderer" to mapOf(
-                "mode" to if (checkout != null) "source" else "maven",
-                "revision" to git("rev-parse", "HEAD"),
-                "dirty" to git("status", "--porcelain")?.isNotEmpty(),
-                "coordinate" to providers.gradleProperty("a2ui.web.rendererCoordinate").orNull,
+                "mode" to "maven",
+                "coordinate" to KuiklyWebDep.renderer(project),
+                "repository" to KuiklyWebDep.REPOSITORY,
+                "dependencies" to renderers.map { "${it.group}:${it.module}:${it.version}" }.sorted(),
             ),
             "dependencies" to modules.map { "${it.group}:${it.module}:${it.version}" }.sorted(),
         )
         val target = layout.buildDirectory.file("web-sdk/build-info.json").get().asFile
         target.parentFile.mkdirs()
         target.writeText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(info)))
-    }
-}
-
-tasks.withType<org.gradle.api.publish.maven.tasks.GenerateMavenPom>().configureEach {
-    doFirst {
-        require(findProject(":web-render-h5") == null) {
-            "Source renderer mode is for npm/local development only; configure a verified Maven renderer coordinate before publishing the KMP SDK"
-        }
     }
 }
 

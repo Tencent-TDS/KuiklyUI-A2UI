@@ -12,7 +12,7 @@ buildscript {
         gradlePluginPortal()
         google()
         mavenCentral()
-        mavenLocal()
+        if (rootProject.name != "KuiklyA2UIWeb") mavenLocal()
         maven {
             url = uri("https://mirrors.tencent.com/repository/maven-tencent/")
         }
@@ -39,11 +39,12 @@ subprojects {
 }
 
 allprojects {
+    if (rootProject.name == "KuiklyA2UIWeb") KuiklyWebDep.configureDependencies(project)
     MavenRepositories.configureDependencies(project)
     repositories {
         google()
         mavenCentral()
-        mavenLocal()
+        if (rootProject.name != "KuiklyA2UIWeb") mavenLocal()
         maven {
             url = uri("https://mirrors.tencent.com/repository/maven/kuikly-open/")
             content { includeGroup("com.tencent.kuiklybase") }

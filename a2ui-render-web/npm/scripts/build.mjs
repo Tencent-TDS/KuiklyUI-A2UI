@@ -11,10 +11,10 @@ if (process.platform === 'darwin') {
   const java = spawnSync('/usr/libexec/java_home', ['-v', '17'], { encoding: 'utf8' });
   if (java.status === 0) env.JAVA_HOME = java.stdout.trim();
 }
-const args = ['-c', 'settings.web.gradle.kts', ':a2ui-render-web:writeWebBuildInfo', '-Pkotlin.js.webpack.major.version=5', '--console=plain', '--no-daemon'];
-if (env.A2UI_WEB_RENDERER_DIR) args.push(`-Pa2ui.web.rendererDir=${env.A2UI_WEB_RENDERER_DIR}`);
-if (env.A2UI_WEB_RENDERER_COORDINATE) args.push(`-Pa2ui.web.rendererCoordinate=${env.A2UI_WEB_RENDERER_COORDINATE}`);
-if (!env.A2UI_WEB_RENDERER_DIR && !env.A2UI_WEB_RENDERER_COORDINATE) throw new Error('Set A2UI_WEB_RENDERER_DIR or a verified A2UI_WEB_RENDERER_COORDINATE');
+if (env.A2UI_WEB_RENDERER_DIR || env.A2UI_WEB_RENDERER_COORDINATE) {
+  throw new Error('Remove A2UI_WEB_RENDERER_DIR/A2UI_WEB_RENDERER_COORDINATE; Web SDK uses the configured open Kuikly Maven release');
+}
+const args = ['-c', 'settings.web.gradle.kts', ':a2ui-render-web:writeWebBuildInfo', '-Pkuikly.maven.channel=open', '-Pkuikly.useSource=false', '-Pkotlin.js.webpack.major.version=5', '--console=plain', '--no-daemon'];
 const result = spawnSync(process.platform === 'win32' ? 'gradlew.bat' : './gradlew', args, { cwd: root, env, stdio: 'inherit', shell: process.platform === 'win32' });
 if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
@@ -29,14 +29,7 @@ const pkg = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8'));
 const bytes = readFileSync(runtime);
 const licenses = resolve(dist, 'licenses');
 mkdirSync(licenses, { recursive: true });
-if (env.A2UI_WEB_RENDERER_DIR) {
-  copyFileSync(resolve(env.A2UI_WEB_RENDERER_DIR, 'LICENSE'), resolve(licenses, 'KuiklyUI-LICENSE'));
-  const notice = resolve(env.A2UI_WEB_RENDERER_DIR, 'NOTICE');
-  if (existsSync(notice)) copyFileSync(notice, resolve(licenses, 'KuiklyUI-NOTICE'));
-} else {
-  if (!env.A2UI_WEB_RENDERER_LICENSE) throw new Error('Maven renderer mode requires A2UI_WEB_RENDERER_LICENSE pointing to the matching license');
-  copyFileSync(env.A2UI_WEB_RENDERER_LICENSE, resolve(licenses, 'KuiklyUI-LICENSE'));
-}
+copyFileSync(env.A2UI_WEB_RENDERER_LICENSE ?? resolve(root, 'LICENSE'), resolve(licenses, 'KuiklyUI-LICENSE'));
 const emittedLicense = runtime + '.LICENSE.txt';
 if (existsSync(emittedLicense)) copyFileSync(emittedLicense, resolve(licenses, 'runtime-LICENSE.txt'));
 writeFileSync(resolve(dist, 'manifest.json'), JSON.stringify({

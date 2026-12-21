@@ -6,7 +6,21 @@
 
 当前 `ka2ui-web` 使用 `@a2ui/react`、`@a2ui/web_core`，不是 Kuikly A2UI 同核。本阶段保留现有 React 渲染，不自动切换业务，不上传远端制品。
 
-参考工程：`/Users/etkm/git_kuikly/KuiklyUI1008`。其中 `core-render-web/base`、`core-render-web/h5` 和 `KuiklyView` 提供 Web 基础能力；`h5App`、`h5App-js` 是应用示例，不是可直接发布的 SDK。参考工程默认版本与 A2UI 默认 Kuikly 2.30.0 不同，必须核实链接兼容性并记录来源版本。
+参考工程：`/Users/etkm/git_kuikly/KuiklyUI1008`，仅供分析接口和实现，不参与实际编译、打包或许可证读取。无需锁定/提交/清理参考目录的代码。`h5App`、`h5App-js` 是应用示例，不是 SDK。
+
+## 当前依赖方案（2026-12-21修正）
+
+本节取代12月18日记录中的源码构建和commit锁定建议。当前只考虑外网Web产物，移动端原有内外网配置不变。
+
+- Core：`com.tencent.kuikly-open:core:2.30.0-2.1.21`。
+- Web renderer：`com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21`；Gradle解析h5-js，传递依赖同版本base-js。
+- Core与renderer使用同一个 `KuiklyDep.kuiklyCoordinateVersion` 配置来源，默认 `2.30.0-2.1.21`。不单独配置renderer版本，禁止动态版本/SNAPSHOT/不同Kotlin ABI，并检查实际解析图中版本漂移。
+- 下载仓：`https://mirrors.tencent.com/repository/maven-tencent/`。已直接核实h5/base POM、h5 JS variant和h5-js对base-js依赖。Maven Central该renderer目录目前仅列到2.4.0，不能仅依赖Central获取目标版本。
+- 独立Web构建禁用mavenLocal，Core/renderer仅从上述外网release仓解析。npm入口明确使用open与artifact模式，Web模块拒绝internal或源码模式，不生成内网Web产物。
+- 移除upstream源码包装和settings引用，废弃 `A2UI_WEB_RENDERER_DIR`、`A2UI_WEB_RENDERER_COORDINATE` 及对应Gradle属性。残留配置明确报错，不回退到参考源码。
+- manifest记录外网channel、实际Core/renderer坐标、来源仓和传递依赖，不再记录参考Git commit/dirty。npm pack校验这些信息，拒绝旧源码产物。
+
+“锁定来源”在本工程中指确定的外网仓库、配置的固定release版本与实际依赖图，不是锁定本机参考checkout。
 
 ## 推荐架构
 
@@ -56,9 +70,11 @@ npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI�
 
 已确认：a2ui 主线 Kotlin 2.1.21 缺 JS target，公共核心只有五个 expect 平台 API；Core 2.30.0 JS klib 已有本机缓存，Chart 元数据声明 JS variant，但 Chart JS/coroutines JS/Web renderer 缓存不完整。不能据此宣称已通过构建或全部能力可用。
 
-本地源码引用应只读参考 checkout，所有编译输出写入当前工程。若 renderer Maven 坐标/发布版本尚不可用，提供明确配置的源码开发构建路径，并在 manifest 标记来源；正式发布前必须锁定 upstream commit 与兼容 Core 版本。
+初版曾错误地建议用参考checkout构建并锁定commit；2026-12-21已根据用户要求纠正，改为配置版本的外网Maven依赖，源码入口已删除。
 
-## 本轮实施结果（2026-12-18）
+## 历史实施结果（2026-12-18）
+
+以下保留首轮验证记录；源码构建和commit信息仅为历史，不是当前操作指引，以本文“当前依赖方案”和12月21日修正记录为准。
 
 ### 已实现
 
@@ -92,10 +108,25 @@ Android `:a2ui:testDebugUnitTest` 共366项，363通过、3失败：Table的两�
 
 iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Table/媒体/自定义View、RPC入站与超时维护、资源解析、自动系统主题仍待后续实施和验收。`setColorMode` 当前沿用公共全局主题管理，影响同一runtime内全部实例。
 
-未替换 `ka2ui-web` 的React renderer，未上传npm/Maven/CDN，未提交Git。发布前需要确认企业npm地址/scope权限、锁定干净且兼容的renderer来源、补齐上述能力及回归。上游KuiklyUI许可证对增加动态代码加载/热更新能力有专项限制，交付保留原许可证，本阶段不提供业务代码热更新；正式分发仍需许可证审阅。
+首轮未替换 `ka2ui-web` 的React renderer，未上传npm/Maven/CDN，也未提交Git。企业npm地址/scope权限、上述能力与回归以及许可证审阅仍待完成；参考checkout锁定已不是前置任务。上游KuiklyUI许可证对增加动态代码加载/热更新能力有专项限制，本阶段不提供业务代码热更新。
 
-### 本机后续使用
+## 外网依赖实施与验收（2026-12-21）
 
-在 `a2ui-render-web/npm` 执行 `npm ci`；以 `A2UI_WEB_RENDERER_DIR=/Users/etkm/git_kuikly/KuiklyUI1008 npm run build` 重建，`npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。
+已完成：增加 `KuiklyWebDep`，从Core配置生成renderer坐标，指定外网release下载仓并校验版本；删除两个upstream源码包装；npm构建不再接收参考目录；manifest/pack拒绝旧源码产物。移动端内外网逻辑保留，Web仅支持open。
 
-普通Web业务从tgz安装后使用 `mount` 门面；真实制品仓发布另行执行且需显式registry与实验版确认。后续首先锁定renderer版本并定位Android回归，再扩展组件矩阵，最后切换ka2ui-web和做四端视觉验收。
+验证结果：
+
+- 不传renderer路径/坐标，直接 `npm run build` 成功，实际Core/h5/base均为 `2.30.0-2.1.21`。
+- 使用外网已发布renderer的5项Chromium测试、1项SSR测试全部通过。
+- 新增4项 `KuiklyWebDepTest` 全部通过，buildSrc测试成功，覆盖共用版本、拒绝internal/source/旧覆盖、拒绝非release和其他Kotlin ABI。
+- `:a2ui-render-web:generatePomFileForJsPublication` 成功，POM引用 `com.tencent.kuikly-open.core-render-web:h5-js:2.30.0-2.1.21`，不是本地包装模块。
+- npm pack前版本/渠道/renderer传递依赖/SRI校验通过；本地tgz已重建，约346.8 kB压缩，runtime约1.09 MB。没有上传。
+- 本轮未重跑Android/iOS/OHOS回归，历史失败与未验收能力不因依赖修正视为已解决。
+
+### 当前构建和使用
+
+在 `a2ui-render-web/npm` 执行 `npm ci`、`npm run build`；不配置参考目录。默认外网版本为 `2.30.0-2.1.21`，升级由现有Core版本配置统一驱动，实际制品必须已发布。
+
+`npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。普通Web业务从tgz安装后使用 `mount` 门面；发布动作独立执行，需显式registry与实验版确认。
+
+后续定位Android回归、扩展组件矩阵和RPC/资源能力，再切换ka2ui-web并进行四端视觉验收；不再要求锁定参考工程commit。

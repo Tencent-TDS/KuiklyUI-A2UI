@@ -4,11 +4,13 @@
 
 ## 本地构建
 
-在本目录运行 `npm ci`，然后设置 `A2UI_WEB_RENDERER_DIR` 为含 `core-render-web/base` 和 `core-render-web/h5` 的 Kuikly checkout，运行 `npm run build`。macOS 构建脚本选择 JDK 17；其他系统请预先配置兼容的 `JAVA_HOME`。使用 Gradle Wrapper，首次构建需要下载 Kotlin/JS/webpack 依赖。
+在本目录运行 `npm ci`、`npm run build` 即可。macOS 构建脚本选择 JDK 17；其他系统请预先配置兼容的 `JAVA_HOME`。使用 Gradle Wrapper，首次构建需要下载外网 Maven、Kotlin/JS 和 webpack 依赖。
 
-本机参考：`A2UI_WEB_RENDERER_DIR=/Users/etkm/git_kuikly/KuiklyUI1008 npm run build`。
+仅构建外网版本：npm入口明确选择 `kuikly.maven.channel=open`、`kuikly.useSource=false`；不提供内网 Web 产物。Core 和 renderer 共用 `KuiklyDep.kuiklyCoordinateVersion` 的版本配置，默认 `2.30.0-2.1.21`。`kuikly.version`/`kuikly.artifactVersion` 及既有环境变量仍按工程原有优先级解析；不接受动态版本、SNAPSHOT 或不同 Kotlin ABI。
 
-也可配置经过验证的 `A2UI_WEB_RENDERER_COORDINATE` 使用上游 Maven renderer；目前没有默认猜测坐标。源码模式不修改上游 checkout，产物位于当前工程的 build 目录。manifest 记录实际 Core 版本、renderer commit 和 dirty 状态；正式发布需要锁定兼容来源。
+实际依赖：`com.tencent.kuikly-open:core:2.30.0-2.1.21`、`com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21`；Gradle选择对应JS variant，h5-js传递依赖同版本base-js。下载仓固定为 `https://mirrors.tencent.com/repository/maven-tencent/`，本轮已核实POM和JS元数据。Maven Central当前该renderer目录只列到2.4.0，不能仅用Central解析目标版本。独立Web构建不使用mavenLocal。
+
+参考目录 `/Users/etkm/git_kuikly/KuiklyUI1008/core-render-web` 仅供分析，不参与编译或打包，不需要锁定其commit、提交或清理其修改。旧 `A2UI_WEB_RENDERER_DIR`、`A2UI_WEB_RENDERER_COORDINATE` 和对应Gradle属性已删除支持；残留配置会明确报错。manifest记录外网channel、实际版本坐标、renderer下载仓与依赖图，不再记录参考Git状态。
 
 ## 接入
 
@@ -34,7 +36,7 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 优先企业 npm 制品仓，开源后可申请 npm scope 并发布公开版本。发布独立于构建，需要显式设置 `A2UI_PUBLISH_REGISTRY`，并使用匹配的 `npm publish --registry=<HTTPS仓库地址>`。实验版发布另外要求 `A2UI_ALLOW_EXPERIMENTAL_PUBLISH=1`。不得把实验版当作完整四端兼容版本。
 
-Maven KMP 产物沿用 A2UI 发布配置；独立 Web settings 可构建 JS publication。源码 renderer 模式的 KMP renderer 依赖是本地开发模块，不能直接作为可消费的远端 Maven发布；正式 Maven发布需要使用上游真实Maven坐标。CDN可选上传 runtime和manifest，使用不可覆盖的版本目录与HTTPS/CORS/缓存策略，不上传source map。
+Maven KMP 产物沿用外网A2UI发布配置；独立 Web settings 可构建JS publication，POM依赖真实的同版本h5-js/base-js，不再引用源码开发模块。消费这些KMP产物的业务也需要配置上述外网Kuikly release下载仓。CDN可选上传runtime和manifest，使用不可覆盖的版本目录与HTTPS/CORS/缓存策略，不上传source map。
 
 本包包含上游 KuiklyUI 许可证及声明。KuiklyUI 许可证对增加动态代码加载/热更新能力有专项限制；本阶段不提供业务代码热更新。正式分发前仍须审阅许可证与第三方声明。
 
