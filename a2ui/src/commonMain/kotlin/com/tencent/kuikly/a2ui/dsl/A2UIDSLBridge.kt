@@ -27,6 +27,21 @@ import com.tencent.kuikly.core.manager.PagerManager
 import com.tencent.kuikly.core.nvi.NativeBridge
 import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 
+internal fun dateTimePickerConfig(
+    tag: Int, enableDate: Boolean, enableTime: Boolean, value: String, label: String,
+    instanceId: String, colorMode: String, min: String, max: String
+): String = JSONObject().apply {
+    put("tag", tag)
+    put("enableDate", enableDate)
+    put("enableTime", enableTime)
+    put("value", value)
+    put("label", label)
+    put("dslInstanceId", instanceId)
+    put("colorMode", colorMode)
+    put("min", min)
+    put("max", max)
+}.toString()
+
 /**
  * A2UIDSLBridge - Integration layer that connects A2UI JSON protocol to the Kuikly DSL rendering path.
  *
@@ -116,6 +131,13 @@ class A2UIDSLBridge(
 
     /** The applier that translates messages to DSL tree operations */
     private var applier: A2UIApplier? = null
+    private data class PickerTarget(
+        val view: com.tencent.kuikly.a2ui.views.DateTimeInputView,
+        val bindingPath: String?,
+        val enableDate: Boolean,
+        val enableTime: Boolean
+    )
+    private val pickerTargets = mutableMapOf<Int, PickerTarget>()
 
     /** Stream parser for JSON protocol */
     private var streamParser: A2UIStreamParser? = null
@@ -801,15 +823,16 @@ class A2UIDSLBridge(
      * @param label Display label for the picker title
      */
     fun showDateTimePicker(tag: Int, enableDate: Boolean, enableTime: Boolean, currentValue: String, label: String, min: String = "", max: String = "") {
-        val minPart = if (min.isNotEmpty()) ",\"min\":\"$min\"" else ""
-        val maxPart = if (max.isNotEmpty()) ",\"max\":\"$max\"" else ""
+        if (!enableDate && !enableTime) return
+        val view = host?.registry?.getView(tag) as? com.tencent.kuikly.a2ui.views.DateTimeInputView ?: return
+        pickerTargets[tag] = PickerTarget(view, applier?.getDateTimeBindingPath(tag), enableDate, enableTime)
         // Include our own DSL instanceId so the Module-side handler
         // (A2UIBridgeModule on Android / iOS / OHOS) can route the picker
         // result back through `A2UIBridgeManager.callKotlinMethod(PICKER_RESULT, …)`
         // — in Kuikly-page-embedded mode there is no `A2UISurfaceView` to
         // dispatch the result through. Native-page handlers ignore this field.
         val colorMode = com.tencent.kuikly.a2ui.theme.A2UITheme.mode
-        val configJson = "{\"tag\":$tag,\"enableDate\":$enableDate,\"enableTime\":$enableTime,\"value\":\"$currentValue\",\"label\":\"$label\",\"dslInstanceId\":\"$instanceId\",\"colorMode\":\"$colorMode\"$minPart$maxPart}"
+        val configJson = dateTimePickerConfig(tag, enableDate, enableTime, currentValue, label, instanceId, colorMode.toString(), min, max)
         if (externalHost == null) {
             // Native-page: send through the per-surface NativeBridge.
             // `A2UISurfaceView.callNative(SHOW_DATE_TIME_PICKER, …)` on each
@@ -851,16 +874,20 @@ class A2UIDSLBridge(
      * @param isoString The selected ISO 8601 date/time string
      */
     fun handlePickerResult(tag: Int, isoString: String) {
+        val target = pickerTargets.remove(tag) ?: return
         val applier = this.applier ?: return
         val adapter = this.protocolAdapter ?: return
+        if (host?.registry?.getView(tag) !== target.view ||
+            applier.getDateTimeBindingPath(tag) != target.bindingPath ||
+            target.view.getEnableDate() != target.enableDate || target.view.getEnableTime() != target.enableTime) return
 
-        // Update the DateTimeInputView's displayed value
-        applier.updateDateTimeInputValue(tag, isoString)
+        // Cancellation sends no result; an explicit empty confirmation clears the selection.
+        val acceptedValue = applier.acceptDateTimePickerResult(tag, isoString) ?: return
 
         // Trigger two-way binding: update data model and re-evaluate dependent components
         val bindingPath = applier.getDateTimeBindingPath(tag)
         if (bindingPath != null) {
-            val updateMessages = adapter.updateDataModelValue(bindingPath, isoString)
+            val updateMessages = adapter.updateDataModelValue(bindingPath, acceptedValue)
             for (msg in updateMessages) {
                 if (msg.tag != tag) {
                     handleMessage(msg)
@@ -880,6 +907,7 @@ class A2UIDSLBridge(
     fun destroy() {
         val wasInitialized = isInitialized
         isInitialized = false
+        pickerTargets.clear()
         unsubscribePlatformTheme?.invoke()
         unsubscribePlatformTheme = null
         themeListener?.let { com.tencent.kuikly.a2ui.theme.A2UITheme.removeListener(it) }

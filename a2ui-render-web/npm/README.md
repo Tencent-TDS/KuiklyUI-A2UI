@@ -1,6 +1,6 @@
 # Kuikly A2UI Web SDK（实验版）
 
-此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接。不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.3`，已接入公共核心双向RPC；仍不代表全部Catalog、同步自定义表达式或四端视觉能力已验收。
+此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接，不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.4`，已支持 A2UI 1.0 Basic Catalog 的标准 18 组件与公共核心双向 RPC；不代表自定义 Catalog、同步自定义表达式或四端视觉能力全部验收。
 
 ## 本地构建
 
@@ -24,6 +24,12 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 通过 `onAction/onOpenUrl/onDataModelChanged/onContentHeightChanged/onError` 接收事件。SDK不自动跳转 URL，不内置 SSE、鉴权或服务器。同步平台请求通过 `onHostRequest(method,payload)` 回传 string/null；未接入的请求报错，不模拟成功。日期选择通过宿主处理请求后调用 `pickerResult`。完整自定义组件仍需后续扩展。
 
+### 标准 18 组件
+
+支持 `Text/Image/Icon/Video/AudioPlayer/Row/Column/List/Card/Tabs/Modal/Divider/Button/TextField/CheckBox/ChoicePicker/Slider/DateTimeInput`。`Tabs` 支持切换与动态标题/子树，隐藏页使用 inert/visibility 禁止误交互；`ChoicePicker` 对齐 checkbox 默认值、动态标签、单多选与过滤；`Modal` 使用 JS 平台专用 Kuikly 容器与 Web renderer 窗口扩展，避免默认 Core 的降级遮罩拦截。`Icon.name.svgPath` 使用安全 DOM SVG 路径而非占位字符，`Image` 保留标准 object-fit。Web 宿主属性通过源集级 `expect/actual` 能力隔离，只有 JS 开启 SVG、CSS fit、DOM hidden/媒体描述扩展；原生三端保留 glyph/注册图片 fallback、原生 resize 与可见性交互元数据，不因 Web 清空图标文本。
+
+`Video`/`AudioPlayer` 使用真实 HTML 媒体元素、可用原生控制与可见错误；更新源会停止旧播放，reset/destroy 释放资源。日期宿主沿用 `onHostRequest('showDateTimePicker', payload)`，请求带唯一 `token`；确认调用 `pickerResult(tag, value, token)`，取消调用 `cancelPicker(tag, token)`，返回 boolean 表示请求是否仍有效。相同 tag 的连续请求必须携带 token，reset/destroy 或取消后的结果不回写。宿主需自行关闭旧选择 UI，SDK 不提供额外 `onPickerRequest`/`onPickerCancel` 回调。业务 `ka2ui-web` 已提供原生 date/time/datetime-local 模态选择器，支持 min/max、取消和明确清空，不将合法时区/秒强改为 `:00Z`。
+
 ### 双向 RPC
 
 - `mount` 的 `rpcFunctions` 声明实例级函数元数据、调用权限和可选 JS 异步 `handler`；函数元数据进入公共核心 Catalog，JS handler 不注入全局注册表。
@@ -35,7 +41,7 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 - `npm test`：1项 SSR import 契约通过。
 - `npx playwright install chromium`：首次安装测试浏览器。
-- `npm run test:browser`：15项真实 Chromium 测试通过，覆盖完整卡片、JSON编辑、切换、Action、双实例与生命周期，以及双向 RPC、去重、超时/取消、错误 Surface、冲突 ID 和迟到结果隔离。
+- `npm run test:browser`：20 项真实 Chromium 测试通过，覆盖可选 `@checks.message`、结构化校验消息优先与错误恢复，并保留完整卡片、JSON 编辑、切换、Action、双实例生命周期与双向 RPC；新增可控 WAV 音频和浏览器录制 WebM 的实际播放/解码、媒体源更新、错误反馈、reset/destroy 资源释放，以及日期 token 连续请求/取消/重置/销毁隔离。业务侧另用 harness 的 100 份正式组件语料及 37 项内容/交互测试验收 Basic18，不用 SDK 原测试数量冒充组件覆盖率。
 - `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品和聊天消息。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
 - 直达某张卡片：`/?card=product-card`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
 - 语料读取自 `androidAppForTest/src/main/assets/v1_0/a2ui_examples`，不改canonical JSON；生成文件不进入npm发布包。远程图片可能受网络/CSP影响，页面有提示；URL操作和购买/登录只记录事件，不自动执行实际业务。

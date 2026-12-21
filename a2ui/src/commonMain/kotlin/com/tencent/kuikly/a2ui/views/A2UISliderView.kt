@@ -103,6 +103,7 @@ internal class A2UISliderView : ComposeView<A2UISliderAttr, A2UISliderEvent>() {
             // without any temporary-width tricks in a2ui's A2UIApplier.
             vif({ ctx.measuredWidth > 0f && ctx.measuredHeight > 0f }) {
                 Slider {
+                    val slider = this
                     attr {
                         // Real, parent-driven size.
                         width(ctx.measuredWidth)
@@ -120,9 +121,12 @@ internal class A2UISliderView : ComposeView<A2UISliderAttr, A2UISliderEvent>() {
                     }
                     event {
                         progressDidChanged { progress ->
-                            if (progress.valueEquals(ctx.attr.currentProgress)) return@progressDidChanged
-                            ctx.attr.currentProgress = progress
-                            ctx.event.progressDidChangedHandlerFn?.invoke(progress)
+                            val previous = ctx.attr.currentProgress
+                            val snapped = ctx.attr.snapProgress(progress)
+                            slider.attr { currentProgress(snapped) }
+                            ctx.attr.currentProgress = snapped
+                            if (progress.valueEquals(previous) && snapped.valueEquals(previous)) return@progressDidChanged
+                            ctx.event.progressDidChangedHandlerFn?.invoke(snapped)
                         }
                         beginDragSlider { params ->
                             ctx.event.beginDragSliderHandlerFn?.invoke(params)
@@ -140,6 +144,9 @@ internal class A2UISliderView : ComposeView<A2UISliderAttr, A2UISliderEvent>() {
      * Convenience accessor mirroring kuikly [SliderView.getCurrentProgress].
      */
     fun getCurrentProgress(): Float = attr.currentProgress
+    internal fun getProtocolMin(): Float = attr.protocolMin
+    internal fun getProtocolMax(): Float = attr.protocolMax
+    internal fun getProtocolSteps(): Int? = attr.protocolSteps
 }
 
 /**
@@ -162,10 +169,19 @@ internal class A2UISliderAttr : ComposeAttr() {
     internal var currentProgress: Float by observable(0f)
     internal var directionHorizontal: Boolean = true
     internal var enableGlassEffect: Boolean by observable(false)
+    internal var protocolMin: Float = 0f
+    internal var protocolMax: Float = 1f
+    internal var protocolSteps: Int? = null
+
+    internal fun snapProgress(progress01: Float): Float {
+        val progress = progress01.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+        val value = (protocolMin.toDouble() + progress * (protocolMax.toDouble() - protocolMin)).toFloat()
+        return A2UIRenderValues.sliderProgress(value, protocolMin, protocolMax, protocolSteps)
+    }
 
     /** Set current progress percentage, range [0, 1]. */
     fun currentProgress(progress01: Float) {
-        currentProgress = progress01
+        currentProgress = progress01.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
     }
 
     /** Progress-bar fill color. */

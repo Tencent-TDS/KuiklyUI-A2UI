@@ -22,7 +22,7 @@ import com.tencent.kuikly.core.views.DivView
 import com.tencent.kuikly.core.views.ImageView
 import com.tencent.kuikly.core.views.InputView
 import com.tencent.kuikly.core.views.TextAreaView
-import com.tencent.kuikly.core.views.ModalView
+import com.tencent.kuikly.a2ui.views.createA2UIModalView
 import com.tencent.kuikly.core.views.RichTextView
 import com.tencent.kuikly.core.views.AudioView
 import com.tencent.kuikly.core.views.VideoView
@@ -65,7 +65,7 @@ internal object A2UIViewFactory {
             "KRSliderView", "Slider" -> A2UISliderView()
             "KRCheckBoxView", "CheckBox" -> CheckBoxView()
             "KRDateTimeInputView", "DateTimeInput" -> DateTimeInputView()
-            "KRModalView", "Modal" -> ModalView().apply { inWindow = true }
+            "KRModalView", "Modal" -> createA2UIModalView()
             // A2UI List -> A2UIScrollerView (extends ScrollerView with cross-axis
             // size backfill to fix content-driven layout height collapse).
             "KRScrollView", "KRListView", "Scroller", "List" -> A2UIScrollerView()

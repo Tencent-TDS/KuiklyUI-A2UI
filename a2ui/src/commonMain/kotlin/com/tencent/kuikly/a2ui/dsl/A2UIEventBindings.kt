@@ -43,6 +43,9 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
     private val checkBoxBindingPaths = mutableMapOf<Int, String>()
     /** Map from textField view tag to its bound data key (for two-way binding) */
     private val textFieldBindingPaths = mutableMapOf<Int, String>()
+    private val textFieldRegistered = mutableSetOf<Int>()
+    private val checkBoxRegistered = mutableSetOf<Int>()
+    private val sliderRegistered = mutableSetOf<Int>()
 
     /** Map from dateTimeInput view tag to its bound data key (for two-way binding) */
     private val dateTimeBindingPaths = mutableMapOf<Int, String>()
@@ -70,6 +73,9 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
         textFieldBindingPaths.remove(tag)
         dateTimeBindingPaths.remove(tag)
         dateTimeStaticTags.remove(tag)
+        textFieldRegistered.remove(tag)
+        checkBoxRegistered.remove(tag)
+        sliderRegistered.remove(tag)
         viewEvents.remove(tag)?.let { events ->
             events.onClick = null
             events.filterId = null
@@ -85,88 +91,84 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
 
     fun bindTextField(view: InputView, props: Map<String, Any?>) {
         val bindingPath = props["__textFieldBindingPath"] as? String
-        if (bindingPath != null) {
-            val tag = host.registry.getTag(view) ?: return
-            // Only register event once (first time)
-            if (!textFieldBindingPaths.containsKey(tag)) {
-                view.event {
-                    textDidChange { params ->
-                        if (host.registry.getView(tag) !== view) return@textDidChange
-                        val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
-                        callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
-                    }
+        val tag = host.registry.getTag(view) ?: return
+        if (bindingPath == null) {
+            if ("__textFieldBindingPath" in props) textFieldBindingPaths.remove(tag)
+            return
+        }
+        if (textFieldRegistered.add(tag)) {
+            view.event {
+                textDidChange { params ->
+                    if (host.registry.getView(tag) !== view) return@textDidChange
+                    val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
+                    callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
                 }
             }
-            textFieldBindingPaths[tag] = bindingPath
         }
+        textFieldBindingPaths[tag] = bindingPath
     }
     fun bindTextField(view: TextAreaView, props: Map<String, Any?>) {
         val bindingPath = props["__textFieldBindingPath"] as? String
-        if (bindingPath != null) {
-            val tag = host.registry.getTag(view) ?: return
-            // Only register event once (first time)
-            if (!textFieldBindingPaths.containsKey(tag)) {
-                view.event {
-                    textDidChange { params ->
-                        if (host.registry.getView(tag) !== view) return@textDidChange
-                        val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
-                        callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
-                    }
+        val tag = host.registry.getTag(view) ?: return
+        if (bindingPath == null) {
+            if ("__textFieldBindingPath" in props) textFieldBindingPaths.remove(tag)
+            return
+        }
+        if (textFieldRegistered.add(tag)) {
+            view.event {
+                textDidChange { params ->
+                    if (host.registry.getView(tag) !== view) return@textDidChange
+                    val dataKey = textFieldBindingPaths[tag] ?: return@textDidChange
+                    callbacks.onTextFieldValueChanged?.invoke(tag, dataKey, params.text)
                 }
             }
-            textFieldBindingPaths[tag] = bindingPath
         }
+        textFieldBindingPaths[tag] = bindingPath
     }
     fun bindSlider(view: A2UISliderView, tag: Int?, props: Map<String, Any?>, min: Float, max: Float, steps: Int?) {
-        val bindingPath = props["__sliderBindingPath"] as? String
-        if (bindingPath != null) {
-            val effectiveTag = tag ?: (host.registry.getTag(view) ?: return)
-            val bindingInfo = SliderBindingInfo(
-                dataKey = bindingPath,
-                min = min,
-                max = max,
-                steps = steps
-            )
-            // Only register event once (first time)
-            if (!sliderBindingPaths.containsKey(effectiveTag)) {
-                view.event {
-                    progressDidChanged { progress ->
-                        if (host.registry.getView(effectiveTag) !== view) return@progressDidChanged
-                        // Denormalize: convert [0,1] back to [min, max]
-                        val info = sliderBindingPaths[effectiveTag] ?: return@progressDidChanged
-                        val denormalized = info.min + progress * (info.max - info.min)
-                        // PR-9: snap the user-driven value to the nearest legal
-                        // step before reporting back to the host. This keeps the
-                        // bound value quantised regardless of how fine-grained
-                        // the pan gesture was.
-                        val snapped = snapSliderValue(denormalized, info.min, info.max, info.steps)
-                        val drag = sliderDragUpdates[effectiveTag]
-                        if (drag == null) {
-                            callbacks.onSliderValueChanged?.invoke(effectiveTag, info.dataKey, snapped)
-                        } else {
-                            drag.value = snapped
-                            if (drag.callbackRef == null) {
-                                drag.callbackRef = setTimeout(host.hostPagerId, 100) {
-                                    if (sliderDragUpdates[effectiveTag] === drag) flushSliderUpdate(effectiveTag)
-                                }
+        val effectiveTag = tag ?: (host.registry.getTag(view) ?: return)
+        val previous = sliderBindingPaths[effectiveTag]
+        if ("__sliderBindingPath" in props && props["__sliderBindingPath"] !is String) {
+            cancelPendingSliderUpdate(effectiveTag)
+            sliderDragUpdates.remove(effectiveTag)
+            sliderBindingPaths.remove(effectiveTag)
+            return
+        }
+        val bindingPath = props["__sliderBindingPath"] as? String ?: previous?.dataKey ?: return
+        val bindingInfo = SliderBindingInfo(dataKey = bindingPath, min = min, max = max, steps = steps)
+        if (sliderRegistered.add(effectiveTag)) {
+            view.event {
+                progressDidChanged { progress ->
+                    if (host.registry.getView(effectiveTag) !== view) return@progressDidChanged
+                    val info = sliderBindingPaths[effectiveTag] ?: return@progressDidChanged
+                    val denormalized = info.min + progress * (info.max - info.min)
+                    val snapped = snapSliderValue(denormalized, info.min, info.max, info.steps)
+                    val drag = sliderDragUpdates[effectiveTag]
+                    if (drag == null) {
+                        callbacks.onSliderValueChanged?.invoke(effectiveTag, info.dataKey, snapped)
+                    } else {
+                        drag.value = snapped
+                        if (drag.callbackRef == null) {
+                            drag.callbackRef = setTimeout(host.hostPagerId, 100) {
+                                if (sliderDragUpdates[effectiveTag] === drag) flushSliderUpdate(effectiveTag)
                             }
                         }
                     }
-                    beginDragSlider {
-                        if (host.registry.getView(effectiveTag) !== view || effectiveTag !in sliderBindingPaths) return@beginDragSlider
-                        cancelPendingSliderUpdate(effectiveTag)
-                        sliderDragUpdates[effectiveTag] = SliderDragUpdate()
-                    }
-                    endDragSlider {
-                        if (host.registry.getView(effectiveTag) !== view) return@endDragSlider
-                        flushSliderUpdate(effectiveTag)
-                        sliderDragUpdates.remove(effectiveTag)
-                    }
+                }
+                beginDragSlider {
+                    if (host.registry.getView(effectiveTag) !== view || effectiveTag !in sliderBindingPaths) return@beginDragSlider
+                    cancelPendingSliderUpdate(effectiveTag)
+                    sliderDragUpdates[effectiveTag] = SliderDragUpdate()
+                }
+                endDragSlider {
+                    if (host.registry.getView(effectiveTag) !== view) return@endDragSlider
+                    flushSliderUpdate(effectiveTag)
+                    sliderDragUpdates.remove(effectiveTag)
                 }
             }
-            if (sliderBindingPaths[effectiveTag] != bindingInfo) cancelPendingSliderUpdate(effectiveTag)
-            sliderBindingPaths[effectiveTag] = bindingInfo
         }
+        if (sliderBindingPaths[effectiveTag] != bindingInfo) cancelPendingSliderUpdate(effectiveTag)
+        sliderBindingPaths[effectiveTag] = bindingInfo
     }
 
     fun cancelPendingSliderUpdate(tag: Int) {
@@ -185,19 +187,21 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
 
     fun bindCheckBox(view: CheckBoxView, tag: Int?, props: Map<String, Any?>) {
         val bindingPath = props["__checkBoxBindingPath"] as? String
-        if (bindingPath != null && tag != null) {
-            // Only register event once (first time)
-            if (!checkBoxBindingPaths.containsKey(tag)) {
-                view.event {
-                    checkedDidChanged { newChecked ->
-                        if (host.registry.getView(tag) !== view) return@checkedDidChanged
-                        val dataKey = checkBoxBindingPaths[tag] ?: return@checkedDidChanged
-                        callbacks.onCheckBoxValueChanged?.invoke(tag, dataKey, newChecked)
-                    }
+        val effectiveTag = tag ?: host.registry.getTag(view) ?: return
+        if (bindingPath == null) {
+            if ("__checkBoxBindingPath" in props) checkBoxBindingPaths.remove(effectiveTag)
+            return
+        }
+        if (checkBoxRegistered.add(effectiveTag)) {
+            view.event {
+                checkedDidChanged { newChecked ->
+                    if (host.registry.getView(effectiveTag) !== view) return@checkedDidChanged
+                    val dataKey = checkBoxBindingPaths[effectiveTag] ?: return@checkedDidChanged
+                    callbacks.onCheckBoxValueChanged?.invoke(effectiveTag, dataKey, newChecked)
                 }
             }
-            checkBoxBindingPaths[tag] = bindingPath
         }
+        checkBoxBindingPaths[effectiveTag] = bindingPath
     }
     fun bindDateTime(view: DateTimeInputView, props: Map<String, Any?>) {
         val bindingPath = props["__dateTimeBindingPath"] as? String
@@ -223,6 +227,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             dateTimeBindingPaths[tag] = bindingPath
         } else {
             // Track static (non-bound) DateTimeInput tags to avoid re-registering
+            if ("__dateTimeBindingPath" in props) dateTimeBindingPaths.remove(tag)
             dateTimeStaticTags.add(tag)
         }
     }
@@ -292,14 +297,14 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
     private fun resolveClick(view: DeclarativeBaseView<*, *>, tag: Int, props: Map<String, Any?>): (() -> Unit)? {
         if (isEnabled(props["__disabled"]) ||
             ("touchEnable" in props && !isEnabled(props["touchEnable"]))) return null
+        if (isEnabled(props["__modalAbsorb"])) return {}
+        (props["__modalClose"] as? String)?.let { id ->
+            return { callbacks.onModalClose?.invoke(id); Unit }
+        }
+        (props["__modalTriggerId"] as? String)?.let { id ->
+            return { callbacks.onModalOpen?.invoke(id); Unit }
+        }
         if (view is DivView && view !is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView) {
-            if (isEnabled(props["__modalAbsorb"])) return {}
-            (props["__modalClose"] as? String)?.let { id ->
-                return { callbacks.onModalClose?.invoke(id); Unit }
-            }
-            (props["__modalTriggerId"] as? String)?.let { id ->
-                return { callbacks.onModalOpen?.invoke(id); Unit }
-            }
             val tabsId = props["__tabsParentId"] as? String
             val tabIndex = props["__tabIndex"] as? Int
             if (tabsId != null && tabIndex != null) return { callbacks.onTabSelected?.invoke(tabsId, tabIndex); Unit }

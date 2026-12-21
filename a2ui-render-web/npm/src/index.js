@@ -4,6 +4,7 @@ export { RpcError } from './rpc.js';
 const loads = new Map();
 const containers = new WeakSet();
 let activeRuntimeUrl;
+let nextHostSession = 0;
 
 function loadRuntime(url, options) {
   const key = url.href;
@@ -62,6 +63,10 @@ export async function mount(container, options = {}) {
   let destroyed = false;
   let observer;
   let surface;
+  const hostSession = nextHostSession++;
+  let nextPicker = 0;
+  const pickers = new Map();
+  const ambiguousPickerTags = new Set();
   const root = document.createElement('div');
   root.className = 'kuikly-a2ui-root';
   root.style.cssText = 'position:relative;isolation:isolate;overflow:hidden;';
@@ -89,15 +94,40 @@ export async function mount(container, options = {}) {
       } catch (error) { report(error); }
     });
   };
+  const cancelPickerRequest = (picker) => {
+    if (pickers.get(picker.tag) !== picker) return false;
+    pickers.delete(picker.tag);
+    ambiguousPickerTags.add(picker.tag);
+    return true;
+  };
+  const invalidatePickers = () => {
+    for (const picker of [...pickers.values()]) cancelPickerRequest(picker);
+  };
   const request = (method, payload) => {
     if (destroyed) return null;
+    let picker;
+    if (method === 'showDateTimePicker') {
+      const data = JSON.parse(payload);
+      if (!data || !Number.isInteger(data.tag)) throw new Error('Invalid picker host request');
+      const previous = pickers.get(data.tag);
+      if (previous) cancelPickerRequest(previous, 'superseded');
+      picker = Object.freeze({ ...data, token: `picker:${hostSession}:${nextPicker++}` });
+      pickers.set(picker.tag, picker);
+      payload = JSON.stringify(picker);
+    }
     if (!options.onHostRequest) {
+      if (picker) cancelPickerRequest(picker);
       emit('error', `Unsupported host request: ${method}`);
       return null;
     }
-    const result = options.onHostRequest(method, payload);
-    if (result != null && typeof result !== 'string') throw new Error('onHostRequest must return a string or null synchronously');
-    return result ?? null;
+    try {
+      const result = options.onHostRequest(method, payload);
+      if (result != null && typeof result !== 'string') throw new Error('onHostRequest must return a string or null synchronously');
+      return result ?? null;
+    } catch (error) {
+      if (picker) cancelPickerRequest(picker, 'error');
+      throw error;
+    }
   };
   try {
     const runtime = await loadRuntime(runtimeUrl, options);
@@ -115,6 +145,7 @@ export async function mount(container, options = {}) {
     }
   } catch (error) {
     destroyed = true;
+    invalidatePickers('destroy');
     observer?.disconnect();
     surface?.destroy();
     root.remove();
@@ -137,17 +168,34 @@ export async function mount(container, options = {}) {
     callAgentFunction(surfaceId, callFunction, callOptions) { check(); return rpc.callAgentFunction(surfaceId, callFunction, callOptions); },
     handleRpc(message) { check(); return rpc.handleRpc(message); },
     cancelSurfaceCalls(surfaceId) { check(); rpc.cancelSurfaceCalls(surfaceId); },
-    reset() { check(); rpc.reset(); surface.reset(); },
+    reset() { check(); invalidatePickers('reset'); rpc.reset(); surface.reset(); },
     setTheme(tokens) { check(); surface.setTheme(typeof tokens === 'string' ? tokens : JSON.stringify(tokens)); },
     clearTheme() { check(); surface.clearTheme(); },
     setColorMode(mode) { check(); if (!['light', 'dark'].includes(mode)) throw new Error('Color mode must be light or dark'); surface.setColorMode(mode); },
     resize(w, h) { check(); const size = dimensions(container, w, h); surface.resize(...size); },
     pause() { check(); surface.pause(); },
     resume() { check(); surface.resume(); },
-    pickerResult(tag, value) { check(); if (!Number.isInteger(tag) || typeof value !== 'string') throw new TypeError('Invalid picker result'); surface.pickerResult(tag, value); },
+    pickerResult(tag, value, token) {
+      if (!Number.isInteger(tag) || tag < -2147483648 || tag > 2147483647 || typeof value !== 'string' || (token !== undefined && typeof token !== 'string')) throw new TypeError('Invalid picker result');
+      if (destroyed) return false;
+      const picker = pickers.get(tag);
+      if (!picker || (token !== undefined ? token !== picker.token : ambiguousPickerTags.has(tag))) return false;
+      pickers.delete(tag);
+      ambiguousPickerTags.add(tag);
+      surface.pickerResult(tag, value);
+      return true;
+    },
+    cancelPicker(tag, token) {
+      if (!Number.isInteger(tag) || (token !== undefined && typeof token !== 'string')) throw new TypeError('Invalid picker cancellation');
+      if (destroyed) return false;
+      const picker = pickers.get(tag);
+      if (!picker || (token !== undefined ? token !== picker.token : ambiguousPickerTags.has(tag))) return false;
+      return cancelPickerRequest(picker, 'cancel');
+    },
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      invalidatePickers('destroy');
       rpc.reset(true);
       observer?.disconnect();
       try { surface.destroy(); } finally { root.remove(); containers.delete(container); }

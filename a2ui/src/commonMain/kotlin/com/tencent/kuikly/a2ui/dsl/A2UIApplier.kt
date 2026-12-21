@@ -23,6 +23,11 @@ import com.tencent.kuikly.core.layout.FlexPositionType
 import com.tencent.kuikly.core.layout.FlexWrap
 import com.tencent.kuikly.core.layout.StyleSpace
 
+internal fun mergeComponentProps(previous: Map<String, Any?>, updates: Map<String, Any?>): Map<String, Any?> {
+    // Binding removal is an explicit null marker from a structural projection, not an omitted field in a value update.
+    return previous + updates
+}
+
 /** Public DSL execution facade; Core owns Flex, native render and view lifecycle. */
 class A2UIApplier(private val host: A2UIHost) {
     private val callbacks = A2UIEventCallbacks()
@@ -133,13 +138,13 @@ class A2UIApplier(private val host: A2UIHost) {
         if (destroyed) return
         val view = runtime.viewForUpdate(tag) ?: return
         restoreGap(view)
-        val effective = componentProps[tag].orEmpty() + props
+        val effective = mergeComponentProps(componentProps[tag].orEmpty(), props)
         componentProps[tag] = effective
         if (view is A2UIExtensionView) bindPropertyWriter(view, tag, props)
         val liveKeys = when (view) {
             is com.tencent.kuikly.core.views.InputView, is com.tencent.kuikly.core.views.TextAreaView -> setOf("text")
             is com.tencent.kuikly.core.views.CheckBoxView -> setOf("checked")
-            is com.tencent.kuikly.a2ui.views.A2UISliderView -> setOf("value", "__sliderBindingPath")
+            is com.tencent.kuikly.a2ui.views.A2UISliderView -> setOf("value")
             is com.tencent.kuikly.a2ui.views.DateTimeInputView -> setOf("value")
             is com.tencent.kuikly.a2ui.views.A2UICustomComponentView -> effective.keys.filterNot { it.startsWith("__") }.toSet()
             else -> emptySet()
@@ -221,6 +226,7 @@ class A2UIApplier(private val host: A2UIHost) {
     }
 
     fun updateDateTimeInputValue(tag: Int, isoString: String) = controls.updateDateTimeInputValue(tag, isoString)
+    internal fun acceptDateTimePickerResult(tag: Int, isoString: String): String? = controls.acceptDateTimePickerResult(tag, isoString)
     fun getDateTimeBindingPath(tag: Int): String? = bindings.getDateTimeBindingPath(tag)
 
     fun destroy() {

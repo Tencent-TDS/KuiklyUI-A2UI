@@ -38,6 +38,7 @@ import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
 import com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType
 import com.tencent.kuikly.a2ui.parser.SimpleJsonParser
+import com.tencent.kuikly.a2ui.protocol.ValidationResult
 
 internal class A2UIEvaluationWorker(
     private val context: A2UIEvaluationContext,
@@ -1301,6 +1302,30 @@ internal class A2UIValueEngine(
 
     fun check(condition: Any?, context: A2UIEvaluationContext): Boolean =
         A2UIEvaluationWorker(context, decoder, customFunctionInvoker, this).evaluateDynamicBoolean(condition)
+
+    fun checkResult(condition: Any?, context: A2UIEvaluationContext, fallback: String): ValidationResult {
+        val worker = A2UIEvaluationWorker(context, decoder, customFunctionInvoker, this)
+        val expression = condition as? Map<*, *>
+        val path = expression?.let(decoder::readPathKey)
+        val call = expression?.let(decoder::readCallKey)
+        val resolved = when {
+            path != null -> worker.resolveValue(expression)
+            call != null -> worker.evaluateFunctionCall(expression!!)
+            else -> null
+        }
+        val valid = when {
+            path != null -> worker.toBooleanValue(resolved)
+            call != null -> when (resolved) {
+                is Boolean -> resolved
+                is Map<*, *> -> resolved["valid"] as? Boolean ?: false
+                else -> false
+            }
+            else -> worker.evaluateDynamicBoolean(condition)
+        }
+        if (valid) return ValidationResult.VALID
+        val message = (resolved as? Map<*, *>)?.get("message") as? String ?: fallback
+        return ValidationResult.failure(message, call)
+    }
 
     fun evaluateFunction(call: Map<*, *>, context: A2UIEvaluationContext): Any? =
         A2UIEvaluationWorker(context, decoder, customFunctionInvoker, this).evaluateFunctionCall(call)

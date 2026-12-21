@@ -169,3 +169,38 @@ SDK 当前本地制品为 `1.0.0-alpha.3`，包含 alpha.2 的 React 卸载后�
 - 业务抽取最小 `RpcRuntime` 让 React 与 Kuikly 共用 `RpcBinding`，保持原 API/SSE 协议、POST 重试、revision/跨卡片归属校验。权威快照、revision、会话或 ready 状态变化时注销旧 binding，轮换 rendererId 并必要时 reset/回放。
 - 新增 4 项 SDK RPC 浏览器测试和 3 项业务 RPC 浏览器测试，覆盖两向调用、wire ID、去重、超时/取消/reset/destroy、未知函数/错误 Surface、冲突 ID/迟到结果，以及原 POST 重试与 revision/跨卡片隔离。
 - 公共核心 JVM RPC 专项报告：Adapter 28 项、Dispatcher 18 项、JSON 7 项，共 53 项全部通过；Adapter 新测试明确验证默认同步实现优先、显式设置才走异步宿主。此报告不是 Android 全量验收，历史 Table/Golden 失败未据此标记已解决。
+
+## A2UI 1.0 Basic18 Web 支持与放行（2026-12-21）
+
+本节替代上述历史章节的组件白名单、日期未接入、fullCatalog 待验收与 alpha.3 当前制品描述。当前本地 SDK 为 `1.0.0-alpha.4`，仍未上传 npm/Maven/CDN。
+
+- 标准范围为 `Text/Image/Icon/Video/AudioPlayer/Row/Column/List/Card/Tabs/Modal/Divider/Button/TextField/CheckBox/ChoicePicker/Slider/DateTimeInput`，不是扩展的 Table/Chart。业务 `ka2ui.ts` 复用正式 contracts 的 `CAPABILITY_PROFILE.components` 放行全部 18 项，编辑、未注册 Catalog 和同步 `getGreeting` 边界保留。
+- 组合投影抽取 `A2UIProjectionComposites.kt`，主树、Modal 内容与 ChildList 模板复用专用展开，支持 Tabs 标题/选中索引/子树变化和 ChoicePicker 动态标签、选项、checkbox 默认值、单多选/过滤及数组写回。模板只跟踪相关子树变化，不因无关组件更新重建并丢状态。隐藏页/过滤选项使用真实 inert/visibility，避免仅高度归零仍误交互。
+- Web 增加真实 AudioPlayer 控制与 Video poster/播放/错误/资源清理。Image 保留 object-fit=none/scale-down 等标准值。Icon 的 svgPath 用安全 createElementNS/setAttribute 构造真实 SVG，不用圆点占位。
+- Slider 的 steps 为分段数，吸附值与 thumb 进度一致，范围/分段变更重算。输入 binding 解除使用结构投影的显式 null marker，不能从模型 value-only 刷新猜测解绑；这修复了首次 dataModel 回显即误删 TextField/Slider/DateTimeInput 注册的问题。
+- 日期请求用安全 JSON 序列化；三模式值保留合法日期、时间、秒和时区，动态 min/max 支持清除。SDK 给每次宿主请求唯一 token，`pickerResult(tag,value,token)` 与 `cancelPicker(tag,token)` 校验当前请求，连续相同 tag 不接受无 token 的迟到结果。业务提供原生日期模态 UI，revision/快照换代、禁用、卸载时关闭。
+- Modal 真正缺口不是只有 zIndex：Core 默认 ModalView 在 Web nativeBuild 下走非窗口降级，额外 ModalContentView 会挡住可见关闭按钮，内容还被卡片高度裁剪。新增 common expect/平台 actual 工厂，JS 直接使用 Kuikly KRModalView 容器，Web renderer 扩展为全屏 fixed dialog；原生三端 actual 保留原 ModalView。关闭/reset/destroy 恢复卡片 overflow/zIndex，真实点击不使用 force 绕过。
+- 验收：业务 typecheck、226 项单测、155 项真实 Chromium 测试通过；其中全部 100 份 harness 正式组件语料（校验索引 SHA-256、不改 canonical JSON）、18 项组件内容断言与组合/输入交互组成 137 项，另 4 项日期宿主 UI 与既有 renderer/Action/RPC 回归保留。媒体/图片受控交付，避免依赖外网偶然成功。fixture loader 仅接入测试配置，不进入生产 JS。
+- SDK 20 项浏览器与 1 项 SSR 测试通过；新增可选 `@checks.message` 与结构化校验消息恢复的真实浏览器回归，以及可控 WAV 与浏览器录制 WebM 验证实际播放/解码、源更新、错误反馈及资源释放，并验收 picker token 隔离。公共核心组合/控件/模板/属性/RPC 共 12 类 JVM 专项全部通过。移动端全量、四端视觉与真实模型/数据库未验收。
+- 生产子路径 5 项通过，包括新增 Tabs/Modal/ChoicePicker/Slider/DateTimeInput 服务卡片实际 Kuikly 渲染且沿用 RPC 注册；fixture wire 消息必须通过 contracts 的 apply/replay 投影生成 canonical 快照，不放宽业务快照契约。普通根路径交付需再次 build。manifest 宣告 basicCatalog18 和标准组件清单，仍保留 customViews/assetsResolver/fourPlatformVisualParity 待办。
+- 更新本地制品后重启业务 dev 并整页刷新，不能在同页热替换 Kuikly 全局桥接。生产 CSP 需允许实际媒体来源；测试 Blob WebM 不要求生产一律放开 blob。原大包/Gradle 弃用告警保留。
+- 延迟协作报告复核：`@checks.message` 标准可选但最终代码原仍强制必填，现已修复。一次性求值 boolean/structured condition，结果 message 优先于规则 fallback，再使用 `Invalid value`，成功不产生错误；新增 3 项 commonTest 和 1 项 SDK 浏览器回归。日期宿主仅有原 `onHostRequest` 与 token API，已移除的 `onPickerRequest`/`onPickerCancel` 不再写作可用接口。模板普通 TextField 的独立 label/check wrapper 未在本次新增组合专项中扩展验收，不把 18 名称放行等同于所有嵌套/属性排列穷尽验收。
+
+## Web 扩展隔离与三端兼容保护（2026-12-21）
+
+### 实施范围
+
+- 新增 `A2UIHostCapabilities` 源集级 expect/actual：仅 JS 开启，Android/iOS/OHOS 关闭。公共 mapper/文本管线不再因 SVG 清空原生文本；普通/模板 Icon 保留原 glyph 或已注册图片 fallback，Web SVG 固定高度不影响原生。属性管线和媒体 renderer 只在 Web 转发 SVG、CSS fit、DOM hidden、图片/音频描述；原生保留 resize、opacity、touchEnable 和 accessibility 语义。Modal 的原生 actual 继续使用原 ModalView，Web 专用窗口仍在 JS 宿主。
+- 三端日期宿主与公共三模式对齐：纯时间不再依赖 `T` 初始化，浮动时间不制造 `Z`；确认保持未编辑秒/fraction/offset，只输出当前 date/time/date-time 模式；取消不回写、越界或逆序范围不成功提交。Android 用纯 Kotlin helper，iOS 用 Foundation 模型，OHOS 直接复用实际 ArkTS 生产 helper，保持既有 bridge 签名。分钟级选择器不是秒编辑器，保留原秒精度而非静默清零；非空非法单边界的处理仍有平台差异：Android/iOS 严格拒绝，OHOS 与公共值引擎兼容忽略；有效边界和逆序范围仍需校验，不能声称三端策略完全一致。
+- 新回归确证并修复：无 binding 的 Choice 用户选择（含清空）在标签/选项刷新时被初值覆盖，现按权威 initial 与 local selection 区分，真正 value 替换/reset/release 则更新或清理；Slider 仅更新 min/max/steps、不带 binding marker 时同步事件范围并保持路径，取消旧范围 pending，模型与实际内层 thumb 一致。
+- 原生回放只调整明确的标准语义差异：日期输出、Slider 分段，以及新增 internal JVM mangled 方法；未删测试、未忽略全部 native trace。未改变的音频/CheckBox/普通视图仍与 legacy 精确对照，whole/chunk 流完整轨迹保持一致。新增原生真实 DSL/Flex 回放覆盖 partial Slider 范围、清除 steps、拖动结束和内层尺寸/进度。
+
+### 验收结果与阻碍
+
+- 修改前基线来自 `git archive HEAD` 独立快照，commit `fdd5af3`，不切换用户 checkout；基线 390 项 JVM 测试、3 失败。修改后完整 449 项、446 通过/3 失败；两项 Table 与一项 Golden 的失败名称及完整断言输出逐项完全一致。没有修改 Golden/table 基线，不把完整任务标记通过；临时快照验证后清理。
+- Android：`a2ui-render-android:compileDebugKotlin`、15 项日期 helper 测试和 `androidAppForNativePage:assembleDebug` 通过。adb 可用但未连接设备，未进行真机视觉/交互验收。
+- iOS：KMP 真机/模拟器 commonMain 及模拟器 commonTest 编译通过；Swift 模型 8 组/109 断言通过，真实 UIKit SDK typecheck、renderer Pod 和整个 `A2UIDemoApp` 模拟器构建通过。只按现有 Pod lock 刷新源码清单，未升级依赖。`iosSimulatorArm64Test` 链接缺 `Kuikly_IsCurrentOnContextThread`，未伪造符号绕过；编译成功不代表这些 Native test 已运行，未做设备视觉验收。
+- OHOS：直接读取生产 ArkTS helper、Node stripTypes 后在 UTC/Asia-Shanghai/America-New-York 三组时区逻辑测试通过，dialog 为测试宿主，不是设备 UI。实际 `settings.2.0.ohos.gradle.kts :a2ui:compileKotlinOhosArm64` 被 KuiklyChart `1.4.3-2.1.21` 缺 ohos_arm64 variant 阻断；没有擅自换参考仓库/依赖版本。尚未完成正式 Hvigor/SDK/hdc 配置及构建验收，不据 PATH 查询断言机器未安装相关工具；ArkTS 与设备渲染仍需正式工具链验收。
+- Web：保留标准 18 项及双向 RPC，最终本地 alpha.4 重新构建/安装并回归；SDK 20 项浏览器、1 项 SSR，业务 typecheck/226 项单测/155 项浏览器及5 项生产子路径通过，普通根路径 dist 恢复。未上传 npm/Maven/CDN、未提交 Git。
+
+后续发布门槛：补齐 OHOS Chart/toolchain、iOS Native test 正式链接配置，运行三端同语料视觉与交互（Tabs/Choice/Modal/Slider/DateTime/Input binding/template）对照；不能把“无新增 JVM 失败”和“Web 18 项放行”等同于三端设备全部无影响。

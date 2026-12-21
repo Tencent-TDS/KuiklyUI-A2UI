@@ -426,7 +426,37 @@ internal fun A2UIComponentProjection.instantiateSubtree(
 
         val viewName = resolveViewName(componentType, originalId)
         val propertyPlan = planProperties(componentType, compDef, instanceId = instanceId, item = itemData, scopePath = scopePath)
-        val props = commitProperties(propertyPlan)
+        val builtProps = commitProperties(propertyPlan)
+        val props = modalTriggerToId[instanceId]?.let { modalId ->
+            builtProps + mapOf("__modalTriggerId" to modalId, "touchEnable" to 1)
+        } ?: builtProps
+
+        if (componentType == "Tabs" || componentType == "ChoicePicker") {
+            messages.addAll(withEvaluationScope(instanceId, itemData, scopePath) {
+                renderComposite(instanceId, compDef, props, parentInstanceTag, indexInSiblings, true, surfaceId)
+            })
+            if (componentType == "Tabs") {
+                tabsDefinitions[instanceId].orEmpty().forEachIndexed { childIndex, tab ->
+                    val wrapper = tabsContentWrapperTags[instanceId]?.getOrNull(childIndex) ?: return@forEachIndexed
+                    messages.addAll(instantiateSubtree(tab.childId, wrapper, 0, "${indexPath}_${childIndex}", itemData, scopePath, surfaceId, binding))
+                }
+            }
+            return messages
+        }
+        if (componentType == "Modal") {
+            val trigger = compDef["trigger"] as? String ?: return messages
+            val content = compDef["content"] as? String ?: return messages
+            modalDefinitions[instanceId] = ModalDefinition(trigger, content)
+            modalInstanceBindings[instanceId] = binding
+            modalInstanceContentPaths[instanceId] = "${indexPath}_1"
+            val triggerInstance = "${trigger}__${indexPath}_0"
+            modalTriggerToId[triggerInstance] = instanceId
+            messages.add(A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId,
+                tag = instanceTag, viewName = "KRView", parentTag = parentInstanceTag, index = indexInSiblings,
+                props = mapOf("flexDirection" to "column", "alignSelf" to "stretch")))
+            messages.addAll(instantiateSubtree(trigger, instanceTag, 0, "${indexPath}_0", itemData, scopePath, surfaceId, binding))
+            return messages
+        }
 
         messages.add(
             A2UIMessage(
@@ -572,13 +602,20 @@ internal fun A2UIComponentProjection.isParentRow(instanceId: String): Boolean {
 internal fun A2UIComponentProjection.removeInstanceTree(instanceId: String, surfaceId: String, parentTag: Int, messages: MutableList<A2UIMessage>) {
         val marker = instanceId.lastIndexOf("__")
         val indexPath = if (marker >= 0) instanceId.substring(marker + 2) else null
-        val ownedIds = childListBindings.values.firstOrNull { instanceId in it.lastInstancesByIndex.values.flatten() }
-            ?.lastInstancesByIndex?.values?.flatten() ?: instanceScopePath.keys.toList()
+        val owner = childListBindings.values.firstOrNull { instanceId in it.lastInstancesByIndex.values.flatten() }
+        val originalTree = mutableSetOf<String>()
+        collectTemplateTree(getOriginalComponentId(instanceId), idToOriginalDef, originalChildToParent, originalTree)
+        val scope = instanceScopePath[instanceId]
+        val delayedIds = instanceScopePath.filter { (id, path) ->
+            getOriginalComponentId(id) in originalTree && scope != null && (path == scope || path.startsWith("$scope/"))
+        }.keys
+        val ownedIds = owner?.let { it.lastInstancesByIndex.values.flatten() + it.generatedInstanceIds + delayedIds } ?: delayedIds
         val removedIds = if (indexPath == null) listOf(instanceId) else ownedIds.filter { id ->
             val suffix = id.substringAfterLast("__", "")
             suffix == indexPath || suffix.startsWith("${indexPath}_")
         }
-        for (removedId in removedIds) {
+        for (removedId in removedIds.distinct()) {
+            if (removedId in modalOverlayTags) messages.addAll(renderModalClose(removedId))
             idToTag[removedId]?.let { releaseInstance(removedId, it) }
             instanceScopePath.remove(removedId)
             idToTag.remove(removedId)

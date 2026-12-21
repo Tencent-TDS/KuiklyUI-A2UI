@@ -47,6 +47,10 @@ internal class A2UIInteractionState {
         actions.remove(tag)
         disabledActions.remove(tag)
     }
+    fun releaseComponent(id: String) {
+        selectedTabs.remove(id)
+        openModals.remove(id)
+    }
     fun reset() {
         actions.clear()
         disabledActions.clear()
@@ -160,31 +164,32 @@ internal class A2UIInteractionController(
     }
 
     fun updateChoicePickerSelection(componentId: String, selectedValue: String): List<A2UIMessage> {
-        val definition = model.definitions[componentId] ?: return emptyList()
+        if (!projection.isMaterialized(componentId) || selectedValue !in projection.choicePickerChipValues[componentId].orEmpty()) return emptyList()
+        val definition = model.definitions[projection.getOriginalComponentId(componentId)] ?: return emptyList()
         val variant = definition["variant"] as? String ?: "mutuallyExclusive"
         val valueSpec = definition["value"]
-        val bindingPath = (valueSpec as? Map<*, *>)?.let { decoder.readPathKey(it)?.removePrefix("/") }
+        val bindingPath = projection.getChoicePickerBindingPath(componentId)
         val effectivePath = bindingPath ?: "__cp_internal_${componentId}"
-        if (bindingPath == null && model.read(effectivePath) == null) {
-            val initial = when (valueSpec) {
-                is List<*> -> valueSpec.map { it.toString() }
-                is String -> listOf(valueSpec)
-                else -> emptyList<String>()
-            }
-            model.write(effectivePath, initial, A2UIUpdateOrigin.CHOICE)
-        }
-        val selection = when (val raw = model.read(effectivePath)) {
-            is List<*> -> raw.map { it.toString() }
-            is String -> listOf(raw)
-            else -> emptyList()
-        }
+        val scope = projection.instanceScopePath[componentId].orEmpty()
+        @Suppress("UNCHECKED_CAST")
+        val item = if (scope.isEmpty()) null else model.read(scope) as? Map<String, Any?>
+        val initial = if (bindingPath == null) projection.withEvaluationScope(componentId, item, scope) {
+            (projection.resolveValue(valueSpec) as? List<*>)?.filterIsInstance<String>().orEmpty()
+        } else emptyList()
+        val local = projection.choicePickerLocalSelections[componentId]
+        val selection = if (bindingPath == null) {
+            if (local?.first == initial) local.second else initial
+        } else (model.read(effectivePath) as? List<*>)?.filterIsInstance<String>().orEmpty()
         val updated = when (variant) {
             "mutuallyExclusive" -> if (selectedValue in selection) emptyList() else listOf(selectedValue)
             "multipleSelection" -> if (selectedValue in selection) selection.filter { it != selectedValue }
                 else selection + selectedValue
             else -> listOf(selectedValue)
         }
+        if (bindingPath == null) projection.choicePickerLocalSelections[componentId] = initial to updated
+        else projection.choicePickerLocalSelections.remove(componentId)
         val change = model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)
+        projection.preserveEditedTemplateSnapshot(componentId, effectivePath)
         val chips = projection.renderChoiceSelection(componentId, updated, null, variant)
         return commit(chips + projection.refreshBindingValue(change, excludedPathComponents = setOf(componentId)))
     }
@@ -200,10 +205,11 @@ internal class A2UIInteractionController(
     }
 
     fun openModal(modalId: String): List<A2UIMessage> {
-        val contentId = projection.modalContentId(modalId) ?: return emptyList()
-        if (state.isModalOpen(modalId) || model.definitions[contentId] == null) return emptyList()
+        if (state.isModalOpen(modalId)) return emptyList()
+        val messages = projection.renderModalOpen(modalId)
+        if (messages.isEmpty()) return emptyList()
         state.setModalOpen(modalId, true)
-        return commit(projection.renderModalOpen(modalId))
+        return commit(messages)
     }
 
     fun closeModal(modalId: String): List<A2UIMessage> {

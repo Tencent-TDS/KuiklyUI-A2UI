@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.dsl.supportsA2UIWebHostProperties
 import com.tencent.kuikly.a2ui.theme.A2UITheme
 import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 
@@ -699,38 +700,13 @@ object A2UIComponentMapper {
     }
 
     private fun mapImageFit(fit: String): String {
-        // A2UI fit  ->  Kuikly ImageAttr resizeMode
-        // ------------------------------------------------------------------
-        // A2UI catalog defines fit ∈ {contain, cover, fill, none, scaleDown},
-        // with "fill" as the documented default. It maps to CSS `object-fit`
-        // semantics. Kuikly's ImageAttr only exposes three modes:
-        //   resizeCover()   -- object-fit: cover
-        //   resizeContain() -- object-fit: contain
-        //   resizeStretch() -- object-fit: fill  (stretch to fill, may distort)
-        //
-        // Two enum values have NO exact native equivalent and are downgraded
-        // here. This is an intentional approximation:
-        //
-        //   * "none"      : CSS "render at intrinsic size, no scaling, centered".
-        //                   Kuikly has no center-without-scale mode, so we fall
-        //                   back to "contain" — image stays fully visible but is
-        //                   scaled to fit the container (large images will be
-        //                   shrunk instead of clipped).
-        //
-        //   * "scaleDown" : CSS "max(none, contain)" — never enlarge, only
-        //                   shrink oversized images. Kuikly has no such mode,
-        //                   so we fall back to plain "contain", which WILL
-        //                   enlarge small images to fill (semantic drift).
-        //                   A precise implementation would require inspecting
-        //                   the image's intrinsic size (via loadResolution)
-        //                   and choosing contain-vs-center at runtime.
         return when (fit) {
             "contain" -> "contain"
             "cover" -> "cover"
             "fill" -> "stretch"
-            "none" -> "contain"        // downgrade: no native "center" mode
-            "scaleDown" -> "contain"   // downgrade: no native "scale-down" mode
-            else -> "stretch" // default: fill -> stretch
+            "none" -> "none"
+            "scaleDown", "scale-down" -> "scale-down"
+            else -> "stretch"
         }
     }
 
@@ -765,6 +741,9 @@ object A2UIComponentMapper {
     private fun mapIconProp(key: String, value: Any?): Pair<String, Any?>? {
         return when (key) {
             "name" -> {
+                if (supportsA2UIWebHostProperties && value is Map<*, *> && "svgPath" in value) {
+                    return "a2uiSvgPath" to resolveTextValue(value["svgPath"])
+                }
                 if (isIconRenderedAsImage()) {
                     // ---- image mode ----
                     if (value is Map<*, *>) {
@@ -983,10 +962,7 @@ object A2UIComponentMapper {
     private fun mapAudioPlayerProp(key: String, value: Any?): Pair<String, Any?>? {
         return when (key) {
             "url" -> "src" to resolveTextValue(value)
-            // Per A2UI reference renderer, `description` is a persistent title shown ABOVE
-            // the player. It is rendered as a separate Text in buildComponentTree, so it is
-            // intentionally not mapped to a player prop here.
-            "description" -> "" to null
+            "description" -> "__mediaDescription" to resolveTextValue(value)
             else -> null
         }
     }

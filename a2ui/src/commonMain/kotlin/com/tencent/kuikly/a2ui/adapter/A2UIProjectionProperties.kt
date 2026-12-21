@@ -20,6 +20,7 @@ import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.normalizeColorFieldsInPl
 import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.normalizeHexInShorthand
 import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.withNormalizedColors
 import com.tencent.kuikly.a2ui.adapter.A2UIDataPath.parsePathSegments
+import com.tencent.kuikly.a2ui.dsl.supportsA2UIWebHostProperties
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.addThousandsSeparator
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.coerceToBool
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.coerceToInt
@@ -358,8 +359,10 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
         }
         "Icon" -> {
             props["width"] = theme.shape("icon_size")
-            if (A2UIComponentMapper.isIconRenderedAsImage()) props["height"] = theme.shape("icon_size")
-            else props["fontSize"] = theme.shape("icon_glyph_size")
+            if (A2UIComponentMapper.isIconRenderedAsImage() || (supportsA2UIWebHostProperties && (definition["name"] as? Map<*, *>)?.containsKey("svgPath") == true)) {
+                props["height"] = theme.shape("icon_size")
+            }
+            if (!A2UIComponentMapper.isIconRenderedAsImage()) props["fontSize"] = theme.shape("icon_glyph_size")
             props["color"] = if (parentType == "Button") buttonTitleColor(parent?.get("variant") as? String ?: "default") else theme.color("text_secondary")
         }
         "Image" -> {
@@ -736,6 +739,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // - text mode   → KRRichTextView typography props (fontSize + textAlign)
                 // The `src` / `text` prop itself is produced by mapIconProp in the
                 // generic prop loop; here we only supply layout defaults.
+                props["a2uiSvgPath"] = null
                 if (A2UIComponentMapper.isIconRenderedAsImage()) {
                     // Match the default Icon footprint (24dp x 24dp) so registered images
                     // occupy the same slot as the unicode glyph they replace.
@@ -820,6 +824,12 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // Per guide: TextField is a visually outlined container, carries 8dp margin
                 props["alignSelf"] = "stretch"
                 // Extract binding path for two-way binding support
+                props[when (componentType) {
+                    "TextField" -> "__textFieldBindingPath"
+                    "CheckBox" -> "__checkBoxBindingPath"
+                    "Slider" -> "__sliderBindingPath"
+                    else -> "__dateTimeBindingPath"
+                }] = null
                 val valueSpec = compMap["value"]
                 if (valueSpec is Map<*, *>) {
                     val path = readPathKey(valueSpec)
@@ -839,6 +849,12 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 // Per A2UI protocol: CheckBox is a leaf interactive component
                 // CheckBoxView requires explicit width and height (checked in didInit())
                 // Extract binding path for two-way binding support
+                props[when (componentType) {
+                    "TextField" -> "__textFieldBindingPath"
+                    "CheckBox" -> "__checkBoxBindingPath"
+                    "Slider" -> "__sliderBindingPath"
+                    else -> "__dateTimeBindingPath"
+                }] = null
                 val valueSpec = compMap["value"]
                 if (valueSpec is Map<*, *>) {
                     val path = readPathKey(valueSpec)
@@ -849,7 +865,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             }
             "ChoicePicker" -> {
                 // Per guide: ChoicePicker is a visually outlined container, carries 8dp margin
-                val displayStyle = compMap["displayStyle"] as? String ?: "chips"
+                val displayStyle = compMap["displayStyle"] as? String ?: "checkbox"
                 // Fill the available width so the container has a defined main-axis size.
                 props["alignSelf"] = "stretch"
 
@@ -892,7 +908,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 props["__choicePickerFilterable"] = compMap["filterable"] == true
                 // Top-level `label` is rendered as a persistent Text ABOVE the options
                 // (resolved + rendered during expansion in buildComponentTree).
-                compMap["label"]?.let { props["__choicePickerLabel"] = it }
+                applyChoiceProperties(compMap, props, id)
             }
             "Slider" -> {
                 // Per guide: Slider is a leaf component, carries 8dp margin
@@ -908,6 +924,12 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                     props["progressColor"] = primaryColor
                 }
                 // Extract binding path for two-way binding support
+                props[when (componentType) {
+                    "TextField" -> "__textFieldBindingPath"
+                    "CheckBox" -> "__checkBoxBindingPath"
+                    "Slider" -> "__sliderBindingPath"
+                    else -> "__dateTimeBindingPath"
+                }] = null
                 val valueSpec = compMap["value"]
                 if (valueSpec is Map<*, *>) {
                     val path = readPathKey(valueSpec)
@@ -917,8 +939,9 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 }
                 // Note: A2UIValue.PathBinding is handled via resolveValue in the generic prop loop
                 // Pass min/max directly for normalization
-                compMap["max"]?.let { props["max"] = it }
-                compMap["min"]?.let { props["min"] = it }
+                props["max"] = resolveValue(compMap["max"], id)
+                props["min"] = resolveValue(compMap["min"], id)
+                props["steps"] = resolveValue(compMap["steps"], id)
             }
             "DateTimeInput" -> {
                 // Per guide: DateTimeInput is a visually outlined container, carries 8dp margin
@@ -929,9 +952,15 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 compMap["enableTime"]?.let { props["enableTime"] = it }
                 compMap["label"]?.let { props["label"] = it }
                 // Pass min/max constraints to the view
-                compMap["min"]?.let { props["min"] = it }
-                compMap["max"]?.let { props["max"] = it }
+                props["min"] = resolveValue(compMap["min"], id)
+                props["max"] = resolveValue(compMap["max"], id)
                 // Extract binding path for two-way binding support
+                props[when (componentType) {
+                    "TextField" -> "__textFieldBindingPath"
+                    "CheckBox" -> "__checkBoxBindingPath"
+                    "Slider" -> "__sliderBindingPath"
+                    else -> "__dateTimeBindingPath"
+                }] = null
                 val valueSpec = compMap["value"]
                 if (valueSpec is Map<*, *>) {
                     val path = readPathKey(valueSpec)
@@ -1202,6 +1231,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
         // Apply component-specific default layout props (same as buildProps)
         applyDefaultLayoutProps(componentType, props, instanceId)
         applyThemeDefaults(componentType, props, compMap, instanceId)
+        if (componentType == "Icon") props["a2uiSvgPath"] = null
 
         // Process component-specific properties with scope-aware resolution
             val skipKeys = bindingSkipKeys()
@@ -1229,8 +1259,13 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                     // For data bindings, resolve using the ORIGINAL value (before mapProp processing)
                     // because mapProp's resolveTextValue may have extracted the path string,
                     // losing the Map structure needed for scope-aware resolution.
+                    val sourceValue = when {
+                        componentType == "Icon" && propKey == "a2uiSvgPath" -> (value as? Map<*, *>)?.get("svgPath")
+                        componentType == "Icon" && (value as? Map<*, *>)?.containsKey("svgPath") == true && !supportsA2UIWebHostProperties -> propValue
+                        else -> value
+                    }
                     val resolved = if (nativeCustom) resolveCustomProperty(value, instanceId, itemData, scopePath)
-                        else resolveThemeProperty(propKey, value, instanceId, itemData)
+                        else resolveThemeProperty(propKey, sourceValue, instanceId, itemData)
                     // For Icon component, map resolved name to unicode char
                     if (!nativeCustom && componentType == "Icon" && propKey == "text" && resolved is String && resolved.isNotEmpty()) {
                         props[propKey] = A2UIComponentMapper.resolveIconNameToChar(resolved)
@@ -1238,6 +1273,32 @@ internal fun A2UIComponentProjection.computeScopedProperties(
                         props[propKey] = if (!nativeCustom && propKey == "text") resolved?.toString().orEmpty() else resolved
                     }
                 }
+            }
+        }
+
+        val bindingMarker = when (componentType) {
+            "TextField" -> "__textFieldBindingPath"
+            "CheckBox" -> "__checkBoxBindingPath"
+            "Slider" -> "__sliderBindingPath"
+            "DateTimeInput" -> "__dateTimeBindingPath"
+            else -> null
+        }
+        if (bindingMarker != null) {
+            val valueSpec = compMap["value"]
+            val bindingPath = (valueSpec as? Map<*, *>)?.let(::readPathKey)
+            props[bindingMarker] = bindingPath?.let { A2UIDataPath.resolveScopedPath(it, scopePath).removePrefix("/") }
+        }
+        if (componentType == "Slider" || componentType == "DateTimeInput") {
+            props["min"] = resolveValueWithScope(compMap["min"], itemData, instanceId)
+            props["max"] = resolveValueWithScope(compMap["max"], itemData, instanceId)
+        }
+        if (componentType == "Slider") props["steps"] = resolveValueWithScope(compMap["steps"], itemData, instanceId)
+        if (componentType == "ChoicePicker") applyChoiceProperties(compMap, props, instanceId)
+        if (componentType == "Tabs") {
+            props["flexDirection"] = "column"
+            props["alignSelf"] = "stretch"
+            (compMap["tabs"] as? List<*>)?.forEach { raw ->
+                (raw as? Map<*, *>)?.get("title")?.let { resolveLabelString(it, instanceId) }
             }
         }
 

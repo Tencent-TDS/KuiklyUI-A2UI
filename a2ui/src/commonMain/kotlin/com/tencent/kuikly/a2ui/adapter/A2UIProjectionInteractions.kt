@@ -125,7 +125,8 @@ internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: Stri
         val messages = mutableListOf<A2UIMessage>()
         val chipTags = choicePickerChipTags[componentId] ?: return messages
         val chipLabels = choicePickerChipLabels[componentId] ?: return messages
-        val displayStyle = choicePickerDisplayStyles[componentId] ?: "chips"
+        choicePickerFilters[componentId] = filterText
+        val displayStyle = choicePickerDisplayStyles[componentId] ?: "checkbox"
         val lowerFilter = filterText.lowercase()
 
         for (i in chipTags.indices) {
@@ -168,6 +169,10 @@ internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: Stri
                     "overflow" to "hidden"
                 )
             }
+            props["visibility"] = visible
+            props["touchEnable"] = if (visible) 1 else 0
+            props["__accessibilityHidden"] = !visible
+            props["a2uiHidden"] = !visible
             messages.add(A2UIMessage(
                 type = A2UIMessageType.UPDATE_COMPONENT,
                 surfaceId = currentSurfaceId,
@@ -323,10 +328,10 @@ internal fun A2UIComponentProjection.getChoiceOptionValueForChipTag(chipTag: Int
      * Get the binding path for a ChoicePicker component.
      */
 internal fun A2UIComponentProjection.getChoicePickerBindingPath(componentId: String): String? {
-        val originalDef = idToOriginalDef[componentId] ?: return null
+        val originalDef = idToOriginalDef[getOriginalComponentId(componentId)] ?: return null
         val valueSpec = originalDef["value"]
         if (valueSpec is Map<*, *>) {
-            return readPathKey(valueSpec)?.removePrefix("/")
+            return readPathKey(valueSpec)?.let { A2UIDataPath.resolveScopedPath(it, instanceScopePath[componentId].orEmpty()).removePrefix("/") }
         }
         return null
     }
@@ -428,13 +433,7 @@ internal fun A2UIComponentProjection.renderTabSelection(tabsId: String, newIndex
                 surfaceId = currentSurfaceId,
                 tag = wrapperTag,
                 viewName = "KRView",
-                props = if (isSelected) mapOf(
-                    "height" to Float.NaN,
-                    "flex" to 1
-                ) else mapOf(
-                    "height" to 0f,
-                    "flex" to 0
-                )
+                props = tabPanelProps(isSelected)
             ))
         }
 
@@ -515,7 +514,9 @@ internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> =
 internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val modalDef = modalDefinitions[modalId] ?: return messages
-        if (!isReachableFromRoot(modalId) || !hasCompleteTemplate(modalDef.contentId)) return messages
+        if (!isReachableFromRoot(getOriginalComponentId(modalId)) || !hasCompleteTemplate(modalDef.contentId)) return messages
+        if (modalId in modalInstanceBindings && (modalInstanceContentPaths[modalId] == null ||
+                instanceScopePath[modalId]?.let { model.read(it) is Map<*, *> } != true)) return messages
 
         val surfaceId = currentSurfaceId
         val createdTags = mutableListOf<Pair<Int, Int>>()
@@ -547,6 +548,7 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
             index = 0,
             props = modalBackdropThemeProps() + mapOf(
                 "flex" to 1,
+                "zIndex" to 0,
                 "flexDirection" to "column",
                 "justifyContent" to "center",
                 "alignItems" to "center",
@@ -568,6 +570,7 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
             index = 0,
             props = modalDialogThemeProps() + mapOf(
                 "alignSelf" to "stretch",
+                "zIndex" to 1,
                 "flexDirection" to "column",
                 "touchEnable" to 1,
                 "__modalAbsorb" to 1
@@ -606,11 +609,24 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
             viewName = "KRRichTextView",
             parentTag = closeRowTag,
             index = 0,
-            props = modalCloseThemeProps() + mapOf("text" to "✕")
+            props = modalCloseThemeProps() + mapOf(
+                "text" to "✕", "zIndex" to 1, "touchEnable" to 1, "__modalClose" to modalId,
+            )
         ))
 
         // 5. The modal content subtree (created lazily here).
-        buildModalContentSubtree(modalDef.contentId, dialogTag, 1, surfaceId, createdTags, messages)
+        val instanceBinding = modalInstanceBindings[modalId]
+        if (instanceBinding != null) {
+            val scope = instanceScopePath[modalId] ?: return emptyList()
+            @Suppress("UNCHECKED_CAST")
+            val item = model.read(scope) as? Map<String, Any?> ?: return emptyList()
+            val contentPath = modalInstanceContentPaths[modalId] ?: return emptyList()
+            val contentMessages = instantiateSubtree(modalDef.contentId, dialogTag, 1, contentPath, item, scope, surfaceId, instanceBinding)
+            messages.addAll(contentMessages)
+            contentMessages.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.forEach { createdTags.add(it.tag to it.parentTag) }
+        } else {
+            buildModalContentSubtree(modalDef.contentId, dialogTag, 1, surfaceId, createdTags, messages)
+        }
 
         modalOverlayTags[modalId] = createdTags
 
@@ -635,6 +651,14 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
 internal fun A2UIComponentProjection.renderModalClose(modalId: String): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val createdTags = modalOverlayTags.remove(modalId) ?: return messages
+        val contentTags = createdTags.mapTo(mutableSetOf()) { it.first }
+        val nestedModals = modalTriggerToId.filter { (trigger, nestedId) ->
+            nestedId != modalId && idToTag[trigger] in contentTags && nestedId in modalOverlayTags
+        }.values.toSet()
+        for (nestedId in nestedModals) {
+            messages.addAll(renderModalClose(nestedId))
+            interactions.setModalOpen(nestedId, false)
+        }
 
         // Remove children before their parents (reverse creation order).
         for ((tag, parentTag) in createdTags.reversed()) {
@@ -681,7 +705,28 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
 
         val viewName = resolveViewName(componentType, compId)
         val propertyPlan = planProperties(componentType, def)
-        val props = commitProperties(propertyPlan)
+        val builtProps = commitProperties(propertyPlan)
+        val props = modalTriggerToId[compId]?.let { modalId ->
+            builtProps + mapOf("__modalTriggerId" to modalId, "touchEnable" to 1)
+        } ?: builtProps
+
+        if (componentType == "Modal") {
+            val modal = modalDefinitions[compId] ?: return
+            buildModalContentSubtree(modal.triggerId, parentTag, index, surfaceId, createdTags, messages)
+            return
+        }
+        if (componentType == "Tabs" || componentType == "ChoicePicker") {
+            val expanded = renderComposite(compId, def, props, parentTag, index, true, surfaceId)
+            messages.addAll(expanded)
+            expanded.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.forEach { createdTags.add(it.tag to it.parentTag) }
+            if (componentType == "Tabs") {
+                tabsDefinitions[compId].orEmpty().forEachIndexed { tabIndex, tab ->
+                    val wrapper = tabsContentWrapperTags[compId]?.getOrNull(tabIndex) ?: return@forEachIndexed
+                    buildModalContentSubtree(tab.childId, wrapper, 0, surfaceId, createdTags, messages)
+                }
+            }
+            return
+        }
 
         // TextField/DateTimeInput/Slider label wrapper: same logic as handleUpdateComponents
         val labelSpec: Any? = when (componentType) {
@@ -707,7 +752,6 @@ internal fun A2UIComponentProjection.buildModalContentSubtree(
 
             val mutableProps = props.toMutableMap()
             val errorMessage = mutableProps.remove("__checkError") as? String
-            mutableProps.remove("placeholder")
             val flexValue = mutableProps.remove("flex")
             val outerMargin = mutableProps.remove("margin")
 

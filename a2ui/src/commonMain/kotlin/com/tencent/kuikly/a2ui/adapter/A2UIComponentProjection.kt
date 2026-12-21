@@ -241,12 +241,9 @@ internal class A2UIComponentProjection(
             else -> expression
         }
         for (rule in rules) {
-            val message = rule["message"] as? String
-                ?: throw IllegalArgumentException("@checks rule requires a message string")
-            if (!values.check(absoluteCondition(rule["condition"]), evaluationContext)) {
-                val name = (rule["condition"] as? Map<*, *>)?.let { readCallKey(it) }
-                return ValidationResult.failure(message, name)
-            }
+            val result = values.checkResult(absoluteCondition(rule["condition"]), evaluationContext,
+                rule["message"] as? String ?: "Invalid value")
+            if (!result.isValid) return result
         }
         return ValidationResult.VALID
     }
@@ -270,6 +267,11 @@ internal class A2UIComponentProjection(
         choicePickerDisplayStyles.clear()
         choicePickerVariants.clear()
         choicePickerFilterInputTag.clear()
+        choicePickerFilters.clear()
+        choicePickerLocalSelections.clear()
+        compositeChildTags.clear()
+        modalInstanceBindings.clear()
+        modalInstanceContentPaths.clear()
         tabsDefinitions.clear()
         tabsHeaderTags.clear()
         tabsContentWrapperTags.clear()
@@ -297,6 +299,24 @@ internal class A2UIComponentProjection(
         idToCheckWrapperTag.remove(instanceId)
         idToFieldLabelTag.remove(instanceId)
         idToFieldLabelSpec.remove(instanceId)
+        idToChildren.remove(instanceId)
+        compositeChildTags.remove(instanceId)
+        choicePickerChipTags.remove(instanceId)
+        choicePickerChipValues.remove(instanceId)
+        choicePickerChipLabels.remove(instanceId)
+        choicePickerDisplayStyles.remove(instanceId)
+        choicePickerVariants.remove(instanceId)
+        choicePickerFilterInputTag.remove(instanceId)
+        choicePickerFilters.remove(instanceId)
+        choicePickerLocalSelections.remove(instanceId)
+        tabsDefinitions.remove(instanceId)
+        tabsHeaderTags.remove(instanceId)
+        tabsContentWrapperTags.remove(instanceId)
+        modalDefinitions.remove(instanceId)
+        modalTriggerToId.entries.removeAll { it.key == instanceId || it.value == instanceId }
+        modalInstanceBindings.remove(instanceId)
+        modalInstanceContentPaths.remove(instanceId)
+        interactions.releaseComponent(instanceId)
     }
 
     internal fun releaseDetachedInstances(messages: List<A2UIMessage>): Map<Int, Map<String, String>> {
@@ -348,8 +368,25 @@ internal class A2UIComponentProjection(
         return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))
     }
 
+    private fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
+        val output = mutableListOf<A2UIMessage>()
+        val scope = instanceScopePath[componentId].orEmpty()
+        @Suppress("UNCHECKED_CAST")
+        val item = if (scope.isEmpty()) null else model.read(scope) as? Map<String, Any?>
+        idToFieldLabelTag[componentId]?.let { labelTag ->
+            val label = withEvaluationScope(componentId, item, scope) { resolveLabelString(idToFieldLabelSpec[componentId], componentId) }
+            output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
+                tag = labelTag, viewName = "KRRichTextView", props = mapOf("text" to label)))
+        }
+        idToCheckErrorTag[componentId]?.let { errorTag ->
+            output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
+                tag = errorTag, viewName = "KRRichTextView", props = checkErrorTextProps(props["__checkError"] as? String)))
+        }
+        return output
+    }
+
     private fun requiresLivePlan(componentId: String, componentType: String, definition: Map<String, Any?>): Boolean {
-        if (componentId in instanceScopePath) return true
+        if (componentId in instanceScopePath || componentType in setOf("TextField", "CheckBox", "Slider", "DateTimeInput")) return true
         val selected = resolveComponentCatalogId(definition) ?: return false
         return com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(selected, componentType) ||
             com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType) != null
@@ -398,6 +435,11 @@ internal class A2UIComponentProjection(
 
     /** ChoicePicker: map from component ID to the filter input tag (when filterable=true) */
     internal val choicePickerFilterInputTag = mutableMapOf<String, Int>()
+    internal val choicePickerFilters = mutableMapOf<String, String>()
+    internal val choicePickerLocalSelections = mutableMapOf<String, Pair<List<String>, List<String>>>()
+    internal val compositeChildTags = mutableMapOf<String, List<Int>>()
+    internal val modalInstanceBindings = mutableMapOf<String, ChildListBinding>()
+    internal val modalInstanceContentPaths = mutableMapOf<String, String>()
 
     /** Tabs: map from Tabs component ID to its tab definitions (title + child ID) */
     internal val tabsDefinitions = mutableMapOf<String, List<TabDefinition>>()
@@ -450,10 +492,15 @@ internal class A2UIComponentProjection(
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
             if (!materialization.contains(tag)) continue
+            if (componentType == "Tabs" || componentType == "ChoicePicker") {
+                messages.addAll(refreshComposite(compId, originalDef))
+                continue
+            }
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
                     tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }
             val extension = componentCatalogIds[compId]?.let {
@@ -819,10 +866,15 @@ internal class A2UIComponentProjection(
             val tag = idToTag[compId] ?: continue
             val componentType = originalDef["component"] as? String ?: continue
             if (!materialization.contains(tag)) continue
+            if (componentType == "Tabs" || componentType == "ChoicePicker") {
+                messages.addAll(refreshComposite(compId, originalDef))
+                continue
+            }
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
                     tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }
             val extension = componentCatalogIds[compId]?.let {

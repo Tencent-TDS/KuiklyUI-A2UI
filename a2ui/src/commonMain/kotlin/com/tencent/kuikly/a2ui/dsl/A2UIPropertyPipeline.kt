@@ -70,7 +70,8 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         "accessibility"
     )
 
-    fun apply(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+    fun apply(view: DeclarativeBaseView<*, *>, properties: Map<String, Any?>) {
+        val props = a2uiHostProperties(properties)
         applyCommonProps(view, props)
         when (view) {
             is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView -> view.applyExtensionProps(props)

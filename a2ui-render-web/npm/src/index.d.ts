@@ -11,6 +11,18 @@ export interface RpcFunction {
   handler?: (args: { [key: string]: Json }, request: { surfaceId: string; functionCallId: string; catalogId: string }) => Json | void | Promise<Json | void>;
 }
 export class RpcError extends Error { readonly code: string; constructor(code: string, message?: string) }
+export interface PickerRequest {
+  readonly tag: number;
+  readonly token: string;
+  readonly enableDate: boolean;
+  readonly enableTime: boolean;
+  readonly value: string;
+  readonly label: string;
+  readonly min?: string;
+  readonly max?: string;
+  readonly colorMode?: string;
+  readonly dslInstanceId?: string;
+}
 export interface MountOptions {
   rpcFunctions?: readonly RpcFunction[];
   width?: number;
@@ -43,7 +55,9 @@ export interface A2UISurface {
   resize(width: number, height: number): void;
   pause(): void;
   resume(): void;
-  pickerResult(tag: number, value: string): void;
+  /** Returns false for stale/cancelled requests. Pass the request token after reset or supersession. */
+  pickerResult(tag: number, value: string, token?: string): boolean;
+  cancelPicker(tag: number, token?: string): boolean;
   destroy(): void;
 }
 export function mount(container: HTMLElement, options?: MountOptions): Promise<A2UISurface>;

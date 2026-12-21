@@ -68,6 +68,8 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
     internal var selectedDay by observable(1)
     internal var selectedHour by observable(0)
     internal var selectedMinute by observable(0)
+    internal var selectedSecond by observable(0)
+    private var selectedISOValue by observable("")
 
     // Click listener set by A2UIApplier to trigger native picker
     private var clickListener: (() -> Unit)? = null
@@ -158,12 +160,28 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
      * Empty/blank string means no value is set (show placeholder).
      */
     fun setDateTime(isoString: String) {
-        if (isoString.isBlank()) {
-            hasValue = false
-            return
+        val parsed = A2UIDateTimeValues.parse(isoString)
+        selectedISOValue = parsed?.value ?: ""
+        hasValue = parsed != null
+        if (parsed != null) {
+            parsed.date?.split("-")?.let {
+                selectedYear = it[0].toInt()
+                selectedMonth = it[1].toInt()
+                selectedDay = it[2].toInt()
+            }
+            parsed.time?.let {
+                selectedHour = it.substring(0, 2).toInt()
+                selectedMinute = it.substring(3, 5).toInt()
+                selectedSecond = if (it.length >= 8 && it[5] == ':') it.substring(6, 8).toInt() else 0
+            }
         }
-        hasValue = true
-        parseISO8601(isoString)
+    }
+
+    internal fun acceptPickerResult(isoString: String): String? {
+        val value = A2UIDateTimeValues.pickerValue(isoString, attr.enableDate, attr.enableTime, minValue, maxValue)
+            ?: return null
+        setDateTime(value)
+        return value
     }
 
     /**
@@ -172,7 +190,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
      */
     fun getISOString(): String {
         if (!hasValue) return ""
-        return formatISO8601()
+        return A2UIDateTimeValues.normalize(selectedISOValue, attr.enableDate, attr.enableTime) ?: ""
     }
 
     /**
@@ -180,68 +198,15 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
      * Returns placeholder text if no value has been set.
      */
     internal fun formatDisplay(): String {
-        if (!hasValue) {
-            // Show label as placeholder, or a generic prompt
-            return attr.label.ifBlank { "Select..." }
-        }
+        val parsed = A2UIDateTimeValues.parse(getISOString())
+            ?: return attr.label.ifBlank { "Select..." }
         val parts = mutableListOf<String>()
-        if (attr.enableDate) {
-            val monthName = MONTH_NAMES.getOrElse(selectedMonth - 1) { "Jan" }
+        if (attr.enableDate && parsed.date != null) {
+            val monthName = MONTH_NAMES[selectedMonth - 1]
             parts.add("$monthName $selectedDay, $selectedYear")
         }
-        if (attr.enableTime) {
-            parts.add("${selectedHour.toString().padStart(2, '0')}:${selectedMinute.toString().padStart(2, '0')}")
-        }
+        if (attr.enableTime && parsed.time != null) parts.add(parsed.time)
         return parts.joinToString(" ")
-    }
-
-    private fun parseISO8601(iso: String) {
-        try {
-            if (iso.contains("T")) {
-                // Full ISO 8601 format: "2025-12-15T17:00:00Z"
-                val datePart = iso.substringBefore("T")
-                val parts = datePart.split("-")
-                if (parts.size >= 3) {
-                    selectedYear = parts[0].toIntOrNull() ?: 2025
-                    selectedMonth = parts[1].toIntOrNull() ?: 1
-                    selectedDay = parts[2].toIntOrNull() ?: 1
-                }
-                val timePart = iso.substringAfter("T").substringBefore("Z").substringBefore("+")
-                val cleanTimePart = if (timePart.contains(":")) {
-                    timePart.split(":").take(3).joinToString(":")
-                } else {
-                    timePart
-                }
-                val timeParts = cleanTimePart.split(":")
-                if (timeParts.size >= 2) {
-                    selectedHour = timeParts[0].toIntOrNull() ?: 0
-                    selectedMinute = timeParts[1].toIntOrNull() ?: 0
-                }
-            } else if (iso.contains(":")) {
-                // Pure time format: "09:00:00" or "09:00"
-                val timeParts = iso.split(":")
-                if (timeParts.size >= 2) {
-                    selectedHour = timeParts[0].toIntOrNull() ?: 0
-                    selectedMinute = timeParts[1].toIntOrNull() ?: 0
-                }
-            } else if (iso.contains("-")) {
-                // Pure date format: "2025-12-15"
-                val parts = iso.split("-")
-                if (parts.size >= 3) {
-                    selectedYear = parts[0].toIntOrNull() ?: 2025
-                    selectedMonth = parts[1].toIntOrNull() ?: 1
-                    selectedDay = parts[2].toIntOrNull() ?: 1
-                }
-            }
-        } catch (_: Exception) {
-            // Keep defaults on parse failure
-        }
-    }
-
-    private fun formatISO8601(): String {
-        val date = "${selectedYear}-${selectedMonth.toString().padStart(2, '0')}-${selectedDay.toString().padStart(2, '0')}"
-        val time = "${selectedHour.toString().padStart(2, '0')}:${selectedMinute.toString().padStart(2, '0')}:00Z"
-        return "${date}T${time}"
     }
 
     private fun body(): ViewBuilder {
@@ -301,11 +266,109 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
  */
 class DateTimeInputAttr : ContainerAttr() {
     /** Whether date selection is enabled */
-    var enableDate: Boolean = true
+    var enableDate: Boolean by observable(true)
     /** Whether time selection is enabled */
-    var enableTime: Boolean = false
+    var enableTime: Boolean by observable(false)
     /** Display label (shown as prefix in display area and as picker dialog title) */
-    var label: String = ""
+    var label: String by observable("")
+}
+
+internal object A2UIDateTimeValues {
+    internal data class Parsed(
+        val value: String,
+        val date: String?,
+        val time: String?,
+        val days: Long,
+        val seconds: Double,
+        val offsetMinutes: Int?
+    )
+
+    private val datePattern = Regex("[0-9]{4}-[0-9]{2}-[0-9]{2}")
+    private val timePattern = Regex("([0-9]{2}):([0-9]{2})(?::([0-9]{2})(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:[0-9]{2})?")
+
+    fun parse(raw: String): Parsed? {
+        val value = raw.trim()
+        if (value.isEmpty()) return null
+        val date: String?
+        val time: String?
+        if ('T' in value) {
+            val parts = value.split('T')
+            if (parts.size != 2) return null
+            date = parts[0]
+            time = parts[1]
+        } else if (datePattern.matches(value)) {
+            date = value
+            time = null
+        } else {
+            date = null
+            time = value
+        }
+        var days = 0L
+        if (date != null) {
+            if (!datePattern.matches(date)) return null
+            val year = date.substring(0, 4).toInt()
+            val month = date.substring(5, 7).toInt()
+            val day = date.substring(8, 10).toInt()
+            if (year !in 1..9999 || month !in 1..12) return null
+            val leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+            val monthDays = listOf(31, if (leap) 29 else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+            if (day !in 1..monthDays[month - 1]) return null
+            val previous = (year - 1).toLong()
+            days = previous * 365 + previous / 4 - previous / 100 + previous / 400 +
+                monthDays.take(month - 1).sum() + day - 1
+        }
+        var seconds = 0.0
+        var offset: Int? = null
+        if (time != null) {
+            val match = timePattern.matchEntire(time) ?: return null
+            val hour = match.groupValues[1].toInt()
+            val minute = match.groupValues[2].toInt()
+            val second = match.groupValues[3].toIntOrNull() ?: 0
+            if (hour !in 0..23 || minute !in 0..59 || second !in 0..59) return null
+            seconds = hour * 3600.0 + minute * 60.0 + second +
+                (match.groupValues[4].toDoubleOrNull() ?: 0.0)
+            val zone = match.groupValues[5]
+            if (zone == "Z") offset = 0
+            else if (zone.isNotEmpty()) {
+                val zoneHour = zone.substring(1, 3).toInt()
+                val zoneMinute = zone.substring(4, 6).toInt()
+                if (zoneHour !in 0..23 || zoneMinute !in 0..59) return null
+                offset = (zoneHour * 60 + zoneMinute) * if (zone[0] == '-') -1 else 1
+            }
+        }
+        return Parsed(value, date, time, days, seconds, offset)
+    }
+
+    fun normalize(raw: String, enableDate: Boolean, enableTime: Boolean): String? {
+        val parsed = parse(raw) ?: return null
+        return when {
+            enableDate && enableTime -> if (parsed.date != null && parsed.time != null) parsed.value else null
+            enableDate -> parsed.date
+            enableTime -> parsed.time
+            else -> null
+        }
+    }
+
+    fun pickerValue(raw: String, enableDate: Boolean, enableTime: Boolean, min: String, max: String): String? {
+        if (!enableDate && !enableTime) return null
+        if (raw.isEmpty()) return ""
+        val value = normalize(raw, enableDate, enableTime) ?: return null
+        val parsed = parse(value) ?: return null
+        fun bound(rawBound: String): Parsed? = normalize(rawBound, enableDate, enableTime)?.let(::parse)
+        val lower = bound(min)
+        val upper = bound(max)
+        if (lower != null && upper != null && compare(lower, upper) > 0) return null
+        if (lower != null && compare(parsed, lower) < 0) return null
+        if (upper != null && compare(parsed, upper) > 0) return null
+        return value
+    }
+
+    private fun compare(left: Parsed, right: Parsed): Int {
+        val useOffset = left.offsetMinutes != null && right.offsetMinutes != null
+        fun number(value: Parsed): Double = value.days * 86400.0 + value.seconds -
+            if (useOffset) (value.offsetMinutes ?: 0) * 60.0 else 0.0
+        return number(left).compareTo(number(right))
+    }
 }
 
 /**

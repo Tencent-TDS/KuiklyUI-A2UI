@@ -76,23 +76,17 @@ public final class A2UIBridgeModuleHelper: NSObject {
         let minStr = (config["min"] as? String) ?? ""
         let maxStr = (config["max"] as? String) ?? ""
 
-        // Parse initial date (defaults to now if missing/invalid).
-        let initialDate: Foundation.Date = Self.parseInitialDate(value)
-        let minimumDate: Foundation.Date? = Self.parseDateTimeString(minStr)
-        let maximumDate: Foundation.Date? = {
-            guard !maxStr.isEmpty else { return nil }
-            // Pure date max → extend to end-of-day so the whole day is selectable.
-            if !maxStr.contains("T") && !maxStr.contains(":") {
-                return Self.parseDateTimeString(maxStr + "T23:59:00")
-            }
-            return Self.parseDateTimeString(maxStr)
-        }()
-
-        let pickerMode: UIDatePicker.Mode = {
-            if enableDate && enableTime { return .dateAndTime }
-            if enableTime { return .time }
-            return .date
-        }()
+        guard let mode = A2UIPickerDateModel.Mode(enableDate: enableDate, enableTime: enableTime),
+              let model = A2UIPickerDateModel(mode: mode, value: value, min: minStr, max: maxStr) else {
+            NSLog("[A2UIBridgeModuleHelper] showPicker: invalid date/time configuration")
+            return
+        }
+        let pickerMode: UIDatePicker.Mode
+        switch mode {
+        case .date: pickerMode = .date
+        case .time: pickerMode = .time
+        case .dateTime: pickerMode = .dateAndTime
+        }
 
         let alert = UIAlertController(
             title: label,
@@ -106,23 +100,21 @@ public final class A2UIBridgeModuleHelper: NSObject {
             picker.overrideUserInterfaceStyle = style
         }
         picker.datePickerMode = pickerMode
-        picker.date = initialDate
-        if let minDate = minimumDate { picker.minimumDate = minDate }
-        if let maxDate = maximumDate { picker.maximumDate = maxDate }
+        picker.calendar = model.calendar
+        picker.timeZone = model.calendar.timeZone
+        picker.minimumDate = model.minimumDate
+        picker.maximumDate = model.maximumDate
+        picker.date = model.initialDate
         if #available(iOS 13.4, *) { picker.preferredDatePickerStyle = .wheels }
         picker.frame = CGRect(x: 0, y: 40, width: alert.view.bounds.width - 20, height: 220)
         picker.autoresizingMask = [.flexibleWidth]
         alert.view.addSubview(picker)
 
         alert.addAction(UIAlertAction(title: "Done", style: .default) { _ in
-            let date = picker.date
-            let cal = Calendar.current
-            let y = cal.component(.year, from: date)
-            let m = cal.component(.month, from: date)
-            let d = cal.component(.day, from: date)
-            let h = cal.component(.hour, from: date)
-            let mm = cal.component(.minute, from: date)
-            let iso = String(format: "%04d-%02d-%02dT%02d:%02d:00Z", y, m, d, h, mm)
+            guard let iso = model.result(for: picker.date) else {
+                NSLog("[A2UIBridgeModuleHelper] showPicker: selection outside date/time bounds")
+                return
+            }
             // Route back to KMP via the shared bridge. The bridge expects
             // to be called on the Kuikly Context Queue — hop there first.
             Self.sendPickerResultOnContextQueue(dslInstanceId: dslInstanceId, tag: tag, isoString: iso)
@@ -291,70 +283,6 @@ public final class A2UIBridgeModuleHelper: NSObject {
             }
         }
         return out
-    }
-
-    private static func parseInitialDate(_ value: String) -> Foundation.Date {
-        if value.isEmpty { return Foundation.Date() }
-        var components = DateComponents()
-        components.year = 2025; components.month = 1; components.day = 1
-        components.hour = 0; components.minute = 0
-        let datePart = value.components(separatedBy: "T").first ?? value
-        let df = datePart.components(separatedBy: "-")
-        if df.count >= 3 {
-            components.year = Int(df[0]) ?? 2025
-            components.month = Int(df[1]) ?? 1
-            components.day = Int(df[2]) ?? 1
-        }
-        if value.contains("T") {
-            let timePart = value.components(separatedBy: "T").last?
-                .components(separatedBy: "Z").first?
-                .components(separatedBy: "+").first ?? ""
-            let tf = timePart.components(separatedBy: ":")
-            if tf.count >= 2 {
-                components.hour = Int(tf[0]) ?? 0
-                components.minute = Int(tf[1]) ?? 0
-            }
-        }
-        return Calendar.current.date(from: components) ?? Foundation.Date()
-    }
-
-    private static func parseDateTimeString(_ str: String) -> Foundation.Date? {
-        if str.isEmpty { return nil }
-        var components = DateComponents()
-        if str.contains("T") {
-            let dp = str.components(separatedBy: "T").first ?? ""
-            let df = dp.components(separatedBy: "-")
-            if df.count >= 3 {
-                components.year = Int(df[0])
-                components.month = Int(df[1])
-                components.day = Int(df[2])
-            }
-            let tp = str.components(separatedBy: "T").last?
-                .components(separatedBy: "Z").first?
-                .components(separatedBy: "+").first ?? ""
-            let tf = tp.components(separatedBy: ":")
-            if tf.count >= 2 {
-                components.hour = Int(tf[0])
-                components.minute = Int(tf[1])
-            }
-            if tf.count >= 3 {
-                components.second = Int(tf[2])
-            }
-        } else if str.contains(":") {
-            let tf = str.components(separatedBy: ":")
-            if tf.count >= 2 {
-                components.hour = Int(tf[0])
-                components.minute = Int(tf[1])
-            }
-        } else {
-            let df = str.components(separatedBy: "-")
-            if df.count >= 3 {
-                components.year = Int(df[0])
-                components.month = Int(df[1])
-                components.day = Int(df[2])
-            }
-        }
-        return Calendar.current.date(from: components)
     }
 
     private static func topViewController(_ base: UIViewController? = nil) -> UIViewController? {

@@ -60,4 +60,5 @@ dependencies {
     compileOnly("androidx.recyclerview:recyclerview:1.2.1")
     // AndroidX
     implementation("androidx.appcompat:appcompat:1.4.2")
+    testImplementation("junit:junit:4.13.2")
 }
