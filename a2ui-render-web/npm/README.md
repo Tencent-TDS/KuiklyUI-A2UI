@@ -28,8 +28,10 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 - `npm test`：SSR import 契约。
 - `npx playwright install chromium`：首次安装测试浏览器。
-- `npm run test:browser`：真实 runtime 双实例渲染、Action、reset、resize、destroy 与 remount。
-- `npm run demo`：本机 `http://127.0.0.1:4178`。
+- `npm run test:browser`：完整卡片、JSON编辑、切换、Action、真实runtime双实例、reset、resize、destroy与remount。
+- `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品和聊天消息。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
+- 直达某张卡片：`/?card=product-card`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
+- 语料读取自 `androidAppForTest/src/main/assets/v1_0/a2ui_examples`，不改canonical JSON；生成文件不进入npm发布包。远程图片可能受网络/CSP影响，页面有提示；URL操作和购买/登录只记录事件，不自动执行实际业务。
 - `npm pack`：先完成 build；prepack 校验版本、文件和 SRI。不上传远端。
 
 ## 发布

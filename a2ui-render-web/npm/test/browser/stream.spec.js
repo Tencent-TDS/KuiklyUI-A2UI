@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('incremental JSON stream, theme, resize and runtime URL isolation', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/smoke.html');
   await expect(page.locator('#first')).toContainText('Kuikly First');
   await page.evaluate(() => {
     const surface = window.surfaces[0];

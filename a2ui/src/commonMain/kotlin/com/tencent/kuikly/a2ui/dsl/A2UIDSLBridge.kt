@@ -891,19 +891,24 @@ class A2UIDSLBridge(
         pendingTheme = null
         if (!wasInitialized) return
 
+        if (externalHost != null) {
+            val previousPageId = BridgeManager.currentPageId
+            try {
+                BridgeManager.currentPageId = externalHost.hostPagerId
+                val children = externalHost.rootContainer.realContainerView().getSubviews().toList()
+                children.forEach { child ->
+                    externalHost.registry.getTag(child)?.let { tag ->
+                        if (tag != 0) applier?.removeComponent(tag, 0)
+                    }
+                }
+            } finally {
+                BridgeManager.currentPageId = previousPageId
+            }
+        }
         applier?.destroy()
         streamParser?.reset()
 
         if (externalHost != null) {
-            // Embedded mode: we do NOT own the pager or the NativeBridge.
-            // Clean up only our own state and let the enclosing Kuikly page
-            // manage the pager / NativeBridge lifecycle.
-            //
-            // Tag ↔ view mappings live in externalHost.registry; clearing them
-            // avoids stale entries if the surface view is re-attached later
-            // with new content. The DSL views themselves are removed from the
-            // host's rootContainer either by the applier (via removeComponent
-            // messages) or by A2UISurfaceDSLView.willRemoveFromParentView().
             externalHost.registry.clear()
         } else {
             // Legacy mode: own the pager lifecycle.

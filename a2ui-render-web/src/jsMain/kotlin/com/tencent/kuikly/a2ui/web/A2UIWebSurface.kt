@@ -55,6 +55,10 @@ class A2UIWebSurface internal constructor(
             kuiklyRenderExport.moduleExport("A2UIBridgeModule") { A2UIWebBridgeModule(state) }
         }
 
+        override fun onUnhandledException(throwable: Throwable, errorReason: ErrorReason, executeMode: KuiklyRenderCoreExecuteMode) {
+            state.emit("error", "$errorReason: ${throwable.message}")
+        }
+
         override fun onPageLoadComplete(isSuccess: Boolean, errorReason: ErrorReason?, executeMode: KuiklyRenderCoreExecuteMode) {
             if (isSuccess) state.emit("ready", "") else state.emit("error", errorReason.toString())
         }

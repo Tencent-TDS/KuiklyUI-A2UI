@@ -5,7 +5,7 @@ test('shared runtime renders two surfaces, actions, reset, resize and destroy', 
   const runtimeRequests = [];
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('request', (request) => { if (request.url().endsWith('/runtime/kuikly-a2ui-web.js')) runtimeRequests.push(request.url()); });
-  await page.goto('/');
+  await page.goto('/demo/smoke.html');
   await expect(page.locator('#first')).toContainText('Kuikly First');
   await expect(page.locator('#second')).toContainText('Kuikly Second');
   expect(runtimeRequests).toHaveLength(1);
@@ -18,6 +18,8 @@ test('shared runtime renders two surfaces, actions, reset, resize and destroy', 
   expect(await page.evaluate(() => window.sdkEvents.filter((event) => event.type === 'action')[1].value.surfaceId)).toBe('second');
   await page.locator('#reset').click();
   await expect(page.locator('#first')).toContainText('Kuikly Reset');
+  await expect(page.locator('#first')).not.toContainText('Kuikly First');
+  await expect(page.locator('#first').getByText('Kuikly Reset', { exact: true })).toHaveCount(1);
   await expect(page.locator('#second')).toContainText('Kuikly Second');
   await page.evaluate(() => window.surfaces[0].resize(320, 240));
   await expect(page.locator('#first .kuikly-a2ui-root')).toHaveCSS('width', '320px');
@@ -32,7 +34,7 @@ test('shared runtime renders two surfaces, actions, reset, resize and destroy', 
 });
 
 test('rejects duplicate containers and permits remount after destroy', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/smoke.html');
   await expect(page.locator('#first')).toContainText('Kuikly First');
   const duplicate = await page.evaluate(async () => {
     const { mount } = await import('/dist/index.js');
@@ -51,7 +53,7 @@ test('rejects duplicate containers and permits remount after destroy', async ({ 
 });
 
 test('reports protocol errors without corrupting other instances', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/demo/smoke.html');
   await expect(page.locator('#first')).toContainText('Kuikly First');
   await page.evaluate(() => window.surfaces[0].applyMessages([{ version: '0.8', createSurface: { surfaceId: 'bad' } }]));
   await expect.poll(() => page.evaluate(() => window.sdkEvents.filter((event) => event.type === 'error').length)).toBeGreaterThan(0);

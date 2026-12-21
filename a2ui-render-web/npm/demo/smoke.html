@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuikly A2UI SDK 冒烟验证</title>
+  <link rel="stylesheet" href="/dist/styles.css">
+  <style>
+    body { margin: 0; padding: 32px; font: 15px system-ui; color: #182235; background: #f4f6fa; }
+    main { max-width: 960px; margin: auto; }
+    h1 { font-size: 26px; }
+    .grid { display: flex; gap: 24px; flex-wrap: wrap; }
+    .surface { width: 400px; height: 260px; background: white; border-radius: 12px; box-shadow: 0 4px 20px #16223a12; }
+    button { cursor: pointer; margin: 12px 8px 12px 0; padding: 9px 16px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="/">返回完整卡片预览</a>
+  <h1>Kuikly A2UI Web SDK · 冒烟验证</h1>
+  <p>两个实例共享 Kotlin/JS runtime；组件由 Kuikly A2UI 公共核心渲染。</p>
+  <div class="grid"><div class="surface" id="first"></div><div class="surface" id="second"></div></div>
+  <button id="reset">重置第一张卡片</button><button id="destroy">销毁全部实例</button>
+  <pre id="events" aria-live="polite"></pre>
+</main>
+<script type="module">
+  import { mount } from '/dist/index.js';
+  window.sdkEvents = [];
+  const log = (type, value) => {
+    window.sdkEvents.push({ type, value });
+    document.getElementById('events').textContent = JSON.stringify(window.sdkEvents, null, 2);
+  };
+  window.makeMessages = (surfaceId, text) => [
+    { version: '1.0', createSurface: { surfaceId, catalogId: 'https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json' } },
+    { version: '1.0', updateComponents: { surfaceId, components: [
+      { id: 'root', component: 'Card', child: 'btn' },
+      { id: 'btn', component: 'Button', child: 'lbl', action: { event: { name: 'clicked' } }, variant: 'primary' },
+      { id: 'lbl', component: 'Text', text, variant: 'body' },
+    ] } },
+  ];
+  try {
+    const make = (id) => mount(document.getElementById(id), {
+      onReady: () => log('ready', id),
+      onError: (error) => log('error', error.message),
+      onAction: (action) => log('action', action),
+      onContentHeightChanged: (height) => log('height', { id, height }),
+    });
+    window.surfaces = await Promise.all([make('first'), make('second')]);
+    window.surfaces[0].applyMessages(window.makeMessages('first', 'Kuikly First'));
+    window.surfaces[1].applyMessages(window.makeMessages('second', 'Kuikly Second'));
+    document.getElementById('reset').onclick = () => {
+      window.surfaces[0].reset();
+      window.surfaces[0].applyMessages(window.makeMessages('first', 'Kuikly Reset'));
+    };
+    document.getElementById('destroy').onclick = () => window.surfaces.forEach((surface) => surface.destroy());
+  } catch (error) { log('error', error.message); }
+</script>
+</body>
+</html>

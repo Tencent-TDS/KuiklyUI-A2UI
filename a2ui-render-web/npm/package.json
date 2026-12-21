@@ -19,7 +19,7 @@
     "prepublishOnly": "node scripts/check-publish.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "playwright test",
-    "demo": "node scripts/serve.mjs"
+    "demo": "node scripts/sync-demo.mjs && node scripts/serve.mjs"
   },
   "publishConfig": { "access": "restricted", "tag": "alpha" },
   "devDependencies": { "@playwright/test": "1.56.1" }

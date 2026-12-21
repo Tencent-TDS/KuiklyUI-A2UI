@@ -275,7 +275,7 @@ internal class A2UIEvaluationWorker(
      */
     internal fun extractPathsFromExpr(expr: String, paths: MutableSet<String>) {
         // Check if it's a function call: funcName(...)
-        val funcMatch = Regex("(?s)^([a-zA-Z_][a-zA-Z0-9_]*)\\((.*)\\)$").find(expr)
+        val funcMatch = Regex("^([a-zA-Z_][a-zA-Z0-9_]*)\\(([\\s\\S]*)\\)$").find(expr)
         if (funcMatch != null) {
             // Recursively extract paths from the function arguments
             val argsStr = funcMatch.groupValues[2]
@@ -516,7 +516,7 @@ internal class A2UIEvaluationWorker(
      */
     internal fun evaluateInterpolationExpr(expr: String, itemData: Map<String, Any?>? = null): String {
         // Check if it's a function call: funcName(...)
-        val funcMatch = Regex("(?s)^([a-zA-Z_][a-zA-Z0-9_]*)\\((.*)\\)$").find(expr)
+        val funcMatch = Regex("^([a-zA-Z_][a-zA-Z0-9_]*)\\(([\\s\\S]*)\\)$").find(expr)
         if (funcMatch != null) {
             val funcName = funcMatch.groupValues[1]
             val argsStr = funcMatch.groupValues[2]
@@ -682,7 +682,7 @@ internal class A2UIEvaluationWorker(
         if (trimmed.startsWith("\${") && trimmed.endsWith("}")) {
             val innerExpr = trimmed.substring(2, trimmed.length - 1)
             // Check if it's a function call: funcName(...)
-            val funcMatch = Regex("(?s)^([a-zA-Z_][a-zA-Z0-9_]*)\\((.*)\\)$").find(innerExpr)
+            val funcMatch = Regex("^([a-zA-Z_][a-zA-Z0-9_]*)\\(([\\s\\S]*)\\)$").find(innerExpr)
             if (funcMatch != null) {
                 // Nested function call — returns String
                 val funcName = funcMatch.groupValues[1]

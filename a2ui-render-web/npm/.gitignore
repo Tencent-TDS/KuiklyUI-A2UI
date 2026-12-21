@@ -3,5 +3,6 @@ dist/
 *.tgz
 test-results/
 playwright-report/
+demo/generated/
 LICENSE
 THIRD_PARTY_LICENSES

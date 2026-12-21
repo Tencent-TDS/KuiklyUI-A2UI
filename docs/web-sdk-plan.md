@@ -130,3 +130,16 @@ iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Ta
 `npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。普通Web业务从tgz安装后使用 `mount` 门面；发布动作独立执行，需显式registry与实验版确认。
 
 后续定位Android回归、扩展组件矩阵和RPC/资源能力，再切换ka2ui-web并进行四端视觉验收；不再要求锁定参考工程commit。
+
+## 完整卡片预览（2026-12-21）
+
+原首页只是双实例按钮冒烟验证，不能展示完整卡片。现首页 `http://127.0.0.1:4178/` 改为三栏预览工作台，默认咖啡订单。左侧可选择登录表单、联系人、商品展示与聊天消息；中间为真实Kuikly卡片，可调整宽度/深浅色和自适应内容高度；右侧编辑A2UI JSON、重渲染、恢复示例和查看Action/DataModel/错误事件。直达商品卡：`/?card=product-card`。原最小验证页保留在 `/demo/smoke.html`。
+
+语料同步脚本读取 `androidAppForTest/src/main/assets/v1_0/a2ui_examples` 的5个canonical示例，不修改原JSON；`npm run demo` 自动同步，已有服务也可运行 `node scripts/sync-demo.mjs` 后刷新。生成语料、预览UI与测试不进入SDK发布包。远程图片受网络/CSP影响，页面显示提示；购买/登录等只记录事件，不连接真实业务。成功状态等待实际DOM出现，不以提交消息即视为渲染成功。
+
+本轮发现并修复两个真实问题：
+
+- embedded Surface reset仅清状态/registry，未移除旧Kuikly子树，导致卡片切换残留。公共bridge现在先移除当前host registry拥有的直接子树，再销毁applier；处理时恢复pager上下文，不清除业务其他DOM。
+- 商品卡reviews嵌套 `formatString/formatNumber/pluralize` 触发3处 `Regex("(?s)…")`，该写法不兼容Kotlin/JS。改为跨平台 `[\\s\\S]` 多行匹配，商品卡正常显示 `(2,847 reviews)`、价格与操作。未篡改语料绕过表达式。
+
+Web delegate另将renderer异常交给SDK onError。浏览器回归加强reset后的旧文本消失断言；所有11项Chromium测试通过，包括5张完整卡片/底部不裁剪、编辑/恢复/切换/主题/Action，以及原SDK实例生命周期回归。SSR测试1项和A2UIAdapterExtractionTest的8项JVM测试通过；生产runtime重建与npm pack成功，本地tgz约347.5kB。本轮未重跑全部Android回归，不宣称历史3项失败已解决；完整组件矩阵/RPC/四端视觉验收仍待完成。
