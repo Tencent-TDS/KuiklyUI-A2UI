@@ -66,6 +66,7 @@ object A2UIBridgeManager {
     // -------------------------------------------------------------------
     private val rendererFunctionHandlers =
         mutableMapOf<String, (A2UIRpcRequest) -> Unit>()
+    private val hostRpcPreferences = mutableSetOf<String>()
 
     /**
      * Initialize the A2UIBridgeManager (called once on first use).
@@ -341,6 +342,7 @@ object A2UIBridgeManager {
         dslBridgeMap[instanceId]?.protocolAdapter?.rpcDispatcher?.cancelAll(null)
         dslBridgeMap.remove(instanceId)
         rendererFunctionHandlers.remove(instanceId)
+        hostRpcPreferences.remove(instanceId)
     }
 
     /** Drive RPC expiry on the Kuikly Context Thread, including idle streams. */
@@ -798,6 +800,7 @@ object A2UIBridgeManager {
         surfaceSizeMap.remove(instanceId)
         deviceSizeMap.remove(instanceId)
         rendererFunctionHandlers.remove(instanceId)
+        hostRpcPreferences.remove(instanceId)
     }
 
     /**
@@ -957,12 +960,18 @@ object A2UIBridgeManager {
      * with [A2UIRpcError.Codes.UNKNOWN_FUNCTION] (see
      * [com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter.handleCallRendererFunction]).
      */
+    fun preferHostRpcHandler(instanceId: String, enabled: Boolean) {
+        if (enabled) hostRpcPreferences.add(instanceId) else hostRpcPreferences.remove(instanceId)
+        dslBridgeMap[instanceId]?.protocolAdapter?.preferHostRpcHandler = enabled
+    }
+
     fun setRendererFunctionHandler(
         instanceId: String,
         handler: ((A2UIRpcRequest) -> Unit)?,
     ) {
         if (handler == null) {
             rendererFunctionHandlers.remove(instanceId)
+            preferHostRpcHandler(instanceId, false)
         } else {
             rendererFunctionHandlers[instanceId] = handler
         }
@@ -1248,6 +1257,7 @@ object A2UIBridgeManager {
     private fun installRpcTransport(instanceId: String, bridge: A2UIDSLBridge) {
         val adapter = bridge.protocolAdapter ?: return
         adapter.onIncomingAgentCall = rendererFunctionHandlers[instanceId]
+        adapter.preferHostRpcHandler = instanceId in hostRpcPreferences
         adapter.emitWireMessage = { envelopeJson ->
             emitRpcWire(instanceId, envelopeJson)
         }

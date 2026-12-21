@@ -45,11 +45,13 @@ class A2UIWebSurface internal constructor(
     height: Int,
     onEvent: (String, String) -> Unit,
     onRequest: (String, String) -> String?,
+    rpcSpecs: String,
 ) {
     private val id = "a2ui_web_${nextId++}"
     private val state = WebState({ event, payload ->
         if (!isDestroyed()) onEvent(event, payload)
-    }, onRequest)
+    }, onRequest, rpcCatalogs(rpcSpecs))
+    private var rpcTimer: Int? = null
     private val delegate = KuiklyRenderViewDelegator(object : KuiklyRenderViewDelegatorDelegate {
         override fun registerExternalModule(kuiklyRenderExport: IKuiklyRenderExport) {
             kuiklyRenderExport.moduleExport("A2UIBridgeModule") { A2UIWebBridgeModule(state) }
@@ -77,6 +79,9 @@ class A2UIWebSurface internal constructor(
                 "param" to mapOf("is_H5" to "1", "a2uiWebId" to id),
             ), SizeI(width, height))
             delegate.onResume()
+            if (rpcSpecs != "[]") rpcTimer = window.setInterval({
+                if (!state.destroyed) send("a2ui_web_rpcTick")
+            }, 100)
         } catch (error: Throwable) {
             destroy()
             throw error
@@ -110,8 +115,38 @@ class A2UIWebSurface internal constructor(
         val instanceId = state.surface?.instanceId ?: return
         A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.PICKER_RESULT, instanceId, "$tag|$value", null)
     }
+    private fun <T> withRpc(action: (String) -> T): T {
+        check(!state.destroyed) { "A2UI surface has been destroyed" }
+        val instanceId = requireNotNull(state.surface?.instanceId) { "Surface is not ready" }
+        val previous = BridgeManager.currentPageId
+        try {
+            BridgeManager.currentPageId = A2UIBridgeManager.getHostPagerIdForDsl(instanceId) ?: previous
+            state.bindRpc()
+            return action(instanceId)
+        } finally { BridgeManager.currentPageId = previous }
+    }
+
+    fun invokeAgentFunction(surfaceId: String, name: String, argsJson: String, timeoutMs: Int, catalogId: String, completion: (String) -> Unit): String? = withRpc { instanceId ->
+        val descriptor = state.catalogs.resolveFunction(name, catalogId)
+        state.catalogs.registerFunction(descriptor.copy(hasLocalImplementation = false))
+        try {
+            A2UIBridgeManager.invokeAgentFunctionJson(instanceId, surfaceId, name, argsJson,
+                timeoutMs.toLong(), completion, catalogId)
+        } finally { state.catalogs.registerFunction(descriptor) }
+    }
+
+    fun respondRendererFunction(surfaceId: String, requestId: String, resultJson: String) = withRpc { instanceId ->
+        A2UIBridgeManager.respondToAgentJson(instanceId, surfaceId, requestId, resultJson)
+    }
+
+    fun failRendererFunction(surfaceId: String, requestId: String, code: String, message: String) = withRpc { instanceId ->
+        A2UIBridgeManager.failAgentRequestJson(instanceId, surfaceId, requestId, code, message, null)
+    }
+
     fun destroy() {
         if (state.destroyed) return
+        rpcTimer?.let(window::clearInterval)
+        rpcTimer = null
         state.destroyed = true
         try { delegate.onDetach() } finally {
             state.surface = null
@@ -127,7 +162,8 @@ fun mountA2UI(
     height: Int,
     onEvent: (String, String) -> Unit,
     onRequest: (String, String) -> String?,
+    rpcSpecs: String = "[]",
 ): A2UIWebSurface {
     require(width > 0 && height > 0) { "Container dimensions must be positive" }
-    return A2UIWebSurface(container, width, height, onEvent, onRequest)
+    return A2UIWebSurface(container, width, height, onEvent, onRequest, rpcSpecs)
 }

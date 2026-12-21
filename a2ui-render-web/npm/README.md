@@ -1,6 +1,6 @@
 # Kuikly A2UI Web SDK（实验版）
 
-此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接。不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.1`，不代表全部 Catalog、RPC 或四端视觉能力已验收。
+此包将 Kotlin/JS A2UI 公共核心与 Kuikly Web renderer 统一链接。不是官方 React A2UI renderer 的包装。当前为 `1.0.0-alpha.3`，已接入公共核心双向RPC；仍不代表全部Catalog、同步自定义表达式或四端视觉能力已验收。
 
 ## 本地构建
 
@@ -22,13 +22,20 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 可选 CSS 导入为 `@kuikly-a2ui/web/styles.css`。SDK不重置业务样式；业务应避免对全部 div/span 的强制样式。`setColorMode` 沿用公共核心，作用于共享 runtime 内全部实例，不是独立实例主题；`setTheme` 为实例覆盖。
 
-通过 `onAction/onOpenUrl/onDataModelChanged/onContentHeightChanged/onError` 接收事件。SDK不自动跳转 URL，不内置 SSE、鉴权或服务器。同步平台请求通过 `onHostRequest(method,payload)` 回传 string/null；未接入的请求报错，不模拟成功。日期选择通过宿主处理请求后调用 `pickerResult`。完整自定义组件和 RPC 入站 API 后续补齐。
+通过 `onAction/onOpenUrl/onDataModelChanged/onContentHeightChanged/onError` 接收事件。SDK不自动跳转 URL，不内置 SSE、鉴权或服务器。同步平台请求通过 `onHostRequest(method,payload)` 回传 string/null；未接入的请求报错，不模拟成功。日期选择通过宿主处理请求后调用 `pickerResult`。完整自定义组件仍需后续扩展。
+
+### 双向 RPC
+
+- `mount` 的 `rpcFunctions` 声明实例级函数元数据、调用权限和可选 JS 异步 `handler`；函数元数据进入公共核心 Catalog，JS handler 不注入全局注册表。
+- `callAgentFunction(surfaceId, callFunction, options)` 返回 Promise；`callFunction` 包含 `@call/catalogId/args`，`options` 支持 `functionCallId/timeoutMs/signal`。`onRpcEnvelope` 将公共核心出站消息交给宿主原有传输，不改变 wire 协议。
+- `handleRpc` 接收 `agentFunctionResponse` 和 `callRendererFunction`；后者通过实例 handler 执行并发出 `rendererFunctionResponse`。同步 typed 表达式不能用异步 handler 替代。
+- `cancelSurfaceCalls` 取消所属 Surface 的调用；超时、AbortSignal、reset、destroy 会结束未完成 Promise。重复入站请求共享结果，冲突 callId 拒绝；重置或销毁后的迟到 handler 结果不回写。
 
 ## 验证与打包
 
-- `npm test`：SSR import 契约。
+- `npm test`：1项 SSR import 契约通过。
 - `npx playwright install chromium`：首次安装测试浏览器。
-- `npm run test:browser`：完整卡片、JSON编辑、切换、Action、真实runtime双实例、reset、resize、destroy与remount。
+- `npm run test:browser`：15项真实 Chromium 测试通过，覆盖完整卡片、JSON编辑、切换、Action、双实例与生命周期，以及双向 RPC、去重、超时/取消、错误 Surface、冲突 ID 和迟到结果隔离。
 - `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品和聊天消息。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
 - 直达某张卡片：`/?card=product-card`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
 - 语料读取自 `androidAppForTest/src/main/assets/v1_0/a2ui_examples`，不改canonical JSON；生成文件不进入npm发布包。远程图片可能受网络/CSP影响，页面有提示；URL操作和购买/登录只记录事件，不自动执行实际业务。

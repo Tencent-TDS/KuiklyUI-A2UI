@@ -39,6 +39,7 @@ internal class A2UIRpcAdapter(
     private val getDataModelValue: ((path: String, surfaceId: String) -> Any?)? = null,
     private val evaluateRendererFunction: ((request: A2UIRpcRequest) -> Any?)? = null,
     private val hasRendererFunction: ((catalogId: String, name: String) -> Boolean)? = null,
+    private val preferHostHandler: () -> Boolean = { false },
 ) {
     private val currentSurfaceId: String get() = getSurfaceId()
     private val _protocolVersion: A2UIProtocolVersion get() = getProtocolVersion()
@@ -343,7 +344,9 @@ internal class A2UIRpcAdapter(
             val function = catalogs.resolveFunction(request.name, request.catalogId!!, _protocolVersion)
             incomingFunctions[request.requestId] = function
             val resolvedRequest = request.copy(args = resolvedArgs)
-            if (hasTypedImplementation && evaluateRendererFunction != null) {
+            if (preferHostHandler() && handler != null) {
+                handler(resolvedRequest)
+            } else if (hasTypedImplementation && evaluateRendererFunction != null) {
                 respondToAgent(request.surfaceId, request.requestId, evaluateRendererFunction.invoke(resolvedRequest))
             } else if (handler != null) {
                 handler(resolvedRequest)
@@ -449,7 +452,7 @@ internal class A2UIRpcAdapter(
 
     private fun parseStaticInterpolation(expression: String, catalogId: String, depth: Int): Any? {
         if (depth > 64) throw IllegalArgumentException("RPC interpolation nesting exceeds maximum depth 64")
-        val match = Regex("(?s)^([a-zA-Z_][a-zA-Z0-9_]*)\\((.*)\\)$").find(expression)
+        val match = Regex("^([a-zA-Z_][a-zA-Z0-9_]*)\\(([\\s\\S]*)\\)$").find(expression)
             ?: return mapOf("@path" to expression)
         val arguments = linkedMapOf<String, Any?>()
         for (pair in A2UIValueFormatting.splitArguments(match.groupValues[2])) {

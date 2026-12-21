@@ -20,7 +20,7 @@ if (result.error) throw result.error;
 if (result.status !== 0) process.exit(result.status ?? 1);
 const dist = resolve(pkgDir, 'dist');
 mkdirSync(resolve(dist, 'runtime'), { recursive: true });
-for (const name of ['index.js', 'index.d.ts', 'styles.css']) copyFileSync(resolve(pkgDir, 'src', name), resolve(dist, name));
+for (const name of ['index.js', 'rpc.js', 'index.d.ts', 'styles.css']) copyFileSync(resolve(pkgDir, 'src', name), resolve(dist, name));
 const runtime = resolve(root, 'a2ui-render-web/build/kotlin-webpack/js/productionExecutable/kuikly-a2ui-web.js');
 copyFileSync(runtime, resolve(dist, 'runtime/kuikly-a2ui-web.js'));
 for (const name of ['LICENSE', 'THIRD_PARTY_LICENSES']) cpSync(resolve(root, name), resolve(pkgDir, name), { recursive: true });
@@ -39,7 +39,7 @@ writeFileSync(resolve(dist, 'manifest.json'), JSON.stringify({
   experimental: true,
   ...info,
   runtime: { path: 'runtime/kuikly-a2ui-web.js', bytes: bytes.length, integrity: `sha384-${createHash('sha384').update(bytes).digest('base64')}` },
-  capabilities: { implementation: ['embeddedSurface', 'stream', 'action', 'reset', 'resize', 'theme'], acceptance: 'See docs/web-sdk-plan.md', pending: ['fullCatalog', 'customViews', 'rpcInbound', 'assetsResolver', 'fourPlatformVisualParity'] },
+  capabilities: { implementation: ['embeddedSurface', 'stream', 'action', 'reset', 'resize', 'theme', 'rpcBidirectional', 'rpcTimeout', 'rpcCancellation'], acceptance: 'See docs/web-sdk-plan.md', pending: ['fullCatalog', 'customViews', 'assetsResolver', 'fourPlatformVisualParity'] },
 }, null, 2) + '\n');
 if (!existsSync(resolve(dist, 'index.js'))) throw new Error('Missing SDK entry');
 console.log(`SDK built: ${dist}`);

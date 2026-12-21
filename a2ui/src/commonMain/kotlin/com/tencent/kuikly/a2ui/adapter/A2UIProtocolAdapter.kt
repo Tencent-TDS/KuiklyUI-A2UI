@@ -57,6 +57,7 @@ class A2UIProtocolAdapter(
     internal val rpcDispatcher: A2UIRpcDispatcher = A2UIRpcDispatcher()
     internal var onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)? = null
     internal var emitWireMessage: ((String) -> Unit)? = null
+    internal var preferHostRpcHandler: Boolean = false
     private val rpcAdapter = A2UIRpcAdapter(
         rpcDispatcher = rpcDispatcher,
         getSurfaceId = { model.surfaceId },
@@ -88,6 +89,7 @@ class A2UIProtocolAdapter(
                     caller = "agent", surfaceId = request.surfaceId, argsResolved = true))
         },
         hasRendererFunction = { catalogId, name -> values.hasLocalFunction(name, catalogId) },
+        preferHostHandler = { preferHostRpcHandler },
     )
 
     var onProtocolError: ((Map<String, Any?>) -> Unit)? = null

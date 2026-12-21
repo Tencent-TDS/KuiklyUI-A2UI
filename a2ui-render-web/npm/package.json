@@ -1,6 +1,6 @@
 {
   "name": "@kuikly-a2ui/web",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0-alpha.3",
   "description": "Kuikly A2UI Kotlin/JS browser SDK (experimental)",
   "type": "module",
   "main": "./dist/index.js",

@@ -1,3 +1,6 @@
+import { RpcSession, rpcFunctions } from './rpc.js';
+export { RpcError } from './rpc.js';
+
 const loads = new Map();
 const containers = new WeakSet();
 let activeRuntimeUrl;
@@ -54,6 +57,7 @@ export async function mount(container, options = {}) {
   const [width, height] = dimensions(container, options.width, options.height);
   const runtimeUrl = new URL(options.runtimeUrl ?? new URL('./runtime/kuikly-a2ui-web.js', import.meta.url), document.baseURI);
   if (!['http:', 'https:'].includes(runtimeUrl.protocol)) throw new Error('Runtime URL must use HTTP or HTTPS');
+  const functions = rpcFunctions(options.rpcFunctions);
   containers.add(container);
   let destroyed = false;
   let observer;
@@ -65,21 +69,26 @@ export async function mount(container, options = {}) {
     if (options.onError) options.onError(error instanceof Error ? error : new Error(String(error)));
     else console.error('[Kuikly A2UI]', error);
   };
-  const emit = (event, payload) => queueMicrotask(() => {
-    if (destroyed) return;
-    try {
-      switch (event) {
-        case 'ready': options.onReady?.(); break;
-        case 'error': report(payload); break;
-        case 'action': options.onAction?.(JSON.parse(payload)); break;
-        case 'openUrl': options.onOpenUrl?.(payload); break;
-        case 'dataModelChanged': options.onDataModelChanged?.(JSON.parse(payload)); break;
-        case 'contentHeightChanged': options.onContentHeightChanged?.(Number(payload)); break;
-        case 'rpcEnvelope': options.onRpcEnvelope?.(JSON.parse(payload)); break;
-        default: options.onEvent?.(event, payload);
-      }
-    } catch (error) { report(error); }
-  });
+  const rpc = new RpcSession(() => surface, functions, options.onRpcEnvelope, report);
+  const emit = (event, payload) => {
+    const generation = rpc.generation;
+    queueMicrotask(() => {
+      if (destroyed || ((event === 'rpcEnvelope' || event === 'rendererFunctionCall') && generation !== rpc.generation)) return;
+      try {
+        switch (event) {
+          case 'ready': options.onReady?.(); break;
+          case 'error': report(payload); break;
+          case 'action': options.onAction?.(JSON.parse(payload)); break;
+          case 'openUrl': options.onOpenUrl?.(payload); break;
+          case 'dataModelChanged': options.onDataModelChanged?.(JSON.parse(payload)); break;
+          case 'contentHeightChanged': options.onContentHeightChanged?.(Number(payload)); break;
+          case 'rpcEnvelope': rpc.emit(JSON.parse(payload)); break;
+          case 'rendererFunctionCall': void rpc.execute(JSON.parse(payload)).catch(report); break;
+          default: options.onEvent?.(event, payload);
+        }
+      } catch (error) { report(error); }
+    });
+  };
   const request = (method, payload) => {
     if (destroyed) return null;
     if (!options.onHostRequest) {
@@ -94,7 +103,7 @@ export async function mount(container, options = {}) {
     const runtime = await loadRuntime(runtimeUrl, options);
     if (!container.isConnected) throw new Error('Container disconnected while runtime was loading');
     container.append(root);
-    surface = runtime.mountA2UI(root, width, height, emit, request);
+    surface = runtime.mountA2UI(root, width, height, emit, request, JSON.stringify(functions.map((fn) => ({ name: fn.name, catalogId: fn.catalogId, returnType: fn.returnType, allowedCallers: fn.allowedCallers, hasLocalImplementation: Boolean(fn.handler) }))));
     if (options.autoResize !== false && typeof ResizeObserver !== 'undefined') {
       observer = new ResizeObserver(() => {
         if (destroyed) return;
@@ -125,7 +134,10 @@ export async function mount(container, options = {}) {
         surface.writeStream(json + '\n');
       }
     },
-    reset() { check(); surface.reset(); },
+    callAgentFunction(surfaceId, callFunction, callOptions) { check(); return rpc.callAgentFunction(surfaceId, callFunction, callOptions); },
+    handleRpc(message) { check(); return rpc.handleRpc(message); },
+    cancelSurfaceCalls(surfaceId) { check(); rpc.cancelSurfaceCalls(surfaceId); },
+    reset() { check(); rpc.reset(); surface.reset(); },
     setTheme(tokens) { check(); surface.setTheme(typeof tokens === 'string' ? tokens : JSON.stringify(tokens)); },
     clearTheme() { check(); surface.clearTheme(); },
     setColorMode(mode) { check(); if (!['light', 'dark'].includes(mode)) throw new Error('Color mode must be light or dark'); surface.setColorMode(mode); },
@@ -136,6 +148,7 @@ export async function mount(container, options = {}) {
     destroy() {
       if (destroyed) return;
       destroyed = true;
+      rpc.reset(true);
       observer?.disconnect();
       try { surface.destroy(); } finally { root.remove(); containers.delete(container); }
     },

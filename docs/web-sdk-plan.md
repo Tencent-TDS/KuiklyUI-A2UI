@@ -52,7 +52,8 @@ npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI�
 - writeStream/finishStream、applyMessages、reset。
 - setTheme/setColorMode。
 - onAction/onError/onOpenUrl/onDataModelChanged/onContentHeightChanged。
-- 后续：RPC 入站/出站、Catalog/View/Function 注册、自定义测量和日期选择宿主接口。
+- alpha.3 已实现：`rpcFunctions`、`callAgentFunction`、`handleRpc`、`cancelSurfaceCalls`、`onRpcEnvelope`，支持公共核心双向 RPC 与实例级异步函数 handler。
+- 后续：完整 Catalog/自定义 View 注册、自定义测量和未验收资源能力；日期选择宿主接口已提供，但业务灰度暂不启用日期组件。
 
 同步自定义函数不能以 Promise 替代同步返回。pagerId、embedded instanceId、协议 surfaceId 必须分别管理。reset 重建 bridge 后重新挂接 RPC；超时 tick、主题监听、ResizeObserver、DOM 实例须销毁清理。
 
@@ -60,7 +61,7 @@ npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI�
 
 1. JS 编译：补 a2ui target/actual，解析 Core、Chart、coroutines 的 JS variant，保持三端构建不变。
 2. 最小闭环：真实 DOM 挂载，流式协议、基础组件、Action、重置、尺寸变化、多实例、销毁。
-3. 能力补齐：Module、自定义 View、Chart/Table/媒体、RPC、主题、资源和测量，维护兼容矩阵。
+3. 能力补齐：双向 RPC 已在 alpha.3 完成；Module、自定义 View、Chart/Table/媒体、主题、资源和测量继续按兼容矩阵验收。
 4. 产物发布：可重现 npm 构建/pack，KMP Maven JS 发布，必要 CDN 上传。检查许可证、依赖图和重复 runtime。
 5. 业务切换：适配 ka2ui-web 消息/快照/revision/Action/RPC，使用 harness fixtures 做协议、交互和四端视觉回归。
 
@@ -129,7 +130,7 @@ iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Ta
 
 `npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。普通Web业务从tgz安装后使用 `mount` 门面；发布动作独立执行，需显式registry与实验版确认。
 
-后续定位Android回归、扩展组件矩阵和RPC/资源能力，再切换ka2ui-web并进行四端视觉验收；不再要求锁定参考工程commit。
+alpha.3 已补齐双向 RPC 并接入 ka2ui-web 灰度，验收见下文。后续继续定位 Android 历史回归、扩展组件矩阵和资源能力并进行四端视觉验收；不再要求锁定参考工程 commit。
 
 ## 完整卡片预览（2026-12-21）
 
@@ -143,3 +144,28 @@ iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Ta
 - 商品卡reviews嵌套 `formatString/formatNumber/pluralize` 触发3处 `Regex("(?s)…")`，该写法不兼容Kotlin/JS。改为跨平台 `[\\s\\S]` 多行匹配，商品卡正常显示 `(2,847 reviews)`、价格与操作。未篡改语料绕过表达式。
 
 Web delegate另将renderer异常交给SDK onError。浏览器回归加强reset后的旧文本消失断言；所有11项Chromium测试通过，包括5张完整卡片/底部不裁剪、编辑/恢复/切换/主题/Action，以及原SDK实例生命周期回归。SSR测试1项和A2UIAdapterExtractionTest的8项JVM测试通过；生产runtime重建与npm pack成功，本地tgz约347.5kB。本轮未重跑全部Android回归，不宣称历史3项失败已解决；完整组件矩阵/RPC/四端视觉验收仍待完成。
+
+## ka2ui-web灰度接入（2026-12-21）
+
+已在相邻 `ka2ui-web` 接入本地npm产物，不从4178示例服务或参考Kuikly checkout加载。React上方增加可切换renderer，顶部选择“Kuikly（实验）”或URL `?renderer=kuikly` 可启用，默认保持React。
+
+SDK 当前本地制品为 `1.0.0-alpha.3`，包含 alpha.2 的 React 卸载后延迟布局修复，并补齐公共核心双向 RPC。Core/renderer 仍统一读取工程配置，当前外网 `2.30.0-2.1.21`。业务 `package.json`/lock 依赖对应 tgz；跨仓 CI 正式使用前需发布企业 npm 仓，不要求提交/锁定参考 checkout。
+
+`ka2ui-web/scripts/kuikly-runtime.ts` 验证 manifest、Core/renderer 版本和 SRI；开发及生产交付版本化 runtime/manifest/许可证，支持 base 子路径。React 适配处理 StrictMode、异步 mount/迟到实例销毁、尺寸/内容高度、Action 最新 card/revision 与输入、fieldset/inert 禁用及错误回退/显式重试。继续消费原 contracts/ChatController 已提交消息，inline create 展开标准消息，增量只应用追加，权威快照 reset 回放，Surface 删除释放实例。未放宽 wire 限额，未改服务端接口或能力协商。
+
+灰度边界：离线基础/增量/Action fixture、普通预览及符合组件白名单的服务卡片使用真实 Kuikly，不再仅因 RPC 上下文回退；复用原 `RpcBinding`、renderer 注册、Action 提交和 RPC 重试/取消。组件选择/编辑、未注册自定义 Catalog、日期/Table/Chart 等未验收能力仍回退；服务上下文允许 RPC Catalog，但同步表达式 `getGreeting` 未接入，不能用 Promise 冒充同步求值。不能宣称服务模式或完整业务全面替换 React。
+
+最终验收：ka2ui-web typecheck、119 项单测、14 项新旧 renderer 真实 Chromium 测试、4 项生产子路径 Playwright 测试通过；后者覆盖单份 runtime 加载、切换、预览 Action、失败重试、下载期间卸载，以及服务卡实际使用 Kuikly、无回退且 RPC 注册成功。生产根路径构建通过，`dist` 已恢复普通根路径。SDK 15 项完整卡片/生命周期/RPC 浏览器测试、1 项 SSR 测试和 build/prepack/pack 通过，最终 tgz 约 353.0 kB；业务重装后已校验 `rpc.js`/manifest 与最终构建一致。未执行移动端全量回归、真实模型或数据库验收。构建仍保留原大包和 Zod 注释警告；Vite 会额外静态收集 SDK 默认 runtime（显式 runtime 实际只请求一份），后续可做体积优化。
+
+当前不上传 npm/Maven/CDN、不删除旧 React renderer、不改服务消息契约。详细业务使用与部署说明见 `ka2ui-web/README.md` 的灰度接入章节。
+
+## 双向 RPC 补齐与服务卡片扩围（2026-12-21）
+
+本节取代前面历史章节中“仅 RPC 出站观察”“RPC 入站/超时待实施”和“服务卡片因 RPC 上下文回退”的边界；历史测试数量与 Android 失败记录保留，不据此宣称全量移动端回归已通过。
+
+- 公共核心增加默认关闭的实例级 `preferHostRpcHandler`；Web 显式开启后，在 Catalog 权限/preflight 通过后将 RPC 路由到异步宿主 handler。默认 typed evaluator 优先顺序不变，同步表达式不改成异步。
+- Kotlin Web bridge 注册实例 Catalog，reset 后重绑 RPC，并在所属 pager 上下文执行调用/响应；超时 tick 随实例销毁清理。JS handler 留在实例会话，不进入全局函数表。
+- JS `RpcSession` 提供 `callAgentFunction`/`handleRpc`/`cancelSurfaceCalls`，映射业务 wire callId 与公共核心 requestId，处理两向 pending、超时、AbortSignal、重复请求和冲突 ID；reset/destroy 结束 Promise，代际检查过滤迟到异步结果。
+- 业务抽取最小 `RpcRuntime` 让 React 与 Kuikly 共用 `RpcBinding`，保持原 API/SSE 协议、POST 重试、revision/跨卡片归属校验。权威快照、revision、会话或 ready 状态变化时注销旧 binding，轮换 rendererId 并必要时 reset/回放。
+- 新增 4 项 SDK RPC 浏览器测试和 3 项业务 RPC 浏览器测试，覆盖两向调用、wire ID、去重、超时/取消/reset/destroy、未知函数/错误 Surface、冲突 ID/迟到结果，以及原 POST 重试与 revision/跨卡片隔离。
+- 公共核心 JVM RPC 专项报告：Adapter 28 项、Dispatcher 18 项、JSON 7 项，共 53 项全部通过；Adapter 新测试明确验证默认同步实现优先、显式设置才走异步宿主。此报告不是 Android 全量验收，历史 Table/Golden 失败未据此标记已解决。

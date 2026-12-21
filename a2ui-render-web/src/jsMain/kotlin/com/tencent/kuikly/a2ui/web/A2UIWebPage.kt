@@ -13,6 +13,7 @@ internal val webStates = mutableMapOf<String, WebState>()
 internal class WebState(
     val emit: (String, String) -> Unit,
     val request: (String, String) -> String?,
+    val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry,
 ) {
     var surface: A2UISurfaceDSLView? = null
     var destroyed = false
@@ -20,10 +21,10 @@ internal class WebState(
 }
 
 internal class A2UIWebPage : Pager(), IPagerLayoutEventObserver {
-    private val state: WebState
-        get() = requireNotNull(webStates[pageData.params.optString("a2uiWebId")])
+    private lateinit var state: WebState
 
     override fun didInit() {
+        state = requireNotNull(webStates[pageData.params.optString("a2uiWebId")])
         super.didInit()
         addPagerLayoutEventObserver(this)
     }
@@ -32,7 +33,10 @@ internal class A2UIWebPage : Pager(), IPagerLayoutEventObserver {
         val host = this@A2UIWebPage.state
         A2UISurface {
             host.surface = this
-            attr { width(this@A2UIWebPage.pageData.pageViewWidth) }
+            attr {
+                width(this@A2UIWebPage.pageData.pageViewWidth)
+                catalogs(host.catalogs)
+            }
             event {
                 onError { host.emit("error", it) }
                 action { surfaceId, tag, actionJson ->
@@ -54,13 +58,19 @@ internal class A2UIWebPage : Pager(), IPagerLayoutEventObserver {
     }
 
     override fun onReceivePagerEvent(pagerEvent: String, eventData: JSONObject) {
+        if (state.destroyed) return
         super.onReceivePagerEvent(pagerEvent, eventData)
         val surface = state.surface ?: return
         val data = eventData.optString("data")
+        state.bindRpc()
         when (pagerEvent) {
             "a2ui_web_write" -> surface.writeStream(data)
             "a2ui_web_finish" -> surface.finishStream()
-            "a2ui_web_reset" -> surface.resetStream()
+            "a2ui_web_rpcTick" -> com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager.expireRpcRequests(surface.instanceId)
+            "a2ui_web_reset" -> {
+                surface.resetStream()
+                state.bindRpc()
+            }
             "a2ui_web_theme" -> surface.setTheme(data)
             "a2ui_web_clearTheme" -> surface.clearTheme()
             "a2ui_web_colorMode" -> surface.setColorMode(data)
@@ -72,6 +82,7 @@ internal class A2UIWebPage : Pager(), IPagerLayoutEventObserver {
     override fun onPagerCalculateLayoutFinish() {}
     override fun onPagerDidLayout() {
         val host = state
+        if (host.destroyed) return
         val height = host.surface?.flexNode?.layoutFrame?.height ?: return
         if (height.isFinite() && height >= 0f && height != host.contentHeight) {
             host.contentHeight = height
