@@ -8,7 +8,8 @@ Pod::Spec.new do |spec|
                         using KuiklyRenderLayerHandler with proper threading model.
                         DESC
   spec.homepage         = "https://github.com/Tencent-TDS/KuiklyUI-A2UI"
-  spec.license          = { :type => "KuiklyUI", :file => "LICENSE" }
+  spec.license          = { :type => "Apache-2.0", :file => "LICENSE" }
+  spec.preserve_paths   = ['LICENSE', 'THIRD_PARTY_LICENSES', 'licenses/**/*']
   spec.author           = "Kuikly Team"
   spec.ios.deployment_target = '15.0'
   spec.source           = { :git => "https://github.com/Tencent-TDS/KuiklyUI-A2UI.git", :tag => "#{spec.version}" }

@@ -24,6 +24,7 @@ buildscript {
 }
 
 allprojects {
+    configureA2uiLicensePackaging()
     MavenRepositories.configureDependencies(project)
     // Project-level repositories mirror `build.2.1.21.gradle.kts`. On
     // some CI runners the `settings.*.gradle.kts` repository list is

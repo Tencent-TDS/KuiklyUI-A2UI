@@ -1,6 +1,31 @@
 Third-Party Licenses for A2UI Dependencies and Demo Resources
 ==========================================================
 
+KuiklyUI-A2UI's own code is licensed under Apache-2.0 (see LICENSE).
+Third-party software, copied code, resources, and dependencies retain their
+original licenses. Apache-2.0 does not replace or waive those terms.
+
+Project:    KuiklyUI
+Source:     https://github.com/Tencent-TDS/KuiklyUI
+License:    License Terms of KuiklyUI (custom license, not Apache-2.0)
+Copyright:  Copyright (C) 2025 Tencent. All rights reserved.
+Usage:      Upstream Kuikly Core and platform rendering dependencies.
+
+The unmodified license and third-party disclosures retained from the previous
+distribution are supplied in licenses/KuiklyUI-LICENSE. They apply to the
+corresponding upstream components, not to KuiklyUI-A2UI's own code. Some listed
+components are platform-specific or optional; inclusion in that file does not
+mean every component is bundled in every artifact. Preserve the applicable
+notices when redistributing those components and review the actual dependency
+versions' licenses and NOTICE files before release.
+
+The upstream license includes this condition:
+Without Tencent's prior written consent, you may not modify, extend, or create
+derivative works of the Software for the purpose of adding or enabling dynamic
+code loading/ live updating capability.
+
+--------------------------------------------------------------------------------
+
 Project:    KuiklyChart
 Source:     https://github.com/etkmao/KuiklyChart
 License:    MIT

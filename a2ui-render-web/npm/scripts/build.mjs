@@ -1,8 +1,9 @@
-import { cpSync, copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
+import { syncLicenseFilesTo } from '../../../scripts/sync-licenses.mjs';
 
 const pkgDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const root = resolve(pkgDir, '../..');
@@ -23,13 +24,15 @@ mkdirSync(resolve(dist, 'runtime'), { recursive: true });
 for (const name of ['index.js', 'rpc.js', 'index.d.ts', 'styles.css']) copyFileSync(resolve(pkgDir, 'src', name), resolve(dist, name));
 const runtime = resolve(root, 'a2ui-render-web/build/kotlin-webpack/js/productionExecutable/kuikly-a2ui-web.js');
 copyFileSync(runtime, resolve(dist, 'runtime/kuikly-a2ui-web.js'));
-for (const name of ['LICENSE', 'THIRD_PARTY_LICENSES']) cpSync(resolve(root, name), resolve(pkgDir, name), { recursive: true });
+syncLicenseFilesTo(pkgDir);
 const info = JSON.parse(readFileSync(resolve(root, 'a2ui-render-web/build/web-sdk/build-info.json'), 'utf8'));
 const pkg = JSON.parse(readFileSync(resolve(pkgDir, 'package.json'), 'utf8'));
 const bytes = readFileSync(runtime);
 const licenses = resolve(dist, 'licenses');
 mkdirSync(licenses, { recursive: true });
-copyFileSync(env.A2UI_WEB_RENDERER_LICENSE ?? resolve(root, 'LICENSE'), resolve(licenses, 'KuiklyUI-LICENSE'));
+const rendererLicense = env.A2UI_WEB_RENDERER_LICENSE ?? resolve(root, 'licenses/KuiklyUI-LICENSE');
+if (!readFileSync(rendererLicense, 'utf8').includes('Terms of the License Terms of KuiklyUI:')) throw new Error('Expected the independent upstream KuiklyUI license, not the project LICENSE');
+copyFileSync(rendererLicense, resolve(licenses, 'KuiklyUI-LICENSE'));
 const emittedLicense = runtime + '.LICENSE.txt';
 if (existsSync(emittedLicense)) copyFileSync(emittedLicense, resolve(licenses, 'runtime-LICENSE.txt'));
 writeFileSync(resolve(dist, 'manifest.json'), JSON.stringify({

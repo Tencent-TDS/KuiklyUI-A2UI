@@ -1,11 +1,12 @@
 /*
- * Tencent is pleased to support the open source community by making KuiklyUI
+ * Tencent is pleased to support the open source community by making KuiklyUI-A2UI
  * available.
  * Copyright (C) 2025 Tencent. All rights reserved.
- * Licensed under the License of KuiklyUI;
+ * SPDX-License-Identifier: Apache-2.0
+ * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/LICENSE
+ * https://www.apache.org/licenses/LICENSE-2.0
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -89,7 +90,7 @@ kotlin {
         // Plain SemVer for the pod — CocoaPods rejects the multi-segment
         // artifact form (`1.0.0-2.1.21`).
         version = A2uiVersion.getSemantic(project)
-        license = "{ :type => 'KuiklyUI', :file => '../LICENSE' }"
+        license = "{ :type => 'Apache-2.0', :file => '../LICENSE' }"
         authors = "Kuikly Team"
         ios.deploymentTarget = "15.0"
         framework {

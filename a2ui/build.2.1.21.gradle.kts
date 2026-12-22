@@ -48,7 +48,7 @@ kotlin {
         // Plain SemVer for the pod — CocoaPods rejects the multi-segment
         // artifact form (`1.0.0-2.1.21`).
         version = A2uiVersion.getSemantic(project)
-        license = "{ :type => 'KuiklyUI', :file => '../LICENSE' }"
+        license = "{ :type => 'Apache-2.0', :file => '../LICENSE' }"
         authors = "Kuikly Team"
         ios.deploymentTarget = "15.0"
         framework {

@@ -4,7 +4,7 @@ Pod::Spec.new do |spec|
     spec.homepage                 = 'https://github.com/Tencent-TDS/KuiklyUI-A2UI'
     spec.source                   = { :http=> ''}
     spec.authors                  = 'Kuikly Team'
-    spec.license                  = { :type => 'KuiklyUI', :file => '../LICENSE' }
+    spec.license                  = { :type => 'Apache-2.0', :file => '../LICENSE' }
     spec.summary                  = 'A2UI Core Module'
     spec.vendored_frameworks      = 'build/cocoapods/framework/A2UICore.framework'
     spec.libraries                = 'c++'

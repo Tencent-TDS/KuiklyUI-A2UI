@@ -4,7 +4,7 @@
   "description": "A2UI Demo Entry Module",
   "main": "",
   "author": "Kuikly Team",
-  "license": "KuiklyUI License",
+  "license": "Apache-2.0",
   "dependencies": {
     "@kuikly-a2ui-open/render": "file:../../a2ui-render-ohos",
     // Default: consume the published @kuikly-open/render HAR from the

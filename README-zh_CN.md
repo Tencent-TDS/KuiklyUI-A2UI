@@ -493,6 +493,8 @@ Kotlin Common 层的统一入口，管理所有 A2UI 实例的生命周期：
 
 ## License
 
-KuiklyUI-A2UI License. See [LICENSE](LICENSE) for details.
+KuiklyUI-A2UI 自有代码采用 [Apache License 2.0](LICENSE)，允许在遵守许可证条件的前提下免费使用、商用、修改和再分发，不要求使用本项目的业务应用开源。
+
+第三方代码、资源和依赖保留各自原始许可证，不因本项目的授权调整而被重新许可。其中，上游 KuiklyUI 仍采用自定义许可证，包含针对增加或启用动态代码加载／热更新能力的修改限制。详见 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) 及独立保留的 [KuiklyUI 许可证与声明](licenses/KuiklyUI-LICENSE)。
 
 本工程 demo 中的部分示例 JSON 资源派生自 Google LLC 的 A2UI 项目（Apache License 2.0），相关归属与文件清单见 [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES)。

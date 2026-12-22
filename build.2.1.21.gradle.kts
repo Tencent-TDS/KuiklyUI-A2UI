@@ -39,6 +39,7 @@ subprojects {
 }
 
 allprojects {
+    configureA2uiLicensePackaging()
     if (rootProject.name == "KuiklyA2UIWeb") KuiklyWebDep.configureDependencies(project)
     MavenRepositories.configureDependencies(project)
     repositories {

@@ -2,6 +2,7 @@
   "name": "@kuikly-a2ui/web",
   "version": "1.0.0-alpha.5",
   "description": "Kuikly A2UI Kotlin/JS browser SDK (experimental)",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -10,7 +11,7 @@
     "./styles.css": "./dist/styles.css",
     "./manifest.json": "./dist/manifest.json"
   },
-  "files": ["dist", "LICENSE", "THIRD_PARTY_LICENSES", "README.md"],
+  "files": ["dist", "LICENSE", "THIRD_PARTY_LICENSES", "licenses", "README.md"],
   "sideEffects": ["**/*.css", "**/runtime/*.js"],
   "engines": { "node": ">=18" },
   "scripts": {

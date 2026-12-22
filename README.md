@@ -499,6 +499,8 @@ Handles A2UI 1.0 + Kuikly `styles`-extended protocol:
 
 ## License
 
-KuiklyUI-A2UI License. See [LICENSE](LICENSE) for details.
+KuiklyUI-A2UI's own code is licensed under [Apache License 2.0](LICENSE). It permits free use, commercial use, modification, and redistribution under the license terms, without requiring applications using it to be open source.
+
+Third-party code, resources, and dependencies retain their original licenses; they are not relicensed by this project. In particular, upstream KuiklyUI retains its custom license, including its restriction on modifications to add or enable dynamic code loading/live updating. See [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES) and the retained [KuiklyUI license and disclosures](licenses/KuiklyUI-LICENSE).
 
 Some example JSON assets bundled in this project's demos are derived from Google LLC's A2UI project (Apache License 2.0); attribution and file inventory are listed in [THIRD_PARTY_LICENSES](THIRD_PARTY_LICENSES).

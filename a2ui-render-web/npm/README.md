@@ -63,6 +63,8 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 
 Maven KMP 产物沿用外网A2UI发布配置；独立 Web settings 可构建JS publication，POM依赖真实的同版本h5-js/base-js，不再引用源码开发模块。消费这些KMP产物的业务也需要配置上述外网Kuikly release下载仓。CDN可选上传runtime和manifest，使用不可覆盖的版本目录与HTTPS/CORS/缓存策略，不上传source map。
 
-本包包含上游 KuiklyUI 许可证及声明。KuiklyUI 许可证对增加动态代码加载/热更新能力有专项限制；本阶段不提供业务代码热更新。正式分发前仍须审阅许可证与第三方声明。
+本包自有代码采用 Apache-2.0，允许遵守许可证条件的免费使用、商用、修改和再分发，不要求业务应用开源。第三方代码、资源及依赖保留原始授权，详见随包的 `LICENSE`、`THIRD_PARTY_LICENSES`、`licenses/KuiklyUI-LICENSE` 和 `dist/licenses`。
+
+上游 KuiklyUI 仍采用自定义许可证，对增加动态代码加载/热更新能力的修改有专项限制，本包的 Apache-2.0 授权不替代该授权；本阶段不提供业务代码热更新。正式分发前仍须审阅实际依赖的许可证与第三方声明。
 
 总体方案、能力边界和实施记录见 `../../docs/web-sdk-plan.md`。

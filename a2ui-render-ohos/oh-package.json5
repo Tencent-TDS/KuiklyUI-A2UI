@@ -3,9 +3,9 @@
   // Version is kept in sync with the single source of truth
   // `buildSrc/src/main/java/A2uiVersion.kt` (`DEFAULT_A2UI_SEMANTIC`).
   // OHPM enforces strict SemVer, so we use the plain semantic form here
-  // (no Kotlin suffix). This repo doesn't bundle an ohpm publish script;
-  // when publishing, edit this field by hand (and swap the local `file:`
-  // dep to a semver), then run `ohpm pack` / `ohpm publish` from this dir.
+  // (no Kotlin suffix). Synchronize licenses before rebuilding a release HAR
+  // with the host project, verify it with scripts/sync-licenses.mjs --har,
+  // and run ohpm prepublish before the separate manual ohpm publish step.
   "version": "1.0.0",
   "description": "A2UI Render Module for HarmonyOS - bridges A2UI protocol to Kuikly native rendering",
   "main": "src/main/ets/Index.ets",
@@ -13,10 +13,14 @@
     "name": "Kuikly Team",
     "email": "tdf_framework@tencent.com"
   },
-  "license": "KuiklyUI",
+  "license": "Apache-2.0",
   "repository": "https://github.com/Tencent-TDS/KuiklyUI-A2UI",
   "homepage": "https://framework.tds.qq.com/",
   "keywords": ["kuikly", "a2ui", "cross-platform"],
+  "scripts": {
+    "sync-licenses": "node ../scripts/sync-licenses.mjs --ohos",
+    "check-licenses": "node ../scripts/sync-licenses.mjs --check-ohos"
+  },
   "dependencies": {
     // Default: consume the published @kuikly-open/render HAR from the
     // ohpm registry (artifact mode). When `kuikly.useSource=true`,
