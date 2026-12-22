@@ -3,7 +3,7 @@ import OpenKuiklyA2UIIOSRender
 import OpenKuiklyIOSRender
 
 final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseDelegatorDelegate {
-    private let catalogID = "custom_components_catalog_v1_0.json"
+    private let catalogID = "demo_custom_catalog_v1_0.json"
     private var container: UIView?
     private var delegator: KuiklyRenderViewControllerBaseDelegator?
     private var creationCount = 0
@@ -103,7 +103,7 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
         try registerBusinessView()
         A2UISurfaceView.unregisterCatalogRenderView(catalogId: catalogID, componentType: "MyA2UIView")
         try mount(messages: fixtureMessages())
-        waitUntil { self.pageLoaded && self.hasText("Component 'MyA2UIView' has no implementation in 'custom_components_catalog_v1_0.json'") }
+        waitUntil { self.pageLoaded && self.hasText("Component 'MyA2UIView' has no implementation in 'demo_custom_catalog_v1_0.json'") }
         XCTAssertTrue(hasText("A2UI error: case #1"))
         XCTAssertEqual(creationCount, 0)
         closePage()

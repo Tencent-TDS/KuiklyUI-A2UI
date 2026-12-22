@@ -18,7 +18,8 @@ import { registerA2UICustomFunction, unregisterA2UICustomFunction, registerA2UIC
 
 function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
   registerA2UICustomFunction(name, returnType, invokeMode, handler);
-  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
+  registerA2UICatalogFunctionImplementation('demo_custom_catalog_v1_0.json', name, returnType, invokeMode, handler,
+    null, name === 'logEvent');
 }
 
 /**
@@ -173,7 +174,7 @@ struct KuiklyPageCustomFunctionDemoPage {
     // Clean up so entering other demo pages doesn't inherit these overrides.
     CUSTOM_FUNCTION_NAMES.forEach((name: string): void => {
       unregisterA2UICustomFunction(name);
-      unregisterA2UICatalogFunction(name, 'custom_functions_catalog_v1_0.json');
+      unregisterA2UICatalogFunction(name, 'demo_custom_catalog_v1_0.json');
     });
   }
 

@@ -39,11 +39,12 @@ internal object A2UICatalogTestFixtures {
     }
 
     fun registerFormalFunctions(registry: A2UICapabilityRegistry) {
-        val catalogId = "custom_functions_catalog_v1_0.json"
+        val catalogId = "demo_custom_catalog_v1_0.json"
         mapOf("getGreeting" to "string", "formatPhone" to "string", "isVip" to "boolean",
             "calculateDiscount" to "number", "logEvent" to "void", "buildSummary" to "string").forEach { (name, type) ->
             registry.registerFunction(A2UICustomFunctionDescriptor(name, returnType(type), A2UIFunctionInvokeMode.SYNC,
-                catalogId, allowedCallers = "rendererOrAgent", hasLocalImplementation = false))
+                catalogId, allowedCallers = if (name == "logEvent") "rendererOnly" else "rendererOrAgent",
+                requiresUserActivation = name == "logEvent", hasLocalImplementation = false))
         }
     }
 

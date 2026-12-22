@@ -55,7 +55,7 @@ class A2UIProtocolAdapterRpcTest {
         val adapter = A2UIProtocolAdapter()
         adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
         adapter.strictV10 = strict
-        registerRpcTestCapabilities(adapter.catalogs, "custom_functions_catalog_v1_0.json")
+        registerRpcTestCapabilities(adapter.catalogs, "demo_custom_catalog_v1_0.json")
         // Seed a surface so wire-level surfaceId validation passes.
         // A minimal createSurface envelope is enough.
         adapter.convertMessage(
@@ -63,7 +63,7 @@ class A2UIProtocolAdapterRpcTest {
                 "version" to "1.0",
                 "createSurface" to mapOf(
                     "surfaceId" to "s1",
-                    "catalogId" to "custom_functions_catalog_v1_0.json",
+                    "catalogId" to "demo_custom_catalog_v1_0.json",
                 )
             )
         )
@@ -123,7 +123,7 @@ class A2UIProtocolAdapterRpcTest {
             "callRendererFunction" to mapOf(
                 "surfaceId" to "s1",
                 "functionCallId" to "r-100",
-                "callFunction" to mapOf("@call" to "openPage", "catalogId" to "custom_functions_catalog_v1_0.json",
+                "callFunction" to mapOf("@call" to "openPage", "catalogId" to "demo_custom_catalog_v1_0.json",
                     "args" to mapOf("path" to "/profile")),
             )
         ))
@@ -150,7 +150,7 @@ class A2UIProtocolAdapterRpcTest {
             "callRendererFunction" to mapOf(
                 "surfaceId" to "s1",
                 "functionCallId" to "r-200",
-                "callFunction" to mapOf("@call" to "noop", "catalogId" to "custom_functions_catalog_v1_0.json",
+                "callFunction" to mapOf("@call" to "noop", "catalogId" to "demo_custom_catalog_v1_0.json",
                     "args" to emptyMap<String, Any?>()),
             )
         ))
@@ -177,7 +177,7 @@ class A2UIProtocolAdapterRpcTest {
             "callRendererFunction" to mapOf(
                 "surfaceId" to "other",
                 "functionCallId" to "r-300",
-                "callFunction" to mapOf("@call" to "foo", "catalogId" to "custom_functions_catalog_v1_0.json",
+                "callFunction" to mapOf("@call" to "foo", "catalogId" to "demo_custom_catalog_v1_0.json",
                     "args" to emptyMap<String, Any?>()),
             )
         ))
@@ -197,7 +197,7 @@ class A2UIProtocolAdapterRpcTest {
             "callRendererFunction" to mapOf(
                 "surfaceId" to "s1",
                 "functionCallId" to "r-400",
-                "callFunction" to mapOf("catalogId" to "custom_functions_catalog_v1_0.json",
+                "callFunction" to mapOf("catalogId" to "demo_custom_catalog_v1_0.json",
                     "args" to emptyMap<String, Any?>()),
             )
         ))
@@ -218,7 +218,7 @@ class A2UIProtocolAdapterRpcTest {
             "version" to "1.0",
             "callRendererFunction" to mapOf(
                 "surfaceId" to "s1", "functionCallId" to "r-500",
-                "callFunction" to mapOf("@call" to "f", "catalogId" to "custom_functions_catalog_v1_0.json",
+                "callFunction" to mapOf("@call" to "f", "catalogId" to "demo_custom_catalog_v1_0.json",
                     "args" to emptyMap<String, Any?>()),
             )
         ))
@@ -336,7 +336,7 @@ class A2UIProtocolAdapterRpcTest {
         adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
             "functionCallId" to "official-1",
             "callFunction" to mapOf("@call" to "getGreeting",
-                "catalogId" to "custom_functions_catalog_v1_0.json", "args" to mapOf("name" to "Ada")))))
+                "catalogId" to "demo_custom_catalog_v1_0.json", "args" to mapOf("name" to "Ada")))))
         val request = assertNotNull(received)
         assertEquals("", request.surfaceId)
         adapter.respondToAgent(request.surfaceId, request.requestId, "Hello, Ada!")
@@ -360,7 +360,7 @@ class A2UIProtocolAdapterRpcTest {
             assertFalse(adapter.rpcDispatcher.hasPending("legacy"))
             adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
                 "surfaceId" to "s1", "functionCallId" to "official", "callFunction" to mapOf(
-                    "@call" to "getGreeting", "catalogId" to "custom_functions_catalog_v1_0.json", "args" to mapOf("name" to "Ada")))))
+                    "@call" to "getGreeting", "catalogId" to "demo_custom_catalog_v1_0.json", "args" to mapOf("name" to "Ada")))))
             assertEquals("official", received.single().requestId)
         }
     }
@@ -418,7 +418,7 @@ class A2UIProtocolAdapterRpcTest {
                     "catalogId" to catalog, "args" to emptyMap<String, Any?>()))))
         }
         call("globalOnlyRpc", "unknown_catalog.json", "unknown_catalog")
-        call("globalOnlyRpc", "custom_functions_catalog_v1_0.json", "unknown_function")
+        call("globalOnlyRpc", "demo_custom_catalog_v1_0.json", "unknown_function")
         assertFalse(called)
         assertTrue(sink.envelopes[0].contains("INVALID_FUNCTION_CALL"))
         assertTrue(sink.envelopes[1].contains("INVALID_FUNCTION_CALL"))
@@ -438,7 +438,7 @@ class A2UIProtocolAdapterRpcTest {
         fun call(name: String, args: Map<String, Any?>, id: String) {
             adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
                 "functionCallId" to id, "callFunction" to mapOf("@call" to name,
-                    "catalogId" to "custom_functions_catalog_v1_0.json", "args" to args))))
+                    "catalogId" to "demo_custom_catalog_v1_0.json", "args" to args))))
         }
         call("fetchUser", mapOf("id" to 42), "wrong_direction")
         assertFalse(called)
@@ -480,18 +480,18 @@ class A2UIProtocolAdapterRpcTest {
         adapter.emitWireMessage = sink.emitLambda
         var called = false
         adapter.onIncomingAgentCall = { called = true }
-        A2UICustomFunctionRegistry.register("trustedRpc", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"void","allowedCallers":"rendererOrAgent","requiresUserActivation":true}""")
-        A2UICustomFunctionRegistry.register("rendererOnlyRpc", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"void","allowedCallers":"rendererOnly"}""")
+        A2UICustomFunctionRegistry.register("trustedRpc", """{"catalogId":"demo_custom_catalog_v1_0.json","returnType":"void","allowedCallers":"rendererOrAgent","requiresUserActivation":true}""")
+        A2UICustomFunctionRegistry.register("rendererOnlyRpc", """{"catalogId":"demo_custom_catalog_v1_0.json","returnType":"void","allowedCallers":"rendererOnly"}""")
         for (name in listOf("trustedRpc", "rendererOnlyRpc")) {
             adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
                 "functionCallId" to name, "callFunction" to mapOf("@call" to name,
-                    "catalogId" to "custom_functions_catalog_v1_0.json", "args" to emptyMap<String, Any?>()))))
+                    "catalogId" to "demo_custom_catalog_v1_0.json", "args" to emptyMap<String, Any?>()))))
         }
         assertFalse(called)
         assertTrue(sink.envelopes[0].contains("INVALID_FUNCTION_CALL"))
         assertTrue(sink.envelopes[1].contains("INVALID_FUNCTION_CALL"))
-        A2UICustomFunctionRegistry.unregister("trustedRpc", "custom_functions_catalog_v1_0.json")
-        A2UICustomFunctionRegistry.unregister("rendererOnlyRpc", "custom_functions_catalog_v1_0.json")
+        A2UICustomFunctionRegistry.unregister("trustedRpc", "demo_custom_catalog_v1_0.json")
+        A2UICustomFunctionRegistry.unregister("rendererOnlyRpc", "demo_custom_catalog_v1_0.json")
     }
 
     @Test
@@ -702,7 +702,7 @@ class A2UIProtocolAdapterRpcTest {
         adapter.onIncomingAgentCall = { received += it }
         adapter.convertMessage(mapOf("version" to "1.0", "callRendererFunction" to mapOf(
             "functionCallId" to "agent-only", "callFunction" to mapOf("@call" to "agentRpc",
-                "catalogId" to "custom_functions_catalog_v1_0.json", "args" to mapOf("id" to 7)))))
+                "catalogId" to "demo_custom_catalog_v1_0.json", "args" to mapOf("id" to 7)))))
         assertEquals("agentRpc", received.single().name)
         adapter.respondToAgent("", "agent-only", mapOf("id" to 7))
         assertTrue(sink.envelopes.single().contains("\"value\""))

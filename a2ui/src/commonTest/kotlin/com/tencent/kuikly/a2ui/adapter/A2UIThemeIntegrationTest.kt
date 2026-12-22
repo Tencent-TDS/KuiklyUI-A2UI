@@ -35,7 +35,7 @@ class A2UIThemeIntegrationTest {
 
     @Test
     fun customFixedColorUsesNativeTextColorAndRefreshesWithoutRecreation() {
-        val catalogId = "custom_components_catalog_v1_0.json"
+        val catalogId = "demo_custom_catalog_v1_0.json"
         val viewName = "ThemeTestMyA2UIView"
         val registry = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
         registry.registerCatalog(catalogId, "MyA2UIView", viewName)

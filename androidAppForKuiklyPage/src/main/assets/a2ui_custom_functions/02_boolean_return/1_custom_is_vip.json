@@ -74,7 +74,7 @@
             "component": "Text",
             "text": {
               "@call": "isVip",
-              "catalogId": "custom_functions_catalog_v1_0.json",
+              "catalogId": "demo_custom_catalog_v1_0.json",
               "args": {
                 "level": {
                   "@path": "/userLevel"

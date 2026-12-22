@@ -13,7 +13,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class A2UIMyViewBindingDemoTest {
-    private val catalogId = "custom_components_catalog_v1_0.json"
+    private val catalogId = "demo_custom_catalog_v1_0.json"
     private val nativeName = "MyA2UIView"
     private val writable = mapOf("text" to "string", "count" to "number", "enabled" to "boolean", "labels" to "stringList", "payload" to "json")
     private val assets: File get() = listOf(File("androidAppForKuiklyPage/src/main/assets"), File("../androidAppForKuiklyPage/src/main/assets"))

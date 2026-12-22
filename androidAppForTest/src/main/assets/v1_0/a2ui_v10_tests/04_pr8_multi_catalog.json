@@ -35,7 +35,7 @@
             "variant": "body",
             "text": {
               "@call": "getGreeting",
-              "catalogId": "custom_functions_catalog_v1_0.json",
+              "catalogId": "demo_custom_catalog_v1_0.json",
               "args": {
                 "name": {
                   "@path": "/user/name"
@@ -46,7 +46,7 @@
           {
             "id": "custom_view",
             "component": "MyA2UIView",
-            "@catalogId": "custom_components_catalog_v1_0.json",
+            "@catalogId": "demo_custom_catalog_v1_0.json",
             "text": "Explicit custom component catalog",
             "styles": {
               "color": "text_primary"
@@ -55,7 +55,7 @@
           {
             "id": "web_embed",
             "component": "A2UIWeb",
-            "@catalogId": "custom_components_catalog_v1_0.json",
+            "@catalogId": "demo_custom_catalog_v1_0.json",
             "source": "https://a2ui.org"
           }
         ]

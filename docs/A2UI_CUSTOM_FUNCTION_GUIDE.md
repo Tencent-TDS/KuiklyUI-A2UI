@@ -7,8 +7,8 @@
 客户端不加载或解析 Catalog JSON，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 是服务端生成和离线严格测试材料，不是客户端资源；客户端只维护实例能力成员名与精确函数实现。这替代此前 JSON-only 客户端方案。
 
 1. 加载消息流前，在原生侧调用一次 `registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = sync, handler)`。精确注册自动建立对应 catalog ID/函数名能力映射，无需逐个 `A2UISurfaceView` 重复注册成员名。接口不接受 schema；`returnType` 仅本地 native 返回值解码元数据，不是 1.0 wire 字段，也不用于 args/返回值契约校验。handler 接收已解析参数，平台类型沿用各端桥接。
-2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = emptySet(), functions = setOf("getGreeting", "formatPhone"))`；它不替代 handler 或远端路由注册。
-3. surface 仍使用基础默认 ID，自定义函数逐次写自身 `catalogId`。精确查找使用 `(catalogId, name)`，显式无效 ID 不回退，不搜索任意同名实现，也不继承组件 `@catalogId`。
+2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId = "demo_custom_catalog_v1_0.json", components = emptySet(), functions = setOf("getGreeting", "formatPhone"))`；这里仅示范实际可用的函数子集，不表示合并目录没有组件或其他函数，也不替代 handler 或远端路由注册。
+3. surface 仍使用基础默认 ID，自定义函数逐次写自身 `catalogId: "demo_custom_catalog_v1_0.json"`。精确查找使用 `(catalogId, name)`，显式无效 ID 不回退，不搜索任意同名实现，也不继承组件 `@catalogId`。
 4. 无本地 handler 的远端能力使用显式 `registerCatalogFunction` 注册，执行描述的 `hasLocalImplementation = false`，不靠仅加入名字集合自动路由，也不加载 schema-only 文档。本地调用权限、可信用户激活、异步完成/错误和 RPC 关联仍保持，不从 Catalog JSON 加载或由 wire 字段提升权限。
 
 ## JSON 协议格式
@@ -28,7 +28,7 @@
         "component": "Text",
         "text": {
           "@call": "getGreeting",
-          "catalogId": "custom_functions_catalog_v1_0.json",
+          "catalogId": "demo_custom_catalog_v1_0.json",
           "args": { "name": { "@path": "/userName" } }
         }
       }
@@ -44,7 +44,7 @@
 | `args` | 参数格式和必填项由当前 catalog 的函数定义决定；参数值可按类型使用字面量、DataBinding 或嵌套 FunctionCall |
 | `@path` | DataBinding 的唯一字段，读取数据模型；ChildList 的 `path` 不属于 DataBinding |
 
-函数表达式不携带 `returnType`、`invokeMode`、`allowedCallers`、`requiresUserActivation` 等注册元数据。`formatString` 插值沿用外层 catalog，不能用 `${...}` 调用另一 functions-only catalog；跨目录计算使用带显式 `catalogId` 的直接或嵌套函数表达式。模板下标为 `{"@call":"@index"}`，可附 `args.offset`，仅模板项上下文可用。
+函数表达式不携带 `returnType`、`invokeMode`、`allowedCallers`、`requiresUserActivation` 等注册元数据。`formatString` 插值沿用外层 catalog，不能用 `${...}` 调用另一个 catalog 中的函数；合并 Demo 目录未声明 `formatString`，不能把它指向该目录。跨目录计算使用带显式 `catalogId` 的直接或嵌套函数表达式。模板下标为 `{"@call":"@index"}`，可附 `args.offset`，仅模板项上下文可用。
 
 ### Action 调用
 
@@ -58,7 +58,7 @@
   "action": {
     "functionCall": {
       "@call": "logEvent",
-      "catalogId": "custom_functions_catalog_v1_0.json",
+      "catalogId": "demo_custom_catalog_v1_0.json",
       "args": { "event": "button_click", "data": "demo" }
     }
   }
@@ -96,7 +96,7 @@ Checkable 组件使用 `@checks`，每条规则的 `condition` 必填且只能�
 import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 
 A2UISurfaceView.registerCatalogFunctionImplementation(
-    catalogId = "custom_functions_catalog_v1_0.json",
+    catalogId = "demo_custom_catalog_v1_0.json",
     name = "getGreeting",
     returnType = A2UISurfaceView.RETURN_TYPE_STRING
 ) { args ->
@@ -111,7 +111,7 @@ handler 参数是 `JSONObject`；注销使用 `unregisterCatalogFunction(name, c
 
 ```swift
 A2UISurfaceView.registerCatalogFunctionImplementation(
-    catalogId: "custom_functions_catalog_v1_0.json",
+    catalogId: "demo_custom_catalog_v1_0.json",
     name: "getGreeting",
     returnType: A2UISurfaceView.returnTypeString
 ) { args in
@@ -128,7 +128,7 @@ handler 参数是 `[String: Any]`，数值按当前桥接类型处理；注销�
 import { registerA2UICatalogFunctionImplementation } from '@kuikly-a2ui-open/render';
 
 registerA2UICatalogFunctionImplementation(
-  'custom_functions_catalog_v1_0.json',
+  'demo_custom_catalog_v1_0.json',
   'getGreeting',
   'string',
   'sync',
@@ -143,9 +143,9 @@ registerA2UICatalogFunctionImplementation(
 
 ## 服务端 Catalog 与离线校验
 
-离线契约参考 [`catalogs/custom_functions_catalog_v1_0.json`](../catalogs/custom_functions_catalog_v1_0.json)，包含七个自定义函数。它是 functions-only 目录，不含标准组件与 basic 函数，不能作为含有 Text/Column 的 surface 基础目录。
+离线契约参考 [`catalogs/demo_custom_catalog_v1_0.json`](../catalogs/demo_custom_catalog_v1_0.json)，合并声明两个组件 `A2UIWeb`、`MyA2UIView` 与七个函数 `getGreeting`、`formatPhone`、`isVip`、`calculateDiscount`、`logEvent`、`buildSummary`、`fetchUser`。它不包含 basic 组件或函数，不能作为含有 `Text`/`Column` 的 surface 基础目录。
 
-现行 catalog 声明 `protocolVersion: "1.0"`、精确 `catalogId`、函数 `properties.@call` 常量及参数 schema；`returnType` 是函数定义级元数据，不是 `properties.returnType` wire 属性。完整 `anyFunction` 联合与空 `anyComponent: {"not":{}}` 由现有物化材料维护，不通过 `extends` 自动继承另一个目录。
+现行 catalog 完整物化并声明 `protocolVersion: "1.0"`、精确 `catalogId: "demo_custom_catalog_v1_0.json"`、函数 `properties.@call` 常量及参数 schema；`returnType` 是函数定义级元数据，不是 `properties.returnType` wire 属性。叶子 `$defs` 保留，`$defs.anyComponent` 与 `$defs.anyFunction` 均是覆盖各自全部成员的本地 `oneOf`，不再有空联合。它不使用 `extends`，不跨 catalog `$ref`，不合入 Basic Catalog，也不扩大服务端与 Web 的默认授权。
 
 `python3 scripts/validate_v1_0_catalogs.py --check --self-test` 用于严格正负校验，只物化根目录 JSON，不再生成 Kotlin Catalog 或平台 `a2ui_catalogs` 资源。核心 `getRendererCapabilities()` 无参数、无 `includeInline`，当前握手只导出 `1.0.supportedCatalogIds`；成员名保存在本地能力映射，不携带 Catalog 文档。
 

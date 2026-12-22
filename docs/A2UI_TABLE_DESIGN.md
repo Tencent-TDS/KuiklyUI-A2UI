@@ -121,6 +121,6 @@ surface 使用 Kuikly catalog 时无需业务注册；官方 catalog 下需组�
 
 ### 未完成的环境与设备验收
 
-- harness `protocol-gates.test.mjs` 的既有独立stream用例使用 `custom_functions_catalog_v1_0.json` 创建无 `@catalogId` 的Text；函数专属catalog不声明Text，失败符合现有严格契约。未放宽门禁或接受新Golden基线。
+- 历史 harness `protocol-gates.test.mjs` 独立 stream 用例曾使用旧 `custom_functions_catalog_v1_0.json` 创建无 `@catalogId` 的 `Text`；当时函数专属 catalog 不声明 `Text`，失败符合严格契约。当前目录已合并为 `demo_custom_catalog_v1_0.json`，仍不声明 `Text`，应使用 basic 默认目录或给 `Text` 显式指定 basic 身份；本条保留当时未放宽门禁、未接受新 Golden 基线的记录，不代表合并后的复验结果。
 - OHOS Demo缺少缓存产物 `com.tencent.kuikly-open:core-ksp:2.30.0-2.0.21-ohos`；不得将SDK链接成功当作Demo或ArkTS应用成功。
 - iOS Swift及OHOS ArkTS新增导航完成代码接线，未执行完整宿主应用构建或真机展示。三端嵌套手势、视觉、字体缩放、命中、长文本截断和负载性能仍需设备验收；不承诺万行表格能力。

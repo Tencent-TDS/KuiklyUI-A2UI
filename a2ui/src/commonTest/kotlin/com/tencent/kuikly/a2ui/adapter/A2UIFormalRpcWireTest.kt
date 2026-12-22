@@ -9,11 +9,11 @@ import kotlin.test.assertTrue
 class A2UIFormalRpcWireTest {
     @Test
     fun dumpActualFormalRpcWireMessages() {
-        val catalog = "custom_functions_catalog_v1_0.json"
+        val catalog = "demo_custom_catalog_v1_0.json"
         val previous = listOf("getGreeting", "fetchUser").associateWith { A2UICustomFunctionRegistry.lookupExact(it, catalog) }
         try {
-            A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","hasLocalImplementation":true}""")
-            A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"custom_functions_catalog_v1_0.json","returnType":"object","allowedCallers":"rendererOnly","hasLocalImplementation":false}""")
+            A2UICustomFunctionRegistry.register("getGreeting", """{"catalogId":"demo_custom_catalog_v1_0.json","returnType":"string","allowedCallers":"rendererOrAgent","hasLocalImplementation":true}""")
+            A2UICustomFunctionRegistry.register("fetchUser", """{"catalogId":"demo_custom_catalog_v1_0.json","returnType":"object","allowedCallers":"rendererOnly","hasLocalImplementation":false}""")
             val adapter = A2UIProtocolAdapter()
             registerRpcTestCapabilities(adapter.catalogs, catalog)
             adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)

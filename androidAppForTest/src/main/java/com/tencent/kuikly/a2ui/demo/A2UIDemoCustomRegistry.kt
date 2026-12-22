@@ -17,13 +17,13 @@ internal object A2UIDemoCustomRegistry {
         A2UISurfaceView.registerCustomRenderView("MyA2UIView", { A2UIDemoTextView(it) },
             A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { widthDp, _ -> SizeF(widthDp, 200f) })
         A2UISurfaceView.registerCatalogRenderView(
-            catalogId = "custom_components_catalog_v1_0.json",
+            catalogId = "demo_custom_catalog_v1_0.json",
             componentType = "A2UIWeb",
             creator = { A2UIDemoWebView(it) },
             measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { widthDp, _ -> SizeF(widthDp, 240f) }
         )
         A2UISurfaceView.registerCatalogRenderView(
-            catalogId = "custom_components_catalog_v1_0.json",
+            catalogId = "demo_custom_catalog_v1_0.json",
             componentType = "MyA2UIView",
             creator = { A2UIDemoTextView(it) },
             measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { widthDp, _ -> SizeF(widthDp, 200f) }
@@ -57,6 +57,7 @@ internal object A2UIDemoCustomRegistry {
 
     private fun registerDemoFunction(name: String, returnType: String, handler: (org.json.JSONObject) -> Any?) {
         A2UISurfaceView.registerCustomFunction(name, returnType) { args -> handler(args) }
-        A2UISurfaceView.registerCatalogFunctionImplementation("custom_functions_catalog_v1_0.json", name, returnType) { args -> handler(args) }
+        A2UISurfaceView.registerCatalogFunctionImplementation("demo_custom_catalog_v1_0.json", name, returnType,
+            requiresUserActivation = name == "logEvent") { args -> handler(args) }
     }
 }

@@ -12,8 +12,8 @@
 | 平台原生自定义组件 | 各平台 `registerCatalogRenderView` | WebView、地图等需要平台业务 View 的能力；保留本文全部原生注册和 NativePage 示例 |
 
 1. 在创建 surface 和加载消息流前安装所选精确实现。共享 DSL 路线在 Kuikly 线程注册；原生路线精确绑定 `(catalogId, componentName)` 的 creator 和可选 measurer。两者都不传 schema，不读取 Catalog 文件，同一身份只能选择一种实现。
-2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId, components = setOf("A2UIWeb", "MyA2UIView"), functions = emptySet())`；名字集合不替代真实 creator 注册。
-3. surface 默认使用 basic catalog，自定义组件逐项写 `@catalogId`。不要将仅自定义组件的 catalog 当成含有 `Text`/`Column` 的基础目录。
+2. 仅在独立能力配置或测试需要时，显式使用实例的 `capability/A2UICapabilityRegistry.register(catalogId = "demo_custom_catalog_v1_0.json", components = setOf("A2UIWeb", "MyA2UIView"), functions = emptySet())`；这里只示范组件能力，空函数集合不表示合并目录没有函数，名字集合也不替代真实 creator 或函数执行注册。
+3. surface 默认使用 basic catalog，自定义组件逐项写 `@catalogId: "demo_custom_catalog_v1_0.json"`。合并 Demo 目录只有两个自定义组件与七个自定义函数，不是含有 `Text`/`Column` 的基础目录。
 4. 核心 `getRendererCapabilities()` 无参数、无 `includeInline`，当前握手导出 `1.0.supportedCatalogIds`，成员名保存在本地能力映射，不发送文档。没有精确注册的组件不能因“未知名称”自动成为可用自定义能力；不同 catalog 同名组件不串用，显式无效 ID 不回退。
 
 原生组件尺寸仍走 `A2UIBridgeModule.calculateCustomViewSize` 与可信原生 resize 通道；共享 DSL 组件使用自身 Kuikly 子树与 Flex 布局。消息流解析、树构建/循环保护、流式引用等待、挂载/删除与生命周期清理保持，删除 schema 校验不意味着删除运行安全保护。
@@ -114,13 +114,13 @@ Android 的 A2UI List 使用专属渲染名 `A2UIListScrollView`。KuiklyPage �
       {
         "id": "web",
         "component": "A2UIWeb",
-        "@catalogId": "custom_components_catalog_v1_0.json",
+        "@catalogId": "demo_custom_catalog_v1_0.json",
         "source": "https://example.com/"
       },
       {
         "id": "simple",
         "component": "MyA2UIView",
-        "@catalogId": "custom_components_catalog_v1_0.json",
+        "@catalogId": "demo_custom_catalog_v1_0.json",
         "text": "Hello from MyA2UIView"
       }
     ]
@@ -130,7 +130,7 @@ Android 的 A2UI List 使用专属渲染名 `A2UIListScrollView`。KuiklyPage �
 
 `createSurface` 隐式创建不可修改的 Surface 容器，child 固定为 root；业务树不得下发 `component: "Surface"`。上例中 Column/Text 使用 surface 默认 basic 目录，自定义组件使用自己的覆盖，不混淆目录身份。
 
-现有 [`custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json) 仅声明 `A2UIWeb` 与 `MyA2UIView`。`source` / `text` 引用官方 `DynamicString`，允许字面字符串、`{"@path":"…"}` 或 `@call`。动态展示不自动授予用户写回权限；输入属性还需要原生精确注册的 `writableProperties`。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
+现有 [`demo_custom_catalog_v1_0.json`](../catalogs/demo_custom_catalog_v1_0.json) 合并声明两个组件 `A2UIWeb`、`MyA2UIView` 与七个函数 `getGreeting`、`formatPhone`、`isVip`、`calculateDiscount`、`logEvent`、`buildSummary`、`fetchUser`，不包含 basic 组件或函数。`source` / `text` 引用官方 `DynamicString`，允许字面字符串、`{"@path":"…"}` 或 `@call`。动态展示不自动授予用户写回权限；输入属性还需要原生精确注册的 `writableProperties`。不要继续下发旧顶层 `textColor`、任意 `width/height` 或未声明业务属性；固定卡片的可选 styles 与主题 token 按该目录的现行定义处理，AI 生成消息须省略 styles。
 
 组件通用字段使用 `@accessibility` / `@metadata` / `@catalogId`。accessibility 只含 `label`、`description`、`live`、`hidden`，metadata 扩展放在 `extensions` 中；只有 catalog 声明为 Checkable 的组件支持 `@checks`，规则必须有 `condition`。详见 [1.0 报文指南](A2UI_V10_MIGRATION.md)。
 
@@ -182,7 +182,7 @@ import com.tencent.kuikly.a2ui.render.android.A2UIAndroidCustomViewRegistry
 import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 
 A2UISurfaceView.registerCatalogRenderView(
-    catalogId = "custom_components_catalog_v1_0.json",
+    catalogId = "demo_custom_catalog_v1_0.json",
     componentType = "A2UIWeb",
     creator = { context -> A2UIWebView(context) },
     measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { cw, _ ->
@@ -199,7 +199,7 @@ A2UISurfaceView.registerCatalogRenderView(
 
 ```swift
 A2UISurfaceView.registerCatalogRenderView(
-    catalogId: "custom_components_catalog_v1_0.json",
+    catalogId: "demo_custom_catalog_v1_0.json",
     componentType: "A2UIWeb",
     creator: { A2UIWebView() },
     measurer: { constraintWidth, _ in
@@ -219,7 +219,7 @@ import { registerA2UICatalogRenderView, A2UICustomViewSize } from '@kuikly-a2ui-
 import { KuiklyRenderBaseView } from '@kuikly-open/render';
 
 registerA2UICatalogRenderView(
-  'custom_components_catalog_v1_0.json',
+  'demo_custom_catalog_v1_0.json',
   'A2UIWeb',
   (): KuiklyRenderBaseView => new A2UIWebRenderView(),
   (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 240 })
@@ -247,7 +247,7 @@ registerA2UICatalogRenderView(
 
 ## 服务端 Catalog 与验证边界
 
-离线契约参考 [`catalogs/custom_components_catalog_v1_0.json`](../catalogs/custom_components_catalog_v1_0.json)。它是 components-only leaf，包含完整 `anyComponent` 联合与空 `anyFunction: {"not":{}}`；不通过 `extends` 自动继承基础目录。业务扩展须在目录中声明属性、组合约束和精确 ID，再与客户端实现保持一致。
+离线契约参考 [`catalogs/demo_custom_catalog_v1_0.json`](../catalogs/demo_custom_catalog_v1_0.json)。它是完整物化的 A2UI 1.0 Demo 自定义目录，声明 `protocolVersion: "1.0"`，保留叶子 `$defs`；`$defs.anyComponent` 和 `$defs.anyFunction` 分别以本地 `oneOf` 完整覆盖两个组件与七个函数，不再有空联合。它不使用 `extends`，不跨 catalog `$ref`，也不合入 Basic Catalog。业务扩展须在目录中声明属性、组合约束和精确 ID，再与客户端实现保持一致；服务端与 Web 的默认授权不因此扩大。
 
 `python3 scripts/validate_v1_0_catalogs.py --check --self-test` 用于严格校验现有离线材料，不生成 Kotlin Catalog 或平台 `a2ui_catalogs` 资源。Catalog 合规不证明真机视觉、测量、点击和异步 resize 已验收，平台能力以源码和实际验证为准。
 

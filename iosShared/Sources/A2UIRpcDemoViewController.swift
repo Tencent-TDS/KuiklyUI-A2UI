@@ -241,11 +241,11 @@ class A2UIRpcDemoViewController: UIViewController {
         }
 
         A2UISurfaceView.registerCatalogFunction(
-            catalogId: "custom_functions_catalog_v1_0.json", name: "getGreeting", returnType: "string",
+            catalogId: "demo_custom_catalog_v1_0.json", name: "getGreeting", returnType: "string",
             allowedCallers: "rendererOrAgent", hasLocalImplementation: true
         )
         A2UISurfaceView.registerCatalogFunction(
-            catalogId: "custom_functions_catalog_v1_0.json", name: "fetchUser", returnType: "object",
+            catalogId: "demo_custom_catalog_v1_0.json", name: "fetchUser", returnType: "object",
             allowedCallers: "rendererOnly"
         )
         // Bootstrap the Kotlin core for this surface.
@@ -272,8 +272,8 @@ class A2UIRpcDemoViewController: UIViewController {
         // Prevent late Kotlin dispatcher callbacks from firing into a
         // torn-down VC. Idempotent — safe to call with a nil bridge.
         A2UIRpcBridgeAccessor.shared?.removeHandler(instanceId: surfaceView.instanceId)
-        A2UISurfaceView.unregisterCatalogFunction(name: "getGreeting", catalogId: "custom_functions_catalog_v1_0.json")
-        A2UISurfaceView.unregisterCatalogFunction(name: "fetchUser", catalogId: "custom_functions_catalog_v1_0.json")
+        A2UISurfaceView.unregisterCatalogFunction(name: "getGreeting", catalogId: "demo_custom_catalog_v1_0.json")
+        A2UISurfaceView.unregisterCatalogFunction(name: "fetchUser", catalogId: "demo_custom_catalog_v1_0.json")
     }
 
     // MARK: - Inbound: mock agent → renderer
@@ -288,7 +288,7 @@ class A2UIRpcDemoViewController: UIViewController {
                 "functionCallId": requestId,
                 "callFunction": [
                     "@call": "getGreeting",
-                    "catalogId": "custom_functions_catalog_v1_0.json",
+                    "catalogId": "demo_custom_catalog_v1_0.json",
                     "args": ["name": "Ada"]
                 ]
             ]
@@ -372,7 +372,7 @@ class A2UIRpcDemoViewController: UIViewController {
             name: "fetchUser",
             argsJson: argsJson,
             timeoutMs: 5_000,
-            catalogId: "custom_functions_catalog_v1_0.json"
+            catalogId: "demo_custom_catalog_v1_0.json"
         ) { [weak self] responseJson in
             // Fires on the dispatcher's thread (Kuikly Context Queue).
             // Hop to main for UI work.

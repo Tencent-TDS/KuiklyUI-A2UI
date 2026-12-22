@@ -9,7 +9,7 @@ import com.tencent.kuikly.core.nvi.serialization.json.JSONObject
 import kotlin.math.round
 
 internal class A2UIFormalGoldenHost(parser: A2UIStreamParser) {
-    private val catalog = "custom_functions_catalog_v1_0.json"
+    private val catalog = "demo_custom_catalog_v1_0.json"
     private val types = linkedMapOf(
         "getGreeting" to A2UIFunctionReturnType.STRING,
         "formatPhone" to A2UIFunctionReturnType.STRING,
@@ -23,7 +23,9 @@ internal class A2UIFormalGoldenHost(parser: A2UIStreamParser) {
     init {
         types.forEach { (name, type) ->
             A2UICustomFunctionRegistry.register(A2UICustomFunctionDescriptor(
-                name, type, A2UIFunctionInvokeMode.SYNC, catalog, "rendererOrAgent", hasLocalImplementation = true,
+                name, type, A2UIFunctionInvokeMode.SYNC, catalog,
+                allowedCallers = if (name == "logEvent") "rendererOnly" else "rendererOrAgent",
+                requiresUserActivation = name == "logEvent", hasLocalImplementation = true,
             ))
         }
         parser.protocolAdapter.customFunctionInvoker = { name, argsJson, _ ->

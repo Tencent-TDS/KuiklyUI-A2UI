@@ -38,7 +38,7 @@
           {"id": "heading", "component": "Text", "text": "### 自定义组件 · 双向绑定实验室"},
           {"id": "help", "component": "Text", "text": "先编辑原生输入，再观察面板预览和镜像；也可修改下面的基础组件，验证模型 → 原生同步。文本与开关即时提交，数字及 JSON 点击应用。JSON 支持对象、数组和标量，null 表示删除；清空多选写入 []。", "variant": "caption"},
           {
-            "id": "editor", "component": "MyA2UIView", "@catalogId": "custom_components_catalog_v1_0.json", "mode": "editor", "height": 560,
+            "id": "editor", "component": "MyA2UIView", "@catalogId": "demo_custom_catalog_v1_0.json", "mode": "editor", "height": 560,
             "title": {"@call": "formatString", "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json", "args": {"value": "原生编辑 · ${/form/text}"}},
             "text": {"@path": "/form/text"},
             "textPreview": {"@path": "/form/text"},
@@ -48,7 +48,7 @@
             "payload": {"@path": "/form/payload"}
           },
           {
-            "id": "mirror", "component": "MyA2UIView", "@catalogId": "custom_components_catalog_v1_0.json", "mode": "mirror", "height": 300, "title": "实时模型镜像 · 只读",
+            "id": "mirror", "component": "MyA2UIView", "@catalogId": "demo_custom_catalog_v1_0.json", "mode": "mirror", "height": 300, "title": "实时模型镜像 · 只读",
             "text": {"@path": "/form/text"},
             "textPreview": {"@path": "/form/text"},
             "count": {"@path": "/form/count"},

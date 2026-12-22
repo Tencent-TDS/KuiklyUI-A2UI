@@ -53,7 +53,8 @@ export function installCustomFunctionDemo(): void {
 
 function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
   registerA2UICustomFunction(name, returnType, invokeMode, handler);
-  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
+  registerA2UICatalogFunctionImplementation('demo_custom_catalog_v1_0.json', name, returnType, invokeMode, handler,
+    null, name === 'logEvent');
 }
 
 /**

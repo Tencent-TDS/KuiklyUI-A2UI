@@ -32,7 +32,7 @@
 |---|---|
 | 数据绑定 | `{"@path":"/user/name"}` |
 | 函数调用 | `{"@call":"formatNumber","args":{"value":42}}` |
-| 指定函数 catalog | `{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}` |
+| 指定函数 catalog | `{"@call":"getGreeting","catalogId":"demo_custom_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}` |
 | 当前模板项的零基下标 | `{"@call":"@index"}` |
 | 一基模板下标 | `{"@call":"@index","args":{"offset":1}}` |
 
@@ -107,7 +107,7 @@
     "functionCallId": "r-1",
     "callFunction": {
       "@call": "getGreeting",
-      "catalogId": "custom_functions_catalog_v1_0.json",
+      "catalogId": "demo_custom_catalog_v1_0.json",
       "args": { "name": "Alice" }
     }
   }

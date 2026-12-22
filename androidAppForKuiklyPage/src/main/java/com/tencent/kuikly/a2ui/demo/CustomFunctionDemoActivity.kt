@@ -186,7 +186,8 @@ class CustomFunctionDemoActivity : AppCompatActivity() {
             handler: (org.json.JSONObject) -> Any?
         ) {
             A2UISurfaceView.registerCustomFunction(name, returnType, invokeMode) { args -> handler(args) }
-            A2UISurfaceView.registerCatalogFunctionImplementation("custom_functions_catalog_v1_0.json", name, returnType, invokeMode) { args -> handler(args) }
+            A2UISurfaceView.registerCatalogFunctionImplementation("demo_custom_catalog_v1_0.json", name, returnType, invokeMode,
+                requiresUserActivation = name == "logEvent") { args -> handler(args) }
         }
     }
 
