@@ -35,6 +35,10 @@ target 'A2UIDemoApp' do
   else
     pod 'OpenKuiklyA2UIIOSRender', **a2ui_pod_options
   end
+
+  target 'A2UIRenderTests' do
+    inherit! :search_paths
+  end
 end
 
 post_install do |installer|

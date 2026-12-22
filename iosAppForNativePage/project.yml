@@ -52,3 +52,24 @@ targets:
       # System frameworks for the AVPlayer-backed Video component (A2UIVideoViewHandler).
       - sdk: AVFoundation.framework
       - sdk: CoreMedia.framework
+
+  A2UIRenderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ../a2ui-render-ios/Tests/A2UICustomRenderViewTests.m
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_ENABLE_MODULES: YES
+    dependencies:
+      - target: A2UIDemoApp
+
+schemes:
+  A2UIDemoApp:
+    build:
+      targets:
+        A2UIDemoApp: all
+    test:
+      targets:
+        - A2UIRenderTests
