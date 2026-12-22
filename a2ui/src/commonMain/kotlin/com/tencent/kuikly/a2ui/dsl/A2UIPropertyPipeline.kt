@@ -155,7 +155,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                         }
                         if (!visible) opacity(0f)
                     }
-                    "zIndex" -> "zIndex" with value.toString()
+                    "zIndex" -> zIndex(toFloat(value).toInt())
                     "transform" -> "transform" with value.toString()
 
                     // Border (pass as raw string prop to native layer).

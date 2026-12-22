@@ -48,6 +48,7 @@ import kotlin.test.assertTrue
 class A2UIApplierReplayTest {
     private class Recorder : NativeBridge.NativeBridgeDelegate {
         val trace = mutableListOf<String>()
+        val viewProps = mutableListOf<Triple<Int, String, Any?>>()
         val frameCallbacks = mutableListOf<Pair<String, String>>()
         val sliderCallbacks = mutableListOf<Pair<String, String>>()
         private val callbackIds = linkedMapOf<String, Int>()
@@ -55,6 +56,9 @@ class A2UIApplierReplayTest {
         fun ref(value: Int): String = if (value < 0) "root:$value" else "ref-${refs.getOrPut(value) { refs.size }}"
         override fun callNative(methodId: Int, arg0: Any?, arg1: Any?, arg2: Any?, arg3: Any?, arg4: Any?, arg5: Any?): Any? {
             val args = mutableListOf(arg0, arg1, arg2, arg3, arg4, arg5)
+            if (methodId == NativeMethod.SET_VIEW_PROP) {
+                viewProps.add(Triple(arg1 as Int, arg2 as String, arg3))
+            }
             when (methodId) {
                 NativeMethod.CREATE_RENDER_VIEW, NativeMethod.REMOVE_RENDER_VIEW, NativeMethod.SET_VIEW_PROP,
                 NativeMethod.SET_RENDER_VIEW_FRAME, NativeMethod.CALCULATE_RENDER_VIEW_SIZE, NativeMethod.CALL_VIEW_METHOD,
@@ -553,7 +557,21 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun modalReopensAfterThemeUpdatesAndClosesThroughEachDedicatedRoute() = currentOnly { execution, _ ->
+    fun zIndexRemainsNumericAcrossCreationAndUpdates() = currentOnly { execution, recorder ->
+        execution.create(1, "View", props = mapOf("zIndex" to 0))
+        execution.layout()
+        for (value in listOf<Any>(1, "2", -1, 3.0)) {
+            execution.update(1, mapOf("zIndex" to value))
+            execution.layout()
+        }
+        val values = recorder.viewProps.filter { it.second == "zIndex" }.map { it.third }
+        assertTrue(values.isNotEmpty())
+        assertTrue(values.all { it is Number }, "Native zIndex must be numeric: $values")
+        assertEquals(listOf(0, 1, 2, -1, 3), values.map { (it as Number).toInt() })
+    }
+
+    @Test
+    fun modalReopensAfterThemeUpdatesAndClosesThroughEachDedicatedRoute() = currentOnly { execution, recorder ->
         val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
         adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
             "surfaceId" to "s", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
@@ -593,6 +611,14 @@ class A2UIApplierReplayTest {
             val dialog = opened.single { it.props?.get("__modalAbsorb") == 1 }
             val backdrop = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == window.tag }
             val close = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == dialog.tag }
+            val closeButton = opened.single { it.parentTag == close.tag && it.props?.get("zIndex") == 1 }
+            val zIndices = recorder.viewProps.filter { it.second == "zIndex" }.associate { it.first to it.third }
+            for ((message, expected) in listOf(backdrop to 0, dialog to 1, closeButton to 1)) {
+                val view = assertNotNull(execution.registry.getView(message.tag))
+                val value = zIndices[view.nativeRef]
+                assertTrue(value is Number, "Modal zIndex must reach native as Number, tag=${message.tag}, value=$value")
+                assertEquals(expected, value.toInt())
+            }
             adapter.setTheme("""{"color":{"modal_backdrop_bg":"#${if (round == 1) "222222" else "111111"}"}}""")
                 .forEach(execution::consume)
             listOf(dialog, backdrop, close).forEach { execution.update(it.tag, mapOf("opacity" to 0.8)) }
