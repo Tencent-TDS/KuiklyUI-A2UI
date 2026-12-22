@@ -54,3 +54,24 @@ targets:
     dependencies:
       - sdk: AVFoundation.framework
       - sdk: CoreMedia.framework
+
+  A2UIKuiklyPageTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        CLANG_ENABLE_MODULES: YES
+    dependencies:
+      - target: A2UIDemoApp
+
+schemes:
+  A2UIDemoApp:
+    build:
+      targets:
+        A2UIDemoApp: all
+    test:
+      targets:
+        - A2UIKuiklyPageTests

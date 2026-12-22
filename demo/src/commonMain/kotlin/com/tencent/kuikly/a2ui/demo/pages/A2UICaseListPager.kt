@@ -66,6 +66,7 @@ class A2UICaseListPager : Pager() {
 
     private val cases by observableList<CaseEntry>()
     private var lastAction: String by observable("(none)")
+    private var lastError: String by observable("")
 
     override fun willInit() {
         super.willInit()
@@ -97,6 +98,15 @@ class A2UICaseListPager : Pager() {
                     text("Last A2UI action: ${ctx.lastAction}")
                     fontSize(12f)
                     color(Color(0xFF888888L))
+                    marginBottom(8f)
+                }
+            }
+
+            RichText {
+                attr {
+                    text(if (ctx.lastError.isEmpty()) "" else "A2UI error: ${ctx.lastError}")
+                    fontSize(12f)
+                    color(Color(0xFFB3261EL))
                     marginBottom(8f)
                 }
             }
@@ -151,6 +161,10 @@ class A2UICaseListPager : Pager() {
                                 borderRadius(6f)
                             }
                             event {
+                                onError { message ->
+                                    ctx.lastError = "case #${index + 1} ${case.name}: $message"
+                                    println("[A2UICaseList] ${ctx.lastError}")
+                                }
                                 action { _, tag, actionJson ->
                                     ctx.lastAction =
                                         "case #${index + 1} tag=$tag action=$actionJson"

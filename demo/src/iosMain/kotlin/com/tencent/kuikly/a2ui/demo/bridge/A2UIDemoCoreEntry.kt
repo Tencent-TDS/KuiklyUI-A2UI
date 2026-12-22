@@ -36,8 +36,8 @@ import kotlin.experimental.ExperimentalObjCName
 //      back to the :a2ui original for the full "ObjC-selector / K/N
 //      quirks" rationale.
 //
-// All six `@ObjCName` strings — `A2UICoreEntry`, `A2UIThemeBridge`,
-// `A2UICustomViewRegistryBridge`, `A2UIIconRegistryBridge`,
+// All seven `@ObjCName` strings — `A2UICoreEntry`, `A2UIThemeBridge`,
+// `A2UICustomViewRegistryBridge`, `A2UICatalogRegistryBridge`, `A2UIIconRegistryBridge`,
 // `A2UICustomFunctionRegistryBridge`, `A2UIPickerResultBridge` — stay
 // unchanged, so the render pod's `NSClassFromString(...)` resolver and
 // its runtime-attached shadow protocols continue to work verbatim.
@@ -221,6 +221,25 @@ class A2UICustomViewRegistryBridge private constructor() {
     companion object {
         @ObjCName("shared")
         val shared: A2UICustomViewRegistryBridge = A2UICustomViewRegistryBridge()
+    }
+}
+
+@OptIn(ExperimentalObjCName::class)
+@ObjCName("A2UICatalogRegistryBridge")
+class A2UICatalogRegistryBridge private constructor() {
+    @ObjCName("registerCatalogView")
+    fun registerCatalogView(json: String) {
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.REGISTER_CATALOG_VIEW, "", json, null)
+    }
+
+    @ObjCName("unregisterCatalogView")
+    fun unregisterCatalogView(json: String) {
+        A2UIBridgeManager.callKotlinMethod(A2UIKotlinMethod.UNREGISTER_CATALOG_VIEW, "", json, null)
+    }
+
+    companion object {
+        @ObjCName("shared")
+        val shared: A2UICatalogRegistryBridge = A2UICatalogRegistryBridge()
     }
 }
 
