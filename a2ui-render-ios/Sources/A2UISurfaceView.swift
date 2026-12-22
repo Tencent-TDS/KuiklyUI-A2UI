@@ -2486,55 +2486,16 @@ extension A2UISurfaceView {
         let minStr = config["min"] as? String ?? ""
         let maxStr = config["max"] as? String ?? ""
 
-        // Parse current value into a Date (use current date if empty)
-        let initialDate: Foundation.Date
-        if value.isEmpty {
-            initialDate = Foundation.Date()
-        } else {
-            var components = DateComponents()
-            components.year = 2025; components.month = 1; components.day = 1
-            components.hour = 0; components.minute = 0
-
-            let datePart = value.components(separatedBy: "T").first ?? value
-            let dateFields = datePart.components(separatedBy: "-")
-            if dateFields.count >= 3 {
-                components.year = Int(dateFields[0]) ?? 2025
-                components.month = Int(dateFields[1]) ?? 1
-                components.day = Int(dateFields[2]) ?? 1
-            }
-            if value.contains("T") {
-                let timePart = value.components(separatedBy: "T").last?
-                    .components(separatedBy: "Z").first?
-                    .components(separatedBy: "+").first ?? ""
-                let timeFields = timePart.components(separatedBy: ":")
-                if timeFields.count >= 2 {
-                    components.hour = Int(timeFields[0]) ?? 0
-                    components.minute = Int(timeFields[1]) ?? 0
-                }
-            }
-
-            let calendar = Calendar.current
-            initialDate = calendar.date(from: components) ?? Foundation.Date()
+        guard let mode = A2UIPickerDateModel.Mode(enableDate: enableDate, enableTime: enableTime),
+              let model = A2UIPickerDateModel(mode: mode, value: value, min: minStr, max: maxStr) else {
+            NSLog("[A2UISurfaceView] showPicker: invalid date/time configuration")
+            return
         }
-
-        // Parse min/max constraints into Date objects
-        let minimumDate = parseDateTimeString(minStr)
-        let maximumDate: Foundation.Date?
-        if !maxStr.isEmpty && !maxStr.contains("T") && !maxStr.contains(":") {
-            // Pure date max: set to end of day (23:59) so the entire day is selectable
-            maximumDate = parseDateTimeString(maxStr + "T23:59:00")
-        } else {
-            maximumDate = parseDateTimeString(maxStr)
-        }
-
-        // Determine picker mode
         let pickerMode: UIDatePicker.Mode
-        if enableDate && enableTime {
-            pickerMode = .dateAndTime
-        } else if enableTime {
-            pickerMode = .time
-        } else {
-            pickerMode = .date
+        switch mode {
+        case .date: pickerMode = .date
+        case .time: pickerMode = .time
+        case .dateTime: pickerMode = .dateAndTime
         }
 
         // Create alert controller with UIDatePicker
@@ -2547,13 +2508,11 @@ extension A2UISurfaceView {
             datePicker.overrideUserInterfaceStyle = style
         }
         datePicker.datePickerMode = pickerMode
-        datePicker.date = initialDate
-        if let minDate = minimumDate {
-            datePicker.minimumDate = minDate
-        }
-        if let maxDate = maximumDate {
-            datePicker.maximumDate = maxDate
-        }
+        datePicker.calendar = model.calendar
+        datePicker.timeZone = model.calendar.timeZone
+        datePicker.minimumDate = model.minimumDate
+        datePicker.maximumDate = model.maximumDate
+        datePicker.date = model.initialDate
         if #available(iOS 13.4, *) {
             datePicker.preferredDatePickerStyle = .wheels
         }
@@ -2563,15 +2522,10 @@ extension A2UISurfaceView {
 
         // Done action
         let doneAction = UIAlertAction(title: "Done", style: .default) { [weak self] _ in
-            let selectedDate = datePicker.date
-            let cal = Calendar.current
-            let y = cal.component(.year, from: selectedDate)
-            let m = cal.component(.month, from: selectedDate)
-            let d = cal.component(.day, from: selectedDate)
-            let h = cal.component(.hour, from: selectedDate)
-            let min = cal.component(.minute, from: selectedDate)
-
-            let isoString = String(format: "%04d-%02d-%02dT%02d:%02d:00Z", y, m, d, h, min)
+            guard let isoString = model.result(for: datePicker.date) else {
+                NSLog("[A2UISurfaceView] showPicker: selection outside date/time bounds")
+                return
+            }
             self?.sendPickerResult(tag: tag, isoString: isoString)
         }
         alertController.addAction(doneAction)

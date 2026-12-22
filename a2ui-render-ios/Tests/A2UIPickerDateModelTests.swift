@@ -60,6 +60,41 @@ final class A2UIPickerDateModelTests {
         expectEqual(minuteOnly.result(for: selected(minuteOnly, hour: 12)), "12:20+08:00")
     }
 
+    func testLocalSelectionsNeverInventUTCAndReopenWithoutShifting() {
+        let cases: [(A2UIPickerDateModel.Mode, String, String)] = [
+            (.time, "09:00:00", "14:35:00"),
+            (.time, "09:00", "14:35"),
+            (.dateTime, "2026-01-15T14:30:00", "2026-01-16T14:35:00"),
+            (.dateTime, "2026-01-15T14:30:37.50", "2026-01-16T14:35:37.50")
+        ]
+        for secondsFromGMT in [8 * 3600, -8 * 3600] {
+            let zone = TimeZone(secondsFromGMT: secondsFromGMT)!
+            for (mode, value, expected) in cases {
+                let model = A2UIPickerDateModel(mode: mode, value: value, localTimeZone: zone)!
+                expectEqual(model.result(for: model.initialDate), value)
+                let result = model.result(for: selected(model, year: 2026, month: 1, day: 16, hour: 14, minute: 35))
+                expectEqual(result, expected)
+                let reopened = A2UIPickerDateModel(mode: mode, value: result!, localTimeZone: zone)!
+                expectEqual(reopened.calendar.component(.hour, from: reopened.initialDate), 14)
+                expectEqual(reopened.calendar.component(.minute, from: reopened.initialDate), 35)
+                expectEqual(reopened.result(for: reopened.initialDate), expected)
+            }
+        }
+    }
+
+    func testEmptySelectionUsesLocalDateAcrossMidnight() {
+        let now = ISO8601DateFormatter().date(from: "2026-12-22T20:15:37Z")!
+        let cases = [(8 * 3600, "2026-12-23", "04:15:00"), (-8 * 3600, "2026-12-22", "12:15:00")]
+        for (secondsFromGMT, date, time) in cases {
+            let zone = TimeZone(secondsFromGMT: secondsFromGMT)!
+            for mode: A2UIPickerDateModel.Mode in [.date, .time, .dateTime] {
+                let model = A2UIPickerDateModel(mode: mode, value: "", now: now, localTimeZone: zone)!
+                let expected = mode == .date ? date : (mode == .time ? time : date + "T" + time)
+                expectEqual(model.result(for: model.initialDate), expected)
+            }
+        }
+    }
+
     func testModeProjectionAndEmptyDefaults() {
         let raw = "2025-03-09T10:20:37.50+08:00"
         let date = A2UIPickerDateModel(mode: .date, value: raw)!
@@ -136,6 +171,8 @@ final class A2UIPickerDateModelTests {
     static let allTests = [
         ("testUnchangedValuesAreLosslessAcrossModes", testUnchangedValuesAreLosslessAcrossModes),
         ("testEditsKeepSecondsFractionAndSuffix", testEditsKeepSecondsFractionAndSuffix),
+        ("testLocalSelectionsNeverInventUTCAndReopenWithoutShifting", testLocalSelectionsNeverInventUTCAndReopenWithoutShifting),
+        ("testEmptySelectionUsesLocalDateAcrossMidnight", testEmptySelectionUsesLocalDateAcrossMidnight),
         ("testModeProjectionAndEmptyDefaults", testModeProjectionAndEmptyDefaults),
         ("testDateAndTimeOnlyBounds", testDateAndTimeOnlyBounds),
         ("testOffsetsCompareAsInstantsOnlyWhenBothHaveOffsets", testOffsetsCompareAsInstantsOnlyWhenBothHaveOffsets),
