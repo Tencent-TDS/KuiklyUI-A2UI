@@ -814,6 +814,8 @@ interface A2UIPickerConfig {
   enableTime: boolean;
   value: string;
   label: string;
+  min: string;
+  max: string;
   /**
    * Present ONLY when the picker request comes from a Kuikly-page hosted
    * A2UISurface (embedded mode). Callers use this to echo the picker
@@ -836,6 +838,8 @@ function parseA2UIPickerConfig(configJson: string): A2UIPickerConfig | null {
       enableTime: (c['enableTime'] as boolean) ?? false,
       value: (c['value'] as string) ?? '',
       label: (c['label'] as string) ?? '',
+      min: (c['min'] as string) ?? '',
+      max: (c['max'] as string) ?? '',
       dslInstanceId: (c['dslInstanceId'] as string) ?? ''
     };
   } catch (_e) {
@@ -843,52 +847,141 @@ function parseA2UIPickerConfig(configJson: string): A2UIPickerConfig | null {
   }
 }
 
-/** Split an ISO 8601 string into its Y/M/D/H/m components, filling defaults. */
-function parseISO8601Components(value: string): [number, number, number, number, number] {
-  let year: number = 2025;
-  let month: number = 1;
-  let day: number = 1;
-  let hour: number = 0;
-  let minute: number = 0;
-  if (value.length === 0) return [year, month, day, hour, minute];
-  try {
-    const datePart = value.split('T')[0];
-    const parts = datePart.split('-');
-    if (parts.length >= 3) {
-      year = parseInt(parts[0]) || 2025;
-      month = parseInt(parts[1]) || 1;
-      day = parseInt(parts[2]) || 1;
-    }
-    if (value.includes('T')) {
-      const timePart = value.split('T')[1].split('Z')[0].split('+')[0];
-      const timeParts = timePart.split(':');
-      if (timeParts.length >= 2) {
-        hour = parseInt(timeParts[0]) || 0;
-        minute = parseInt(timeParts[1]) || 0;
-      }
-    }
-  } catch (_e) {
-    // Keep defaults on parse failure
-  }
-  return [year, month, day, hour, minute];
+interface A2UIPickerValue {
+  original: string;
+  hasDate: boolean;
+  hasTime: boolean;
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  seconds: string;
+  zone: string;
 }
 
-/** Format Y/M/D H:m into ISO 8601 (UTC 'Z', seconds always 00). */
-function formatA2UIISO8601(year: number, month: number, day: number, hour: number, minute: number): string {
-  const datePart = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-  const timePart = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:00Z`;
-  return `${datePart}T${timePart}`;
+function a2uiPickerDaysInMonth(year: number, month: number): number {
+  const days: number[] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return month === 2 && year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : days[month - 1];
+}
+
+function parseA2UIPickerValue(value: string): A2UIPickerValue | null {
+  const parts: string[] = value.split('T');
+  if (parts.length > 2 || value.length === 0) return null;
+  const hasDate: boolean = parts.length === 2 || /^\d{4}-\d{2}-\d{2}$/.test(value);
+  const hasTime: boolean = parts.length === 2 || !hasDate;
+  const dateMatch: RegExpMatchArray | null = hasDate ? parts[0].match(/^(\d{4})-(\d{2})-(\d{2})$/) : null;
+  const timeText: string = parts.length === 2 ? parts[1] : value;
+  const timeMatch: RegExpMatchArray | null = hasTime ? timeText.match(/^(\d{2}):(\d{2})(:\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/) : null;
+  if ((hasDate && (dateMatch === null || dateMatch[0] !== parts[0])) ||
+      (hasTime && (timeMatch === null || timeMatch[0] !== timeText))) return null;
+  const year: number = dateMatch === null ? 2025 : Number(dateMatch[1]);
+  const month: number = dateMatch === null ? 1 : Number(dateMatch[2]);
+  const day: number = dateMatch === null ? 1 : Number(dateMatch[3]);
+  const hour: number = timeMatch === null ? 0 : Number(timeMatch[1]);
+  const minute: number = timeMatch === null ? 0 : Number(timeMatch[2]);
+  const seconds: string = timeMatch === null ? '' : timeMatch[3] ?? '';
+  const zone: string = timeMatch === null ? '' : timeMatch[4] ?? '';
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > a2uiPickerDaysInMonth(year, month) ||
+      hour > 23 || minute > 59 || (seconds.length > 0 && Number(seconds.substring(1, 3)) > 59)) return null;
+  if (zone.length > 1 && (Number(zone.substring(1, 3)) > 23 || Number(zone.substring(4, 6)) > 59)) return null;
+  const parsed: A2UIPickerValue = { original: value, hasDate: hasDate, hasTime: hasTime,
+    year: year, month: month, day: day, hour: hour, minute: minute, seconds: seconds, zone: zone };
+  return parsed;
+}
+
+function initialA2UIPickerValue(config: A2UIPickerConfig): A2UIPickerValue {
+  const parsed: A2UIPickerValue | null = parseA2UIPickerValue(config.value);
+  if (parsed !== null && (!config.enableDate || parsed.hasDate) && (!config.enableTime || parsed.hasTime)) {
+    if (parsed.hasDate !== config.enableDate || parsed.hasTime !== config.enableTime) parsed.original = '';
+    parsed.hasDate = config.enableDate;
+    parsed.hasTime = config.enableTime;
+    return parsed;
+  }
+  const now: Date = new Date();
+  const initial: A2UIPickerValue = { original: '', hasDate: config.enableDate, hasTime: config.enableTime,
+    year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate(),
+    hour: now.getHours(), minute: now.getMinutes(), seconds: ':00', zone: '' };
+  return initial;
+}
+
+function formatA2UIPickerValue(
+  initial: A2UIPickerValue, year: number, month: number, day: number, hour: number, minute: number
+): string {
+  if (initial.original.length > 0 && year === initial.year && month === initial.month && day === initial.day &&
+      hour === initial.hour && minute === initial.minute) return initial.original;
+  const datePart: string = `${year.toString().padStart(4, '0')}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+  const timePart: string = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}${initial.seconds}${initial.zone}`;
+  return initial.hasDate ? (initial.hasTime ? `${datePart}T${timePart}` : datePart) : timePart;
+}
+
+function a2uiPickerOffsetSeconds(zone: string): number {
+  if (zone.length <= 1) return 0;
+  const seconds: number = Number(zone.substring(1, 3)) * 3600 + Number(zone.substring(4, 6)) * 60;
+  return zone.charAt(0) === '-' ? -seconds : seconds;
+}
+
+function compareA2UIPickerValues(left: A2UIPickerValue, right: A2UIPickerValue, config: A2UIPickerConfig): number {
+  let leftSeconds: number = 0;
+  let rightSeconds: number = 0;
+  if (config.enableDate) {
+    const leftDate: Date = new Date(0);
+    const rightDate: Date = new Date(0);
+    leftDate.setUTCFullYear(left.year, left.month - 1, left.day);
+    rightDate.setUTCFullYear(right.year, right.month - 1, right.day);
+    leftSeconds = leftDate.getTime() / 1000;
+    rightSeconds = rightDate.getTime() / 1000;
+  }
+  if (config.enableTime) {
+    leftSeconds += left.hour * 3600 + left.minute * 60 + Number(left.seconds.substring(1, 3));
+    rightSeconds += right.hour * 3600 + right.minute * 60 + Number(right.seconds.substring(1, 3));
+    if (left.zone.length > 0 && right.zone.length > 0) {
+      leftSeconds -= a2uiPickerOffsetSeconds(left.zone);
+      rightSeconds -= a2uiPickerOffsetSeconds(right.zone);
+    }
+  }
+  if (leftSeconds !== rightSeconds) return leftSeconds < rightSeconds ? -1 : 1;
+  if (!config.enableTime) return 0;
+  const leftFraction: string = left.seconds.split('.')[1] ?? '';
+  const rightFraction: string = right.seconds.split('.')[1] ?? '';
+  const precision: number = Math.max(leftFraction.length, rightFraction.length);
+  const a: string = leftFraction.padEnd(precision, '0');
+  const b: string = rightFraction.padEnd(precision, '0');
+  return a === b ? 0 : a < b ? -1 : 1;
+}
+
+function a2uiPickerBound(value: string, config: A2UIPickerConfig): A2UIPickerValue | null {
+  const parsed: A2UIPickerValue | null = parseA2UIPickerValue(value);
+  return parsed !== null && (!config.enableDate || parsed.hasDate) && (!config.enableTime || parsed.hasTime) ? parsed : null;
+}
+
+function isA2UIPickerValueInRange(value: string, config: A2UIPickerConfig): boolean {
+  const parsed: A2UIPickerValue | null = a2uiPickerBound(value, config);
+  if (parsed === null) return false;
+  const min: A2UIPickerValue | null = a2uiPickerBound(config.min, config);
+  const max: A2UIPickerValue | null = a2uiPickerBound(config.max, config);
+  return (min === null || compareA2UIPickerValues(parsed, min, config) >= 0) &&
+    (max === null || compareA2UIPickerValues(parsed, max, config) <= 0);
 }
 
 /** Wrap ArkUI `DatePickerDialog.show` with the same defaults used by A2UI. */
+function a2uiPickerLocalDate(year: number, month: number, day: number): Date {
+  const date: Date = new Date(0);
+  date.setFullYear(year, month - 1, day);
+  date.setHours(0, 0, 0, 0);
+  return date;
+}
+
 function showA2UIDatePicker(
-  year: number, month: number, day: number,
+  year: number, month: number, day: number, config: A2UIPickerConfig,
   onResult: (year: number, month: number, day: number) => void
 ): void {
+  const min: A2UIPickerValue | null = config.enableTime ? null : a2uiPickerBound(config.min, config);
+  const max: A2UIPickerValue | null = config.enableTime ? null : a2uiPickerBound(config.max, config);
   DatePickerDialog.show({
-    start: new Date('1900-1-1'),
-    end: new Date('2100-12-31'),
-    selected: new Date(`${year}-${month}-${day}`),
+    start: min === null ? a2uiPickerLocalDate(1900, 1, 1) : a2uiPickerLocalDate(min.year, min.month, min.day),
+    end: max === null ? a2uiPickerLocalDate(2100, 12, 31) : a2uiPickerLocalDate(max.year, max.month, max.day),
+    selected: a2uiPickerLocalDate(year, month, day),
     lunar: false,
     onDateAccept: (value: Date) => {
       onResult(value.getFullYear(), value.getMonth() + 1, value.getDate());
@@ -902,10 +995,10 @@ function showA2UITimePicker(
   onResult: (hour: number, minute: number) => void
 ): void {
   TimePickerDialog.show({
-    selected: new Date(`2025-1-1 ${hour}:${minute}:0`),
+    selected: new Date(2025, 0, 1, hour, minute, 0),
     useMilitaryTime: true,
     onAccept: (value: TimePickerResult) => {
-      onResult(value.hour ?? 0, value.minute ?? 0);
+      onResult(value.hour ?? hour, value.minute ?? minute);
     }
   });
 }
@@ -919,28 +1012,29 @@ function showA2UIDateTimePickerFromConfig(
   config: A2UIPickerConfig,
   onResult: (tag: number, isoString: string) => void
 ): void {
-  const parsed = parseISO8601Components(config.value);
-  const y0: number = parsed[0];
-  const m0: number = parsed[1];
-  const d0: number = parsed[2];
-  const h0: number = parsed[3];
-  const mm0: number = parsed[4];
-  const tag: number = config.tag;
-
+  if (!config.enableDate && !config.enableTime) return;
+  const min: A2UIPickerValue | null = a2uiPickerBound(config.min, config);
+  const max: A2UIPickerValue | null = a2uiPickerBound(config.max, config);
+  if (min !== null && max !== null && compareA2UIPickerValues(min, max, config) > 0) return;
+  const initial: A2UIPickerValue = initialA2UIPickerValue(config);
+  const accept: (year: number, month: number, day: number, hour: number, minute: number) => void =
+    (year: number, month: number, day: number, hour: number, minute: number): void => {
+      const value: string = formatA2UIPickerValue(initial, year, month, day, hour, minute);
+      if (isA2UIPickerValueInRange(value, config)) onResult(config.tag, value);
+    };
   if (config.enableDate && config.enableTime) {
-    // Show date first, then time — matches Android's two-step flow.
-    showA2UIDatePicker(y0, m0, d0, (selYear: number, selMonth: number, selDay: number): void => {
-      showA2UITimePicker(h0, mm0, (selHour: number, selMinute: number): void => {
-        onResult(tag, formatA2UIISO8601(selYear, selMonth, selDay, selHour, selMinute));
+    showA2UIDatePicker(initial.year, initial.month, initial.day, config, (year: number, month: number, day: number): void => {
+      showA2UITimePicker(initial.hour, initial.minute, (hour: number, minute: number): void => {
+        accept(year, month, day, hour, minute);
       });
     });
   } else if (config.enableDate) {
-    showA2UIDatePicker(y0, m0, d0, (selYear: number, selMonth: number, selDay: number): void => {
-      onResult(tag, formatA2UIISO8601(selYear, selMonth, selDay, h0, mm0));
+    showA2UIDatePicker(initial.year, initial.month, initial.day, config, (year: number, month: number, day: number): void => {
+      accept(year, month, day, initial.hour, initial.minute);
     });
   } else if (config.enableTime) {
-    showA2UITimePicker(h0, mm0, (selHour: number, selMinute: number): void => {
-      onResult(tag, formatA2UIISO8601(y0, m0, d0, selHour, selMinute));
+    showA2UITimePicker(initial.hour, initial.minute, (hour: number, minute: number): void => {
+      accept(initial.year, initial.month, initial.day, hour, minute);
     });
   }
 }
@@ -1173,106 +1267,14 @@ export struct A2UISurfaceView {
    */
   private showDateTimePicker(configJson: string): void {
     try {
-      const config = JSON.parse(configJson) as Record<string, Object>;
-      const tag = config['tag'] as number;
-      const enableDate = config['enableDate'] as boolean ?? true;
-      const enableTime = config['enableTime'] as boolean ?? false;
-      const value = (config['value'] as string) ?? '';
-      const label = (config['label'] as string) ?? '';
-
-      // Parse current value
-      let year = 2025;
-      let month = 1;
-      let day = 1;
-      let hour = 0;
-      let minute = 0;
-      if (value.length > 0) {
-        try {
-          const datePart = value.split('T')[0];
-          const parts = datePart.split('-');
-          if (parts.length >= 3) {
-            year = parseInt(parts[0]) || 2025;
-            month = parseInt(parts[1]) || 1;
-            day = parseInt(parts[2]) || 1;
-          }
-          if (value.includes('T')) {
-            const timePart = value.split('T')[1].split('Z')[0].split('+')[0];
-            const timeParts = timePart.split(':');
-            if (timeParts.length >= 2) {
-              hour = parseInt(timeParts[0]) || 0;
-              minute = parseInt(timeParts[1]) || 0;
-            }
-          }
-        } catch (_e) {
-          // Keep defaults on parse failure
-        }
-      }
-
-      if (enableDate && enableTime) {
-        // Show date picker first, then time picker
-        this.showDatePickerDialog(year, month, day, label, (selYear: number, selMonth: number, selDay: number) => {
-          this.showTimePickerDialog(hour, minute, label, (selHour: number, selMinute: number) => {
-            const isoString = this.formatISO8601(selYear, selMonth, selDay, selHour, selMinute);
-            this.controller?.notifyPickerResult(tag, isoString);
-          });
-        });
-      } else if (enableDate) {
-        this.showDatePickerDialog(year, month, day, label, (selYear: number, selMonth: number, selDay: number) => {
-          const isoString = this.formatISO8601(selYear, selMonth, selDay, hour, minute);
-          this.controller?.notifyPickerResult(tag, isoString);
-        });
-      } else if (enableTime) {
-        this.showTimePickerDialog(hour, minute, label, (selHour: number, selMinute: number) => {
-          const isoString = this.formatISO8601(year, month, day, selHour, selMinute);
-          this.controller?.notifyPickerResult(tag, isoString);
-        });
-      }
+      const config: A2UIPickerConfig | null = parseA2UIPickerConfig(configJson);
+      if (config === null) return;
+      showA2UIDateTimePickerFromConfig(config, (tag: number, value: string): void => {
+        this.controller?.notifyPickerResult(tag, value);
+      });
     } catch (e) {
       console.error(`[A2UISurfaceView] Error showing date/time picker: ${e}`);
     }
-  }
-
-  /**
-   * Show a date picker dialog using ArkUI DatePickerDialog.
-   */
-  private showDatePickerDialog(
-    year: number, month: number, day: number, label: string,
-    onResult: (year: number, month: number, day: number) => void
-  ): void {
-    DatePickerDialog.show({
-      start: new Date('1900-1-1'),
-      end: new Date('2100-12-31'),
-      selected: new Date(`${year}-${month}-${day}`),
-      lunar: false,
-      onDateAccept: (value: Date) => {
-        onResult(value.getFullYear(), value.getMonth() + 1, value.getDate());
-      }
-    });
-  }
-
-  /**
-   * Show a time picker dialog using ArkUI TimePickerDialog.
-   */
-  private showTimePickerDialog(
-    hour: number, minute: number, label: string,
-    onResult: (hour: number, minute: number) => void
-  ): void {
-    TimePickerDialog.show({
-      selected: new Date(`2025-1-1 ${hour}:${minute}:0`),
-      useMilitaryTime: true,
-      onAccept: (value: TimePickerResult) => {
-        onResult(value.hour ?? 0, value.minute ?? 0);
-      }
-    });
-  }
-
-  /**
-   * Format date/time components into ISO 8601 string.
-   */
-  private formatISO8601(year: number, month: number, day: number, hour: number, minute: number): string {
-    const datePart = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
-    const timePart = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:00Z`;
-    return `${datePart}T${timePart}`;
   }
 }
 

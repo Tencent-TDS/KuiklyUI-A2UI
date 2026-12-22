@@ -87,11 +87,13 @@ class A2UITableDataTest {
 
     @Test fun heightUsesDefaultsAndIncludesHeaderAndEmptyBody() {
         val defaults = A2UITableOptions()
-        assertEquals(128f, A2UITableData.contentHeight(2, true, defaults))
-        assertEquals(84f, A2UITableData.contentHeight(0, true, defaults))
-        assertEquals(84f, A2UITableData.contentHeight(50, false, defaults))
+        assertEquals(40f, defaults.headerHeight)
+        assertEquals(40f, defaults.rowHeight)
+        assertEquals(120f, A2UITableData.contentHeight(2, true, defaults))
+        assertEquals(80f, A2UITableData.contentHeight(0, true, defaults))
+        assertEquals(80f, A2UITableData.contentHeight(50, false, defaults))
         assertEquals(320f, A2UITableData.contentHeight(8, true, defaults).coerceAtMost(defaults.maxHeight))
-        assertEquals(88f, A2UITableData.contentHeight(2, true, defaults.copy(showHeader = false)))
+        assertEquals(80f, A2UITableData.contentHeight(2, true, defaults.copy(showHeader = false)))
         assertEquals(320f, defaults.maxHeight)
         assertEquals(80f, defaults.minColumnWidth)
         val options = A2UITableOptions.from(mapOf("maxHeight" to 160, "minColumnWidth" to 100, "rowHeight" to 32))
@@ -101,13 +103,56 @@ class A2UITableDataTest {
         assertEquals(320f, A2UITableOptions.from(mapOf("maxHeight" to -1)).maxHeight)
     }
 
+    @Test fun omittedOptionsUseCatalogDefaultsAndSurfaceOverridesStayOptional() {
+        val surface = A2UIThemeResolver()
+        val defaults = A2UITableOptions.from(null, surface)
+        assertEquals(A2UITableOptions(), defaults)
+        assertEquals(40f, defaults.rowHeight)
+        assertEquals(40f, defaults.headerHeight)
+        assertEquals(8f, defaults.cellPadding)
+        assertEquals(80f, defaults.minColumnWidth)
+        assertEquals(320f, defaults.maxHeight)
+        assertEquals(true, defaults.showHeader)
+        assertEquals(true, defaults.fixedHeader)
+        assertEquals(true, defaults.bordered)
+        assertEquals(false, defaults.striped)
+        assertEquals("暂无数据", defaults.emptyText)
+        assertEquals("—", defaults.emptyCellText)
+        surface.patch("""{"shape":{"table_row_height":52,"table_header_height":60,"table_cell_padding":12,"table_min_column_width":100,"table_max_height":240}}""")
+        val themed = A2UITableOptions.from(emptyMap<String, Any?>(), surface)
+        assertEquals(listOf(52f, 60f, 12f, 100f, 240f),
+            listOf(themed.rowHeight, themed.headerHeight, themed.cellPadding, themed.minColumnWidth, themed.maxHeight))
+        assertEquals(164f, A2UITableData.contentHeight(2, true, themed))
+        assertEquals(defaults, A2UITableOptions.from(null, A2UIThemeResolver()))
+        surface.clear()
+        assertEquals(defaults, A2UITableOptions.from(null, surface))
+    }
+
+    @Test fun validExplicitDimensionsWinOverThemeAndInvalidValuesFallBackToTheme() {
+        val surface = A2UIThemeResolver()
+        surface.patch("""{"shape":{"table_row_height":52,"table_header_height":60,"table_cell_padding":12,"table_min_column_width":100,"table_max_height":240}}""")
+        val dimensions = listOf("rowHeight", "headerHeight", "cellPadding", "minColumnWidth", "maxHeight")
+        val explicit = A2UITableOptions.from(dimensions.zip(listOf(32, 36, 4, 120, 160)).toMap(), surface)
+        assertEquals(listOf(32f, 36f, 4f, 120f, 160f),
+            listOf(explicit.rowHeight, explicit.headerHeight, explicit.cellPadding, explicit.minColumnWidth, explicit.maxHeight))
+        assertEquals(100f, A2UITableData.contentHeight(2, true, explicit))
+        val themed = A2UITableOptions.from(null, surface)
+        for (invalid in listOf(null, "44", -1, Double.NaN, Double.POSITIVE_INFINITY)) {
+            assertEquals(themed, A2UITableOptions.from(dimensions.associateWith { invalid }, surface))
+        }
+        assertEquals(themed, A2UITableOptions.from(dimensions.zip(listOf(201, 201, 33, 2001, 10001)).toMap(), surface))
+        val boundary = A2UITableOptions.from(dimensions.zip(listOf(24, 200, 0, 2000, 10000)).toMap(), surface)
+        assertEquals(listOf(24f, 200f, 0f, 2000f, 10000f),
+            listOf(boundary.rowHeight, boundary.headerHeight, boundary.cellPadding, boundary.minColumnWidth, boundary.maxHeight))
+    }
+
     @Test fun optionsRetainDisplayFlagsBoundsAndColors() {
         val surface = A2UIThemeResolver()
         surface.patch("""{"colors":{"table_header_bg":{"light":"#123456","dark":"#123456"},"table_stripe_bg":{"light":"#80123456","dark":"#80123456"}}}""")
         val options = A2UITableOptions.from(mapOf("rowHeight" to -1, "headerHeight" to 200,
             "cellPadding" to 33, "showHeader" to false, "fixedHeader" to false, "bordered" to false,
             "striped" to true, "emptyText" to "Empty", "emptyCellText" to "?"), surface)
-        assertEquals(44f, options.rowHeight)
+        assertEquals(40f, options.rowHeight)
         assertEquals(200f, options.headerHeight)
         assertEquals(8f, options.cellPadding)
         assertEquals(false, options.showHeader)

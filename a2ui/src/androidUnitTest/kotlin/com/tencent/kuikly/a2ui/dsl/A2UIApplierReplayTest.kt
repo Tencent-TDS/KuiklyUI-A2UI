@@ -48,6 +48,7 @@ import kotlin.test.assertTrue
 class A2UIApplierReplayTest {
     private class Recorder : NativeBridge.NativeBridgeDelegate {
         val trace = mutableListOf<String>()
+        val viewProps = mutableListOf<Triple<Int, String, Any?>>()
         val frameCallbacks = mutableListOf<Pair<String, String>>()
         val sliderCallbacks = mutableListOf<Pair<String, String>>()
         private val callbackIds = linkedMapOf<String, Int>()
@@ -55,6 +56,9 @@ class A2UIApplierReplayTest {
         fun ref(value: Int): String = if (value < 0) "root:$value" else "ref-${refs.getOrPut(value) { refs.size }}"
         override fun callNative(methodId: Int, arg0: Any?, arg1: Any?, arg2: Any?, arg3: Any?, arg4: Any?, arg5: Any?): Any? {
             val args = mutableListOf(arg0, arg1, arg2, arg3, arg4, arg5)
+            if (methodId == NativeMethod.SET_VIEW_PROP) {
+                viewProps.add(Triple(arg1 as Int, arg2 as String, arg3))
+            }
             when (methodId) {
                 NativeMethod.CREATE_RENDER_VIEW, NativeMethod.REMOVE_RENDER_VIEW, NativeMethod.SET_VIEW_PROP,
                 NativeMethod.SET_RENDER_VIEW_FRAME, NativeMethod.CALCULATE_RENDER_VIEW_SIZE, NativeMethod.CALL_VIEW_METHOD,
@@ -139,6 +143,7 @@ class A2UIApplierReplayTest {
         fun layout() { if (old != null) old.performLayout() else current!!.performLayout() }
         fun destroy() { if (old != null) old.destroy() else current!!.destroy() }
         fun installClickCallback(callback: (Int) -> Unit) { current!!.onViewClick = callback }
+        fun installSliderCallback(callback: (Int, String, Float) -> Unit) { current!!.onSliderValueChanged = callback }
         fun installTabCallback(callback: (String, Int) -> Unit) { current!!.onTabSelected = callback }
         fun installChoiceCallback(callback: (Int, String, String) -> Unit) { current!!.onChoicePickerValueChanged = callback }
         fun installFilterCallback(callback: (String, String) -> Unit) { current!!.onChoicePickerFilter = callback }
@@ -274,18 +279,39 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun controlInitializationAndValueOnlyUpdatesMatchLegacyTrace() = compare { execution, _ ->
-        execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
-        execution.update(1, mapOf("checked" to false))
-        execution.update(1, mapOf("opacity" to 0.8))
-        execution.create(2, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))
-        execution.layout()
-        execution.update(2, mapOf("value" to 18))
-        execution.update(2, mapOf("max" to 30))
-        execution.create(3, "DateTimeInput", props = mapOf("width" to 200, "height" to 40, "enableDate" to true, "value" to "2026-11-23"))
-        execution.update(3, mapOf("__dateTimeBindingPath" to "date", "enableTime" to true))
-        execution.layout()
-        execution.snapshot(1..3)
+    fun controlInitializationAndValueOnlyUpdatesMatchLegacyTrace() {
+        fun scenario(execution: Execution, updateRange: Boolean) {
+            execution.create(1, "CheckBox", props = mapOf("width" to 24, "height" to 24, "checked" to true, "checkedColor" to "#FF0000", "__checkBoxBindingPath" to "checked"))
+            execution.update(1, mapOf("checked" to false))
+            execution.update(1, mapOf("opacity" to 0.8))
+            execution.create(2, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))
+            execution.layout()
+            execution.update(2, mapOf("value" to 18))
+            if (updateRange) {
+                execution.update(2, mapOf("max" to 30))
+                val slider = execution.registry.getView(2) as A2UISliderView
+                assertEquals(10f, slider.getProtocolMin())
+                assertEquals(30f, slider.getProtocolMax())
+                assertEquals(5, slider.getProtocolSteps())
+                assertEquals(0.4f, slider.getCurrentProgress())
+                assertEquals(18f, slider.getProtocolMin() + slider.getCurrentProgress() *
+                    (slider.getProtocolMax() - slider.getProtocolMin()))
+            }
+            execution.create(3, "DateTimeInput", props = mapOf("width" to 200, "height" to 40, "enableDate" to true, "value" to "2026-11-23"))
+            val date = execution.registry.getView(3) as com.tencent.kuikly.a2ui.views.DateTimeInputView
+            assertEquals("2026-11-23", date.getISOString())
+            execution.update(3, mapOf("__dateTimeBindingPath" to "date", "enableTime" to true))
+            assertTrue(date.getEnableDate() && date.getEnableTime())
+            assertEquals("", date.getISOString(), "Enabling time must not fabricate a missing clock or timezone")
+            execution.layout()
+            execution.snapshot(1..3)
+        }
+        compare { execution, _ -> scenario(execution, false) }
+        for (embedded in listOf(false, true)) {
+            val currentTrace = replay(false, embedded) { execution, _ -> scenario(execution, true) }
+            assertEquals(currentTrace, replay(false, embedded) { execution, _ -> scenario(execution, true) },
+                "Current range-update native trace must be deterministic, external root=$embedded")
+        }
     }
 
     @Test
@@ -531,7 +557,21 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun modalReopensAfterThemeUpdatesAndClosesThroughEachDedicatedRoute() = currentOnly { execution, _ ->
+    fun zIndexRemainsNumericAcrossCreationAndUpdates() = currentOnly { execution, recorder ->
+        execution.create(1, "View", props = mapOf("zIndex" to 0))
+        execution.layout()
+        for (value in listOf<Any>(1, "2", -1, 3.0)) {
+            execution.update(1, mapOf("zIndex" to value))
+            execution.layout()
+        }
+        val values = recorder.viewProps.filter { it.second == "zIndex" }.map { it.third }
+        assertTrue(values.isNotEmpty())
+        assertTrue(values.all { it is Number }, "Native zIndex must be numeric: $values")
+        assertEquals(listOf(0, 1, 2, -1, 3), values.map { (it as Number).toInt() })
+    }
+
+    @Test
+    fun modalReopensAfterThemeUpdatesAndClosesThroughEachDedicatedRoute() = currentOnly { execution, recorder ->
         val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
         adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
             "surfaceId" to "s", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
@@ -571,6 +611,14 @@ class A2UIApplierReplayTest {
             val dialog = opened.single { it.props?.get("__modalAbsorb") == 1 }
             val backdrop = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == window.tag }
             val close = opened.single { it.props?.get("__modalClose") == "modal" && it.parentTag == dialog.tag }
+            val closeButton = opened.single { it.parentTag == close.tag && it.props?.get("zIndex") == 1 }
+            val zIndices = recorder.viewProps.filter { it.second == "zIndex" }.associate { it.first to it.third }
+            for ((message, expected) in listOf(backdrop to 0, dialog to 1, closeButton to 1)) {
+                val view = assertNotNull(execution.registry.getView(message.tag))
+                val value = zIndices[view.nativeRef]
+                assertTrue(value is Number, "Modal zIndex must reach native as Number, tag=${message.tag}, value=$value")
+                assertEquals(expected, value.toInt())
+            }
             adapter.setTheme("""{"color":{"modal_backdrop_bg":"#${if (round == 1) "222222" else "111111"}"}}""")
                 .forEach(execution::consume)
             listOf(dialog, backdrop, close).forEach { execution.update(it.tag, mapOf("opacity" to 0.8)) }
@@ -672,7 +720,9 @@ class A2UIApplierReplayTest {
 
     @Test
     fun parsedGoldenStreamRetainsWholeAndChunkedCoreExecutionTrace() {
-        val case = A2UIGoldenCorpus.cases.first { it.protocolVersion == "1.0" && it.sourcePath.startsWith("a2ui_components/") }
+        val case = A2UIGoldenCorpus.cases.single {
+            it.protocolVersion == "1.0" && it.sourcePath == "a2ui_components/audioplayer/1_audioplayer_literal_url.json"
+        }
         fun run(legacy: Boolean, embedded: Boolean, chunkSize: Int) = replay(legacy, embedded) { execution, _ ->
             val parser = A2UIStreamParser()
             val tags = linkedSetOf<Int>()
@@ -693,22 +743,127 @@ class A2UIApplierReplayTest {
             execution.snapshot(tags)
         }
         for (embedded in listOf(false, true)) {
-            val expected = run(true, embedded, Int.MAX_VALUE)
-            assertEquals(expected, run(false, embedded, Int.MAX_VALUE))
-            assertEquals(expected, run(true, embedded, 17))
-            assertEquals(expected, run(false, embedded, 17))
+            val legacyWhole = run(true, embedded, Int.MAX_VALUE)
+            val currentWhole = run(false, embedded, Int.MAX_VALUE)
+            assertEquals(legacyWhole, run(true, embedded, 17), "Legacy whole/chunk trace, external root=$embedded")
+            assertEquals(currentWhole, run(false, embedded, 17), "Current whole/chunk trace, external root=$embedded")
+            assertTrue(currentWhole.none { it.startsWith("native:${NativeMethod.SET_VIEW_PROP}:") &&
+                it.contains("|a2uiMediaDescription|") }, "Native audio must not receive Web-only description properties")
+            assertEquals(1, currentWhole.count { it.startsWith("native:${NativeMethod.SET_SHADOW_PROP}:") &&
+                it.contains("|text|Sample audio track|") }, "Native audio keeps the visible description text")
+            assertEquals(legacyWhole, currentWhole, "Unchanged audio operations, case=${case.sourcePath}, external root=$embedded")
         }
     }
 
     @Test
     fun sliderBindingsPreserveStoredRangeAndSnapOnLatestCallback() {
-        replay(false, false) { execution, recorder ->
-            execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))
-            execution.installCallbacks("late")
-            execution.update(1, mapOf("max" to 30))
-            val view = execution.registry.getView(1) as A2UISliderView
-            view.getViewEvent().progressDidChangedHandlerFn?.invoke(0.31f)
-            assertTrue(recorder.trace.contains("late:slider:1:range:14.0"))
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, recorder ->
+                val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+                adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                    "surfaceId" to "slider-range", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+                    "dataModel" to mapOf("range" to 13),
+                )))
+                execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40, "min" to 10, "max" to 20, "steps" to 5, "value" to 13, "__sliderBindingPath" to "range"))
+                execution.installSliderCallback { tag, key, value ->
+                    assertEquals(1, tag)
+                    assertEquals("range", key)
+                    recorder.trace.add("late:slider:$tag:$key:$value")
+                    adapter.updateDataModelValue(key, value).forEach(execution::consume)
+                    execution.update(tag, mapOf("value" to value))
+                }
+                execution.update(1, mapOf("max" to 30))
+                val view = execution.registry.getView(1) as A2UISliderView
+                assertEquals(10f, view.getProtocolMin())
+                assertEquals(30f, view.getProtocolMax())
+                assertEquals(5, view.getProtocolSteps())
+                assertEquals(0.2f, view.getCurrentProgress())
+                view.getViewEvent().progressDidChangedHandlerFn?.invoke(0.31f)
+                assertEquals(listOf("late:slider:1:range:18.0"), recorder.trace.filter { it.startsWith("late:slider:") })
+                assertEquals(18.0, JSONObject(adapter.getDataModelSnapshot()).optDouble("range"))
+                assertEquals(0.4f, view.getCurrentProgress())
+                execution.layout()
+                repeat(4) {
+                    val frames = recorder.frameCallbacks.toList()
+                    recorder.frameCallbacks.clear()
+                    frames.forEach { BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, it.first, it.second) }
+                }
+                fun findSlider(node: DeclarativeBaseView<*, *>): com.tencent.kuikly.core.views.SliderView? =
+                    if (node is com.tencent.kuikly.core.views.SliderView) node
+                    else (node as? ViewContainer<*, *>)?.getSubviews()?.firstNotNullOfOrNull(::findSlider)
+                val thumb = assertNotNull(findSlider(view))
+                assertEquals(0.4f, thumb.getCurrentProgress())
+                assertEquals(18f, view.getProtocolMin() + thumb.getCurrentProgress() *
+                    (view.getProtocolMax() - view.getProtocolMin()))
+                assertEquals(listOf("late:slider:1:range:18.0"), recorder.trace.filter { it.startsWith("late:slider:") })
+            }
+        }
+    }
+
+    @Test
+    fun partialSliderRangeAndStepUpdatesKeepBindingThroughDragEndAndRealLayout() {
+        data class Case(val update: Map<String, Any?>, val min: Float, val max: Float,
+            val steps: Int?, val value: Float, val progress: Float)
+        val cases = listOf(
+            Case(mapOf("max" to 30), 10f, 30f, 5, 18f, 0.4f),
+            Case(mapOf("min" to 0), 0f, 20f, 5, 8f, 0.4f),
+            Case(mapOf("steps" to null), 10f, 20f, null, 13.1f, 0.31000003f),
+        )
+        for (embedded in listOf(false, true)) for (case in cases) {
+            replay(false, embedded) { execution, recorder ->
+                val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+                adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                    "surfaceId" to "partial-slider", "catalogId" to com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID,
+                    "dataModel" to mapOf("range" to 15),
+                )))
+                val writes = mutableListOf<Pair<String, Float>>()
+                execution.create(1, "Slider", props = mapOf("width" to 200, "height" to 40,
+                    "min" to 10, "max" to 20, "steps" to 5, "value" to 15, "__sliderBindingPath" to "range"))
+                execution.installSliderCallback { tag, path, value ->
+                    assertEquals(1, tag)
+                    writes.add(path to value)
+                    adapter.updateDataModelValue(path, value).forEach(execution::consume)
+                    execution.update(tag, mapOf("value" to value))
+                }
+                execution.update(1, case.update)
+                val view = execution.registry.getView(1) as A2UISliderView
+                assertEquals(case.min, view.getProtocolMin())
+                assertEquals(case.max, view.getProtocolMax())
+                assertEquals(case.steps, view.getProtocolSteps())
+                fun layoutFrames() {
+                    execution.layout()
+                    repeat(4) {
+                        val frames = recorder.frameCallbacks.toList()
+                        recorder.frameCallbacks.clear()
+                        frames.forEach { BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, it.first, it.second) }
+                    }
+                }
+                layoutFrames()
+                assertTrue(writes.isEmpty())
+                val event = view.getViewEvent()
+                event.beginDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "start", 0f, 0f))
+                event.progressDidChangedHandlerFn?.invoke(0.31f)
+                assertTrue(writes.isEmpty())
+                val pending = recorder.sliderCallbacks.last()
+                event.endDragSliderHandlerFn?.invoke(PanGestureParams(0f, 0f, "end", 0f, 0f))
+                assertEquals(listOf("range" to case.value), writes)
+                assertEquals(case.value, JSONObject(adapter.getDataModelSnapshot()).optDouble("range").toFloat())
+                assertEquals(case.progress, view.getCurrentProgress())
+                layoutFrames()
+                fun findSlider(node: DeclarativeBaseView<*, *>): com.tencent.kuikly.core.views.SliderView? =
+                    if (node is com.tencent.kuikly.core.views.SliderView) node
+                    else (node as? ViewContainer<*, *>)?.getSubviews()?.firstNotNullOfOrNull(::findSlider)
+                val inner = assertNotNull(findSlider(view))
+                assertEquals(200f, view.flexNode.layoutFrame.width)
+                assertEquals(40f, view.flexNode.layoutFrame.height)
+                assertEquals(200f, inner.flexNode.layoutFrame.width)
+                assertEquals(40f, inner.flexNode.layoutFrame.height)
+                assertEquals(case.progress, inner.getCurrentProgress())
+                assertTrue(recorder.trace.any { it.startsWith("native:${NativeMethod.SET_RENDER_VIEW_FRAME}:") &&
+                    it.contains("|${recorder.ref(inner.nativeRef)}|") })
+                BridgeManager.callKotlinMethod(KotlinMethod.FIRE_CALLBACK, pending.first, pending.second)
+                assertEquals(listOf("range" to case.value), writes)
+            }
         }
     }
 
@@ -1151,9 +1306,9 @@ class A2UIApplierReplayTest {
                 fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 fun headerWidths(): List<Float> = (content().getSubviews()[0] as DivView).getSubviews().map { it.flexNode.layoutFrame.width }
                 fun dataRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
-                assertEquals(132f, table.flexNode.layoutFrame.height)
-                assertEquals(132f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
-                assertEquals(88f, body().flexNode.layoutFrame.height)
+                assertEquals(120f, table.flexNode.layoutFrame.height)
+                assertEquals(120f, assertNotNull(execution.registry.getView(10)).flexNode.layoutFrame.y)
+                assertEquals(80f, body().flexNode.layoutFrame.height)
                 assertEquals(listOf(100f, 100f, 100f), headerWidths())
                 assertEquals(headerWidths(), dataRow().getSubviews().map { it.flexNode.layoutFrame.width })
                 fun alignments(view: DivView): List<Any?> = view.getSubviews().map { (it as DivView).getSubviews().single().getViewAttr().getProp("textAlign") }
@@ -1179,10 +1334,10 @@ class A2UIApplierReplayTest {
                 execution.update(1, mapOf("rows" to List(20) { listOf("Row $it", "$it") }))
                 execution.layout()
                 assertEquals(320f, table.flexNode.layoutFrame.height)
-                assertEquals(276f, body().flexNode.layoutFrame.height)
+                assertEquals(280f, body().flexNode.layoutFrame.height)
                 execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
                 execution.layout()
-                assertEquals(88f, table.flexNode.layoutFrame.height)
+                assertEquals(80f, table.flexNode.layoutFrame.height)
                 execution.update(1, mapOf("height" to 220))
                 execution.layout()
                 assertEquals(220f, table.flexNode.layoutFrame.height)
@@ -1210,6 +1365,88 @@ class A2UIApplierReplayTest {
     }
 
     @Test
+    fun builtinTableThemeOptionsAndFixedHeightKeepHeaderBodyAligned() {
+        for (embedded in listOf(false, true)) {
+            replay(false, embedded) { execution, _ ->
+                val surface = com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
+                execution.create(1, "A2UIBuiltinTable", props = mapOf("width" to 200,
+                    "columns" to listOf(mapOf("title" to "Name"), mapOf("title" to "Count", "type" to "number")),
+                    "rows" to listOf(listOf("A", "1"), listOf("B", "2")), "__theme" to surface))
+                val table = execution.registry.getView(1) as com.tencent.kuikly.a2ui.extensions.table.A2UITableView
+                fun content(): DivView = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
+                fun header(): DivView = content().getSubviews()[0] as DivView
+                fun body(): com.tencent.kuikly.core.views.ScrollerView<*, *> = content().getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
+                fun firstRow(): DivView = body().realContainerView().getSubviews()[0] as DivView
+                fun firstText(row: DivView): com.tencent.kuikly.core.views.TextView = (row.getSubviews()[0] as DivView).getSubviews().single() as com.tencent.kuikly.core.views.TextView
+                fun assertGeometry(height: Float, headerHeight: Float, rowHeight: Float, width: Float) {
+                    assertEquals(height, table.flexNode.layoutFrame.height)
+                    assertEquals(height, content().flexNode.layoutFrame.height)
+                    assertEquals(headerHeight, header().flexNode.layoutFrame.height)
+                    assertEquals(0f, header().flexNode.layoutFrame.y)
+                    assertEquals(headerHeight, body().flexNode.layoutFrame.y)
+                    assertEquals((height - headerHeight).coerceAtLeast(0f), body().flexNode.layoutFrame.height)
+                    assertEquals(rowHeight, firstRow().flexNode.layoutFrame.height)
+                    assertEquals(listOf(width, width), header().getSubviews().map { it.flexNode.layoutFrame.width })
+                    assertEquals(header().getSubviews().map { it.flexNode.layoutFrame.width }, firstRow().getSubviews().map { it.flexNode.layoutFrame.width })
+                }
+                execution.layout()
+                assertGeometry(120f, 40f, 40f, 100f)
+                assertEquals(14f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                assertEquals(20f, firstText(firstRow()).getViewAttr().getProp("lineHeight"))
+                assertEquals(12f, firstText(header()).getViewAttr().getProp("fontSize"))
+                val horizontal = table.getSubviews().single()
+                val reusedRow = firstRow()
+                val reusedText = firstText(reusedRow)
+                surface.patch("""{"shape":{"table_row_height":52,"table_header_height":60,"table_cell_padding":10,"table_min_column_width":110,"table_max_height":180},"typography":{"table_cell":{"size":17,"line_height":22},"table_header":{"size":13,"line_height":19}}}""")
+                execution.update(1, mapOf("__theme" to surface))
+                execution.layout()
+                assertGeometry(164f, 60f, 52f, 110f)
+                assertTrue(horizontal === table.getSubviews().single())
+                assertTrue(reusedRow === firstRow())
+                assertTrue(reusedText === firstText(firstRow()))
+                assertEquals(17f, reusedText.getViewAttr().getProp("fontSize"))
+                assertEquals(22f, reusedText.getViewAttr().getProp("lineHeight"))
+                assertEquals(13f, firstText(header()).getViewAttr().getProp("fontSize"))
+                execution.update(1, mapOf("options" to mapOf("rowHeight" to 32, "headerHeight" to 36,
+                    "cellPadding" to 4, "minColumnWidth" to 80, "maxHeight" to 100)))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertTrue(reusedRow === firstRow())
+                execution.update(1, mapOf("rows" to List(10) { listOf("Row $it", "$it") }))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertEquals(320f, body().realContainerView().flexNode.layoutFrame.height)
+                surface.patch("""{"shape":{"table_row_height":60,"table_header_height":64},"typography":{"table_cell":{"size":19}}}""")
+                execution.update(1, mapOf("__theme" to surface, "fontSize" to 23, "lineHeight" to 28))
+                execution.layout()
+                assertGeometry(100f, 36f, 32f, 100f)
+                assertEquals(23f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                assertEquals(28f, firstText(firstRow()).getViewAttr().getProp("lineHeight"))
+                execution.update(1, mapOf("options" to null, "fontSize" to null, "lineHeight" to null))
+                execution.layout()
+                assertGeometry(180f, 64f, 60f, 110f)
+                assertEquals(19f, firstText(firstRow()).getViewAttr().getProp("fontSize"))
+                execution.update(1, mapOf("height" to 240))
+                execution.layout()
+                assertGeometry(240f, 64f, 60f, 110f)
+                execution.update(1, mapOf("rows" to listOf(listOf("Short", "1"))))
+                execution.layout()
+                assertGeometry(240f, 64f, 60f, 110f)
+                execution.update(1, mapOf("height" to null))
+                execution.layout()
+                assertGeometry(124f, 64f, 60f, 110f)
+                execution.update(1, mapOf("rows" to emptyList<Any?>()))
+                execution.layout()
+                assertEquals(124f, table.flexNode.layoutFrame.height)
+                val empty = body().realContainerView().getSubviews().single() as com.tencent.kuikly.core.views.TextView
+                assertEquals("暂无数据", empty.getViewAttr().getProp("text"))
+                assertEquals(19f, empty.getViewAttr().getProp("fontSize"))
+                execution.remove(1)
+            }
+        }
+    }
+
+    @Test
     fun builtinTableSharesColumnWidthsKeepsViewportAndReusesRows() {
         for (embedded in listOf(false, true)) {
             replay(false, embedded) { execution, recorder ->
@@ -1228,9 +1465,9 @@ class A2UIApplierReplayTest {
                 assertEquals(320f, horizontal.flexNode.layoutFrame.width)
                 assertEquals(220f, horizontal.flexNode.layoutFrame.height)
                 assertEquals(600f, content.flexNode.layoutFrame.width)
-                assertEquals(44f, header.flexNode.layoutFrame.height)
-                assertEquals(176f, body.flexNode.layoutFrame.height)
-                assertEquals(1320f, body.realContainerView().flexNode.layoutFrame.height)
+                assertEquals(40f, header.flexNode.layoutFrame.height)
+                assertEquals(180f, body.flexNode.layoutFrame.height)
+                assertEquals(1200f, body.realContainerView().flexNode.layoutFrame.height)
                 assertEquals(listOf(400f, 200f), header.getSubviews().map { it.flexNode.layoutFrame.width })
                 assertEquals(listOf(400f, 200f), firstRow.getSubviews().map { it.flexNode.layoutFrame.width })
                 execution.update(1, mapOf("rows" to rows.map { listOf("Updated", it[1]) }))
@@ -1240,7 +1477,7 @@ class A2UIApplierReplayTest {
                 assertEquals("Updated", text.getViewAttr().getProp("text"))
                 execution.update(1, mapOf("height" to 260))
                 execution.layout()
-                assertEquals(216f, body.flexNode.layoutFrame.height)
+                assertEquals(220f, body.flexNode.layoutFrame.height)
                 horizontal.onFireEvent("scroll", JSONObject().apply { put("offsetX", 180); put("offsetY", 0) })
                 body.onFireEvent("scroll", JSONObject().apply { put("offsetX", 0); put("offsetY", 120) })
                 val scrollStart = recorder.trace.size
@@ -1255,6 +1492,9 @@ class A2UIApplierReplayTest {
                 assertEquals(2, emptyContent.getSubviews().size)
                 val emptyBody = emptyContent.getSubviews()[1] as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 assertEquals(1, emptyBody.realContainerView().getSubviews().size)
+                horizontal.onFireEvent("scroll", JSONObject().apply { put("offsetX", 999); put("offsetY", 0) })
+                body.onFireEvent("scroll", JSONObject().apply { put("offsetX", 0); put("offsetY", 999) })
+                val rebuildStart = recorder.trace.size
                 execution.update(1, mapOf("columns" to columns, "rows" to rows, "options" to mapOf("fixedHeader" to false)))
                 execution.layout()
                 val unfixedContent = (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).realContainerView().getSubviews().single() as DivView
@@ -1262,6 +1502,23 @@ class A2UIApplierReplayTest {
                 val unfixedBody = unfixedContent.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>
                 assertEquals(31, unfixedBody.realContainerView().getSubviews().size)
                 assertEquals(260f, unfixedBody.flexNode.layoutFrame.height)
+                val unfixedHeader = unfixedBody.realContainerView().getSubviews()[0] as DivView
+                val unfixedRow = unfixedBody.realContainerView().getSubviews()[1] as DivView
+                assertEquals(40f, unfixedHeader.flexNode.layoutFrame.height)
+                assertEquals(40f, unfixedRow.flexNode.layoutFrame.y)
+                assertEquals(1240f, unfixedBody.realContainerView().flexNode.layoutFrame.height)
+                val afterRebuild = recorder.trace.drop(rebuildStart)
+                assertTrue(afterRebuild.any { it.contains("|contentOffset|180.0 0.0 0") })
+                assertTrue(afterRebuild.any { it.contains("|contentOffset|0.0 0.0 0") })
+                assertTrue(afterRebuild.none { it.contains("|contentOffset|280.0 0.0 0") || it.contains("|contentOffset|0.0 999.0 0") })
+                val resizeStart = recorder.trace.size
+                execution.update(1, mapOf("width" to 500))
+                execution.layout()
+                assertTrue(unfixedBody === unfixedContent.getSubviews().single())
+                assertEquals(500f, (table.getSubviews().single() as com.tencent.kuikly.core.views.ScrollerView<*, *>).flexNode.layoutFrame.width)
+                assertEquals(listOf(400f, 200f), unfixedHeader.getSubviews().map { it.flexNode.layoutFrame.width })
+                assertEquals(unfixedHeader.getSubviews().map { it.flexNode.layoutFrame.width }, unfixedRow.getSubviews().map { it.flexNode.layoutFrame.width })
+                assertTrue(recorder.trace.drop(resizeStart).any { it.contains("|contentOffset|100.0 0.0 0") })
                 execution.remove(1)
                 assertEquals(null, execution.registry.getView(1))
             }
@@ -1292,11 +1549,14 @@ class A2UIApplierReplayTest {
                     return body.realContainerView().getSubviews()[index] as DivView
                 }
                 val before = adapter.getDataModelSnapshot()
+                assertEquals(1, table.getViewAttr().getProp("touchEnable"))
+                val reusedActionRow = row(0)
                 row(0).onFireEvent("click", JSONObject())
                 assertTrue(notifications.isEmpty())
                 assertTrue(actions.isEmpty())
                 bridge.writeStream(definition(true))
                 bridge.finishStream()
+                assertTrue(reusedActionRow === row(0))
                 row(1).onFireEvent("click", JSONObject())
                 assertTrue(notifications.isEmpty())
                 assertEquals(1, actions.size)
@@ -1305,10 +1565,16 @@ class A2UIApplierReplayTest {
                 assertEquals(listOf(listOf("A"), listOf("B")), context["rows"])
                 assertEquals(null, context["table"])
                 assertEquals(before, adapter.getDataModelSnapshot())
+                bridge.writeStream(definition(true).replace("tableClicked", "latestTableClicked"))
+                bridge.finishStream()
+                assertTrue(reusedActionRow === row(0))
                 row(0).onFireEvent("click", JSONObject())
                 assertEquals(2, actions.size)
+                val latestEvent = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(actions.last())?.get("action") as Map<*, *>
+                assertEquals("latestTableClicked", latestEvent["name"])
                 bridge.writeStream(definition(false))
                 bridge.finishStream()
+                assertEquals(1, table.getViewAttr().getProp("touchEnable"))
                 row(0).onFireEvent("click", JSONObject())
                 assertEquals(2, actions.size)
                 bridge.writeStream(definition(true))

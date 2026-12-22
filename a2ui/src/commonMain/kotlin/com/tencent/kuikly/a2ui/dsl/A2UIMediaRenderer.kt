@@ -55,19 +55,23 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
             // applyVideoProps which also reads "resizeMode". (Historically this branch read
             // "resize" and silently no-op'd for all JSON-driven fit values.)
             props["resizeMode"]?.let {
-                when (it.toString().lowercase()) {
+                val fit = it.toString().lowercase()
+                when (fit) {
                     "cover" -> resizeCover()
                     "contain" -> resizeContain()
                     "stretch", "fill" -> resizeStretch()
-                    // "center" would correspond to CSS object-fit: none (render at intrinsic
-                    // size, no scaling, centered). Kuikly Core's ImageAttr only exposes
-                    // cover/contain/stretch, so there is no native center mode — the mapper
-                    // (see A2UIComponentMapper.mapImageFit) downgrades A2UI fit=none to
-                    // "contain" instead, and this branch should never be hit from that path.
-                    // Keep an explicit fall-through to contain as a defensive default.
-                    "center" -> resizeContain()
+                    "none", "center", "scaledown", "scale-down" -> resizeContain()
+                }
+                if (supportsA2UIWebHostProperties) {
+                    "a2uiObjectFit" with when (fit) {
+                        "stretch" -> "fill"
+                        "center" -> "none"
+                        "scaledown" -> "scale-down"
+                        else -> fit
+                    }
                 }
             }
+            if (supportsA2UIWebHostProperties) props["__accessibility"]?.let { "a2uiImageDescription" with it.toString() }
             props["placeholder"]?.let { "placeholder" with it.toString() }
             props["placeholderSrc"]?.let { "placeholder" with it.toString() }
             props["blurRadius"]?.let { blurRadius(toFloat(it)) }
@@ -388,7 +392,7 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
             // host-registered krVideoViewAdapter can pick it up via
             // setProp("posterUrl", ...). Hosts that don't consume it see no
             // behaviour change (setProp returns false; Kuikly drops it).
-            props["posterUrl"]?.toString()?.takeIf { it.isNotEmpty() }?.let {
+            props["posterUrl"]?.toString()?.let {
                 "posterUrl" with it
             }
         }
@@ -408,6 +412,7 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
     fun applyAudioProps(view: AudioView, props: Map<String, Any?>) {
         view.attr {
             props["src"]?.let { src(it.toString()) }
+            if (supportsA2UIWebHostProperties) props["__mediaDescription"]?.let { "a2uiMediaDescription" with it.toString() }
             props["playControl"]?.let {
                 when (it.toString().lowercase()) {
                     "play" -> playControl(AudioPlayControl.PLAY)

@@ -47,6 +47,15 @@ internal class A2UITextRenderer(private val registry: A2UIViewRegistry, private 
      * when a newly instantiated review row first receives its body text).
      */
     fun apply(view: RichTextView, props: Map<String, Any?>) {
+        if (supportsA2UIWebHostProperties && "a2uiSvgPath" in props) {
+            val path = props["a2uiSvgPath"]?.toString()
+            view.attr {
+                if (path != null) text("")
+                props["color"]?.let { color(A2UIRenderValues.themedColor(it, props)) }
+                "a2uiSvgPath" with path.orEmpty()
+            }
+            if (path != null) return
+        }
         val rawText = props["text"]?.toString()
 
         // Text supports simple Markdown without an opt-in flag.

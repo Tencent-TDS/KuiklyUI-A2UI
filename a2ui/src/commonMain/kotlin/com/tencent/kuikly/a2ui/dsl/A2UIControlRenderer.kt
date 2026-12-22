@@ -32,7 +32,6 @@ import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
 import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toFloat
 import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toColor
-import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.snapSliderValue
 
 @Suppress("DEPRECATION")
 internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, private val bindings: A2UIEventBindings) {
@@ -194,35 +193,25 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
      */
     fun applySliderProps(view: A2UISliderView, props: Map<String, Any?>) {
         val tag = registry.getTag(view)
-        if (tag != null && "value" in props) bindings.cancelPendingSliderUpdate(tag)
-
-        // When called from updateDataModel re-evaluation, props may only contain "value"
-        // without min/max. Fall back to stored binding info for correct normalization.
-        val storedInfo = if (tag != null) bindings.sliderInfo(tag) else null
-        val max = toFloat(props["max"] ?: storedInfo?.max ?: 1f)
-        val min = toFloat(props["min"] ?: storedInfo?.min ?: 0f)
-        val rawValue = toFloat(props["value"] ?: 0f)
-
-        // PR-9: v1.0 `steps` support. We treat `steps` as the number of intervals
-        // (same convention as HTML `<input type="range" step>` when combined with
-        // min/max/value): `steps = N` produces `N + 1` legal stops evenly spaced
-        // in [min, max]. Non-positive or absent -> continuous slider (pre-PR-9).
-        // We parse once here, keep it on SliderBindingInfo so later data-driven
-        // re-applies (updateDataModel path) and the drag-time progressDidChanged
-        // handler can both snap against the same number.
-        val steps: Int? = (props["steps"] ?: storedInfo?.steps)?.let { v ->
-            when (v) {
-                is Number -> v.toInt().takeIf { it > 0 }
-                is String -> v.toIntOrNull()?.takeIf { it > 0 }
-                else -> null
-            }
-        }
-        val value = snapSliderValue(rawValue, min, max, steps)
+        val changesRange = listOf("value", "min", "max", "steps").any { it in props }
+        if (tag != null && changesRange) bindings.cancelPendingSliderUpdate(tag)
+        val oldMin = view.getProtocolMin()
+        val oldMax = view.getProtocolMax()
+        val (min, max) = updatedSliderBounds(props, oldMin, oldMax)
+        val rawValue = if ("value" in props) toFloat(props["value"]) else
+            (oldMin.toDouble() + view.getCurrentProgress() * (oldMax.toDouble() - oldMin)).toFloat()
+        // `steps` is the number of equal intervals: N intervals create N + 1 stops.
+        val steps = if ("steps" in props) {
+            toFloat(props["steps"]).takeIf { it.isFinite() && it > 0f && it % 1f == 0f }?.toInt()
+        } else view.getProtocolSteps()
+        val normalizedProgress = A2UIRenderValues.sliderProgress(rawValue, min, max, steps)
 
         view.attr {
+            protocolMin = min
+            protocolMax = max
+            protocolSteps = steps
             // Normalize value from [min, max] to [0, 1]
-            val normalizedProgress = if (max > min) (value - min) / (max - min) else 0f
-            if ("value" in props) currentProgress(normalizedProgress.coerceIn(0f, 1f))
+            if (changesRange) currentProgress(normalizedProgress)
             val resolver = A2UIRenderValues.theme(props)
             progressColor(A2UIRenderValues.themedColor(props["progressColor"] ?: "brand_primary", props))
             trackColor(A2UIRenderValues.themedColor(props["trackColor"] ?: "slider_track", props))
@@ -335,18 +324,12 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
                 else -> false
             })
         }
-        props["label"]?.let {
-            view.setLabel(it.toString())
-        }
+        if ("label" in props) view.setLabel(props["label"]?.toString() ?: "")
 
-        // Store min/max constraints
-        props["min"]?.let { view.setMinValue(it.toString()) }
-        props["max"]?.let { view.setMaxValue(it.toString()) }
-
-        // Set the date/time value from ISO 8601 string
-        props["value"]?.let {
-            view.setDateTime(it.toString())
-        }
+        // Explicit null/empty constraints clear previously applied boundaries.
+        if ("min" in props) view.setMinValue(props["min"]?.toString() ?: "")
+        if ("max" in props) view.setMaxValue(props["max"]?.toString() ?: "")
+        if ("value" in props) view.setDateTime(props["value"]?.toString() ?: "")
 
         // Register click handler to trigger native picker (regardless of binding)
         bindings.bindDateTime(view, props)
@@ -359,5 +342,10 @@ internal class A2UIControlRenderer(private val registry: A2UIViewRegistry, priva
     fun updateDateTimeInputValue(tag: Int, isoString: String) {
         val view = registry.getView(tag) as? DateTimeInputView ?: return
         view.setDateTime(isoString)
+    }
+
+    fun acceptDateTimePickerResult(tag: Int, isoString: String): String? {
+        val view = registry.getView(tag) as? DateTimeInputView ?: return null
+        return view.acceptPickerResult(isoString)
     }
 }

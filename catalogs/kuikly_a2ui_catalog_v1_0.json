@@ -1003,7 +1003,7 @@
     },
     "Table": {
       "type": "object",
-      "description": "SDK built-in lightweight table with shared column widths, fixed header, horizontal and vertical scrolling. Top-level bindings only. Default height 320. No sorting, paging, frozen columns, editing or cell templates.",
+      "description": "SDK built-in lightweight table with shared column widths, fixed header, horizontal and vertical scrolling. Top-level bindings only. Content-driven height with a default maximum height of 320. No sorting, paging, frozen columns, editing or cell templates.",
       "properties": {
         "component": {
           "const": "Table"
@@ -2898,13 +2898,13 @@
           "type": "number",
           "minimum": 24,
           "maximum": 200,
-          "default": 44
+          "default": 40
         },
         "headerHeight": {
           "type": "number",
           "minimum": 24,
           "maximum": 200,
-          "default": 44
+          "default": 40
         },
         "cellPadding": {
           "type": "number",

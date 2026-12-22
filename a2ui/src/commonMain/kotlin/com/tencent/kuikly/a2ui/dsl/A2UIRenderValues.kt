@@ -96,11 +96,18 @@ internal object A2UIRenderValues {
         return Color(str)
     }
     fun snapSliderValue(value: Float, min: Float, max: Float, steps: Int?): Float {
-        if (steps == null || steps <= 0 || max <= min) return value
-        val stepValue = (max - min) / steps.toFloat()
-        if (stepValue <= 0f) return value
-        val clamped = value.coerceIn(min, max)
-        val n = kotlin.math.round((clamped - min) / stepValue)
-        return (min + n * stepValue).coerceIn(min, max)
+        if (!min.isFinite()) return 0f
+        if (!max.isFinite() || max <= min) return min
+        val clamped = value.takeIf { it.isFinite() }?.coerceIn(min, max) ?: min
+        if (steps == null || steps <= 0) return clamped
+        val span = max.toDouble() - min.toDouble()
+        val stop = kotlin.math.round((clamped.toDouble() - min) / span * steps)
+        return (min + stop / steps * span).toFloat().coerceIn(min, max)
+    }
+
+    fun sliderProgress(value: Float, min: Float, max: Float, steps: Int?): Float {
+        val snapped = snapSliderValue(value, min, max, steps)
+        if (!min.isFinite() || !max.isFinite() || max <= min) return 0f
+        return ((snapped.toDouble() - min) / (max.toDouble() - min)).toFloat().coerceIn(0f, 1f)
     }
 }

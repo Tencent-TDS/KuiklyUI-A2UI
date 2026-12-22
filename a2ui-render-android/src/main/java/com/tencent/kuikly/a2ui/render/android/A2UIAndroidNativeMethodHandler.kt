@@ -18,7 +18,6 @@ package com.tencent.kuikly.a2ui.render.android
 import android.app.Activity
 import android.app.Application
 import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
@@ -371,78 +370,114 @@ object A2UIAndroidNativeMethodHandler {
                     else -> 0
                 }
 
-                var year = 2025; var month = 1; var day = 1
-                var hour = 0; var minute = 0
-                if (value.isNotEmpty()) {
-                    try {
-                        val datePart = value.substringBefore("T")
-                        val parts = datePart.split("-")
-                        if (parts.size >= 3) {
-                            year = parts[0].toIntOrNull() ?: 2025
-                            month = parts[1].toIntOrNull() ?: 1
-                            day = parts[2].toIntOrNull() ?: 1
-                        }
-                        if (value.contains("T")) {
-                            val timePart = value.substringAfter("T").substringBefore("Z").substringBefore("+")
-                            val timeParts = timePart.split(":")
-                            if (timeParts.size >= 2) {
-                                hour = timeParts[0].toIntOrNull() ?: 0
-                                minute = timeParts[1].toIntOrNull() ?: 0
-                            }
-                        }
-                    } catch (_: Exception) {}
+                if (!enableDate && !enableTime) return@post
+                fun boundary(key: String): String {
+                    if (config.isNull(key)) return ""
+                    val raw = config.opt(key)
+                    require(raw is String) { "Date/time picker boundary must be a string" }
+                    return raw
                 }
-
-                when {
-                    enableDate && enableTime -> showDatePicker(ctx, year, month, day, label, dialogTheme) { y, m, d ->
-                        showTimePicker(ctx, hour, minute, label, dialogTheme) { h, mm ->
-                            sendPickerResult(instanceId, tag, formatISO8601(y, m, d, h, mm))
+                val session = A2UIAndroidDateTimeValues.Session.create(
+                    enableDate, enableTime, value, boundary("min"), boundary("max")
+                )
+                val initial = session.initial
+                val clear = {
+                    session.result(A2UIAndroidDateTimeValues.Action.CLEAR)?.let {
+                        sendPickerResult(instanceId, tag, it)
+                    }
+                    Unit
+                }
+                fun confirm(selection: A2UIAndroidDateTimeValues.Selection): Boolean {
+                    val result = session.result(A2UIAndroidDateTimeValues.Action.CONFIRM, selection)
+                    if (result == null) {
+                        Toast.makeText(ctx, "Date/time is outside the allowed range", Toast.LENGTH_SHORT).show()
+                        return false
+                    }
+                    sendPickerResult(instanceId, tag, result)
+                    return true
+                }
+                when (session.mode) {
+                    A2UIAndroidDateTimeValues.Mode.DATE_TIME -> showDatePicker(
+                        ctx, initial, label, dialogTheme, session, clear
+                    ) { y, m, d ->
+                        showTimePicker(ctx, initial.hour, initial.minute, label, dialogTheme, clear) { h, mm ->
+                            confirm(initial.copy(year = y, month = m, day = d, hour = h, minute = mm))
                         }
+                        true
                     }
-                    enableDate -> showDatePicker(ctx, year, month, day, label, dialogTheme) { y, m, d ->
-                        sendPickerResult(instanceId, tag, formatISO8601(y, m, d, hour, minute))
+                    A2UIAndroidDateTimeValues.Mode.DATE -> showDatePicker(
+                        ctx, initial, label, dialogTheme, session, clear
+                    ) { y, m, d ->
+                        confirm(initial.copy(year = y, month = m, day = d))
                     }
-                    enableTime -> showTimePicker(ctx, hour, minute, label, dialogTheme) { h, mm ->
-                        sendPickerResult(instanceId, tag, formatISO8601(year, month, day, h, mm))
+                    A2UIAndroidDateTimeValues.Mode.TIME -> showTimePicker(
+                        ctx, initial.hour, initial.minute, label, dialogTheme, clear
+                    ) { h, mm ->
+                        confirm(initial.copy(hour = h, minute = mm))
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "showDateTimePickerDialog failed: ${e.message}", e)
+                Log.e(TAG, "Unable to open date/time picker (${e.javaClass.simpleName})")
+                Toast.makeText(ctx, "Invalid date/time picker configuration", Toast.LENGTH_SHORT).show()
             }
         }
     }
 
     private fun showDatePicker(
-        ctx: Context, year: Int, month: Int, day: Int, label: String, theme: Int,
-        onResult: (Int, Int, Int) -> Unit
+        ctx: Context, initial: A2UIAndroidDateTimeValues.Selection, label: String, theme: Int,
+        session: A2UIAndroidDateTimeValues.Session, onClear: () -> Unit,
+        onResult: (Int, Int, Int) -> Boolean
     ) {
-        val dialog = DatePickerDialog(
-            ctx, theme,
-            // DatePickerDialog months are 0-based; convert back to 1-based.
-            { _, y, m, d -> onResult(y, m + 1, d) },
-            year, month - 1, day
-        )
+        val dialog = DatePickerDialog(ctx, theme, null, initial.year, initial.month - 1, initial.day)
+        val picker = dialog.datePicker
+        fun localDateMillis(selection: A2UIAndroidDateTimeValues.Selection): Long =
+            java.util.GregorianCalendar().apply {
+                gregorianChange = java.util.Date(Long.MIN_VALUE)
+                clear()
+                set(selection.year, selection.month - 1, selection.day, 12, 0, 0)
+            }.timeInMillis
+        val minimum = session.dateLimit(true)?.let(::localDateMillis)
+        val maximum = session.dateLimit(false)?.let(::localDateMillis)
+        if (minimum != null && minimum > picker.maxDate) picker.maxDate = minimum
+        if (maximum != null && maximum < picker.minDate) picker.minDate = maximum
+        if (minimum != null) picker.minDate = minimum
+        if (maximum != null) picker.maxDate = maximum
+        val initialDate = localDateMillis(initial)
+        if (minimum == null && initialDate < picker.minDate) picker.minDate = initialDate
+        if (maximum == null && initialDate > picker.maxDate) picker.maxDate = initialDate
+        picker.updateDate(initial.year, initial.month - 1, initial.day)
         if (label.isNotEmpty()) dialog.setTitle(label)
+        dialog.setButton(android.content.DialogInterface.BUTTON_NEUTRAL, "Clear") { _, _ -> onClear() }
         dialog.show()
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            picker.clearFocus()
+            if (onResult(picker.year, picker.month + 1, picker.dayOfMonth)) dialog.dismiss()
+        }
     }
 
+    @Suppress("DEPRECATION")
     private fun showTimePicker(
-        ctx: Context, hour: Int, minute: Int, label: String, theme: Int,
-        onResult: (Int, Int) -> Unit
+        ctx: Context, hour: Int, minute: Int, label: String, theme: Int, onClear: () -> Unit,
+        onResult: (Int, Int) -> Boolean
     ) {
-        val dialog = TimePickerDialog(
-            ctx, theme,
-            { _, h, mm -> onResult(h, mm) },
-            hour, minute, true
-        )
-        if (label.isNotEmpty()) dialog.setTitle(label)
+        val pickerContext = if (theme == 0) ctx else android.view.ContextThemeWrapper(ctx, theme)
+        val picker = android.widget.TimePicker(pickerContext).apply {
+            setIs24HourView(true)
+            currentHour = hour
+            currentMinute = minute
+        }
+        val builder = android.app.AlertDialog.Builder(ctx, theme)
+            .setView(picker)
+            .setPositiveButton(android.R.string.ok, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton("Clear") { _, _ -> onClear() }
+        if (label.isNotEmpty()) builder.setTitle(label)
+        val dialog = builder.create()
         dialog.show()
-    }
-
-    private fun formatISO8601(year: Int, month: Int, day: Int, hour: Int, minute: Int): String {
-        val date = "${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}"
-        val time = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}:00Z"
-        return "${date}T${time}"
+        dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+            picker.clearFocus()
+            if (onResult(picker.currentHour, picker.currentMinute)) dialog.dismiss()
+        }
     }
 
     /**

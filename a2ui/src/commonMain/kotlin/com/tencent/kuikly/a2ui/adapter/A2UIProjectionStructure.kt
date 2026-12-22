@@ -156,8 +156,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
         val closedOverlayTags = mutableSetOf<Int>()
         for ((modalId, tags) in modalOverlayTags.toMap()) {
             val subtree = mutableSetOf<String>()
-            collectTemplateTree(modalId, idToOriginalDef, originalChildToParent, subtree)
-            val changed = modalId !in graph.reachableIds || subtree.any { idToOriginalDef[it] != graph.definitions[it] }
+            val originalModalId = getOriginalComponentId(modalId)
+            collectTemplateTree(originalModalId, idToOriginalDef, originalChildToParent, subtree)
+            val changed = originalModalId !in graph.reachableIds || subtree.any { idToOriginalDef[it] != graph.definitions[it] }
             if (!changed) continue
             closedOverlayTags.addAll(tags.map { it.first })
             messages.addAll(renderModalClose(modalId))
@@ -181,9 +182,11 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             val newParent = graph.parents[id]
             val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
             val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
-            val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id]
+            val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id] ||
+                (definition["component"] == "Tabs" && oldDefinition["tabs"] != definition["tabs"])
             if (!moved && !replaced && id in graph.reachableIds) continue
             val outerTag = idToCheckWrapperTag[id] ?: tag
+            if (oldDefinition["component"] != definition["component"]) releaseInstance(id, tag)
             removedTags.add(outerTag)
         }
         fun removed(tag: Int): Boolean {
@@ -231,10 +234,10 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
         }
 
         graph.catalogIds.forEach { (id, catalogId) -> model.rememberCatalog(id, catalogId) }
-        modalDefinitions.clear()
-        modalTriggerToId.clear()
+        modalDefinitions.keys.removeAll { it !in instanceScopePath }
+        modalTriggerToId.keys.removeAll { it !in instanceScopePath }
         modalDeferredIds.clear()
-        tabsDefinitions.clear()
+        tabsDefinitions.keys.removeAll { it !in instanceScopePath }
         for ((parentId, binding) in childListBindings.toMap()) {
             val inline = graph.definitions[parentId]?.let { getInlineChildListBinding(it) }
             if (inline != null && inline.first == binding.dataPath && inline.second == binding.templateId) continue
@@ -508,6 +511,12 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                 builtProps
             }
 
+            if (componentType == "Tabs" || componentType == "ChoicePicker") {
+                messages.addAll(renderComposite(id, compMap, props, parentTag, index, id in newIds, surfaceId))
+                idToChildren[id] = getChildrenIds(compMap)
+                continue
+            }
+
             if (id in newIds) {
                 // A TextField/DateTimeInput renders its `label` as a persistent Text
                 // ABOVE the input (per the A2UI reference renderer), and TextField/Button
@@ -541,7 +550,6 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     // Extract props that belong on the wrapper rather than the input.
                     val mutableProps = props.toMutableMap()
                     val errorMessage = mutableProps.remove("__checkError") as? String
-                    mutableProps.remove("placeholder") // label is rendered as a separate Text
                     val flexValue = mutableProps.remove("flex")
                     val outerMargin = mutableProps.remove("margin")
 

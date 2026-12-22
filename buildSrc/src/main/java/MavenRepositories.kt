@@ -8,8 +8,44 @@ import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 
 object MavenRepositories {
+    const val OPEN_CHART_REPOSITORY = "https://mirrors.tencent.com/repository/maven/kuikly-open/"
+
     fun configureDependencies(project: Project) {
-        if (!MavenChannel.isInternal(project)) return
+        val internal = MavenChannel.isInternal(project)
+        val repositories = project.repositories
+        if (internal) configureInternalRepositories(project)
+        val chartRepository = BuildProperties.read(project, "kuiklyChart.repositoryUrl", "KUIKLY_CHART_REPOSITORY_URL")
+            ?: if (internal) MavenConfig.getReleaseRepoUrl(project) else OPEN_CHART_REPOSITORY
+        if (chartRepository.isBlank()) {
+            throw GradleException(
+                "Internal KuiklyChart repository is missing. " +
+                    "Configure kuiklyChart.repositoryUrl or a2ui.maven.releaseUrl; " +
+                    "Chart cannot fall back to an open repository."
+            )
+        }
+        repositories.exclusiveContent {
+            forRepository {
+                repositories.maven {
+                    name = if (internal) "KuiklyInternalChart" else "KuiklyOpenChart"
+                    setUrl(chartRepository)
+                }
+            }
+            filter { includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?") }
+        }
+        project.configurations.configureEach {
+            resolutionStrategy.eachDependency {
+                validateDependencyGroup(requested.group, internal)
+            }
+            incoming.afterResolve {
+                resolutionResult.allComponents.forEach { component ->
+                    val id = component.id as? ModuleComponentIdentifier
+                    if (id != null) validateDependencyGroup(id.group, internal)
+                }
+            }
+        }
+    }
+
+    private fun configureInternalRepositories(project: Project) {
         val repositories = project.repositories
         val releaseUrl = MavenConfig.getReleaseRepoUrl(project)
         val snapshotUrl = MavenConfig.getSnapshotRepoUrl(project)
@@ -37,30 +73,6 @@ object MavenRepositories {
                 }
             }
         }
-        val chartRepository = BuildProperties.read(project, "kuiklyChart.repositoryUrl", "KUIKLY_CHART_REPOSITORY_URL")
-            ?: releaseUrl
-        if (chartRepository.isNotBlank()) {
-            repositories.exclusiveContent {
-                forRepository {
-                    repositories.maven {
-                        name = "KuiklyInternalChart"
-                        setUrl(chartRepository)
-                    }
-                }
-                filter { includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?") }
-            }
-        }
-        project.configurations.configureEach {
-            resolutionStrategy.eachDependency {
-                validateDependencyGroup(requested.group)
-            }
-            incoming.afterResolve {
-                resolutionResult.allComponents.forEach { component ->
-                    val id = component.id as? ModuleComponentIdentifier
-                    if (id != null) validateDependencyGroup(id.group)
-                }
-            }
-        }
     }
 
     fun configurePublishing(project: Project, publishing: PublishingExtension) {
@@ -85,26 +97,24 @@ object MavenRepositories {
         project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
             dependsOn(validation)
         }
-        if (internal) {
-            val dependencies = project.tasks.register("validateInternalDependencies") {
-                group = "verification"
-                mustRunAfter(validation)
-                doLast {
-                    project.configurations.filter { configuration ->
-                        configuration.isCanBeResolved && isPublicationClasspath(configuration.name)
-                    }.forEach { configuration ->
-                        configuration.incoming.resolutionResult.allDependencies
-                            .filterIsInstance<UnresolvedDependencyResult>()
-                            .forEach { throw it.failure }
-                    }
+        val dependencies = project.tasks.register(if (internal) "validateInternalDependencies" else "validateOpenDependencies") {
+            group = "verification"
+            mustRunAfter(validation)
+            doLast {
+                project.configurations.filter { configuration ->
+                    configuration.isCanBeResolved && isPublicationClasspath(configuration.name)
+                }.forEach { configuration ->
+                    configuration.incoming.resolutionResult.allDependencies
+                        .filterIsInstance<UnresolvedDependencyResult>()
+                        .forEach { throw it.failure }
                 }
             }
-            project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
-                dependsOn(dependencies)
-            }
-            project.tasks.withType(PublishToMavenLocal::class.java).configureEach {
-                dependsOn(dependencies)
-            }
+        }
+        project.tasks.withType(PublishToMavenRepository::class.java).configureEach {
+            dependsOn(dependencies)
+        }
+        project.tasks.withType(PublishToMavenLocal::class.java).configureEach {
+            dependsOn(dependencies)
         }
         project.logger.lifecycle(
             "[A2UI] ${project.path}: channel=${MavenChannel.get(project)}, " +
@@ -119,13 +129,20 @@ object MavenRepositories {
             (name.contains("compile", ignoreCase = true) || name.contains("runtime", ignoreCase = true) ||
                 name.endsWith("ResolvableDependenciesMetadata"))
 
-    internal fun validateDependencyGroup(group: String?) {
-        if (group == MavenConfig.GROUP || group == MavenConfig.A2UI_GROUP ||
-            group?.startsWith("${MavenConfig.GROUP}.") == true) {
+    internal fun validateDependencyGroup(group: String?, internal: Boolean) {
+        val forbiddenGroups = if (internal) {
+            listOf(MavenConfig.GROUP, MavenConfig.A2UI_GROUP)
+        } else {
+            listOf(MavenConfig.INTERNAL_GROUP, MavenConfig.INTERNAL_A2UI_GROUP)
+        }
+        if (forbiddenGroups.any { group == it || group?.startsWith("$it.") == true }) {
+            val channel = if (internal) "Internal" else "Open"
+            val coreGroup = if (internal) MavenConfig.INTERNAL_GROUP else MavenConfig.GROUP
             throw GradleException(
-                "Internal Maven channel cannot depend on '$group'. " +
-                    "Use artifacts built against ${MavenConfig.INTERNAL_GROUP}, " +
-                    "including a compatible KuiklyChart (kuiklyChart.version)."
+                "$channel Maven channel cannot depend on '$group'. " +
+                    "Use artifacts built against $coreGroup. " +
+                    "Check the KuiklyChart repository (kuiklyChart.repositoryUrl) and its POM/Gradle module metadata; " +
+                    "the same Chart version must resolve from the selected channel's repository."
             )
         }
     }

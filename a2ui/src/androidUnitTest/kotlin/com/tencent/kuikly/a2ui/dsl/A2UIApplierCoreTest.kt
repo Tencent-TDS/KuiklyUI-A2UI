@@ -470,7 +470,8 @@ class A2UIApplierCoreTest {
         fun signatures(type: Class<*>): Set<String> = type.declaredMethods
             .filter {
                 java.lang.reflect.Modifier.isPublic(it.modifiers) &&
-                    !(it.isSynthetic && it.name.startsWith("access\$"))
+                    !(it.isSynthetic && it.name.startsWith("access\$")) &&
+                    !it.name.startsWith("acceptDateTimePickerResult\$")
             }
             .map { method ->
                 val parameters = method.parameterTypes.joinToString { if (it == type) "Self" else it.name }
@@ -480,6 +481,11 @@ class A2UIApplierCoreTest {
             "getOnCustomPropertyChanged():kotlin.jvm.functions.Function4",
             "setOnCustomPropertyChanged(kotlin.jvm.functions.Function4):void",
         )
+        val internalPickerMethod = A2UIApplier::class.java.declaredMethods.single {
+            it.name.startsWith("acceptDateTimePickerResult\$")
+        }
+        assertEquals(listOf(Int::class.javaPrimitiveType, String::class.java), internalPickerMethod.parameterTypes.toList())
+        assertEquals(String::class.java, internalPickerMethod.returnType)
         assertEquals(signatures(A2UILegacyApplier::class.java) + additions, signatures(A2UIApplier::class.java))
         assertEquals(listOf(A2UIHost::class.java), A2UIApplier::class.java.constructors.single().parameterTypes.toList())
     }
@@ -611,7 +617,7 @@ class A2UIApplierCoreTest {
         val date = pager.registry.getView(2) as DateTimeInputView
         assertTrue(date.getEnableDate())
         assertFalse(date.getEnableTime())
-        assertEquals("2026-11-23T00:00:00Z", date.getISOString())
+        assertEquals("2026-11-23", date.getISOString())
         assertEquals("date", applier.getDateTimeBindingPath(2))
         assertTrue(date.getSubviews().isNotEmpty())
     }

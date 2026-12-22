@@ -77,6 +77,39 @@ class A2UIProtocolAdapterRpcTest {
         val emitLambda: (String) -> Unit = { envelopes += it }
     }
 
+    @Test
+    fun explicitHostPreferenceRoutesAsyncHandlerButKeepsTypedDefault() {
+        for (preferHost in listOf(false, true)) {
+            val adapter = A2UIProtocolAdapter()
+            adapter.setExpectedProtocolVersion(A2UIProtocolVersion.V1_0)
+            val catalogId = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+            adapter.catalogs.registerFunction(adapter.catalogs.resolveFunction("formatNumber", catalogId).copy(
+                allowedCallers = "rendererOrAgent", hasLocalImplementation = true,
+            ))
+            adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf("surfaceId" to "s1", "catalogId" to catalogId)))
+            adapter.preferHostRpcHandler = preferHost
+            adapter.customFunctionInvoker = { _, _, _ -> "Typed implementation" }
+            val requests = mutableListOf<A2UIRpcRequest>()
+            adapter.onIncomingAgentCall = { requests += it }
+            val sink = WireSink()
+            adapter.emitWireMessage = sink.emitLambda
+            adapter.convertMessage(mapOf(
+                "version" to "1.0",
+                "callRendererFunction" to mapOf(
+                    "surfaceId" to "s1", "functionCallId" to "preferred",
+                    "callFunction" to mapOf("@call" to "formatNumber", "catalogId" to catalogId, "args" to mapOf("value" to 12)),
+                ),
+            ))
+            assertEquals(if (preferHost) 1 else 0, requests.size)
+            assertEquals(preferHost, adapter.rpcDispatcher.hasPending("preferred"))
+            if (preferHost) {
+                adapter.respondToAgent("s1", "preferred", "Hello, Web!")
+                assertEquals(1, sink.envelopes.size)
+                assertTrue(sink.envelopes.single().contains("Hello, Web!"))
+            }
+        }
+    }
+
     // --- Inbound RPC ------------------------------------------------------
 
     @Test

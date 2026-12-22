@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kuikly A2UI · 卡片预览</title>
+  <link rel="stylesheet" href="/dist/styles.css">
+  <link rel="stylesheet" href="/demo/gallery.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="brand-mark">K</span><div><strong>Kuikly A2UI</strong><span>Web 卡片预览 · 实验版</span></div></div><span id="version" class="badge">正在加载 runtime</span><a href="/demo/smoke.html">SDK 冒烟验证</a></header>
+  <main class="workspace">
+    <aside class="panel library"><h2>卡片示例</h2><p class="muted">使用工程现有 A2UI 1.0 语料</p><nav id="examples" aria-label="卡片示例"></nav><div class="note">卡片内容由 Kotlin/JS 公共核心与 Kuikly Web renderer 绘制，非 HTML 仿制。</div></aside>
+    <section class="panel preview-panel">
+      <div class="panel-heading"><div><h1 id="card-title">完整卡片预览</h1><p id="card-summary" class="muted">正在初始化</p></div></div>
+      <div class="toolbar"><label>宽度 <select id="width"><option value="360">360 px</option><option value="440" selected>440 px</option><option value="600">600 px</option></select></label><label>主题 <select id="theme"><option value="light">浅色</option><option value="dark">深色</option></select></label><button id="restore" disabled>恢复示例</button><span id="height" class="muted">自适应高度</span></div>
+      <div class="stage" id="stage"><div id="card-host" aria-label="Kuikly 卡片渲染容器"></div></div>
+      <p id="resource-note" class="note" hidden>此示例包含远程图片。网络或 CSP 可能影响图片加载，不影响主体文字预览。</p>
+      <p id="status" role="status">正在加载示例和 SDK…</p>
+      <p id="source" class="source"></p>
+    </section>
+    <aside class="panel inspector">
+      <div class="panel-heading"><h2>协议与交互</h2><button id="render" class="primary" disabled>重新渲染 JSON</button></div>
+      <label class="editor-label" for="json">A2UI messages / 示例包装对象</label><textarea id="json" spellcheck="false" aria-label="A2UI JSON"></textarea>
+      <p class="note">修改 JSON 后重渲染；业务操作只记录事件，不会真实下单或登录。</p>
+      <div class="panel-heading"><h2>事件日志</h2><button id="clear-events">清空</button></div><pre id="events" aria-live="polite">暂无事件</pre>
+    </aside>
+  </main>
+  <script type="module" src="/demo/gallery.js"></script>
+</body>
+</html>

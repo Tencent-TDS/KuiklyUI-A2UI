@@ -255,7 +255,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `table_header_height` | 表格默认表头高度 | 40 |
 | `table_max_height` | 表格默认视口最大高度 | 320 |
 | `table_min_column_width` | 表格默认最小列宽 | 80 |
-| `table_row_height` | 表格默认数据行高度 | 44 |
+| `table_row_height` | 表格默认数据行高度 | 40 |
 | `tabs_header_padding_bottom` | 下划线 Tab 标题底部内边距 | 0 |
 | `tabs_header_padding_horizontal` | 下划线 Tab 标题左右内边距 | 10 |
 | `tabs_header_padding_top` | 下划线 Tab 标题顶部内边距 | 6 |
