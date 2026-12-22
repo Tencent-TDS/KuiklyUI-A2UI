@@ -40,10 +40,10 @@ import OpenKuiklyIOSRender
 ///
 /// **iOS is different**: `KuiklyRenderLayerHandler` resolves render views
 /// via `NSClassFromString(viewName)` (see `core-render-ios/Handler/
-/// KuiklyRenderLayerHandler.mm`), so once a business view class exists
-/// under the exact `viewName` string (or its `K…` variant), it is
-/// automatically instantiable by any Kuikly page in the process —
-/// no per-page registry needs to be touched.
+/// KuiklyRenderLayerHandler.mm`). A2UI registers factory classes for custom
+/// names without an existing ObjC class, including catalog-qualified names.
+/// Their initializer returns the registered creator's real view, so catalog
+/// factories are available to every Kuikly page without a per-page registry.
 ///
 /// That said, we still ship this class for **API parity** with Android
 /// and to solve a subtler-but-real KMP-side issue: the DSL applier uses

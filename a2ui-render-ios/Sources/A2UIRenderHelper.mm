@@ -28,6 +28,7 @@
 #import "KRMemoryCacheModule.h"
 #import "NSObject+KR.h"
 #import "KuiklyRenderModuleExportProtocol.h"
+#import <objc/runtime.h>
 
 /// Shared KRMemoryCacheModule instance for all A2UISurfaceView instances.
 /// This avoids duplicating base64 image cache per card and allows cross-card cache sharing.
@@ -37,12 +38,53 @@ static KRMemoryCacheModule *_sharedMemoryCacheModule = nil;
 /// Keyed by viewName → creator block.
 static NSMutableDictionary<NSString *, UIView * _Nonnull (^)(void)> *_customViewCreators = nil;
 static NSLock *_customViewCreatorsLock = nil;
+static NSMutableDictionary<NSString *, NSString *> *_customViewClassNames = nil;
+static char A2UICustomViewNameKey;
+
+@interface A2UIRenderHelper (CustomViewCreation)
++ (UIView * _Nullable)createCustomViewForName:(NSString *)viewName;
+@end
+
+/// Class-cluster initializer: Kuikly's class resolver receives the creator's real UIView.
+@interface A2UICustomRenderViewFactory : NSObject
+@end
+
+@implementation A2UICustomRenderViewFactory
+- (instancetype)init {
+    NSString *viewName = objc_getAssociatedObject([self class], &A2UICustomViewNameKey);
+    self = (id)[A2UIRenderHelper createCustomViewForName:viewName];
+    return self;
+}
+@end
+
+static NSString *A2UIRegisterCustomViewClass(NSString *viewName) {
+    NSString *className = viewName;
+    Class cls = NSClassFromString(className);
+    if (cls && ![cls isSubclassOfClass:A2UICustomRenderViewFactory.class]) {
+        NSMutableString *alias = [NSMutableString stringWithString:@"A2UIRenderFactory_"];
+        NSData *bytes = [viewName dataUsingEncoding:NSUTF8StringEncoding];
+        for (NSUInteger index = 0; index < bytes.length; index++) {
+            [alias appendFormat:@"%02x", ((const unsigned char *)bytes.bytes)[index]];
+        }
+        className = alias;
+        cls = NSClassFromString(className);
+    }
+    if (!cls) {
+        cls = objc_allocateClassPair(A2UICustomRenderViewFactory.class, className.UTF8String, 0);
+        NSCAssert(cls, @"Cannot register custom render view class: %@", className);
+        objc_setAssociatedObject(cls, &A2UICustomViewNameKey, viewName, OBJC_ASSOCIATION_COPY_NONATOMIC);
+        objc_registerClassPair(cls);
+    }
+    NSCAssert([cls isSubclassOfClass:A2UICustomRenderViewFactory.class], @"Custom render view class conflict: %@", className);
+    return className;
+}
 
 @implementation A2UIRenderHelper
 
 + (void)initialize {
     if (self == [A2UIRenderHelper class]) {
         _customViewCreators = [NSMutableDictionary new];
+        _customViewClassNames = [NSMutableDictionary new];
         _customViewCreatorsLock = [[NSLock alloc] init];
     }
 }
@@ -50,7 +92,10 @@ static NSLock *_customViewCreatorsLock = nil;
 + (void)createRenderViewWithHandler:(KuiklyRenderLayerHandler *)handler
                                 tag:(NSNumber *)tag
                            viewName:(NSString *)viewName {
-    [handler createRenderViewWithTag:tag viewName:viewName];
+    [_customViewCreatorsLock lock];
+    NSString *className = _customViewClassNames[viewName] ?: viewName;
+    [_customViewCreatorsLock unlock];
+    [handler createRenderViewWithTag:tag viewName:className];
 }
 
 + (void)createShadowWithHandler:(KuiklyRenderLayerHandler *)handler
@@ -127,6 +172,7 @@ static NSLock *_customViewCreatorsLock = nil;
     if (!viewName.length || !creator) return;
     [_customViewCreatorsLock lock];
     _customViewCreators[viewName] = [creator copy];
+    _customViewClassNames[viewName] = A2UIRegisterCustomViewClass(viewName);
     [_customViewCreatorsLock unlock];
 }
 
@@ -134,6 +180,7 @@ static NSLock *_customViewCreatorsLock = nil;
     if (!viewName.length) return;
     [_customViewCreatorsLock lock];
     [_customViewCreators removeObjectForKey:viewName];
+    [_customViewClassNames removeObjectForKey:viewName];
     [_customViewCreatorsLock unlock];
 }
 
