@@ -21,6 +21,29 @@ class KuiklyWebDepTest {
         return project
     }
 
+    @Test fun webAndChartExclusiveRepositoriesCanResolveTogether() {
+        val repository = temporary.newFolder()
+        val project = project("kuiklyChart.repositoryUrl" to repository.toURI().toString())
+        val modules = listOf(
+            MavenConfig.GROUP to "core",
+            KuiklyWebDep.GROUP to "h5",
+            "com.tencent.kuiklybase" to "KuiklyChart"
+        )
+        modules.forEach { (group, module) ->
+            val pom = repository.resolve("${group.replace('.', '/')}/$module/2.30.0-2.1.21/$module-2.30.0-2.1.21.pom")
+            pom.parentFile.mkdirs()
+            pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>$module</artifactId><version>2.30.0-2.1.21</version></project>")
+        }
+        KuiklyWebDep.configureDependencies(project)
+        MavenRepositories.configureDependencies(project)
+        (project.repositories.getByName("KuiklyWebOpenRelease") as org.gradle.api.artifacts.repositories.MavenArtifactRepository)
+            .setUrl(repository.toURI())
+        val configuration = project.configurations.create("releaseCompileClasspath")
+        modules.forEach { (group, module) -> project.dependencies.add(configuration.name, "$group:$module:2.30.0-2.1.21") }
+        assertEquals(0, configuration.incoming.resolutionResult.allDependencies
+            .filterIsInstance<org.gradle.api.artifacts.result.UnresolvedDependencyResult>().size)
+    }
+
     @Test fun rendererUsesConfiguredCoreVersion() {
         val project = project()
         KuiklyWebDep.validateConfiguration(project)
