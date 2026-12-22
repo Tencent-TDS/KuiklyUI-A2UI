@@ -188,21 +188,10 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
         catalog["components"].update(copy.deepcopy(table["components"]))
         catalog["$defs"].update(copy.deepcopy(table["$defs"]))
         catalog["description"] += " Includes SDK built-in Chart and Table components."
-    elif filename == "custom_components_catalog_v1_0.json":
-        catalog["description"] = "A2UI 1.0 custom component leaf catalog: A2UIWeb and MyA2UIView. Basic components and functions are not included."
+    elif filename == "demo_custom_catalog_v1_0.json":
+        catalog["description"] = "A2UI 1.0 demo custom leaf catalog: A2UIWeb and MyA2UIView components; getGreeting, formatPhone, isVip, calculateDiscount, logEvent, buildSummary, and fetchUser functions. Basic components and functions are not included."
         for name in CUSTOM_COMPONENTS:
             catalog["components"][name] = component_leaf(extension["components"][name])
-        catalog["instructions"] = "Use a basic catalog as the surface default. Select this catalog on A2UIWeb and MyA2UIView with @catalogId."
-        retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
-    elif filename == "demo_dsl_custom_catalog_v1_0.json":
-        catalog["description"] = extension["description"]
-        catalog["instructions"] = extension["instructions"]
-        catalog["components"] = {
-            name: component_leaf(definition) for name, definition in extension["components"].items()
-        }
-        retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
-    elif filename == "custom_functions_catalog_v1_0.json":
-        catalog["description"] = "A2UI 1.0 custom function leaf catalog: getGreeting, formatPhone, isVip, calculateDiscount, logEvent, buildSummary, and fetchUser. Basic components and functions are not included."
         for name in CUSTOM_FUNCTIONS:
             definition = copy.deepcopy(extension["functions"][name])
             definition.pop("unevaluatedProperties", None)
@@ -214,11 +203,18 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
             elif name == "isVip":
                 definition["description"] = "Returns true when the user's level is at least 3. Returns Boolean, not ValidationResult; use basic numeric for validation checks."
             catalog["functions"][name] = definition
-        catalog["instructions"] = "Use a basic catalog as the surface default and explicitly set catalogId on each custom function call. formatString belongs to the basic catalog; interpolation cannot call functions in this catalog."
-        retain_leaf_defs(catalog, extension.get("$defs", {}))
+        catalog["instructions"] = "Use a basic catalog as the surface default. Select this catalog on A2UIWeb and MyA2UIView with @catalogId and explicitly set catalogId on each custom function call. formatString belongs to the basic catalog; interpolation cannot call functions in this catalog."
+        retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
+    elif filename == "demo_dsl_custom_catalog_v1_0.json":
+        catalog["description"] = extension["description"]
+        catalog["instructions"] = extension["instructions"]
+        catalog["components"] = {
+            name: component_leaf(definition) for name, definition in extension["components"].items()
+        }
+        retain_leaf_defs(catalog, {**basic["$defs"], **extension.get("$defs", {})})
     else:
         raise ValueError(f"Unsupported catalog product: {filename}")
-    if styled or filename == "custom_components_catalog_v1_0.json":
+    if styled or filename == "demo_custom_catalog_v1_0.json":
         token_only_colors(catalog)
         catalog["instructions"] += "\n\n" + COLOR_TOKEN_INSTRUCTIONS
     for kind, entry in (("components", "anyComponent"), ("functions", "anyFunction")):

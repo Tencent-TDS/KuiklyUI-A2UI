@@ -88,7 +88,7 @@ class CustomComponentDemoViewController: UIViewController, UITableViewDataSource
         //    Measurer reports intrinsic size: width = parent cross-axis
         //    constraint, height = 240pt.
         A2UISurfaceView.registerCatalogRenderView(
-            catalogId: "custom_components_catalog_v1_0.json",
+            catalogId: "demo_custom_catalog_v1_0.json",
             componentType: "A2UIWeb",
             creator: { A2UIWebView() },
             measurer: { constraintWidth, _ in
@@ -98,7 +98,7 @@ class CustomComponentDemoViewController: UIViewController, UITableViewDataSource
 
         // The legacy display is 200pt; editor/mirror fixtures override height to 560/300pt.
         A2UISurfaceView.registerCatalogRenderView(
-            catalogId: "custom_components_catalog_v1_0.json",
+            catalogId: "demo_custom_catalog_v1_0.json",
             componentType: "MyA2UIView",
             creator: { MyA2UIView() },
             measurer: { constraintWidth, _ in

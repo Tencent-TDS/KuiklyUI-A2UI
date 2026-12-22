@@ -35,10 +35,16 @@ internal object A2UIGoldenReplay {
             com.tencent.kuikly.a2ui.adapter.A2UICatalogTestFixtures.registerFormalFunctions(catalogs)
         }
         val parser = A2UIStreamParser(catalogs)
-        val componentCatalog = "custom_components_catalog_v1_0.json"
-        if (case.id.startsWith("v1_0.formal.extension.")) {
-            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.registerCatalog(componentCatalog, "A2UIWeb", "GoldenA2UIWeb")
-            com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.registerCatalog(componentCatalog, "MyA2UIView", "GoldenMyA2UIView")
+        val componentCatalog = "demo_custom_catalog_v1_0.json"
+        val views = com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+        val componentNames = if (case.id.startsWith("v1_0.formal.extension.")) {
+            listOf("A2UIWeb", "MyA2UIView")
+        } else emptyList()
+        val previousViews = componentNames.associateWith { views.lookupCatalog(componentCatalog, it) }
+        val previousProperties = componentNames.associateWith { views.writableProperties(componentCatalog, it) }
+        for (name in componentNames) {
+            views.unregisterCatalog(componentCatalog, name)
+            views.registerCatalog(componentCatalog, name, "Golden$name")
         }
         val host = if (case.id.startsWith("v1_0.formal.extension.") && case.sourcePath.startsWith("a2ui_custom_functions/")) {
             A2UIFormalGoldenHost(parser)
@@ -47,9 +53,11 @@ internal object A2UIGoldenReplay {
             return replay(case, chunkSize, parser)
         } finally {
             host?.restore()
-            if (case.id.startsWith("v1_0.formal.extension.")) {
-                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.unregisterCatalog(componentCatalog, "A2UIWeb")
-                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.unregisterCatalog(componentCatalog, "MyA2UIView")
+            for (name in componentNames) {
+                views.unregisterCatalog(componentCatalog, name)
+                previousViews[name]?.let { viewName ->
+                    views.registerCatalog(componentCatalog, name, viewName, previousProperties.getValue(name))
+                }
             }
         }
     }

@@ -181,9 +181,9 @@ class A2UIRpcDemoPager : Pager() {
                     protocolConfig(A2UIProtocolVersion.V1_0, strict = true)
                     catalogs(A2UICapabilityRegistry.bundled().apply {
                         registerFunction(A2UICustomFunctionDescriptor("getGreeting", A2UIFunctionReturnType.STRING,
-                            A2UIFunctionInvokeMode.SYNC, "custom_functions_catalog_v1_0.json", allowedCallers = "rendererOrAgent"))
+                            A2UIFunctionInvokeMode.SYNC, "demo_custom_catalog_v1_0.json", allowedCallers = "rendererOrAgent"))
                         registerFunction(A2UICustomFunctionDescriptor("fetchUser", A2UIFunctionReturnType.OBJECT,
-                            A2UIFunctionInvokeMode.SYNC, "custom_functions_catalog_v1_0.json", hasLocalImplementation = false))
+                            A2UIFunctionInvokeMode.SYNC, "demo_custom_catalog_v1_0.json", hasLocalImplementation = false))
                     })
                     marginBottom(10f)
                     backgroundColor(Color(0xFFF2F6FBL))
@@ -396,7 +396,7 @@ class A2UIRpcDemoPager : Pager() {
                 put("functionCallId", requestId)
                 put("callFunction", JSONObject().apply {
                     put("@call", "getGreeting")
-                    put("catalogId", "custom_functions_catalog_v1_0.json")
+                    put("catalogId", "demo_custom_catalog_v1_0.json")
                     put("args", JSONObject().apply { put("name", "Ada") })
                 })
             })
@@ -455,7 +455,7 @@ class A2UIRpcDemoPager : Pager() {
                     else -> "fetchUser: (empty response)"
                 }
             },
-            catalogId = "custom_functions_catalog_v1_0.json",
+            catalogId = "demo_custom_catalog_v1_0.json",
         )
         if (reqId == null) {
             log("! invokeAgentFunctionJson returned null (instance unknown or stream not v1.0 yet)")

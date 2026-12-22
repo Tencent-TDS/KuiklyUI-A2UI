@@ -47,7 +47,7 @@
             "styles": {
               "color": "text_primary"
             },
-            "@catalogId": "custom_components_catalog_v1_0.json"
+            "@catalogId": "demo_custom_catalog_v1_0.json"
           }
         ]
       }

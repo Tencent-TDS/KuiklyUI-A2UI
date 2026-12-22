@@ -39,10 +39,9 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 服务端生成及离线 harness 负责完整协议消息、Catalog 元 schema、组件属性、函数参数/返回类型、默认值、组合约束和引用闭包的严格合规。动态数据相关约束在生成与离线测试侧覆盖；客户端不保留轻量 KMP schema 求值器，不按 schema 应用默认值或执行父子白名单校验。
 
 - `catalogs/kuikly_a2ui_catalog_v1_0.json`：基础契约与 Kuikly 扩展。
-- `catalogs/custom_components_catalog_v1_0.json`：仅 `A2UIWeb`、`MyA2UIView`。
-- `catalogs/custom_functions_catalog_v1_0.json`：七个自定义函数的离线契约。
+- `catalogs/demo_custom_catalog_v1_0.json`：合并 Demo 自定义目录，精确身份为 `demo_custom_catalog_v1_0.json`，包含两个组件 `A2UIWeb`、`MyA2UIView` 与七个函数 `getGreeting`、`formatPhone`、`isVip`、`calculateDiscount`、`logEvent`、`buildSummary`、`fetchUser`。
 
-文件结构、独立扩展 leaf、完整联合、空联合 `{"not": {}}`、禁止跨 catalog `$ref` 与离线元 schema 校验保持。服务端按基础默认加组件 `@catalogId`/函数 `catalogId` override 生成；仅函数扩展不能冒充含有 basic 组件或 `formatString` 的完整 catalog。
+Demo 目录是完整物化的 A2UI 1.0 Catalog，声明 `protocolVersion: "1.0"`，保留叶子 `$defs`；`$defs.anyComponent` 与 `$defs.anyFunction` 均通过本地 `oneOf` 覆盖全部对应成员，不再有空联合。它不使用 `extends`，禁止跨 catalog `$ref`，不合入 Basic Catalog，仍需离线元 schema 校验。服务端按基础默认加组件 `@catalogId`/函数 `catalogId` override 生成；Demo 目录不声明 `Text`、`Column` 或 `formatString`，不能冒充 basic，服务端与 Web 默认授权也不因合并扩大。
 
 `python3 scripts/validate_v1_0_catalogs.py --materialize` 只物化根 `catalogs/` 的离线 JSON；`--check --self-test` 检查幂等产品并调用 harness 严格正负测试。不再生成 `commonMain/catalog/A2UIBundledCatalogs.kt`、`A2UIBundledCommonTypes` 或任何平台 `a2ui_catalogs` 资源。
 
@@ -52,7 +51,7 @@ registerCatalogFunctionImplementation(catalogId, name, returnType, invokeMode = 
 | --- | --- |
 | 新 1.0 宿主 | 注册成员名能力与精确实现，不加载 Catalog JSON |
 | 跨 catalog 同名组件/函数 | 精确绑定，不 name-only 回退 |
-| components-only/functions-only | 用空集合分别独立注册 |
+| 合并 Demo 目录 | 同一 `demo_custom_catalog_v1_0.json` 身份下分别登记实际可用的组件与函数实现，不加载 schema |
 | 未知属性、非法参数或父子契约 | 服务端与离线严格拒绝；客户端不运行 schema 校验 |
 | 未到达的合法子引用 | 保持流式等待；树循环与生命周期保护保留 |
 | 本地权限/可信激活失败 | 客户端保持拒绝，不因删除 schema 放开 |
@@ -89,6 +88,8 @@ Agent 双向 RPC 尚有已核实的集成缺口：`A2UICardHostView` 为同一 c
 ## 历史方案与验收记录（已被现行设计替代）
 
 以下所有三阶段运行时 schema、JSON-only 加载、bundled 文档、schema-only 注册及平台接线描述均属于替代前历史，不得据此恢复客户端契约层。Golden 审阅、用户确认和命令结果原样保留，后续时间点记录不覆盖已明确记录的接受结果。
+
+当前目录已合并为 `catalogs/demo_custom_catalog_v1_0.json`（两个组件、七个函数，完整本地联合）；下文旧两目录身份与 components-only/functions-only 描述仅保留当时方案事实，不是现行路径或兼容承诺。
 
 ## 历史范围与规范依据
 

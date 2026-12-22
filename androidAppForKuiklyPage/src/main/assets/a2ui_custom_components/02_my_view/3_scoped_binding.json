@@ -35,7 +35,7 @@
           {"id": "rows", "component": "List", "direction": "vertical", "children": {"componentId": "row", "path": "/rows"}},
           {"id": "row", "component": "Column", "children": ["editor", "rowSummary", "submit"]},
           {
-            "id": "editor", "component": "MyA2UIView", "@catalogId": "custom_components_catalog_v1_0.json", "mode": "editor", "height": 560,
+            "id": "editor", "component": "MyA2UIView", "@catalogId": "demo_custom_catalog_v1_0.json", "mode": "editor", "height": 560,
             "title": {"@path": "/sharedTitle"},
             "text": {"@path": "text"},
             "textPreview": {"@path": "text"},

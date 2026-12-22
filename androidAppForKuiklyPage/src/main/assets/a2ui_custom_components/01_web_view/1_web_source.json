@@ -44,7 +44,7 @@
             "id": "webContainer",
             "component": "A2UIWeb",
             "source": "https://framework.tds.qq.com/",
-            "@catalogId": "custom_components_catalog_v1_0.json"
+            "@catalogId": "demo_custom_catalog_v1_0.json"
           }
         ]
       }

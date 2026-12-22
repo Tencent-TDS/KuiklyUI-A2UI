@@ -67,7 +67,7 @@ class A2UIFormalV10AssetsTest {
 
     @Test
     fun booleanDemoPreservesRealFunctionValuesAndOfficialValidationThreshold() {
-        val catalogId = "custom_functions_catalog_v1_0.json"
+        val catalogId = "demo_custom_catalog_v1_0.json"
         val original = A2UICustomFunctionRegistry.lookupExact("isVip", catalogId)
         A2UICatalogTestFixtures.bindLocal(catalogId, "isVip", "boolean|sync")
         try {

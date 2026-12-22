@@ -154,8 +154,8 @@ struct A2UIRpcDemoPage {
     // iOS demos.
     this.controller?.setRendererFunctionHandler(null);
     this.controller?.setRpcEnvelopeOutboundHandler(null);
-    unregisterA2UICatalogFunction('getGreeting', 'custom_functions_catalog_v1_0.json');
-    unregisterA2UICatalogFunction('fetchUser', 'custom_functions_catalog_v1_0.json');
+    unregisterA2UICatalogFunction('getGreeting', 'demo_custom_catalog_v1_0.json');
+    unregisterA2UICatalogFunction('fetchUser', 'demo_custom_catalog_v1_0.json');
     this.controller = null;
   }
 
@@ -180,7 +180,7 @@ struct A2UIRpcDemoPage {
         // threadsafe-function in napi_init.cpp.
         this.onAgentFunctionResponse(responseJson);
       },
-      'custom_functions_catalog_v1_0.json'
+      'demo_custom_catalog_v1_0.json'
     );
     if (reqId === null) {
       this.log('! invoke returned null (instance unknown, stream not v1.0, or libkuikly_entry.so too old)');
@@ -237,7 +237,7 @@ struct A2UIRpcDemoPage {
     const args: GreetingArgs = { name: 'Ada' };
     const callFunction: Record<string, Object> = {};
     callFunction['@call'] = 'getGreeting';
-    callFunction['catalogId'] = 'custom_functions_catalog_v1_0.json';
+    callFunction['catalogId'] = 'demo_custom_catalog_v1_0.json';
     callFunction['args'] = args;
     const envelope: RendererFunctionEnvelope = {
       version: '1.0',
@@ -411,11 +411,11 @@ struct A2UIRpcDemoPage {
             onReady: (ctrl: A2UISurfaceViewController): void => {
               this.controller = ctrl;
               registerA2UICatalogFunction(
-                'custom_functions_catalog_v1_0.json', 'getGreeting', 'string', 'sync',
+                'demo_custom_catalog_v1_0.json', 'getGreeting', 'string', 'sync',
                 null, 'rendererOrAgent', false, true
               );
               registerA2UICatalogFunction(
-                'custom_functions_catalog_v1_0.json', 'fetchUser', 'object', 'sync', null, 'rendererOnly'
+                'demo_custom_catalog_v1_0.json', 'fetchUser', 'object', 'sync', null, 'rendererOnly'
               );
               this.instanceId = ctrl.getInstanceId();
               this.log(`[A2UI] controller ready, instanceId=${this.instanceId}`);

@@ -44,8 +44,7 @@ Files covered:
   - ohosAppForTest/entry/src/main/resources/rawfile/v1_0/a2ui_examples/  (HarmonyOS, A2UI 1.0)
 
   Derivative catalogs:
-  - catalogs/custom_components_catalog_v1_0.json
-  - catalogs/custom_functions_catalog_v1_0.json
+  - catalogs/demo_custom_catalog_v1_0.json
   - catalogs/kuikly_a2ui_catalog_v1_0.json
   These catalogs include A2UI 1.0 definitions and explicit Kuikly extensions.
 

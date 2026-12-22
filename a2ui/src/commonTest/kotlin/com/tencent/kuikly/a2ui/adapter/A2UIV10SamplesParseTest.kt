@@ -71,7 +71,7 @@ class A2UIV10SamplesParseTest {
      */
     private fun runSamplesThroughParser(envelopes: List<String>) {
         val catalogs = A2UICapabilityRegistry.bundled()
-        if (envelopes.any { it.contains("custom_functions_catalog_v1_0.json") }) {
+        if (envelopes.any { it.contains("demo_custom_catalog_v1_0.json") }) {
             A2UICatalogTestFixtures.registerFormalFunctions(catalogs)
         }
         val parser = A2UIStreamParser(catalogs)
@@ -135,21 +135,21 @@ class A2UIV10SamplesParseTest {
                 """{"version":"1.0","createSurface":{"surfaceId":"pr6-s",""" +
                     """"catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",""" +
                     """"dataModel":{"status":"idle"}}}""",
-                """{"version":"1.0","callRendererFunction":{"surfaceId":"pr6-s","functionCallId":"demo_req_greeting_0001","callFunction":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":"Alice"}}}}""",
+                """{"version":"1.0","callRendererFunction":{"surfaceId":"pr6-s","functionCallId":"demo_req_greeting_0001","callFunction":{"@call":"getGreeting","catalogId":"demo_custom_catalog_v1_0.json","args":{"name":"Alice"}}}}""",
             )
         )
     }
 
     @Test
     fun pr8_multiCatalog_parsesWithoutError() {
-        val catalogId = "custom_components_catalog_v1_0.json"
+        val catalogId = "demo_custom_catalog_v1_0.json"
         A2UICustomViewRegistry.registerCatalog(catalogId, "MyA2UIView", "SampleMyA2UIView")
         A2UICustomViewRegistry.registerCatalog(catalogId, "A2UIWeb", "SampleA2UIWeb")
         try {
             runSamplesThroughParser(
                 listOf(
                     """{"version":"1.0","createSurface":{"surfaceId":"pr8-s","catalogId":"https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json","dataModel":{"user":{"name":"Alice"}}}}""",
-                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"custom_functions_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"custom_components_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"text_primary"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"custom_components_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
+                    """{"version":"1.0","updateComponents":{"surfaceId":"pr8-s","components":[{"id":"root","component":"Column","children":["name_line","custom_view","web_embed"]},{"id":"name_line","component":"Text","text":{"@call":"getGreeting","catalogId":"demo_custom_catalog_v1_0.json","args":{"name":{"@path":"/user/name"}}}},{"id":"custom_view","component":"MyA2UIView","@catalogId":"demo_custom_catalog_v1_0.json","text":"Explicit custom component catalog","textColor":"text_primary"},{"id":"web_embed","component":"A2UIWeb","@catalogId":"demo_custom_catalog_v1_0.json","source":"https://a2ui.org"}]}}""",
                 )
             )
         } finally {

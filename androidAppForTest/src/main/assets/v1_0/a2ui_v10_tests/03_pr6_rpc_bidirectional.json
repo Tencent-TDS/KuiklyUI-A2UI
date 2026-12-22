@@ -45,7 +45,7 @@
             "action": {
               "functionCall": {
                 "@call": "fetchUser",
-                "catalogId": "custom_functions_catalog_v1_0.json",
+                "catalogId": "demo_custom_catalog_v1_0.json",
                 "args": {"id": 42}
               }
             }
@@ -60,7 +60,7 @@
         "functionCallId": "demo_req_greeting_0001",
         "callFunction": {
           "@call": "getGreeting",
-          "catalogId": "custom_functions_catalog_v1_0.json",
+          "catalogId": "demo_custom_catalog_v1_0.json",
           "args": {"name": "Alice"}
         }
       }

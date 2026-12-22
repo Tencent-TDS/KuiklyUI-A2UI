@@ -106,7 +106,7 @@ class CustomComponentDemoActivity : AppCompatActivity() {
 
         fun install() {
             A2UISurfaceView.registerCatalogRenderView(
-                catalogId = "custom_components_catalog_v1_0.json",
+                catalogId = "demo_custom_catalog_v1_0.json",
                 componentType = "A2UIWeb",
                 creator = { context -> A2UIWebView(context) },
                 measurer = A2UIAndroidCustomViewRegistry.A2UICustomViewMeasurer { cwDp, _ ->
@@ -114,7 +114,7 @@ class CustomComponentDemoActivity : AppCompatActivity() {
                 }
             )
             A2UISurfaceView.registerCatalogRenderView(
-                catalogId = "custom_components_catalog_v1_0.json",
+                catalogId = "demo_custom_catalog_v1_0.json",
                 componentType = "MyA2UIView",
                 creator = { context -> MyA2UIView(context) },
                 // Legacy display defaults to 200dp; catalog height overrides editor/mirror to 560/300dp.

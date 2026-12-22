@@ -100,7 +100,7 @@ struct KuiklyPageCustomComponentDemoPage {
 
   aboutToAppear(): void {
     registerA2UICatalogRenderView(
-      'custom_components_catalog_v1_0.json',
+      'demo_custom_catalog_v1_0.json',
       'A2UIWeb',
       (): KuiklyRenderBaseView => new A2UIWebRenderView(),
       (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 240 })
@@ -112,7 +112,7 @@ struct KuiklyPageCustomComponentDemoPage {
     writableProperties['labels'] = 'stringList';
     writableProperties['payload'] = 'json';
     registerA2UICatalogRenderView(
-      'custom_components_catalog_v1_0.json',
+      'demo_custom_catalog_v1_0.json',
       'MyA2UIView',
       (): KuiklyRenderBaseView => new MyA2UIRenderView(),
       (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 200 }),
@@ -121,8 +121,8 @@ struct KuiklyPageCustomComponentDemoPage {
   }
 
   aboutToDisappear(): void {
-    unregisterA2UICatalogRenderView('custom_components_catalog_v1_0.json', 'A2UIWeb');
-    unregisterA2UICatalogRenderView('custom_components_catalog_v1_0.json', 'MyA2UIView');
+    unregisterA2UICatalogRenderView('demo_custom_catalog_v1_0.json', 'A2UIWeb');
+    unregisterA2UICatalogRenderView('demo_custom_catalog_v1_0.json', 'MyA2UIView');
   }
 
   private openTest(entry: ComponentEntry): void {

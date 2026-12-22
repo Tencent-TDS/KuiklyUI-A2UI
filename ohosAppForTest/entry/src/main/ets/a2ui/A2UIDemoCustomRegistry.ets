@@ -37,13 +37,13 @@ export function installA2UIDemoCustomRegistry(): void {
   registerA2UICustomRenderView('MyA2UIView', (): KuiklyRenderBaseView => new MyA2UIRenderView(),
     (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 200 }));
   registerA2UICatalogRenderView(
-    'custom_components_catalog_v1_0.json',
+    'demo_custom_catalog_v1_0.json',
     'A2UIWeb',
     (): KuiklyRenderBaseView => new A2UIWebRenderView(),
     (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 240 })
   );
   registerA2UICatalogRenderView(
-    'custom_components_catalog_v1_0.json',
+    'demo_custom_catalog_v1_0.json',
     'MyA2UIView',
     (): KuiklyRenderBaseView => new MyA2UIRenderView(),
     (cw, _ch): A2UICustomViewSize => ({ width: cw, height: 200 })
@@ -85,7 +85,8 @@ export function installA2UIDemoCustomRegistry(): void {
 
 function registerDemoFunction(name: string, returnType: string, invokeMode: string, handler: A2UICustomFunctionHandler): void {
   registerA2UICustomFunction(name, returnType, invokeMode, handler);
-  registerA2UICatalogFunctionImplementation('custom_functions_catalog_v1_0.json', name, returnType, invokeMode, handler);
+  registerA2UICatalogFunctionImplementation('demo_custom_catalog_v1_0.json', name, returnType, invokeMode, handler,
+    null, name === 'logEvent');
 }
 
 @Builder
