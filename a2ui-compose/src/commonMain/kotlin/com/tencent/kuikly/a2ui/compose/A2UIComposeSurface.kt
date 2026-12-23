@@ -21,12 +21,12 @@ fun A2UIComposeSurface(controller: A2UIComposeController, modifier: Modifier = M
 }
 
 @Composable
-private fun RenderNode(controller: A2UIComposeController, id: String) {
+private fun RenderNode(controller: A2UIComposeController, id: String, parentModifier: Modifier = Modifier) {
     val node = controller.state(id)?.value ?: return
     key(node.handle) {
         val themeRevision = controller.themeRevision.value
         val entry = controller.registry.entry(node.catalogId, node.component)
-        entry.content(A2UIComposeComponentScope(controller, node, componentModifier(node, controller.runtime.theme), themeRevision))
+        entry.content(A2UIComposeComponentScope(controller, node, parentModifier.then(componentModifier(node, controller.runtime.theme)), themeRevision))
     }
 }
 
@@ -39,7 +39,18 @@ class A2UIComposeComponentScope internal constructor(
     val properties: Map<String, Any?> get() = node.properties
     val theme: A2UIThemeResolver get() = controller.runtime.theme
 
-    fun dispatchAction(): String? = controller.runtime.dispatchAction(node.handle)
+    fun dispatchAction(): String? = controller.dispatchAction(node.handle)
+
+    @Composable
+    fun ObserveActivation(componentId: String, onActivate: () -> Unit) {
+        val current = androidx.compose.runtime.rememberUpdatedState(onActivate)
+        androidx.compose.runtime.DisposableEffect(controller, node.handle, componentId) {
+            val unsubscribe = controller.observeActivation(node.handle, componentId) { current.value() }
+            onDispose { unsubscribe() }
+        }
+    }
+
+    fun hasChild(componentId: String): Boolean = node.children.any { controller.state(it)?.value?.componentId == componentId }
     fun writeProperty(property: String, value: Any?): com.tencent.kuikly.a2ui.runtime.A2UISemanticSnapshot? {
         val token = node.writableTokens[property] ?: return null
         return controller.runtime.updateProperty(node.handle, property, value, token)
@@ -49,7 +60,9 @@ class A2UIComposeComponentScope internal constructor(
     fun Children() { node.children.forEach { RenderNode(controller, it) } }
 
     @Composable
-    fun ChildAt(index: Int) { node.children.getOrNull(index)?.let { RenderNode(controller, it) } }
+    fun ChildAt(index: Int, modifier: Modifier = Modifier) { node.children.getOrNull(index)?.let { RenderNode(controller, it, modifier) } }
+
+    fun childProperties(index: Int): Map<String, Any?> = node.children.getOrNull(index)?.let { controller.state(it)?.value?.properties }.orEmpty()
 
     /** Reference an existing child by original componentId; each child must be mounted at most once. */
     @Composable

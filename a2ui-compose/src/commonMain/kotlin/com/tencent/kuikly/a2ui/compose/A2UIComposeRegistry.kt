@@ -48,7 +48,7 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
                         "TextField" -> mapOf("value" to "string")
                         "CheckBox" -> mapOf("value" to "boolean")
                         "Slider" -> mapOf("value" to "number")
-                        else -> emptyMap()
+                        else -> A2UIComposeExtendedComponents.writableProperties(component)
                     }
                     register(catalogId, component, writable) { scope -> A2UIComposeStandardComponents.Render(scope) }
                 }
@@ -57,6 +57,10 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
 
         fun tableComponent(): Builder = apply {
             register(KUIKLY_BASIC_CATALOG_ID, "Table") { ComposeTable(it) }
+        }
+
+        fun chartComponent(): Builder = apply {
+            register(KUIKLY_BASIC_CATALOG_ID, "Chart") { ComposeChart(it) }
         }
 
         fun build(): A2UIComposeRegistry = A2UIComposeRegistry(entries.toMap())

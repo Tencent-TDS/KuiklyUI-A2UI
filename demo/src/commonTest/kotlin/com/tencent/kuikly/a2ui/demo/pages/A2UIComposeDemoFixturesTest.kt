@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class A2UIComposeDemoFixturesTest {
     private fun controller(): A2UIComposeController {
-        val registry = A2UIComposeRegistry.Builder().standardComponents().tableComponent()
+        val registry = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent()
             .register(A2UIComposeDemoFixtures.customCatalog, "Panel") {}.build()
         return A2UIComposeController(registry, { 0L }, { it() })
     }
@@ -31,6 +31,42 @@ class A2UIComposeDemoFixturesTest {
                 assertNull(controller.runtime.snapshot(), route)
                 assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create(route)), route)
                 assertTrue(errors.isEmpty(), "$route: $errors")
+            } finally { controller.close() }
+        }
+    }
+
+    @Test fun chartFixturesBindAllSevenTypesAndUpdateWithoutReplacingHandles() {
+        val controller = controller()
+        try {
+            val snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeCards")))
+            val charts = snapshot.nodes.values.filter { it.component == "Chart" }
+            assertEquals(com.tencent.kuikly.a2ui.components.chart.A2UIChartModel.types, charts.map { it.properties["type"] }.toSet())
+            charts.forEach { assertEquals(A2UIComposeDemoFixtures.chartData(it.properties["type"] as String, 0), it.properties["chartData"]) }
+            controller.applyMessage(A2UIComposeDemoFixtures.update("A2UIComposeCards", 3))
+            charts.forEach { before ->
+                val after = controller.runtime.snapshot()!!.nodes.getValue(before.handle.id)
+                assertEquals(before.handle, after.handle)
+                assertEquals(A2UIComposeDemoFixtures.chartData(after.properties["type"] as String, 3), after.properties["chartData"])
+            }
+        } finally { controller.close() }
+    }
+
+    @Test fun allTwentyOriginalCardsUseTheSamePayloadsWithoutProtocolErrors() {
+        for (kind in 0 until SAMPLE_CARD_KIND_COUNT) {
+            val controller = controller()
+            try {
+                val errors = mutableListOf<String>()
+                controller.runtime.onProtocolError = { errors.add(it.toString()) }
+                controller.onStreamError = { errors.add(it.message) }
+                val (create, update) = sampleCardEnvelopes(kind, kind)
+                (create + "\n" + update).chunked(19).forEach(controller::writeStream)
+                controller.finishStream()
+                val snapshot = assertNotNull(controller.runtime.snapshot(), "kind=$kind errors=$errors")
+                assertTrue(snapshot.nodes.containsKey("root"), "kind=$kind")
+                assertTrue(snapshot.nodes.size > 1, "kind=$kind")
+                assertTrue(errors.isEmpty(), "kind=$kind errors=$errors")
+                controller.runtime.updateDataModelValue("/step", 1)
+                assertEquals(snapshot.nodes.getValue("root").handle, controller.runtime.snapshot()!!.nodes.getValue("root").handle)
             } finally { controller.close() }
         }
     }

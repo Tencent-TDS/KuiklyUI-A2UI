@@ -47,7 +47,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
 
     override fun willInit() {
         super.willInit()
-        val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent()
+        val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent()
         builder.register(A2UIComposeDemoFixtures.customCatalog, "Panel") { scope ->
             var expanded by remember { mutableStateOf(true) }
             val theme = LocalA2UITheme.current
@@ -61,23 +61,25 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
             Button(onClick = { scope.dispatchAction() }, modifier = scope.modifier) { scope.Children() }
         }
         val registry = builder.build()
-        repeat(if (route == "A2UIComposeCoexistence") 2 else 1) { index ->
+        val count = when (route) { "A2UIComposeCards" -> SAMPLE_CARD_KIND_COUNT + 1; "A2UIComposeCoexistence" -> 2; else -> 1 }
+        repeat(count) { index ->
             val controller = A2UIComposeController(registry, DateTime::currentTimestamp) { post(task = it) }
             controller.runtime.onProtocolError = { log("实例$index error=$it") }
             controller.runtime.emitWireMessage = { log("实例$index wire=$it") }
             A2UIComposeDemoFixtures.installMockRpc(controller.runtime)
+            controller.onStreamError = { log("实例$index stream=${it.message}") }
             controllers.add(controller)
-            controller.applyMessage(A2UIComposeDemoFixtures.create(route))
+            load(controller, index)
         }
         setContent {
             LazyColumn(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { Text("纯 Compose：${A2UIComposeDemoFixtures.routes[route]}") }
-                item { Text("首批11类组件；未实现的标准/Chart/Table不回退DSL。功能与视觉仍需真机验收。") }
+                item { Text("纯Compose适配，无DSL回退；Cards复用20类原样例。控件能力与视觉仍需真机验收。") }
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Button(onClick = { advance() }) { Text("单步") }
                         Button(onClick = { playing = !playing; if (playing) autoplay() }) { Text(if (playing) "停止" else "自动") }
-                        Button(onClick = { controllers.first().reset(); controllers.first().applyMessage(A2UIComposeDemoFixtures.create(route)) }) { Text("重建") }
+                        Button(onClick = { controllers.forEachIndexed { index, controller -> controller.reset(); load(controller, index) } }) { Text("重建") }
                     }
                 }
                 item {
@@ -108,9 +110,23 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         }
     }
 
+    private fun load(controller: A2UIComposeController, index: Int) {
+        if (route == "A2UIComposeCards" && index < SAMPLE_CARD_KIND_COUNT) {
+            val (create, update) = sampleCardEnvelopes(index, index)
+            (create + "\n" + update).chunked(97).forEach(controller::writeStream)
+            controller.finishStream()
+        } else controller.applyMessage(A2UIComposeDemoFixtures.create(route))
+    }
+
     private fun advance() {
         step++
-        controllers.forEach { it.applyMessage(A2UIComposeDemoFixtures.update(route, step)) }
+        controllers.forEachIndexed { index, controller ->
+            if (route == "A2UIComposeCards" && index < SAMPLE_CARD_KIND_COUNT) {
+                val snapshot = controller.runtime.snapshot()
+                if (snapshot != null) controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateDataModel", mapOf(
+                    "surfaceId" to snapshot.surfaceId, "path" to "/demoStep", "value" to step)))
+            } else controller.applyMessage(A2UIComposeDemoFixtures.update(route, step))
+        }
         val snapshot = controllers.first().runtime.snapshot()
         log("step=$step revision=${snapshot?.revision} changed=${snapshot?.changedNodeIds} nodes=${snapshot?.nodes?.size}")
     }

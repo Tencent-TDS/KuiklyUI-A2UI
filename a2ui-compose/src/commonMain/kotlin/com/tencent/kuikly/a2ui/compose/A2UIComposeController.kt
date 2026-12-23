@@ -24,6 +24,16 @@ class A2UIComposeController(
     internal val rootId = mutableStateOf<String?>(null)
     internal val themeRevision = mutableStateOf(0L)
     private var closed = false
+    private class ActivationObserver(
+        val owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle,
+        val componentId: String,
+        val callback: () -> Unit,
+    )
+    private val activationObservers = mutableListOf<ActivationObserver>()
+    var onStreamError: ((com.tencent.kuikly.a2ui.parser.A2UIParseError) -> Unit)? = null
+    private val stream = com.tencent.kuikly.a2ui.parser.A2UIEnvelopeStream(
+        onEnvelope = { applyMessage(it) }, onError = { onStreamError?.invoke(it) },
+    )
 
     init { runtime.onSnapshotChanged = ::publish }
 
@@ -38,17 +48,50 @@ class A2UIComposeController(
             themeRevision.value = snapshot?.themeRevision ?: 0L
         }
         nodes.keys.retainAll(snapshot?.nodes.orEmpty().keys)
+        activationObservers.removeAll { snapshot?.nodes?.get(it.owner.id)?.handle !== it.owner }
     }
 
     internal fun state(id: String): MutableState<A2UISemanticNode?>? = nodes[id]
+
+    internal fun observeActivation(
+        owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle,
+        componentId: String,
+        callback: () -> Unit,
+    ): () -> Unit {
+        if (closed || runtime.snapshot()?.nodes?.get(owner.id)?.handle !== owner) return {}
+        val observer = ActivationObserver(owner, componentId, callback)
+        activationObservers.add(observer)
+        return { activationObservers.remove(observer); Unit }
+    }
+
+    internal fun dispatchAction(handle: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle): String? {
+        if (closed) return null
+        val current = runtime.snapshot()?.nodes?.get(handle.id) ?: return null
+        if (current.handle !== handle || !activationEnabled(current)) return null
+        activationObservers.toList().forEach { observer ->
+            val owner = runtime.snapshot()?.nodes?.get(observer.owner.id)
+            if (observer in activationObservers && owner != null && owner.handle === observer.owner && activationEnabled(owner) &&
+                owner.scopePath == current.scopePath && observer.componentId == current.componentId) observer.callback()
+        }
+        return runtime.dispatchAction(handle)
+    }
+
+    private fun activationEnabled(node: A2UISemanticNode): Boolean =
+        com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.enabled(node.properties, node.validation.valid) &&
+            node.properties["touchEnable"] != false && (node.properties["touchEnable"] as? Number)?.toDouble() != 0.0
     fun applyMessage(message: Map<String, Any?>): A2UISemanticSnapshot? {
         check(!closed) { "Controller is closed" }
         return runtime.applyMessage(message)
     }
-    fun reset() { check(!closed); runtime.reset() }
+    fun writeStream(chunk: String) { check(!closed); stream.feed(chunk) }
+    fun finishStream() { check(!closed); stream.finish() }
+    fun reset() { check(!closed); activationObservers.clear(); stream.reset(); runtime.reset() }
     fun close() {
         if (closed) return
+        activationObservers.clear()
+        stream.close()
         runtime.close()
+        onStreamError = null
         closed = true
     }
 }

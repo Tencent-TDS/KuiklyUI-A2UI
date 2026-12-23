@@ -295,6 +295,16 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增 3 项回归：多 wire 命令被完整拒绝、无效属性路径后旧writer/绑定继续有效、create主题拒绝但宿主主题正常。runtime/旧action/property及Compose6项单测通过，日志 `.codebuddy/a2ui-command-recovery.log`。
 - 最终共享 SDK 520 项，519通过，唯一既有 golden 失败与全部实际快照同首批逐字一致；日志 `.codebuddy/a2ui-compose-final-full.log`。项目守卫10项通过，未改golden或协议断言。
 
+### 2026-12-23：阶段 4 组件、流与同源示例增量
+
+- 新增渲染无关 `A2UIEnvelopeStream`，有限缓冲、任意分块、转义和截断报错；controller 的 `finishStream()` 只结束输入段，保留绑定和实例，reset/close 分别清理解析及生命周期。共享流 3 项、controller 流回归通过。
+- Row/Column 支持作用域 weight、对齐/分布、gap；List 支持有界横/纵 lazy 与无界非滚动退化；样式增加 margin、zIndex、线性渐变及文本对齐/截断。未声称所有共享 styles 已映射。
+- Chart 提取公共中立 DTO、唯一数据/options/animation parser；旧 KuiklyChart 类型适配委托该模型，Compose 不通过 api 暴露 KuiklyChart。新增独立几何场景/命中算法与纯 Canvas，支持 pie/doughnut/line/area/bar/scatter/radar、主题、legend、动画及 action。几何仍是 Compose 适配使用，旧 KuiklyChart 内部布局不被替换，不能宣称两后端像素/曲线一致。共享模型 5 项、几何 22 项通过。
+- 标准集增加 Icon、ChoicePicker、DateTimeInput、Tabs、Modal；选择切换和日期归一化/范围校验委托共享规则，旧 interaction/DateTimeInput 同步接线。Modal 使用真实 Compose Dialog，controller 局部激活观察按 handle/作用域/组件 ID 隔离，支持内/外 trigger、无 wire action、unsubscribe/reset/删除和禁用/校验。
+- 能力限制：Video/AudioPlayer 无发布版纯 Compose player API，不注册、不回退；Icon.svgPath 无 SVG parser，只显示明确不支持诊断，不视为实现；DateTimeInput 是 ISO 输入/提交，不是原生 picker。完整字体/Markdown/样式/焦点及平台视觉仍待验收。
+- Cards 接通原 20 类同源 `sampleCardEnvelopes`，另加入表格及七类 Chart 绑定/增量示例。Compose 共 19 项（含阶段 5 兼容 3 项）、demo 全部 8 项（Compose fixture 5 项）通过；日志 `.codebuddy/a2ui-phase4-components-final.log`。Android/iOS simulator arm64 编译、旧 Android renderer、KuiklyPage/native-only APK 构建通过，平台/宿主日志见 `.codebuddy/a2ui-phase4-platforms.log`、`.codebuddy/a2ui-phase5-host-builds.log`。
+- 最终共享 SDK 550 项，549 通过，仅既有 golden 失败，failure message 和 system-out/system-err 同首批报告逐字一致；未改基线，日志 `.codebuddy/a2ui-phase456-full-final.log`。架构守卫 10 项通过。阶段 4 已实现上述增量，不标记完整 UI/媒体矩阵验收通过。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

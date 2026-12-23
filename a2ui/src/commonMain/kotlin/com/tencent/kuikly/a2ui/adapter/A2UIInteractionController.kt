@@ -153,12 +153,7 @@ internal class A2UIInteractionController(
         val selection = if (bindingPath == null) {
             if (local?.first == initial) local.second else initial
         } else (model.read(effectivePath) as? List<*>)?.filterIsInstance<String>().orEmpty()
-        val updated = when (variant) {
-            "mutuallyExclusive" -> if (selectedValue in selection) emptyList() else listOf(selectedValue)
-            "multipleSelection" -> if (selectedValue in selection) selection.filter { it != selectedValue }
-                else selection + selectedValue
-            else -> listOf(selectedValue)
-        }
+        val updated = com.tencent.kuikly.a2ui.components.A2UIChoiceValues.selection(selection, selectedValue, variant)
         if (bindingPath == null) projection.choicePickerLocalSelections[componentId] = initial to updated
         else projection.choicePickerLocalSelections.remove(componentId)
         val change = model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)
