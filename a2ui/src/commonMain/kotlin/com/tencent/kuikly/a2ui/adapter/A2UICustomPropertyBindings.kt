@@ -2,67 +2,23 @@ package com.tencent.kuikly.a2ui.adapter
 
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 
-internal data class A2UICustomPropertyBindingSpec(val path: String, val type: String)
-
-internal data class A2UICustomPropertyBinding(
-    val instanceId: String,
-    val path: String,
-    val type: String,
-    val token: String,
-)
+internal typealias A2UICustomPropertyBindingSpec = com.tencent.kuikly.a2ui.runtime.A2UIPropertyBindingSpec
+internal typealias A2UICustomPropertyBinding = com.tencent.kuikly.a2ui.runtime.A2UIPropertyBinding
 
 data class A2UICustomPropertyUpdate(val path: String, val messages: List<A2UIMessage>)
 
 internal class A2UICustomPropertyBindings {
-    private val bindings = mutableMapOf<Int, Map<String, A2UICustomPropertyBinding>>()
+    private val bindings = com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings<Int>()
 
-    fun replace(tag: Int, instanceId: String, specs: Map<String, A2UICustomPropertyBindingSpec>) {
-        val previous = bindings[tag].orEmpty()
-        val next = specs.mapValues { (property, spec) ->
-            previous[property]?.takeIf {
-                it.instanceId == instanceId && it.path == spec.path && it.type == spec.type
-            } ?: A2UICustomPropertyBinding(instanceId, spec.path, spec.type, "${nextToken++}")
-        }
-        if (next.isEmpty()) bindings.remove(tag) else bindings[tag] = next
-    }
-
-    fun tokens(tag: Int): Map<String, String> = bindings[tag].orEmpty().mapValues { it.value.token }
-
-    fun resolve(tag: Int, property: String, token: String, value: Any?): A2UICustomPropertyBinding? =
-        bindings[tag]?.get(property)?.takeIf { it.token == token && accepts(it.type, value) }
-
-    fun renew(tag: Int): Map<String, String> {
-        bindings[tag]?.let { current ->
-            bindings[tag] = current.mapValues { (_, binding) -> binding.copy(token = "${nextToken++}") }
-        }
-        return tokens(tag)
-    }
-
-    fun release(tag: Int) { bindings.remove(tag) }
-    fun reset() { bindings.clear() }
+    fun replace(tag: Int, instanceId: String, specs: Map<String, A2UICustomPropertyBindingSpec>) = bindings.replace(tag, instanceId, specs)
+    fun tokens(tag: Int): Map<String, String> = bindings.tokens(tag)
+    fun resolve(tag: Int, property: String, token: String, value: Any?): A2UICustomPropertyBinding? = bindings.resolve(tag, property, token, value)
+    fun renew(tag: Int): Map<String, String> = bindings.renew(tag)
+    fun release(tag: Int) = bindings.release(tag)
+    fun reset() = bindings.reset()
 
     companion object {
-        private var nextToken = 1L
-        val types = setOf("string", "number", "boolean", "stringList", "json")
-
-        fun accepts(type: String, value: Any?): Boolean {
-            if (value == null) return type in types
-            return when (type) {
-                "string" -> value is String
-                "number" -> value is Number && value.toDouble().isFinite()
-                "boolean" -> value is Boolean
-                "stringList" -> value is List<*> && value.all { it is String }
-                "json" -> isJson(value)
-                else -> false
-            }
-        }
-
-        private fun isJson(value: Any?): Boolean = when (value) {
-            null, is String, is Boolean -> true
-            is Number -> value.toDouble().isFinite()
-            is List<*> -> value.all(::isJson)
-            is Map<*, *> -> value.all { (key, item) -> key is String && isJson(item) }
-            else -> false
-        }
+        val types = com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings.types
+        fun accepts(type: String, value: Any?): Boolean = com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings.accepts(type, value)
     }
 }

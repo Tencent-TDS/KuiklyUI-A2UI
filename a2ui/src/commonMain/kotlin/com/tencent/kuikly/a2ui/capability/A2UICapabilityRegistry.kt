@@ -14,6 +14,7 @@ class A2UICapabilityRegistry {
     private data class Names(val components: Set<String>, val functions: Set<String>)
 
     private var rendererComponents: Map<String, Set<String>>? = null
+    internal val isRendererScoped: Boolean get() = rendererComponents != null
     private val catalogs = linkedMapOf<String, Names>()
     private val functionDescriptors = linkedMapOf<Pair<String, String>, A2UICustomFunctionDescriptor>()
 

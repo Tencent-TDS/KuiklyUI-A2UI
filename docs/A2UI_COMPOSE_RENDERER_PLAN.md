@@ -175,7 +175,7 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 
 - [x] 提取无 renderer 依赖的组件图构建器与纯测试；旧 Projection 保留薄适配。
 - [x] 提取模板实例/作用域和后端实现查询（身份/路径/输入/复用规则已共用；tag、generation 与物化所有权继续由旧后端管理）。
-- [ ] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC。
+- [x] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC（v1.0 初版语义闭环；逐命令事务、全量布局/平台语义与最终旧 Adapter 收敛仍需继续验证）。
 - [ ] 旧 Adapter 委托共享逻辑，DSL/native 关键回归通过。
 
 ### 阶段 3：Compose backend
@@ -228,9 +228,22 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增共享模板/Pointer/能力委托守卫，项目边界守卫现为 8 项通过；外部 Adapter 守卫 8 项通过；无新增 IDE 错误，diff 空白检查通过。
 - 未增加 Gradle 模块/依赖，未改变平台入口或宿主所有权，未实施完整 runtime 门面、Compose renderer 或 demo。
 
+### 2026-12-23：第三批实施（语义运行时初版闭环）
+
+- 新增公开 `A2UISemanticRuntime`、`A2UISemanticSnapshot`、`A2UISemanticNode` 与不透明 handle。运行时强制 `forRenderer` 能力，直接组合现有 Decoder/SurfaceModel/ValueEngine/ReactiveEngine/RpcAdapter，语义输出不含 View/Compose 类型或 KR/Flex 命令。
+- 新增 `A2UISemanticTree`：从共享图输出普通/模板子树，复用 index-based 身份与作用域；缺失模板定义暂不展开；生成 ID 冲突明确拒绝；Tabs/Modal 保留 wire 引用，不提前展开辅助 View。item 和输入深拷贝防止原位数据写入掩盖身份变化。
+- 新增语义属性层，递归绑定/表达式、可访问性、checks 求值；action 保持原描述，交互时重新求当前数据和实例作用域。普通节点 props 更新保持 handle，模板 wire 改变按既有索引语义续代；binding 编辑保留身份。
+- 支持 create/updateComponents/updateDataModel/delete/reset/close、主题 patch/clear、数据回写、action、函数动作和双向 RPC。数据/snapshot 深拷贝；一次实际发布计算完整 changed/removed 集合；writer 类型/path/token 与跨实例 handle 严格验证，并拒绝同值自回写。
+- 提取 `A2UIActionDispatcher` 和泛型 `A2UIPropertyWriterBindings`，旧 InteractionController/CustomPropertyBindings 委托同一封包、token、类型与 JSON 等值规则，保持旧时钟调用时序。Decoder 的业务组件校验增加可注入判定，默认兼容旧注册表，新入口使用独立 capability。
+- 异步 agent 结果先经 dispatch 返回宿主上下文，再更新共享求值器；surface 生命周期代次拒绝同名重建后的旧完成回调。主题监听随 close 清理；runtime 不自行创建线程/Scene/Pager，调用方必须提供合法串行调度入口，默认直接执行仅适合已经在同一上下文的调用。
+- 新增 23 项 `A2UISemanticRuntimeTest`：真实协议/props/增量、数据/图失败、输入深拷贝、模板/嵌套/索引空洞、实例续代与回写、校验/动作实时值、theme/lifecycle、函数权限/RPC/异步、原子发布、输入变化、多 slot 引用、身份冲突和禁止 legacy capability。新增项目守卫，现为 9 项通过；外部 Adapter 守卫 8 项通过。
+- 全量测试 514 项，513 通过，仅剩原 golden 失败；第三批先前最终报告与首批 golden 错误及全部实际快照逐字一致，未修改基线。最终日志 `.codebuddy/a2ui-semantic-runtime-regression.log`。指定 runtime/旧 action/property/template/catalog/architecture/replay 回归、Android native renderer 与 JS 编译通过，日志 `.codebuddy/a2ui-semantic-runtime-final.log`；最终 tiny 隔离前置条件改动通过后续全量 Android 测试。
+- 已知边界：当前发布的是 v1.0 初版语义闭环，不宣称 v0.8/v0.9 legacy 实例/布局语义一致；未完整收敛旧 Adapter 的模型事务、properties/validation 与模板物化状态到新门面。失败恢复和函数外部副作用不是全 envelope 回滚，需要继续做逐命令失败策略与数据依赖压力验收。UI 层的 Tabs/Modal 状态、布局/滚动、平台能力、create 内主题字段、可访问性细节和所有 catalog 属性映射尚待后端实现/验收。
+- 未新增 `:a2ui-compose`、完整 demo 或改动平台入口/Gradle 依赖，未进行真机并存。新门面是下一步 Compose 接入基础，不代替最终三入口一致性验收。
+
 ### 后续入口
 
-1. 继续阶段 2：提供无 UI 类型的 runtime/snapshot API，统一求值/action/writer/函数/RPC/主题；结合共享图、模板与显式 renderer 能力处理语义节点，不能直接把旧 KR/Flex 消息包装成快照。
+1. 收尾阶段 2：继续旧 Adapter 与新门面的共享事务/校验收敛，验证真实 fixtures、完整主题和错误策略；不能仅因公开类已存在就宣称所有旧路径已切到同一 runtime。语义 API 稳定后建立 Compose renderer 最小闭环。
 2. 单独追踪并修复已有 golden 归档/真实行为问题和 Applier 架构守卫偏差，不以更新基线或弱化断言消除失败；完整验收前必须关闭。
 3. 在共享语义边界稳定后进入阶段 3 新模块，再按阶段 4 补齐 8 类 demo 和阶段 5 三入口并存回归。
 

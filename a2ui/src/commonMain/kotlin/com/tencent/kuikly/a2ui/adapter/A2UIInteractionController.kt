@@ -90,31 +90,8 @@ internal class A2UIInteractionController(
         } else null
         val context = A2UIEvaluationContext(model.data, item, registration.templateIndex, model.catalogId,
             caller = "renderer", userActivated = true, surfaceId = model.surfaceId)
-        val functionCall = action["functionCall"] as? Map<*, *>
-        if (action.containsKey("functionCall")) {
-            if (functionCall == null) return null
-            val resolvedCall = values.prepareFunctionAction(functionCall, context) ?: return null
-            return A2UIJsonValue.serializeToJson(linkedMapOf("functionCall" to resolvedCall))
-        }
-        val event = action["event"] as? Map<*, *> ?: action
-        val name = event["name"] as? String ?: return null
-        val resolvedContext = if (event.containsKey("context")) {
-            values.dispatchActionValue(event["context"], context) as? Map<*, *> ?: return null
-        } else emptyMap<String, Any?>()
-        val userMessage = if (event.containsKey("userMessage")) {
-            values.dispatchActionValue(event["userMessage"], context) as? String ?: return null
-        } else null
-        val payload = linkedMapOf<String, Any?>(
-            "name" to name,
-            "surfaceId" to model.surfaceId,
-            "sourceComponentId" to registration.componentId,
-            "timestamp" to formatActionTimestamp(clock()),
-            "context" to resolvedContext,
-        )
-        if (userMessage != null) {
-            payload["userMessage"] = userMessage
-        }
-        return A2UIJsonValue.serializeToJson(linkedMapOf("version" to "1.0", "action" to payload))
+        val prepared = A2UIActionDispatcher(values).prepare(action, registration.componentId, context, clock) ?: return null
+        return A2UIJsonValue.serializeToJson(prepared)
     }
 
     fun getActionTags(): Set<Int> = state.actionTags()
@@ -128,12 +105,8 @@ internal class A2UIInteractionController(
         return commit(projection.reconcileChildLists(model.surfaceId, emptyList()) + projection.refreshBindingValue(change))
     }
 
-    private fun sameJsonValue(previous: Any?, next: Any?): Boolean = when {
-        previous is Number && next is Number -> previous.toDouble() == next.toDouble()
-        previous is List<*> && next is List<*> -> previous.size == next.size && previous.indices.all { sameJsonValue(previous[it], next[it]) }
-        previous is Map<*, *> && next is Map<*, *> -> previous.keys == next.keys && previous.keys.all { sameJsonValue(previous[it], next[it]) }
-        else -> previous == next
-    }
+    private fun sameJsonValue(previous: Any?, next: Any?): Boolean =
+        com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings.sameJsonValue(previous, next)
 
     fun getCustomPropertyBindingTokens(tag: Int): Map<String, String> =
         if (model.surfaceId.isNotEmpty() && projection.materialization.contains(tag) && tag in projection.idToTag.values)

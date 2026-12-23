@@ -64,7 +64,11 @@ test('共享组件图与后端无关，旧 Projection 只接线不重复构图',
   assert.ok(files.length > 0);
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');
-    assert.doesNotMatch(text, /^\s*import\s+com\.tencent\.kuikly\.(?:core|compose)\b|^\s*import\s+com\.tencent\.kuikly\.a2ui\.(?:adapter|dsl|bridge|views)\b/gm, path.relative(root, file));
+    assert.doesNotMatch(text, /^\s*import\s+com\.tencent\.kuikly\.(?:core|compose)\b|^\s*import\s+com\.tencent\.kuikly\.a2ui\.(?:dsl|bridge|views)\b/gm, path.relative(root, file));
+    const semanticDependencies = new Set(['A2UIActionDispatcher', 'A2UICommandKind', 'A2UIDataChange', 'A2UIEvaluationContext', 'A2UIJsonValue', 'A2UIProtocolDecoder', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UISurfaceModel', 'A2UIUpdateOrigin', 'A2UIValueEngine']);
+    for (const [, symbol] of text.matchAll(/^\s*import\s+com\.tencent\.kuikly\.a2ui\.adapter\.([^\s;]+)/gm)) {
+      assert.ok(semanticDependencies.has(symbol), `Non-semantic adapter dependency: ${symbol}`);
+    }
     assert.doesNotMatch(text, /\b(?:A2UIComponentProjection|A2UIProtocolAdapter|A2UIExtensionRegistry|A2UICustomViewRegistry|DeclarativeBaseView|ComposeScene|idToTag|parentTag)\b/, path.relative(root, file));
   }
   const graph = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UIComponentGraph.kt');
@@ -88,6 +92,25 @@ test('模板身份/Pointer 使用共享规则，能力门面不直接查询 DSL/
   assert.match(capabilities, /fun forRenderer\(components: Map<String, Set<String>>\)/);
   const projection = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentProjection.kt');
   assert.match(projection, /catalogs\.hasComponentImplementation\(catalogId, componentType\)/);
+});
+
+test('语义运行时真实组装共享能力，旧动作和 writer 委托同一算法', () => {
+  const runtime = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticRuntime.kt');
+  for (const component of ['A2UISurfaceModel', 'A2UIProtocolDecoder', 'A2UIValueEngine', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UISemanticTree', 'A2UIPropertyWriterBindings']) {
+    assert.ok(runtime.includes(`${component}(`) || runtime.includes(`${component}<`), component);
+  }
+  assert.match(runtime, /fun applyMessage\(message: Map<String, Any\?>\)/);
+  assert.match(runtime, /A2UIComponentGraphBuilder\.build\(/);
+  assert.match(runtime, /reactive\.impact\(it\)/);
+  assert.match(runtime, /generation == lifecycleGeneration/);
+  const controller = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIInteractionController.kt');
+  assert.match(controller, /A2UIActionDispatcher\(values\)\.prepare\(/);
+  assert.doesNotMatch(controller, /formatActionTimestamp\(/);
+  const bindings = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UICustomPropertyBindings.kt');
+  assert.match(bindings, /A2UIPropertyWriterBindings<Int>/);
+  assert.doesNotMatch(bindings, /nextToken|private fun isJson/);
+  const snapshot = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticSnapshot.kt');
+  assert.doesNotMatch(snapshot, /A2UIMessage|DeclarativeBaseView|Modifier|@Composable|parentTag|viewName/);
 });
 
 test('iOS native entry 的既有 selector 契约保留', () => {
