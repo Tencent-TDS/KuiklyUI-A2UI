@@ -288,6 +288,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 多卡页加入绑定表格和自动行更新。新增 controller 模型/列宽/增量测试，Compose 6 项单测、demo 3 项测试与 Android/iOS 编译通过，旧 Android renderer 编译通过，日志 `.codebuddy/a2ui-compose-table.log`。项目守卫 10 项通过。
 - 非完整表格视觉验收：横向超宽、双向滚动手势、动态列宽/离屏状态、点击与旧实现截图仍需真机验证。Chart 尚未实现。createSurface.theme 明确被现有 decoder 拒绝，继续使用宿主主题 API，不擅自变更协议。
 
+### 2026-12-23：失败恢复一致性步骤
+
+- 核验当前 decoder 实际只接受 v1.0 单命令 envelope，并明确拒绝 createSurface.theme。没有为实现/测试引入 legacy 多命令或 wire theme 新能力。
+- runtime 恢复除模型/图外也恢复 current、instances、ReactiveEngine 和 revision；失败 create 使旧生命周期失效并取消异步/RPC。候选依赖校验和 writer 提交规则继续保护有效 token，外部函数副作用仍不宣称可回滚。
+- 新增 3 项回归：多 wire 命令被完整拒绝、无效属性路径后旧writer/绑定继续有效、create主题拒绝但宿主主题正常。runtime/旧action/property及Compose6项单测通过，日志 `.codebuddy/a2ui-command-recovery.log`。
+- 最终共享 SDK 520 项，519通过，唯一既有 golden 失败与全部实际快照同首批逐字一致；日志 `.codebuddy/a2ui-compose-final-full.log`。项目守卫10项通过，未改golden或协议断言。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

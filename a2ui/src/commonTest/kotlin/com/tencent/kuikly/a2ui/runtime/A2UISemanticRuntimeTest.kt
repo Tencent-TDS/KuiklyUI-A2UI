@@ -96,6 +96,52 @@ class A2UISemanticRuntimeTest {
         } finally { runtime.close() }
     }
 
+    @Test fun multipleWireCommandsAreRejectedWithoutPublishingPartialState() {
+        val runtime = runtime()
+        try {
+            val first = create(runtime, listOf(node("root", "Text", "text" to mapOf("@path" to "/name"))), mapOf("name" to "old"))
+            val errors = mutableListOf<Map<String, Any?>>()
+            runtime.onProtocolError = { errors.add(it) }
+            var publications = 0
+            runtime.onSnapshotChanged = { publications++ }
+            val next = runtime.applyMessage(mapOf("version" to "1.0",
+                "updateComponents" to mapOf("surfaceId" to "card", "components" to listOf(node("root", "Text", "text" to "not committed"))),
+                "updateDataModel" to mapOf("surfaceId" to "card", "value" to "bad root")))!!
+            assertSame(first, next)
+            assertEquals("old", next.nodes.getValue("root").properties["text"])
+            assertEquals(1, errors.size)
+            assertEquals(0, publications)
+            val after = runtime.updateDataModelValue("/name", "new")!!
+            assertEquals("new", after.nodes.getValue("root").properties["text"])
+            assertEquals("new", after.dataModel["name"])
+        } finally { runtime.close() }
+    }
+
+    @Test fun failedPropertyEvaluationDoesNotReplaceWriterOrDependencyGraph() {
+        val runtime = runtime(writable = { _, _ -> mapOf("value" to "string") })
+        try {
+            val first = create(runtime, listOf(node("root", "TextField", "value" to mapOf("@path" to "/name"))), mapOf("name" to "old"))
+            val node = first.nodes.getValue("root")
+            assertSame(first, runtime.applyMessage(message("updateComponents", mapOf("surfaceId" to "card", "components" to listOf(
+                node("root", "TextField", "value" to mapOf("@path" to "/bad~2")))))))
+            val edited = runtime.updateProperty(node.handle, "value", "new", node.writableTokens.getValue("value"))!!
+            assertEquals("new", edited.nodes.getValue("root").properties["value"])
+            assertSame(node.handle, edited.nodes.getValue("root").handle)
+        } finally { runtime.close() }
+    }
+
+    @Test fun createThemeRemainsUnsupportedAndHostThemeStillWorks() {
+        val runtime = runtime()
+        try {
+            assertNull(runtime.applyMessage(message("createSurface", mapOf("surfaceId" to "card", "catalogId" to OFFICIAL_BASIC_CATALOG_ID,
+                "theme" to mapOf("shape" to mapOf("card_padding" to 24)), "components" to listOf(node("root"))))))
+            assertEquals("", runtime.surfaceId)
+            create(runtime, listOf(node("root")))
+            runtime.setTheme("{\"shape\":{\"card_padding\":24}}")
+            assertEquals(24f, runtime.theme.shape("card_padding"))
+        } finally { runtime.close() }
+    }
+
     @Test fun rejectedCreateLeavesRuntimeAvailableForValidCreate() {
         val runtime = runtime()
         try {

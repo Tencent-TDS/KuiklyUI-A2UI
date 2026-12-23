@@ -303,27 +303,13 @@ class A2UISemanticRuntime(
         check(!closed) { "Runtime is closed" }
         check(!busy) { "Runtime operations must not be reentrant" }
         val before = current
-        val oldGraph = graph
-        val oldMetadata = metadata
-        val oldData = copySemanticMap(model.data)
-        val oldId = surfaceId
-        val oldCatalog = model.catalogId
-        val oldSend = model.sendDataModel
         busy = true
         try {
-            block()
+            recover(block)
             while (pendingRefresh && surfaceId.isNotEmpty()) {
                 pendingRefresh = false
-                rebuild(A2UIDataChange(emptySet(), A2UIUpdateOrigin.FUNCTION))
+                recover { rebuild(A2UIDataChange(emptySet(), A2UIUpdateOrigin.FUNCTION)) }
             }
-        } catch (error: IllegalArgumentException) {
-            graph = oldGraph
-            metadata = oldMetadata
-            model.surfaceId = oldId
-            model.catalogId = oldCatalog
-            model.sendDataModel = oldSend
-            model.replaceData(oldData, A2UIUpdateOrigin.WIRE)
-            report("VALIDATION_FAILED", error.message ?: "Invalid A2UI message")
         } finally { busy = false }
         if (current !== before) {
             current = current?.let { snapshot -> snapshot.copy(
@@ -333,6 +319,40 @@ class A2UISemanticRuntime(
             onSnapshotChanged?.invoke(current)
         }
         return current
+    }
+
+    private fun recover(block: () -> Unit) {
+        val oldGraph = graph
+        val oldMetadata = metadata
+        val oldData = copySemanticMap(model.data)
+        val oldId = surfaceId
+        val oldCatalog = model.catalogId
+        val oldSend = model.sendDataModel
+        val oldCurrent = current
+        val oldInstances = instances
+        val oldReactive = reactive
+        val oldRevision = revision
+        try {
+            block()
+        } catch (error: IllegalArgumentException) {
+            if (oldId.isEmpty() && surfaceId.isNotEmpty()) {
+                lifecycleGeneration++
+                rpc.markSurfaceClosed(surfaceId)
+                values.clearAsyncValues()
+            }
+            graph = oldGraph
+            metadata = oldMetadata
+            model.surfaceId = oldId
+            model.catalogId = oldCatalog
+            model.sendDataModel = oldSend
+            model.replaceData(oldData, A2UIUpdateOrigin.WIRE)
+            current = oldCurrent
+            instances = oldInstances
+            reactive = oldReactive
+            revision = oldRevision
+            pendingRefresh = false
+            report("VALIDATION_FAILED", error.message ?: "Invalid A2UI message")
+        }
     }
 
     private fun report(code: String, message: String) {
