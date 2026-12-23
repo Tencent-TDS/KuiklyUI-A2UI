@@ -1,0 +1,101 @@
+# Kuikly Compose A2UI 接入与发布指南
+
+## 接入选择
+
+| 页面 | 依赖 | 接入入口 |
+| --- | --- | --- |
+| Kuikly Compose | `a2ui-compose`，传递依赖 `a2ui` 与 Kuikly Compose | `A2UIComposeController` + `A2UIComposeSurface` |
+| Kuikly DSL | `a2ui` | 现有 `A2UISurfaceDSLView` / `A2UISurface` |
+| Android/iOS/Harmony native | 现有 A2UI 运行时与平台 renderer | 现有平台 `A2UISurfaceView` |
+
+三入口共用协议与组件规格，Compose 和 Kuikly View 分别布局。DSL/native 不强制依赖 Compose，不把旧 Surface 包装为新 renderer。Chart/Table 共用模型和算法不意味着共用旧 View 子树。
+
+## 版本和平台
+
+- 模块版本统一由 `A2uiVersion` 计算；group/repository 统一由 `kuikly.maven.channel` 选择。
+- 已验证的 Kuikly Compose artifact 为 `2.30.0-2.1.21`。不要根据本地其它 Kuikly checkout 推导 artifact API。
+- `a2ui-compose` 提供 Android、iOS arm64/x64/simulator arm64 和 OHOS 构建配置。OHOS 配置存在不代表其特殊 Kotlin/compiler 已验证。
+- 本模块不提供 Web Compose 后端；Web 继续沿用已有接入。
+- 新 artifact 未远程发布前，使用源码模式或经验证的工作区临时 Maven artifact，不能假定公共仓库已存在相同坐标。
+
+## 页面接入
+
+1. 页面继续继承现有 `ComposeContainer`，只调用已有 `setContent`。
+2. 创建稳定 `A2UIComposeRegistry`。`standardComponents()` 注册目前支持的标准组件，`tableComponent()` / `chartComponent()` 显式注册 Kuikly catalog 的 Table/Chart；未注册组件会协议错误，不静默回退到 DSL。
+3. 创建 `A2UIComposeController(registry, clock, dispatch)`。`clock` 返回毫秒时间戳；`dispatch` 必须切回这个 Pager 的合法 Kuikly context，不能简单等同 `Dispatchers.Main`。
+4. 在当前 Composition 中调用 `A2UIComposeSurface(controller, modifier)`。根节点约束由页面提供。
+5. 使用 `applyMessage()` 输入解析后的对象，或使用 `writeStream()` 输入任意分块的 JSON 对象流，然后 `finishStream()`。
+6. 设置 `runtime.emitWireMessage`、`runtime.onProtocolError` 和 `controller.onStreamError`。前者输出 action/RPC/error，业务传输层负责鉴权、路由和网络；SDK 不创建网络连接。
+7. 宿主拥有 controller 时，在 `pageWillDestroy` 取消自己的 timer/网络，再 `close()`。`rememberA2UIComposeController()` 由 Composition 拥有，不适合需要跨 Lazy item 离屏保留整个 surface 的场景。
+
+示例实现见 `demo/.../A2UIComposeDemoPages.kt`，使用公开 Core `setTimeout(pagerId, ...)` 调度返回和 `clearTimeout()` 清理，而非创建独立 Scene。
+
+## 流和生命周期
+
+- wire 输入是连续 JSON 对象，每个 envelope 恰好一个 v1.0 命令。不要把多个命令塞进同一个对象，或传 internal `A2UIMessage`。
+- `finishStream()` 结束当前输入段、报告截断并清空解析缓冲，但保留 runtime 的图、绑定、handle 和动作。后续还能接收更新。
+- `reset()` 删除当前 surface 并重置流；旧 handle/writer 失效。`close()` 终止 controller，不可继续输入。
+- 每个 controller 拥有独立 runtime，wire surfaceId 相同不代表共用一个可变实例。传输层必须先路由到正确 controller。
+- 实例重建以 generation 拒绝迟到 RPC/表达式回调。异步完成仍要经 `dispatch` 回宿主。
+
+## 自定义组件与标准替换
+
+- `Builder.register(catalogId, component, writableProperties) { scope -> ... }` 注册业务 Composable；不返回 `DeclarativeBaseView`。
+- 标准组件替换必须使用 `override()`，不能依赖最后一次注册覆盖。
+- `scope.properties` 是求值结果；`scope.node` 包含原 componentId、实例 handle、checks、accessibility 和 children。
+- `scope.Children()` / `ChildAt()` / `Slot(originalComponentId)` 在当前 Composition 直接渲染 A2UI 子树。一个子树只能挂载一次。
+- `ChildAt(index, modifier)` 可以传父布局作用域的 weight/align；`childProperties(index)` 用来读取子节点布局契约，不直接改组件图。
+- `writeProperty(property, value)` 校验类型、路径、token 和实例存活；应用 props 不应作为用户事件写回。`dispatchAction()` 使用最新绑定值。
+- 可写属性需要注册类型（`string/number/boolean/stringList/json`），wire 值必须是精确 `@path` binding。
+- 同名标准组件替换不改 Prompt；新增业务语义仍需服务端 catalog。
+
+## 主题和状态
+
+- `LocalA2UITheme` 提供当前 resolver，业务 Local 不被替换。已有业务主题可在页面上层正常提供。
+- 使用 `runtime.setTheme(json)` / `clearTheme()`，不要下发 `createSurface.theme`，当前协议明确拒绝该字段。
+- 普通节点属性更新保留 handle；模板保持 index-based 语义，wire 数据替换可导致实例续代。不能承诺状态跟随业务 item.id 重排。
+- 输入回写、普通节点更新、离屏恢复、跨父移动、删除重建是不同状态策略。普通 `remember` 不保证跨后几种场景保留。
+- Table 使用共享列宽/行/主题模型；Compose 自己管理双向滚动。视觉、焦点、字体及滚动需与旧路径同设备对照。
+
+## 当前组件能力
+
+| 组件 | 能力与边界 |
+| --- | --- |
+| Text/Row/Column/Card/Button/Divider/Image/TextField/CheckBox/Slider/List | 纯 Compose 基础适配；文本、布局、绑定和有界横/纵列表。不是所有样式/输入法/字体/Markdown 的最终验收 |
+| Icon | 名称/URI；SVG path 无 parser，显示明确不支持诊断，不算 SVG 实现 |
+| ChoicePicker | 共享选择切换、单/多选、筛选与 chips，stringList 回写 |
+| DateTimeInput | 共享 ISO 日期/时间归一化、范围校验和提交，string 回写；不是原生日期弹层 |
+| Tabs/Modal | 按原 componentId 渲染 slot；Modal 用真实 Dialog、局部激活观察与作用域隔离，支持内/外 trigger，设备焦点/返回仍待验证 |
+| Table/Chart | 显式注册；Table 共享列/行/列宽，Chart 共享数据/options/animation模型，七类 Canvas；旧 KuiklyChart 内部几何未改写，不保证像素相等 |
+| Video/AudioPlayer | 发布版没有纯 Compose player API，未注册且无 DSL 回退 |
+
+## Demo 和迁移
+
+Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以下纯 Compose 路由：
+
+- `A2UIComposeComponents`：基础控件和布局。
+- `A2UIComposeCards`：原20类同源卡片、表格及七类 Chart。
+- `A2UIComposeBinding`：双向输入/选择/动作。
+- `A2UIComposeCustom`：标准 override、业务折叠容器及 slot。
+- `A2UIComposeList`：模板列表。
+- `A2UIComposeTheme`：主题、Local 和容器。
+- `A2UIComposeProtocol`：分块流、finish、错误、Mock RPC。
+- `A2UIComposeCoexistence`：同名 surface 的独立 controller 生命周期。
+
+先选择标准组件子集卡片，在同 fixture 和设备上比较动作/数据/截图，再逐页迁移。未实现组件不能用占位控件冒充协议支持。完整平台能力、媒体、动画和 UI 自动化以方案实施记录为准。
+
+## 源码、artifact 与发布
+
+- 同仓开发：`-Pkuikly.useSource=false -Pa2ui.useSource=true`，Kuikly 使用匹配的 Maven artifact，A2UI 使用项目模块。
+- artifact 消费：`-Pa2ui.useSource=false`，`A2uiDep.a2uiCompose(project)` 生成当前渠道/版本的坐标；必须先确保该 artifact 与传递 `a2ui` 已存在。
+- 如切换 Kuikly 源码，使用匹配 Kotlin/Compose compiler 的 checkout，保持版本检查；不要关闭兼容校验。
+- 本地发布优先 `publishToMavenLocal`。可使用 `-Dmaven.repo.local=<workspace>/.codebuddy/maven` 避免改动系统 Maven 仓库。发布脚本接受 `a2ui-compose`，`all` 包含三个 Maven 模块；只发布部分平台可选择 `publishAndroidPublicationToMavenLocal` / `publishIosSimulatorArm64PublicationToMavenLocal` 和根 publication。
+- Android 消费者启用 `android.useAndroidX=true` 和匹配 Kotlin 的 Compose compiler plugin。只需使用 Kuikly Compose UI，不必添加 Android Compose UI/Material renderer。
+- 统一渠道 `exclusiveContent` 不允许所选 A2UI group 从其它仓库兜底。工作区 artifact 验证应在独立消费工程中将该 group 显式限定到临时 Maven 路径，其它 Kuikly/Chart group 仍限定到渠道仓库；不要在生产脚本添加本地兜底。
+- 本轮已验证 open/2.1.21 的根、Android、iOS simulator arm64 本地产物，并从独立 Android 工程实际编译 `A2UIComposeSurface`/controller/registry 公共 API。internal/OHOS 实际产物及 iOS 最终 framework 链接仍需匹配工具链与渠道环境。
+- 远程发布必须配置正确 channel、凭据和签名策略；缺凭据明确失败。发布不等于 Git push，本次自动 commit 不授权 remote publish。
+- iOS 使用现有单一宿主 Kotlin framework，不额外链接重复的 A2UI Kotlin framework。平台 native ABI 不因新模块改名。
+
+## 验收边界
+
+单测、POM、编译和包产物是自动验收的一部分，不等同真机视觉/焦点/输入法/滚动帧耗时通过。方案中的 stage4/5/6以逐项证据记录；已知 golden 不通过时，不能声明全量 SDK 或正式发布验收完成。

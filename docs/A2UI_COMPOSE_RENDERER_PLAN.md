@@ -313,6 +313,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 增加 BothPages 导航/资源与共享 Chart/控件算法守卫，12 项通过，日志 `.codebuddy/a2ui-phase5-boundaries.log`。iOS selector 源码守卫不等同完整二进制 ABI 比对。
 - 当前 adb 无设备、emulator 无 AVD、iOS 无 booted simulator；未进行真实页面往返、输入法/焦点/滚动、截图/重组/帧耗时/内存性能对照。既有 golden 与外部 Applier 守卫偏差仍未关闭，不修改基线或测试隐藏失败。阶段 5 自动验证增量可用，完整并存验收保持未完成。
 
+### 2026-12-23：阶段 6 发布配置与接入文档增量
+
+- `publish_common.sh` 的独立模块白名单及 `all` 增加 `a2ui-compose`。保留既有 OHOS 入口中的 Android AAR（settings 和对应构建脚本实际存在），不擅自移除兼容行为。Python 发布脚本回归 18 项通过，含两渠道/两工具链 Compose 单独选择、参数与恢复机制；日志 `.codebuddy/a2ui-phase6-publish-tests.log`。
+- `MavenChannelTest` 将 Compose 根及 Android/iOS 模块纳入临时仓库 exact-group 隔离验证，覆盖源码依赖与两渠道坐标，41 项通过。唯一 `MavenConfig.getRepoUrl` 与远程缺凭据失败规则保持，不新增 Chart/Web/本地兜底地址。
+- open/2.1.21 的 Compose 根/Android/iOS simulator arm64 POM 生成成功；平台 POM 依赖同渠道 A2UI/Kuikly Compose，对应源码和 artifact 使用同一坐标。三个模块指定根/Android/iOS simulator 本地 publication 已实际发布到 `.codebuddy/maven-phase456`，未写系统 Maven 仓库，未远程发布；日志 `.codebuddy/a2ui-phase6-pom.log`、`.codebuddy/a2ui-phase6-local-all.log`。
+- 独立临时 Android 工程从根 artifact 消费，实际编译 `A2UIComposeSurface`、controller、standard/table/chart registry 并生成 AAR，通过。首次缺少 AndroidX 属性按真实错误修正，生产仓库隔离未变；日志 `.codebuddy/a2ui-phase6-artifact-consumer.log`。临时消费源码已清理，验证产物/日志保留。
+- 新增 `docs/A2UI_COMPOSE_INTEGRATION.md`：三入口选择、真实 Composition 接入、流与生命周期、主题、自定义/override/slot/writer、支持矩阵、demo、源码/artifact、发布前提及验收边界。iOS 继续单一宿主 Kotlin framework，没有新添重复 framework。
+- OHOS/internal 的实际特殊工具链/产物和远程仓库上传、iOS 完整 framework 链接、真机/灰度/业务逐页迁移未完成。IDE 外层工作区仍报告部分 Android/Kotlin test classpath 未导入（同文件 Gradle 编译/测试通过），没有为消除 IDE 诊断修改依赖规则。阶段 6 只关闭上述自动验证与文档增量，不标记正式发布/灰度验收通过。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

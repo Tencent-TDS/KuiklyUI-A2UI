@@ -32,6 +32,9 @@ class MavenChannelTest {
         MavenConfig.kuiklyGroup(project) to "core-android",
         MavenConfig.a2uiGroup(project) to "a2ui",
         MavenConfig.a2uiGroup(project) to "a2ui-iosarm64",
+        MavenConfig.a2uiGroup(project) to "a2ui-compose",
+        MavenConfig.a2uiGroup(project) to "a2ui-compose-android",
+        MavenConfig.a2uiGroup(project) to "a2ui-compose-iosarm64",
         MavenConfig.a2uiGroup(project) to "a2ui-render-android",
         "com.tencent.kuiklybase" to "KuiklyChart",
         "com.tencent.kuiklybase" to "KuiklyChart-iosarm64",
@@ -141,20 +144,24 @@ class MavenChannelTest {
         }
     }
 
-    @Test fun a2uiConsumersSwitchBothPublishedModules() {
-        val project = project("kuikly.maven.channel" to "internal", "a2ui.useSource" to "false")
-        assertEquals("com.tencent.kuikly-a2ui", MavenConfig.a2uiGroup(project))
-        assertEquals("com.tencent.kuikly", MavenConfig.kuiklyGroup(project))
-        assertTrue(A2uiDep.a2ui(project).toString().startsWith("com.tencent.kuikly-a2ui:a2ui:"))
-        assertTrue(A2uiDep.a2uiRenderAndroid(project).toString().startsWith("com.tencent.kuikly-a2ui:a2ui-render-android:"))
+    @Test fun a2uiConsumersSwitchAllPublishedModules() {
+        listOf("open" to "com.tencent.kuikly-a2ui-open", "internal" to "com.tencent.kuikly-a2ui").forEach { (channel, group) ->
+            val project = project("kuikly.maven.channel" to channel, "a2ui.useSource" to "false")
+            assertEquals(group, MavenConfig.a2uiGroup(project))
+            assertTrue(A2uiDep.a2ui(project).toString().startsWith("$group:a2ui:"))
+            assertTrue(A2uiDep.a2uiCompose(project).toString().startsWith("$group:a2ui-compose:"))
+            assertTrue(A2uiDep.a2uiRenderAndroid(project).toString().startsWith("$group:a2ui-render-android:"))
+        }
     }
 
     @Test fun sourceModeStillReturnsLocalProjects() {
         val project = project("kuikly.useSource" to "true", "a2ui.useSource" to "true")
         val core = ProjectBuilder.builder().withName("core").withParent(project).build()
         val a2ui = ProjectBuilder.builder().withName("a2ui").withParent(project).build()
+        val compose = ProjectBuilder.builder().withName("a2ui-compose").withParent(project).build()
         assertEquals(core, KuiklyDep.core(project))
         assertEquals(a2ui, A2uiDep.a2ui(project))
+        assertEquals(compose, A2uiDep.a2uiCompose(project))
     }
 
     @Test fun upstreamVersionFormattingPreservesSnapshotTail() {

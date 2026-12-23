@@ -45,7 +45,7 @@ bash publish/2.1.21_internal_publish.sh a2ui
 
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
-| `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
+| `$1` | `MODULE` | `all` | 模块名 `a2ui` / `a2ui-compose` / `a2ui-render-android`；`all` 时发布三者 |
 | `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
 脚本会在 Gradle 执行前后分别调用 `java publish/FileReplacer.java replace/restore publish/compatible/2.1.21.yaml`，用于按需做跨 Kotlin 版本的文件兼容性替换与还原（当前 2.1.21 配置为空占位，与 Kuikly 保持结构一致）。
@@ -78,7 +78,7 @@ KUIKLY_KOTLIN_VERSION=2.0.21-mini-009 bash publish/2.0_ohos_internal_publish.sh 
 
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
-| `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
+| `$1` | `MODULE` | `all` | 模块名 `a2ui` / `a2ui-compose` / `a2ui-render-android`；`all` 时发布三者 |
 | `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
 脚本会使用 `-c settings.2.0.ohos.gradle.kts` 切换到 HarmonyOS 构建变体，并通过 `KUIKLY_KOTLIN_VERSION=2.0.21-KBA-010` 环境变量驱动 Kotlin toolchain，最终产出带 `-ohos` 后缀的 Maven 坐标（例如 `com.tencent.kuikly-a2ui-open:a2ui:1.0.0-2.0.21-ohos`）。

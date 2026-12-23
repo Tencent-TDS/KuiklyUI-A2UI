@@ -15,8 +15,8 @@ case "$KUIKLY_MAVEN_CHANNEL" in
     *) echo "Invalid KUIKLY_MAVEN_CHANNEL: $KUIKLY_MAVEN_CHANNEL" >&2; exit 1 ;;
 esac
 case "$MODULE" in
-    all) set -- ":a2ui:$PUBLISH_TASK" ":a2ui-render-android:$PUBLISH_TASK" "$@" ;;
-    a2ui|a2ui-render-android) set -- ":$MODULE:$PUBLISH_TASK" "$@" ;;
+    all) set -- ":a2ui:$PUBLISH_TASK" ":a2ui-compose:$PUBLISH_TASK" ":a2ui-render-android:$PUBLISH_TASK" "$@" ;;
+    a2ui|a2ui-compose|a2ui-render-android) set -- ":$MODULE:$PUBLISH_TASK" "$@" ;;
     *) echo "Unknown publication module: $MODULE" >&2; exit 1 ;;
 esac
 
