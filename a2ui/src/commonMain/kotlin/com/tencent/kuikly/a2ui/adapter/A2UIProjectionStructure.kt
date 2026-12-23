@@ -43,25 +43,8 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcDispatcher
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
-
-internal fun componentChildReferences(definition: Map<String, Any?>): List<String> {
-    val references = mutableListOf<String>()
-    when (val children = definition["children"]) {
-        is List<*> -> references.addAll(children.filterIsInstance<String>())
-        is Map<*, *> -> (children["componentId"] as? String)?.let(references::add)
-    }
-    (definition["child"] as? String)?.let(references::add)
-    when (definition["component"]) {
-        "Tabs" -> (definition["tabs"] as? List<*>)?.forEach { tab ->
-            ((tab as? Map<*, *>)?.get("child") as? String)?.let(references::add)
-        }
-        "Modal" -> {
-            (definition["trigger"] as? String)?.let(references::add)
-            (definition["content"] as? String)?.let(references::add)
-        }
-    }
-    return references.distinct()
-}
+import com.tencent.kuikly.a2ui.runtime.A2UIComponentGraph
+import com.tencent.kuikly.a2ui.runtime.A2UIComponentGraphBuilder
 
 internal fun A2UIComponentProjection.isReachableFromRoot(componentId: String): Boolean {
     val seen = mutableSetOf<String>()
@@ -73,73 +56,19 @@ internal fun A2UIComponentProjection.isReachableFromRoot(componentId: String): B
     return false
 }
 
-internal data class A2UIComponentGraph(
-    val definitions: Map<String, Map<String, Any?>>,
-    val catalogIds: Map<String, String>,
-    val parents: Map<String, String>,
-    val childOrder: Map<String, Int>,
-    val reachableIds: Set<String>,
-)
-
 internal fun A2UIComponentProjection.buildComponentGraph(
     batch: List<*>,
     defaultCatalogId: String? = currentCatalogId,
     existingDefinitions: Map<String, Map<String, Any?>> = idToOriginalDef,
-): A2UIComponentGraph {
-    val definitions = existingDefinitions.toMutableMap()
-    for (raw in batch) {
-        @Suppress("UNCHECKED_CAST")
-        val definition = raw as? Map<String, Any?> ?: continue
-        val id = definition["id"] as? String ?: continue
-        definitions[id] = definition
-    }
-    val catalogIds = linkedMapOf<String, String>()
-    val references = linkedMapOf<String, List<String>>()
-    for ((id, definition) in definitions) {
+): A2UIComponentGraph = A2UIComponentGraphBuilder.build(
+    batch = batch,
+    existingDefinitions = existingDefinitions,
+    resolveCatalog = { definition ->
         val explicit = if (strictV10) definition["@catalogId"] as? String else readMixinKey(definition, "catalogId")
-        val selected = catalogs.resolve(explicit, defaultCatalogId, _protocolVersion)
-        val type = definition["component"] as? String ?: continue
-        require(hasComponentImplementation(selected, type)) { "Component '$type' has no implementation in '$selected'" }
-        catalogIds[id] = selected
-        references[id] = componentChildReferences(definition)
-    }
-    val parents = linkedMapOf<String, String>()
-    val childOrder = linkedMapOf<String, Int>()
-    fun attach(child: String, parent: String, index: Int) {
-        if (child == "root") throw IllegalArgumentException("Canonical root cannot have a component parent")
-        val previous = parents[child]
-        if (previous != null && previous != parent) throw IllegalArgumentException("Component '$child' has multiple parents '$previous' and '$parent'")
-        parents[child] = parent
-        childOrder[child] = index
-    }
-    for ((id, children) in references) {
-        val trigger = definitions[id]?.takeIf { it["component"] == "Modal" }?.get("trigger") as? String
-        children.forEachIndexed { index, child -> if (child != trigger) attach(child, id, index) }
-    }
-    for ((id, definition) in definitions) {
-        if (definition["component"] != "Modal") continue
-        val trigger = definition["trigger"] as? String ?: continue
-        if (parents[trigger] == null) attach(trigger, id, 0)
-    }
-    val complete = mutableSetOf<String>()
-    val visiting = mutableSetOf<String>()
-    fun checkCycle(id: String) {
-        if (id in complete) return
-        if (!visiting.add(id)) throw IllegalArgumentException("Component reference cycle at '$id'")
-        references[id].orEmpty().filter { it in definitions }.forEach(::checkCycle)
-        visiting.remove(id)
-        complete.add(id)
-    }
-    definitions.keys.forEach(::checkCycle)
-    val childrenByParent = parents.entries.groupBy({ it.value }, { it.key })
-    val reachable = mutableSetOf<String>()
-    fun visit(id: String) {
-        if (id !in definitions || !reachable.add(id)) return
-        childrenByParent[id].orEmpty().forEach(::visit)
-    }
-    visit("root")
-    return A2UIComponentGraph(definitions, catalogIds, parents, childOrder, reachable)
-}
+        catalogs.resolve(explicit, defaultCatalogId, _protocolVersion)
+    },
+    hasImplementation = { catalogId, componentType -> hasComponentImplementation(catalogId, componentType) },
+)
 
 internal fun A2UIComponentProjection.handleUpdateComponents(
     data: Map<String, Any?>,

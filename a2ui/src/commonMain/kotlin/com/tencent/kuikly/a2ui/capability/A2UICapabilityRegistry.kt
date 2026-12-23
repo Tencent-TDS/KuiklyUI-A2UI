@@ -1,7 +1,5 @@
 package com.tencent.kuikly.a2ui.capability
 
-import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
-import com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
 import com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode
@@ -11,10 +9,11 @@ import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 const val OFFICIAL_BASIC_CATALOG_ID = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
 const val KUIKLY_BASIC_CATALOG_ID = "kuikly_a2ui_catalog_v1_0.json"
 
-/** Names advertised by this instance, augmented by process-global native bindings. */
+/** Legacy instances include Kuikly bindings; renderer-scoped instances use an exact component snapshot. */
 class A2UICapabilityRegistry {
     private data class Names(val components: Set<String>, val functions: Set<String>)
 
+    private var rendererComponents: Map<String, Set<String>>? = null
     private val catalogs = linkedMapOf<String, Names>()
     private val functionDescriptors = linkedMapOf<Pair<String, String>, A2UICustomFunctionDescriptor>()
 
@@ -34,8 +33,8 @@ class A2UICapabilityRegistry {
         functionDescriptors[id to descriptor.name] = descriptor
     }
 
-    fun contains(id: String): Boolean = id in catalogs || A2UICustomViewRegistry.hasCatalog(id) ||
-        A2UICustomFunctionRegistry.hasCatalog(id) || (id !in BASIC_IDS && A2UIExtensionRegistry.hasCatalog(id))
+    fun contains(id: String): Boolean = id in catalogs ||
+        (rendererComponents == null && (A2UICustomFunctionRegistry.hasCatalog(id) || A2UIKuiklyComponentCapabilities.containsCatalog(id)))
 
     fun resolve(explicitId: String?, defaultId: String?, version: A2UIProtocolVersion): String {
         val id = explicitId ?: defaultId ?: throw IllegalArgumentException("Missing catalog ID")
@@ -45,8 +44,12 @@ class A2UICapabilityRegistry {
     }
 
     fun supportsComponent(id: String, name: String): Boolean =
-        name in catalogs[id]?.components.orEmpty() || A2UICustomViewRegistry.lookupCatalog(id, name) != null ||
-            (id !in BASIC_IDS && A2UIExtensionRegistry.lookup(id, name) != null)
+        name in catalogs[id]?.components.orEmpty() ||
+            (rendererComponents == null && A2UIKuiklyComponentCapabilities.supportsComponent(id, name))
+
+    fun hasComponentImplementation(id: String, name: String): Boolean =
+        rendererComponents?.let { name in it[id].orEmpty() && name in catalogs[id]?.components.orEmpty() }
+            ?: A2UIKuiklyComponentCapabilities.hasImplementation(id, name)
 
     fun resolveFunction(
         name: String,
@@ -69,19 +72,18 @@ class A2UICapabilityRegistry {
         val ids = linkedSetOf<String>()
         for ((id, names) in catalogs) {
             val nonEmpty = names.components.isNotEmpty() || names.functions.isNotEmpty()
-            val componentsImplemented = names.components.all { name ->
-                id in BASIC_IDS && name in BASIC_COMPONENTS || A2UICustomViewRegistry.lookupCatalog(id, name) != null ||
-                    A2UIExtensionRegistry.lookup(id, name) != null
-            }
+            val componentsImplemented = names.components.all { hasComponentImplementation(id, it) } &&
+                (rendererComponents == null || id !in BASIC_IDS || BASIC_COMPONENTS.all { hasComponentImplementation(id, it) })
             val functionsImplemented = names.functions.all { name ->
                 isBuiltinFunction(id, name) || (id to name) in functionDescriptors ||
                     A2UICustomFunctionRegistry.lookupExact(name, id) != null
             }
             if (nonEmpty && componentsImplemented && functionsImplemented) ids += id
         }
-        ids.addAll(A2UICustomViewRegistry.catalogIds())
-        A2UIExtensionRegistry.catalogIds().filterTo(ids) { it !in BASIC_IDS && it !in catalogs }
-        A2UICustomFunctionRegistry.descriptors().mapNotNullTo(ids) { it.catalogId }
+        if (rendererComponents == null) {
+            ids.addAll(A2UIKuiklyComponentCapabilities.additionalCatalogIds(catalogs.keys))
+            A2UICustomFunctionRegistry.descriptors().mapNotNullTo(ids) { it.catalogId }
+        }
         return mapOf("1.0" to mapOf("supportedCatalogIds" to ids.toList()))
     }
 
@@ -92,11 +94,8 @@ class A2UICapabilityRegistry {
     }
 
     companion object {
-        private val BASIC_IDS = setOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID)
-        private val BASIC_COMPONENTS = setOf(
-            "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card",
-            "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
-        )
+        private val BASIC_IDS = A2UIStandardCatalog.ids
+        private val BASIC_COMPONENTS = A2UIStandardCatalog.components
         private val BASIC_FUNCTIONS = setOf(
             "required", "regex", "length", "numeric", "email", "and", "or", "not",
             "formatString", "formatNumber", "formatCurrency", "formatDate", "pluralize", "openUrl",
@@ -116,10 +115,17 @@ class A2UICapabilityRegistry {
             }
         }
 
+        /** Component names are an immutable implementation snapshot supplied by the renderer. */
+        fun forRenderer(components: Map<String, Set<String>>): A2UICapabilityRegistry = A2UICapabilityRegistry().apply {
+            rendererComponents = components.mapValues { it.value.toSet() }.toMap()
+            rendererComponents!!.forEach { (id, names) ->
+                register(id, components = names, functions = if (id in BASIC_IDS) BASIC_FUNCTIONS else emptySet())
+            }
+        }
+
         fun bundled(): A2UICapabilityRegistry = A2UICapabilityRegistry().apply {
             BASIC_IDS.forEach { catalogs[it] = BASIC_NAMES }
-            register(KUIKLY_BASIC_CATALOG_ID,
-                components = A2UIExtensionRegistry.componentNames(KUIKLY_BASIC_CATALOG_ID))
+            register(KUIKLY_BASIC_CATALOG_ID, components = A2UIKuiklyComponentCapabilities.bundledExtensions())
         }
     }
 }

@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const code = (name) => read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const forbiddenDependency = /a2ui-compose|KuiklyDep\.compose\s*\(|(?:api|implementation|compileOnly)\s*\(\s*["'][^"']*(?:compose|:demo)|(?:kotlin\s*\(\s*["']plugin\.compose|id\s*\(\s*["']org\.jetbrains\.compose)/;
+
+function kotlinFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory() ? kotlinFiles(file) : entry.name.endsWith('.kt') ? [file] : [];
+  });
+}
+
+test('A2UI 与 Android native renderer 的所有构建变体不强制依赖 Compose 或 demo', () => {
+  for (const directory of ['a2ui', 'a2ui-render-android']) {
+    const builds = fs.readdirSync(path.join(root, directory)).filter((file) => /^build.*\.gradle\.kts$/.test(file));
+    assert.ok(builds.length > 0, directory);
+    for (const file of builds) assert.doesNotMatch(code(`${directory}/${file}`), forbiddenDependency, `${directory}/${file}`);
+  }
+});
+
+test('共享 A2UI 源码不暴露或导入 Compose 类型', () => {
+  const files = kotlinFiles(path.join(root, 'a2ui/src'));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    if (file.includes(`${path.sep}commonTest${path.sep}`) || file.includes(`${path.sep}androidUnitTest${path.sep}`)) continue;
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^\s*import\s+(?:androidx|org\.jetbrains|com\.tencent\.kuikly)\.compose\b|@Composable\b/gm, path.relative(root, file));
+  }
+});
+
+test('native-only Android 接入不通过 Compose 业务 demo 传递依赖', () => {
+  const build = code('androidAppForNativePage/build.gradle.kts');
+  assert.doesNotMatch(build, forbiddenDependency);
+  assert.match(build, /A2uiDep\.a2ui\(project\)/);
+  assert.match(build, /A2uiDep\.a2uiRenderAndroid\(project\)/);
+});
+
+test('native 与 embedded DSL 保留原宿主入口', () => {
+  const bridge = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIDSLBridge.kt');
+  assert.match(bridge, /private val externalHost: A2UIHost\? = null/);
+  assert.match(bridge, /if \(externalHost != null\)[\s\S]*?activeHost = externalHost/);
+  assert.match(bridge, /PagerManager\.createPager\(instanceId,/);
+  assert.match(bridge, /applier = A2UIApplier\(activeHost\)/);
+  const manager = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UIBridgeManager.kt');
+  assert.match(manager, /A2UIDSLBridge\(instanceId, nativeBridge, catalogs = catalogs\)/);
+});
+
+test('DSL Surface 卸载先注销路由再释放自己的 bridge', () => {
+  const surface = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt');
+  const remove = surface.slice(surface.indexOf('override fun willRemoveFromParentView()'), surface.indexOf('// === Imperative API'));
+  assert.ok(remove.includes('unregisterDslBridge(instanceId)'));
+  assert.ok(remove.indexOf('unregisterDslBridge(instanceId)') < remove.indexOf('bridge.destroy()'));
+  assert.doesNotMatch(remove, /PagerManager\.destroyPager/);
+});
+
+test('共享组件图与后端无关，旧 Projection 只接线不重复构图', () => {
+  const directory = path.join(root, 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime');
+  const files = kotlinFiles(directory);
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /^\s*import\s+com\.tencent\.kuikly\.(?:core|compose)\b|^\s*import\s+com\.tencent\.kuikly\.a2ui\.(?:adapter|dsl|bridge|views)\b/gm, path.relative(root, file));
+    assert.doesNotMatch(text, /\b(?:A2UIComponentProjection|A2UIProtocolAdapter|A2UIExtensionRegistry|A2UICustomViewRegistry|DeclarativeBaseView|ComposeScene|idToTag|parentTag)\b/, path.relative(root, file));
+  }
+  const graph = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UIComponentGraph.kt');
+  assert.match(graph, /resolveCatalog:\s*\(Map<String, Any\?>\)\s*->\s*String/);
+  assert.match(graph, /hasImplementation:\s*\(catalogId: String, componentType: String\)\s*->\s*Boolean/);
+  const projection = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProjectionStructure.kt');
+  assert.match(projection, /A2UIComponentGraphBuilder\.build\(/);
+  assert.doesNotMatch(projection, /fun\s+(?:attach|checkCycle)\s*\(/);
+});
+
+test('模板身份/Pointer 使用共享规则，能力门面不直接查询 DSL/native 注册表', () => {
+  const templates = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProjectionTemplates.kt');
+  for (const method of ['inputs', 'rootScope', 'itemScope', 'childScope', 'instanceId', 'originalId', 'canReuse', 'inlineBinding']) {
+    assert.ok(templates.includes(`A2UITemplateSemantics.${method}(`), method);
+  }
+  const dataPath = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIDataPath.kt');
+  assert.match(dataPath, /A2UIDataPointer\.resolve\(path, scopePath\)/);
+  assert.doesNotMatch(dataPath, /fun\s+(?:decodeSegment|encodeSegment)\s*\(/);
+  const capabilities = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/capability/A2UICapabilityRegistry.kt');
+  assert.doesNotMatch(capabilities, /\b(?:A2UICustomViewRegistry|A2UIExtensionRegistry)\b/);
+  assert.match(capabilities, /fun forRenderer\(components: Map<String, Set<String>>\)/);
+  const projection = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentProjection.kt');
+  assert.match(projection, /catalogs\.hasComponentImplementation\(catalogId, componentType\)/);
+});
+
+test('iOS native entry 的既有 selector 契约保留', () => {
+  const source = read('a2ui-render-ios/Sources/A2UISurfaceView.swift');
+  assert.match(source, /@objc\(callNativeMethodId:arg0:arg1:arg2:arg3:arg4:arg5:\)/);
+  assert.match(source, /@objc\(callKotlinMethodMethodId:arg0:arg1:arg2:\)/);
+  assert.match(source, /@objc var hrCoreDelegate: A2UICoreEntryDelegateProtocol\?/);
+});

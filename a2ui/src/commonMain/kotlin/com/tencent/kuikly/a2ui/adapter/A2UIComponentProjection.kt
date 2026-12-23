@@ -88,7 +88,7 @@ internal class A2UIComponentProjection(
         val previousItem = evaluationItem
         val previousScope = evaluationScopePath
         val currentScope = scopePath.ifEmpty { instanceId?.let { instanceScopePath[it] }.orEmpty() }
-        val index = if (item != null) currentScope.substringAfterLast('/').toIntOrNull() else null
+        val index = if (item != null) com.tencent.kuikly.a2ui.runtime.A2UITemplateSemantics.scopeIndex(currentScope) else null
         evaluationItem = item
         evaluationScopePath = currentScope
         if (index != null) templateIndexStack.addLast(index)
@@ -182,11 +182,7 @@ internal class A2UIComponentProjection(
     }
 
     internal fun hasComponentImplementation(catalogId: String, componentType: String): Boolean =
-        catalogs.supportsComponent(catalogId, componentType) &&
-            ((catalogId == com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID ||
-                catalogId == com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID) && componentType in BASIC_COMPONENTS ||
-                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null ||
-                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) != null)
+        catalogs.supportsComponent(catalogId, componentType) && catalogs.hasComponentImplementation(catalogId, componentType)
 
     internal fun writableProperties(catalogId: String, componentType: String): Map<String, String> {
         val extension = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType)
@@ -205,10 +201,7 @@ internal class A2UIComponentProjection(
         else A2UIComponentMapper.mapComponentName(componentType)
     }
 
-    private val BASIC_COMPONENTS = setOf(
-        "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal",
-        "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
-    )
+    private val BASIC_COMPONENTS = com.tencent.kuikly.a2ui.capability.A2UIStandardCatalog.components
 
     internal fun registerChecks(id: String, checks: List<*>) {
         val scopePath = instanceScopePath[id] ?: evaluationScopePath

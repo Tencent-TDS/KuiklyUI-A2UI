@@ -15,31 +15,17 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.runtime.A2UIDataPointer
+
 internal object A2UIDataPath {
     /** Canonical A2UI 1.0 pointer; root-relative internal keys use the root scope. */
-    fun normalizePath(path: String): String {
-        if (path.isEmpty() || path == ".") return "/"
-        val segments = path.split('/').filter { it.isNotEmpty() }
-        if (segments.isEmpty()) return "/"
-        return segments.joinToString(separator = "/", prefix = "/") {
-            encodeSegment(decodeSegment(it))
-        }
-    }
+    fun normalizePath(path: String): String = A2UIDataPointer.normalize(path)
 
     /** Resolve relative bindings against their template scope, preserving absolute bindings. */
-    fun resolveScopedPath(path: String, scopePath: String = ""): String {
-        if (path.startsWith('/')) return normalizePath(path)
-        val scope = normalizePath(scopePath)
-        if (path.isEmpty() || path == ".") return scope
-        return normalizePath("${scope.removeSuffix("/")}/$path")
-    }
+    fun resolveScopedPath(path: String, scopePath: String = ""): String = A2UIDataPointer.resolve(path, scopePath)
 
     /** Only `/` separates segments; dots and brackets are ordinary key characters. */
-    fun parsePathSegments(path: String): List<String> {
-        val normalized = normalizePath(path)
-        if (normalized == "/") return emptyList()
-        return normalized.substring(1).split('/').map { decodeSegment(it) }
-    }
+    fun parsePathSegments(path: String): List<String> = A2UIDataPointer.segments(path)
 
     /** Resolve pointers by container type, without exact flattened-key precedence. */
     fun resolveNestedDataPath(dataModel: Map<String, Any?>, key: String): Any? {
@@ -86,27 +72,6 @@ internal object A2UIDataPath {
 
     /** Decoded root key for internal dependency tracking; the root uses the empty key. */
     fun getRootDataKey(key: String): String = parsePathSegments(key).firstOrNull() ?: ""
-
-    private fun decodeSegment(segment: String): String {
-        val decoded = StringBuilder()
-        var index = 0
-        while (index < segment.length) {
-            val character = segment[index++]
-            if (character != '~') {
-                decoded.append(character)
-                continue
-            }
-            require(index < segment.length) { "Invalid JSON Pointer escape in '$segment'" }
-            decoded.append(when (segment[index++]) {
-                '0' -> '~'
-                '1' -> '/'
-                else -> throw IllegalArgumentException("Invalid JSON Pointer escape in '$segment'")
-            })
-        }
-        return decoded.toString()
-    }
-
-    private fun encodeSegment(segment: String): String = segment.replace("~", "~0").replace("/", "~1")
 
     private fun arrayIndex(segment: String): Int? {
         if (segment.isEmpty() || (segment.length > 1 && segment[0] == '0')) return null

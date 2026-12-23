@@ -1,0 +1,241 @@
+# A2UI 三入口并存与 Kuikly Compose renderer 实施方案
+
+## 1. 状态与范围
+
+- 方案确认日期：2026-12-23。
+- 目标：Kuikly Compose 页面、Kuikly DSL 页面、native 页面并存；共享协议语义，隔离渲染、宿主与 UI 状态。
+- 只考虑 Kuikly Compose，不引入标准 Android Compose 接入方案。
+- 本文是实施方案与进度记录，未勾选项目不代表已实现或已验收。
+- 当前 native 和 DSL 入口共用 Kuikly DSL/Core 后端。Compose 页面已有的 `MakeKuiklyComposeNode + A2UISurfaceDSLView` 示例仍是桥接，不是纯 Compose renderer。
+
+## 2. 架构决策
+
+采用“三种接入方式、一个共享语义运行时、两种 A2UI 渲染后端”。
+
+| 接入入口 | A2UI 后端 | 宿主及所有权 |
+| --- | --- | --- |
+| Kuikly Compose 页面 | 新增 Compose backend | 使用已有 `ComposeContainer/setContent`，不拥有业务 Pager |
+| Kuikly DSL 页面 | 现有 Kuikly backend | 挂载已有 DSL Pager，只清理自己的子树 |
+| native 页面 | 现有 Kuikly backend | 平台 `A2UISurfaceView` 及其内部 Pager，由 native 宿主负责释放 |
+
+链路：消息输入与传输 → 共享语义运行时 → 后端投影与渲染 → 宿主展示。
+
+纯 Compose 指 A2UI 直接输出 Kuikly Compose 子树，不表示脱离 Kuikly Core、平台 renderer 或 native 视图。禁止在新后端嵌入 `A2UISurfaceDSLView/A2UIDSLBridge`，禁止调用 `measureContentHeight()` 或消费 Flex frame。禁止逐 A2UI 节点创建 Pager、Scene、Recomposer；lazy layout 正常内部子组合不属于独立 A2UI 宿主。
+
+协议不新增 wire 字段，不动态执行服务端 DSL。标准组件外观替换不改协议组件名；新增业务语义仍需服务端业务 catalog。
+
+## 3. 模块与依赖
+
+第一阶段不大规模拆库：
+
+| 模块 | 职责 |
+| --- | --- |
+| `:a2ui` | 共享语义运行时及窄的公开门面；兼容旧 Adapter、Bridge 与 Kuikly backend |
+| `:a2ui-compose`（待新增） | Composable 入口、controller、registry、节点 State、布局和 slot/overlay |
+| 现有平台 renderer | native 宿主、平台通道、Kuikly render 适配 |
+| `:demo` | 各类业务示例和新 Compose 页面，不作为 SDK 的传递依赖 |
+| 无 UI 依赖的 fixture 源码/资源区域 | 同一 payload、操作序列和预期结果供三入口复用 |
+
+依赖方向：`:a2ui-compose → :a2ui + Kuikly Compose`。`:a2ui`、native renderer 和纯 DSL 接入不得反向依赖 Compose 模块，也不增加 Compose compiler/runtime/UI 要求。共享运行时 API 不暴露 `@Composable`、Compose `State`、`Modifier`。
+
+现有 `:a2ui` 的 Core、Chart 和协程依赖暂时保留，不承诺零 Core 依赖。将来确有发布或包体收益再独立拆 runtime artifact。
+
+新增模块沿用现有 `A2uiDep/KuiklyDep`、版本后缀、source/artifact 模式及统一 Maven 渠道、仓库和发布规则，不新增 Compose 专属仓库。分别验证 Android/iOS/JS/Harmony 工具链与实际 artifact，不能由本地源码副本推导全端兼容。
+
+## 4. 共用与隔离
+
+| 能力 | 共用 | 独立 |
+| --- | --- | --- |
+| 消息流 | 解析、顺序、版本、校验、错误 | 业务 transport 与平台通道 |
+| 数据绑定 | 模型、路径、作用域、求值和依赖 | View 更新与 Compose State 更新 |
+| 组件图 | 定义合并、引用、模板身份、完整性 | 挂载、辅助节点和布局 |
+| catalog | 名称、协议契约和语义检查 | 当前后端实际实现集合 |
+| 自定义组件 | props、action、可写类型与路径 | DSL/native creator 与 Composable content |
+| action/函数/RPC | 实时值、封包、权限、用户激活与请求生命周期 | 输出通道及平台能力执行 |
+| 主题 | token、继承、patch、校验 | View 样式与 Compose 样式映射 |
+| 状态 | 协议数据和必要语义状态 | 焦点、滚动、按压、动画和恢复策略 |
+| 生命周期 | session 清理和迟到回调拒绝 | Pager/View/Composition 所有权 |
+| demo | fixture 和业务结果 | 页面 UI、宿主和渲染断言 |
+
+Chart/Table 等已有 DSL 扩展不能自动成为 Compose 组件。新后端必须实现或明确报告不支持，不静默回退到 DSL Surface。
+
+## 5. 共享语义运行时
+
+### 5.1 渐进式解耦
+
+不能直接消费现有 `A2UIProtocolAdapter` 的 `A2UIMessage`：其中包含 KR viewName、Flex props、tag 和复合 View 展开。
+
+1. 提取纯组件图构建/校验，注入 catalog 解析和实现查询；保留旧 Projection 薄适配层。
+2. 提取模板实例身份与作用域，保留 index-based 语义。
+3. 复用 Decoder、SurfaceModel、ValueEngine、ReactiveEngine、主题及 RPC；提取 action/writer 中的语义部分。
+4. 在 `:a2ui` 内提供窄的 runtime/snapshot API，内部 `internal` 类型不直接跨 Gradle 模块暴露。
+5. 旧 Adapter 逐步委托共享运行时，由 Kuikly backend 生成原渲染命令；Compose backend 消费语义节点。
+
+交付目标是一个求值实现、一个模板作用域实现、一个 action/RPC 语义实现、两个 UI 后端，不能长期维护两套协议解释。
+
+### 5.2 语义节点与提交
+
+语义节点包含 surface/lifecycle generation、原 componentId、实例身份与代次、catalog/type、求值后 props、children/命名引用、作用域/index、交互句柄、校验和主题信息。
+
+快照不可继续被后台修改。处理顺序：按协议顺序执行 → 校验/求值 → 生成语义变更 → 一次发布可观察更新，避免 Compose 看到半更新。保持原逐命令错误策略，不宣称整个 envelope 全量回滚。
+
+数据更新、用户回写、异步求值完成、主题变更都走同一串行提交入口。结构/模板依赖与普通属性依赖分开处理，不能只使用普通组件 impact 集合。
+
+## 6. Compose 接入与组件契约
+
+建议 API（尚未实现）：`rememberA2UIComposeController`、`A2UIComposeSurface`、`A2UIComposeRegistry`、页面级 `A2UIComposeOverlayHost`。
+
+- 页面在既有 `setContent` 内直接插入 A2UI Composable，不新建 Pager，不随消息重设整页 content。
+- 消息送入 controller，不在 Composable 函数体中重复解析。
+- controller 区分 Composable-owned 与 external-owned；列表离屏只解除 UI 挂载，不等同协议删除。
+- registry 默认 session/controller 级，活跃期间固定，不按注册顺序隐式覆盖；标准 renderer override 应显式声明。
+- 标准 `Text/Button/Image/Card` 可映射业务设计系统；保留标准属性、child、动作、禁用与可访问性契约。
+- 自定义组件注册 catalog/name、默认 props、可写声明和 Composable content，不返回 Kuikly View，不创建组件级 Scene。
+
+### 6.1 children/slot
+
+第一版包括叶子、默认 children slot 容器和已声明的命名 slot。runtime 管身份/作用域，业务容器管布局。同一子树只挂一次。RowScope/ColumnScope 等能力通过明确布局契约传递，不能靠无作用域 lambda 自动获得。命名 slot 映射已有引用属性，不擅自扩 wire 协议。
+
+### 6.2 布局与控件
+
+直接映射 Kuikly Compose Row/Column/Box、Modifier、constraints 和滚动布局。页面控制根可用空间，renderer 解释布局语义，容器排列 children。
+
+必须覆盖 Button child 引用、List 静态/模板 children 与视口、TextField 输入模式/label/校验/回写、Tabs 内容及选中态、Modal trigger/content 与 overlay、ChoicePicker 过滤选择、Image/媒体资源取消和平台能力。
+
+普通卡片不默认增加纵向滚动；lazy List 需要有界视口；同方向嵌套滚动明确高度/非滚动策略。不能无限测完整 LazyColumn 来实现 wrap content。
+
+capability 来自当前后端实际实现，不被旧全局 View 注册表增强。正式声明完整 Basic catalog 前必须覆盖其契约；不支持项明确错误，不静默 View fallback。
+
+### 6.3 增量状态
+
+每个语义实例有稳定节点 State：props、children、校验与交互。普通属性变化只更新受影响节点；结构变化更新父节点 children。不能每次根节点读取整个数据模型并重新全树求值。现有 `A2UIMessage.equals()` 不比较 props，不用它作为 Compose 去重状态。
+
+key 使用 surface 生命周期、组件/模板实例身份及 generation。模板保持 index-based，不擅自使用 item.id；重排不承诺状态跟随业务项。
+
+协议值归 runtime；Tabs/Modal 语义状态归实例状态仓库；短期动画归 remember；离屏恢复的滚动/展开态使用明确的 surface 状态仓库。跨父移动、删除重建、离屏恢复分别定义，不承诺 remember 全部保留。输入要维护光标、选区和输入法编辑状态。
+
+### 6.4 交互、Local 与资源
+
+业务获得语义实例句柄，不依赖整数 tag。action 读取最新数据，保留原 sourceComponentId；writer 校验实例代次、token、路径和类型，props 应用不回写。写回与随后 action 顺序明确，旧回调在删除/绑定变化后失效。
+
+继承页面 Local、业务主题和生命周期，不重建宿主环境。显式属性优先于 token/组件默认值；保留全局默认、surface override、light/dark、null 删除 override 的现有语义。
+
+overlay 在宿主 Compose 树内统一管理遮罩、焦点、关闭和层级；验证实际 API，不能默认任意 Popup/Dialog 均满足边界。
+
+## 7. 三入口并存与兼容
+
+- 区分 SDK instanceId、wire surfaceId、host pagerId 和 lifecycle generation；不能仅以 wire surfaceId 做跨宿主全局路由。
+- 每个 session 独立拥有图、数据、绑定、RPC、异步结果、theme override 和资源。同 payload 三入口对照使用三个独立实例，不共享一个 mutable runtime。
+- Compose registry 不污染旧全局注册表。旧应用级注册兼容，页面销毁不能注销其他页面仍在用的能力。
+- 全局主题/color mode 保持应用级；surface override 局部。不要新增全局 current surface 或 renderer 开关。
+- 调度由合法宿主入口提供，不把 Dispatchers.Main 等同 Kuikly Context Thread；回调显式携带 session/host，Pager context 用 try/finally 恢复。
+- 保留 Android entry/delegate、iOS ObjC selector/framework 名称、Harmony route/event 和 Web mountA2UI 控制契约。
+- iOS 维持单一宿主 Kotlin framework 组织方式，避免重复 Kotlin 符号。
+- native 内部 Pager 与 DSL 外部 Pager 的所有权保持不变；现有 BridgeManager 不改造成 Compose 强制入口。
+- 删除 session 时取消 RPC/异步结果、解绑主题监听、失效 action/writer、清理资源和 UI 状态；销毁一个不影响其余实例。
+
+## 8. 完整 Compose demo
+
+保留旧 Compose 桥接 demo 作对照；新增目录和以下专项页面：
+
+| 建议页面 | 测试内容 |
+| --- | --- |
+| A2UIComposeComponentsPager | 标准控件、布局、对齐、边框、禁用、校验、可访问性 |
+| A2UIComposeCardsPager | 20 类卡片、追加/删除、多卡、图片与高度变化 |
+| A2UIComposeBindingPager | 路径/表达式、多读者、输入、选择控件、action |
+| A2UIComposeCustomPager | 标准 override、叶子、折叠容器、默认/命名 slot、动画 |
+| A2UIComposeListPager | 静态/模板、追加/替换/重排、离屏、横向/嵌套滚动 |
+| A2UIComposeThemePager | 默认/override/clear、明暗、Local、Tabs/Modal |
+| A2UIComposeProtocolPager | 分块流、finish、错误、函数、RPC、取消、过期结果 |
+| A2UIComposeCoexistencePager | 多 session、重建、页面往返、DSL/native 对照 |
+
+每页有加载、单步/自动更新、数据/结构更新、delete/reset/recreate、action/RPC/error 日志、身份/代次和必要重组观察信息。
+
+fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 assets/同步机制，抽出 payload、操作序列和预期结果；不复制三份 JSON，不让 native app 依赖 Compose demo。正式样例标记 catalog/平台要求，不支持项不能以未崩溃冒充通过。
+
+## 9. 验收
+
+1. 共享 runtime：图校验、数据/表达式、作用域、身份、action、writer、主题、函数/RPC、顺序与取消，不依赖 UI。
+2. Compose：直渲染路径、节点保持、slot、输入/焦点/滚动、overlay、dispose，无 DSL Surface/逐节点 Scene。
+3. Kuikly：旧 Applier/golden、布局、扩展 View、DSL/native 宿主生命周期、平台 ABI。
+4. 三入口：同 fixture 的数据/求值/action/RPC/error 一致；归一化动态字段，不要求像素相等。
+5. 并存：页面切换、交错更新、销毁一个、迟到结果、全局注册/主题/Pager context；扩展现有 BothPages 宿主。
+6. 依赖：native-only/DSL-only 不引入 Compose；source/artifact 与平台发布配置验证。
+7. 性能：首卡、更新延迟、重组/测量、滚动、动态高度、内存/资源释放，对比同设备同 payload，不预设零闪动或只测一次。
+
+## 10. 分阶段实施清单
+
+### 阶段 1：基线与边界
+
+- [x] 保存旧 DSL/native 关键行为验证结果及现有失败项。
+- [x] 建立无 Compose 依赖和三入口兼容边界守卫。
+- [x] 固化 fixture 来源、公共入口与宿主所有权，不修改 golden 接受差异。
+
+### 阶段 2：共享语义运行时
+
+- [x] 提取无 renderer 依赖的组件图构建器与纯测试；旧 Projection 保留薄适配。
+- [x] 提取模板实例/作用域和后端实现查询（身份/路径/输入/复用规则已共用；tag、generation 与物化所有权继续由旧后端管理）。
+- [ ] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC。
+- [ ] 旧 Adapter 委托共享逻辑，DSL/native 关键回归通过。
+
+### 阶段 3：Compose backend
+
+- [ ] 新增可选 :a2ui-compose、source/artifact 配置和依赖入口。
+- [ ] controller/Composable root、基础布局与控件、节点级 State。
+- [ ] registry、标准 override、自定义组件、slot、action/writer 闭环。
+
+### 阶段 4：完整组件与 demo
+
+- [ ] 模板/List、输入、Tabs/Modal、主题、函数/RPC、平台能力。
+- [ ] 8 个专项 demo、共享 fixture 和自动化结果断言。
+
+### 阶段 5：三入口并存验收
+
+- [ ] session/全局状态/上下文/资源隔离及 BothPages 场景。
+- [ ] ABI、依赖隔离、旧回归和性能对比。
+
+### 阶段 6：发布与灰度
+
+- [ ] source/artifact、Maven 渠道、平台工具链与产物验证。
+- [ ] 接入指南、demo 导航、能力清单和业务逐页迁移。
+
+## 11. 实施记录
+
+### 2026-12-23：首批实施
+
+- 实施前工作树干净。
+- 已发现可用 JDK 17，使用仓库 Gradle wrapper 验证旧入口关键回归。
+- 修改前 Adapter 架构守卫 8 项通过；Applier 架构守卫 6 项中 3 项已有失败（门面状态/算法、choiceChipRegistered 所有权、属性阶段顺序），不通过修改测试或无关重构掩盖。
+- 修改前 `:a2ui:testDebugUnitTest` 指定 CatalogIdentity、Architecture、ApplierReplay 测试构建成功；日志位于 `.codebuddy/a2ui-compose-baseline.log`。
+- 新增 `scripts/a2ui-runtime-boundaries.test.mjs`，7 项通过：构建变体无强制 Compose/demo、共享源码无 Compose 类型、native-only 依赖、宿主入口/所有权、DSL 卸载顺序、共享图依赖方向、iOS selector 源码契约。源码守卫不等同完整 ABI 或传递依赖图验收。
+- 新增 `runtime/A2UIComponentGraph.kt`：纯组件图构建器通过 catalog resolver 和 implementation predicate 注入策略，旧 Projection 保留同签名/默认参数薄适配，模板复用同一 children 引用解析。图类型仍 internal，公共 runtime API 留待下一步。
+- 新增 `A2UIComponentGraphTest`，14 项通过：定义合并/重复 ID、children/模板/Tabs、悬空引用、多父、root/非 root 环、Modal trigger、exact catalog、求值顺序与独立实例。旧 CatalogIdentity/Architecture/ApplierReplay 指定回归通过，Android native renderer 编译成功。
+- 原 Adapter 架构守卫 8 项仍通过。IDE 没有新增错误，Structure 未修改的控件展开区域仍有既有警告。
+- 全量 `:a2ui:testDebugUnitTest`：469 项，468 通过，1 项 `A2UIGoldenTest.corpus_matchesBaseline` 失败，包含 2 条缺少归档基线和 249 条快照漂移。为排除本轮影响，临时恢复原构图算法执行同一全量测试，golden 错误消息及全部实际快照/语料输出逐字一致；随后已恢复共享构建器调用。未修改 golden、跳过测试或接受新基线。
+- 全量问题仍未解决，不能宣称全量 SDK 验收通过。原算法与提取后的报告分别保存于 `.codebuddy/a2ui-compose-golden-original-graph.xml` 和 `.codebuddy/a2ui-compose-golden-after.xml`；回归日志位于 `.codebuddy/a2ui-compose-regression.log`，最终关键验证日志位于 `.codebuddy/a2ui-compose-final-validation.log`。
+- 本轮未新增 `:a2ui-compose` 或完整 demo，未修改平台公开入口、依赖配置和宿主生命周期，未执行真机/跨平台并存验收。
+
+### 2026-12-23：第二批实施（模板语义与后端能力）
+
+- 新增 `runtime/A2UITemplateSemantics.kt`：共用 instanceId/originalId、root/child/item scope、最内层索引、inline ChildList、索引级复用条件及有序模板输入采集。
+- 新增 `runtime/A2UIDataPointer.kt`，旧 `A2UIDataPath` 委托共享 normalize/resolve/segments；数据树 read/write 仍在旧模型侧。路径转义、点号字面量、原始模板作用域拼接及 index-based 行为保持不变。
+- 旧 Templates 的根/嵌套展开、Tabs/Modal 子节点、输入快照和 originalId 委托共享规则，移除重复算法。tag、materialization、pending parent、generation 和展开后的 View 命令未迁入 runtime。
+- 新增 `A2UIKuiklyComponentCapabilities` 兼容策略和 `A2UIStandardCatalog` 名称集合。旧 Projection 经 capability 门面检查实现；默认无参/bundled registry 保留 DSL/native 全局注册发现行为。
+- 新增公开 `A2UICapabilityRegistry.forRenderer(components)` 与 `hasComponentImplementation`：独立后端使用拷贝后的精确组件快照，不自动借用标准/View 实现或全局组件/函数 catalog。函数实现仍可按显式 catalog 复用，业务通过 register/registerFunction 明确加入函数能力。部分 Basic 只允许局部验证，不发布完整 Basic catalog；完整业务 catalog 仍由业务契约保证，factory 不加载 schema 或实际 Composable。
+- 全量验证曾发现旧测试注册的 `test:projection` 全局函数污染独立实例，已修复生产策略并增加直接回归；未通过放宽断言或清空其他测试的全局状态解决。
+- 新增 20 项纯规则/能力测试（Template 9、Pointer 3、Capability 8），旧模板测试增加 2 项非对象索引空洞/删除和重排回归，共新增 22 项。上述测试及 Catalog/Extension/Function/Architecture/ApplierReplay 关键回归通过；Android native renderer 编译通过。
+- 全量测试 491 项，490 通过，仅剩既有 `A2UIGoldenTest.corpus_matchesBaseline`。错误文本与全部实际快照/语料输出和首批报告逐字一致，未更新 golden；日志 `.codebuddy/a2ui-compose-template-regression.log`。关键测试/Android renderer 日志 `.codebuddy/a2ui-compose-template-final-validation.log`。
+- 新增共享模板/Pointer/能力委托守卫，项目边界守卫现为 8 项通过；外部 Adapter 守卫 8 项通过；无新增 IDE 错误，diff 空白检查通过。
+- 未增加 Gradle 模块/依赖，未改变平台入口或宿主所有权，未实施完整 runtime 门面、Compose renderer 或 demo。
+
+### 后续入口
+
+1. 继续阶段 2：提供无 UI 类型的 runtime/snapshot API，统一求值/action/writer/函数/RPC/主题；结合共享图、模板与显式 renderer 能力处理语义节点，不能直接把旧 KR/Flex 消息包装成快照。
+2. 单独追踪并修复已有 golden 归档/真实行为问题和 Applier 架构守卫偏差，不以更新基线或弱化断言消除失败；完整验收前必须关闭。
+3. 在共享语义边界稳定后进入阶段 3 新模块，再按阶段 4 补齐 8 类 demo 和阶段 5 三入口并存回归。
+
+### 可重复验证入口
+
+- `node --test scripts/a2ui-runtime-boundaries.test.mjs`。
+- 使用 JDK 17：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --tests '*A2UIComponentGraphTest*' --tests '*A2UITemplateSemanticsTest*' --tests '*A2UIDataPointerTest*' --tests '*A2UIRendererCapabilityTest*' --tests '*A2UIV10TemplateRenderingTest*' --tests '*A2UIDataPathV10Test*' --tests '*A2UICatalogIdentityIntegrationTest*' --tests '*A2UICatalogMultiplexTest*' --tests '*A2UIV10ComponentExtensionTest*' --tests '*A2UI*Architecture*Test*' --tests '*A2UIApplierReplayTest*' :a2ui-render-android:compileDebugKotlin --console=plain`。
+- 全量（当前存在上述已记录失败）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --console=plain`。
