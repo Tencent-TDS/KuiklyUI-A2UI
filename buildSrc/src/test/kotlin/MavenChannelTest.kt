@@ -22,11 +22,42 @@ class MavenChannelTest {
         return project
     }
 
-    private fun repositoryProject(vararg properties: Pair<String, String>): Project = project(
-        "a2ui.maven.releaseUrl" to "https://example.test/releases",
-        "a2ui.maven.snapshotUrl" to "https://example.test/snapshots",
-        *properties
+    private val legacyRepositoryKeys = listOf(
+        "a2ui.maven.releaseUrl", "a2ui.maven.snapshotUrl", "kuiklyChart.repositoryUrl"
     )
+
+    private fun selectedModules(project: Project): List<Pair<String, String>> = listOf(
+        MavenConfig.kuiklyGroup(project) to "core",
+        MavenConfig.kuiklyGroup(project) to "core-iosarm64",
+        MavenConfig.kuiklyGroup(project) to "core-android",
+        MavenConfig.a2uiGroup(project) to "a2ui",
+        MavenConfig.a2uiGroup(project) to "a2ui-iosarm64",
+        MavenConfig.a2uiGroup(project) to "a2ui-render-android",
+        "com.tencent.kuiklybase" to "KuiklyChart",
+        "com.tencent.kuiklybase" to "KuiklyChart-iosarm64",
+        "com.tencent.kuiklybase" to "KuiklyChart-iossimulatorarm64",
+        "com.tencent.kuiklybase" to "KuiklyChart-android"
+    ) + if (MavenChannel.isInternal(project)) emptyList() else listOf(
+        MavenConfig.GROUP_WEB to "h5",
+        MavenConfig.GROUP_WEB to "base",
+        MavenConfig.GROUP_WEB to "base-js"
+    )
+
+    private fun writePom(repository: java.io.File, group: String, module: String, version: String = "1.0") {
+        val pom = repository.resolve("${group.replace('.', '/')}/$module/$version/$module-$version.pom")
+        pom.parentFile.mkdirs()
+        pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>$module</artifactId><version>$version</version></project>")
+    }
+
+    private fun writeJar(repository: java.io.File, group: String, module: String, origin: String) {
+        val artifact = repository.resolve("${group.replace('.', '/')}/$module/1.0/$module-1.0.jar")
+        artifact.parentFile.mkdirs()
+        java.util.jar.JarOutputStream(artifact.outputStream()).use { jar ->
+            jar.putNextEntry(java.util.jar.JarEntry("origin.txt"))
+            jar.write(origin.toByteArray(Charsets.UTF_8))
+            jar.closeEntry()
+        }
+    }
 
     @Test fun channelDefaultsToOpen() {
         assertEquals("open", MavenChannel.parse(null))
@@ -143,190 +174,179 @@ class MavenChannelTest {
         assertEquals("1.0.0-2.0.21-ohos", A2uiVersion.formatArtifactVersion("1.0.0", "2.0.21-KBA-010"))
     }
 
-    @Test fun bothChannelsUseTheSameDefaultRepositoryConfiguration() {
+    @Test fun bothChannelsUseTheirFixedRepositoryUrls() {
+        assertEquals("https://mirrors.tencent.com/repository/maven/kuikly-open/", MavenConfig.OPEN_REPOSITORY_URL)
+        assertEquals("https://mirrors.tencent.com/repository/maven/kuikly/", MavenConfig.INTERNAL_REPOSITORY_URL)
+        assertEquals(MavenConfig.OPEN_REPOSITORY_URL, MavenConfig.getRepoUrl(project()))
+        listOf("open" to MavenConfig.OPEN_REPOSITORY_URL, "internal" to MavenConfig.INTERNAL_REPOSITORY_URL)
+            .forEach { (channel, expected) ->
+                assertEquals(expected, MavenConfig.repositoryUrl(channel))
+                assertEquals(expected, MavenConfig.getRepoUrl(project("kuikly.maven.channel" to channel)))
+            }
+        assertThrows(GradleException::class.java) { MavenConfig.repositoryUrl("interal") }
+    }
+
+    @Test fun downloadAndPublicationShareOneUrlWithoutChangingReleaseOrSnapshotVersions() {
         listOf("open", "internal").forEach { channel ->
-            val project = project("kuikly.maven.channel" to channel)
-            assertEquals(MavenConfig.REPO_URL, MavenConfig.getReleaseRepoUrl(project))
-            assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getSnapshotRepoUrl(project))
-            assertEquals(MavenConfig.REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21"))
-            assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-2.1.21-SNAPSHOT"))
+            listOf("1.0.0-2.1.21", "1.0.0-2.1.21-SNAPSHOT").forEach { version ->
+                val project = project("kuikly.maven.channel" to channel)
+                project.version = version
+                MavenRepositories.configureDependencies(project)
+                project.pluginManager.apply("maven-publish")
+                val publishing = project.extensions.getByType(PublishingExtension::class.java)
+                MavenRepositories.configurePublishing(project, publishing)
+                val download = project.repositories.withType(MavenArtifactRepository::class.java).single()
+                val publication = publishing.repositories.withType(MavenArtifactRepository::class.java).single()
+                assertEquals(if (channel == "open") "KuiklyOpen" else "KuiklyInternal", download.name)
+                assertEquals("maven", publication.name)
+                assertEquals(MavenConfig.getRepoUrl(project), download.url.toString())
+                assertEquals(download.url, publication.url)
+                assertEquals(version, project.version)
+            }
         }
     }
 
-    @Test fun bothChannelsHonorTheSameRepositoryOverrides() {
+    @Test fun legacyRepositoryKeysAcceptOnlyTheSelectedChannelUrl() {
         listOf("open", "internal").forEach { channel ->
-            val project = repositoryProject("kuikly.maven.channel" to channel)
-            assertEquals("https://example.test/releases", MavenConfig.getRepoUrl(project, "1.0.0-2.1.21"))
-            assertEquals("https://example.test/snapshots", MavenConfig.getRepoUrl(project, "1.0.0-2.1.21-SNAPSHOT"))
+            val selected = MavenConfig.repositoryUrl(channel)
+            legacyRepositoryKeys.forEach { key ->
+                listOf(null, "", " ", selected, selected.trimEnd('/'), " $selected ").forEach { configured ->
+                    MavenConfig.validateLegacyRepositoryUrl(key, configured, selected)
+                }
+                listOf(MavenConfig.repositoryUrl(if (channel == "open") "internal" else "open"), "https://example.test/legacy")
+                    .forEach { configured ->
+                        val failure = assertThrows(GradleException::class.java) {
+                            MavenConfig.validateLegacyRepositoryUrl(key, configured, selected)
+                        }
+                        assertTrue(failure.message.orEmpty().contains(key))
+                        assertTrue(failure.message.orEmpty().contains("kuikly.maven.channel"))
+                        assertTrue(failure.message.orEmpty().contains(selected))
+                    }
+            }
         }
     }
 
-    @Test fun openRepositoryDefaultsAndOverrideArePreserved() {
-        val project = project("kuikly.maven.channel" to "open", "a2ui.maven.releaseUrl" to "https://example.test/releases")
-        assertEquals("https://example.test/releases", MavenConfig.getRepoUrl(project, "1.0.0"))
-        assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl(project, "1.0.0-SNAPSHOT"))
-        assertEquals(MavenConfig.REPO_URL, MavenConfig.getRepoUrl("1.0.0"))
-        assertEquals(MavenConfig.SNAPSHOT_REPO_URL, MavenConfig.getRepoUrl("1.0.0-SNAPSHOT"))
-    }
-
-    @Test fun repositoryRoutingUsesConfiguredReleaseAndSnapshotUrls() {
-        val release = "https://example.test/releases"
-        val snapshot = "https://example.test/snapshots"
-        assertEquals(release, MavenConfig.repoUrl("1.0.0-2.1.21", release, snapshot))
-        assertEquals(snapshot, MavenConfig.repoUrl("1.0.0-2.1.21-SNAPSHOT", release, snapshot))
-    }
-
-    @Test fun internalDownloadRepositoriesUseSharedConfiguration() {
-        val project = repositoryProject("kuikly.maven.channel" to "internal")
-        MavenRepositories.configureDependencies(project)
-        val repositories = project.repositories.withType(MavenArtifactRepository::class.java)
-        assertEquals(3, repositories.size)
-        assertEquals(
-            "https://example.test/releases",
-            (project.repositories.getByName("KuiklyInternalChart") as MavenArtifactRepository).url.toString()
-        )
-        assertTrue(repositories.any { it.url.toString() == "https://example.test/releases" })
-        assertTrue(repositories.any { it.url.toString() == "https://example.test/snapshots" })
-        assertFalse(repositories.any { it.name == "TencentInternalPublic" })
-    }
-
-    @Test fun missingInternalChartRepositoryFailsInsteadOfFallingBack() {
-        val failure = assertThrows(GradleException::class.java) {
-            MavenRepositories.configureDependencies(project("kuikly.maven.channel" to "internal"))
-        }
-        assertTrue(failure.message.orEmpty().contains("kuiklyChart.repositoryUrl or a2ui.maven.releaseUrl"))
-    }
-
-    @Test fun blankSharedUrlsDoNotCreateInvalidDependencyRepositories() {
-        val project = repositoryProject(
-            "kuikly.maven.channel" to "internal",
-            "kuiklyChart.repositoryUrl" to "https://example.test/chart"
-        )
-        project.gradle.startParameter.projectProperties = project.gradle.startParameter.projectProperties + mapOf(
-            "a2ui.maven.releaseUrl" to " ", "a2ui.maven.snapshotUrl" to " "
-        )
-        project.extensions.extraProperties.set("a2ui.maven.releaseUrl", "")
-        project.extensions.extraProperties.set("a2ui.maven.snapshotUrl", "")
-        MavenRepositories.configureDependencies(project)
-        val repositories = project.repositories.withType(MavenArtifactRepository::class.java)
-        assertEquals(MavenConfig.REPO_URL.isNotBlank(), repositories.any { it.name == "KuiklyInternalRelease" })
-        assertEquals(MavenConfig.SNAPSHOT_REPO_URL.isNotBlank(), repositories.any { it.name == "KuiklyInternalSnapshot" })
-    }
-
-    @Test fun compatibleChartCanUseItsOwnInternalRepository() {
-        val project = project(
-            "kuikly.maven.channel" to "internal",
-            "kuiklyChart.repositoryUrl" to "https://example.test/chart"
-        )
-        MavenRepositories.configureDependencies(project)
-        val repository = project.repositories.getByName("KuiklyInternalChart") as MavenArtifactRepository
-        assertEquals("https://example.test/chart", repository.url.toString())
-    }
-
-    @Test fun internalChartDoesNotUseAnOpenArtifactWithTheSameCoordinate() {
-        val fallback = temporary.newFolder()
-        val internal = temporary.newFolder()
-        val project = project(
-            "kuikly.maven.channel" to "internal",
-            "kuiklyChart.repositoryUrl" to internal.toURI().toString()
-        )
-        val pom = fallback.resolve("com/tencent/kuiklybase/KuiklyChart/1.4.3-2.1.21/KuiklyChart-1.4.3-2.1.21.pom")
-        pom.parentFile.mkdirs()
-        pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>com.tencent.kuiklybase</groupId><artifactId>KuiklyChart</artifactId><version>1.4.3-2.1.21</version></project>")
-        project.repositories.maven { setUrl(fallback.toURI()) }
-        MavenRepositories.configureDependencies(project)
-        val configuration = project.configurations.create("releaseCompileClasspath")
-        project.dependencies.add(configuration.name, "com.tencent.kuiklybase:KuiklyChart:1.4.3-2.1.21")
-        assertTrue(configuration.incoming.resolutionResult.allDependencies.any { it is UnresolvedDependencyResult })
-    }
-
-    @Test fun internalCoordinatesDoNotFallBackToOtherRepositories() {
-        val project = repositoryProject("kuikly.maven.channel" to "internal")
-        val fallback = temporary.newFolder()
-        val modules = listOf("com.tencent.kuikly" to "core", "com.tencent.kuikly-a2ui" to "a2ui")
-        modules.forEach { (group, module) ->
-            val pom = fallback.resolve("${group.replace('.', '/')}/$module/1.0/$module-1.0.pom")
-            pom.parentFile.mkdirs()
-            pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>$module</artifactId><version>1.0</version></project>")
-        }
-        project.repositories.maven { setUrl(fallback.toURI()) }
-        MavenRepositories.configureDependencies(project)
-        listOf("KuiklyInternalRelease", "KuiklyInternalSnapshot").forEach { name ->
-            (project.repositories.getByName(name) as MavenArtifactRepository).setUrl(temporary.newFolder().toURI())
-        }
-        val configuration = project.configurations.create("releaseCompileClasspath")
-        modules.forEach { (group, module) -> project.dependencies.add(configuration.name, "$group:$module:1.0") }
-        val failures = configuration.incoming.resolutionResult.allDependencies.filterIsInstance<UnresolvedDependencyResult>()
-        assertEquals(2, failures.size)
-    }
-
-    @Test fun openChartUsesItsOwnRepositoryWithoutChangingOtherRepositories() {
-        val project = repositoryProject("kuikly.maven.channel" to "open")
-        MavenRepositories.configureDependencies(project)
-        val repositories = project.repositories.withType(MavenArtifactRepository::class.java)
-        assertEquals(1, repositories.size)
-        assertEquals("KuiklyOpenChart", repositories.single().name)
-        assertEquals(MavenRepositories.OPEN_CHART_REPOSITORY, repositories.single().url.toString())
-    }
-
-    @Test fun chartRepositoryCanBeOverriddenInBothChannels() {
+    @Test fun matchingAndBlankLegacyProjectPropertiesKeepTheChannelUrl() {
         listOf("open", "internal").forEach { channel ->
-            val project = project("kuikly.maven.channel" to channel)
-            project.file("local.properties").writeText("kuiklyChart.repositoryUrl=https://example.test/chart\n")
-            MavenRepositories.configureDependencies(project)
-            val name = if (channel == "open") "KuiklyOpenChart" else "KuiklyInternalChart"
-            assertEquals("https://example.test/chart",
-                (project.repositories.getByName(name) as MavenArtifactRepository).url.toString())
+            val selected = MavenConfig.repositoryUrl(channel)
+            legacyRepositoryKeys.forEach { key ->
+                listOf("", " ", selected.trimEnd('/')).forEach { configured ->
+                    assertEquals(selected, MavenConfig.getRepoUrl(project("kuikly.maven.channel" to channel, key to configured)))
+                }
+            }
         }
     }
 
-    @Test fun chartAndPlatformModulesNeverFallBackInEitherChannel() {
+    @Test fun legacyProjectPropertyConflictsFailBeforeCreatingRepositories() {
+        listOf("open", "internal").forEach { channel ->
+            legacyRepositoryKeys.forEach { key ->
+                val project = project("kuikly.maven.channel" to channel, key to "https://example.test/legacy")
+                val failure = assertThrows(GradleException::class.java) { MavenRepositories.configureDependencies(project) }
+                assertTrue(failure.message.orEmpty().contains(key))
+                assertTrue(project.repositories.isEmpty())
+            }
+        }
+    }
+
+    @Test fun legacyLocalPropertiesAreCheckedForMigrationInBothChannels() {
+        listOf("open", "internal").forEach { channel ->
+            val selected = MavenConfig.repositoryUrl(channel)
+            legacyRepositoryKeys.forEach { key ->
+                listOf("", " ", selected.trimEnd('/'), "https://example.test/legacy").forEach { configured ->
+                    val project = project("kuikly.maven.channel" to channel)
+                    project.file("local.properties").writeText("$key=$configured\n")
+                    if (configured.startsWith("https://example.test")) {
+                        val failure = assertThrows(GradleException::class.java) { MavenConfig.getRepoUrl(project) }
+                        assertTrue(failure.message.orEmpty().contains(key))
+                    } else {
+                        assertEquals(selected, MavenConfig.getRepoUrl(project))
+                    }
+                }
+            }
+        }
+    }
+
+    @Test fun singleUrlInjectionDoesNotReadLegacyProjectOrLocalConfiguration() {
+        listOf("open", "internal").forEach { channel ->
+            val selected = temporary.newFolder()
+            val project = project("kuikly.maven.channel" to channel, "a2ui.maven.releaseUrl" to "https://example.test/legacy")
+            project.file("local.properties").writeText("a2ui.maven.snapshotUrl=https://example.test/local-legacy\n")
+            MavenRepositories.configureDependencies(project, selected.toURI().toString())
+            val repository = project.repositories.withType(MavenArtifactRepository::class.java).single()
+            assertEquals(selected.toURI(), repository.url)
+        }
+    }
+
+    @Test fun blankInjectedRepositoryUrlFailsBeforeCreatingRepositories() {
+        listOf("open", "internal").forEach { channel ->
+            listOf("", " ").forEach { url ->
+                val project = project("kuikly.maven.channel" to channel)
+                assertThrows(IllegalArgumentException::class.java) { MavenRepositories.configureDependencies(project, url) }
+                assertTrue(project.repositories.isEmpty())
+            }
+        }
+    }
+
+    @Test fun selectedRootAndPlatformModulesNeverFallBackInEitherChannel() {
         listOf("open", "internal").forEach { channel ->
             val selected = temporary.newFolder()
             val fallback = temporary.newFolder()
-            val project = project(
-                "kuikly.maven.channel" to channel,
-                "kuiklyChart.repositoryUrl" to selected.toURI().toString()
-            )
-            val modules = listOf("KuiklyChart", "KuiklyChart-iosarm64", "KuiklyChart-iossimulatorarm64", "KuiklyChart-android")
-            modules.forEach { module ->
-                val pom = fallback.resolve("com/tencent/kuiklybase/$module/1.4.3-2.1.21/$module-1.4.3-2.1.21.pom")
-                pom.parentFile.mkdirs()
-                pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>com.tencent.kuiklybase</groupId><artifactId>$module</artifactId><version>1.4.3-2.1.21</version></project>")
-            }
+            val project = project("kuikly.maven.channel" to channel)
+            val modules = selectedModules(project)
+            modules.forEach { (group, module) -> writePom(fallback, group, module) }
             project.repositories.maven { setUrl(fallback.toURI()) }
-            MavenRepositories.configureDependencies(project)
+            MavenRepositories.configureDependencies(project, selected.toURI().toString())
             project.repositories.maven { setUrl(fallback.toURI()) }
             val configuration = project.configurations.create("iosMainResolvableDependenciesMetadata")
-            modules.forEach { project.dependencies.add(configuration.name, "com.tencent.kuiklybase:$it:1.4.3-2.1.21") }
+            modules.forEach { (group, module) -> project.dependencies.add(configuration.name, "$group:$module:1.0") }
             val failures = configuration.incoming.resolutionResult.allDependencies.filterIsInstance<UnresolvedDependencyResult>()
-            assertEquals(modules.size, failures.size)
+            assertEquals(channel, modules.size, failures.size)
+            assertEquals(
+                modules.map { (group, module) -> "$group:$module:1.0" }.toSet(),
+                failures.map { it.requested.displayName }.toSet()
+            )
         }
     }
 
-    @Test fun selectedChartWinsAndOtherKuiklybaseModulesRemainResolvable() {
+    @Test fun selectedModulesResolveAndExactGroupAndNonChartBoundariesRemainOpen() {
         listOf("open", "internal").forEach { channel ->
             val selected = temporary.newFolder()
             val fallback = temporary.newFolder()
-            val project = project(
-                "kuikly.maven.channel" to channel,
-                "kuiklyChart.repositoryUrl" to selected.toURI().toString()
+            val project = project("kuikly.maven.channel" to channel)
+            val modules = selectedModules(project)
+            val ordinary = listOf(
+                "com.tencent.kuiklybase" to "KuiklyChartExtra",
+                "com.tencent.kuiklybase" to "OtherModule",
+                "com.tencent.kuiklybase.extra" to "KuiklyChart",
+                "${MavenConfig.kuiklyGroup(project)}.extra" to "core",
+                "${MavenConfig.a2uiGroup(project)}.extra" to "a2ui"
             )
-            listOf("KuiklyChart" to selected, "KuiklyChartExtra" to fallback).forEach { (module, repository) ->
-                val pom = repository.resolve("com/tencent/kuiklybase/$module/1.4.3-2.1.21/$module-1.4.3-2.1.21.pom")
-                pom.parentFile.mkdirs()
-                pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>com.tencent.kuiklybase</groupId><artifactId>$module</artifactId><version>1.4.3-2.1.21</version></project>")
+            modules.forEach { (group, module) ->
+                writePom(selected, group, module)
+                writeJar(selected, group, module, "selected:$channel:$group:$module")
+                writePom(fallback, group, module)
+                writeJar(fallback, group, module, "wrong-channel:$group:$module")
             }
-            val wrongPom = fallback.resolve("com/tencent/kuiklybase/KuiklyChart/1.4.3-2.1.21/KuiklyChart-1.4.3-2.1.21.pom")
-            wrongPom.parentFile.mkdirs()
-            wrongPom.writeText("invalid fallback metadata")
+            ordinary.forEach { (group, module) ->
+                writePom(fallback, group, module)
+                writeJar(fallback, group, module, "ordinary:$group:$module")
+            }
             project.repositories.maven { setUrl(fallback.toURI()) }
-            MavenRepositories.configureDependencies(project)
+            MavenRepositories.configureDependencies(project, selected.toURI().toString())
             val configuration = project.configurations.create("releaseCompileClasspath")
-            listOf("KuiklyChart", "KuiklyChartExtra").forEach {
-                project.dependencies.add(configuration.name, "com.tencent.kuiklybase:$it:1.4.3-2.1.21")
+            (modules + ordinary).forEach { (group, module) ->
+                project.dependencies.add(configuration.name, "$group:$module:1.0")
             }
             assertFalse(configuration.incoming.resolutionResult.allDependencies.any { it is UnresolvedDependencyResult })
+            val origins = configuration.resolve().map { artifact ->
+                java.util.jar.JarFile(artifact).use { jar ->
+                    jar.getInputStream(jar.getJarEntry("origin.txt")).bufferedReader().use { it.readText() }
+                }
+            }
+            val expected = modules.map { (group, module) -> "selected:$channel:$group:$module" } +
+                ordinary.map { (group, module) -> "ordinary:$group:$module" }
+            assertEquals(expected.size, origins.size)
+            assertEquals(expected.toSet(), origins.toSet())
         }
     }
 
@@ -341,11 +361,8 @@ class MavenChannelTest {
 
     @Test fun publicationTasksValidateDependenciesInBothChannels() {
         listOf("open", "internal").forEach { channel ->
-            val project = project(
-                "kuikly.maven.channel" to channel,
-                "kuiklyChart.repositoryUrl" to temporary.newFolder().toURI().toString()
-            )
-            MavenRepositories.configureDependencies(project)
+            val project = project("kuikly.maven.channel" to channel)
+            MavenRepositories.configureDependencies(project, temporary.newFolder().toURI().toString())
             val configuration = project.configurations.create("releaseCompileClasspath")
             val forbiddenGroup = if (channel == "internal") MavenConfig.GROUP else MavenConfig.INTERNAL_GROUP
             project.dependencies.add(configuration.name, "$forbiddenGroup:core:1.0")
@@ -373,8 +390,8 @@ class MavenChannelTest {
     }
 
     @Test fun publicationValidationDoesNotSelectProjectArtifactVariants() {
-        val project = repositoryProject("kuikly.maven.channel" to "internal")
-        MavenRepositories.configureDependencies(project)
+        val project = project("kuikly.maven.channel" to "internal")
+        MavenRepositories.configureDependencies(project, temporary.newFolder().toURI().toString())
         val producer = ProjectBuilder.builder().withName("a2ui").withParent(project).build()
         val apiElements = producer.configurations.create("releaseApiElements") {
             isCanBeResolved = false
@@ -399,9 +416,9 @@ class MavenChannelTest {
     }
 
     @Test fun publicationValidationRejectsUnresolvedDependencies() {
-        val project = repositoryProject("kuikly.maven.channel" to "internal")
+        val project = project("kuikly.maven.channel" to "internal")
         project.repositories.maven { setUrl(temporary.newFolder().toURI()) }
-        MavenRepositories.configureDependencies(project)
+        MavenRepositories.configureDependencies(project, temporary.newFolder().toURI().toString())
         val configuration = project.configurations.create("releaseCompileClasspath")
         project.dependencies.add(configuration.name, "example:missing:1.0")
         val failure = assertThrows(GradleException::class.java) { validateInternalDependencies(project) }
@@ -414,14 +431,9 @@ class MavenChannelTest {
         listOf("open", "internal").forEach { channel ->
             val repository = temporary.newFolder()
             val forbiddenGroup = if (channel == "internal") MavenConfig.GROUP else MavenConfig.INTERNAL_GROUP
-            val project = project(
-                "kuikly.maven.channel" to channel,
-                "kuiklyChart.repositoryUrl" to repository.toURI().toString()
-            )
-            val pom = repository.resolve("${forbiddenGroup.replace('.', '/')}/core/1.0/core-1.0.pom")
-            pom.parentFile.mkdirs()
-            pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$forbiddenGroup</groupId><artifactId>core</artifactId><version>1.0</version></project>")
-            MavenRepositories.configureDependencies(project)
+            val project = project("kuikly.maven.channel" to channel)
+            writePom(repository, forbiddenGroup, "core")
+            MavenRepositories.configureDependencies(project, repository.toURI().toString())
             project.repositories.maven { setUrl(repository.toURI()) }
             val configuration = project.configurations.create("releaseCompileClasspath")
             configuration.resolutionStrategy.eachDependency {
@@ -445,7 +457,8 @@ class MavenChannelTest {
                 val failure = assertThrows(GradleException::class.java) {
                     MavenRepositories.validateDependencyGroup(it, internal)
                 }
-                assertTrue(failure.message.orEmpty().contains("kuiklyChart.repositoryUrl"))
+                assertTrue(failure.message.orEmpty().contains("kuikly.maven.channel"))
+                assertTrue(failure.message.orEmpty().contains("POM/Gradle module metadata"))
             }
             val allowed = if (internal) listOf(MavenConfig.INTERNAL_GROUP, MavenConfig.INTERNAL_A2UI_GROUP)
                 else listOf(MavenConfig.GROUP, MavenConfig.A2UI_GROUP, MavenConfig.GROUP_WEB)
@@ -458,13 +471,10 @@ class MavenChannelTest {
 
     @Test fun directDependenciesFromTheOtherChannelAreRejected() {
         listOf("open", "internal").forEach { channel ->
-            val project = project(
-                "kuikly.maven.channel" to channel,
-                "kuiklyChart.repositoryUrl" to temporary.newFolder().toURI().toString()
-            )
+            val project = project("kuikly.maven.channel" to channel)
             val groups = if (channel == "internal") listOf(MavenConfig.GROUP, MavenConfig.A2UI_GROUP)
                 else listOf(MavenConfig.INTERNAL_GROUP, MavenConfig.INTERNAL_A2UI_GROUP)
-            MavenRepositories.configureDependencies(project)
+            MavenRepositories.configureDependencies(project, temporary.newFolder().toURI().toString())
             val configuration = project.configurations.create("iosMainResolvableDependenciesMetadata")
             groups.forEach { project.dependencies.add(configuration.name, "$it:core:1.0") }
             val failures = configuration.incoming.resolutionResult.allDependencies.filterIsInstance<UnresolvedDependencyResult>()
@@ -481,10 +491,7 @@ class MavenChannelTest {
         listOf("open", "internal").forEach { channel ->
             listOf(false, true).forEach { moduleMetadata ->
                 val repository = temporary.newFolder()
-                val project = project(
-                    "kuikly.maven.channel" to channel,
-                    "kuiklyChart.repositoryUrl" to repository.toURI().toString()
-                )
+                val project = project("kuikly.maven.channel" to channel)
                 val groups = if (channel == "internal") listOf(MavenConfig.GROUP, MavenConfig.A2UI_GROUP)
                     else listOf(MavenConfig.INTERNAL_GROUP, MavenConfig.INTERNAL_A2UI_GROUP)
                 val extension = if (moduleMetadata) "module" else "pom"
@@ -503,9 +510,9 @@ class MavenChannelTest {
                     <dependency><groupId>${groups[1]}</groupId><artifactId>a2ui</artifactId><version>1.0</version></dependency>
                     </dependencies></project>
                 """.trimIndent())
-                MavenRepositories.configureDependencies(project)
+                MavenRepositories.configureDependencies(project, repository.toURI().toString())
                 if (moduleMetadata) {
-                    val name = if (channel == "internal") "KuiklyInternalChart" else "KuiklyOpenChart"
+                    val name = if (channel == "internal") "KuiklyInternal" else "KuiklyOpen"
                     (project.repositories.getByName(name) as MavenArtifactRepository).metadataSources { gradleMetadata() }
                 }
                 val configuration = project.configurations.create("iosMainResolvableDependenciesMetadata")
@@ -521,43 +528,87 @@ class MavenChannelTest {
         }
     }
 
-    @Test fun internalRemoteRepositoryDoesNotFallBackToLocal() {
-        val project = project("kuikly.maven.channel" to "internal")
-        project.pluginManager.apply("maven-publish")
-        project.version = "1.0.0-2.1.21"
-        MavenRepositories.configurePublishing(project, project.extensions.getByType(PublishingExtension::class.java))
-        val repositories = project.extensions.getByType(PublishingExtension::class.java).repositories
-        assertEquals(1, repositories.size)
-        assertEquals("maven", repositories.single().name)
-        val publish = project.tasks.create("remotePublishTest", PublishToMavenRepository::class.java)
-        assertTrue(publish.taskDependencies.getDependencies(publish).any { it.name == "validateRemotePublication" })
+    @Test fun remoteRepositoriesNeverFallBackToLocalWhenCredentialsAreMissing() {
+        listOf("open", "internal").forEach { channel ->
+            val project = project("kuikly.maven.channel" to channel, "kuikly.useSource" to "false", "a2ui.useSource" to "true")
+            project.pluginManager.apply("maven-publish")
+            project.version = "1.0.0-2.1.21"
+            val publishing = project.extensions.getByType(PublishingExtension::class.java)
+            MavenRepositories.configurePublishing(project, publishing)
+            val repository = publishing.repositories.withType(MavenArtifactRepository::class.java).single()
+            assertEquals("maven", repository.name)
+            assertEquals(MavenConfig.repositoryUrl(channel), repository.url.toString())
+            val publish = project.tasks.create("remotePublishTest", PublishToMavenRepository::class.java)
+            val validation = project.tasks.getByName("validateRemotePublication")
+            assertTrue(publish.taskDependencies.getDependencies(publish).contains(validation))
+            val failure = assertThrows(GradleException::class.java) { validation.actions.forEach { it.execute(validation) } }
+            assertTrue(failure.message.orEmpty().contains("requires username/password"))
+        }
     }
 
-    @Test fun remotePublishingRejectsSourceMode() {
-        val project = project("kuikly.maven.channel" to "internal", "kuikly.useSource" to "true")
-        assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+    @Test fun remotePublishingRejectsIncompatibleSourceModes() {
+        listOf("open", "internal").forEach { channel ->
+            listOf("true" to "true", "false" to "false").forEach { (kuiklySource, a2uiSource) ->
+                val project = project("kuikly.maven.channel" to channel, "kuikly.useSource" to kuiklySource, "a2ui.useSource" to a2uiSource)
+                val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+                assertTrue(failure.message.orEmpty().contains("kuikly.useSource=false and a2ui.useSource=true"))
+            }
+        }
     }
 
-    @Test fun remotePublishingRejectsMissingCredentials() {
-        val project = repositoryProject("kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true")
-        val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
-        assertTrue(failure.message.orEmpty().contains("requires username/password"))
+    @Test fun remotePublishingRejectsEitherMissingCredentialInBothChannels() {
+        listOf("open", "internal").forEach { channel ->
+            listOf("" to "", "test" to "", "" to "test").forEach { (username, password) ->
+                val project = project(
+                    "kuikly.maven.channel" to channel, "kuikly.useSource" to "false", "a2ui.useSource" to "true",
+                    "username" to username, "password" to password
+                )
+                val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+                assertTrue(failure.message.orEmpty().contains("requires username/password"))
+            }
+        }
     }
 
-    @Test fun remotePublishingRejectsInvalidSharedUrlEvenWithCredentials() {
-        val project = repositoryProject(
-            "kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true",
-            "a2ui.maven.releaseUrl" to "not-a-remote-url", "username" to "test", "password" to "test"
-        )
-        val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
-        assertTrue(failure.message.orEmpty().contains("URL is missing or invalid"))
+    @Test fun remotePublishingRejectsLegacyUrlConflictsEvenWithCredentials() {
+        listOf("open", "internal").forEach { channel ->
+            legacyRepositoryKeys.forEach { key ->
+                val project = project(
+                    "kuikly.maven.channel" to channel, "kuikly.useSource" to "false", "a2ui.useSource" to "true",
+                    key to "https://example.test/legacy", "username" to "test", "password" to "test"
+                )
+                val failure = assertThrows(GradleException::class.java) { MavenRepositories.validateRemotePublishing(project) }
+                assertTrue(failure.message.orEmpty().contains("$key is no longer supported"))
+            }
+        }
     }
 
-    @Test fun remotePublishingAcceptsExplicitCredentials() {
-        val project = repositoryProject(
-            "kuikly.maven.channel" to "internal", "kuikly.useSource" to "false", "a2ui.useSource" to "true",
-            "username" to "test", "password" to "test"
-        )
-        MavenRepositories.validateRemotePublishing(project)
+    @Test fun remotePublishingAcceptsExplicitCredentialsInBothChannels() {
+        listOf("open", "internal").forEach { channel ->
+            val project = project(
+                "kuikly.maven.channel" to channel, "kuikly.useSource" to "false", "a2ui.useSource" to "true",
+                "username" to "test", "password" to "test"
+            )
+            MavenRepositories.validateRemotePublishing(project)
+            project.pluginManager.apply("maven-publish")
+            val publishing = project.extensions.getByType(PublishingExtension::class.java)
+            MavenRepositories.configurePublishing(project, publishing)
+            val repository = publishing.repositories.withType(MavenArtifactRepository::class.java).single()
+            assertEquals("test", repository.credentials.username)
+            assertEquals("test", repository.credentials.password)
+        }
+    }
+
+    @Test fun publishToMavenLocalDoesNotRequireRemoteValidationOrCredentials() {
+        listOf("open", "internal").forEach { channel ->
+            val project = project("kuikly.maven.channel" to channel, "kuikly.useSource" to "true", "a2ui.useSource" to "false")
+            project.pluginManager.apply("maven-publish")
+            MavenRepositories.configurePublishing(project, project.extensions.getByType(PublishingExtension::class.java))
+            val local = project.tasks.create("localPublishTest", org.gradle.api.publish.maven.tasks.PublishToMavenLocal::class.java)
+            val dependencies = local.taskDependencies.getDependencies(local)
+            assertFalse(dependencies.any { it.name == "validateRemotePublication" })
+            val validation = project.tasks.getByName(if (channel == "open") "validateOpenDependencies" else "validateInternalDependencies")
+            assertTrue(dependencies.contains(validation))
+            validation.actions.forEach { it.execute(validation) }
+        }
     }
 }

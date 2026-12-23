@@ -15,4 +15,8 @@ repositories {
 
 tasks.test {
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
+    setEnvironment(environment.filterKeys { key ->
+        !key.startsWith("KUIKLY_") && !key.startsWith("A2UI_") &&
+            key !in setOf("kuikly.useSource", "a2ui.useSource")
+    })
 }

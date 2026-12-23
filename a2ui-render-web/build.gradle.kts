@@ -71,7 +71,7 @@ tasks.register("writeWebBuildInfo") {
             "renderer" to mapOf(
                 "mode" to "maven",
                 "coordinate" to KuiklyWebDep.renderer(project),
-                "repository" to KuiklyWebDep.REPOSITORY,
+                "repository" to MavenConfig.getRepoUrl(project),
                 "dependencies" to renderers.map { "${it.group}:${it.module}:${it.version}" }.sorted(),
             ),
             "dependencies" to modules.map { "${it.group}:${it.module}:${it.version}" }.sorted(),

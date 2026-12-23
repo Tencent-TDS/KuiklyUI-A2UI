@@ -11,6 +11,8 @@ cp -p "$file" "$tmp"
 
 awk '
 function brace_delta(line, opens, closes) {
+    gsub(/"([^"\\]|\\.)*"/, "", line)
+    sub(/\/\/.*/, "", line)
     opens = gsub(/\{/, "", line)
     closes = gsub(/\}/, "", line)
     return opens - closes
@@ -18,7 +20,6 @@ function brace_delta(line, opens, closes) {
 BEGIN {
     urls[1] = "https://mirrors.tencent.com/repository/maven/tencentvideo"
     urls[2] = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
-    urls[3] = "https://mirrors.tencent.com/repository/maven/kuikly"
 }
 /^[[:space:]]*pluginManagement[[:space:]]*\{/ && !done {
     plugin = 1
@@ -26,19 +27,22 @@ BEGIN {
 }
 {
     if (plugin) {
-        if (!repo && /^[[:space:]]*repositories[[:space:]]*\{/) {
+        if (!repo && plugin_depth == 1 && /^[[:space:]]*repositories[[:space:]]*\{/) {
             repo = 1
             repo_depth = 0
             match($0, /^[[:space:]]*/)
             indent = substr($0, 1, RLENGTH) "    "
         }
         if (repo) {
-            for (i = 1; i <= 3; i++) {
-                if (index($0, "\"" urls[i] "\"")) seen[i] = 1
+            line = $0
+            if (line ~ /^[[:space:]]*\/\//) line = ""
+            sub(/[[:space:]]+\/\/.*/, "", line)
+            for (i = 1; i <= 2; i++) {
+                if (index(line, "\"" urls[i] "\"") || index(line, "\"" urls[i] "/\"")) seen[i] = 1
             }
             repo_depth += brace_delta($0)
             if (repo_depth == 0) {
-                for (i = 1; i <= 3; i++) {
+                for (i = 1; i <= 2; i++) {
                     if (!seen[i]) {
                         print indent "maven {"
                         print indent "    url = uri(\"" urls[i] "\")"

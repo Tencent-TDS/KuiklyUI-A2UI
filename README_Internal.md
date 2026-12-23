@@ -14,8 +14,9 @@
 | Kotlin 2.1.21 下的默认 Core 版本 | `2.30.0-2.1.21` | `2.30.0-beta-2.1.21` |
 | Kotlin 2.1.21 下的默认 A2UI 版本 | `1.0.0-2.1.21` | `1.0.0-2.1.21`，group 不同 |
 | KuiklyChart Maven 坐标 | `com.tencent.kuiklybase:KuiklyChart` | 坐标相同，必须使用基于 internal Core 构建的产物 |
-| 依赖来源 | 公共仓库与项目现有代理仓库 | 配置真实的内部依赖仓库，定制 Kotlin 还需配置工具链仓库 |
-| 混用限制 | 没有 internal 专用检查 | 禁止混入 open Core / A2UI 的直接或传递依赖 |
+| Maven 下载与发布地址 | `https://mirrors.tencent.com/repository/maven/kuikly-open/` | `https://mirrors.tencent.com/repository/maven/kuikly/` |
+| 混用限制 | 禁止混入 internal Core / A2UI 的直接或传递依赖 | 禁止混入 open Core / A2UI 的直接或传递依赖 |
+| Web | 仅支持 open，与其他平台共用渠道地址 | 不支持 |
 | 发布签名 | 配置签名密钥后签名 | 跳过签名 |
 
 切换通道不会修改 Kotlin 的源码包名，例如 `com.tencent.kuikly...`；不要对 Kotlin / Java 源码做 Maven group 的全局替换。
@@ -50,15 +51,12 @@ Gradle 通道和依赖配置的优先级为：
 
 ### 3.1 推荐配置入口
 
-在已有 `local.properties` 中追加以下配置，保留原来的 SDK 路径等内容。下面的仓库地址是占位符，必须替换为实际可访问的内部仓库：
+在已有 `local.properties` 中追加以下配置，保留原来的 SDK 路径等内容；无需配置业务仓库 URL：
 
 ```properties
 kuikly.maven.channel=internal
 kuikly.useSource=false
 a2ui.useSource=true
-
-a2ui.maven.releaseUrl=https://YOUR_INTERNAL_MAVEN/repository/releases/
-a2ui.maven.snapshotUrl=https://YOUR_INTERNAL_MAVEN/repository/snapshots/
 ```
 
 也可以通过命令行或流水线环境变量配置：
@@ -67,13 +65,13 @@ a2ui.maven.snapshotUrl=https://YOUR_INTERNAL_MAVEN/repository/snapshots/
 export KUIKLY_MAVEN_CHANNEL=internal
 export KUIKLY_USE_SOURCE=false
 export A2UI_USE_SOURCE=true
-export A2UI_MAVEN_RELEASE_URL="https://YOUR_INTERNAL_MAVEN/repository/releases/"
-export A2UI_MAVEN_SNAPSHOT_URL="https://YOUR_INTERNAL_MAVEN/repository/snapshots/"
 ```
 
-internal release 仓库默认是空地址；snapshot 默认仍是公共 Sonatype 地址，不是自动发现的内网仓库。使用对应类型的依赖前应配置真实地址。
+`MavenConfig.getRepoUrl(project)` 是唯一生产地址入口。Kuikly、KuiklyChart、A2UI 和 Web 的 Maven 下载，以及 A2UI 远程发布，共用第 1 节的渠道地址，不设置 Chart / Web 独立地址，也不按 Release / Snapshot 分仓。Web 仅支持 open；非 Web 的 `-SNAPSHOT` 后缀及 Gradle 快照语义保留，实际仓库产物、上传权限与 Snapshot 支持需由流水线验收。
 
-内部 Core / A2UI group 通过 `exclusiveContent` 路由到内部 release / snapshot 仓库，不会回退到公共仓库或 `mavenLocal()`。因此，增加通用仓库或发布到 Maven Local 不等于内部 group 就可以从那里下载。
+open / internal 两渠道均通过每项目一个渠道仓库和一份 `exclusiveContent` 路由当前渠道的 Kuikly / A2UI 精确 group、`com.tencent.kuiklybase` 下的 `KuiklyChart` / `KuiklyChart-*` 模块，以及 open Web renderer group。上述依赖在两渠道均不会回退到通用代理或 `mavenLocal()`；`com.tencent.kuiklybase` 下的非 Chart 模块仍可从通用代理解析，不独占整个 group。本地发布是显式任务 `publishToMavenLocal`，不是依赖下载的回退来源，也不是远程发布失败后的降级。
+
+旧 `a2ui.maven.releaseUrl`、`a2ui.maven.snapshotUrl`、`kuiklyChart.repositoryUrl` 及对应环境变量 `A2UI_MAVEN_RELEASE_URL`、`A2UI_MAVEN_SNAPSHOT_URL`、`KUIKLY_CHART_REPOSITORY_URL` 仅保留迁移检查：空值忽略；与渠道地址一致（忽略末尾斜杠）时提示废弃；不一致时明确报错。请删除旧 URL 配置和流水线中修改仓库地址的 `sed`，不以旧参数覆盖渠道地址。
 
 当前内部下载仓库没有自动配置 credentials。`KUIKLY_MAVEN_USERNAME` / `KUIKLY_MAVEN_PASSWORD` 是发布仓库凭据；下载仓库若需要认证，还需在相应 Gradle 仓库声明中单独配置。不要将凭据提交到版本库。
 
@@ -85,7 +83,6 @@ internal release 仓库默认是空地址；snapshot 默认仍是公共 Sonatype
 | `kuikly.artifactVersion` | `KUIKLY_ARTIFACT_VERSION` | Kuikly 完整 Maven 版本，原样使用，优先于基础版本拼接 |
 | `a2ui.version` | `A2UI_VERSION` | A2UI 基础版本，自动拼接 Kotlin 后缀 |
 | `kuiklyChart.version` | `KUIKLY_CHART_VERSION` | KuiklyChart 完整版本，原样使用 |
-| `kuiklyChart.repositoryUrl` | `KUIKLY_CHART_REPOSITORY_URL` | 内部 Chart 仓库，未设置时回退到内部 release 仓库 |
 
 例如主线 internal 的默认版本可显式写为：
 
@@ -107,7 +104,7 @@ kuiklyChart.version=1.4.3-2.1.21
 
 新增或迁移 demo 依赖时，优先使用上述 helper；遗留的硬编码 Maven 依赖应将 group 切换到表中 internal group，并配置对应的已发布版本。
 
-KuiklyChart 在两个 `a2ui/build.*.gradle.kts` 中声明，而不是直接在 `demo` 中声明。其坐标没有自动追加 `-open`，也没有自动把 POM 中的 open group 替换成 internal：如果出现 open 传递依赖，必须换成基于 internal Core 发布的 Chart，并通过版本及仓库配置指向它，不能仅排除依赖来掩盖混用。
+KuiklyChart 在两个 `a2ui/build.*.gradle.kts` 中声明，而不是直接在 `demo` 中声明。其坐标没有自动追加 `-open`，也没有自动把 POM 中的 open group 替换成 internal：如果出现 open 传递依赖，必须换成统一 internal 渠道仓中基于 internal Core 发布的 Chart，并配置其已发布版本，不能用独立 Chart URL 或仅排除依赖来掩盖混用。
 
 ### 3.4 OHOS 的 Kotlin 版本与仓库
 
@@ -133,9 +130,9 @@ sh publish/add_ohos_dependency_repositories.sh
 两个脚本可重复执行，分别修改：
 
 - `settings.2.0.ohos.gradle.kts` 的 `pluginManagement.repositories`；
-- `build.2.0.ohos.gradle.kts` 的 `allprojects.repositories`，在 internal 模式下优先添加内网仓库。
+- `build.2.0.ohos.gradle.kts` 的 `allprojects.repositories`。
 
-它们补充 `tencentvideo`、`tmm-snapshot`、`kuikly` 三个镜像地址，但不会设置通道、凭据或内部 Core / A2UI 的专属仓库地址，也不保证这些地址一定有目标版本。
+它们仅补充普通工具链 / 第三方依赖仓库 `tencentvideo`、`tmm-snapshot`，与业务渠道无关，不再写入 `kuikly` 业务地址或添加渠道条件分支。两个脚本使用临时文件替换，目标仓库块缺失或不完整时失败并保留原文件；也可传入文件路径对临时 fixture 验证幂等。业务 Maven 地址仍只由 `MavenConfig.getRepoUrl(project)` 决定；脚本不设置凭据，也不保证工具链仓库有目标版本。
 
 先验证依赖，再发布：
 
@@ -211,11 +208,13 @@ OHPM 包名不受 Maven channel 控制，需同时修改 manifest 与 ArkTS impo
 4. 调整或替代 `scripts/apply-ohos-mode.sh` 中的包名处理，使其识别 internal 包键；`scripts/link-kuikly.sh` 和 OHOS 构建入口会调用该脚本。只改 manifest，而让脚本继续操作 open 键，并不是完整切换。
 5. 检查 `build-profile.json5` 的本地模块路径与 source / artifact 模式一致，重新安装 OHPM 依赖并构建。CMake 的 `find_package(render)` / `render::kuikly` 不需要因 npm 风格包名前缀变化而机械替换。
 
-确认平台包名及脚本对齐后，可使用现有 `2.0_a2ui_ohos_build.sh` / `2.0_a2ui_ohos_build_release.sh` 生成并分发 KMP shared library；同时设置 internal 通道、实际 Kotlin 工具链版本和仓库配置。
+确认平台包名及脚本对齐后，可使用现有 `2.0_a2ui_ohos_build.sh` / `2.0_a2ui_ohos_build_release.sh` 生成并分发 KMP shared library；同时设置 internal 通道、实际 Kotlin 工具链版本，并按需补充普通工具链仓库。
 
 ## 5. Internal 发布
 
-配置实际仓库和发布凭据后，使用 internal 专用入口：
+确认统一 internal 渠道仓可访问，并配置 `username` / `password`（流水线环境变量为 `KUIKLY_MAVEN_USERNAME` / `KUIKLY_MAVEN_PASSWORD`）后，使用 internal 专用入口：
+
+Gradle `publish` 与远程发布任务始终指向当前渠道地址；缺少凭据时明确失败，不自动降级到 Maven Local。POM 元数据和法律附件保留，open 渠道可配置 `signing.*` 进行可选签名，internal 跳过签名。npm 发布地址、凭据及流程由流水线单独配置，不复用 Maven 配置。
 
 ```bash
 sh publish/2.1.21_internal_publish.sh all
@@ -232,7 +231,7 @@ KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
 sh publish/2.1.21_internal_publish.sh a2ui publishToMavenLocal
 ```
 
-内部依赖下载仍需真实仓库；本地发布不会绕过内部依赖校验，且内部 group 的下载不会自动回退到 Maven Local。OHOS 两个仓库补丁脚本目前不会被发布入口自动调用，流水线需在发布前执行它们。
+`publishToMavenLocal` 不要求远程凭据，但不会绕过依赖校验；依赖仍从固定 internal 渠道仓下载，不会回退到 Maven Local。OHOS 两个普通工具链仓库补丁脚本目前不会被发布入口自动调用，流水线按需在发布前执行它们。
 
 ## 6. 常见问题
 
@@ -240,15 +239,16 @@ sh publish/2.1.21_internal_publish.sh a2ui publishToMavenLocal
 - **插件成功，但编译器从 Central 下载返回 403**：检查实际 OHOS build 的项目依赖仓库；插件仓库和项目仓库是两层配置。通过 `--info` 判断内网仓库返回的是未找到、认证失败还是访问异常，不要靠跳过校验解决。
 - **`Internal Maven channel cannot depend on ...`**：依赖图混入了 open Core / A2UI，优先检查 Chart 和其他传递依赖的 POM，换用真正基于 internal 构建的版本。
 - **`validateInternalDependencies` 失败**：该任务会解析符合名称规则的可解析配置，包含可能的编译器工具配置；失败不一定是业务依赖混用，也可能是下载或版本问题。
-- **版本存在但下载不到**：核对基础版本与完整版本、Kotlin 后缀、release / snapshot 路由、`exclusiveContent` 限定，以及 CI 初始化脚本是否重写仓库。
+- **版本存在但下载不到**：核对基础版本与完整版本、Kotlin 后缀、当前渠道的固定仓库地址、`exclusiveContent` 限定，以及 CI 初始化脚本是否重写仓库；Release / Snapshot 不分仓。
 - **Gradle 已是 internal，iOS / OHOS 仍报 Open 模块不存在**：按第 4 节同步修改 Pod / OHPM 包名、平台 import 和相关脚本，不能只设置 Maven channel。
 
 ## 7. 相关实现
 
+- [Maven 渠道统一方案](docs/MAVEN_CHANNEL_UNIFICATION.md)：已保存的统一下载 / 发布设计、迁移检查与验收要求。
 - [MavenChannel.kt](buildSrc/src/main/java/MavenChannel.kt)：通道默认值及校验。
 - [BuildProperties.kt](buildSrc/src/main/java/BuildProperties.kt)：配置读取优先级。
 - [KuiklyKotlinBuildVar.kt](buildSrc/src/main/java/KuiklyKotlinBuildVar.kt)：group、工具链版本与发布仓库配置。
 - [KuiklyDep.kt](buildSrc/src/main/java/KuiklyDep.kt)、[A2uiDep.kt](buildSrc/src/main/java/A2uiDep.kt)、[KuiklyChartDep.kt](buildSrc/src/main/java/KuiklyChartDep.kt)：依赖与版本解析。
 - [A2uiVersion.kt](buildSrc/src/main/java/A2uiVersion.kt)：A2UI 版本拼接。
-- [MavenRepositories.kt](buildSrc/src/main/java/MavenRepositories.kt)：内部依赖路由、混用检查及发布校验。
+- [MavenRepositories.kt](buildSrc/src/main/java/MavenRepositories.kt)：双渠道统一依赖路由、跨渠道混用检查及发布校验。
 - [settings.2.0.ohos.gradle.kts](settings.2.0.ohos.gradle.kts)、[build.2.0.ohos.gradle.kts](build.2.0.ohos.gradle.kts)：OHOS 构建入口。

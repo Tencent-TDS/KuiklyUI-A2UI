@@ -150,5 +150,120 @@ exit "${TEST_GRADLE_EXIT:-0}"
         self.assertFalse((self.root / "java.log").exists())
 
 
+class OhosRepositoryScriptsTest(unittest.TestCase):
+    REPOSITORIES = (
+        "https://mirrors.tencent.com/repository/maven/tencentvideo",
+        "https://mirrors.tencent.com/repository/maven/tmm-snapshot",
+    )
+    VARIANTS = (
+        ("add_ohos_dependency_repositories.sh", "allprojects"),
+        ("add_ohos_plugin_repositories.sh", "pluginManagement"),
+    )
+
+    def setUp(self):
+        directory = PROJECT / "build" / "verification"
+        directory.mkdir(parents=True, exist_ok=True)
+        self.temporary = tempfile.TemporaryDirectory(dir=directory)
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+
+    def run_script(self, script, fixture):
+        return subprocess.run(
+            ["sh", str(PROJECT / "publish" / script), str(fixture)],
+            cwd=self.root, capture_output=True, text=True, timeout=15,
+        )
+
+    def fixture(self, block, repositories=""):
+        fixture = self.root / "repositories with spaces.gradle.kts"
+        fixture.write_text(
+            'val unrelated = "leave { this } alone"\n'
+            f"{block} {{\n"
+            "    repositories {\n"
+            "        // Ignore a brace } in this comment\n"
+            '        maven { url = uri("https://example.test/{other") }\n'
+            f"{repositories}"
+            "        mavenCentral()\n"
+            "    }\n"
+            "}\n"
+            "buildscript {\n"
+            "    repositories { mavenLocal() }\n"
+            "}\n"
+        )
+        return fixture
+
+    def test_adds_only_toolchain_repositories_without_channel_branch(self):
+        for script, block in self.VARIANTS:
+            with self.subTest(script=script):
+                fixture = self.fixture(block)
+                result = self.run_script(script, fixture)
+                self.assertEqual(0, result.returncode, result.stderr)
+                content = fixture.read_text()
+                for url in self.REPOSITORIES:
+                    self.assertEqual(1, content.count(f'uri("{url}")'))
+                    self.assertLess(content.index(url), content.index("buildscript {"))
+                self.assertNotIn("MavenChannel", content)
+                self.assertNotIn("/maven/kuikly", content)
+                self.assertIn('val unrelated = "leave { this } alone"', content)
+                self.assertTrue(content.endswith("buildscript {\n    repositories { mavenLocal() }\n}\n"))
+                first_run = fixture.read_bytes()
+                result = self.run_script(script, fixture)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertEqual(first_run, fixture.read_bytes())
+                self.assertEqual([fixture], list(self.root.iterdir()))
+
+    def test_existing_repository_is_not_duplicated(self):
+        for script, block in self.VARIANTS:
+            for suffix in ("", "/"):
+                with self.subTest(script=script, suffix=suffix):
+                    existing = f'        maven {{ url = uri("{self.REPOSITORIES[0]}{suffix}") }}\n'
+                    fixture = self.fixture(block, existing)
+                    result = self.run_script(script, fixture)
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    content = fixture.read_text()
+                    self.assertEqual(1, content.count(self.REPOSITORIES[0]))
+                    self.assertEqual(1, content.count(self.REPOSITORIES[1]))
+                    self.assertIn(existing, content)
+
+    def test_comments_and_other_blocks_do_not_count_as_repositories(self):
+        for script, block in self.VARIANTS:
+            with self.subTest(script=script):
+                fixture = self.fixture(
+                    block,
+                    f'        // maven {{ url = uri("{self.REPOSITORIES[0]}") }}\n'
+                    f'        mavenCentral() // maven {{ url = uri("{self.REPOSITORIES[1]}") }}\n',
+                )
+                with fixture.open("a") as output:
+                    output.write(f'other {{ repositories {{ maven {{ url = uri("{self.REPOSITORIES[1]}") }} }} }}\n')
+                result = self.run_script(script, fixture)
+                self.assertEqual(0, result.returncode, result.stderr)
+                content = fixture.read_text()
+                selected = content.split("buildscript {", 1)[0]
+                self.assertIn(f'        maven {{\n            url = uri("{self.REPOSITORIES[0]}")', selected)
+                self.assertIn(f'        maven {{\n            url = uri("{self.REPOSITORIES[1]}")', selected)
+
+    def test_missing_or_incomplete_block_preserves_original_and_cleans_temporary(self):
+        for script, block in self.VARIANTS:
+            for content in (
+                "repositories { mavenCentral() }\n",
+                f"{block} {{\n    repositories {{\n        mavenCentral()\n",
+            ):
+                with self.subTest(script=script, content=content):
+                    fixture = self.root / "invalid.gradle.kts"
+                    fixture.write_text(content)
+                    result = self.run_script(script, fixture)
+                    self.assertNotEqual(0, result.returncode)
+                    self.assertIn("Cannot find a complete", result.stderr)
+                    self.assertEqual(content, fixture.read_text())
+                    self.assertEqual([fixture], list(self.root.iterdir()))
+
+    def test_missing_file_fails_without_creating_files(self):
+        for script, _ in self.VARIANTS:
+            with self.subTest(script=script):
+                result = self.run_script(script, self.root / "missing.gradle.kts")
+                self.assertNotEqual(0, result.returncode)
+                self.assertIn("File not found", result.stderr)
+                self.assertEqual([], list(self.root.iterdir()))
+
+
 if __name__ == "__main__":
     unittest.main()
