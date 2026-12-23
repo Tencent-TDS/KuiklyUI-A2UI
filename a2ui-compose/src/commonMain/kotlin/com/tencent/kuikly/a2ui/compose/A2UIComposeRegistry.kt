@@ -55,6 +55,10 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
             }
         }
 
+        fun tableComponent(): Builder = apply {
+            register(KUIKLY_BASIC_CATALOG_ID, "Table") { ComposeTable(it) }
+        }
+
         fun build(): A2UIComposeRegistry = A2UIComposeRegistry(entries.toMap())
     }
 }

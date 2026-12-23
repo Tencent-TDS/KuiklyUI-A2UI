@@ -76,6 +76,26 @@ class A2UIComposeControllerTest {
         } finally { first.close(); second.close() }
     }
 
+    @Test fun tableConsumesSharedModelsAndUpdatesSameSemanticNode() {
+        val registry = A2UIComposeRegistry.Builder().standardComponents().tableComponent().build()
+        val controller = A2UIComposeController(registry, { 0L }, { it() })
+        try {
+            val initial = controller.applyMessage(message("createSurface", mapOf("surfaceId" to "table",
+                "catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
+                "components" to listOf(mapOf("id" to "root", "component" to "Table", "columns" to listOf(mapOf("title" to "Name"), mapOf("title" to "Count", "type" to "number")),
+                    "rows" to mapOf("@path" to "/rows"))), "dataModel" to mapOf("rows" to listOf(listOf("A", "2"))))))!!
+            val node = initial.nodes.getValue("root")
+            val columns = com.tencent.kuikly.a2ui.extensions.table.A2UITableData.columns(node.properties["columns"])
+            val rows = com.tencent.kuikly.a2ui.extensions.table.A2UITableData.rows(node.properties["rows"], columns.size, "—")
+            assertEquals(listOf(listOf("A", "2")), rows)
+            assertEquals("end", columns[1].resolvedAlign)
+            assertEquals(listOf(160f, 160f), com.tencent.kuikly.a2ui.extensions.table.A2UITableData.widths(columns, 320f, 80f))
+            val updated = controller.applyMessage(message("updateDataModel", mapOf("surfaceId" to "table", "path" to "/rows", "value" to listOf(listOf("B", "3")))))!!
+            assertSame(node.handle, updated.nodes.getValue("root").handle)
+            assertEquals(setOf("root"), updated.changedNodeIds)
+        } finally { controller.close() }
+    }
+
     @Test fun registryRejectsImplicitOverridesAndDoesNotAdvertisePartialBasicCatalog() {
         val builder = A2UIComposeRegistry.Builder().standardComponents()
         assertFailsWith<IllegalArgumentException> { builder.register(OFFICIAL_BASIC_CATALOG_ID, "Text") {} }

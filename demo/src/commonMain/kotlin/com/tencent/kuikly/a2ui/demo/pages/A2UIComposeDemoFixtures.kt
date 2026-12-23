@@ -30,8 +30,12 @@ internal object A2UIComposeDemoFixtures {
 
     fun create(route: String): Map<String, Any?> {
         val nodes = when (route) {
-            "A2UIComposeCards" -> listOf(node("root", "Column", "children" to (0..3).map { "card$it" }, "gap" to 8)) +
-                (0..3).flatMap { listOf(node("card$it", "Card", "child" to "body$it"), text("body$it", "业务卡片 $it：共享主题规格 / 纯 Compose")) }
+            "A2UIComposeCards" -> listOf(node("root", "Column", "children" to (0..3).map { "card$it" } + "table", "gap" to 8)) +
+                (0..3).flatMap { listOf(node("card$it", "Card", "child" to "body$it"), text("body$it", "业务卡片 $it：共享主题规格 / 纯 Compose")) } +
+                node("table", "Table", "@catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
+                    "columns" to listOf(mapOf("title" to "商品", "width" to 180), mapOf("title" to "数量", "type" to "number", "width" to 180)),
+                    "rows" to path("/tableRows"), "options" to mapOf("striped" to true, "fixedHeader" to true),
+                    "action" to mapOf("name" to "tableRowTap"))
             "A2UIComposeBinding" -> listOf(node("root", "Column", "children" to listOf("title", "input", "value", "check", "slider", "button")),
                 text("title", "输入与回写"), node("input", "TextField", "label" to "名称", "value" to path("/name"), "placeholder" to "请输入"),
                 text("value", path("/name")), node("check", "CheckBox", "label" to "同意", "value" to path("/checked")),
@@ -51,10 +55,17 @@ internal object A2UIComposeDemoFixtures {
         }
         return envelope("createSurface", mapOf("surfaceId" to "compose-demo", "catalogId" to OFFICIAL_BASIC_CATALOG_ID,
             "components" to nodes, "dataModel" to mapOf("name" to "Kuikly Compose A2UI", "checked" to false, "amount" to 30,
-                "items" to (0..7).map { mapOf("name" to "模板行 $it") })))
+                "items" to (0..7).map { mapOf("name" to "模板行 $it") },
+                "tableRows" to (0..9).map { listOf("商品 $it", "${it + 1}") })))
     }
 
-    fun update(route: String, step: Int): Map<String, Any?> = envelope("updateDataModel", mapOf(
-        "surfaceId" to "compose-demo", "path" to if (route == "A2UIComposeList") "/items" else "/name",
-        "value" to if (route == "A2UIComposeList") (0..(7 + step % 6)).map { mapOf("name" to "更新 $step / 行 $it") } else "流式业务更新 $step"))
+    fun update(route: String, step: Int): Map<String, Any?> {
+        val path = when (route) { "A2UIComposeList" -> "/items"; "A2UIComposeCards" -> "/tableRows"; else -> "/name" }
+        val value = when (route) {
+            "A2UIComposeList" -> (0..(7 + step % 6)).map { mapOf("name" to "更新 $step / 行 $it") }
+            "A2UIComposeCards" -> (0..(9 + step % 6)).map { listOf("更新 $step / 商品 $it", "${it + 1}") }
+            else -> "流式业务更新 $step"
+        }
+        return envelope("updateDataModel", mapOf("surfaceId" to "compose-demo", "path" to path, "value" to value))
+    }
 }

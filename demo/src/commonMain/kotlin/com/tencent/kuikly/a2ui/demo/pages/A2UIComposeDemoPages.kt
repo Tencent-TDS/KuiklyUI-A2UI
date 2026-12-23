@@ -47,7 +47,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
 
     override fun willInit() {
         super.willInit()
-        val builder = A2UIComposeRegistry.Builder().standardComponents()
+        val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent()
         builder.register(A2UIComposeDemoFixtures.customCatalog, "Panel") { scope ->
             var expanded by remember { mutableStateOf(true) }
             val theme = LocalA2UITheme.current

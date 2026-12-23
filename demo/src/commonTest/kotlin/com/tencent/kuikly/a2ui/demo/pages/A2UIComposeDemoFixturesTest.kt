@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class A2UIComposeDemoFixturesTest {
     private fun controller(): A2UIComposeController {
-        val registry = A2UIComposeRegistry.Builder().standardComponents()
+        val registry = A2UIComposeRegistry.Builder().standardComponents().tableComponent()
             .register(A2UIComposeDemoFixtures.customCatalog, "Panel") {}.build()
         return A2UIComposeController(registry, { 0L }, { it() })
     }

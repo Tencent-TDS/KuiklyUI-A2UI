@@ -281,6 +281,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - demo 是 8 类初版入口，不是完整阶段 4 验收：当前 Cards 仅 4 个基础示例，尚未接通原 20 类 assets/Chart/Table；图片/完整标准控件矩阵、流 parser/finish、真实网络 RPC、重排/焦点/多方向滚动、overlay、自动 UI 断言、DSL/native 同应用并存和视觉对比仍待实现。未在设备运行。
 - 每一步分别本地 commit，未 push；本步骤只提交 demo 接线/fixtures/测试和记录，不修改 native-only 依赖。
 
+### 2026-12-23：表格共享模型与纯 Compose 适配步骤
+
+- 现有 `A2UITableColumn/Data/Options` 已是无 View 的模型与算法，改为公开共享；旧 Table View 不变，Compose 直接使用同一列/行解析、列宽分配、内容高度、对齐、主题与 options 校验，没有复制算法。
+- 新增 `tableComponent()` 和纯 Compose Table 适配，保持 Kuikly catalog 身份。表头与表体共用一个横向 LazyRow，体内纵向 LazyColumn；支持固定/滚动表头、条纹、边框、空状态、行点击和 theme。发布版 2.30.0 没有 horizontalScroll 实现，因此采用其真实公开 LazyRow，不借用 DSL Scroller。
+- 多卡页加入绑定表格和自动行更新。新增 controller 模型/列宽/增量测试，Compose 6 项单测、demo 3 项测试与 Android/iOS 编译通过，旧 Android renderer 编译通过，日志 `.codebuddy/a2ui-compose-table.log`。项目守卫 10 项通过。
+- 非完整表格视觉验收：横向超宽、双向滚动手势、动态列宽/离屏状态、点击与旧实现截图仍需真机验证。Chart 尚未实现。createSurface.theme 明确被现有 decoder 拒绝，继续使用宿主主题 API，不擅自变更协议。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
