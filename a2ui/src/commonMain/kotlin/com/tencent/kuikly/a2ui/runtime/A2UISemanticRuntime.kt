@@ -35,7 +35,7 @@ class A2UISemanticRuntime(
         getSurfaceId = { model.surfaceId },
     )
     private val values = A2UIValueEngine(decoder, catalogs)
-    private val reactive = A2UIReactiveEngine()
+    private var reactive = A2UIReactiveEngine()
     private val properties = A2UISemanticProperties(values)
     private val writers = A2UIPropertyWriterBindings<A2UISemanticNodeHandle>()
     private var graph = emptyGraph()
@@ -204,6 +204,8 @@ class A2UISemanticRuntime(
             nextNodes[id] = if (unchanged) old!! else evaluate(instance, handle)
         }
         val specs = nextInstances.mapValues { (_, instance) -> bindingSpecs(instance) }
+        val nextReactive = A2UIReactiveEngine()
+        for ((id, instance) in nextInstances) registerDependencies(id, instance, nextReactive)
         val removed = current?.nodes.orEmpty().keys - nextNodes.keys
         current?.nodes.orEmpty().forEach { (id, node) ->
             if (nextNodes[id]?.handle !== node.handle) writers.release(node.handle)
@@ -213,8 +215,7 @@ class A2UISemanticRuntime(
             writers.replace(node.handle, id, specs.getValue(id))
             nextNodes[id] = node.copy(writableTokens = writers.tokens(node.handle))
         }
-        reactive.reset()
-        for ((id, instance) in nextInstances) registerDependencies(id, instance)
+        reactive = nextReactive
         val changed = nextNodes.keys.filterTo(linkedSetOf()) { nextNodes[it] != current?.nodes?.get(it) }
         instances = nextInstances
         current = A2UISemanticSnapshot(surfaceId, model.catalogId, protocolVersion, model.sendDataModel, ++revision,
@@ -253,7 +254,7 @@ class A2UISemanticRuntime(
         }.toMap()
     }
 
-    private fun registerDependencies(id: String, instance: A2UISemanticInstance) {
+    private fun registerDependencies(id: String, instance: A2UISemanticInstance, reactive: A2UIReactiveEngine) {
         val definition = graph.definitions.getValue(instance.componentId).filterKeys { it != "action" }
         val scope = instance.scope?.scopePath.orEmpty()
         val paths = properties.paths(definition).mapTo(linkedSetOf()) { A2UIDataPointer.resolve(it, scope) }
@@ -279,7 +280,7 @@ class A2UISemanticRuntime(
     fun dispatchAction(handle: A2UISemanticNodeHandle): String? {
         if (!validHandle(handle)) return null
         val node = current?.nodes?.get(handle.id) ?: return null
-        if (!node.validation.valid || node.properties["disabled"] == true || node.properties["enabled"] == false) return null
+        if (!com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.enabled(node.properties, node.validation.valid)) return null
         val instance = instances.getValue(handle.id)
         val prepared = A2UIActionDispatcher(values).prepare(node.action ?: return null, node.componentId, context(instance, true), clock) ?: return null
         val call = prepared["functionCall"] as? Map<*, *>

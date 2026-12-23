@@ -235,45 +235,8 @@ object A2UIComponentMapper {
      * Matches Kuikly common view properties, excluding fields owned by the
      * A2UI protocol layer and native event routing.
      */
-    private val COMMON_STYLE_KEYS = setOf(
-        // sizing
-        "width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight",
-        // flex
-        "flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf",
-        // spacing
-        "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
-        "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
-        // background
-        "backgroundColor", "backgroundLinearGradient",
-        // corners
-        "borderRadius",
-        // borders
-        "borderWidth", "borderColor", "borderStyle",
-        // visual
-        "opacity", "visibility", "overflow", "zIndex", "boxShadow",
-        // transform + absolute positioning
-        "transform", "positionType", "top", "left", "bottom", "right"
-    )
-
-    /**
-     * Whitelist of text-only style keys accepted inside `styles`, in addition to the
-     * common set. Matches Kuikly rich text styling properties, excluding content
-     * fields (`text`, `component`).
-     *
-     * Per the current design only `Text` opts in — `Icon` intentionally does NOT accept
-     * text styles because in image-mode (registry non-empty) it renders as `KRImageView`
-     * and text properties would be silently dropped, and even in text-mode we prefer to
-     * keep Icon styling deterministic (glyph size derives from surrounding layout).
-     */
-    private val TEXT_STYLE_KEYS = setOf(
-        "fontSize", "color", "fontWeight", "fontStyle", "fontFamily",
-        "textAlign", "textDecoration",
-        "lineHeight", "lineSpacing", "letterSpacing",
-        "numberOfLines", "firstLineHeadIndent", "textShadow"
-    )
-
-    /** Standard A2UI components that accept `TEXT_STYLE_KEYS` inside `styles`. */
-    private val TEXT_STYLE_COMPONENTS = setOf("Text")
+    private fun acceptsStyle(componentName: String, key: String): Boolean =
+        com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.acceptsStyle(componentName, key)
 
     /**
      * Expand a `styles` map on a standard A2UI component into a list of raw
@@ -302,13 +265,9 @@ object A2UIComponentMapper {
      * the pairs into its `props` map.
      */
     fun expandStyles(componentName: String, styles: Map<String, Any?>): List<Pair<String, Any?>> {
-        val allowText = componentName in TEXT_STYLE_COMPONENTS
         val out = mutableListOf<Pair<String, Any?>>()
         for ((key, rawValue) in styles) {
-            if (rawValue == null) continue
-            val customTextColor = componentName == "MyA2UIView" && key == "color"
-            val allowed = key in COMMON_STYLE_KEYS || (allowText && key in TEXT_STYLE_KEYS) || customTextColor
-            if (!allowed) continue
+            if (rawValue == null || !acceptsStyle(componentName, key)) continue
 
             val prepared: Any? = when (rawValue) {
                 is Map<*, *> -> {
@@ -354,7 +313,7 @@ object A2UIComponentMapper {
                 else -> rawValue
             }
             if (prepared != null) {
-                out += (if (customTextColor) "textColor" else key) to prepared
+                out += (if (componentName == "MyA2UIView" && key == "color") "textColor" else key) to prepared
             }
         }
         return out
@@ -658,10 +617,8 @@ object A2UIComponentMapper {
         return "__variant" to variant
     }
 
-    private fun themeTypographyRole(variant: String): String = when (val role = variant.lowercase()) {
-        "h1", "h2", "h3", "h4", "h5", "caption", "body" -> role
-        else -> "body"
-    }
+    private fun themeTypographyRole(variant: String): String =
+        com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.typographyRole(variant)
 
     fun getVariantFontSize(variant: String, resolver: A2UIThemeResolver = A2UITheme.globalResolver): Float =
         (resolver.typography(themeTypographyRole(variant))["fontSize"] as Number).toFloat()

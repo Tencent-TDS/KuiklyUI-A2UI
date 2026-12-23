@@ -249,6 +249,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 已知边界：当前发布的是 v1.0 初版语义闭环，不宣称 v0.8/v0.9 legacy 实例/布局语义一致；未完整收敛旧 Adapter 的模型事务、properties/validation 与模板物化状态到新门面。失败恢复和函数外部副作用不是全 envelope 回滚，需要继续做逐命令失败策略与数据依赖压力验收。UI 层的 Tabs/Modal 状态、布局/滚动、平台能力、create 内主题字段、可访问性细节和所有 catalog 属性映射尚待后端实现/验收。
 - 未新增 `:a2ui-compose`、完整 demo 或改动平台入口/Gradle 依赖，未进行真机并存。新门面是下一步 Compose 接入基础，不代替最终三入口一致性验收。
 
+### 2026-12-23：组件规格基础步骤
+
+- 新增 `A2UIComponentSpecs`，两套适配共享样式白名单、文本 variant/theme 默认值和 enabled 规则；结构化渐变/阴影/transform 保留模型，不在规格层生成 KR 字符串。旧 Mapper 已委托，未改变其后端转换。
+- runtime 先构建并校验候选依赖图，再提交 writer/current 状态，避免无效路径清空有效绑定。语义 runtime 与 UI 适配共用 enabled 规则。
+- 新增 3 项规格对照测试；规格/runtime/style/action 指定回归与 Android native renderer 编译通过，日志 `.codebuddy/a2ui-compose-specs.log`。
+- Chart/Table 模型和算法提取、全量样式映射仍未完成。本步骤只提交共享规格基础，不把整个阶段标记完成。
+
 ### 后续入口
 
 1. 收尾阶段 2：继续旧 Adapter 与新门面的共享事务/校验收敛，验证真实 fixtures、完整主题和错误策略；不能仅因公开类已存在就宣称所有旧路径已切到同一 runtime。语义 API 稳定后建立 Compose renderer 最小闭环。
