@@ -18,6 +18,7 @@
         </activity>
 <activity android:name=".KuiklyPageCardActivity" />
 <activity android:name=".NativePageCardActivity" />
+        <activity android:name=".ComposePageCardActivity" android:exported="false" />
     </application>
 
 </manifest>

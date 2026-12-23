@@ -133,6 +133,31 @@ test('Compose 后端直渲染且仅正向依赖共享运行时，不创建 DSL/�
   }
 });
 
+test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', () => {
+  const activity = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIDemoActivity.kt');
+  for (const name of ['KuiklyPageCardActivity', 'NativePageCardActivity', 'ComposePageCardActivity']) {
+    assert.ok(activity.includes(`${name}::class.java`), name);
+  }
+  const manifest = read('androidAppForBothPages/src/main/AndroidManifest.xml');
+  assert.match(manifest, /android:name="\.ComposePageCardActivity" android:exported="false"/);
+  const host = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/ComposePageCardActivity.kt');
+  assert.match(host, /KuiklyBaseView\(this, A2UIKuiklyBaseViewSupport\.wrap\(\)\)/);
+  assert.match(host, /pageName = "A2UIComposeCoexistence"/);
+  assert.match(host, /if \(!destroyed\)/);
+  assert.match(host, /renderView\?\.onDetach\(\)/);
+  assert.doesNotMatch(host, /MakeKuiklyComposeNode|A2UISurfaceDSLView|androidx\.compose/);
+});
+
+test('Chart 解析和控件算法保持共享，无后端类型泄漏', () => {
+  const model = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/components/chart/A2UIChartModel.kt');
+  assert.doesNotMatch(model, /import com\.tencent\.kuikly\.(?:compose|core|chart)/);
+  const legacy = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/extensions/chart/A2UIChartData.kt');
+  for (const name of ['slices', 'series', 'radar']) assert.ok(legacy.includes(`A2UIChartModel.${name}(`), name);
+  const controls = code('a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/A2UIComposeStandardComponents.kt');
+  assert.ok(controls.includes('A2UIChoiceValues.selection('));
+  assert.ok(controls.includes('A2UIDateTimeValues.pickerValue('));
+});
+
 test('iOS native entry 的既有 selector 契约保留', () => {
   const source = read('a2ui-render-ios/Sources/A2UISurfaceView.swift');
   assert.match(source, /@objc\(callNativeMethodId:arg0:arg1:arg2:arg3:arg4:arg5:\)/);

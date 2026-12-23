@@ -305,6 +305,14 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Cards 接通原 20 类同源 `sampleCardEnvelopes`，另加入表格及七类 Chart 绑定/增量示例。Compose 共 19 项（含阶段 5 兼容 3 项）、demo 全部 8 项（Compose fixture 5 项）通过；日志 `.codebuddy/a2ui-phase4-components-final.log`。Android/iOS simulator arm64 编译、旧 Android renderer、KuiklyPage/native-only APK 构建通过，平台/宿主日志见 `.codebuddy/a2ui-phase4-platforms.log`、`.codebuddy/a2ui-phase5-host-builds.log`。
 - 最终共享 SDK 550 项，549 通过，仅既有 golden 失败，failure message 和 system-out/system-err 同首批报告逐字一致；未改基线，日志 `.codebuddy/a2ui-phase456-full-final.log`。架构守卫 10 项通过。阶段 4 已实现上述增量，不标记完整 UI/媒体矩阵验收通过。
 
+### 2026-12-23：阶段 5 三入口并存自动验证增量
+
+- 新增 `A2UIThreeEntryCompatibilityTest` 3 项通过：Compose controller 与两个独立旧 Adapter（分别代表 DSL/native 后端）同 fixture 数据/动作一致（剔除 timestamp）、同名 surface 修改/删除不串扰、300 次更新保持 State/handle 且删除释放。该测试不运行 DSL/native UI 宿主，不等同三个平台同屏/真机验收。
+- Android BothPages 首页保留 DSL/native 两入口，新增 `ComposePageCardActivity`，通过现有 `KuiklyBaseView.onAttach(A2UIComposeCoexistence)` 承载纯 Kuikly Compose；没有添加 Android Compose plugin、重复 renderer 或修改 native-only 依赖。Activity 销毁阻止迟到 attach 并 detach 自己的 renderView，demo 取消自己 timer/controller。
+- BothPages APK、最新 renderer/demo iOS simulator arm64 编译通过，日志 `.codebuddy/a2ui-phase5-both.log`；KuiklyPage 和 native-only APK 已通过。native-only `debugRuntimeClasspath` 无 Compose/demo 依赖，日志 `.codebuddy/a2ui-phase5-native-dependencies.log`；配置阶段加载可选项目不等于该 App 依赖它。
+- 增加 BothPages 导航/资源与共享 Chart/控件算法守卫，12 项通过，日志 `.codebuddy/a2ui-phase5-boundaries.log`。iOS selector 源码守卫不等同完整二进制 ABI 比对。
+- 当前 adb 无设备、emulator 无 AVD、iOS 无 booted simulator；未进行真实页面往返、输入法/焦点/滚动、截图/重组/帧耗时/内存性能对照。既有 golden 与外部 Applier 守卫偏差仍未关闭，不修改基线或测试隐藏失败。阶段 5 自动验证增量可用，完整并存验收保持未完成。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
