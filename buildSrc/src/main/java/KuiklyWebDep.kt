@@ -2,8 +2,7 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 object KuiklyWebDep {
-    const val GROUP = "com.tencent.kuikly-open.core-render-web"
-    const val REPOSITORY = "https://mirrors.tencent.com/repository/maven-tencent/"
+    const val GROUP = MavenConfig.GROUP_WEB
 
     fun version(project: Project): String {
         val version = KuiklyDep.kuiklyCoordinateVersion(project)
@@ -32,26 +31,7 @@ object KuiklyWebDep {
     fun configureDependencies(project: Project) {
         validateConfiguration(project)
         val expectedVersion = version(project)
-        project.repositories.exclusiveContent {
-            forRepository {
-                project.repositories.maven {
-                    name = "KuiklyWebOpenRelease"
-                    setUrl(REPOSITORY)
-                    mavenContent { releasesOnly() }
-                }
-            }
-            filter {
-                includeGroup(MavenConfig.GROUP)
-                includeGroup(GROUP)
-            }
-        }
         project.configurations.configureEach {
-            resolutionStrategy.eachDependency {
-                require(requested.group != MavenConfig.INTERNAL_GROUP &&
-                    !requested.group.startsWith("${MavenConfig.INTERNAL_GROUP}.")) {
-                    "Web SDK cannot consume internal Kuikly dependency: $requested"
-                }
-            }
             incoming.afterResolve {
                 resolutionResult.allComponents.forEach { component ->
                     val id = component.id as? ModuleComponentIdentifier ?: return@forEach
@@ -59,10 +39,6 @@ object KuiklyWebDep {
                         require(id.version == expectedVersion) {
                             "Web SDK Kuikly dependency version drift: $id; expected $expectedVersion"
                         }
-                    }
-                    require(id.group != MavenConfig.INTERNAL_GROUP &&
-                        !id.group.startsWith("${MavenConfig.INTERNAL_GROUP}.")) {
-                        "Web SDK resolved an internal Kuikly dependency: $id"
                     }
                 }
             }

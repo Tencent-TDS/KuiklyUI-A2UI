@@ -10,13 +10,13 @@
 
 ## 当前依赖方案（2026-12-21修正）
 
-本节取代12月18日记录中的源码构建和commit锁定建议。当前只考虑外网Web产物，移动端原有内外网配置不变。
+本节取代12月18日记录中的源码构建和commit锁定建议。Web仅支持open；Kuikly、Chart、A2UI与Web的Maven下载和A2UI发布统一按 `kuikly.maven.channel` 选择地址，见 [Maven渠道统一方案](MAVEN_CHANNEL_UNIFICATION.md)。
 
 - Core：`com.tencent.kuikly-open:core:2.30.0-2.1.21`。
 - Web renderer：`com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21`；Gradle解析h5-js，传递依赖同版本base-js。
 - Core与renderer使用同一个 `KuiklyDep.kuiklyCoordinateVersion` 配置来源，默认 `2.30.0-2.1.21`。不单独配置renderer版本，禁止动态版本/SNAPSHOT/不同Kotlin ABI，并检查实际解析图中版本漂移。
-- 下载仓：`https://mirrors.tencent.com/repository/maven-tencent/`。已直接核实h5/base POM、h5 JS variant和h5-js对base-js依赖。Maven Central该renderer目录目前仅列到2.4.0，不能仅依赖Central获取目标版本。
-- 独立Web构建禁用mavenLocal，Core/renderer仅从上述外网release仓解析。npm入口明确使用open与artifact模式，Web模块拒绝internal或源码模式，不生成内网Web产物。
+- Maven下载与A2UI发布仓：open固定为 `https://mirrors.tencent.com/repository/maven/kuikly-open/`；internal固定为 `https://mirrors.tencent.com/repository/maven/kuikly/`，但Web不支持internal。地址由 `MavenConfig.getRepoUrl(project)` 统一获取，不配置独立Web/Chart或Release/Snapshot URL；实际镜像产物与上传权限由流水线验收。
+- 独立Web构建禁用mavenLocal，Core/Chart/A2UI/renderer仅从统一open渠道仓解析；仓库隔离和跨渠道检查由 `MavenRepositories` 提供，`KuiklyWebDep` 不再配置仓库。npm入口明确使用open与artifact模式，Web模块拒绝internal或源码模式，不生成内网Web产物。
 - 移除upstream源码包装和settings引用，废弃 `A2UI_WEB_RENDERER_DIR`、`A2UI_WEB_RENDERER_COORDINATE` 及对应Gradle属性。残留配置明确报错，不回退到参考源码。
 - manifest记录外网channel、实际Core/renderer坐标、来源仓和传递依赖，不再记录参考Git commit/dirty。npm pack校验这些信息，拒绝旧源码产物。
 
@@ -37,14 +37,14 @@
 
 | 产物 | 用户 | 发布位置 |
 | --- | --- | --- |
-| 完整 npm SDK，含 JS、types、runtime、必要 CSS/assets、manifest、许可证 | 普通 Web 业务 | 企业 npm 制品仓优先；开源稳定后 npmjs |
-| a2ui JS variant 和 Web 适配 KMP 库 | Kuikly/Kotlin Web 业务 | 现有 Maven 仓 |
+| 完整 npm SDK，含 JS、types、runtime、必要 CSS/assets、manifest、许可证 | 普通 Web 业务 | npm registry与认证由流水线单独配置 |
+| a2ui JS variant 和 Web 适配 KMP 库 | Kuikly/Kotlin Web 业务 | 统一open渠道Maven仓，与下载地址一致 |
 | 带不可覆盖版本目录的 runtime/assets/manifest | 可选静态加载 | 企业 CDN/对象存储，支持业务自托管 |
 | Web 示例应用 | 接入验证 | 静态站点，非 SDK 依赖 |
 
 建议 npm 结构：`dist/index.js`、`dist/index.d.ts`、`dist/runtime/kuikly-a2ui-web.js`、必要 `dist/styles.css`、`dist/assets/`、`dist/manifest.json`、`LICENSE`、`THIRD_PARTY_LICENSES`。
 
-npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI、Kotlin、Kuikly、renderer 来源及已验收能力，不能把未实现能力标为支持。发布仓地址、凭据和 npm scope 待配置；发布动作必须独立于本地构建。
+npm 使用 SemVer；KMP 沿用带 Kotlin 后缀的版本。manifest 记录 A2UI、Kotlin、Kuikly、renderer 来源及已验收能力，不能把未实现能力标为支持。npm registry、凭据和 scope 权限由流水线单独配置；Maven固定使用统一open渠道地址，`publish` 与远程任务缺凭据明确失败，不降级到Maven Local，本地须显式使用 `publishToMavenLocal`；发布动作必须独立于本地构建。
 
 ## API 方向
 
@@ -113,7 +113,7 @@ iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Ta
 
 ## 外网依赖实施与验收（2026-12-21）
 
-已完成：增加 `KuiklyWebDep`，从Core配置生成renderer坐标，指定外网release下载仓并校验版本；删除两个upstream源码包装；npm构建不再接收参考目录；manifest/pack拒绝旧源码产物。移动端内外网逻辑保留，Web仅支持open。
+已完成：增加 `KuiklyWebDep`，从Core配置生成renderer坐标并校验版本；删除两个upstream源码包装；npm构建不再接收参考目录；manifest/pack拒绝旧源码产物。当前仓库路由已统一到 `MavenRepositories` 的open渠道地址，不再指定独立Web release仓；移动端按同一渠道入口选择open/internal，Web仅支持open。
 
 验证结果：
 

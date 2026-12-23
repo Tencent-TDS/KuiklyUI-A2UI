@@ -4,11 +4,22 @@
 
 | 目标产物 | 通道 | 脚本 |
 |---------|------|------|
-| **Android AAR + KMP klib**（`com.tencent.kuikly-a2ui-open:a2ui` / `com.tencent.kuikly-a2ui-open:a2ui-render-android`，Kotlin 2.1.21 主线） | 本地 `~/.m2` / Sonatype Maven Central | [`2.1.21_publish.sh`](2.1.21_publish.sh) |
-| **HarmonyOS KMP klib**（`com.tencent.kuikly-a2ui-open:a2ui`，Kotlin `2.0.21-KBA-010` / `-ohos` 坐标） | 本地 `~/.m2` / Sonatype Maven Central | [`2.0_ohos_publish.sh`](2.0_ohos_publish.sh) |
+| **Android AAR + KMP klib**（open group 为 `com.tencent.kuikly-a2ui-open`，internal 为 `com.tencent.kuikly-a2ui`，Kotlin 2.1.21 主线） | 当前渠道 Maven / 显式 Maven Local | [`2.1.21_publish.sh`](2.1.21_publish.sh)、[`2.1.21_internal_publish.sh`](2.1.21_internal_publish.sh) |
+| **HarmonyOS KMP klib + Android AAR**（`:a2ui` / `:a2ui-render-android`，默认 Kotlin `2.0.21-KBA-010` / `-ohos` 坐标） | 当前渠道 Maven / 显式 Maven Local | [`2.0_ohos_publish.sh`](2.0_ohos_publish.sh)、[`2.0_ohos_internal_publish.sh`](2.0_ohos_internal_publish.sh) |
 | **iOS Pod**（`a2ui` / `OpenKuiklyA2UIIOSRender`；`a2ui_demo` 属业务示例代码不发布） | pod trunk / 私有 spec repo | 无脚本，手工发布（见下文） |
 
+Maven 下载与 A2UI 远程发布由 `kuikly.maven.channel`（环境变量 `KUIKLY_MAVEN_CHANNEL`）统一选择：
+
+| 渠道 | Maven 下载与发布地址 |
+| --- | --- |
+| open | `https://mirrors.tencent.com/repository/maven/kuikly-open/` |
+| internal | `https://mirrors.tencent.com/repository/maven/kuikly/` |
+
+Kuikly、Chart、A2UI 与 Web 共用渠道地址，无 Chart / Web 专属仓库，也不按 Release / Snapshot 分仓。Web 仅支持 open。npm 的发布地址、凭据和流程由流水线单独配置，不复用 Maven URL 或认证。
+
 > HarmonyOS ohpm 包（`@kuikly-a2ui-open/render`）与 iOS Pod 当前都不在本仓库脚本范围内发布，与 Kuikly 工程保持一致。iOS Pod 请在对应目录手工执行 `pod trunk push`，ohpm 包请在 `a2ui-render-ohos/` 目录下手工执行 `ohpm pack` / `ohpm publish`。
+
+分发产物时应保留适用的法律声明，第三方授权见根目录 `THIRD_PARTY_LICENSES`。
 
 其中 [`FileReplacer.java`](FileReplacer.java) 是一个通用文本 patch 工具，[`compatible/`](compatible/) 目录下的 YAML 配置文件描述"切换到某个兼容构建（例如 HarmonyOS 2.0 + Gradle 8.0）时需要临时改哪些文件"，配合 `2.0_a2ui_ohos_build.sh` / `2.1.21_publish.sh` / `2.0_ohos_publish.sh` 使用。
 
@@ -17,17 +28,17 @@
 脚本结构完全对齐 Kuikly 工程（`KuiklyUI/publish/2.1.21_publish.sh`）：
 
 ```bash
-# 发所有 Android 端模块到本地 ~/.m2（默认发布方式）
-bash publish/2.1.21_publish.sh
+# 显式发所有 Android 端模块到本地 ~/.m2
+bash publish/2.1.21_publish.sh all publishToMavenLocal
 
-# 只发 :a2ui 到本地
-bash publish/2.1.21_publish.sh a2ui
+# 显式只发 :a2ui 到本地
+bash publish/2.1.21_publish.sh a2ui publishToMavenLocal
 
-# 发所有模块到 Maven Central
-bash publish/2.1.21_publish.sh all publishAllPublicationsToMavenCentralRepository
+# 发所有模块到 open 渠道 Maven（需凭据）
+bash publish/2.1.21_publish.sh all publishAllPublicationsToMavenRepository
 
-# 发单个模块到 Maven Central Snapshot
-bash publish/2.1.21_publish.sh a2ui publishAllPublicationsToMavenCentralSnapshotRepository
+# 发单个模块到 internal 渠道 Maven（需凭据）
+bash publish/2.1.21_internal_publish.sh a2ui
 ```
 
 参数：
@@ -35,38 +46,42 @@ bash publish/2.1.21_publish.sh a2ui publishAllPublicationsToMavenCentralSnapshot
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
 | `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
-| `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenCentralRepository` 或其 Snapshot 变体 |
+| `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
 脚本会在 Gradle 执行前后分别调用 `java publish/FileReplacer.java replace/restore publish/compatible/2.1.21.yaml`，用于按需做跨 Kotlin 版本的文件兼容性替换与还原（当前 2.1.21 配置为空占位，与 Kuikly 保持结构一致）。
 
-Maven Central / GPG 签名所需的凭据不再由脚本做环境变量硬性校验，统一由 Gradle 发布插件自身读取（例如 `~/.gradle/gradle.properties` 中配置 `mavenCentralUsername` / `mavenCentralPassword` / `signing.*`），用法与 Kuikly 工程一致。
+Gradle `publish` 与 `publishAllPublicationsToMavenRepository` 始终发布到当前渠道的远程 Maven 地址。缺少 `username` / `password`（环境变量 `KUIKLY_MAVEN_USERNAME` / `KUIKLY_MAVEN_PASSWORD`）时明确失败，不自动降级到 Maven Local。仅本地发布请显式使用 `publishToMavenLocal`，该任务不要求远程凭据，但仍校验依赖；普通 wrapper 的默认任务目前仍是本地任务，不能把 wrapper 默认行为当成远程发布失败后的回退。
+
+远程发布必须使用已发布 Kuikly 产物及本仓库 A2UI 源码，发布入口强制 `kuikly.useSource=false`、`a2ui.useSource=true`。POM 元数据保留，分发时应保留适用的法律声明；open 配置 `signing.keyId` / `signing.secretKey` / `signing.password` 后可选签名，internal 跳过签名；签名不会替代 Maven 仓库认证。不要将凭据提交到版本库。
+
+旧 `a2ui.maven.releaseUrl`、`a2ui.maven.snapshotUrl`、`kuiklyChart.repositoryUrl` 及对应环境变量 `A2UI_MAVEN_RELEASE_URL`、`A2UI_MAVEN_SNAPSHOT_URL`、`KUIKLY_CHART_REPOSITORY_URL` 仅用于迁移检查：空值忽略，与渠道地址一致（忽略末尾斜杠）时提示废弃，不一致时明确报错。流水线删除这些旧 URL 参数和修改仓库地址的 `sed`，仅注入渠道、版本、工具链、凭据及任务。非 Web 的 `-SNAPSHOT` 版本语义保留，镜像产物、上传权限与 Snapshot 支持由流水线验收。
 
 ## HarmonyOS 端发版用法（`2.0_ohos_publish.sh`）
 
 脚本结构完全对齐 Kuikly 工程（`KuiklyUI/publish/2.0_ohos_publish.sh`）：
 
 ```bash
-# 发所有 ohos 端模块到本地 ~/.m2（默认发布方式）
-bash publish/2.0_ohos_publish.sh
+# 显式发所有模块到本地 ~/.m2
+bash publish/2.0_ohos_publish.sh all publishToMavenLocal
 
-# 只发 :a2ui 到本地
-bash publish/2.0_ohos_publish.sh a2ui
+# 显式只发 :a2ui 到本地
+bash publish/2.0_ohos_publish.sh a2ui publishToMavenLocal
 
-# 发所有模块到 Maven Central
-bash publish/2.0_ohos_publish.sh all publishAllPublicationsToMavenCentralRepository
+# 发所有模块到 open 渠道 Maven（需凭据）
+bash publish/2.0_ohos_publish.sh all publishAllPublicationsToMavenRepository
 
-# 发单个模块到 Maven Central Snapshot
-bash publish/2.0_ohos_publish.sh a2ui publishAllPublicationsToMavenCentralSnapshotRepository
+# 使用内部工具链发单个模块到 internal 渠道 Maven（需凭据）
+KUIKLY_KOTLIN_VERSION=2.0.21-mini-009 bash publish/2.0_ohos_internal_publish.sh a2ui
 ```
 
 参数：
 
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
-| `$1` | `MODULE` | `all` | 模块名；`all` 时发布 `:a2ui`（当前 ohos settings 中唯一需要发布的 A2UI 自家 KMP 模块） |
-| `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenCentralRepository` 或其 Snapshot 变体 |
+| `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
+| `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
-脉本会使用 `-c settings.2.0.ohos.gradle.kts` 切换到 HarmonyOS 构建变体，并通过 `KUIKLY_KOTLIN_VERSION=2.0.21-KBA-010` 环境变量驱动 Kotlin toolchain，最终产出带 `-ohos` 后缀的 Maven 坐标（例如 `com.tencent.kuikly-a2ui-open:a2ui:1.0.0-2.0.21-ohos`）。
+脚本会使用 `-c settings.2.0.ohos.gradle.kts` 切换到 HarmonyOS 构建变体，并通过 `KUIKLY_KOTLIN_VERSION=2.0.21-KBA-010` 环境变量驱动 Kotlin toolchain，最终产出带 `-ohos` 后缀的 Maven 坐标（例如 `com.tencent.kuikly-a2ui-open:a2ui:1.0.0-2.0.21-ohos`）。
 
 配套的兼容性替换由 `publish/compatible/2.0_ohos.yaml` 定义（Gradle Wrapper 从 7.6.3 切到 8.0），执行前后由脚本自动 `replace` / `restore`。
 
@@ -103,11 +118,11 @@ pod trunk push a2ui.podspec --allow-warnings
 ## 通用前置
 
 1. **依赖 KuiklyUI**：默认走 **产物模式**（`kuikly.useSource=false`），从 Maven 仓读取 `com.tencent.kuikly-open:core` 等坐标，无需 Kuikly 源码；需要和 Kuikly 一起源码调试时，参见 [`../SETUP-zh_CN.md`](../SETUP-zh_CN.md) 开启源码模式（`kuikly.useSource=true` + `kuikly.projectDir`）。
-2. **JDK 1.8+**：`java -version` 需 ≥ 1.8。字节码目标与 KuiklyUI Core 对齐，固定为 1.8，本地或 CI runner 使用 JDK 8 / 11 / 17 均可——Gradle 会按 1.8 产出 class 文件（即流水线的 runner JDK 不必升级到 17）。
-3. **Kotlin / AGP 工具链**：由各脚本内 `KUIKLY_AGP_VERSION` / `KUIKLY_KOTLIN_VERSION` 环境变量固定——`2.1.21_publish.sh` 使用 Kotlin 2.1.21，`2.0_ohos_publish.sh` 使用 Kotlin `2.0.21-KBA-010`。AGP 统一为 7.4.2。
+2. **JDK 17**：主线使用 Gradle 7.6.3，OHOS 兼容配置临时切换到 Gradle 8.0；本地或 CI runner 使用 JDK 17。JVM 字节码目标 1.8 不等于构建工具可使用 JDK 8。
+3. **Kotlin / AGP 工具链**：`2.1.21_publish.sh` 使用 Kotlin 2.1.21，`2.0_ohos_publish.sh` 默认 Kotlin `2.0.21-KBA-010`，OHOS 入口可通过 `KUIKLY_KOTLIN_VERSION` 指定兼容的内部工具链。AGP 统一为 7.4.2。OHOS 按需先运行两个 `add_ohos_*_repositories.sh` 补充普通 `tencentvideo` / `tmm-snapshot` 工具链仓库；脚本幂等，不写业务仓库 URL 或渠道分支，详见 [`../README_Internal.md`](../README_Internal.md)。
 4. **Kuikly 产物版本**：由 `kuikly.version` 决定（默认 `2.30.0`，拼上 Kotlin 后缀形如 `2.30.0-2.1.21`）。可通过 `-Pkuikly.version=` / `KUIKLY_VERSION` env / `local.properties` 覆盖，详见下文。
 
-> `2.1.21_publish.sh` 强制 `KUIKLY_USE_SOURCE=false`：发布态必须用 Maven 坐标依赖已发布的 Kuikly 产物，这样 POM 中记录的也是坐标而非 `project(":core")` 引用。本地源码调试请直接用 `./gradlew publishToMavenLocal`，不要走此脚本。
+> 发布脚本强制 `KUIKLY_USE_SOURCE=false`：发布态必须用 Maven 坐标依赖已发布的 Kuikly 产物，这样 POM 中记录的也是坐标而非 `project(":core")` 引用。源码调试使用相应构建 / 测试任务；本地发布显式使用 `publishToMavenLocal`，同样不能绕过依赖校验。internal 专用入口固定 internal 通道，默认远程任务为 `publishAllPublicationsToMavenRepository`。
 
 ## 版本号
 

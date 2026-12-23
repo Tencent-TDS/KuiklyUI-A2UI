@@ -1,36 +1,31 @@
 import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
-import org.gradle.api.artifacts.repositories.MavenArtifactRepository
 import org.gradle.api.artifacts.result.UnresolvedDependencyResult
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.tasks.PublishToMavenLocal
 import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 
 object MavenRepositories {
-    const val OPEN_CHART_REPOSITORY = "https://mirrors.tencent.com/repository/maven/kuikly-open/"
+    fun configureDependencies(project: Project) = configureDependencies(project, MavenConfig.getRepoUrl(project))
 
-    fun configureDependencies(project: Project) {
+    internal fun configureDependencies(project: Project, repositoryUrl: String) {
+        require(repositoryUrl.isNotBlank()) { "Maven repository URL must not be blank" }
         val internal = MavenChannel.isInternal(project)
         val repositories = project.repositories
-        if (internal) configureInternalRepositories(project)
-        val chartRepository = BuildProperties.read(project, "kuiklyChart.repositoryUrl", "KUIKLY_CHART_REPOSITORY_URL")
-            ?: if (internal) MavenConfig.getReleaseRepoUrl(project) else OPEN_CHART_REPOSITORY
-        if (chartRepository.isBlank()) {
-            throw GradleException(
-                "Internal KuiklyChart repository is missing. " +
-                    "Configure kuiklyChart.repositoryUrl or a2ui.maven.releaseUrl; " +
-                    "Chart cannot fall back to an open repository."
-            )
-        }
         repositories.exclusiveContent {
             forRepository {
                 repositories.maven {
-                    name = if (internal) "KuiklyInternalChart" else "KuiklyOpenChart"
-                    setUrl(chartRepository)
+                    name = if (internal) "KuiklyInternal" else "KuiklyOpen"
+                    setUrl(repositoryUrl)
                 }
             }
-            filter { includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?") }
+            filter {
+                includeGroup(MavenConfig.kuiklyGroup(project))
+                includeGroup(MavenConfig.a2uiGroup(project))
+                includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?")
+                if (!internal) includeGroup(MavenConfig.GROUP_WEB)
+            }
         }
         project.configurations.configureEach {
             resolutionStrategy.eachDependency {
@@ -45,50 +40,15 @@ object MavenRepositories {
         }
     }
 
-    private fun configureInternalRepositories(project: Project) {
-        val repositories = project.repositories
-        val releaseUrl = MavenConfig.getReleaseRepoUrl(project)
-        val snapshotUrl = MavenConfig.getSnapshotRepoUrl(project)
-        val configuredRepositories = mutableListOf<MavenArtifactRepository>()
-        if (releaseUrl.isNotBlank()) {
-            configuredRepositories += repositories.maven {
-                name = "KuiklyInternalRelease"
-                setUrl(releaseUrl)
-                mavenContent { releasesOnly() }
-            }
-        }
-        if (snapshotUrl.isNotBlank()) {
-            configuredRepositories += repositories.maven {
-                name = "KuiklyInternalSnapshot"
-                setUrl(snapshotUrl)
-                mavenContent { snapshotsOnly() }
-            }
-        }
-        if (configuredRepositories.isNotEmpty()) {
-            repositories.exclusiveContent {
-                forRepositories(*configuredRepositories.toTypedArray())
-                filter {
-                    includeGroup(MavenConfig.INTERNAL_GROUP)
-                    includeGroup(MavenConfig.INTERNAL_A2UI_GROUP)
-                }
-            }
-        }
-    }
-
     fun configurePublishing(project: Project, publishing: PublishingExtension) {
         val internal = MavenChannel.isInternal(project)
-        val repositoryUsername = MavenConfig.getUsername(project)
-        val repositoryPassword = MavenConfig.getPassword(project)
-        if (internal || (repositoryUsername.isNotEmpty() && repositoryPassword.isNotEmpty())) {
-            publishing.repositories.maven {
-                setUrl(MavenConfig.getRepoUrl(project, project.version.toString()))
-                credentials {
-                    username = repositoryUsername
-                    password = repositoryPassword
-                }
+        val repositoryUrl = MavenConfig.getRepoUrl(project)
+        publishing.repositories.maven {
+            setUrl(repositoryUrl)
+            credentials {
+                username = MavenConfig.getUsername(project)
+                password = MavenConfig.getPassword(project)
             }
-        } else {
-            publishing.repositories.mavenLocal()
         }
         val validation = project.tasks.register("validateRemotePublication") {
             group = "publishing"
@@ -120,7 +80,7 @@ object MavenRepositories {
             "[A2UI] ${project.path}: channel=${MavenChannel.get(project)}, " +
                 "coordinate=${project.group}:${project.name}:${project.version}, " +
                 "kuikly=${MavenConfig.kuiklyGroup(project)}:core:${KuiklyDep.kuiklyCoordinateVersion(project)}, " +
-                "repository=${MavenConfig.getRepoUrl(project, project.version.toString())}"
+                "repository=$repositoryUrl"
         )
     }
 
@@ -141,7 +101,7 @@ object MavenRepositories {
             throw GradleException(
                 "$channel Maven channel cannot depend on '$group'. " +
                     "Use artifacts built against $coreGroup. " +
-                    "Check the KuiklyChart repository (kuiklyChart.repositoryUrl) and its POM/Gradle module metadata; " +
+                    "Check kuikly.maven.channel and the dependency POM/Gradle module metadata; " +
                     "the same Chart version must resolve from the selected channel's repository."
             )
         }
@@ -151,7 +111,7 @@ object MavenRepositories {
         if (KuiklyDep.useSource(project) || !A2uiDep.useSource(project)) {
             throw GradleException("Remote publication requires kuikly.useSource=false and a2ui.useSource=true")
         }
-        val url = MavenConfig.getRepoUrl(project, project.version.toString())
+        val url = MavenConfig.getRepoUrl(project)
         if (!url.startsWith("https://") && !url.startsWith("http://")) {
             throw GradleException("Remote Maven repository URL is missing or invalid")
         }

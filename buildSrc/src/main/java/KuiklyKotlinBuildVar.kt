@@ -13,6 +13,7 @@
  * limitations under the License.
  */
 
+import org.gradle.api.GradleException
 import org.gradle.api.Project
 import org.gradle.api.publish.maven.MavenPom
 import org.gradle.api.publish.maven.MavenPublication
@@ -23,7 +24,7 @@ import org.gradle.plugins.signing.SigningExtension
  *
  * Scope (kept intentionally narrow):
  *   - [BuildPlugin]        — Gradle plugin classpath coordinates (Kotlin / AGP).
- *   - [MavenConfig]        — Maven Central publication group + credential helpers.
+ *   - [MavenConfig]        — channel-specific Maven groups, repository and credentials.
  *   - [Version]            — Kotlin / AGP toolchain versions consumed by [BuildPlugin].
  *   - [configureMavenCentralMetadata] / [signPublicationIfKeyPresent] /
  *     [getSensitiveProperty] — publication POM + signing helpers.
@@ -48,8 +49,8 @@ object MavenConfig {
     const val GROUP_WEB = "com.tencent.kuikly-open.core-render-web"
     const val INTERNAL_GROUP = "com.tencent.kuikly"
     const val INTERNAL_A2UI_GROUP = "com.tencent.kuikly-a2ui"
-    const val REPO_URL = ""
-    const val SNAPSHOT_REPO_URL = "https://central.sonatype.com/repository/maven-snapshots/"
+    const val OPEN_REPOSITORY_URL = "https://mirrors.tencent.com/repository/maven/kuikly-open/"
+    const val INTERNAL_REPOSITORY_URL = "https://mirrors.tencent.com/repository/maven/kuikly/"
 
     fun kuiklyGroup(project: Project): String =
         if (MavenChannel.isInternal(project)) INTERNAL_GROUP else GROUP
@@ -71,19 +72,33 @@ object MavenConfig {
     fun getPassword(project: Project): String =
         BuildProperties.read(project, KEY_USER_PASSWORD, "KUIKLY_MAVEN_PASSWORD") ?: ""
 
-    fun getReleaseRepoUrl(project: Project): String =
-        BuildProperties.read(project, "a2ui.maven.releaseUrl", "A2UI_MAVEN_RELEASE_URL") ?: REPO_URL
+    fun getRepoUrl(project: Project): String {
+        val url = repositoryUrl(MavenChannel.get(project))
+        listOf(
+            "a2ui.maven.releaseUrl" to "A2UI_MAVEN_RELEASE_URL",
+            "a2ui.maven.snapshotUrl" to "A2UI_MAVEN_SNAPSHOT_URL",
+            "kuiklyChart.repositoryUrl" to "KUIKLY_CHART_REPOSITORY_URL"
+        ).forEach { (key, environmentKey) ->
+            val configured = BuildProperties.read(project, key, environmentKey)
+            validateLegacyRepositoryUrl(key, configured, url)
+            if (!configured.isNullOrBlank()) {
+                project.logger.warn("$key/$environmentKey is deprecated; Maven repository follows kuikly.maven.channel")
+            }
+        }
+        return url
+    }
 
-    fun getSnapshotRepoUrl(project: Project): String =
-        BuildProperties.read(project, "a2ui.maven.snapshotUrl", "A2UI_MAVEN_SNAPSHOT_URL") ?: SNAPSHOT_REPO_URL
+    internal fun repositoryUrl(channel: String): String =
+        if (MavenChannel.parse(channel) == MavenChannel.INTERNAL) INTERNAL_REPOSITORY_URL else OPEN_REPOSITORY_URL
 
-    fun getRepoUrl(project: Project, version: String): String =
-        repoUrl(version, getReleaseRepoUrl(project), getSnapshotRepoUrl(project))
-
-    fun getRepoUrl(version: String): String = repoUrl(version, REPO_URL, SNAPSHOT_REPO_URL)
-
-    internal fun repoUrl(version: String, release: String, snapshot: String): String =
-        if (version.endsWith("-SNAPSHOT")) snapshot else release
+    internal fun validateLegacyRepositoryUrl(key: String, configured: String?, selected: String) {
+        if (!configured.isNullOrBlank() && configured.trim().trimEnd('/') != selected.trimEnd('/')) {
+            throw GradleException(
+                "$key is no longer supported: remove the override and select kuikly.maven.channel; " +
+                    "the selected channel uses $selected for Maven downloads and publication"
+            )
+        }
+    }
 }
 
 object Version {

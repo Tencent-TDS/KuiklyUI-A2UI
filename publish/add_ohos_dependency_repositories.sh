@@ -20,7 +20,6 @@ function brace_delta(line, opens, closes) {
 BEGIN {
     urls[1] = "https://mirrors.tencent.com/repository/maven/tencentvideo"
     urls[2] = "https://mirrors.tencent.com/repository/maven/tmm-snapshot"
-    urls[3] = "https://mirrors.tencent.com/repository/maven/kuikly"
 }
 {
     lines[NR] = $0
@@ -58,25 +57,24 @@ END {
     for (n = repo_start + 1; n < repo_end; n++) {
         line = lines[n]
         if (line ~ /^[[:space:]]*\/\//) continue
-        for (i = 1; i <= 3; i++) {
-            if (index(line, "\"" urls[i] "\"")) seen[i] = 1
+        sub(/[[:space:]]+\/\/.*/, "", line)
+        for (i = 1; i <= 2; i++) {
+            if (index(line, "\"" urls[i] "\"") || index(line, "\"" urls[i] "/\"")) seen[i] = 1
         }
     }
-    for (i = 1; i <= 3; i++) {
+    for (i = 1; i <= 2; i++) {
         if (!seen[i]) missing++
     }
     for (n = 1; n <= NR; n++) {
         print lines[n]
         if (n == repo_start && missing) {
-            print indent "if (MavenChannel.isInternal(project)) {"
-            for (i = 1; i <= 3; i++) {
+            for (i = 1; i <= 2; i++) {
                 if (!seen[i]) {
-                    print indent "    maven {"
-                    print indent "        url = uri(\"" urls[i] "\")"
-                    print indent "    }"
+                    print indent "maven {"
+                    print indent "    url = uri(\"" urls[i] "\")"
+                    print indent "}"
                 }
             }
-            print indent "}"
         }
     }
 }
