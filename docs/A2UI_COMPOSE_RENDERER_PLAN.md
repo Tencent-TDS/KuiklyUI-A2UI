@@ -188,7 +188,7 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 
 ### 阶段 3：Compose backend
 
-- [ ] 新增可选 :a2ui-compose、source/artifact 配置和依赖入口。
+- [x] 新增可选 :a2ui-compose、source/artifact 配置和依赖入口（Android/iOS targets 与 OHOS 脚本；artifact 尚未发布，OHOS 未构建验收）。
 - [ ] controller/Composable root、基础布局与控件、节点级 State。
 - [ ] registry、标准 override、自定义组件、slot、action/writer 闭环。
 
@@ -255,6 +255,12 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - runtime 先构建并校验候选依赖图，再提交 writer/current 状态，避免无效路径清空有效绑定。语义 runtime 与 UI 适配共用 enabled 规则。
 - 新增 3 项规格对照测试；规格/runtime/style/action 指定回归与 Android native renderer 编译通过，日志 `.codebuddy/a2ui-compose-specs.log`。
 - Chart/Table 模型和算法提取、全量样式映射仍未完成。本步骤只提交共享规格基础，不把整个阶段标记完成。
+
+### 2026-12-23：Compose 可选模块步骤
+
+- 新增 `:a2ui-compose`、`A2uiDep.a2uiCompose` 和默认/显式 2.1.21/OHOS settings 接线。API 依赖共享 A2UI 与 Kuikly Compose，DSL/native 模块不反向依赖。
+- 2.1.21 脚本提供 Android/iOS 库目标；OHOS 只提供库目标，不额外生成宿主 libshared，不关闭 compiler compatibility 校验。未新增 Web Compose 支持。
+- 继承统一 group/version/Maven 仓库及发布校验。模块配置、POM 生成和旧 Android renderer 编译成功，日志 `.codebuddy/a2ui-compose-module.log`；本步骤尚无 renderer 源码，不能把 NO-SOURCE 编译视为功能验证。artifact 尚未发布，OHOS 工具链未验收。
 
 ### 后续入口
 

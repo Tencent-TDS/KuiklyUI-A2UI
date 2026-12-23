@@ -133,6 +133,10 @@ if (useA2uiSource) {
     project(":a2ui").projectDir = file("a2ui")
     project(":a2ui").buildFileName = buildFileName
 
+    include(":a2ui-compose")
+    project(":a2ui-compose").projectDir = file("a2ui-compose")
+    project(":a2ui-compose").buildFileName = buildFileName
+
     include(":a2ui-render-android")
     project(":a2ui-render-android").projectDir = file("a2ui-render-android")
     project(":a2ui-render-android").buildFileName = buildFileName

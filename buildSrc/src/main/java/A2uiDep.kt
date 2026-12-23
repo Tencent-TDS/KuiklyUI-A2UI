@@ -94,6 +94,7 @@ object A2uiDep {
     //   - String coordinate (artifact mode)
 
     fun a2ui(project: Project): Any = resolve(project, "a2ui")
+    fun a2uiCompose(project: Project): Any = resolve(project, "a2ui-compose")
     fun a2uiRenderAndroid(project: Project): Any = resolve(project, "a2ui-render-android")
 
     private fun resolve(project: Project, moduleName: String): Any {
