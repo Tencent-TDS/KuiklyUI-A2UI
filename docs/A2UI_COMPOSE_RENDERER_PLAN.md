@@ -189,8 +189,8 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 ### 阶段 3：Compose backend
 
 - [x] 新增可选 :a2ui-compose、source/artifact 配置和依赖入口（Android/iOS targets 与 OHOS 脚本；artifact 尚未发布，OHOS 未构建验收）。
-- [ ] controller/Composable root、基础布局与控件、节点级 State。
-- [ ] registry、标准 override、自定义组件、slot、action/writer 闭环。
+- [x] controller/Composable root、基础布局与控件、节点级 State（首批 11 类；非完整 Basic，UI 真机验收待完成）。
+- [x] registry、标准 override、自定义组件、slot、action/writer 闭环（默认 children、ChildAt 和按原 componentId 的 Slot；作用域布局和更多容器契约后续扩展）。
 
 ### 阶段 4：完整组件与 demo
 
@@ -261,6 +261,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增 `:a2ui-compose`、`A2uiDep.a2uiCompose` 和默认/显式 2.1.21/OHOS settings 接线。API 依赖共享 A2UI 与 Kuikly Compose，DSL/native 模块不反向依赖。
 - 2.1.21 脚本提供 Android/iOS 库目标；OHOS 只提供库目标，不额外生成宿主 libshared，不关闭 compiler compatibility 校验。未新增 Web Compose 支持。
 - 继承统一 group/version/Maven 仓库及发布校验。模块配置、POM 生成和旧 Android renderer 编译成功，日志 `.codebuddy/a2ui-compose-module.log`；本步骤尚无 renderer 源码，不能把 NO-SOURCE 编译视为功能验证。artifact 尚未发布，OHOS 工具链未验收。
+
+### 2026-12-23：Compose 直渲染与组件注册步骤
+
+- 新增 `A2UIComposeController`、`A2UIComposeSurface` 和 composition-owned remember 入口。按节点保存 MutableState，Snapshot 原子提交、独立 themeRevision、handle key 与解绑清理；不重新 setContent，不创建 DSL Surface 或逐节点 Scene。调用者负责合法 Kuikly context，外部拥有的 controller 可跨 lazy 离屏保留。
+- 新增不可变 registry、显式 standard override、自定义 Composable scope、Children/ChildAt/Slot 和 action/writer；registry 构建后固定，能力按精确集合提供。业务可直接调用现有 Kuikly Compose 组件并挂接 A2UI children，非 DSL creator。
+- 首批 Text/Row/Column/Card/Button/Divider/Image/TextField/CheckBox/Slider/List 共 11 类实现，使用共享规格与现有 A2UI theme token。图片使用发布版 Kuikly Compose painter；输入保留编辑态，checks 失败仍可纠错；List 有界时 lazy，无界时非滚动排列。完整 Basic 不发布，未实现组件明确拒绝，无 DSL 回退。
+- 新增 controller/registry 5 项测试，Android 单测通过，Android 和 iOS simulator arm64 renderer 编译通过；日志 `.codebuddy/a2ui-compose-renderer-tests.log`。项目守卫 10 项通过，无新增 IDE 错误。
+- 已知未完成：Markdown/字体族解析/完整样式及尺寸语义、横向 List/嵌套滚动、Button variant、输入模式、Icon/Video/Audio/ChoicePicker/DateTimeInput/Tabs/Modal、Chart/Table、overlay 状态和所有组件视觉一致性。首批实现只覆盖基础属性，不代表接受的 styles 全部已映射或 Basic 完整可用。
+- 未真机运行，不把 controller 单测或 Native 编译当成 UI/交互验收；后续 demo 将提供可操作复现页面，独立后端仍与旧 DSL/native 共存。
 
 ### 后续入口
 

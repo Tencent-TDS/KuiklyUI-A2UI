@@ -113,6 +113,26 @@ test('语义运行时真实组装共享能力，旧动作和 writer 委托同一
   assert.doesNotMatch(snapshot, /A2UIMessage|DeclarativeBaseView|Modifier|@Composable|parentTag|viewName/);
 });
 
+test('Compose 后端直渲染且仅正向依赖共享运行时，不创建 DSL/独立宿主', () => {
+  const files = kotlinFiles(path.join(root, 'a2ui-compose/src/commonMain/kotlin'));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /\b(?:A2UISurfaceDSLView|A2UIDSLBridge|MakeKuiklyComposeNode|DeclarativeBaseView|ComposeScene|PagerManager|measureContentHeight|A2UIApplier|setFrameToRenderView)\b/, path.relative(root, file));
+    assert.doesNotMatch(source, /^\s*import\s+(?:androidx\.compose\.(?:ui|foundation|material)|com\.tencent\.kuikly\.a2ui\.(?:dsl|bridge|views))\b/gm, path.relative(root, file));
+  }
+  const controller = read('a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/A2UIComposeController.kt');
+  assert.match(controller, /A2UISemanticRuntime\(registry\.capabilities\(\)/);
+  assert.match(controller, /Snapshot\.withMutableSnapshot/);
+  assert.match(controller, /mutableStateOf/);
+  for (const file of ['build.2.1.21.gradle.kts', 'build.2.0.ohos.gradle.kts']) {
+    const build = read(`a2ui-compose/${file}`);
+    assert.match(build, /api\(A2uiDep\.a2ui\(project\)\)/);
+    assert.match(build, /api\(KuiklyDep\.compose\(project\)\)/);
+    assert.doesNotMatch(build, /a2ui-render|compose\.material|compose\.ui|compose\.foundation/);
+  }
+});
+
 test('iOS native entry 的既有 selector 契约保留', () => {
   const source = read('a2ui-render-ios/Sources/A2UISurfaceView.swift');
   assert.match(source, /@objc\(callNativeMethodId:arg0:arg1:arg2:arg3:arg4:arg5:\)/);

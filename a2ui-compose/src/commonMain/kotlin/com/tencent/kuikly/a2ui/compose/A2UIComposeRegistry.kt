@@ -1,0 +1,60 @@
+package com.tencent.kuikly.a2ui.compose
+
+import androidx.compose.runtime.Composable
+import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
+import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
+
+class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<String, String>, Entry>) {
+    class Entry internal constructor(
+        val writableProperties: Map<String, String>,
+        val content: @Composable (A2UIComposeComponentScope) -> Unit,
+    )
+
+    internal fun entry(catalogId: String, component: String): Entry =
+        entries[catalogId to component] ?: error("No Compose renderer for '$catalogId/$component'")
+
+    fun capabilities(): A2UICapabilityRegistry = A2UICapabilityRegistry.forRenderer(
+        entries.keys.groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() })
+
+    class Builder {
+        private val entries = linkedMapOf<Pair<String, String>, Entry>()
+
+        fun register(
+            catalogId: String,
+            component: String,
+            writableProperties: Map<String, String> = emptyMap(),
+            content: @Composable (A2UIComposeComponentScope) -> Unit,
+        ): Builder = apply {
+            require(catalogId.isNotBlank() && component.isNotBlank())
+            require(catalogId to component !in entries) { "Renderer already registered; use override explicitly" }
+            entries[catalogId to component] = Entry(writableProperties.toMap(), content)
+        }
+
+        fun override(
+            catalogId: String,
+            component: String,
+            writableProperties: Map<String, String> = emptyMap(),
+            content: @Composable (A2UIComposeComponentScope) -> Unit,
+        ): Builder = apply {
+            require(catalogId to component in entries) { "Cannot override an unregistered renderer" }
+            entries[catalogId to component] = Entry(writableProperties.toMap(), content)
+        }
+
+        fun standardComponents(): Builder = apply {
+            for (catalogId in listOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID)) {
+                for (component in A2UIComposeStandardComponents.names) {
+                    val writable = when (component) {
+                        "TextField" -> mapOf("value" to "string")
+                        "CheckBox" -> mapOf("value" to "boolean")
+                        "Slider" -> mapOf("value" to "number")
+                        else -> emptyMap()
+                    }
+                    register(catalogId, component, writable) { scope -> A2UIComposeStandardComponents.Render(scope) }
+                }
+            }
+        }
+
+        fun build(): A2UIComposeRegistry = A2UIComposeRegistry(entries.toMap())
+    }
+}
