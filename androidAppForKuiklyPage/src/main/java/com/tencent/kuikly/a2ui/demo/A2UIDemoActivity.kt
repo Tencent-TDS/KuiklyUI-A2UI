@@ -226,6 +226,17 @@ class A2UIDemoActivity : AppCompatActivity() {
             startActivity(Intent(this, ComposePageDemoActivity::class.java))
         })
 
+        ComposePageDemoActivity.COMPOSE_PAGES.forEach { (route, title) ->
+            contentLayout.addView(createDemoEntry(
+                title = title,
+                description = "A2UIComposeSurface 直接接入宿主 Composition；提供更新、重建与日志控制台",
+                iconText = "Compose",
+                color = "#009688"
+            ) {
+                startActivity(Intent(this, ComposePageDemoActivity::class.java).putExtra(ComposePageDemoActivity.PAGE_EXTRA, route))
+            })
+        }
+
         // ===== Group 2: 组件展示 =====
         contentLayout.addView(createSectionHeader("组件展示"))
 

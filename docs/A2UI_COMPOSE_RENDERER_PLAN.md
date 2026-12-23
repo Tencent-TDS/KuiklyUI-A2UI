@@ -271,11 +271,21 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 已知未完成：Markdown/字体族解析/完整样式及尺寸语义、横向 List/嵌套滚动、Button variant、输入模式、Icon/Video/Audio/ChoicePicker/DateTimeInput/Tabs/Modal、Chart/Table、overlay 状态和所有组件视觉一致性。首批实现只覆盖基础属性，不代表接受的 styles 全部已映射或 Basic 完整可用。
 - 未真机运行，不把 controller 单测或 Native 编译当成 UI/交互验收；后续 demo 将提供可操作复现页面，独立后端仍与旧 DSL/native 共存。
 
+### 2026-12-23：Compose 演示入口步骤
+
+- 新增 8 个 `@Page` 路由及共用 `A2UIComposeDemoPage`，保留已有桥接 demo；Android 首页和 Compose Activity 白名单导航已接通。平台 JS 资源/KSP 页面注册和 Android/iOS simulator arm64 demo 编译通过。
+- 控制台有单步/自动更新、删除/重建、主题 patch/clear、动作/错误日志和实例指标。自定义页面展示纯 Composable 折叠容器与标准 override；列表有界 lazy 视口；协议页面使用显式 catalog/allowedCallers 的合法 Mock RPC；多实例页两个同名 surface 独立 controller 并存。
+- host callback 使用发布版 Core timer 回到 pager context；pageWillDestroy 取消 timer 和关闭自己的 controller。外层业务 LazyColumn 持有 controller，离屏不等同协议删除。
+- 新增无 UI fixtures 和 3 项 demo 测试，覆盖全部 8 路由的创建/更新/重建、真实模板 scope、业务 children 与 Mock RPC/错误。日志 `.codebuddy/a2ui-compose-demo-tests.log`；Compose 模块 5 项单测此前已通过。
+- 最终共享 SDK 全量测试 517 项，516 通过，仅剩既有 golden；错误与全部实际快照同首批逐字一致，未更新基线。日志 `.codebuddy/a2ui-compose-full-regression.log`。项目守卫 10 项和外部 Adapter 守卫 8 项通过。
+- demo 是 8 类初版入口，不是完整阶段 4 验收：当前 Cards 仅 4 个基础示例，尚未接通原 20 类 assets/Chart/Table；图片/完整标准控件矩阵、流 parser/finish、真实网络 RPC、重排/焦点/多方向滚动、overlay、自动 UI 断言、DSL/native 同应用并存和视觉对比仍待实现。未在设备运行。
+- 每一步分别本地 commit，未 push；本步骤只提交 demo 接线/fixtures/测试和记录，不修改 native-only 依赖。
+
 ### 后续入口
 
-1. 收尾阶段 2：继续旧 Adapter 与新门面的共享事务/校验收敛，验证真实 fixtures、完整主题和错误策略；不能仅因公开类已存在就宣称所有旧路径已切到同一 runtime。语义 API 稳定后建立 Compose renderer 最小闭环。
-2. 单独追踪并修复已有 golden 归档/真实行为问题和 Applier 架构守卫偏差，不以更新基线或弱化断言消除失败；完整验收前必须关闭。
-3. 在共享语义边界稳定后进入阶段 3 新模块，再按阶段 4 补齐 8 类 demo 和阶段 5 三入口并存回归。
+1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
+2. 完成尚缺标准组件和 layout/slot/overlay/输入等语义，接通原 fixtures 与 20 类卡片，增强现有 8 demo，不以页面数量冒充完整功能。
+3. 单独关闭既有 golden/Applier 守卫偏差；进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收。
 
 ### 可重复验证入口
 

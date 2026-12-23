@@ -91,6 +91,7 @@ kotlin {
                 // Maven coordinate (e.g. `com.tencent.kuikly-a2ui-open:
                 // a2ui:1.0.0-2.0.21-ohos`).
                 api(A2uiDep.a2ui(project))
+                implementation(A2uiDep.a2uiCompose(project))
             }
         }
 

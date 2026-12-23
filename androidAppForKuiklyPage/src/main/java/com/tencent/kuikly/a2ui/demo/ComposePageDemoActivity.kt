@@ -47,6 +47,17 @@ class ComposePageDemoActivity : AppCompatActivity() {
     companion object {
         /** Must match the `@Page` name on `ComposeSampleWithA2UIPager`. */
         private const val PAGE_NAME = "ComposeSampleWithA2UI"
+        const val PAGE_EXTRA = "a2uiComposePageName"
+        val COMPOSE_PAGES = linkedMapOf(
+            "A2UIComposeComponents" to "纯 Compose 基础组件",
+            "A2UIComposeCards" to "纯 Compose 多卡片",
+            "A2UIComposeBinding" to "纯 Compose 绑定与输入",
+            "A2UIComposeCustom" to "纯 Compose 自定义组件 / slot",
+            "A2UIComposeList" to "纯 Compose 模板列表",
+            "A2UIComposeTheme" to "纯 Compose 主题 / Local",
+            "A2UIComposeProtocol" to "纯 Compose 协议 / RPC",
+            "A2UIComposeCoexistence" to "纯 Compose 多实例生命周期",
+        )
     }
 
     private var renderView: KuiklyBaseView? = null
@@ -129,7 +140,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         renderView = view
         view.onAttach(
             contextCode = "",
-            pageName = PAGE_NAME,
+            pageName = intent.getStringExtra(PAGE_EXTRA)?.takeIf { it in COMPOSE_PAGES } ?: PAGE_NAME,
             pageData = emptyMap(),
             size = Size(container.width, container.height),
             assetsPath = null
