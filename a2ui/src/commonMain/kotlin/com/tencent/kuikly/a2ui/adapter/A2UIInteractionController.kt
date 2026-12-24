@@ -159,6 +159,7 @@ internal class A2UIInteractionController(
             if (local?.first == initial) local.second else initial
         } else (model.read(effectivePath) as? List<*>)?.filterIsInstance<String>().orEmpty()
         val updated = com.tencent.kuikly.a2ui.components.A2UIChoiceValues.selection(selection, selectedValue, variant)
+        projection.choicePickerResolvedSelections[componentId] = updated
         if (bindingPath == null) projection.choicePickerLocalSelections[componentId] = initial to updated
         else projection.choicePickerLocalSelections.remove(componentId)
         val change = model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)

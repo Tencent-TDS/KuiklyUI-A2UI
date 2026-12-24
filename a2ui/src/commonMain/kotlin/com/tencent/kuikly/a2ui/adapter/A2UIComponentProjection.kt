@@ -224,7 +224,8 @@ internal class A2UIComponentProjection(
         state.map(idToCheckErrorTag); state.map(idToCheckWrapperTag); state.map(idToFieldLabelTag); state.map(idToFieldLabelSpec)
         state.map(choicePickerChipTags); state.map(choicePickerChipValues); state.map(choicePickerChipLabels)
         state.map(choicePickerDisplayStyles); state.map(choicePickerVariants); state.map(choicePickerFilterInputTag)
-        state.map(choicePickerFilters); state.map(choicePickerLocalSelections); state.map(compositeChildTags)
+        state.map(choicePickerFilters); state.map(choicePickerLocalSelections); state.map(choicePickerResolvedSelections)
+        state.map(compositeChildTags)
         state.map(modalInstanceBindings); state.map(modalInstanceContentPaths)
         state.map(tabsDefinitions); state.map(tabsHeaderTags); state.map(tabsContentWrapperTags)
         state.map(modalDefinitions); state.map(modalTriggerToId); state.collection(modalDeferredIds)
@@ -269,6 +270,7 @@ internal class A2UIComponentProjection(
         choicePickerFilterInputTag.clear()
         choicePickerFilters.clear()
         choicePickerLocalSelections.clear()
+        choicePickerResolvedSelections.clear()
         compositeChildTags.clear()
         modalInstanceBindings.clear()
         modalInstanceContentPaths.clear()
@@ -309,6 +311,7 @@ internal class A2UIComponentProjection(
         choicePickerFilterInputTag.remove(instanceId)
         choicePickerFilters.remove(instanceId)
         choicePickerLocalSelections.remove(instanceId)
+        choicePickerResolvedSelections.remove(instanceId)
         tabsDefinitions.remove(instanceId)
         tabsHeaderTags.remove(instanceId)
         tabsContentWrapperTags.remove(instanceId)
@@ -368,10 +371,17 @@ internal class A2UIComponentProjection(
         return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))
     }
 
-    private fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> =
-        if (componentId in idToCheckWrapperTag) props.filterKeys { it != "margin" && it != "flex" } else props
+    internal fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> {
+        if (componentId !in idToCheckWrapperTag) return props
+        val inner = props.filterKeys { it != "margin" && it != "flex" }.toMutableMap()
+        if (idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") == "CheckBox" &&
+            "marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
+            inner["marginRight"] = theme.shape("check_box_label_gap")
+        }
+        return inner
+    }
 
-    private fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
+    internal fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
         val output = mutableListOf<A2UIMessage>()
         idToCheckWrapperTag[componentId]?.let { wrapperTag ->
             val outer = props.filterKeys { it == "margin" || it == "flex" }
@@ -445,6 +455,7 @@ internal class A2UIComponentProjection(
     internal val choicePickerFilterInputTag = mutableMapOf<String, Int>()
     internal val choicePickerFilters = mutableMapOf<String, String>()
     internal val choicePickerLocalSelections = mutableMapOf<String, Pair<List<String>, List<String>>>()
+    internal val choicePickerResolvedSelections = mutableMapOf<String, List<String>>()
     internal val compositeChildTags = mutableMapOf<String, List<Int>>()
     internal val modalInstanceBindings = mutableMapOf<String, ChildListBinding>()
     internal val modalInstanceContentPaths = mutableMapOf<String, String>()

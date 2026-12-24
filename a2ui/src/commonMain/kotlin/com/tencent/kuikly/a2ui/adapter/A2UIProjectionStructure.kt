@@ -112,7 +112,8 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
             val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
             val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id] ||
-                (definition["component"] == "Tabs" && oldDefinition["tabs"] != definition["tabs"])
+                (definition["component"] == "Tabs" && oldDefinition["tabs"] != definition["tabs"]) ||
+                (definition["component"] == "CheckBox" && (oldDefinition["label"] != null) != (definition["label"] != null))
             if (!moved && !replaced && id in graph.reachableIds) continue
             val outerTag = idToCheckWrapperTag[id] ?: tag
             if (oldDefinition["component"] != definition["component"]) releaseInstance(id, tag)
@@ -878,8 +879,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         ))
                     }
                     tabsContentWrapperTags[id] = contentWrapperTags
-                } else if (componentType == "CheckBox" &&
-                    resolveLabelString(compMap["label"], id).isNotEmpty()) {
+                } else if (componentType == "CheckBox" && compMap["label"] != null) {
                     // Per A2UI spec: CheckBox renders a native checkbox alongside a text
                     // label. Wrap the box + label in a Row so the label is visible. The
                     // checkbox keeps tag = idToTag[id] so click + two-way data binding work.
@@ -887,9 +887,11 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     val mutableProps = props.toMutableMap()
                     // Move the outer margin to the Row; keep the box itself tight.
                     val outerMargin = mutableProps.remove("margin")
+                    val outerFlex = mutableProps.remove("flex")
 
                     // 1. Row wrapper in place of the checkbox
                     val rowTag = nextTag++
+                    idToCheckWrapperTag[id] = rowTag
                     tagToComponentName[rowTag] = "Row"
                     val rowProps = mutableMapOf<String, Any?>(
                         "flexDirection" to "row",
@@ -897,6 +899,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         "alignSelf" to "stretch"
                     )
                     if (outerMargin != null) rowProps["margin"] = outerMargin
+                    if (outerFlex != null) rowProps["flex"] = outerFlex
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
                         surfaceId = surfaceId,
@@ -923,6 +926,8 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
 
                     // 3. The label text (index 1)
                     val labelTag = nextTag++
+                    idToFieldLabelTag[id] = labelTag
+                    idToFieldLabelSpec[id] = compMap["label"]
                     tagToComponentName[labelTag] = "Text"
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
@@ -946,6 +951,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     ))
                 }
             } else {
+                if (componentType == "CheckBox" && id in idToFieldLabelTag) idToFieldLabelSpec[id] = compMap["label"]
                 // Generate UPDATE_COMPONENT to update props
                 messages.add(A2UIMessage(
                     type = A2UIMessageType.UPDATE_COMPONENT,
@@ -954,8 +960,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     viewName = viewName,
                     parentTag = parentTag,
                     index = index,
-                    props = props
+                    props = if (componentType == "CheckBox") liveControlProps(id, props) else props
                 ))
+                if (componentType == "CheckBox") messages.addAll(refreshFieldAccessories(id, props))
             }
 
             // Track current children for this component

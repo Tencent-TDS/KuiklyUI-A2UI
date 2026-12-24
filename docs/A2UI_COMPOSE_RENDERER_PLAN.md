@@ -184,7 +184,7 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - [x] 提取无 renderer 依赖的组件图构建器与纯测试；旧 Projection 保留薄适配。
 - [x] 提取模板实例/作用域和后端实现查询；实例代次与模板物化状态由共享 session 管理，tag/复合控件/延迟挂载命令仍属于旧后端。
 - [x] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC，以及逐操作事务、validation 计算与生命周期；完整布局/平台语义不在本项验收范围。
-- [x] 旧 Adapter 委托共享 session，DSL/native 关键自动回归通过；保持旧命令顺序、错误策略及宿主数据重入。既有 golden 和真实设备验收仍独立未完成。
+- [x] 旧 Adapter 委托共享 session，DSL/native 关键自动回归通过；保持旧命令顺序、错误策略及宿主数据重入。既有 golden/外部守卫已由第十批分类修复并关闭，真实设备验收仍独立未完成。
 
 ### 阶段 3：Compose backend
 
@@ -396,15 +396,28 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Compose 35 项、demo 8 项、共享 SDK/Compose/demo iOS simulator arm64 及旧 Android renderer 编译通过，项目边界守卫 16 项通过。守卫改为验证 session 的真实异步代次/关闭取消及两入口委托，不取消原依赖/生命周期约束；日志 `.codebuddy/a2ui-convergence-final.log`、`.codebuddy/a2ui-convergence-boundaries.log`。整体 Gradle 退出码仍为失败，不宣称全量 SDK 验收通过。
 - 本批关闭旧 Adapter 核心共享架构项，不关闭完整组件/布局/平台属性、golden、外部 harness、设备 UI/图片网络/性能与发布灰度矩阵；未 remote publish/push。
 
+### 2026-12-24：第十批关闭既有 golden 与外部守卫验收失败
+
+- 对 262 条既有基线逐条审阅：13 条完全不变，132 条仅主题/排版迁移，117 条含非主题变化（83 组）；另外 2 条真实 typed/scoped 绑定语料缺归档。主题以正式 `theme/tokens.json` 为依据；非主题按控件/附件、稳定 reactive 更新、validation action gate、复合控件、模板身份及平台字段分类，完整消息、顺序、属性、模型和结束状态全部保留，不用共同字段子集或删除字段消除漂移。
+- 修复真实 CheckBox 问题：label 数据晚到仍建立稳定 Row/附件，模型和主题刷新更新同一 label，margin/flex 归外层、内部 label gap 和 Body 字体不回退。同 ID 换绑定/字面量同步 label spec，有无变化协调外层结构；原 label 订阅不再生成旧文案。ChoicePicker 当前选择进入属性 draft，只有 commit 更新活缓存，丢弃/rollback 不污染；主题读取已提交初选且不再次调用宿主函数，不让旧 internal 初值覆盖新定义，reset/release 释放缓存。
+- 新增 6 项回归：CheckBox 晚到/主题与定义变更、ChoicePicker 规划/提交/回滚/退休及初选主题、两条新归档五类型 writer/只读镜像/嵌套 null/独立 scope/checks/真实 dispatch、writer token 别名保留复用/换代/冲突关系。两条新语料使用真实可写契约并额外归档实际 dispatch，旧 raw 查询行为保持独立；opaque token 只作全流一一映射，未修改生产 token 生成/失效策略或省略 token 字段。
+- 外部 `ka2ui-harness` 守卫同步到 `A2UIAppliedState`、统一 `viewEvents`/CheckBox creator 状态及完整 `eventProps`。原六项 Applier 约束保留，另加事件 gate/最新目标/双实例身份和 writer token/echo 所有权，现 8 项通过；Adapter 8 项保持六职责模块真实组装，改验证共享 session 唯一 owner，新增 picker 规划不能提前写活状态的检查。项目 runtime 边界 16 项通过。
+- harness 新增显式 `--approved-changes`：所有变化/新增必须逐条具备分类、理由/回归证据及旧/新/原始语料 SHA-256；拒绝漏审、重复/过期条目、删语料、哈希/路径变化和未来漂移。报告必须包含五项完整未跳过 Golden 回归，唯一失败只能是 baseline；不带归档不得覆盖既有漂移，主题分类仅作只读辅助，并双向守住新增/删除/改变 disabled 状态。归档为 `ka2ui-harness/fixtures/golden-review-2026-12-24.json`，记录 83 组差异和全部 251 条精确哈希，不是未来允许列表。
+- 授权分类修复完成后，用完整严格报告和上述归档精确接受 249 条变化、补 2 条基线，总数 264；与当前 HEAD `88e07a3` 再核验已写快照的旧/新/语料哈希和 13 条原样保留。未删改 fixture/corpus、跳过测试、取消守卫或批量无审阅接受。审阅前报告 `.codebuddy/a2ui-golden-reviewed-report.xml`，审阅过程 `.codebuddy/a2ui-golden-nontheme-review.log`。
+- 最终 SDK **592/592**、Compose **35/35**、demo **8/8**，SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 编译通过；完整 Gradle **BUILD SUCCESSFUL**，日志 `.codebuddy/a2ui-golden-final.log`。外部 Golden 审阅器 19 项、Applier 8 项、Adapter 8 项（合计 35）通过，`golden --check` 确认 264 条精确匹配原始 fixture；日志 `.codebuddy/a2ui-golden-harness-tests.log`，项目守卫 `.codebuddy/a2ui-golden-runtime-guards.log`。
+- 本批仅关闭既有自动验收失败；前九批失败记录作为历史证据保留，不代表当前仍失败。完整组件/布局、真机三入口 UI/资源/性能、特殊平台/ABI 和正式发布灰度仍未完成；未 commit/push 或远程发布。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
 2. 完成尚缺标准组件和 layout/slot/overlay/输入等语义，接通原 fixtures 与 20 类卡片，增强现有 8 demo，不以页面数量冒充完整功能。
-3. 单独关闭既有 golden/Applier 守卫偏差；进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收。
+3. 进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收；既有 golden/Applier/Adapter 守卫偏差已关闭，不重复列为缺口。
 
 ### 可重复验证入口
 
 - `node --test scripts/a2ui-runtime-boundaries.test.mjs`。
 - 使用 JDK 17：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --tests '*A2UIComponentGraphTest*' --tests '*A2UITemplateSemanticsTest*' --tests '*A2UIDataPointerTest*' --tests '*A2UIRendererCapabilityTest*' --tests '*A2UIV10TemplateRenderingTest*' --tests '*A2UIDataPathV10Test*' --tests '*A2UICatalogIdentityIntegrationTest*' --tests '*A2UICatalogMultiplexTest*' --tests '*A2UIV10ComponentExtensionTest*' --tests '*A2UI*Architecture*Test*' --tests '*A2UIApplierReplayTest*' :a2ui-render-android:compileDebugKotlin --console=plain`。
 - 本轮收敛专项（JDK 17）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --tests '*A2UIAdapterConvergenceTest*' --tests '*A2UISessionTransactionTest*' --tests '*A2UIProjectionArchitectureTest*' --console=plain`。
-- 全量（当前存在上述已记录失败）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --console=plain`。
+- 全量（第十批 SDK 592 项全部通过）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --console=plain`。
+- 外部守卫与语料一致性（在工作区 `ka2ui-harness`）：`node --test scripts/applier-architecture.test.mjs scripts/adapter-architecture.test.mjs scripts/golden.test.mjs`；`node bin/ka2ui.mjs golden --check`。
+- 新的既有快照漂移必须先分类修复，运行五项完整 Golden 回归，再提供逐条审阅归档：`node bin/ka2ui.mjs golden --review --from-report <xml> --approved-changes <json>`；确认后同参数改 `--accept`。本批归档只核验本批旧/新/原始语料哈希，不能复用于未来变化。

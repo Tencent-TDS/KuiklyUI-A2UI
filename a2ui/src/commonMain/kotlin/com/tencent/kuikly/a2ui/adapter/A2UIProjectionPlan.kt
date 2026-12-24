@@ -35,6 +35,8 @@ internal data class A2UIProjectionPlan(
     val initialValues: Map<String, Any?>,
     val customBindings: Map<Int, A2UICustomPropertyRegistration> = emptyMap(),
     val dependencyOwners: Set<String> = emptySet(),
+    val choiceSelections: Map<String, List<String>> = emptyMap(),
+    val expiredChoiceSelections: Set<String> = emptySet(),
 )
 
 internal class A2UIProjectionDraft {
@@ -47,12 +49,14 @@ internal class A2UIProjectionDraft {
     val initialValues = linkedMapOf<String, Any?>()
     val customBindings = linkedMapOf<Int, A2UICustomPropertyRegistration>()
     val dependencyOwners = linkedSetOf<String>()
+    val choiceSelections = linkedMapOf<String, List<String>>()
+    val expiredChoiceSelections = linkedSetOf<String>()
 
     fun finish(props: Map<String, Any?>) = A2UIProjectionPlan(
         props.toMap(), pathDependencies.mapValues { it.value.toSet() },
         functionDependencies.mapValues { it.value.toSet() }, definitions.toMap(),
         actions.toMap(), disabledActions.toMap(), checks.toMap(), initialValues.toMap(),
-        customBindings.toMap(), dependencyOwners.toSet(),
+        customBindings.toMap(), dependencyOwners.toSet(), choiceSelections.mapValues { it.value.toList() }, expiredChoiceSelections.toSet(),
     )
 }
 
@@ -133,6 +137,8 @@ internal fun A2UIComponentProjection.commitProperties(plan: A2UIProjectionPlan):
     plan.disabledActions.forEach { (tag, disabled) -> interactions.setDisabled(tag, disabled) }
     plan.initialValues.forEach { (path, value) -> model.write(path, value, A2UIUpdateOrigin.BINDING) }
     plan.checks.forEach { (id, registration) -> reactive.registerChecks(id, registration.rules, registration.paths) }
+    plan.expiredChoiceSelections.forEach(choicePickerLocalSelections::remove)
+    choicePickerResolvedSelections.putAll(plan.choiceSelections)
     val previouslyBoundTags = plan.customBindings.keys.filterTo(mutableSetOf()) { customBindings.tokens(it).isNotEmpty() }
     plan.customBindings.forEach { (tag, registration) -> customBindings.replace(tag, registration.instanceId, registration.specs) }
     val tag = plan.customBindings.keys.singleOrNull() ?: return plan.props
@@ -328,7 +334,11 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
 internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage): Map<String, Any?> {
     val kind = tagToComponentName[node.tag]
     if (node.tag in idToCheckErrorTag.values) return errorThemeProps()
-    if (node.tag in idToFieldLabelTag.values) return fieldLabelThemeProps("").filterKeys { it != "text" }
+    val labelId = idToFieldLabelTag.entries.firstOrNull { it.value == node.tag }?.key
+    if (labelId != null) {
+        return if (idToOriginalDef[getOriginalComponentId(labelId)]?.get("component") == "CheckBox") textThemeProps("Body")
+            else fieldLabelThemeProps("").filterKeys { it != "text" }
+    }
     if (kind == "__ChoicePickerSearch") return choiceSearchThemeProps()
     if (kind == "__TabsHeaderRow") return buildTabTrackProps()
     for ((id, headers) in tabsHeaderTags) {
@@ -345,9 +355,9 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
     for ((id, chips) in choicePickerChipTags) {
         val index = chips.indexOfFirst { node.tag in it..(it + if (choicePickerDisplayStyles[id] == "checkbox") 2 else 1) }
         if (index >= 0) {
-            val definition = idToOriginalDef[id].orEmpty()
-            val path = getChoicePickerBindingPath(id) ?: "__cp_internal_$id"
-            val value = model.read(path) ?: definition["value"]
+            val definition = idToOriginalDef[getOriginalComponentId(id)].orEmpty()
+            val path = getChoicePickerBindingPath(id)
+            val value = path?.let(model::read) ?: choicePickerResolvedSelections[id] ?: definition["value"]
             val selected = when (value) {
                 is List<*> -> choicePickerChipValues[id]?.getOrNull(index) in value.map { it.toString() }
                 is String -> choicePickerChipValues[id]?.getOrNull(index) == value

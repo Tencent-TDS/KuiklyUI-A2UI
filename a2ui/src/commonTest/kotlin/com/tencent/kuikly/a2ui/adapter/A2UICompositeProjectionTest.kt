@@ -124,6 +124,31 @@ class A2UICompositeProjectionTest {
         assertEquals(0, hidden["touchEnable"])
     }
 
+    @Test fun pickerThemeUsesCommittedSelectionAndDiscardedPlansCannotInvalidateIt() {
+        val f = Fixture()
+        val options = listOf(option("a", "A"), option("b", "B"))
+        f.components(column("picker"), picker(listOf("a"), options))
+        f.controller.updateChoicePickerSelection("picker", "a")
+        assertEquals(emptyList(), f.projection.choicePickerResolvedSelections["picker"])
+        val candidate = f.projection.planProperties("ChoicePicker", picker(listOf("b"), options))
+        assertEquals(emptyList(), f.projection.choicePickerResolvedSelections["picker"])
+        assertTrue("picker" in f.projection.choicePickerLocalSelections)
+        f.projection.commitProperties(candidate)
+        assertEquals(listOf("b"), f.projection.choicePickerResolvedSelections["picker"])
+        assertFalse("picker" in f.projection.choicePickerLocalSelections)
+        f.components(column("picker"), picker(listOf("b"), options))
+        val b = f.projection.choicePickerChipTags.getValue("picker")[1]
+        val expected = f.projection.choiceIconThemeProps(true)
+        assertEquals(expected["color"], f.projection.refreshTheme().single { it.tag == b + 1 }.props!!["color"])
+        val restore = f.projection.checkpoint()
+        f.projection.commitProperties(f.projection.planProperties("ChoicePicker", picker(listOf("a"), options)))
+        restore()
+        assertEquals(listOf("b"), f.projection.choicePickerResolvedSelections["picker"])
+        f.projection.releaseInstance("picker", f.projection.idToTag.getValue("picker"))
+        assertFalse("picker" in f.projection.choicePickerResolvedSelections)
+        f.projection.reset(); assertTrue(f.projection.choicePickerResolvedSelections.isEmpty())
+    }
+
     @Test
     fun functionPickerValueIsEvaluatedAsAnArrayIncludingInitialToggle() {
         val catalog = "test:composite-array"
@@ -132,10 +157,16 @@ class A2UICompositeProjectionTest {
         A2UICatalogTestFixtures.bindLocal(catalog, function, "array|sync")
         try {
             val f = Fixture(registry, catalog)
-            f.values.customFunctionInvoker = { _, _, _ -> listOf("b") }
+            var calls = 0
+            f.values.customFunctionInvoker = { _, _, _ -> calls++; listOf("b") }
             val created = f.components(column("picker"), picker(mapOf("@call" to function, "args" to emptyMap<String, Any?>()), listOf(option("a", "A"), option("b", "B"))))
             val b = f.projection.choicePickerChipTags.getValue("picker")[1]
             assertTrue(creates(created).any { it.tag == b + 1 && it.props?.get("text") == f.projection.getCheckboxIcon(true, "mutuallyExclusive") })
+            val beforeTheme = calls
+            val themed = f.projection.refreshTheme()
+            assertEquals(beforeTheme, calls)
+            val expected = f.projection.choiceIconThemeProps(true)
+            assertEquals(expected["color"], themed.single { it.tag == b + 1 }.props!!["color"])
             f.controller.updateChoicePickerSelection("picker", "b")
             assertEquals(emptyList<String>(), f.model.read("__cp_internal_picker"))
         } finally {
