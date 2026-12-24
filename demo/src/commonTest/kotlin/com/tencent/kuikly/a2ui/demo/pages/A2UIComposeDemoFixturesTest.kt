@@ -65,10 +65,92 @@ class A2UIComposeDemoFixturesTest {
                 assertTrue(snapshot.nodes.containsKey("root"), "kind=$kind")
                 assertTrue(snapshot.nodes.size > 1, "kind=$kind")
                 assertTrue(errors.isEmpty(), "kind=$kind errors=$errors")
-                controller.runtime.updateDataModelValue("/step", 1)
-                assertEquals(snapshot.nodes.getValue("root").handle, controller.runtime.snapshot()!!.nodes.getValue("root").handle)
+                repeat(3) { step ->
+                    val edit = A2UIComposeDemoFixtures.originalCardStep(kind, kind, step)
+                    val changed = assertNotNull(controller.applyMessage(edit.message))
+                    assertEquals(edit.text, changed.nodes.getValue(edit.targetId).properties["text"], "kind=$kind")
+                    assertTrue(edit.targetId in changed.changedNodeIds, "kind=$kind")
+                    snapshot.nodes.forEach { (id, node) -> assertEquals(node.handle, changed.nodes.getValue(id).handle, "kind=$kind id=$id") }
+                    assertEquals(snapshot.nodes.keys, changed.nodes.keys)
+                }
+                controller.reset()
+                controller.writeStream(create + "\n" + update); controller.finishStream()
+                assertEquals(snapshot.nodes.getValue("root").properties, controller.runtime.snapshot()!!.nodes.getValue("root").properties)
+                assertTrue(errors.isEmpty(), "kind=$kind errors=$errors")
             } finally { controller.close() }
         }
+    }
+
+    @Test fun chartVariantsBuildRealGeometryAndDispatchUpdatedContextsAcrossEmptyRefill() {
+        val controller = controller()
+        try {
+            val snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeCards")))
+            val theme = com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
+            val charts = snapshot.nodes.values.filter { it.component == "Chart" }
+            charts.forEach { node ->
+                val type = node.properties["type"] as String
+                val data = node.properties["chartData"]
+                val options = com.tencent.kuikly.a2ui.components.chart.A2UIChartRenderOptions.from(node.properties["options"], theme)
+                val scene = com.tencent.kuikly.a2ui.components.chart.A2UIChartGeometry.build(type, 300f, 200f, options,
+                    series = if (type in setOf("pie", "doughnut", "radar")) emptyList() else com.tencent.kuikly.a2ui.components.chart.A2UIChartModel.series(data, theme),
+                    slices = if (type in setOf("pie", "doughnut")) com.tencent.kuikly.a2ui.components.chart.A2UIChartModel.slices(data, theme) else emptyList(),
+                    radar = if (type == "radar") com.tencent.kuikly.a2ui.components.chart.A2UIChartModel.radar(data, theme) else com.tencent.kuikly.a2ui.components.chart.A2UIChartRadarData())
+                assertTrue(scene.hasData, type)
+                val action = assertNotNull(SimpleJsonParser.parse(assertNotNull(controller.runtime.dispatchAction(node.handle))))["action"] as Map<*, *>
+                assertEquals("chartTap", action["name"])
+                assertEquals(type, (action["context"] as Map<*, *>)["type"])
+            }
+            controller.runtime.updateDataModelValue("/charts", emptyMap<String, Any?>())
+            charts.forEach { assertEquals(null, controller.runtime.snapshot()!!.nodes.getValue(it.handle.id).properties["chartData"]) }
+            controller.applyMessage(A2UIComposeDemoFixtures.update("A2UIComposeCards", 4))
+            charts.forEach { old ->
+                val node = controller.runtime.snapshot()!!.nodes.getValue(old.handle.id)
+                assertEquals(old.handle, node.handle)
+                assertEquals(A2UIComposeDemoFixtures.chartData(node.properties["type"] as String, 4), node.properties["chartData"])
+            }
+        } finally { controller.close() }
+    }
+
+    @Test fun tableVariantsKeepHeaderSizingAndActionContextOnUpdatedData() {
+        val controller = controller()
+        try {
+            var snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeCards")))
+            val handle = snapshot.nodes.getValue("table").handle
+            for (header in listOf(false, true)) for (fixed in listOf(false, true)) {
+                val definition = snapshot.definitions.getValue("table") + ("options" to mapOf("showHeader" to header, "fixedHeader" to fixed,
+                    "striped" to true, "bordered" to false, "rowHeight" to 36, "emptyText" to "No rows"))
+                snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(definition)))))
+                val props = snapshot.nodes.getValue("table").properties
+                val options = com.tencent.kuikly.a2ui.extensions.table.A2UITableOptions.from(props["options"])
+                val columns = com.tencent.kuikly.a2ui.extensions.table.A2UITableData.columns(props["columns"])
+                val rows = com.tencent.kuikly.a2ui.extensions.table.A2UITableData.rows(props["rows"], columns.size, options.emptyCellText)
+                assertEquals(header, options.showHeader); assertEquals(fixed, options.fixedHeader)
+                assertEquals(10, rows.size)
+                assertEquals(if (header) options.headerHeight + 360 else 360f,
+                    com.tencent.kuikly.a2ui.extensions.table.A2UITableData.contentHeight(rows.size, true, options))
+                assertTrue(com.tencent.kuikly.a2ui.extensions.table.A2UITableData.widths(columns, 120f, 96f).sum() >= 120f)
+                assertEquals(handle, snapshot.nodes.getValue("table").handle)
+            }
+            controller.applyMessage(A2UIComposeDemoFixtures.update("A2UIComposeCards", 3))
+            val action = assertNotNull(SimpleJsonParser.parse(assertNotNull(controller.runtime.dispatchAction(handle))))["action"] as Map<*, *>
+            assertEquals("tableRowTap", action["name"])
+            assertEquals(controller.runtime.snapshot()!!.dataModel["tableRows"], (action["context"] as Map<*, *>)["rows"])
+            controller.runtime.updateDataModelValue("/tableRows", emptyList<Any?>())
+            assertEquals(emptyList<Any?>(), controller.runtime.snapshot()!!.nodes.getValue("table").properties["rows"])
+        } finally { controller.close() }
+    }
+
+    @Test fun bindingFixtureIncludesAllDateModesAndTypedWriters() {
+        val controller = controller()
+        try {
+            val snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeBinding")))
+            for ((id, expected) in mapOf("dateOnly" to "2026-12-24", "timeOnly" to "09:30", "dateTime" to "2026-12-24T09:30")) {
+                val node = snapshot.nodes.getValue(id)
+                assertEquals(expected, node.properties["value"])
+                assertTrue("value" in node.writableTokens)
+            }
+            assertEquals(10, snapshot.nodes.getValue("slider").properties["steps"])
+        } finally { controller.close() }
     }
 
     @Test fun listAndCustomFixturesProduceRealScopedChildren() {

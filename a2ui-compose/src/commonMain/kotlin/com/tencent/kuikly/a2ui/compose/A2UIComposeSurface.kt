@@ -24,6 +24,11 @@ fun A2UIComposeSurface(controller: A2UIComposeController, modifier: Modifier = M
 private fun RenderNode(controller: A2UIComposeController, id: String, parentModifier: Modifier = Modifier) {
     val node = controller.state(id)?.value ?: return
     key(node.handle) {
+        val owner = androidx.compose.runtime.remember { Any() }
+        androidx.compose.runtime.DisposableEffect(controller, node.handle) {
+            controller.mounts.acquire(node.handle, owner)
+            onDispose { controller.mounts.release(node.handle, owner) }
+        }
         val themeRevision = controller.themeRevision.value
         val entry = controller.registry.entry(node.catalogId, node.component)
         entry.content(A2UIComposeComponentScope(controller, node, parentModifier.then(componentModifier(node, controller.runtime.theme)), themeRevision))
@@ -40,6 +45,7 @@ class A2UIComposeComponentScope internal constructor(
     val theme: A2UIThemeResolver get() = controller.runtime.theme
 
     fun dispatchAction(): String? = controller.dispatchAction(node.handle)
+    fun interactionEnabled(valid: Boolean = true): Boolean = controller.interactionEnabled(node, valid)
 
     /** Retained while the semantic handle is live; reset/delete/replacement invalidate it. */
     fun <T> retainedState(key: A2UIComposeStateKey<T>, inputs: Any? = Unit, initial: () -> T): androidx.compose.runtime.MutableState<T> =
@@ -71,7 +77,10 @@ class A2UIComposeComponentScope internal constructor(
     }
 
     @Composable
-    fun Children() { node.children.forEach { RenderNode(controller, it) } }
+    fun Children() { Children { Modifier } }
+
+    @Composable
+    fun Children(modifier: (Int) -> Modifier) { node.children.forEachIndexed { index, id -> RenderNode(controller, id, modifier(index)) } }
 
     @Composable
     fun ChildAt(index: Int, modifier: Modifier = Modifier) { node.children.getOrNull(index)?.let { RenderNode(controller, it, modifier) } }
@@ -80,9 +89,12 @@ class A2UIComposeComponentScope internal constructor(
 
     /** Reference an existing child by original componentId; each child must be mounted at most once. */
     @Composable
-    fun Slot(componentId: String) {
-        node.children.forEach { id ->
-            if (controller.state(id)?.value?.componentId == componentId) RenderNode(controller, id)
-        }
+    fun Slot(componentId: String) { Slot(componentId, Modifier) }
+
+    @Composable
+    fun Slot(componentId: String, modifier: Modifier) {
+        val matches = node.children.filter { controller.state(it)?.value?.componentId == componentId }
+        require(matches.size <= 1) { "Ambiguous slot '$componentId'; use ChildAt for template instances" }
+        matches.singleOrNull()?.let { RenderNode(controller, it, modifier) }
     }
 }

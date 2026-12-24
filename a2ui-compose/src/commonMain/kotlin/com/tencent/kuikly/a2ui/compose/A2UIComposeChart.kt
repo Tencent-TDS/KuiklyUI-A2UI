@@ -52,7 +52,16 @@ import com.tencent.kuikly.compose.ui.unit.IntSize
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.tencent.kuikly.compose.ui.unit.sp
 
-private class ChartAnimationHistory(var hasRenderedData: Boolean = false)
+internal class ChartAnimationHistory(private var hasRenderedData: Boolean = false) {
+    fun advance(hasData: Boolean, animation: com.tencent.kuikly.a2ui.components.chart.A2UIChartRenderAnimationOptions): Boolean {
+        val animate = hasData && animation.isActive && (!hasRenderedData || animation.animateDataChange)
+        hasRenderedData = hasData
+        return animate
+    }
+}
+
+internal fun chartHitAtPixels(scene: A2UIChartScene, x: Float, y: Float, density: Float): com.tencent.kuikly.a2ui.components.chart.A2UIChartHit? =
+    if (!density.isFinite() || density <= 0f) null else scene.hitTest(x / density, y / density)
 
 /** Pure Kuikly Compose Canvas renderer; the shared scene also supplies the exact hit regions. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,8 +85,7 @@ internal fun ComposeChart(scope: A2UIComposeComponentScope) {
     val progress = remember(scope.node.handle) { Animatable(if (options.animation.isActive && hasData) 0f else 1f) }
     val history = remember(scope.node.handle) { ChartAnimationHistory() }
     LaunchedEffect(animationKey, options.animation) {
-        val animate = hasData && options.animation.isActive && (!history.hasRenderedData || options.animation.animateDataChange)
-        if (hasData) history.hasRenderedData = true
+        val animate = history.advance(hasData, options.animation)
         progress.snapTo(if (animate) 0f else 1f)
         if (animate) progress.animateTo(1f, tween(durationMillis = options.animation.durationMs, easing = Easing { options.animation.easing.apply(it) }))
     }
@@ -94,7 +102,7 @@ internal fun ComposeChart(scope: A2UIComposeComponentScope) {
         scatterRadius = theme.shape("chart_scatter_point_radius"), progress = progress.value)
     val latestScene by rememberUpdatedState(scene)
     val latestScope by rememberUpdatedState(scope)
-    val touchEnabled = number(props["touchEnable"]) != 0f && props["touchEnable"] != false && props["enabled"] != false
+    val touchEnabled = scope.node.action != null && scope.interactionEnabled(scope.node.validation.valid)
     val legend = when (type) {
         "pie", "doughnut" -> slices.map { it.label to it.color }
         "radar" -> radar.series.map { it.name to it.color }
@@ -112,7 +120,7 @@ internal fun ComposeChart(scope: A2UIComposeComponentScope) {
         Box(Modifier.fillMaxWidth().weight(1f).clipToBounds()) {
             Canvas(Modifier.fillMaxSize().onSizeChanged { viewport = it }.pointerInput(scope.node.handle, touchEnabled, density) {
                 if (touchEnabled) detectTapGestures(onTap = { offset ->
-                    if (latestScene.hitTest(offset.x / density, offset.y / density) != null) latestScope.dispatchAction()
+                    if (chartHitAtPixels(latestScene, offset.x, offset.y, density) != null) latestScope.dispatchAction()
                 })
             }) {
                 drawChart(scene, type, options.smooth, lineWidth, density, themeColor("axisColor", "divider_soft"), themeColor("gridColor", "divider_default"))

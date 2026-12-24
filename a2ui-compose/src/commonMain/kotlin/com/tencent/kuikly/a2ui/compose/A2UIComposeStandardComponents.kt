@@ -13,14 +13,9 @@ import com.tencent.kuikly.compose.foundation.Image
 import com.tencent.kuikly.compose.foundation.layout.Arrangement
 import com.tencent.kuikly.compose.foundation.layout.BoxWithConstraints
 import com.tencent.kuikly.compose.foundation.layout.Column
-import com.tencent.kuikly.compose.foundation.layout.PaddingValues
 import com.tencent.kuikly.compose.foundation.layout.Row
 import com.tencent.kuikly.compose.foundation.layout.fillMaxWidth
-import com.tencent.kuikly.compose.foundation.lazy.LazyColumn
-import com.tencent.kuikly.compose.foundation.lazy.LazyRow
 import com.tencent.kuikly.compose.ui.Alignment
-import com.tencent.kuikly.compose.ui.text.style.TextAlign
-import com.tencent.kuikly.compose.ui.text.style.TextOverflow
 import com.tencent.kuikly.compose.foundation.shape.RoundedCornerShape
 import com.tencent.kuikly.compose.material3.Button
 import com.tencent.kuikly.compose.material3.ButtonDefaults
@@ -33,9 +28,6 @@ import com.tencent.kuikly.compose.ui.Modifier
 import com.tencent.kuikly.compose.ui.layout.ContentScale
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.foundation.text.KeyboardOptions
-import com.tencent.kuikly.compose.ui.text.font.FontFamily
-import com.tencent.kuikly.compose.ui.text.font.FontStyle
-import com.tencent.kuikly.compose.ui.text.style.TextDecoration
 import com.tencent.kuikly.compose.ui.text.input.KeyboardType
 import com.tencent.kuikly.compose.ui.text.input.PasswordVisualTransformation
 import com.tencent.kuikly.compose.ui.text.input.VisualTransformation
@@ -45,8 +37,6 @@ import com.tencent.kuikly.compose.ui.unit.sp
 
 internal object A2UIComposeStandardComponents {
     private val editorKey = A2UIComposeStateKey<TextFieldValue>()
-    private val horizontalScrollKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
-    private val verticalScrollKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
     val names = setOf("Text", "Row", "Column", "Card", "Button", "Divider", "Image", "TextField", "CheckBox", "Slider", "List") + A2UIComposeExtendedComponents.names
 
     @Composable
@@ -54,60 +44,14 @@ internal object A2UIComposeStandardComponents {
         val props = scope.properties
         val theme = scope.theme
         val editable = scope.node.component in setOf("TextField", "CheckBox", "Slider")
-        val enabled = A2UIComponentSpecs.enabled(props, editable || scope.node.validation.valid)
+        val enabled = scope.interactionEnabled(editable || scope.node.validation.valid)
         when (scope.node.component) {
-            "Text" -> {
-                val style = A2UIComponentSpecs.textStyle(props, theme)
-                Text(
-                    text = props["text"]?.toString().orEmpty(), modifier = scope.modifier,
-                    color = color(style["color"] as String, theme),
-                    fontSize = (number(style["fontSize"]) ?: 16f).sp,
-                    lineHeight = (number(style["lineHeight"]) ?: 26f).sp,
-                    fontWeight = FontWeight((style["fontWeight"]?.toString()?.toIntOrNull() ?: 400).coerceIn(1, 1000)),
-                    letterSpacing = (number(style["letterSpacing"]) ?: 0f).sp,
-                    fontFamily = when (style["fontFamily"]?.toString()?.lowercase()) {
-                        "serif" -> FontFamily.Serif
-                        "sans-serif", "sansserif" -> FontFamily.SansSerif
-                        "monospace" -> FontFamily.Monospace
-                        else -> FontFamily.Default
-                    },
-                    fontStyle = if (style["fontStyle"] == "italic") FontStyle.Italic else FontStyle.Normal,
-                    textDecoration = when (style["textDecoration"]) {
-                        "underline" -> TextDecoration.Underline
-                        "line-through", "strikethrough" -> TextDecoration.LineThrough
-                        else -> TextDecoration.None
-                    },
-                    maxLines = (number(style["numberOfLines"])?.toInt() ?: Int.MAX_VALUE).coerceAtLeast(1),
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = when (style["textAlign"]) { "center" -> TextAlign.Center; "end", "right" -> TextAlign.End; else -> TextAlign.Start },
-                )
-            }
-            "Column", "Card" -> Column(scope.modifier,
-                verticalArrangement = when (props["justify"]) { "center" -> Arrangement.Center; "end" -> Arrangement.Bottom; "spaceBetween" -> Arrangement.SpaceBetween; "spaceAround" -> Arrangement.SpaceAround; "spaceEvenly" -> Arrangement.SpaceEvenly; else -> Arrangement.spacedBy((number(props["gap"]) ?: 0f).dp) },
-                horizontalAlignment = when (props["align"]) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
-                scope.node.children.indices.forEach { index ->
-                    val child = scope.childProperties(index)
-                    val styles = A2UIComponentSpecs.styles("Column", child)
-                    val weight = number(child["weight"]) ?: number(styles["flex"]) ?: 0f
-                    scope.ChildAt(index, if (weight > 0) Modifier.weight(weight) else if (props["align"] == "stretch") Modifier.fillMaxWidth() else Modifier)
-                }
-            }
-            "Row" -> Row(scope.modifier,
-                horizontalArrangement = when (props["justify"]) { "center" -> Arrangement.Center; "end" -> Arrangement.End; "spaceBetween" -> Arrangement.SpaceBetween; "spaceAround" -> Arrangement.SpaceAround; "spaceEvenly" -> Arrangement.SpaceEvenly; else -> Arrangement.spacedBy((number(props["gap"]) ?: 0f).dp) },
-                verticalAlignment = when (props["align"]) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) {
-                scope.node.children.indices.forEach { index ->
-                    val child = scope.childProperties(index)
-                    val weight = number(child["weight"]) ?: number(A2UIComponentSpecs.styles("Row", child)["flex"]) ?: 0f
-                    scope.ChildAt(index, if (weight > 0) Modifier.weight(weight) else Modifier)
-                }
-            }
-            "Button" -> Button(
-                onClick = { scope.dispatchAction() }, modifier = scope.modifier, enabled = enabled,
-                shape = RoundedCornerShape(theme.shape("button_corner_radius").dp),
-                colors = ButtonDefaults.buttonColors(containerColor = color("button_primary", theme), contentColor = color("button_primary_title", theme)),
-                contentPadding = PaddingValues(horizontal = theme.shape("button_padding_horizontal").dp, vertical = theme.shape("button_padding_vertical").dp),
-            ) { scope.Children() }
-            "Divider" -> HorizontalDivider(scope.modifier, color = color("divider_default", theme))
+            "Text" -> ComposeText(scope)
+            "Column", "Card" -> ComposeLinear(scope, horizontal = false)
+            "Row" -> ComposeLinear(scope, horizontal = true)
+            "Button" -> ComposeButton(scope, enabled)
+            "Divider" -> if (props["axis"] == "vertical") com.tencent.kuikly.compose.material3.VerticalDivider(scope.modifier, thickness = theme.shape("divider_thickness").dp, color = color("divider_default", theme))
+                else HorizontalDivider(scope.modifier, thickness = theme.shape("divider_thickness").dp, color = color("divider_default", theme))
             "Image" -> androidx.compose.runtime.key(scope.node.handle, props["url"]) {
                 Image(
                     painter = rememberAsyncImagePainter(props["url"] as? String),
@@ -116,9 +60,10 @@ internal object A2UIComposeStandardComponents {
                 )
             }
             "TextField" -> Input(scope, enabled)
-            "CheckBox" -> Row(scope.modifier) {
-                Checkbox(checked = props["value"] == true, enabled = enabled, onCheckedChange = { scope.writeProperty("value", it); scope.dispatchAction() })
-                (props["label"] as? String)?.let { Text(it) }
+            "CheckBox" -> Row(scope.modifier, verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(checked = props["value"] == true, enabled = enabled, onCheckedChange = { scope.writeProperty("value", it); scope.dispatchAction() },
+                    colors = com.tencent.kuikly.compose.material3.CheckboxDefaults.colors(checkedColor = color("brand_primary", theme), uncheckedColor = color("checkbox_off", theme), checkmarkColor = color("button_primary_title", theme)))
+                (props["label"] as? String)?.let { FieldLabel(it, scope) }
             }
             "Slider" -> {
                 val min = number(props["min"]) ?: 0f
@@ -127,21 +72,12 @@ internal object A2UIComposeStandardComponents {
                     (props["label"] as? String)?.let { Text(it) }
                     Slider(value = (number(props["value"]) ?: min).coerceIn(min, max), onValueChange = { scope.writeProperty("value", it) },
                         onValueChangeFinished = { scope.dispatchAction() }, enabled = enabled && max > min,
-                        valueRange = min..max, steps = ((number(props["steps"])?.toInt() ?: 0) - 1).coerceAtLeast(0))
+                        valueRange = min..max, steps = ((number(props["steps"])?.toInt() ?: 0) - 1).coerceAtLeast(0),
+                        colors = com.tencent.kuikly.compose.material3.SliderDefaults.colors(thumbColor = color("brand_primary", theme),
+                            activeTrackColor = color("brand_primary", theme), inactiveTrackColor = color("input_border", theme)))
                 }
             }
-            "List" -> BoxWithConstraints(scope.modifier) {
-                val gap = (number(props["gap"]) ?: 0f).dp
-                if (props["direction"] == "horizontal") {
-                    if (constraints.hasBoundedWidth) LazyRow(state = scope.rememberScrollState(horizontalScrollKey, scope.node.children), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        items(scope.node.children.size, key = { index -> scope.node.children[index] }) { index -> scope.ChildAt(index) }
-                    } else Row(horizontalArrangement = Arrangement.spacedBy(gap)) { scope.Children() }
-                } else if (constraints.hasBoundedHeight) {
-                    LazyColumn(state = scope.rememberScrollState(verticalScrollKey, scope.node.children), verticalArrangement = Arrangement.spacedBy(gap)) {
-                        items(scope.node.children.size, key = { index -> scope.node.children[index] }) { index -> scope.ChildAt(index) }
-                    }
-                } else Column(verticalArrangement = Arrangement.spacedBy(gap)) { scope.Children() }
-            }
+            "List" -> ComposeList(scope)
             in A2UIComposeExtendedComponents.names -> A2UIComposeExtendedComponents.Render(scope)
             else -> error("Unsupported standard Compose component '${scope.node.component}'")
         }
@@ -155,11 +91,13 @@ internal object A2UIComposeStandardComponents {
         val value = if (editor.value.text == text) editor.value else editor.value.copy(text = text, composition = null)
         androidx.compose.runtime.SideEffect { if (editor.value != value) editor.value = value }
         Column(scope.modifier) {
-            (props["label"] as? String)?.let { Text(it) }
+            (props["label"] as? String)?.let { FieldLabel(it, scope) }
             TextField(
-                value = value,
+                value = value, colors = fieldColors(scope),
+                textStyle = com.tencent.kuikly.compose.ui.text.TextStyle(color = color("text_primary", scope.theme),
+                    fontFamily = fontFamily(scope.theme.typography("input")["fontFamily"], LocalA2UIFontResolver.current)),
                 onValueChange = { next -> editor.value = next; scope.writeProperty("value", next.text) },
-                modifier = Modifier.fillMaxWidth(), enabled = enabled,
+                modifier = Modifier.fillMaxWidth(), enabled = enabled, readOnly = "value" !in scope.node.writableTokens,
                 placeholder = { Text(props["placeholder"] as? String ?: "") },
                 isError = !scope.node.validation.valid,
                 singleLine = props["variant"] != "longText",
@@ -186,7 +124,7 @@ internal object A2UIComposeExtendedComponents {
     private val queryKey = A2UIComposeStateKey<TextFieldValue>()
     private val dateKey = A2UIComposeStateKey<TextFieldValue>()
     private val attemptedKey = A2UIComposeStateKey<Boolean>()
-    private val tabKey = A2UIComposeStateKey<String?>()
+    private val tabKey = A2UIComposeStateKey<A2UIComposeControlValues.TabIdentity?>()
     val names = setOf("Icon", "ChoicePicker", "DateTimeInput", "Tabs", "Modal")
     val unsupported = mapOf(
         "Video" to "Published Kuikly Compose has no video player API",
@@ -203,8 +141,7 @@ internal object A2UIComposeExtendedComponents {
 
     @Composable
     fun Render(scope: A2UIComposeComponentScope) {
-        val enabled = A2UIComponentSpecs.enabled(scope.properties, true) &&
-            scope.properties["touchEnable"] != false && (scope.properties["touchEnable"] as? Number)?.toDouble() != 0.0
+        val enabled = scope.interactionEnabled()
         when (scope.node.component) {
             "Icon" -> Icon(scope)
             "ChoicePicker" -> Choice(scope, enabled)
@@ -281,13 +218,13 @@ internal object A2UIComposeExtendedComponents {
             props["min"] as? String ?: "", props["max"] as? String ?: "")
         Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             (props["label"] as? String)?.let { Text(it) }
-            TextField(draft.value, { draft.value = it; attempted.value = false }, modifier = Modifier.fillMaxWidth(),
-                enabled = enabled && (date || time), isError = !scope.node.validation.valid || attempted.value && accepted == null,
+            TextField(draft.value, { draft.value = it; attempted.value = false }, modifier = Modifier.fillMaxWidth(), colors = fieldColors(scope),
+                enabled = enabled && (date || time), readOnly = "value" !in scope.node.writableTokens, isError = !scope.node.validation.valid || attempted.value && accepted == null,
                 placeholder = { Text(when { date && time -> "YYYY-MM-DDTHH:mm"; date -> "YYYY-MM-DD"; time -> "HH:mm"; else -> "Date and time selection disabled" }) })
             Button(onClick = {
                 attempted.value = true
-                if (accepted != null) { scope.writeProperty("value", accepted); scope.dispatchAction() }
-            }, enabled = enabled && (date || time)) { Text("Apply") }
+                if (accepted != null && scope.writeProperty("value", accepted) != null) scope.dispatchAction()
+            }, enabled = enabled && (date || time) && "value" in scope.node.writableTokens) { Text("Apply") }
             if (attempted.value && accepted == null) Text("Invalid or out-of-range ISO date/time", color = color("function_red", scope.theme))
             Errors(scope)
         }
@@ -296,18 +233,22 @@ internal object A2UIComposeExtendedComponents {
     @Composable
     private fun Tabs(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val tabs = A2UIComposeControlValues.tabs(scope.properties["tabs"])
-        val selected = scope.retainedState(tabKey) { tabs.firstOrNull()?.child }
-        val index = A2UIComposeControlValues.selectedIndex(tabs, selected.value)
-        androidx.compose.runtime.SideEffect { selected.value = tabs.getOrNull(index)?.child }
-        Column(scope.modifier) {
-            if (tabs.isNotEmpty()) {
-                ScrollableTabRow(selectedTabIndex = index) {
-                    tabs.forEachIndexed { position, tab ->
-                        Tab(selected = position == index, onClick = { selected.value = tab.child; scope.dispatchAction() },
-                            enabled = enabled, text = { Text(tab.title) })
+        val selected = scope.retainedState(tabKey) { tabs.firstOrNull()?.identity }
+        val index = A2UIComposeControlValues.selectedTabIndex(tabs, selected.value)
+        androidx.compose.runtime.SideEffect { selected.value = tabs.getOrNull(index)?.identity }
+        BoxWithConstraints(scope.modifier, propagateMinConstraints = true) {
+            val bounded = constraints.hasBoundedHeight
+            Column {
+                if (tabs.isNotEmpty()) {
+                    ScrollableTabRow(selectedTabIndex = index, containerColor = color("tabs_track", scope.theme)) {
+                        tabs.forEachIndexed { position, tab ->
+                            Tab(selected = position == index, onClick = { selected.value = tab.identity; scope.dispatchAction() },
+                                enabled = enabled, selectedContentColor = color("tabs_selected_title", scope.theme),
+                                unselectedContentColor = color("tabs_unselected_title", scope.theme), text = { Text(tab.title) })
+                        }
                     }
+                    com.tencent.kuikly.compose.foundation.layout.Box(if (bounded) Modifier.weight(1f) else Modifier) { scope.Slot(tabs[index].child) }
                 }
-                scope.Slot(tabs[index].child)
             }
         }
     }
@@ -318,10 +259,10 @@ internal object A2UIComposeExtendedComponents {
         val content = scope.properties["content"] as? String ?: return
         val open = remember(scope.node.handle, trigger, content) { mutableStateOf(false) }
         scope.ObserveActivation(trigger) { if (enabled) open.value = true }
-        if (scope.hasChild(trigger)) scope.Slot(trigger)
+        com.tencent.kuikly.compose.foundation.layout.Box(scope.modifier) { if (scope.hasChild(trigger)) scope.Slot(trigger) }
         if (open.value && enabled) com.tencent.kuikly.compose.ui.window.Dialog(onDismissRequest = { open.value = false }) {
             androidx.compose.runtime.CompositionLocalProvider(LocalA2UITheme provides scope.theme) {
-                Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { open.value = false }) { Text("Close") }
                     scope.Slot(content)
                 }
@@ -338,7 +279,10 @@ internal object A2UIComposeExtendedComponents {
 
 internal object A2UIComposeControlValues {
     data class Option(val label: String, val value: String)
-    data class TabItem(val title: String, val child: String)
+    data class TabIdentity(val title: String, val child: String, val occurrence: Int)
+    data class TabItem(val title: String, val child: String, val occurrence: Int = 0) {
+        val identity get() = TabIdentity(title, child, occurrence)
+    }
 
     fun options(raw: Any?): List<Option> = (raw as? List<*>).orEmpty().mapNotNull {
         val option = it as? Map<*, *> ?: return@mapNotNull null
@@ -356,13 +300,21 @@ internal object A2UIComposeControlValues {
         return com.tencent.kuikly.a2ui.components.A2UIChoiceValues.selection(selected, value, variant)
     }
 
-    fun tabs(raw: Any?): List<TabItem> = (raw as? List<*>).orEmpty().mapNotNull {
-        val tab = it as? Map<*, *> ?: return@mapNotNull null
-        val child = (tab["child"] as? String)?.takeIf { id -> id.isNotBlank() } ?: return@mapNotNull null
-        TabItem(tab["title"] as? String ?: "", child)
-    }.distinctBy { it.child }
+    fun tabs(raw: Any?): List<TabItem> {
+        val occurrences = mutableMapOf<Pair<String, String>, Int>()
+        return (raw as? List<*>).orEmpty().mapNotNull {
+            val tab = it as? Map<*, *> ?: return@mapNotNull null
+            val child = (tab["child"] as? String)?.takeIf { id -> id.isNotBlank() } ?: return@mapNotNull null
+            val title = tab["title"] as? String ?: ""
+            val key = title to child
+            val occurrence = occurrences[key] ?: 0
+            occurrences[key] = occurrence + 1
+            TabItem(title, child, occurrence)
+        }
+    }
 
     fun selectedIndex(tabs: List<TabItem>, selected: String?): Int = tabs.indexOfFirst { it.child == selected }.coerceAtLeast(0)
+    fun selectedTabIndex(tabs: List<TabItem>, selected: TabIdentity?): Int = tabs.indexOfFirst { it.identity == selected }.coerceAtLeast(0)
 }
 
 internal object A2UIComposeDateTimeValues {

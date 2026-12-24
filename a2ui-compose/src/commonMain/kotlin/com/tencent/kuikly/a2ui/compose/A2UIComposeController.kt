@@ -22,6 +22,7 @@ class A2UIComposeController(
     }
     private val nodes = mutableMapOf<String, MutableState<A2UISemanticNode?>>()
     internal val uiStates = A2UIComposeUiStateStore()
+    internal val mounts = A2UIComposeMounts()
     internal val rootId = mutableStateOf<String?>(null)
     internal val themeRevision = mutableStateOf(0L)
     private var closed = false
@@ -38,7 +39,10 @@ class A2UIComposeController(
         onEnvelope = { applyMessage(it) }, onError = { onStreamError?.invoke(it) },
     )
 
-    init { runtime.onSnapshotChanged = ::publish }
+    init {
+        runtime.validateProperties = { catalog, component, properties, theme -> registry.entry(catalog, component).validate(properties, theme) }
+        runtime.onSnapshotChanged = ::publish
+    }
 
     private fun publish(snapshot: A2UISemanticSnapshot?) {
         uiStates.reconcile(snapshot)
@@ -86,22 +90,32 @@ class A2UIComposeController(
         return runtime.dispatchAction(handle)
     }
 
-    private fun activationEnabled(node: A2UISemanticNode): Boolean =
-        com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.enabled(node.properties, node.validation.valid) &&
-            node.properties["touchEnable"] != false && (node.properties["touchEnable"] as? Number)?.toDouble() != 0.0
+    private fun activationEnabled(node: A2UISemanticNode): Boolean = interactionEnabled(node, node.validation.valid)
+
+    internal fun interactionEnabled(node: A2UISemanticNode, valid: Boolean): Boolean {
+        if (closed || runtime.snapshot()?.nodes?.get(node.handle.id)?.handle !== node.handle || !interactionEnabled(node.properties, valid)) return false
+        var parent = node.parentId
+        while (parent != null) {
+            val ancestor = runtime.snapshot()?.nodes?.get(parent) ?: return false
+            if (hidden(ancestor.properties)) return false
+            parent = ancestor.parentId
+        }
+        return true
+    }
     fun applyMessage(message: Map<String, Any?>): A2UISemanticSnapshot? {
         check(!closed) { "Controller is closed" }
         return runtime.applyMessage(message)
     }
     fun writeStream(chunk: String) { check(!closed); stream.feed(chunk) }
     fun finishStream() { check(!closed); stream.finish() }
-    fun reset() { check(!closed); activationObservers.clear(); resources.clear(); uiStates.clear(); stream.reset(); runtime.reset() }
+    fun reset() { check(!closed); activationObservers.clear(); resources.clear(); uiStates.clear(); mounts.clear(); stream.reset(); runtime.reset() }
     fun close() {
         if (closed) return
         closed = true
         activationObservers.clear()
         resources.clear()
         uiStates.clear()
+        mounts.clear()
         stream.close()
         try { runtime.close() } finally { onStreamError = null; onResourceError = null }
     }

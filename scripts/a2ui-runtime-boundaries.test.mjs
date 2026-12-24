@@ -115,7 +115,12 @@ test('Compose UI状态与资源按实例生命周期管理，不持有挂载对�
   const components = code(`${root}A2UIComposeStandardComponents.kt`);
   assert.match(components, /key\(scope\.node\.handle, props\["url"\]\)/);
   assert.match(components, /retainedState\(tabKey\)/);
-  assert.match(components, /rememberScrollState\(verticalScrollKey, scope\.node\.children\)/);
+  const layout = code(`${root}A2UIComposeLayout.kt`);
+  assert.match(components, /"List" -> ComposeList\(scope\)/);
+  assert.match(layout, /rememberScrollState\(verticalListKey, scope\.node\.children\)/);
+  assert.match(layout, /rememberScrollState\(horizontalListKey, scope\.node\.children\)/);
+  assert.match(layout, /key\(horizontal, lazy\)/);
+  assert.match(scope, /DisposableEffect\(controller, node\.handle\)[\s\S]*mounts\.acquire\(node\.handle, owner\)[\s\S]*onDispose \{ controller\.mounts\.release\(node\.handle, owner\) \}/);
 });
 
 test('旧Adapter与语义后端共用依赖扫描和模板完整性', () => {

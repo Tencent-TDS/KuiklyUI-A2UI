@@ -122,9 +122,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         step++
         controllers.forEachIndexed { index, controller ->
             if (route == "A2UIComposeCards" && index < SAMPLE_CARD_KIND_COUNT) {
-                val snapshot = controller.runtime.snapshot()
-                if (snapshot != null) controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateDataModel", mapOf(
-                    "surfaceId" to snapshot.surfaceId, "path" to "/demoStep", "value" to step)))
+                if (controller.runtime.snapshot() != null) controller.applyMessage(A2UIComposeDemoFixtures.originalCardStep(index, index, step).message)
             } else controller.applyMessage(A2UIComposeDemoFixtures.update(route, step))
         }
         val snapshot = controllers.first().runtime.snapshot()

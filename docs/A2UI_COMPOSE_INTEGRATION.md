@@ -64,13 +64,21 @@
 - 业务组件声明稳定 `A2UIComposeStateKey<T>`，使用 `scope.retainedState(key, inputs) { initial }` 保存纯UI状态：活handle跨离屏恢复，inputs改变重新初始化。不要保存Context/View/painter/Job等挂载资源。
 - 同父重排与普通节点更新保留状态；跨父移动、组件替换、模板item续代、删除重建按runtime换代重置。reset/close删除全部保留状态。普通remember仍是挂载级。
 - TextField保存选区、离屏清除IME composition；Tabs/Choice/日期草稿保留。Modal离屏关闭且不自动恢复。List/Table只保存滚动位置，布局/预取对象不跨挂载；Table无行ID时按index恢复。实际输入法/焦点/滚动仍需设备验证。
-- Table 使用共享列宽/行/主题模型；Compose 自己管理双向滚动。视觉、焦点、字体及滚动需与旧路径同设备对照。
+- Table 使用共享列宽/行/主题模型和 `table_header/table_cell` typography；Compose 自己管理双向滚动。只有有限横向视口才使用 LazyRow，无界宽度直接展开；视觉、焦点、字体及滚动需与旧路径同设备对照。
+- 标准组件使用会话主题；Button 的 default/primary/borderless、TextField/CheckBox/Slider、Divider 轴与厚度、Tabs 标题色均有明确映射。`LocalA2UIFontResolver` 由宿主提供已注册字体名到 Kuikly `FontFamily` 的解析；不自动下载字体。未解析业务字体回退系统字体，代码字体回退 Monospace。
+- Text 复用共享 `MarkdownParser` 生成 AnnotatedString，保留标题、粗斜体、删除线、行内代码与 URL annotation；不是完整 CommonMark/HTML/表格或链接跳转实现，图片仅保留替代文本。业务可 override Text renderer 接入更完整契约。
+- `@accessibility` 的 label/description/live/hidden 映射到语义；`styles.visibility=false`（兼容 `hidden`）保留布局但隐藏绘制和辅助功能并阻止自身/祖先下的交互。`@accessibility.hidden` 本身不等于禁用触摸。
+- 容器仅在主轴有限时使用 weight/flexGrow；alignSelf 支持 start/end/flex-start/flex-end/center/stretch，stretch 不覆盖显式交叉轴尺寸/上限。固定 width/height 先服从 min/max，支持负 margin 和 overflow=hidden 裁剪；无界同轴 List 展开内容，由外层滚动容器负责。轴与 lazy/eager 模式切换隔离挂载状态。
+- `Children(modifier)`、`ChildAt(index, modifier)` 和 `Slot(componentId, modifier)` 可传父布局参数。歧义 Slot 要改用 ChildAt；同一个活 handle 不能在两个挂载点同时渲染。Tabs 保留合法的重复 child 标签并按标题/child/同描述序号保留选择；Modal 触发器使用正常树 modifier，Dialog 内容不复用父级 weight/margin。
+- 默认不实现 flexShrink/flexBasis、absolute position/边偏移、transform、复杂 box/text shadow、文本缩进/行间距、非实线边框、baseline、justify=stretch 或无显式行高的 Row stretch；请求这些属性会进入 node diagnostics。完整布局契约应使用纯 Compose 自定义 renderer，而非假定与旧 layout 像素相等。
+- registry 的 `validate` 在共享候选事务内执行，可返回能力 diagnostics 或抛错拒绝操作。Chart/Table parser、颜色/尺寸/文本数值、SVG 和日期模式/ISO/范围错误不会等到 Composition 才发现；失败保留之前 snapshot/模型/writer。自定义 override 应同时提供自己的 validate。
+- 无 writer token 的 TextField/DateTimeInput 明确只读；日期草稿不发布到模型，只有成功 writer 提交后才 dispatch。宿主 wire 或直接 writer 更新也校验日期模式、非法边界与范围。
 
 ## 当前组件能力
 
 | 组件 | 能力与边界 |
 | --- | --- |
-| Text/Row/Column/Card/Button/Divider/Image/TextField/CheckBox/Slider/List | 纯 Compose 基础适配；文本、布局、绑定和有界横/纵列表。不是所有样式/输入法/字体/Markdown 的最终验收 |
+| Text/Row/Column/Card/Button/Divider/Image/TextField/CheckBox/Slider/List | 纯 Compose variant/主题、共享 Markdown、宿主字体、无障碍与有界/无界布局契约；剩余复杂 style 有诊断，设备输入法/字体/滚动未最终验收 |
 | Icon | 名称/URI；SVG path 无 parser，显示明确不支持诊断，不算 SVG 实现 |
 | ChoicePicker | 共享选择切换、单/多选、筛选与 chips，stringList 回写 |
 | DateTimeInput | 共享 ISO 日期/时间归一化、范围校验和提交，string 回写；不是原生日期弹层 |
@@ -108,6 +116,6 @@ Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以�
 
 ## 验收边界
 
-2026-12-24 第十批已关闭既有 golden 与外部 Applier/Adapter 守卫偏差：SDK 592 项、Compose 35 项、demo 8 项全部通过，264 条全字段基线与原始 fixture 集合一致。249 条变化及 2 条新增经过分类修复和逐条旧/新/原始语料哈希归档，未删除语料或以共同字段子集代替完整比较。
+2026-12-24 第十批已关闭既有 golden 与外部 Applier/Adapter 守卫偏差。第十一批组件/布局增强后，SDK 592 项、Compose 51 项、demo 11 项全部通过，264 条全字段基线与原始 fixture 集合一致，项目边界 16 项、外部守卫/审阅器 35 项通过。249 条变化及 2 条新增曾经过分类修复和逐条旧/新/原始语料哈希归档，本批未改 baseline 或语料，也未以共同字段子集代替完整比较。
 
 单测、POM、编译和包产物是自动验收的一部分，不等同真机视觉/焦点/输入法/滚动帧耗时通过。方案中的 stage4/5/6以逐项证据记录；本次关闭自动验收失败，不代表三入口设备验收、完整平台矩阵或正式发布完成。

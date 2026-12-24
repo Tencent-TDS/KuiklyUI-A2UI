@@ -28,6 +28,18 @@ internal object A2UIComposeDemoFixtures {
     private fun text(id: String, value: Any?) = node(id, "Text", "text" to value)
     private fun path(value: String) = mapOf("@path" to value)
 
+    data class CardStep(val message: Map<String, Any?>, val targetId: String, val text: String)
+    fun originalCardStep(index: Int, kind: Int, step: Int): CardStep {
+        val original = checkNotNull(com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(sampleCardEnvelopes(index, kind).second))
+        val payload = original["updateComponents"] as Map<*, *>
+        val components = payload["components"] as List<*>
+        val target = components.filterIsInstance<Map<*, *>>().first { it["component"] == "Text" && it["text"] is String }
+        val id = target["id"] as String
+        val text = "${target["text"]} · 更新 $step"
+        val definition = target.entries.associate { (key, value) -> key as String to value } + ("text" to text)
+        return CardStep(envelope("updateComponents", mapOf("surfaceId" to payload["surfaceId"], "components" to listOf(definition))), id, text)
+    }
+
     private val chartTypes = listOf("pie", "doughnut", "line", "area", "bar", "scatter", "radar")
     fun chartData(type: String, step: Int): Any = when (type) {
         "pie", "doughnut" -> (0..3).map { mapOf("label" to "分类 $it", "value" to (10 + it * 5 + step % 7)) }
@@ -37,21 +49,26 @@ internal object A2UIComposeDemoFixtures {
             mapOf("label" to "时段 $it", "x" to it, "y" to (10 + series * 10 + it * 3 + step % 7)) }) }
     }
 
+    private fun tableNode() = node("table", "Table", "@catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
+        "columns" to listOf(mapOf("title" to "商品", "width" to 180), mapOf("title" to "数量", "type" to "number", "width" to 180)),
+        "rows" to path("/tableRows"), "options" to mapOf("striped" to true, "fixedHeader" to true),
+        "action" to mapOf("event" to mapOf("name" to "tableRowTap", "context" to mapOf("rows" to path("/tableRows")))))
+
     fun create(route: String): Map<String, Any?> {
         val nodes = when (route) {
             "A2UIComposeCards" -> listOf(node("root", "Column", "children" to ((0..3).map { "card$it" } + "table" + chartTypes.map { "chart-$it" }), "gap" to 8)) +
                 chartTypes.map { type -> node("chart-$type", "Chart", "@catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
-                    "type" to type, "title" to "纯 Compose $type", "chartData" to path("/charts/$type"), "height" to 280,
-                    "action" to mapOf("name" to "chartTap", "context" to mapOf("type" to type))) } +
+                    "type" to type, "title" to "纯 Compose $type", "chartData" to path("/charts/$type"), "styles" to mapOf("height" to 280),
+                    "action" to mapOf("event" to mapOf("name" to "chartTap", "context" to mapOf("type" to type)))) } +
                 (0..3).flatMap { listOf(node("card$it", "Card", "child" to "body$it"), text("body$it", "业务卡片 $it：共享主题规格 / 纯 Compose")) } +
-                node("table", "Table", "@catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
-                    "columns" to listOf(mapOf("title" to "商品", "width" to 180), mapOf("title" to "数量", "type" to "number", "width" to 180)),
-                    "rows" to path("/tableRows"), "options" to mapOf("striped" to true, "fixedHeader" to true),
-                    "action" to mapOf("name" to "tableRowTap"))
-            "A2UIComposeBinding" -> listOf(node("root", "Column", "children" to listOf("title", "input", "value", "check", "slider", "button")),
+                tableNode()
+            "A2UIComposeBinding" -> listOf(node("root", "Column", "children" to listOf("title", "input", "value", "check", "slider", "dateOnly", "timeOnly", "dateTime", "button")),
                 text("title", "输入与回写"), node("input", "TextField", "label" to "名称", "value" to path("/name"), "placeholder" to "请输入"),
                 text("value", path("/name")), node("check", "CheckBox", "label" to "同意", "value" to path("/checked")),
-                node("slider", "Slider", "value" to path("/amount"), "min" to 0, "max" to 100),
+                node("slider", "Slider", "value" to path("/amount"), "min" to 0, "max" to 100, "steps" to 10),
+                node("dateOnly", "DateTimeInput", "label" to "日期", "enableDate" to true, "value" to path("/dateOnly"), "min" to "2026-12-01", "max" to "2026-12-31"),
+                node("timeOnly", "DateTimeInput", "label" to "时间", "enableTime" to true, "value" to path("/timeOnly")),
+                node("dateTime", "DateTimeInput", "label" to "日期时间", "enableDate" to true, "enableTime" to true, "value" to path("/dateTime")),
                 node("button", "Button", "child" to "caption", "action" to mapOf("name" to "submit", "context" to mapOf("name" to path("/name")))), text("caption", "提交当前值"))
             "A2UIComposeCustom" -> listOf(node("root", "Column", "children" to listOf("panel", "button")),
                 node("panel", "Panel", "@catalogId" to customCatalog, "title" to "业务折叠容器", "children" to listOf("content")),
@@ -67,6 +84,7 @@ internal object A2UIComposeDemoFixtures {
         }
         return envelope("createSurface", mapOf("surfaceId" to "compose-demo", "catalogId" to OFFICIAL_BASIC_CATALOG_ID,
             "components" to nodes, "dataModel" to mapOf("name" to "Kuikly Compose A2UI", "checked" to false, "amount" to 30,
+                "dateOnly" to "2026-12-24", "timeOnly" to "09:30", "dateTime" to "2026-12-24T09:30",
                 "items" to (0..7).map { mapOf("name" to "模板行 $it") },
                 "charts" to chartTypes.associateWith { chartData(it, 0) },
                 "tableRows" to (0..9).map { listOf("商品 $it", "${it + 1}") })))

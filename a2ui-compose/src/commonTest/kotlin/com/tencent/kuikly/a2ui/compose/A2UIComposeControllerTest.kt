@@ -146,13 +146,16 @@ class A2UIComposeControllerTest {
         assertEquals(listOf("a", "b"), options.map { it.value })
     }
 
-    @Test fun tabsSelectByChildIdentityAndRejectDuplicateSlots() {
+    @Test fun tabsKeepRepeatedContentAndSelectTheDescriptorIdentity() {
         val values = A2UIComposeControlValues
         val tabs = values.tabs(listOf(mapOf("title" to "one", "child" to "a"), mapOf("title" to "two", "child" to "b"),
             mapOf("title" to "duplicate", "child" to "a"), mapOf("child" to "")))
-        assertEquals(listOf("a", "b"), tabs.map { it.child })
+        assertEquals(listOf("a", "b", "a"), tabs.map { it.child })
         assertEquals(1, values.selectedIndex(tabs, "b"))
-        assertEquals(0, values.selectedIndex(tabs.reversed(), "b"))
+        assertEquals(1, values.selectedIndex(tabs.reversed(), "b"))
+        assertEquals(2, values.selectedTabIndex(tabs, tabs[2].identity))
+        assertEquals(0, values.selectedTabIndex(tabs.reversed(), tabs[2].identity))
+        assertTrue(tabs[0].identity != tabs[2].identity)
         assertEquals(0, values.selectedIndex(tabs, "deleted"))
         assertEquals(0, values.selectedIndex(emptyList(), "a"))
     }

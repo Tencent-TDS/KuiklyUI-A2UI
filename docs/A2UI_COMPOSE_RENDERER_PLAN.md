@@ -194,8 +194,11 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 
 ### 阶段 4：完整组件与 demo
 
-- [ ] 模板/List、输入、Tabs/Modal、主题、函数/RPC、平台能力。
-- [ ] 8 个专项 demo、共享 fixture 和自动化结果断言。
+- [x] 标准组件支持范围内的 variant、主题/字体、共享 Markdown、无障碍 label/description/live/hidden 与属性预提交校验（第十一批）；不是完整 Basic/扩展样式全部实现。
+- [x] 有界 weight/flexGrow、alignSelf、尺寸区间、合法负 margin、overflow 裁剪、List 轴/模式隔离、slot 单挂载及 Tabs/Modal 布局域（第十一批）；无界同轴列表自然展开，不创建无限滚动视口。
+- [x] 现有 8 个专项 demo、原 20 类同源卡片真实属性更新/handle/重建断言，以及 Chart 七类几何/空重填/action、Table 四类表头契约和 DateTime 三模式（第十一批）；不新增页面或复制原始语料。
+- [ ] 完整 Basic catalog：纯 Compose Video/Audio backend、SVG parser、native 日期弹层及剩余复杂 layout/style/文本契约；当前明确不支持或诊断，不用 DSL/native 回退和占位假装实现。
+- [ ] 模板/List/输入/Tabs/Modal/Markdown/字体/无障碍及 Chart/Table 的真实设备布局、视觉、焦点/IME、横向/嵌套滚动和网络资源验收；函数/RPC 的真实宿主传输接入仍独立验收。
 
 ### 阶段 5：三入口并存验收
 
@@ -407,10 +410,22 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 最终 SDK **592/592**、Compose **35/35**、demo **8/8**，SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 编译通过；完整 Gradle **BUILD SUCCESSFUL**，日志 `.codebuddy/a2ui-golden-final.log`。外部 Golden 审阅器 19 项、Applier 8 项、Adapter 8 项（合计 35）通过，`golden --check` 确认 264 条精确匹配原始 fixture；日志 `.codebuddy/a2ui-golden-harness-tests.log`，项目守卫 `.codebuddy/a2ui-golden-runtime-guards.log`。
 - 本批仅关闭既有自动验收失败；前九批失败记录作为历史证据保留，不代表当前仍失败。完整组件/布局、真机三入口 UI/资源/性能、特殊平台/ABI 和正式发布灰度仍未完成；未 commit/push 或远程发布。
 
+### 2026-12-24：第十一批阶段 4 组件与布局契约增强
+
+- 保持纯 Compose 路径且不引入 DSL/native View。标准 Text 复用共享 MarkdownParser，渲染标题、粗斜体、删除线、代码和 URL annotation；新增宿主 `LocalA2UIFontResolver`，命名字重/数值字符串字重正确解析，代码字体未注册时等宽回退。Button 的 default/primary/borderless 主题与子文本继承、表单/CheckBox/Slider/Divider/Tabs 主题使用当前 session，不使用默认 Material 色伪装主题映射；全模块字面 theme token 与正式默认定义只读核对，无缺项。
+- 新增纯 Compose layout 单元：有限主轴才用 weight/flexGrow，alignSelf 别名归一化、默认 stretch 不覆盖显式交叉轴尺寸/上限；固定尺寸先服从 min/max，支持负 margin、overflow 裁剪、boolean visibility 绘制/辅助功能/祖先交互门禁。List 独立横/纵滚动保存键并隔离 axis/lazy-eager 挂载模式，无界同轴自然展开，不向 Lazy 容器传无限视口。
+- slot 接受父布局参数并检查歧义 componentId；新增挂载 owner 索引，通过 DisposableEffect 拒绝活 handle 重复挂载，重组/退休/旧 owner dispose/reset 保持隔离。Tabs 不再按 child 去重，标题/child/同描述序号保留合法重复标签；有限高度内容使用剩余空间。Modal 正常树 trigger 使用父 modifier，Dialog 不复用父 weight/margin。原 register/override、Children()/Slot(componentId) 签名保留为重载，新增 validate/布局参数不替换旧调用形态；完整平台 ABI 仍独立验收。
+- registry 后端校验在共享运行时候选事务内执行，可拒绝非法值或记录明确的能力 diagnostics。Chart/Table 实际 parser、颜色/尺寸/文本数值、SVG 和 DateTime 的模式/ISO/min-max 全入口校验；失败保留既有 snapshot/模型/writer。DateTime 草稿不污染模型，无 writer 的 TextField/日期只读，日期成功回写后才 dispatch；不声称已实现 native picker。
+- 修复 Table 在实际 Composition 才会触发的问题：用存在的 `table_header/table_cell` typography 替代不存在的字体/颜色 token；只有有限宽度才挂 LazyRow，无界横向自然展开，有限垂直内容滚动保留。Chart 空数据重置动画入场历史，即使 animateDataChange=false，refill 仍重新入场；实际 Canvas 点击使用像素/密度到共享 scene 的转换，与 action/checks/祖先隐藏门禁一致。
+- 增强现有 8 条路线而不新增页面：原 20 类卡片单步更新真实 Text 定义，逐次检查可见属性、changedNodeIds、所有 handle、reset/recreate；未复制或改动原始 JSON。已有多卡片覆盖七类 Chart 的实际几何/dispatch/空重填、Table 四种表头组合/列宽/行高/最新模型 action；已有 Binding 覆盖日期/时间/组合模式、范围与 Slider steps。demo 新增 3 项，Compose 新增 `A2UIComposeStage4Test` 16 项，不把语义/几何单测称为真实屏幕视觉测量。
+- 全量 SDK **592/592**、Compose **51/51**、demo **11/11**，共享 SDK/Compose/demo iOS simulator arm64 及旧 Android renderer 编译通过；完整 Gradle **BUILD SUCCESSFUL**，日志 `.codebuddy/a2ui-stage4-final.log`。项目守卫 16 项、外部守卫/审批回归 35 项通过，264 条 baseline 与 fixture 精确一致；未修改 golden/baseline/corpus 或依赖渠道，日志 `.codebuddy/a2ui-stage4-boundaries.log`、`.codebuddy/a2ui-stage4-harness.log`。
+- 支持范围明确但阶段 4 未整体关闭：Video/Audio、SVG parser/native 日期弹层仍无纯 Compose 后端；absolute/transform、flexShrink/Basis、复杂阴影/文字缩进/行间距、非实线边框、baseline、justify=stretch、无显式高度 Row stretch 请求进入 diagnostics。Markdown 不是完整 CommonMark/HTML/链接跳转，业务字体不自动下载。真实设备字体/无障碍/焦点/IME、动态高度、横向/嵌套滚动物理、Chart/Table 视觉/交互与网络资源仍待验收；不对旧 layout 承诺像素一致。
+- 本批未 commit/push、真机运行或远程发布。IDE 个别 Compose 文件仍有早于当前修改的依赖索引诊断；实际 Android/iOS 编译和全部回归通过，不为消除索引提示重写依赖配置。
+
 ### 后续入口
 
-1. 完成完整主题/组件属性与旧后端的设备级一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
-2. 完成尚缺标准组件和 layout/slot/overlay/输入等语义，接通原 fixtures 与 20 类卡片，增强现有 8 demo，不以页面数量冒充完整功能。
+1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
+2. 补齐明确尚缺的纯 Compose 媒体/SVG/日期后端和复杂 layout/style/文本契约；原 fixtures、20 类卡片与现有 8 demo 已接通并增强，不重复创建页面。
 3. 进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收；既有 golden/Applier/Adapter 守卫偏差已关闭，不重复列为缺口。
 
 ### 可重复验证入口

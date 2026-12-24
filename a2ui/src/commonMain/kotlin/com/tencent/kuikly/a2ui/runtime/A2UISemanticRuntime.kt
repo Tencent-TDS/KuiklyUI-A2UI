@@ -27,6 +27,7 @@ class A2UISemanticRuntime(
     private val dispatch: (() -> Unit) -> Unit = { it() },
     private val writableProperties: (catalogId: String, component: String) -> Map<String, String> = { _, _ -> emptyMap() },
 ) {
+    var validateProperties: ((String, String, Map<String, Any?>, A2UIThemeResolver) -> List<String>)? = null
     private val session = A2UIRuntimeSession(catalogs, clock, dispatch)
     private val owner get() = session.instances.owner
     private val model get() = session.model
@@ -222,6 +223,7 @@ class A2UISemanticRuntime(
         val props = definition.filterKeys { it !in setOf("id", "component", "children", "action", "@catalogId", "@checks", "@accessibility") }
         @Suppress("UNCHECKED_CAST")
         val resolved = properties.resolve(props, context, model::read, scope, diagnostics) as Map<String, Any?>
+        validateProperties?.invoke(instance.catalogId, instance.component, resolved, theme)?.let(diagnostics::addAll)
         @Suppress("UNCHECKED_CAST")
         val accessibility = properties.resolve(definition["@accessibility"] ?: emptyMap<String, Any?>(), context, model::read, scope, diagnostics) as? Map<String, Any?> ?: emptyMap()
         val checks = definition["@checks"] as? List<*> ?: emptyList<Any?>()

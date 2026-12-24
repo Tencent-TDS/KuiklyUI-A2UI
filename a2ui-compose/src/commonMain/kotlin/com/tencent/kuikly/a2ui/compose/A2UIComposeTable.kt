@@ -38,20 +38,24 @@ internal fun ComposeTable(scope: A2UIComposeComponentScope) {
         val widths = A2UITableData.widths(columns, if (constraints.hasBoundedWidth) maxWidth.value else 0f, options.minColumnWidth)
         val tableWidth = widths.sum().coerceAtLeast(if (constraints.hasBoundedWidth) maxWidth.value else options.minColumnWidth)
         val height = if (constraints.hasBoundedHeight) maxHeight.value else fixedHeight ?: naturalHeight
-        LazyRow(Modifier.height(height.dp), state = scope.rememberScrollState(tableHorizontalKey, listOf("table"))) {
-            item(key = "table") {
-                Column(Modifier.width(tableWidth.dp)) {
-                    if (options.showHeader && options.fixedHeader) TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1)
-                    val header = if (options.showHeader && options.fixedHeader) options.headerHeight else 0f
-                    LazyColumn(Modifier.height((height - header).coerceAtLeast(0f).dp).width(tableWidth.dp),
-                        state = scope.rememberScrollState(tableVerticalKey)) {
-                        if (options.showHeader && !options.fixedHeader) item(key = "header") { TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1) }
-                        if (rows.isEmpty() || columns.isEmpty()) item(key = "empty") {
-                            Box(Modifier.width(tableWidth.dp).height(options.rowHeight.dp), contentAlignment = Alignment.Center) { Text(options.emptyText) }
-                        } else items(rows.size, key = { it }) { index -> TableRow(scope, columns, widths, options, rows[index], false, index) }
-                    }
+        val horizontallyBounded = constraints.hasBoundedWidth
+        val content: @Composable () -> Unit = {
+            Column(Modifier.width(tableWidth.dp)) {
+                if (options.showHeader && options.fixedHeader) TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1)
+                val header = if (options.showHeader && options.fixedHeader) options.headerHeight else 0f
+                LazyColumn(Modifier.height((height - header).coerceAtLeast(0f).dp).width(tableWidth.dp),
+                    state = scope.rememberScrollState(tableVerticalKey), userScrollEnabled = scope.interactionEnabled()) {
+                    if (options.showHeader && !options.fixedHeader) item(key = "header") { TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1) }
+                    if (rows.isEmpty() || columns.isEmpty()) item(key = "empty") {
+                        Box(Modifier.width(tableWidth.dp).height(options.rowHeight.dp), contentAlignment = Alignment.Center) { Text(options.emptyText) }
+                    } else items(rows.size, key = { it }) { index -> TableRow(scope, columns, widths, options, rows[index], false, index) }
                 }
             }
+        }
+        androidx.compose.runtime.key(horizontallyBounded) {
+            if (horizontallyBounded) LazyRow(Modifier.height(height.dp), state = scope.rememberScrollState(tableHorizontalKey, listOf("table")),
+                userScrollEnabled = scope.interactionEnabled()) { item(key = "table") { content() } }
+            else content()
         }
     }
 }
@@ -62,7 +66,7 @@ private fun TableRow(scope: A2UIComposeComponentScope, columns: List<A2UITableCo
     if (header) modifier = modifier.background(Color(options.headerColor))
     else {
         if (options.striped && index % 2 == 1) modifier = modifier.background(Color(options.stripeColor))
-        modifier = modifier.clickable(enabled = scope.properties["touchEnable"] != 0) { scope.dispatchAction() }
+        modifier = modifier.clickable(enabled = scope.node.action != null && scope.interactionEnabled(scope.node.validation.valid)) { scope.dispatchAction() }
     }
     Row(modifier) {
         columns.forEachIndexed { cellIndex, column ->
@@ -71,10 +75,12 @@ private fun TableRow(scope: A2UIComposeComponentScope, columns: List<A2UITableCo
             Box(cell.padding(options.cellPadding.dp), contentAlignment = when (column.resolvedAlign) {
                 "center" -> Alignment.Center; "end" -> Alignment.CenterEnd; else -> Alignment.CenterStart
             }) {
+                val typography = scope.theme.typography(if (header) "table_header" else "table_cell")
                 Text(values.getOrElse(cellIndex) { options.emptyCellText }, maxLines = 1,
-                    fontSize = scope.theme.shape(if (header) "table_header_font_size" else "table_font_size").sp,
-                    fontWeight = if (header) FontWeight.Medium else FontWeight.Normal,
-                    color = color(if (header) "table_header_text" else "table_text", scope.theme))
+                    fontSize = (number(typography["fontSize"]) ?: 14f).sp,
+                    fontWeight = fontWeight(typography["fontWeight"]),
+                    fontFamily = fontFamily(typography["fontFamily"], LocalA2UIFontResolver.current),
+                    color = color(typography["color"] as? String ?: "text_primary", scope.theme))
             }
         }
     }

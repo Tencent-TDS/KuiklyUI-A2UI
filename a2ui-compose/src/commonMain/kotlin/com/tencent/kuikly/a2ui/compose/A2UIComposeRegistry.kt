@@ -8,6 +8,7 @@ import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
 class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<String, String>, Entry>) {
     class Entry internal constructor(
         val writableProperties: Map<String, String>,
+        val validate: (Map<String, Any?>, com.tencent.kuikly.a2ui.theme.A2UIThemeResolver) -> List<String>,
         val content: @Composable (A2UIComposeComponentScope) -> Unit,
     )
 
@@ -25,10 +26,18 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
             component: String,
             writableProperties: Map<String, String> = emptyMap(),
             content: @Composable (A2UIComposeComponentScope) -> Unit,
+        ): Builder = register(catalogId, component, writableProperties, { _, _ -> emptyList() }, content)
+
+        fun register(
+            catalogId: String,
+            component: String,
+            writableProperties: Map<String, String> = emptyMap(),
+            validate: (Map<String, Any?>, com.tencent.kuikly.a2ui.theme.A2UIThemeResolver) -> List<String>,
+            content: @Composable (A2UIComposeComponentScope) -> Unit,
         ): Builder = apply {
             require(catalogId.isNotBlank() && component.isNotBlank())
             require(catalogId to component !in entries) { "Renderer already registered; use override explicitly" }
-            entries[catalogId to component] = Entry(writableProperties.toMap(), content)
+            entries[catalogId to component] = Entry(writableProperties.toMap(), validate, content)
         }
 
         fun override(
@@ -36,9 +45,17 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
             component: String,
             writableProperties: Map<String, String> = emptyMap(),
             content: @Composable (A2UIComposeComponentScope) -> Unit,
+        ): Builder = override(catalogId, component, writableProperties, { _, _ -> emptyList() }, content)
+
+        fun override(
+            catalogId: String,
+            component: String,
+            writableProperties: Map<String, String> = emptyMap(),
+            validate: (Map<String, Any?>, com.tencent.kuikly.a2ui.theme.A2UIThemeResolver) -> List<String>,
+            content: @Composable (A2UIComposeComponentScope) -> Unit,
         ): Builder = apply {
             require(catalogId to component in entries) { "Cannot override an unregistered renderer" }
-            entries[catalogId to component] = Entry(writableProperties.toMap(), content)
+            entries[catalogId to component] = Entry(writableProperties.toMap(), validate, content)
         }
 
         fun standardComponents(): Builder = apply {
@@ -50,17 +67,17 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
                         "Slider" -> mapOf("value" to "number")
                         else -> A2UIComposeExtendedComponents.writableProperties(component)
                     }
-                    register(catalogId, component, writable) { scope -> A2UIComposeStandardComponents.Render(scope) }
+                    register(catalogId, component, writable, { props, theme -> A2UIComposeContracts.standard(component, props, theme) }) { scope -> A2UIComposeStandardComponents.Render(scope) }
                 }
             }
         }
 
         fun tableComponent(): Builder = apply {
-            register(KUIKLY_BASIC_CATALOG_ID, "Table") { ComposeTable(it) }
+            register(KUIKLY_BASIC_CATALOG_ID, "Table", validate = A2UIComposeContracts::table) { ComposeTable(it) }
         }
 
         fun chartComponent(): Builder = apply {
-            register(KUIKLY_BASIC_CATALOG_ID, "Chart") { ComposeChart(it) }
+            register(KUIKLY_BASIC_CATALOG_ID, "Chart", validate = A2UIComposeContracts::chart) { ComposeChart(it) }
         }
 
         fun build(): A2UIComposeRegistry = A2UIComposeRegistry(entries.toMap())

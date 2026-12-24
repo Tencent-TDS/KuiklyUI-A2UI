@@ -21,7 +21,23 @@ import com.tencent.kuikly.compose.ui.geometry.Offset
 import com.tencent.kuikly.compose.ui.zIndex
 import com.tencent.kuikly.compose.ui.semantics.contentDescription
 import com.tencent.kuikly.compose.ui.semantics.semantics
+import com.tencent.kuikly.compose.ui.semantics.invisibleToUser
+import com.tencent.kuikly.compose.ui.semantics.liveRegion
+import com.tencent.kuikly.compose.ui.semantics.LiveRegionMode
+import com.tencent.kuikly.compose.ui.draw.clipToBounds
+import com.tencent.kuikly.compose.ui.layout.layout
+import com.tencent.kuikly.compose.ui.unit.offset
+import com.tencent.kuikly.compose.ui.unit.constrainWidth
+import com.tencent.kuikly.compose.ui.unit.constrainHeight
 import com.tencent.kuikly.compose.ui.unit.dp
+
+internal fun accessibilityDescription(attributes: Map<String, Any?>): String? =
+    listOfNotNull(attributes["label"] as? String, attributes["description"] as? String).filter { it.isNotBlank() }.distinct().joinToString(". ").takeIf { it.isNotEmpty() }
+
+internal fun hidden(properties: Map<String, Any?>): Boolean {
+    val visibility = A2UIComponentSpecs.styles("Text", properties)["visibility"]
+    return visibility == false || visibility == "hidden"
+}
 
 internal fun number(value: Any?): Float? = (value as? Number)?.toFloat()?.takeIf { it.isFinite() }
 internal fun color(value: String, theme: A2UIThemeResolver): Color {
@@ -31,27 +47,28 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
     return Color(if (hex.length == 7) parsed or 0xff000000L else parsed)
 }
 
+@OptIn(com.tencent.kuikly.compose.ui.ExperimentalComposeUiApi::class)
 internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver): Modifier {
     val styles = A2UIComponentSpecs.styles(node.component, node.properties)
     var modifier: Modifier = Modifier
     val margin = number(styles["margin"]) ?: 0f
-    modifier = modifier.padding(
-        start = (number(styles["marginLeft"]) ?: margin).coerceAtLeast(0f).dp,
-        top = (number(styles["marginTop"]) ?: margin).coerceAtLeast(0f).dp,
-        end = (number(styles["marginRight"]) ?: margin).coerceAtLeast(0f).dp,
-        bottom = (number(styles["marginBottom"]) ?: margin).coerceAtLeast(0f).dp,
-    )
+    modifier = modifier.layout { measurable, constraints ->
+        val left = (number(styles["marginLeft"]) ?: margin).dp.roundToPx()
+        val right = (number(styles["marginRight"]) ?: margin).dp.roundToPx()
+        val top = (number(styles["marginTop"]) ?: margin).dp.roundToPx()
+        val bottom = (number(styles["marginBottom"]) ?: margin).dp.roundToPx()
+        val placeable = measurable.measure(constraints.offset(-left - right, -top - bottom))
+        layout(constraints.constrainWidth((placeable.width + left + right).coerceAtLeast(0)),
+            constraints.constrainHeight((placeable.height + top + bottom).coerceAtLeast(0))) { placeable.placeRelative(left, top) }
+    }
     number(styles["zIndex"])?.let { modifier = modifier.zIndex(it) }
+    val width = axisSize(styles, "Width")
+    val height = axisSize(styles, "Height")
+    modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
     if (styles["width"] == "100%") modifier = modifier.fillMaxWidth()
-    else number(styles["width"])?.let { modifier = modifier.width(it.coerceAtLeast(0f).dp) }
+    else width.fixed?.let { modifier = modifier.width(it.dp) }
     if (styles["height"] == "100%") modifier = modifier.fillMaxHeight()
-    else number(styles["height"])?.let { modifier = modifier.height(it.coerceAtLeast(0f).dp) }
-    modifier = modifier.sizeIn(
-        minWidth = (number(styles["minWidth"]) ?: 0f).coerceAtLeast(0f).dp,
-        minHeight = (number(styles["minHeight"]) ?: 0f).coerceAtLeast(0f).dp,
-        maxWidth = (number(styles["maxWidth"]) ?: Float.POSITIVE_INFINITY).coerceAtLeast(0f).dp,
-        maxHeight = (number(styles["maxHeight"]) ?: Float.POSITIVE_INFINITY).coerceAtLeast(0f).dp,
-    )
+    else height.fixed?.let { modifier = modifier.height(it.dp) }
     val radius = number(styles["borderRadius"]) ?: if (node.component == "Card") theme.shape("card_corner_radius") else 0f
     val shape = RoundedCornerShape(radius.coerceAtLeast(0f).dp)
     if (radius > 0) modifier = modifier.clip(shape)
@@ -83,6 +100,12 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver)
         end = (number(styles["paddingRight"]) ?: padding).coerceAtLeast(0f).dp,
         bottom = (number(styles["paddingBottom"]) ?: padding).coerceAtLeast(0f).dp,
     )
-    (node.accessibility["label"] as? String)?.let { label -> modifier = modifier.semantics { contentDescription = label } }
+    if (styles["overflow"] == "hidden") modifier = modifier.clipToBounds()
+    if (hidden(node.properties)) modifier = modifier.alpha(0f)
+    modifier = modifier.semantics {
+        accessibilityDescription(node.accessibility)?.let { contentDescription = it }
+        when (node.accessibility["live"]) { "polite" -> liveRegion = LiveRegionMode.Polite; "assertive" -> liveRegion = LiveRegionMode.Assertive }
+        if (node.accessibility["hidden"] == true || hidden(node.properties)) invisibleToUser()
+    }
     return modifier
 }
