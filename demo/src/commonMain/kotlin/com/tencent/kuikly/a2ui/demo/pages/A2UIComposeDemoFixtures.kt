@@ -143,7 +143,16 @@ internal object A2UIComposeDemoFixtures {
                 text("content", path("/name")), node("button", "Button", "child" to "caption", "action" to mapOf("name" to "customTap")), text("caption", "标准按钮 override"))
             "A2UIComposeList" -> listOf(node("root", "List", "children" to mapOf("componentId" to "row", "path" to "/items")),
                 node("row", "Card", "child" to "name"), text("name", path("name")))
-            "A2UIComposeTheme" -> listOf(node("root", "Card", "child" to "title"), node("title", "Text", "text" to path("/name"), "variant" to "h1"))
+            "A2UIComposeTheme" -> listOf(node("root", "Card", "child" to "themeBody"),
+                node("themeBody", "Column", "children" to listOf("title", "tabs", "modal"), "gap" to 8),
+                node("title", "Text", "text" to path("/name"), "variant" to "h1", "@accessibility" to mapOf("label" to "主题标题", "live" to "polite")),
+                node("tabs", "Tabs", "tabs" to listOf(mapOf("title" to "主题一", "child" to "tabOne"), mapOf("title" to "主题二", "child" to "tabTwo")),
+                    "styles" to mapOf("height" to 180)),
+                text("tabOne", "主题面板一"),
+                node("tabTwo", "Text", "text" to "主题面板二\n\n**粗体** / *斜体* / `代码`\n\n> 嵌套引用\n> - Markdown 列表", "styles" to mapOf("fontFamily" to "demo-monospace")),
+                node("modal", "Modal", "trigger" to "modalTrigger", "content" to "modalContent"),
+                node("modalTrigger", "Button", "child" to "modalCaption", "action" to mapOf("name" to "openModal")),
+                text("modalCaption", "打开主题弹层"), text("modalContent", "主题弹层内容"))
             "A2UIComposeProtocol" -> listOf(node("root", "Column", "children" to listOf("title", "button")), text("title", "协议错误 / RPC 见下方日志"),
                 node("button", "Button", "child" to "caption", "action" to mapOf("name" to "protocolTap")), text("caption", "动作输出"))
             else -> listOf(node("root", "Card", "child" to "column"), node("column", "Column", "children" to listOf("title", "subtitle", "divider", "button"), "gap" to 8),

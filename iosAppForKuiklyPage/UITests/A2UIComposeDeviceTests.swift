@@ -33,7 +33,35 @@ final class A2UIComposeDeviceTests: XCTestCase {
 
     func testComponents() { mountUpdateAndReopen("Components") }
     func testCards() { mountUpdateAndReopen("Cards") }
-    func testBinding() { mountUpdateAndReopen("Binding") }
+    func testBinding() {
+        open("A2UIComposeBinding")
+        let input = app.textFields.firstMatch
+        XCTAssertTrue(input.waitForExistence(timeout: 5), app.debugDescription)
+        input.tap()
+        input.typeText(" Device")
+        XCTAssertTrue(app.staticTexts["Kuikly Compose A2UI Device"].waitForExistence(timeout: 5), app.debugDescription)
+        capture("Binding-input-and-mirror")
+        for _ in 0..<5 { app.buttons["键盘模式"].tap() }
+        XCTAssertTrue(app.secureTextFields.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        capture("Binding-password")
+    }
+
+    func testDateDialogs() {
+        open("A2UIComposeBinding")
+        for label in ["Choose date", "Choose time", "Choose date and time"] {
+            let button = app.buttons[label]
+            for _ in 0..<6 {
+                if button.exists && button.isHittable { break }
+                app.swipeUp()
+            }
+            XCTAssertTrue(button.exists && button.isHittable, "\(label): \(app.debugDescription)")
+            button.tap()
+            XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5), app.debugDescription)
+            capture(label)
+            app.buttons["Cancel"].tap()
+            XCTAssertFalse(app.buttons["Cancel"].exists)
+        }
+    }
     func testCustom() { mountUpdateAndReopen("Custom") }
     func testList() {
         open("A2UIComposeList")
@@ -62,7 +90,22 @@ final class A2UIComposeDeviceTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["模板行 0"].waitForExistence(timeout: 5))
         capture("List-recreated")
     }
-    func testTheme() { mountUpdateAndReopen("Theme") }
+    func testTheme() {
+        open("A2UIComposeTheme")
+        XCTAssertTrue(app.staticTexts["主题面板一"].waitForExistence(timeout: 5))
+        app.buttons["主题二"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "主题面板二")).firstMatch.waitForExistence(timeout: 5))
+        app.buttons["主题"].tap()
+        capture("Theme-markdown-font-override")
+        app.buttons["清主题"].tap()
+        app.buttons["打开主题弹层"].tap()
+        XCTAssertTrue(app.staticTexts["主题弹层内容"].waitForExistence(timeout: 5))
+        capture("Theme-modal")
+        app.buttons["Close"].tap()
+        XCTAssertFalse(app.staticTexts["主题弹层内容"].exists)
+        app.buttons["主题一"].tap()
+        XCTAssertTrue(app.staticTexts["主题面板一"].exists)
+    }
     func testProtocol() { mountUpdateAndReopen("Protocol") }
     func testCoexistence() { mountUpdateAndReopen("Coexistence") }
 }

@@ -35,6 +35,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
     private var destroyed = false
     private var playing by mutableStateOf(false)
     private var step = 0
+    private var inputMode by mutableStateOf(0)
     private var logs by mutableStateOf(listOf<String>())
 
     private fun log(message: String) { logs = (logs + message).takeLast(10) }
@@ -105,6 +106,12 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                         }
                     }
                 }
+                if (route == "A2UIComposeBinding") item {
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Button(onClick = { changeInputMode() }) { Text("键盘模式") }
+                        Text("输入模式：${inputModes[inputMode]}")
+                    }
+                }
                 if (route == "A2UIComposeProtocol") item {
                     Row {
                         Button(onClick = { controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateDataModel", mapOf("surfaceId" to "wrong", "value" to 7))) }) { Text("非法消息") }
@@ -119,6 +126,9 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                             val modifier = Modifier.fillMaxWidth().let { if (route == "A2UIComposeList") it.height(360.dp) else it }
                             androidx.compose.runtime.CompositionLocalProvider(
                                 com.tencent.kuikly.a2ui.compose.LocalA2UIMarkdownLinkHandler provides { url: String -> log("实例$index link=$url") },
+                                com.tencent.kuikly.a2ui.compose.LocalA2UIFontResolver provides { name: String ->
+                                    if (name == "demo-monospace") com.tencent.kuikly.compose.ui.text.font.FontFamily.Monospace else null
+                                },
                             ) { A2UIComposeSurface(controller, modifier) }
                         }
                     }
@@ -145,6 +155,17 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         }
         val snapshot = controllers.first().runtime.snapshot()
         log("step=$step revision=${snapshot?.revision} changed=${snapshot?.changedNodeIds} nodes=${snapshot?.nodes?.size}")
+    }
+
+    private val inputModes = listOf("shortText", "longText", "number", "email", "phone", "obscured")
+
+    private fun changeInputMode() {
+        inputMode = (inputMode + 1) % inputModes.size
+        controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(
+            mapOf("id" to "input", "component" to "TextField", "label" to "名称", "value" to mapOf("@path" to "/name"),
+                "placeholder" to "请输入", "variant" to inputModes[inputMode])
+        ))))
+        log("input-mode=${inputModes[inputMode]}")
     }
 
     private fun mutateList(operation: String) {

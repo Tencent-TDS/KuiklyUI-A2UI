@@ -114,6 +114,27 @@ class A2UIComposeDeviceTest {
     }
 
     @Test
+    fun themeTabsAndModalUseActualHost() {
+        val activity = open("A2UIComposeTheme")
+        try {
+            await("主题面板一")
+            touch("主题二")
+            touch("主题")
+            capture("Theme-markdown-font")
+            touch("清主题")
+            touch("打开主题弹层")
+            await("主题弹层内容")
+            capture("Theme-modal")
+            touch("Close")
+            assertTrue(find("主题弹层内容") == null)
+            touch("主题一")
+            await("主题面板一")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test
     fun pureComposeRoutesMountUpdateAndReopen() {
         for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
             val activity = open(page)

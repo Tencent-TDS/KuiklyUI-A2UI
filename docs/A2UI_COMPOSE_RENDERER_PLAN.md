@@ -469,6 +469,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Android 八路由独立真实触摸 smoke 通过；原 `ACTION_CLICK` 严格用例仍失败并保留，整组2项1失败，不用触摸成功替代无障碍验收。证据 `.codebuddy/a2ui-device-android-routes.log`。Compose与demo纯回归及APK编译通过，仅作为辅助证据。
 - 本步为首轮定向验收，尚未关闭完整离屏恢复、嵌套滚动物理、逐卡动态高度、Tabs/Modal/日期焦点、输入/字体、七Chart/Table与媒体/图片矩阵；iOS仍为模拟器，不能宣称物理设备验收完成。
 
+### 2026-12-24：设备验收第三步——输入与主题首轮矩阵
+
+- 现有 Binding 增加六模式切换，Theme 增加 Tabs/Modal/Markdown/命名宿主字体与 `@accessibility` 标签；使用正式 `@path`/`@accessibility` 字段。宿主 resolver 映射系统 monospace，不声称业务字体文件/下载已验收。demo 全量14项回归及最新APK编译通过。
+- iOS 实际输入追加文本后，绑定镜像同步；原实例切换到 obscured 后存在真实 secureTextField，该 UI 用例通过。截图保存在 `.codebuddy/a2ui-device-ios-theme-input.xcresult`。未验证完整选区/中文IME候选与全部键盘行为。
+- Android 真机实际验证主题 override/clear、Tabs 切换、Markdown/字体屏幕及Modal打开关闭，通过；日志 `.codebuddy/a2ui-device-android-theme.log`。iOS Tabs/主题/Markdown与标签层级已运行，但Modal触摸后仅有全屏遮罩节点，无Close/内容；日期Choose date触摸后同样无Cancel。两条严格UI用例失败并保留，不删断言，不将局部成功标成完整通过。证据 `.codebuddy/a2ui-device-ios-theme-input.xcresult`及附件/录屏。
+- Android严格辅助功能点击仍未通过；iOS弹层需要核对发布版Dialog/ModalView窗口与子树链路，不能以外部源码API或编译证明能力。完整无障碍、真实字体、焦点/IME、日期三模式确认和物理iOS验收仍未关闭。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。

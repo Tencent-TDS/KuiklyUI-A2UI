@@ -24,7 +24,7 @@ class A2UIComposeDemoFixturesTest {
                 val errors = mutableListOf<Map<String, Any?>>()
                 controller.runtime.onProtocolError = { errors.add(it) }
                 val initial = controller.applyMessage(A2UIComposeDemoFixtures.create(route))
-                assertNotNull(initial, route)
+                assertNotNull(initial, "$route: $errors")
                 assertTrue(initial.nodes.isNotEmpty(), route)
                 repeat(3) { step -> assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.update(route, step)), route) }
                 controller.reset()
