@@ -32,6 +32,8 @@ internal fun safeMarkdownLink(raw: String): String? {
 internal sealed interface ComposeMarkdownBlock {
     data class Paragraph(val text: String) : ComposeMarkdownBlock
     data class Code(val text: String) : ComposeMarkdownBlock
+    data class Quote(val blocks: List<ComposeMarkdownBlock>) : ComposeMarkdownBlock
+    data class ListBlock(val start: Int?, val items: List<List<ComposeMarkdownBlock>>) : ComposeMarkdownBlock
     data class Picture(val alt: String, val url: String) : ComposeMarkdownBlock
     data class Table(val headers: List<String>, val alignment: List<String>, val rows: List<List<String>>) : ComposeMarkdownBlock
 }
@@ -85,12 +87,16 @@ internal object ComposeMarkdownParser {
         return result
     }
 
-    fun parse(raw: String): List<ComposeMarkdownBlock> {
+    private val quote = Regex("^ {0,3}> ?(.*)$")
+    private val listItem = Regex("^ {0,3}([-+*]|[0-9]{1,9}[.)]) +(.+)$")
+    fun parse(raw: String): List<ComposeMarkdownBlock> = parse(raw, 0, intArrayOf(0))
+    private fun parse(raw: String, depth: Int, budget: IntArray): List<ComposeMarkdownBlock> {
+        require(depth <= 8) { "Markdown block nesting exceeds limit" }
         require(raw.length <= 131072) { "Markdown exceeds the text input limit" }
         val lines = raw.replace("\r\n", "\n").replace('\r', '\n').split('\n')
         val blocks = mutableListOf<ComposeMarkdownBlock>()
         val paragraph = mutableListOf<String>()
-        fun add(block: ComposeMarkdownBlock) { require(blocks.size < 512) { "Markdown exceeds the block limit" }; blocks.add(block) }
+        fun add(block: ComposeMarkdownBlock) { require(budget[0]++ < 512) { "Markdown exceeds the block limit" }; blocks.add(block) }
         fun flush() {
             if (paragraph.isEmpty()) return
             val text = paragraph.joinToString("\n")
@@ -119,6 +125,34 @@ internal object ComposeMarkdownParser {
                     code.add(lines[index++])
                 }
                 add(ComposeMarkdownBlock.Code(code.joinToString("\n")))
+                continue
+            }
+            if (quote.matches(line)) {
+                flush()
+                val body = mutableListOf<String>()
+                while (index < lines.size) {
+                    val quoted = quote.matchEntire(lines[index]) ?: break
+                    body.add(quoted.groupValues[1]); index++
+                }
+                add(ComposeMarkdownBlock.Quote(parse(body.joinToString("\n"), depth + 1, budget)))
+                continue
+            }
+            val firstItem = listItem.matchEntire(line)
+            if (firstItem != null) {
+                flush()
+                val start = firstItem.groupValues[1].dropLast(1).toIntOrNull()
+                val items = mutableListOf<List<ComposeMarkdownBlock>>()
+                while (index < lines.size) {
+                    val item = listItem.matchEntire(lines[index]) ?: break
+                    if ((item.groupValues[1].dropLast(1).toIntOrNull() != null) != (start != null)) break
+                    val indent = item.groups[2]!!.range.first
+                    val body = mutableListOf(item.groupValues[2]); index++
+                    while (index < lines.size && lines[index].takeWhile { it == ' ' }.length >= indent) {
+                        body.add(lines[index].drop(indent)); index++
+                    }
+                    items.add(parse(body.joinToString("\n"), depth + 1, budget))
+                }
+                add(ComposeMarkdownBlock.ListBlock(start, items))
                 continue
             }
             val header = cells(line)
@@ -167,21 +201,16 @@ internal object ComposeMarkdownParser {
         return cells
     }
 
-    private fun insideCode(text: String, offset: Int): Boolean {
-        var marker = 0; var position = 0
-        while (position < offset) {
-            if (text[position] == '\\') { position += 2; continue }
-            if (text[position] == '`') {
-                val count = text.substring(position).takeWhile { it == '`' }.length
-                if (marker == 0) marker = count else if (marker == count) marker = 0
-                position += count
-            } else position++
+    private fun flatten(blocks: List<ComposeMarkdownBlock>): List<ComposeMarkdownBlock> = blocks.flatMap { block ->
+        listOf(block) + when (block) {
+            is ComposeMarkdownBlock.Quote -> flatten(block.blocks)
+            is ComposeMarkdownBlock.ListBlock -> block.items.flatMap(::flatten)
+            else -> emptyList()
         }
-        return marker != 0
     }
 
     fun diagnostics(raw: String, properties: Map<String, Any?>): List<String> {
-        val blocks = parse(raw)
+        val blocks = flatten(parse(raw))
         return buildList {
             if (blocks.filterIsInstance<ComposeMarkdownBlock.Paragraph>().any { Regex("</?[A-Za-z][^>]*>").containsMatchIn(it.text) })
                 add("Compose Markdown HTML is displayed as literal text; HTML rendering is not implemented")
@@ -196,11 +225,20 @@ internal object ComposeMarkdownParser {
 }
 
 @Composable
-internal fun ComposeMarkdown(scope: A2UIComposeComponentScope, blocks: List<ComposeMarkdownBlock>, style: Map<String, Any?>) {
+internal fun ComposeMarkdown(scope: A2UIComposeComponentScope, blocks: List<ComposeMarkdownBlock>, style: Map<String, Any?>,
+    modifier: Modifier = scope.modifier) {
     val resolver = LocalA2UIFontResolver.current
-    Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         blocks.forEachIndexed { index, block -> androidx.compose.runtime.key(index, block::class) {
             when (block) {
+                is ComposeMarkdownBlock.Quote -> ComposeMarkdown(scope, block.blocks, style,
+                    Modifier.background(color("input_bg", scope.theme)).padding(8.dp))
+                is ComposeMarkdownBlock.ListBlock -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    block.items.forEachIndexed { item, blocks -> Row {
+                        ComposeStyledText(scope, AnnotatedString(block.start?.let { "${it + item}." } ?: "•"), style, Modifier.width(36.dp))
+                        ComposeMarkdown(scope, blocks, style, Modifier.weight(1f))
+                    } }
+                }
                 is ComposeMarkdownBlock.Paragraph -> ComposeStyledText(scope, markdownText(block.text, scope.theme, resolver), style)
                 is ComposeMarkdownBlock.Code -> ComposeStyledText(scope, AnnotatedString(block.text), style + scope.theme.typography("code") + mapOf("fontFamily" to "monospace"),
                     Modifier.background(color("input_bg", scope.theme)).padding(8.dp))
@@ -213,21 +251,10 @@ internal fun ComposeMarkdown(scope: A2UIComposeComponentScope, blocks: List<Comp
                 }
                 is ComposeMarkdownBlock.Table -> BoxWithConstraints {
                     val bounded = constraints.hasBoundedWidth
-                    val content: @Composable () -> Unit = {
-                        Column {
-                            (listOf(block.headers) + block.rows).forEachIndexed { row, cells ->
-                                Row(Modifier.height(56.dp)) {
-                                    cells.forEachIndexed { column, text ->
-                                        val cellStyle = style + mapOf("textAlign" to block.alignment[column], "numberOfLines" to 2) + if (row == 0) mapOf("fontWeight" to 600) else emptyMap()
-                                        ComposeStyledText(scope, markdownText(text, scope.theme, resolver), cellStyle,
-                                            Modifier.width(140.dp).background(color(if (row == 0) "input_bg" else "transparent", scope.theme)).padding(8.dp))
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    val available = constraints.maxWidth.takeIf { bounded }
+                    val content: @Composable () -> Unit = { ComposeMarkdownTable(scope, block, style, available) }
                     androidx.compose.runtime.key(bounded) {
-                        if (bounded) LazyRow(Modifier.height(((block.rows.size + 1) * 56).dp), userScrollEnabled = scope.interactionEnabled()) {
+                        if (bounded) LazyRow(userScrollEnabled = scope.interactionEnabled()) {
                             item(key = "markdown-table") { content() }
                         } else content()
                     }
