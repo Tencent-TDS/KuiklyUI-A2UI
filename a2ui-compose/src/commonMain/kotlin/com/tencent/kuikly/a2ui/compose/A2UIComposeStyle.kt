@@ -54,7 +54,7 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
 }
 
 @OptIn(com.tencent.kuikly.compose.ui.ExperimentalComposeUiApi::class)
-internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver): Modifier {
+internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver, reportDiagnostic: (String?) -> Unit = {}): Modifier {
     val styles = A2UIComponentSpecs.styles(node.component, node.properties)
     var modifier: Modifier = Modifier
     val margin = number(styles["margin"]) ?: 0f
@@ -115,8 +115,8 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver)
         val borderColor = color(styles["borderColor"] as? String ?: "card_border", theme)
         modifier = when (styles["borderStyle"] ?: "solid") {
             "solid" -> modifier.border(border.dp, borderColor, shape)
-            "dotted" -> modifier.patternBorder(border, borderColor, radius, true)
-            "dashed" -> modifier.patternBorder(border, borderColor, radius, false)
+            "dotted" -> modifier.patternBorder(border, borderColor, radius, true, reportDiagnostic)
+            "dashed" -> modifier.patternBorder(border, borderColor, radius, false, reportDiagnostic)
             else -> modifier
         }
     }
@@ -138,9 +138,25 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver)
     return modifier
 }
 
-private fun Modifier.patternBorder(width: Float, color: Color, radius: Float, dotted: Boolean): Modifier = drawWithContent {
+internal data class A2UIComposePatternPlan(val contour: A2UIComposeBorderContour?, val diagnostic: String?)
+
+internal fun patternBorderPlan(width: Float, height: Float, stroke: Float, radius: Float, dotted: Boolean): A2UIComposePatternPlan {
+    if (listOf(width, height, stroke, radius).any { !it.isFinite() || it < 0f })
+        return A2UIComposePatternPlan(null, "Compose patterned border skipped: invalid dynamic frame or stroke")
+    val contour = A2UIComposeBorderContour(width, height, stroke, radius)
+    val count = if (contour.strokeWidth == 0f || contour.length == 0.0) 0.0 else if (dotted)
+        kotlin.math.max(1.0, kotlin.math.floor(contour.length / (contour.strokeWidth * 2.0)))
+        else kotlin.math.ceil(contour.length / (contour.strokeWidth * 6.0))
+    return if (count > 100_000.0) A2UIComposePatternPlan(null, "Compose patterned border skipped: dynamic frame exceeds 100000 dots or dashes")
+        else A2UIComposePatternPlan(contour, null)
+}
+
+private fun Modifier.patternBorder(width: Float, color: Color, radius: Float, dotted: Boolean,
+    reportDiagnostic: (String?) -> Unit): Modifier = drawWithContent {
     drawContent()
-    val contour = A2UIComposeBorderContour(size.width, size.height, width.dp.toPx(), radius.coerceAtLeast(0f).dp.toPx())
+    val plan = patternBorderPlan(size.width, size.height, width.dp.toPx(), radius.coerceAtLeast(0f).dp.toPx(), dotted)
+    reportDiagnostic(plan.diagnostic)
+    val contour = plan.contour ?: return@drawWithContent
     if (contour.length > 0.0 && contour.strokeWidth > 0f) {
         if (dotted) {
             A2UIComposeBorders.dotPositions(contour.length, contour.strokeWidth).forEach { distance ->

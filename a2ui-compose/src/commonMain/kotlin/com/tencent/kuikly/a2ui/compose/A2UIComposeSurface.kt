@@ -31,7 +31,9 @@ private fun RenderNode(controller: A2UIComposeController, id: String, parentModi
         }
         val themeRevision = controller.themeRevision.value
         val entry = controller.registry.entry(node.catalogId, node.component)
-        entry.content(A2UIComposeComponentScope(controller, node, parentModifier.then(componentModifier(node, controller.runtime.theme)), themeRevision))
+        entry.content(A2UIComposeComponentScope(controller, node, parentModifier.then(componentModifier(node, controller.runtime.theme) {
+            controller.reportRenderDiagnostic(node, "pattern-border", it)
+        }), themeRevision))
     }
 }
 
@@ -46,6 +48,7 @@ class A2UIComposeComponentScope internal constructor(
 
     fun dispatchAction(): String? = controller.dispatchAction(node.handle)
     fun interactionEnabled(valid: Boolean = true): Boolean = controller.interactionEnabled(node, valid)
+    fun reportRenderDiagnostic(code: String, message: String?) = controller.reportRenderDiagnostic(node, code, message)
 
     /** Retained while the semantic handle is live; reset/delete/replacement invalidate it. */
     fun <T> retainedState(key: A2UIComposeStateKey<T>, inputs: Any? = Unit, initial: () -> T): androidx.compose.runtime.MutableState<T> =

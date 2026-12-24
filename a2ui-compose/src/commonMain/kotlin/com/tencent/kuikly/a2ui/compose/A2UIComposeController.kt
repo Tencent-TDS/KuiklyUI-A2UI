@@ -34,6 +34,24 @@ class A2UIComposeController(
     private val activationObservers = mutableListOf<ActivationObserver>()
     var onStreamError: ((com.tencent.kuikly.a2ui.parser.A2UIParseError) -> Unit)? = null
     var onResourceError: ((Throwable) -> Unit)? = null
+    var onRenderDiagnosticsChanged: ((com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle, List<String>) -> Unit)? = null
+    private val renderDispatch = dispatch
+    private data class RenderReport(val node: A2UISemanticNode, val messages: MutableMap<String, String>)
+    private val renderReports = mutableMapOf<com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle, RenderReport>()
+    fun renderDiagnostics(handle: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle): List<String> =
+        renderReports[handle]?.messages?.values?.toList().orEmpty()
+
+    internal fun reportRenderDiagnostic(node: A2UISemanticNode, code: String, message: String?) {
+        renderDispatch {
+            val current = runtime.snapshot()?.nodes?.get(node.handle.id)
+            if (!closed && current?.handle === node.handle && current.properties == node.properties) {
+                val report = renderReports.getOrPut(node.handle) { RenderReport(current, mutableMapOf()) }
+                val previous = if (message == null) report.messages.remove(code) else report.messages.put(code, message)
+                if (previous != message) onRenderDiagnosticsChanged?.invoke(node.handle, report.messages.values.toList())
+            }
+        }
+    }
+
     internal val resources = A2UIComposeResources(dispatch) { onResourceError?.invoke(it) }
     private val stream = com.tencent.kuikly.a2ui.parser.A2UIEnvelopeStream(
         onEnvelope = { applyMessage(it) }, onError = { onStreamError?.invoke(it) },
@@ -58,6 +76,10 @@ class A2UIComposeController(
         nodes.keys.retainAll(snapshot?.nodes.orEmpty().keys)
         activationObservers.removeAll { snapshot?.nodes?.get(it.owner.id)?.handle !== it.owner }
         resources.reconcile(snapshot)
+        renderReports.entries.removeAll { (handle, report) ->
+            val current = snapshot?.nodes?.get(handle.id)
+            current?.handle !== handle || current.properties != report.node.properties
+        }
     }
 
     internal fun beginResource(owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle, key: A2UIComposeResourceKey, cancel: () -> Unit): A2UIComposeResourceLease {
@@ -115,16 +137,17 @@ class A2UIComposeController(
     }
     fun writeStream(chunk: String) { check(!closed); stream.feed(chunk) }
     fun finishStream() { check(!closed); stream.finish() }
-    fun reset() { check(!closed); activationObservers.clear(); resources.clear(); uiStates.clear(); mounts.clear(); stream.reset(); runtime.reset() }
+    fun reset() { check(!closed); activationObservers.clear(); renderReports.clear(); resources.clear(); uiStates.clear(); mounts.clear(); stream.reset(); runtime.reset() }
     fun close() {
         if (closed) return
         closed = true
         activationObservers.clear()
+        renderReports.clear()
         resources.clear()
         uiStates.clear()
         mounts.clear()
         stream.close()
-        try { runtime.close() } finally { onStreamError = null; onResourceError = null }
+        try { runtime.close() } finally { onStreamError = null; onResourceError = null; onRenderDiagnosticsChanged = null }
     }
 }
 
