@@ -62,7 +62,25 @@ final class A2UIComposeDeviceTests: XCTestCase {
             XCTAssertFalse(app.buttons["Cancel"].exists)
         }
     }
-    func testCustom() { mountUpdateAndReopen("Custom") }
+    func testCustom() {
+        open("A2UIComposeCustom")
+        for type in ["pie", "doughnut", "line", "area", "bar", "scatter", "radar"] {
+            app.buttons[type].tap()
+            XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "extension=\(type)")).firstMatch.waitForExistence(timeout: 5))
+            capture("Chart-\(type)")
+            app.buttons["单步"].tap()
+            capture("Chart-\(type)-updated")
+        }
+        app.buttons["table"].tap()
+        let header = app.staticTexts["商品"]
+        let row = app.buttons["商品 0, 1"]
+        XCTAssertTrue(header.waitForExistence(timeout: 5))
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        XCTAssertGreaterThan(row.frame.midY, header.frame.midY)
+        row.tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "tableRowTap")).firstMatch.waitForExistence(timeout: 5))
+        capture("Table-row-action")
+    }
     func testList() {
         open("A2UIComposeList")
         let initial = app.staticTexts["模板行 0"]

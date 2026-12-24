@@ -36,6 +36,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
     private var playing by mutableStateOf(false)
     private var step = 0
     private var inputMode by mutableStateOf(0)
+    private var selectedExtension: String? = null
     private var logs by mutableStateOf(listOf<String>())
 
     private fun log(message: String) { logs = (logs + message).takeLast(10) }
@@ -112,6 +113,15 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                         Text("输入模式：${inputModes[inputMode]}")
                     }
                 }
+                if (route == "A2UIComposeCustom") {
+                    listOf(listOf("pie", "doughnut", "line", "area"), listOf("bar", "scatter", "radar", "table")).forEach { types ->
+                        item {
+                            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                types.forEach { type -> Button(onClick = { selectExtension(type) }) { Text(type) } }
+                            }
+                        }
+                    }
+                }
                 if (route == "A2UIComposeProtocol") item {
                     Row {
                         Button(onClick = { controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateDataModel", mapOf("surfaceId" to "wrong", "value" to 7))) }) { Text("非法消息") }
@@ -151,10 +161,24 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         controllers.forEachIndexed { index, controller ->
             if (route == "A2UIComposeCards" && index < SAMPLE_CARD_KIND_COUNT) {
                 if (controller.runtime.snapshot() != null) controller.applyMessage(A2UIComposeDemoFixtures.originalCardStep(index, index, step).message)
+            } else if (route == "A2UIComposeCustom" && selectedExtension != null && selectedExtension != "table") {
+                val type = selectedExtension!!
+                controller.runtime.updateDataModelValue("/charts/$type", A2UIComposeDemoFixtures.chartData(type, step))
             } else controller.applyMessage(A2UIComposeDemoFixtures.update(route, step))
         }
         val snapshot = controllers.first().runtime.snapshot()
         log("step=$step revision=${snapshot?.revision} changed=${snapshot?.changedNodeIds} nodes=${snapshot?.nodes?.size}")
+    }
+
+    private fun selectExtension(type: String) {
+        selectedExtension = type
+        val payload = A2UIComposeDemoFixtures.create("A2UIComposeCards")["createSurface"] as Map<*, *>
+        val target = if (type == "table") "table" else "chart-$type"
+        val definition = (payload["components"] as List<*>).filterIsInstance<Map<*, *>>().first { it["id"] == target }
+        controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf(target), "gap" to 12), definition
+        ))))
+        log("extension=$type")
     }
 
     private val inputModes = listOf("shortText", "longText", "number", "email", "phone", "obscured")

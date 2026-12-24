@@ -135,6 +135,34 @@ class A2UIComposeDeviceTest {
     }
 
     @Test
+    fun chartTypesAndTableActionsUseActualHost() {
+        val activity = open("A2UIComposeCustom")
+        try {
+            for (type in listOf("pie", "doughnut", "line", "area", "bar", "scatter", "radar")) {
+                touch(type)
+                capture("Chart-$type")
+                touch("单步")
+                capture("Chart-$type-updated")
+            }
+            touch("table")
+            val header = Rect()
+            await("商品").getBoundsInScreen(header)
+            val row = Rect()
+            await("商品 0, 1").getBoundsInScreen(row)
+            assertTrue(row.centerY() > header.centerY())
+            touch("商品 0, 1")
+            val deadline = SystemClock.uptimeMillis() + 5000
+            while (SystemClock.uptimeMillis() < deadline && automation.rootInActiveWindow?.let { nodes(it).any { node -> "tableRowTap" in (node.contentDescription ?: node.text ?: "").toString() } } != true) {
+                SystemClock.sleep(100)
+            }
+            assertTrue(automation.rootInActiveWindow?.let { nodes(it).any { node -> "tableRowTap" in (node.contentDescription ?: node.text ?: "").toString() } } == true)
+            capture("Table-row-action")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test
     fun pureComposeRoutesMountUpdateAndReopen() {
         for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
             val activity = open(page)

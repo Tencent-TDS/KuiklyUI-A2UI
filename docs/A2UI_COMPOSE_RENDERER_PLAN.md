@@ -476,6 +476,12 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Android 真机实际验证主题 override/clear、Tabs 切换、Markdown/字体屏幕及Modal打开关闭，通过；日志 `.codebuddy/a2ui-device-android-theme.log`。iOS Tabs/主题/Markdown与标签层级已运行，但Modal触摸后仅有全屏遮罩节点，无Close/内容；日期Choose date触摸后同样无Cancel。两条严格UI用例失败并保留，不删断言，不将局部成功标成完整通过。证据 `.codebuddy/a2ui-device-ios-theme-input.xcresult`及附件/录屏。
 - Android严格辅助功能点击仍未通过；iOS弹层需要核对发布版Dialog/ModalView窗口与子树链路，不能以外部源码API或编译证明能力。完整无障碍、真实字体、焦点/IME、日期三模式确认和物理iOS验收仍未关闭。
 
+### 2026-12-24：设备验收第四步——七Chart与Table首轮
+
+- 原 Custom 页面增加七Chart/Table单项选择，复用Cards现有扩展定义、数据与action，不复制原20类语料；单步明确更新被选Chart的数据，日志changed包含对应chart节点，不以无关名称/revision更新冒充图表更新。
+- Android 真机/iOS 模拟器逐项挂载 pie/doughnut/line/area/bar/scatter/radar 并保存真实更新前后截图；Table验证表头与首行的屏幕位置，触摸合并的整行辅助功能节点后观察到真实 `tableRowTap` wire。两平台该UI测试最终通过，证据 `.codebuddy/a2ui-device-android-chart-verified.log`、`.codebuddy/a2ui-device-ios-chart-verified.xcresult`；截图含真实Canvas图表，不是golden/纯几何结论。
+- 早期未挂载选择器/错误fixture首行定位失败原始报告保留；测试按实际合并语义 `商品 0, 1` 定位Button，而非把可点击行当独立StaticText。完整Chart选点payload、七图表视觉人工签收、Table列宽/行高/固定表头及横纵滚动完整矩阵仍未关闭，首轮通过不代表全量验收。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
