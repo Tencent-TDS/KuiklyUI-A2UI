@@ -93,6 +93,15 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                     build: { ComposePageDemoViewController() }
                 )
             ]),
+            A2UIDemoSection(title: "纯 Compose renderer", entries: ComposePageDemoViewController.composePages.map { page in
+                A2UIDemoEntry(
+                    title: page.1,
+                    description: "A2UIComposeSurface 直接接入宿主 Composition；提供更新、重建与日志控制台",
+                    icon: "Compose",
+                    color: UIColor(red: 0.0, green: 0.54, blue: 0.48, alpha: 1.0),
+                    build: { ComposePageDemoViewController(pageName: page.0) }
+                )
+            }),
             A2UIDemoSection(title: "组件展示", entries: [
                 A2UIDemoEntry(
                     title: "组件展示",

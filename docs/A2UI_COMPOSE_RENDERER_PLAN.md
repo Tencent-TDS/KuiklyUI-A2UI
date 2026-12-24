@@ -455,6 +455,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 确认当前匹配发布依赖没有 Video 纯 Compose 画面输出、平台原生 picker 和 OHOS 媒体桥接；RenderNodeLayer 仍有 renderEffect/transformOrigin TODO，skew/复杂阴影/部分透视组合不能仅凭 API 名字宣称可用。未制造占位、未引入 native View/旧 DSL、未修改外部 Kuikly checkout 或 Maven 渠道；这些完整能力仍待上游公开 API/匹配工具链。
 - SDK **594/594**、Compose **161/161**、demo **14/14**，SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 联合 **BUILD SUCCESSFUL**，项目守卫 **17/17**、外部守卫 **35/35**、**264** golden 精确不变。证据 `.codebuddy/a2ui-stage4-platforms-{final,boundaries,harness}.log`。平台原生焦点/codec/UI 仅编译与纯规则回归，不称设备验收完成；阶段 4 全能力仍未关闭，未 push/远程发布。
 
+### 2026-12-24：设备验收第一步——实际宿主与首轮运行
+
+- Android 连接设备已解锁，最新 KuiklyPage APK 构建、安装及纯 Compose List 实际运行成功；真实触摸单步后出现第九行，模型/节点日志同步更新。截图与层级保存在 `.codebuddy/a2ui-device-list{,-updated}.{png,xml}`；未操作锁屏凭据或修改系统设置。
+- 启动现有 iOS 模拟器；旧 Pods 为 internal 而当前代码/Gradle 为 open，按现有 Podfile 执行标准 `pod install` 后实际宿主构建成功。复用原 Compose ViewController 增加八路由导航，旧桥接保留；Debug 白名单环境参数仅供 UI 测试，仍使用单一 `A2UIDemo` framework。
+- 新增 Android instrumentation 与 iOS UI test target，实际执行首轮，不以 Kotlin 单测代替屏幕交互。Android `ACTION_CLICK` 返回 false（触摸单步有效），首轮测试失败；iOS Components 实际挂载/更新/重建成功，随后 Cards 因 `ComposeFlex` 无法推导非 intrinsic 子树自然宽度而崩溃，整组失败。原始失败保留于 `.codebuddy/a2ui-device-android-smoke.log`、`.codebuddy/a2ui-device-ios-smoke.xcresult`，后续需逐项定位，不能把八路由或阶段验收标记通过。
+- iOS 物理设备当前 unavailable；模拟器结果不代表真机媒体/中断/内存验收。本步只关闭环境与首轮运行准备，模板/布局/输入/主题/Chart/Table/媒体/图片完整矩阵仍未关闭。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。

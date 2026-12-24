@@ -17,24 +17,32 @@ import UIKit
 import OpenKuiklyIOSRender
 import OpenKuiklyA2UIIOSRender
 
-/// iOS mirror of `androidAppForKuiklyPage/ComposePageDemoActivity`.
-///
-/// Hosts the Kuikly Compose page `ComposeSampleWithA2UI` (see
-/// `:demo/…/ComposeSampleWithA2UIPager.kt`) inside a plain
-/// `UIViewController`. The Compose-declared Kuikly page internally embeds
-/// an `A2UISurfaceDSLView` via `MakeKuiklyComposeNode`, giving a proper
-/// *Compose page → A2UI* integration example that runs identically on
-/// Android and iOS.
-///
-/// Wiring is identical to `A2UISurfaceDSLDemoViewController`; only the
-/// pageName differs. See that file's KDoc for the framework-name / KMP
-/// registry preparation rationale.
 final class ComposePageDemoViewController: UIViewController {
 
-    private static let pageName = "ComposeSampleWithA2UI"
+    static let composePages = [
+        ("A2UIComposeComponents", "纯 Compose 基础组件"),
+        ("A2UIComposeCards", "纯 Compose 多卡片"),
+        ("A2UIComposeBinding", "纯 Compose 绑定与输入"),
+        ("A2UIComposeCustom", "纯 Compose 自定义组件 / slot"),
+        ("A2UIComposeList", "纯 Compose 模板列表"),
+        ("A2UIComposeTheme", "纯 Compose 主题 / Local"),
+        ("A2UIComposeProtocol", "纯 Compose 协议 / RPC"),
+        ("A2UIComposeCoexistence", "纯 Compose 多实例生命周期")
+    ]
 
+    private let pageName: String
     private var delegator: KuiklyRenderViewControllerBaseDelegator?
     private let container = UIView()
+
+    init(pageName: String = "ComposeSampleWithA2UI") {
+        self.pageName = Self.composePages.contains { $0.0 == pageName } ? pageName : "ComposeSampleWithA2UI"
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        pageName = "ComposeSampleWithA2UI"
+        super.init(coder: coder)
+    }
 
     // MARK: - Lifecycle
 
@@ -44,11 +52,11 @@ final class ComposePageDemoViewController: UIViewController {
         // `A2UIKuiklyRenderViewSupport` KDoc for the full rationale
         // behind the two-argument overload.
         A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
+            pageName: pageName,
             frameworkName: "A2UIDemo"
         )
 
-        title = "[Compose] A2UI in Kuikly Page"
+        title = Self.composePages.first { $0.0 == pageName }?.1 ?? "[Compose] A2UI in Kuikly Page"
         view.backgroundColor = UIColor(red: 245/255.0, green: 245/255.0, blue: 245/255.0, alpha: 1.0)
 
         setupContainer()
@@ -96,7 +104,7 @@ final class ComposePageDemoViewController: UIViewController {
 
     private func setupDelegator() {
         let d = KuiklyRenderViewControllerBaseDelegator(
-            pageName: Self.pageName,
+            pageName: pageName,
             pageData: [:]
         )
         d.delegate = self
