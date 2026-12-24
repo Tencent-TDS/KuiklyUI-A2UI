@@ -15,6 +15,7 @@ import com.tencent.kuikly.compose.foundation.layout.BoxWithConstraints
 import com.tencent.kuikly.compose.foundation.layout.Column
 import com.tencent.kuikly.compose.foundation.layout.Row
 import com.tencent.kuikly.compose.foundation.layout.fillMaxWidth
+import com.tencent.kuikly.compose.foundation.layout.size
 import com.tencent.kuikly.compose.ui.Alignment
 import com.tencent.kuikly.compose.foundation.shape.RoundedCornerShape
 import com.tencent.kuikly.compose.material3.Button
@@ -154,13 +155,15 @@ internal object A2UIComposeExtendedComponents {
             return
         }
         val value = name as? String ?: ""
+        val size = (number(scope.properties["size"]) ?: 24f).coerceAtLeast(0f)
+        val modifier = scope.modifier.size(size.dp)
         if (A2UIIconRegistry.isEmpty()) {
-            Text(A2UIComponentMapper.resolveIconNameToChar(value), modifier = scope.modifier,
-                color = color("text_primary", scope.theme), fontSize = 24.sp)
+            Text(A2UIComponentMapper.resolveIconNameToChar(value), modifier = modifier,
+                color = color("text_primary", scope.theme), fontSize = size.sp)
         } else {
             val uri = A2UIIconRegistry.resolveIconUriOrFallback(value)
-            if (uri.isEmpty()) Text("Unregistered icon: $value", modifier = scope.modifier)
-            else Image(rememberAsyncImagePainter(uri), contentDescription = value, modifier = scope.modifier)
+            if (uri.isEmpty()) Text("Unregistered icon: $value", modifier = modifier)
+            else ComposeImage(scope, uri, value, modifier)
         }
     }
 

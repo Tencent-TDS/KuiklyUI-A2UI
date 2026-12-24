@@ -55,7 +55,8 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
 
 @OptIn(com.tencent.kuikly.compose.ui.ExperimentalComposeUiApi::class)
 internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver, reportDiagnostic: (String?) -> Unit = {}): Modifier {
-    val styles = A2UIComponentSpecs.styles(node.component, node.properties)
+    val styles = if (node.component == "Button") composeButtonStyles(node.properties, theme)
+        else A2UIComponentSpecs.styles(node.component, node.properties)
     var modifier: Modifier = Modifier
     val margin = number(styles["margin"]) ?: 0f
     modifier = modifier.layout { measurable, constraints ->

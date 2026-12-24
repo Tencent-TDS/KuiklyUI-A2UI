@@ -2,11 +2,13 @@ package com.tencent.kuikly.a2ui.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import com.tencent.kuikly.compose.foundation.BorderStroke
-import com.tencent.kuikly.compose.foundation.layout.PaddingValues
-import com.tencent.kuikly.compose.foundation.shape.RoundedCornerShape
-import com.tencent.kuikly.compose.material3.Button
-import com.tencent.kuikly.compose.material3.ButtonDefaults
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
+import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
+import com.tencent.kuikly.compose.foundation.clickable
+import com.tencent.kuikly.compose.foundation.layout.Box
+import com.tencent.kuikly.compose.ui.Alignment
+import com.tencent.kuikly.compose.ui.semantics.Role
+import com.tencent.kuikly.compose.ui.draw.alpha
 import com.tencent.kuikly.compose.material3.TextFieldDefaults
 import com.tencent.kuikly.compose.material3.Text
 import com.tencent.kuikly.compose.ui.unit.dp
@@ -18,6 +20,20 @@ internal fun buttonTokens(variant: Any?): Pair<String, String> = when (variant) 
     else -> "button_gray" to "button_gray_title"
 }
 
+internal fun composeButtonStyles(properties: Map<String, Any?>, theme: A2UIThemeResolver): Map<String, Any?> {
+    val variant = properties["variant"] ?: "default"
+    val explicit = A2UIComponentSpecs.styles("Button", properties)
+    val allPadding = number(explicit["padding"])
+    return mapOf("backgroundColor" to buttonTokens(variant).first,
+        "borderRadius" to theme.shape("button_corner_radius"),
+        "borderWidth" to if (variant == "default") theme.shape("button_border_width") else 0f,
+        "borderColor" to "button_gray_border",
+        "paddingLeft" to (allPadding ?: theme.shape("button_padding_horizontal")),
+        "paddingRight" to (allPadding ?: theme.shape("button_padding_horizontal")),
+        "paddingTop" to (allPadding ?: theme.shape("button_padding_vertical")),
+        "paddingBottom" to (allPadding ?: theme.shape("button_padding_vertical"))) + explicit
+}
+
 @Composable
 internal fun ComposeButton(scope: A2UIComposeComponentScope, enabled: Boolean) {
     val theme = scope.theme
@@ -25,14 +41,8 @@ internal fun ComposeButton(scope: A2UIComposeComponentScope, enabled: Boolean) {
     val title = tokens.second
     val defaults = mapOf("color" to title, "fontSize" to theme.shape("button_title_size"),
         "fontWeight" to theme.shape("button_title_weight"), "lineHeight" to theme.shape("button_title_line_height"))
-    Button(onClick = { scope.dispatchAction() }, modifier = scope.modifier, enabled = enabled,
-        shape = RoundedCornerShape(theme.shape("button_corner_radius").dp),
-        border = if (scope.properties["variant"] == null || scope.properties["variant"] == "default")
-            BorderStroke(theme.shape("button_border_width").dp, color("button_gray_border", theme)) else null,
-        colors = ButtonDefaults.buttonColors(containerColor = color(tokens.first, theme), contentColor = color(title, theme),
-            disabledContainerColor = color(tokens.first, theme).copy(alpha = theme.shape("button_disabled_opacity")),
-            disabledContentColor = color(title, theme).copy(alpha = theme.shape("button_disabled_opacity"))),
-        contentPadding = PaddingValues(horizontal = theme.shape("button_padding_horizontal").dp, vertical = theme.shape("button_padding_vertical").dp)) {
+    Box(scope.modifier.alpha(if (enabled) 1f else theme.shape("button_disabled_opacity"))
+        .clickable(enabled = enabled, role = Role.Button) { scope.dispatchAction() }, contentAlignment = Alignment.Center) {
         CompositionLocalProvider(LocalA2UITextDefaults provides defaults) { scope.Children() }
     }
 }

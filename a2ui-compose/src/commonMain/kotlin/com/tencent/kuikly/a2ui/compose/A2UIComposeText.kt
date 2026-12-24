@@ -139,8 +139,10 @@ internal fun ComposeStyledText(scope: A2UIComposeComponentScope, text: Annotated
     val latestScope by rememberUpdatedState(scope)
     val latestHandler by rememberUpdatedState(handler)
     val enabled = handler != null && scope.interactionEnabled(scope.node.validation.valid)
-    val interactiveText = remember(text, scope.node.handle, enabled) {
-        if (!enabled) text else bindMarkdownLinks(text) { url ->
+    val spacing = number(style["letterSpacing"]) ?: 0f
+    val spacedText = remember(text, spacing) { composeLetterSpacing(text, spacing) }
+    val interactiveText = remember(spacedText, scope.node.handle, enabled) {
+        if (!enabled) spacedText else bindMarkdownLinks(spacedText) { url ->
             if (latestScope.interactionEnabled(latestScope.node.validation.valid)) latestHandler?.invoke(url)
         }
     }
@@ -150,13 +152,20 @@ internal fun ComposeStyledText(scope: A2UIComposeComponentScope, text: Annotated
         fontSize = (number(style["fontSize"]) ?: 16f).sp,
         lineHeight = lineHeight,
         fontWeight = fontWeight(style["fontWeight"]),
-        letterSpacing = (number(style["letterSpacing"]) ?: 0f).sp,
+        letterSpacing = TextUnit.Unspecified,
         fontFamily = fontFamily(style["fontFamily"], resolver) ?: if (style["fontFamily"] == "monospace") FontFamily.Monospace else null,
         fontStyle = if (style["fontStyle"] == "italic") FontStyle.Italic else FontStyle.Normal,
         textDecoration = when (style["textDecoration"]) { "underline" -> TextDecoration.Underline; "line-through", "strikethrough" -> TextDecoration.LineThrough; else -> TextDecoration.None },
         maxLines = (number(style["numberOfLines"])?.toInt() ?: Int.MAX_VALUE).coerceAtLeast(1), overflow = TextOverflow.Ellipsis,
         textAlign = when (style["textAlign"]) { "center" -> TextAlign.Center; "end", "right" -> TextAlign.End; else -> TextAlign.Start })
 }
+
+internal fun composeLetterSpacing(text: AnnotatedString, spacing: Float): AnnotatedString =
+    if (spacing == 0f || text.isEmpty()) text else AnnotatedString.Builder().apply {
+        pushStyle(SpanStyle(letterSpacing = spacing.sp))
+        append(text)
+        pop()
+    }.toAnnotatedString()
 
 internal fun markdownLinkAtOffset(text: AnnotatedString, offset: Int): String? =
     if (offset !in text.text.indices) null else text.getStringAnnotations("URL", offset, offset)
