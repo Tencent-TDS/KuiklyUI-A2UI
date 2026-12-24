@@ -138,8 +138,23 @@ object A2UIDateTimeValues {
 
     private fun compare(left: Parsed, right: Parsed): Int {
         val useOffset = left.offsetMinutes != null && right.offsetMinutes != null
-        fun number(value: Parsed): Double = value.days * 86400.0 + value.seconds -
-            if (useOffset) (value.offsetMinutes ?: 0) * 60.0 else 0.0
-        return number(left).compareTo(number(right))
+        fun wholeSeconds(value: Parsed): Long {
+            val match = value.time?.let(timePattern::matchEntire)
+            val hour = match?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+            val minute = match?.groupValues?.get(2)?.toLongOrNull() ?: 0L
+            val second = match?.groupValues?.get(3)?.toLongOrNull() ?: 0L
+            return value.days * 86400L + hour * 3600L + minute * 60L + second -
+                if (useOffset) (value.offsetMinutes ?: 0) * 60L else 0L
+        }
+        val whole = wholeSeconds(left).compareTo(wholeSeconds(right))
+        if (whole != 0) return whole
+        fun fraction(value: Parsed): String = value.time?.let(timePattern::matchEntire)?.groupValues?.get(4)?.removePrefix(".").orEmpty()
+        val a = fraction(left)
+        val b = fraction(right)
+        for (index in 0 until maxOf(a.length, b.length)) {
+            val digit = (a.getOrNull(index) ?: '0').compareTo(b.getOrNull(index) ?: '0')
+            if (digit != 0) return digit
+        }
+        return 0
     }
 }

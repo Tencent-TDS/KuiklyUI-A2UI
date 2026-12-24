@@ -56,13 +56,81 @@ internal object A2UIComposeDemoFixtures {
 
     fun create(route: String): Map<String, Any?> {
         val nodes = when (route) {
+            "A2UIComposeComponents" -> listOf(
+                node("root", "Card", "child" to "column", "styles" to mapOf("padding" to 12)),
+                node("column", "List", "children" to listOf("title", "subtitle", "divider", "svgRow", "flexLabel", "flexRow",
+                    "positionLabel", "positionLayer", "baselineLabel", "baselineRow", "stretchLabel", "stretchRow", "transformLabel",
+                    "transformRow", "borderRow", "paragraph", "markdown", "button"), "gap" to 12),
+                node("title", "Text", "text" to path("/name"), "variant" to "h2", "styles" to mapOf("color" to "text_primary")),
+                text("subtitle", "纯 Compose：布局、SVG、文本与 Markdown；下方可查看能力诊断"),
+                node("divider", "Divider"),
+                node("svgRow", "Row", "children" to listOf("svgIcon", "svgCaption"), "align" to "center", "gap" to 8),
+                node("svgIcon", "Icon", "name" to mapOf("svgPath" to "M12 2 A10 10 0 0 1 22 12 C22 17 17 22 12 22 L2 12 C2 6 6 2 12 2 Z"),
+                    "styles" to mapOf("width" to 24, "height" to 24)),
+                node("svgCaption", "Text", "text" to "24 × 24 SVG · M / L / C / A / Z", "styles" to mapOf("color" to "brand_primary", "fontSize" to 14)),
+                text("flexLabel", "Flex：basis 180 + 180，在有限宽度内按 shrink 1 : 2 收缩"),
+                node("flexRow", "Row", "children" to listOf("flexFirst", "flexSecond"), "align" to "center", "gap" to 8,
+                    "styles" to mapOf("width" to 280)),
+                node("flexFirst", "Text", "text" to "basis 180 / shrink 1", "styles" to mapOf("flexBasis" to 180, "flexShrink" to 1,
+                    "minWidth" to 72, "padding" to 8, "fontSize" to 14, "backgroundColor" to "input_bg", "color" to "text_primary")),
+                node("flexSecond", "Text", "text" to "basis 180 / shrink 2", "styles" to mapOf("flexBasis" to 180, "flexShrink" to 2,
+                    "minWidth" to 72, "padding" to 8, "fontSize" to 14, "backgroundColor" to "input_bg", "color" to "brand_primary")),
+                text("positionLabel", "定位：absolute 角标叠层，relative 正文偏移"),
+                node("positionLayer", "Column", "children" to listOf("relativeBody", "absoluteBadge"), "styles" to mapOf("width" to 280,
+                    "height" to 88, "padding" to 8, "borderWidth" to 1, "borderRadius" to 12, "borderColor" to "brand_primary")),
+                node("relativeBody", "Text", "text" to "仍保留原布局位置\n向右 6、向下 18", "styles" to mapOf("positionType" to "relative", "left" to 6,
+                    "top" to 18, "fontSize" to 14, "color" to "text_primary")),
+                node("absoluteBadge", "Text", "text" to "叠层角标", "styles" to mapOf("positionType" to "absolute", "top" to 0, "right" to 0,
+                    "width" to 80, "height" to 28, "zIndex" to 2, "backgroundColor" to "brand_primary", "color" to "#FFFFFF",
+                    "borderRadius" to 8, "fontSize" to 12, "textAlign" to "center")),
+                text("baselineLabel", "Baseline：不同字号共享文字基线"),
+                node("baselineRow", "Row", "children" to listOf("baselineLarge", "baselineSmall"), "gap" to 8),
+                node("baselineLarge", "Text", "text" to "Compose", "styles" to mapOf("alignSelf" to "baseline", "fontSize" to 28,
+                    "lineHeight" to 36, "color" to "brand_primary")),
+                node("baselineSmall", "Text", "text" to "基线对齐", "styles" to mapOf("alignSelf" to "baseline", "fontSize" to 14,
+                    "lineHeight" to 22, "color" to "text_primary")),
+                text("stretchLabel", "Row stretch：子项填满 64 高度"),
+                node("stretchRow", "Row", "children" to listOf("stretchFirst", "stretchSecond"), "align" to "stretch", "gap" to 8,
+                    "styles" to mapOf("width" to 280, "height" to 64)),
+                node("stretchFirst", "Text", "text" to "短文本", "weight" to 1, "styles" to mapOf("padding" to 8, "fontSize" to 14,
+                    "backgroundColor" to "input_bg", "borderRadius" to 8)),
+                node("stretchSecond", "Text", "text" to "双行文本\n同高填充", "weight" to 1, "styles" to mapOf("padding" to 8, "fontSize" to 14,
+                    "backgroundColor" to "input_bg", "borderRadius" to 8)),
+                text("transformLabel", "Transform：平移按自身尺寸比例，叠加缩放与旋转"),
+                node("transformRow", "Row", "children" to listOf("transformString", "transformObject"), "gap" to 20,
+                    "styles" to mapOf("paddingTop" to 12, "paddingBottom" to 12)),
+                node("transformString", "Text", "text" to "字符串变换", "styles" to mapOf("width" to 112, "height" to 40,
+                    "transform" to "-6|0.95 0.95|0.1 0|0.5 0.5", "fontSize" to 14, "color" to "text_primary", "backgroundColor" to "input_bg")),
+                node("transformObject", "Text", "text" to "对象变换", "styles" to mapOf("width" to 112, "height" to 40,
+                    "transform" to mapOf("rotate" to 6, "scale" to 0.95, "translate" to mapOf("x" to -0.1, "y" to 0), "anchor" to listOf(0.5, 0.5)),
+                    "fontSize" to 14, "color" to "brand_primary", "backgroundColor" to "input_bg")),
+                node("borderRow", "Row", "children" to listOf("dottedBorder", "dashedBorder"), "gap" to 12),
+                node("dottedBorder", "Text", "text" to "圆角点线", "styles" to mapOf("padding" to 10, "borderStyle" to "dotted",
+                    "borderWidth" to 2, "borderRadius" to 12, "borderColor" to "brand_primary", "fontSize" to 14)),
+                node("dashedBorder", "Text", "text" to "圆角虚线", "styles" to mapOf("padding" to 10, "borderStyle" to "dashed",
+                    "borderWidth" to 2, "borderRadius" to 12, "borderColor" to "brand_primary", "fontSize" to 14)),
+                node("paragraph", "Text", "text" to "首行缩进 24，额外行距 6。文字阴影使用结构化配置；换行后不重复首行缩进。\n第二行保留自然起点，便于比较段落排版。",
+                    "styles" to mapOf("color" to "text_primary", "fontSize" to 14, "lineHeight" to 22, "firstLineHeadIndent" to 24,
+                        "lineSpacing" to 6, "textShadow" to mapOf("offsetX" to 1, "offsetY" to 1, "radius" to 2, "color" to "#CCD6E0"))),
+                node("markdown", "Text", "text" to """
+                    ### Markdown 图片与 GFM 表格
+                    ![山间湖景](https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Fronalpstock_big.jpg/320px-Fronalpstock_big.jpg)
+
+                    | 能力 | 状态 |
+                    | :--- | ---: |
+                    | **图片** | 实际网络加载 |
+                    | ~~纯文本表格~~ | GFM 单元格 |
+
+                    [访问 Kuikly 项目](https://github.com/Tencent-TDS/KuiklyUI) · [邮件链接示例](mailto:demo@example.com)
+                    """.trimIndent(), "styles" to mapOf("color" to "text_primary", "fontSize" to 14, "lineHeight" to 22)),
+                node("button", "Button", "child" to "caption", "action" to mapOf("name" to "tap")), text("caption", "点击并查看日志"))
             "A2UIComposeCards" -> listOf(node("root", "Column", "children" to ((0..3).map { "card$it" } + "table" + chartTypes.map { "chart-$it" }), "gap" to 8)) +
                 chartTypes.map { type -> node("chart-$type", "Chart", "@catalogId" to com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID,
                     "type" to type, "title" to "纯 Compose $type", "chartData" to path("/charts/$type"), "styles" to mapOf("height" to 280),
                     "action" to mapOf("event" to mapOf("name" to "chartTap", "context" to mapOf("type" to type)))) } +
                 (0..3).flatMap { listOf(node("card$it", "Card", "child" to "body$it"), text("body$it", "业务卡片 $it：共享主题规格 / 纯 Compose")) } +
                 tableNode()
-            "A2UIComposeBinding" -> listOf(node("root", "Column", "children" to listOf("title", "input", "value", "check", "slider", "dateOnly", "timeOnly", "dateTime", "button")),
+            "A2UIComposeBinding" -> listOf(node("root", "List", "children" to listOf("title", "input", "value", "check", "slider", "dateOnly", "timeOnly", "dateTime", "button"), "gap" to 8),
                 text("title", "输入与回写"), node("input", "TextField", "label" to "名称", "value" to path("/name"), "placeholder" to "请输入"),
                 text("value", path("/name")), node("check", "CheckBox", "label" to "同意", "value" to path("/checked")),
                 node("slider", "Slider", "value" to path("/amount"), "min" to 0, "max" to 100, "steps" to 10),

@@ -9,13 +9,27 @@ import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 
 internal object A2UIComposeContracts {
     fun standard(component: String, properties: Map<String, Any?>, theme: A2UIThemeResolver): List<String> {
-        if (component == "Icon") require((properties["name"] as? Map<*, *>)?.containsKey("svgPath") != true) {
-            "Icon.svgPath requires a registered pure Compose SVG backend"
+        if (component == "Icon") (properties["name"] as? Map<*, *>)?.let { name ->
+            if ("svgPath" in name) {
+                val path = name["svgPath"]
+                require(path == null || path is String) { "SVG path must resolve to a string" }
+                A2UIComposeSvg.parse(path as? String ?: "")
+            }
         }
         if (component == "Modal") require(properties["trigger"] == null || properties["trigger"] != properties["content"]) {
             "Modal trigger and content cannot mount the same instance simultaneously"
         }
         val styles = A2UIComponentSpecs.styles(component, properties)
+        val nonNegative = setOf("width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight", "flex", "flexGrow", "flexShrink", "flexBasis", "borderWidth", "borderRadius", "fontSize", "lineHeight", "lineSpacing", "firstLineHeadIndent")
+        val signed = setOf("top", "left", "bottom", "right", "margin", "marginTop", "marginLeft", "marginRight", "marginBottom", "padding", "paddingTop", "paddingLeft", "paddingRight", "paddingBottom", "letterSpacing", "zIndex", "opacity")
+        for (key in nonNegative + signed) styles[key]?.let { raw ->
+            if (key !in setOf("width", "height") || raw != "100%") {
+                val value = number(raw)
+                require(value != null && (key !in nonNegative || value >= 0f)) { "Compose style '$key' must be a finite ${if (key in nonNegative) "non-negative " else ""}number" }
+            }
+        }
+        styles["positionType"]?.let { require(it in setOf("relative", "absolute")) { "Invalid Compose positionType" } }
+        styles["borderStyle"]?.let { require(it in setOf("solid", "dotted", "dashed")) { "Invalid Compose borderStyle" } }
         for (axis in listOf("Width", "Height")) {
             val min = number(styles["min$axis"]) ?: 0f
             val max = number(styles["max$axis"]) ?: Float.POSITIVE_INFINITY
@@ -27,15 +41,21 @@ internal object A2UIComposeContracts {
         if (component == "Text") {
             val text = A2UIComponentSpecs.textStyle(properties, theme)
             color(text["color"] as? String ?: "text_primary", theme)
-            for (key in listOf("fontSize", "lineHeight")) require((number(text[key]) ?: 0f) >= 0f) { "Text $key must be non-negative" }
+            validateComposeTextStyles(text, theme)
+        }
+        for (key in listOf("boxShadow", "textShadow")) styles[key]?.let { raw ->
+            require(raw is Map<*, *>) { "Compose $key must be an object" }
+            require(raw["color"] is String) { "Compose $key requires a color token" }
+            color(raw["color"] as String, theme)
+            for (field in listOf("offsetX", "offsetY", "radius")) {
+                val value = raw[field]
+                if (key == "textShadow" || value != null) require(number(value) != null && (field != "radius" || number(value)!! >= 0f)) { "Invalid Compose $key.$field" }
+            }
+            if ("fill" in raw) require(key == "boxShadow" && raw["fill"] is Boolean) { "Invalid Compose $key.fill" }
         }
         if (component == "DateTimeInput") validateDateTime(properties)
-        val unsupported = styles.keys.intersect(setOf("flexShrink", "flexBasis", "positionType", "top", "left", "right", "bottom", "transform", "boxShadow", "textShadow", "firstLineHeadIndent", "lineSpacing"))
-        return unsupported.sorted().map { "Compose style '$it' is not implemented; use a custom renderer for this layout contract" } +
-            (if (styles["borderStyle"] != null && styles["borderStyle"] != "solid") listOf("Compose supports solid borders only") else emptyList()) +
-            (if (properties["justify"] == "stretch") listOf("Compose justify=stretch requires explicit child weight") else emptyList()) +
-            (if (styles["alignSelf"] == "baseline") listOf("Compose alignSelf=baseline requires a custom baseline layout") else emptyList()) +
-            (if (component == "Row" && properties["align"] == "stretch" && styles["height"] == null) listOf("Compose Row stretch requires a finite explicit row height") else emptyList())
+        return A2UIComposeTransforms.diagnostics(styles) +
+            if (component == "Text") ComposeMarkdownParser.diagnostics(properties["text"]?.toString().orEmpty(), properties) else emptyList()
     }
 
     private fun validateDateTime(properties: Map<String, Any?>) {

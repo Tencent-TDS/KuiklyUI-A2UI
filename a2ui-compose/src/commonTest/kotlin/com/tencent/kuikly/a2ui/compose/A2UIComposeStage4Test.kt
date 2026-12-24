@@ -131,20 +131,40 @@ class A2UIComposeStage4Test {
         val controller = controller()
         try {
             val node = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Text", "text" to "content",
-                "styles" to mapOf("positionType" to "absolute", "flexShrink" to 1)))))).nodes.getValue("root")
-            assertEquals(2, node.diagnostics.size)
-            assertTrue(node.diagnostics.any { it.contains("positionType") })
+                "styles" to mapOf("boxShadow" to mapOf("offsetX" to 1, "offsetY" to 2, "radius" to 4, "color" to "text_primary"))))))).nodes.getValue("root")
+            assertEquals(1, node.diagnostics.size)
+            assertTrue(node.diagnostics.any { it.contains("boxShadow") })
         } finally { controller.close() }
     }
 
-    @Test fun standardSvgAndMediaRemainExplicitlyUnsupportedButCustomSvgCanOptIn() {
+    @Test fun supportedAdvancedContractsCommitAndMalformedTransformRollsBack() {
+        val controller = controller()
+        try {
+            val root = mapOf("id" to "root", "component" to "Row", "children" to listOf("text"), "align" to "stretch", "justify" to "stretch")
+            val text = mapOf("id" to "text", "component" to "Text", "text" to "Caption", "styles" to mapOf(
+                "width" to 80, "height" to 40, "flexBasis" to 80, "flexShrink" to 1, "alignSelf" to "baseline", "left" to 3,
+                "firstLineHeadIndent" to 4, "lineSpacing" to 2, "borderWidth" to 2, "borderStyle" to "dashed",
+                "transform" to mapOf("rotate" to 15, "scale" to 1.1, "translate" to listOf(0.1, 0.2))))
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(root, text))))
+            assertTrue(snapshot.nodes.values.all { it.diagnostics.isEmpty() })
+            val invalid = text + ("styles" to mapOf("transform" to mapOf("translate" to listOf("10dp", 0))))
+            assertSame(snapshot, controller.applyMessage(update(listOf(invalid))))
+            assertEquals(1, errors.size)
+            assertEquals("Caption", controller.runtime.snapshot()!!.nodes.getValue("text").properties["text"])
+            val diagnostic = assertNotNull(controller.applyMessage(update(listOf(text + ("styles" to mapOf("transform" to mapOf("skew" to listOf(10, 0)))))))).nodes.getValue("text")
+            assertTrue(diagnostic.diagnostics.single().contains("skew"))
+        } finally { controller.close() }
+    }
+
+    @Test fun standardSvgIsParsedBeforeCommitAndMediaStillRequiresARealBackend() {
         val controller = controller()
         try {
             val errors = mutableListOf<Map<String, Any?>>()
             controller.runtime.onProtocolError = { errors.add(it) }
             val icon = mapOf("id" to "root", "component" to "Icon", "name" to mapOf("svgPath" to "M0 0L1 1"))
-            assertNull(controller.applyMessage(create(listOf(icon))))
-            assertNull(controller.rootId.value)
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(icon))))
+            assertEquals("root", controller.rootId.value)
+            assertSame(snapshot, controller.applyMessage(update(listOf(icon + ("name" to mapOf("svgPath" to "M0 0L"))))))
             assertTrue(errors.single()["message"].toString().contains("SVG"))
             for (component in listOf("Video", "AudioPlayer")) {
                 assertFailsWith<IllegalStateException> { controller.registry.entry(OFFICIAL_BASIC_CATALOG_ID, component) }
@@ -208,6 +228,41 @@ class A2UIComposeStage4Test {
         } finally { controller.close() }
     }
 
+    @Test fun componentWriterDoesNotReportRollbackSnapshotsAsSuccessfulCommits() {
+        val controller = controller()
+        try {
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "DateTimeInput",
+                "enableDate" to true, "value" to path("/date"), "max" to "2026-12-31")), mapOf("date" to "2026-12-24"))))
+            val scope = A2UIComposeComponentScope(controller, snapshot.nodes.getValue("root"), com.tencent.kuikly.compose.ui.Modifier, 0L)
+            assertNull(scope.writeProperty("value", "2027-01-01"))
+            assertSame(snapshot, controller.runtime.snapshot())
+            var actions = 0
+            assertFalse(A2UIComposeDatePickerValues.commit("2027-01-01", { true },
+                { scope.writeProperty("value", it) != null }, { actions++ }))
+            assertEquals(0, actions)
+            assertTrue(A2UIComposeDatePickerValues.commit("2026-12-25", { true },
+                { scope.writeProperty("value", it) != null }, { actions++ }))
+            assertEquals(1, actions)
+            assertNull(scope.writeProperty("value", "2026-12-25"))
+            assertEquals("2026-12-25", controller.runtime.snapshot()!!.dataModel["date"])
+        } finally { controller.close() }
+    }
+
+    @Test fun lateSvgBindingStartsEmptyAndKeepsItsHandleOnArrival() {
+        val controller = controller()
+        try {
+            val initial = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Icon",
+                "name" to mapOf("svgPath" to path("/svg")))))))
+            val node = initial.nodes.getValue("root")
+            assertNull((node.properties["name"] as Map<*, *>)["svgPath"])
+            val next = assertNotNull(controller.runtime.updateDataModelValue("/svg", "M1 1L23 1L12 23Z"))
+            assertSame(node.handle, next.nodes.getValue("root").handle)
+            assertTrue(errors.isEmpty())
+            assertSame(next, controller.runtime.updateDataModelValue("/svg", 42))
+            assertEquals(1, errors.size)
+        } finally { controller.close() }
+    }
+
     @Test fun lateGradientAndTextStylesFailInsideTheCandidateTransaction() {
         val controller = controller()
         try {
@@ -219,6 +274,41 @@ class A2UIComposeStage4Test {
                 assertEquals("stable", controller.runtime.snapshot()!!.nodes.getValue("root").properties["text"])
             }
             assertEquals(2, errors.size)
+        } finally { controller.close() }
+    }
+
+    @Test fun svgBindingRejectsInvalidWriterAndWireValuesWithoutRetiringInstances() {
+        val controller = controller()
+        try {
+            val original = "M2 2L22 2L12 22Z"
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("icon", "editor")),
+                mapOf("id" to "icon", "component" to "Icon", "name" to mapOf("svgPath" to path("/svg"))),
+                mapOf("id" to "editor", "component" to "TextField", "value" to path("/svg"))), mapOf("svg" to original))))
+            val editor = snapshot.nodes.getValue("editor")
+            val token = editor.writableTokens.getValue("value")
+            assertSame(snapshot, controller.runtime.updateProperty(editor.handle, "value", "M0 0A", token))
+            assertSame(snapshot, controller.runtime.updateDataModelValue("/svg", "<svg/>"))
+            assertEquals(original, controller.runtime.snapshot()!!.dataModel["svg"])
+            val updated = assertNotNull(controller.runtime.updateProperty(editor.handle, "value", "M0 0h24v24h-24Z", token))
+            snapshot.nodes.forEach { (id, node) -> assertSame(node.handle, updated.nodes.getValue(id).handle) }
+            assertEquals(token, updated.nodes.getValue("editor").writableTokens["value"])
+            assertEquals(2, errors.size)
+        } finally { controller.close() }
+    }
+
+    @Test fun malformedAdvancedStylesAreRejectedBeforeAnyComposition() {
+        val controller = controller()
+        try {
+            val initial = mapOf("id" to "root", "component" to "Text", "text" to "stable")
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(initial))))
+            val invalid = listOf(mapOf("flexBasis" to -1), mapOf("flexShrink" to "one"), mapOf("left" to "10%"),
+                mapOf("lineSpacing" to -1), mapOf("firstLineHeadIndent" to -1), mapOf("borderStyle" to "double"),
+                mapOf("textShadow" to mapOf("color" to "text_primary", "radius" to 2)),
+                mapOf("boxShadow" to mapOf("color" to "unknown_color", "radius" to 2)))
+            for (style in invalid) assertSame(snapshot, controller.applyMessage(update(listOf(initial + ("styles" to style)))))
+            assertEquals(invalid.size, errors.size)
+            assertEquals("stable", controller.runtime.snapshot()!!.nodes.getValue("root").properties["text"])
         } finally { controller.close() }
     }
 

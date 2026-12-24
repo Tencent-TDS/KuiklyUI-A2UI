@@ -35,6 +35,122 @@ class A2UIComposeDemoFixturesTest {
         }
     }
 
+    @Test fun componentsFixtureDeclaresOfficialSvgLayoutTextAndMarkdownContracts() {
+        val controller = controller()
+        try {
+            val errors = mutableListOf<Map<String, Any?>>()
+            controller.runtime.onProtocolError = { errors.add(it) }
+            val snapshot = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeComponents")))
+            fun properties(id: String) = snapshot.nodes.getValue(id).properties
+            fun styles(id: String) = properties(id)["styles"] as Map<*, *>
+            assertEquals("column", snapshot.definitions.getValue("root")["child"])
+            assertTrue("children" !in snapshot.definitions.getValue("root"))
+            assertEquals(listOf("column"), snapshot.nodes.getValue("root").children)
+            assertEquals("text_primary", styles("title")["color"])
+            assertEquals("brand_primary", styles("svgCaption")["color"])
+            val svg = properties("svgIcon")["name"] as Map<*, *>
+            assertEquals(setOf("svgPath"), svg.keys)
+            assertEquals(setOf("M", "L", "C", "A", "Z"), Regex("[MLCAZ]").findAll(svg["svgPath"] as String).map { it.value }.toSet())
+            assertEquals(24, styles("svgIcon")["width"])
+            assertEquals(24, styles("svgIcon")["height"])
+            assertEquals(listOf("flexFirst", "flexSecond"), snapshot.nodes.getValue("flexRow").children)
+            assertEquals(280, styles("flexRow")["width"])
+            assertEquals(180, styles("flexFirst")["flexBasis"])
+            assertEquals(180, styles("flexSecond")["flexBasis"])
+            assertEquals(1, styles("flexFirst")["flexShrink"])
+            assertEquals(2, styles("flexSecond")["flexShrink"])
+            assertEquals("relative", styles("relativeBody")["positionType"])
+            assertEquals(6, styles("relativeBody")["left"])
+            assertEquals(18, styles("relativeBody")["top"])
+            assertEquals("absolute", styles("absoluteBadge")["positionType"])
+            assertEquals(0, styles("absoluteBadge")["top"])
+            assertEquals(0, styles("absoluteBadge")["right"])
+            assertEquals(2, styles("absoluteBadge")["zIndex"])
+            for (id in listOf("baselineLarge", "baselineSmall")) assertEquals("baseline", styles(id)["alignSelf"])
+            assertEquals("stretch", properties("stretchRow")["align"])
+            assertEquals(64, styles("stretchRow")["height"])
+            for (id in listOf("stretchFirst", "stretchSecond")) assertTrue("height" !in styles(id))
+            assertEquals("-6|0.95 0.95|0.1 0|0.5 0.5", styles("transformString")["transform"])
+            assertEquals(mapOf("rotate" to 6, "scale" to 0.95, "translate" to mapOf("x" to -0.1, "y" to 0), "anchor" to listOf(0.5, 0.5)),
+                styles("transformObject")["transform"])
+            for ((id, border) in mapOf("dottedBorder" to "dotted", "dashedBorder" to "dashed")) {
+                assertEquals(border, styles(id)["borderStyle"])
+                assertEquals(2, styles(id)["borderWidth"])
+                assertEquals(12, styles(id)["borderRadius"])
+                assertEquals("brand_primary", styles(id)["borderColor"])
+            }
+            assertEquals(24, styles("paragraph")["firstLineHeadIndent"])
+            assertEquals(6, styles("paragraph")["lineSpacing"])
+            assertEquals(mapOf("offsetX" to 1, "offsetY" to 1, "radius" to 2, "color" to "#CCD6E0"), styles("paragraph")["textShadow"])
+            val markdown = properties("markdown")["text"] as String
+            assertTrue(markdown.contains("![山间湖景](https://upload.wikimedia.org/"))
+            assertTrue(markdown.contains("| :--- | ---: |"))
+            assertTrue(markdown.contains("**图片**") && markdown.contains("~~纯文本表格~~"))
+            assertTrue(markdown.contains("[访问 Kuikly 项目](https://github.com/Tencent-TDS/KuiklyUI)"))
+            assertTrue(markdown.contains("[邮件链接示例](mailto:demo@example.com)"))
+            assertTrue(snapshot.nodes.values.none { it.component in setOf("Video", "AudioPlayer") })
+            snapshot.nodes.forEach { (id, node) ->
+                val styles = (node.properties["styles"] as? Map<*, *>).orEmpty()
+                assertTrue("boxShadow" !in styles, id)
+                assertTrue("native" !in node.properties, id)
+            }
+            assertTrue(errors.isEmpty(), errors.toString())
+        } finally { controller.close() }
+    }
+
+    @Test fun componentsFixtureDataUpdatesKeepEveryHandleAndStaticCapabilityProperty() {
+        val controller = controller()
+        try {
+            val errors = mutableListOf<Map<String, Any?>>()
+            controller.runtime.onProtocolError = { errors.add(it) }
+            val initial = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeComponents")))
+            repeat(3) { step ->
+                val message = A2UIComposeDemoFixtures.update("A2UIComposeComponents", step)
+                assertEquals(mapOf("surfaceId" to "compose-demo", "path" to "/name", "value" to "流式业务更新 $step"), message["updateDataModel"])
+                val updated = assertNotNull(controller.applyMessage(message))
+                assertEquals(initial.nodes.keys, updated.nodes.keys)
+                assertEquals(initial.definitions, updated.definitions)
+                assertEquals("流式业务更新 $step", updated.nodes.getValue("title").properties["text"])
+                assertTrue("title" in updated.changedNodeIds)
+                initial.nodes.forEach { (id, before) ->
+                    val after = updated.nodes.getValue(id)
+                    assertEquals(before.handle, after.handle, id)
+                    assertEquals(before.children, after.children, id)
+                    assertEquals(before.diagnostics, after.diagnostics, id)
+                    if (id != "title") assertEquals(before.properties, after.properties, id)
+                }
+            }
+            assertTrue(errors.isEmpty(), errors.toString())
+        } finally { controller.close() }
+    }
+
+    @Test fun unsupportedCapabilityDiagnosticsRemainExplicitWithoutProtocolErrorsOrNewHandles() {
+        val controller = controller()
+        try {
+            val errors = mutableListOf<Map<String, Any?>>()
+            controller.runtime.onProtocolError = { errors.add(it) }
+            val initial = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.create("A2UIComposeComponents")))
+            val caption = initial.nodes.getValue("svgCaption")
+            val definition = initial.definitions.getValue("svgCaption")
+            assertTrue(caption.diagnostics.isEmpty(), caption.diagnostics.toString())
+            val styles = (definition["styles"] as Map<*, *>).entries.associate { it.key as String to it.value }
+            val unsupported = definition + ("styles" to (styles + ("boxShadow" to mapOf("offsetX" to 0, "offsetY" to 2,
+                "radius" to 4, "color" to "text_primary"))))
+            val diagnosed = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents",
+                mapOf("surfaceId" to "compose-demo", "components" to listOf(unsupported)))))
+            val updated = diagnosed.nodes.getValue("svgCaption")
+            assertEquals(caption.handle, updated.handle)
+            assertEquals(1, updated.diagnostics.size, updated.diagnostics.toString())
+            assertTrue(updated.diagnostics.single().contains("boxShadow"), updated.diagnostics.toString())
+            assertTrue(updated.diagnostics.single().contains("not implemented"), updated.diagnostics.toString())
+            val restored = assertNotNull(controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents",
+                mapOf("surfaceId" to "compose-demo", "components" to listOf(definition))))).nodes.getValue("svgCaption")
+            assertEquals(caption.handle, restored.handle)
+            assertTrue(restored.diagnostics.isEmpty(), restored.diagnostics.toString())
+            assertTrue(errors.isEmpty(), errors.toString())
+        } finally { controller.close() }
+    }
+
     @Test fun chartFixturesBindAllSevenTypesAndUpdateWithoutReplacingHandles() {
         val controller = controller()
         try {

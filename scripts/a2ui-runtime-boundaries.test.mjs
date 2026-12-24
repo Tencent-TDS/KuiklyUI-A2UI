@@ -117,8 +117,11 @@ test('Compose UI状态与资源按实例生命周期管理，不持有挂载对�
   assert.match(components, /retainedState\(tabKey\)/);
   const layout = code(`${root}A2UIComposeLayout.kt`);
   assert.match(components, /"List" -> ComposeList\(scope\)/);
-  assert.match(layout, /rememberScrollState\(verticalListKey, scope\.node\.children\)/);
-  assert.match(layout, /rememberScrollState\(horizontalListKey, scope\.node\.children\)/);
+  assert.match(layout, /val absolute = scope\.node\.children\.indices\.filter \{ absoluteChild\(scope\.childProperties\(it\)\) \}/);
+  assert.match(layout, /val flow = scope\.node\.children\.indices\.filter \{ it !in absolute \}/);
+  assert.match(layout, /val flowIds = flow\.map \{ scope\.node\.children\[it\] \}/);
+  assert.match(layout, /rememberScrollState\(verticalListKey, flowIds\)/);
+  assert.match(layout, /rememberScrollState\(horizontalListKey, flowIds\)/);
   assert.match(layout, /key\(horizontal, lazy\)/);
   assert.match(scope, /DisposableEffect\(controller, node\.handle\)[\s\S]*mounts\.acquire\(node\.handle, owner\)[\s\S]*onDispose \{ controller\.mounts\.release\(node\.handle, owner\) \}/);
 });
@@ -252,6 +255,15 @@ test('Chart 解析和控件算法保持共享，无后端类型泄漏', () => {
   const controls = code('a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/A2UIComposeStandardComponents.kt');
   assert.ok(controls.includes('A2UIChoiceValues.selection('));
   assert.ok(controls.includes('A2UIDateTimeValues.pickerValue('));
+});
+
+test('Compose 组件与平台音频引擎不回退到 native View 或旧 DSL renderer', () => {
+  for (const file of kotlinFiles(path.join(root, 'a2ui-compose/src'))) {
+    if (file.includes(`${path.sep}commonTest${path.sep}`)) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /^\s*import\s+(?:android\.(?:view|widget)|com\.tencent\.kuikly\.core\.view|com\.tencent\.kuikly\.a2ui\.(?:dsl|views|bridge))\b/gm, path.relative(root, file));
+    assert.doesNotMatch(text, /\b(?:AndroidView|PlayerView|DeclarativeBaseView|A2UISurfaceDSLView|A2UIApplier)\b/, path.relative(root, file));
+  }
 });
 
 test('iOS native entry 的既有 selector 契约保留', () => {

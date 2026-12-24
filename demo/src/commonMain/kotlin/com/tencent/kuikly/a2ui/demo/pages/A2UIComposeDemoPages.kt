@@ -101,7 +101,9 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                         Column {
                             Text("实例 $index")
                             val modifier = Modifier.fillMaxWidth().let { if (route == "A2UIComposeList") it.height(360.dp) else it }
-                            A2UIComposeSurface(controller, modifier)
+                            androidx.compose.runtime.CompositionLocalProvider(
+                                com.tencent.kuikly.a2ui.compose.LocalA2UIMarkdownLinkHandler provides { url: String -> log("实例$index link=$url") },
+                            ) { A2UIComposeSurface(controller, modifier) }
                         }
                     }
                 }

@@ -197,7 +197,8 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - [x] 标准组件支持范围内的 variant、主题/字体、共享 Markdown、无障碍 label/description/live/hidden 与属性预提交校验（第十一批）；不是完整 Basic/扩展样式全部实现。
 - [x] 有界 weight/flexGrow、alignSelf、尺寸区间、合法负 margin、overflow 裁剪、List 轴/模式隔离、slot 单挂载及 Tabs/Modal 布局域（第十一批）；无界同轴列表自然展开，不创建无限滚动视口。
 - [x] 现有 8 个专项 demo、原 20 类同源卡片真实属性更新/handle/重建断言，以及 Chart 七类几何/空重填/action、Table 四类表头契约和 DateTime 三模式（第十一批）；不新增页面或复制原始语料。
-- [ ] 完整 Basic catalog：纯 Compose Video/Audio backend、SVG parser、native 日期弹层及剩余复杂 layout/style/文本契约；当前明确不支持或诊断，不用 DSL/native 回退和占位假装实现。
+- [x] SVG path 纯解析/Canvas 与事务内校验，以及 Compose Dialog 日历/时间选择；不是 SVG XML 或平台原生 picker，新增自动验证与能力边界见第十二批。
+- [ ] 完整 Basic catalog：纯 Compose Video/Audio 全平台后端、native 日期弹层及剩余复杂 layout/style/文本契约和图片底层取消；当前明确不支持或诊断，不用 DSL/native 回退和占位假装实现。
 - [ ] 模板/List/输入/Tabs/Modal/Markdown/字体/无障碍及 Chart/Table 的真实设备布局、视觉、焦点/IME、横向/嵌套滚动和网络资源验收；函数/RPC 的真实宿主传输接入仍独立验收。
 
 ### 阶段 5：三入口并存验收
@@ -422,10 +423,21 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 支持范围明确但阶段 4 未整体关闭：Video/Audio、SVG parser/native 日期弹层仍无纯 Compose 后端；absolute/transform、flexShrink/Basis、复杂阴影/文字缩进/行间距、非实线边框、baseline、justify=stretch、无显式高度 Row stretch 请求进入 diagnostics。Markdown 不是完整 CommonMark/HTML/链接跳转，业务字体不自动下载。真实设备字体/无障碍/焦点/IME、动态高度、横向/嵌套滚动物理、Chart/Table 视觉/交互与网络资源仍待验收；不对旧 layout 承诺像素一致。
 - 本批未 commit/push、真机运行或远程发布。IDE 个别 Compose 文件仍有早于当前修改的依赖索引诊断；实际 Android/iOS 编译和全部回归通过，不为消除索引提示重写依赖配置。
 
+### 2026-12-24：第十二批阶段 4 纯 Compose 能力补齐
+
+- SVG path 新增纯解析模型与 Canvas：全部标准路径命令、相对坐标、smooth 控制点反射与椭圆弧转三次曲线；24×24 图标视口、单色 non-zero fill。输入长度、段数和坐标有限范围受限，非法 wire/绑定 writer 更新在候选事务内回滚；不解析 XML，不通过图片或旧 DSL 占位。
+- 新增独立父级 flex 测量器：basis/shrink 与 min/max 冻结、绝对定位排除流/gap/weight、物理四边定位、relative 偏移、Row FirstBaseline、justify/stretch；普通布局路径保留。复杂容器没有 intrinsic 能力时须提供明确尺寸，不以零尺寸冒充；lazy List 不进行同轴 shrink，absolute 为视口叠层，不承诺旧后端像素一致。
+- 变换按 KR 数值语义解析，translate 为自身 frame 比例，二维 anchor 通过中心旋转位移补偿；solid/dotted/dashed 圆角边框采用真实分段轮廓。skew、部分透视/非均匀 scale 组合和复杂 boxShadow 继续诊断，不以 elevation/硬阴影或未工作的 PathEffect 冒充。
+- 日期输入增加纯 Compose Dialog 日历/时间选择，三模式与范围复用共享 ISO 规则，保留秒/时区后缀；取消不回写、成功 writer 后才 dispatch，弹层是挂载级状态，不是平台原生 picker。修复共享日期范围以大日期 Double 秒数比较丢失小数精度的问题，改为整数秒和小数逐位比较。组件级 writeProperty 过滤运行时回滚返回的旧 snapshot，不再误报成功。
+- 文本新增首行缩进/额外行距/结构化阴影映射；Markdown 复用共享 inline parser，新增 fenced code、真实图片、GFM 表格块以及 LinkAnnotation.Clickable span 链接。宿主通过 LocalA2UIMarkdownLinkHandler 决定导航；危险 URL 非交互，HTML 原样显示并诊断，不宣称完整 CommonMark。表格固定列宽/行高和两行文本，图片固定高度，均非完整网页排版；标准 painter 的真实 fetch cancel 仍缺 API。
+- 新增 MountEffect 持续挂载资源入口：在实例退役/reset/close 立即取消，Composition dispose 幂等兜底；不使用一次性 ResourceEffect complete 承载持续播放/订阅。AudioPlayer 可显式 audioComponent(factory) 注册，Android 的 androidAudioComponent() 接真实 MediaPlayer 非 UI 引擎和纯 Compose 播放/暂停/进度控件；main 串行、原子 release、监听/任务清理和迟到状态隔离，默认不注册。其他平台音频、Video 画面输出和标准图片真正 fetch cancel 仍需上游可用 API，不制造假后端。
+- 现有 A2UIComposeComponents 增强 SVG、basis/shrink、绝对定位、baseline/stretch、变换、点线/虚线、文本与 Markdown；Binding 的三日期模式自动进入新弹层。原 20 类卡片、8 条路由及共享 golden 不扩写、不复制语料。
+- SDK **594/594**、Compose **133/133**、demo **14/14** 通过，共享 SDK/Compose/demo iOS simulator arm64 和旧 Android renderer 编译成功，联合 Gradle **BUILD SUCCESSFUL**。项目守卫 **17/17**、外部守卫 **35/35** 及 **264** 条 golden 精确匹配；证据 `.codebuddy/a2ui-stage4-capabilities-{sdk,build,boundaries,harness}.log`。阶段 4 全能力、真机、原生 picker、全平台媒体和发布矩阵仍未整体关闭。未 commit/push、设备安装或远程发布，未改 golden/baseline/corpus 或 Maven 渠道。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
-2. 补齐明确尚缺的纯 Compose 媒体/SVG/日期后端和复杂 layout/style/文本契约；原 fixtures、20 类卡片与现有 8 demo 已接通并增强，不重复创建页面。
+2. 剩余编码集中于 Video 真实画面输出、非 Android 音频、平台原生 picker、复杂 boxShadow/skew/透视组合、无 intrinsic 复杂子树布局，以及完整 CommonMark/HTML 和图片真正 fetch cancel。SVG path、Compose 日期弹层、基础复杂 flex/定位/边框与 Markdown 块已实现，不再重复列缺；20 类卡片与现有 8 demo 不另建页面。
 3. 进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收；既有 golden/Applier/Adapter 守卫偏差已关闭，不重复列为缺口。
 
 ### 可重复验证入口

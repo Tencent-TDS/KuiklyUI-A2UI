@@ -61,6 +61,16 @@ class A2UIComposeComponentScope internal constructor(
         }
     }
 
+    /** Mount-owned players/subscriptions: retirement cancels immediately; marshal ongoing callbacks to the host. */
+    @Composable
+    fun MountEffect(key: A2UIComposeResourceKey, inputs: Any? = Unit, cancel: () -> Unit, start: () -> Unit) {
+        androidx.compose.runtime.DisposableEffect(controller, node.handle, key, inputs) {
+            val lease = controller.beginResource(node.handle, key, cancel)
+            try { start() } catch (error: Throwable) { lease.cancel(); throw error }
+            onDispose { lease.cancel() }
+        }
+    }
+
     @Composable
     fun ObserveActivation(componentId: String, onActivate: () -> Unit) {
         val current = androidx.compose.runtime.rememberUpdatedState(onActivate)
@@ -73,7 +83,8 @@ class A2UIComposeComponentScope internal constructor(
     fun hasChild(componentId: String): Boolean = node.children.any { controller.state(it)?.value?.componentId == componentId }
     fun writeProperty(property: String, value: Any?): com.tencent.kuikly.a2ui.runtime.A2UISemanticSnapshot? {
         val token = node.writableTokens[property] ?: return null
-        return controller.runtime.updateProperty(node.handle, property, value, token)
+        val before = controller.runtime.snapshot()
+        return controller.runtime.updateProperty(node.handle, property, value, token)?.takeUnless { it === before }
     }
 
     @Composable

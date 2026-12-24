@@ -24,23 +24,40 @@ internal fun ComposeList(scope: A2UIComposeComponentScope) {
         val gap = (number(scope.properties["gap"]) ?: 0f).coerceAtLeast(0f).dp
         val align = scope.properties["align"]
         androidx.compose.runtime.key(horizontal, lazy) {
-            if (horizontal && lazy) com.tencent.kuikly.compose.foundation.lazy.LazyRow(
-                state = scope.rememberScrollState(horizontalListKey, scope.node.children),
-                userScrollEnabled = scope.interactionEnabled(), horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = when (align) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) {
-                items(scope.node.children.size, key = { scope.node.children[it] }) { scope.ChildAt(it) }
-            } else if (lazy) com.tencent.kuikly.compose.foundation.lazy.LazyColumn(
-                state = scope.rememberScrollState(verticalListKey, scope.node.children),
-                userScrollEnabled = scope.interactionEnabled(), verticalArrangement = Arrangement.spacedBy(gap),
-                horizontalAlignment = when (align) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
-                items(scope.node.children.size, key = { scope.node.children[it] }) { index ->
-                    scope.ChildAt(index, if (boundedWidth && canStretch(scope.childProperties(index), "Width") && childAlignment(scope.childProperties(index), align) == "stretch") Modifier.fillMaxWidth() else Modifier)
+            if (!lazy && needsFlexLayout(scope, horizontal)) {
+                ComposeFlex(scope, horizontal, Modifier, (number(scope.properties["gap"]) ?: 0f).coerceAtLeast(0f))
+            } else {
+                val absolute = scope.node.children.indices.filter { absoluteChild(scope.childProperties(it)) }
+                val flow = scope.node.children.indices.filter { it !in absolute }
+                val flowIds = flow.map { scope.node.children[it] }
+                val content: @Composable () -> Unit = {
+                    if (horizontal && lazy) com.tencent.kuikly.compose.foundation.lazy.LazyRow(
+                        state = scope.rememberScrollState(horizontalListKey, flowIds),
+                        userScrollEnabled = scope.interactionEnabled(), horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalAlignment = when (align) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) {
+                        items(flow.size, key = { flowIds[it] }) { slot ->
+                            val index = flow[slot]
+                            scope.ChildAt(index, relativeChildModifier(scope.childProperties(index), true))
+                        }
+                    } else if (lazy) com.tencent.kuikly.compose.foundation.lazy.LazyColumn(
+                        state = scope.rememberScrollState(verticalListKey, flowIds),
+                        userScrollEnabled = scope.interactionEnabled(), verticalArrangement = Arrangement.spacedBy(gap),
+                        horizontalAlignment = when (align) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
+                        items(flow.size, key = { flowIds[it] }) { slot ->
+                            val index = flow[slot]
+                            val child = scope.childProperties(index)
+                            val modifier = relativeChildModifier(child, false)
+                            scope.ChildAt(index, if (boundedWidth && canStretch(child, "Width") && childAlignment(child, align) == "stretch") modifier.fillMaxWidth() else modifier)
+                        }
+                    } else if (horizontal) Row(horizontalArrangement = Arrangement.spacedBy(gap),
+                        verticalAlignment = when (align) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) {
+                        flow.forEach { index -> scope.ChildAt(index) }
+                    } else Column(verticalArrangement = Arrangement.spacedBy(gap),
+                        horizontalAlignment = when (align) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
+                        flow.forEach { index -> scope.ChildAt(index, if (boundedWidth && canStretch(scope.childProperties(index), "Width") && childAlignment(scope.childProperties(index), align) == "stretch") Modifier.fillMaxWidth() else Modifier) }
+                    }
                 }
-            } else if (horizontal) Row(horizontalArrangement = Arrangement.spacedBy(gap),
-                verticalAlignment = when (align) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) { scope.Children() }
-            else Column(verticalArrangement = Arrangement.spacedBy(gap),
-                horizontalAlignment = when (align) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
-                scope.Children { index -> if (boundedWidth && canStretch(scope.childProperties(index), "Width") && childAlignment(scope.childProperties(index), align) == "stretch") Modifier.fillMaxWidth() else Modifier }
+                if (absolute.isEmpty()) content() else ComposeListOverlay(scope, absolute, content)
             }
         }
     }
@@ -69,6 +86,10 @@ internal fun lazyAxis(horizontal: Boolean, boundedWidth: Boolean, boundedHeight:
 
 @Composable
 internal fun ComposeLinear(scope: A2UIComposeComponentScope, horizontal: Boolean) {
+    if (needsFlexLayout(scope, horizontal)) {
+        ComposeFlex(scope, horizontal)
+        return
+    }
     val props = scope.properties
     val gap = (number(props["gap"]) ?: scope.theme.shape(if (horizontal) "row_gap" else "column_gap")).coerceAtLeast(0f).dp
     BoxWithConstraints(scope.modifier, propagateMinConstraints = true) {

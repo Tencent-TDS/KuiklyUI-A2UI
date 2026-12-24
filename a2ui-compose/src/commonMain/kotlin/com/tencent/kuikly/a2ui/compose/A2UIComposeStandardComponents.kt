@@ -122,15 +122,12 @@ internal object A2UIComposeInputMode {
 internal object A2UIComposeExtendedComponents {
     private val choiceKey = A2UIComposeStateKey<List<String>>()
     private val queryKey = A2UIComposeStateKey<TextFieldValue>()
-    private val dateKey = A2UIComposeStateKey<TextFieldValue>()
-    private val attemptedKey = A2UIComposeStateKey<Boolean>()
     private val tabKey = A2UIComposeStateKey<A2UIComposeControlValues.TabIdentity?>()
     val names = setOf("Icon", "ChoicePicker", "DateTimeInput", "Tabs", "Modal")
     val unsupported = mapOf(
         "Video" to "Published Kuikly Compose has no video player API",
-        "AudioPlayer" to "Published Kuikly Compose has no audio player API",
-        "Icon.svgPath" to "Published Kuikly Compose has no SVG path parser",
-        "DateTimeInput.nativePicker" to "ISO text editing is supported; no published native picker API",
+        "AudioPlayer" to "No default player backend; explicitly register audioComponent with a real platform engine",
+        "DateTimeInput.nativePicker" to "Compose calendar/time Dialog is supported; no published platform-native picker API",
     )
 
     fun writableProperties(component: String): Map<String, String> = when (component) {
@@ -145,7 +142,7 @@ internal object A2UIComposeExtendedComponents {
         when (scope.node.component) {
             "Icon" -> Icon(scope)
             "ChoicePicker" -> Choice(scope, enabled)
-            "DateTimeInput" -> DateTime(scope, enabled)
+            "DateTimeInput" -> ComposeDateTime(scope, enabled)
             "Tabs" -> Tabs(scope, enabled && scope.node.validation.valid)
             "Modal" -> Modal(scope, enabled && scope.node.validation.valid)
             else -> error("Unsupported extended Compose component '${scope.node.component}'")
@@ -155,8 +152,9 @@ internal object A2UIComposeExtendedComponents {
     @Composable
     private fun Icon(scope: A2UIComposeComponentScope) {
         val name = scope.properties["name"]
-        require(name !is Map<*, *> || !name.containsKey("svgPath")) {
-            "Icon.svgPath is not supported by this Compose renderer; use a named icon or registered image"
+        if (name is Map<*, *> && "svgPath" in name) {
+            ComposeSvg(scope, name["svgPath"] as? String ?: "")
+            return
         }
         val value = name as? String ?: ""
         if (A2UIIconRegistry.isEmpty()) {
@@ -202,30 +200,6 @@ internal object A2UIComposeExtendedComponents {
                     Text(option.label)
                 }
             }
-            Errors(scope)
-        }
-    }
-
-    @Composable
-    private fun DateTime(scope: A2UIComposeComponentScope, enabled: Boolean) {
-        val props = scope.properties
-        val current = props["value"] as? String ?: ""
-        val draft = scope.retainedEditor(dateKey, current, current)
-        val attempted = scope.retainedState(attemptedKey, current) { false }
-        val date = props["enableDate"] == true
-        val time = props["enableTime"] == true
-        val accepted = A2UIComposeDateTimeValues.accept(draft.value.text, date, time,
-            props["min"] as? String ?: "", props["max"] as? String ?: "")
-        Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            (props["label"] as? String)?.let { Text(it) }
-            TextField(draft.value, { draft.value = it; attempted.value = false }, modifier = Modifier.fillMaxWidth(), colors = fieldColors(scope),
-                enabled = enabled && (date || time), readOnly = "value" !in scope.node.writableTokens, isError = !scope.node.validation.valid || attempted.value && accepted == null,
-                placeholder = { Text(when { date && time -> "YYYY-MM-DDTHH:mm"; date -> "YYYY-MM-DD"; time -> "HH:mm"; else -> "Date and time selection disabled" }) })
-            Button(onClick = {
-                attempted.value = true
-                if (accepted != null && scope.writeProperty("value", accepted) != null) scope.dispatchAction()
-            }, enabled = enabled && (date || time) && "value" in scope.node.writableTokens) { Text("Apply") }
-            if (attempted.value && accepted == null) Text("Invalid or out-of-range ISO date/time", color = color("function_red", scope.theme))
             Errors(scope)
         }
     }
