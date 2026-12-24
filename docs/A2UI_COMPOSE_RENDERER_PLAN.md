@@ -345,6 +345,12 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增整块/17字符分块同原始JSON语料比较：snapshot 所有公开字段、完整节点字段与 action，只归一实例handle；新增键盘variant映射回归。Compose 21 项、demo 8 项及 renderer/demo iOS simulator arm64 Kotlin 编译通过，日志 `.codebuddy/a2ui-followup-compose.log`；项目架构守卫 14 项通过。
 - 本批不声称 UI 自动化、光标/输入法/overlay/滚动恢复或媒体矩阵验收完成；Tabs/List/Modal 离屏状态契约与业务逐页迁移继续保留。
 
+### 2026-12-24：第四批设备验收环境检查（阻塞）
+
+- 最新 BothPages APK 构建通过，日志 `.codebuddy/a2ui-followup-device-build.log`；已获准安装更新到连接的 Android 设备，安装成功，菜单 Activity `am start -W` 返回 ok（冷启动 TotalTime=1139ms）。该值只是系统启动结果，不作为首卡/性能对照。
+- 实际 UI hierarchy 显示 SystemUI keyguard，设备仍锁屏，未操作解锁/PIN，也未继续采集其它界面。锁屏截图/层级及设备临时文件已清理。
+- 三入口进入/返回/再次进入、主题/输入/滚动/销毁、截图和 gfxinfo/meminfo 同设备对比未完成；需要用户手动解锁测试设备后执行。无 Android AVD、无 booted iOS simulator，iOS 真机/framework/性能仍未验收。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
