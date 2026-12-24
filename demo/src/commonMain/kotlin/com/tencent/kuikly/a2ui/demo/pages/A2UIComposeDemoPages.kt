@@ -38,6 +38,25 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
     private var inputMode by mutableStateOf(0)
     private var selectedExtension: String? = null
     private var logs by mutableStateOf(listOf<String>())
+    private var activeImages by mutableStateOf(0)
+    private val observedImages by lazy {
+        A2UIComposeDemoPlatform.imageLoader()?.let { delegate ->
+            com.tencent.kuikly.a2ui.compose.A2UIComposeImageSourceLoader { url ->
+                val tag = if (url.startsWith("https://httpbin.org/delay/")) "slow" else "sample"
+                activeImages++
+                log("image-start=$tag")
+                try {
+                    delegate.load(url).also { log("image-decoded=$tag") }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    log("image-cancelled=$tag")
+                    throw cancelled
+                } catch (error: Exception) {
+                    log("image-error=$tag ${error.message}")
+                    throw error
+                } finally { activeImages-- }
+            }
+        }
+    }
 
     private fun log(message: String) { logs = (logs + message).takeLast(10) }
     private fun post(delay: Int = 0, task: () -> Unit) {
@@ -122,7 +141,13 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                             }
                         }
                     }
-                    item { Button(onClick = { selectAudio() }) { Text("音频") } }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Button(onClick = { selectAudio() }) { Text("音频") }
+                            Button(onClick = { selectImage(false) }) { Text("图片") }
+                            Button(onClick = { selectImage(true) }) { Text("慢请求") }
+                        }
+                    }
                 }
                 if (route == "A2UIComposeProtocol") item {
                     Row {
@@ -137,6 +162,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                             Text("实例 $index")
                             val modifier = Modifier.fillMaxWidth().let { if (route == "A2UIComposeList") it.height(360.dp) else it }
                             androidx.compose.runtime.CompositionLocalProvider(
+                                com.tencent.kuikly.a2ui.compose.LocalA2UIComposeImageSourceLoader provides observedImages,
                                 com.tencent.kuikly.a2ui.compose.LocalA2UIMarkdownLinkHandler provides { url: String -> log("实例$index link=$url") },
                                 com.tencent.kuikly.a2ui.compose.LocalA2UIFontResolver provides { name: String ->
                                     if (name == "demo-monospace") com.tencent.kuikly.compose.ui.text.font.FontFamily.Monospace else null
@@ -145,6 +171,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                         }
                     }
                 }
+                item { Text("图片任务：$activeImages") }
                 item { Text("日志：\n${logs.joinToString("\n")}") }
             }
         }
@@ -190,6 +217,16 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
             mapOf("id" to "audio", "component" to "AudioPlayer", "url" to "https://samplelib.com/mp3/sample-15s.mp3")
         ))))
         log("audio=public-15s-sample")
+    }
+
+    private fun selectImage(slow: Boolean) {
+        selectedExtension = null
+        val url = if (slow) "https://httpbin.org/delay/10" else "https://samplelib.com/png/sample-bumblebee-400x300.png"
+        controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("deviceImage")),
+            mapOf("id" to "deviceImage", "component" to "Image", "url" to url, "description" to "验收图片", "styles" to mapOf("height" to 180, "width" to 240))
+        ))))
+        log("image-selected=${if (slow) "slow" else "sample"}")
     }
 
     private val inputModes = listOf("shortText", "longText", "number", "email", "phone", "obscured")

@@ -489,6 +489,12 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Android真机首轮达到实际播放与MusicActive=true；竞争系统焦点请求被授予且UI回到Play，但即时MusicActive=false断言失败。保留有界异步状态等待后重跑，又在首次触摸Play等待Pause失败，未完成中断/删除完整验收。证据 `.codebuddy/a2ui-device-android-audio{,-final}.log`。不得以焦点规则单测、UI标签或iOS成功宣称Android音频整项通过；后续需核对屏幕可触达范围、系统音频状态及焦点栈。
 - 本步提交真实可操作后端与失败记录；物理iOS unavailable、真实中断/会话释放及Android失败仍是明确未关闭项。
 
+### 2026-12-24：设备验收第六步——实际图片解码与取消首轮
+
+- 在原Custom页增加图片/慢请求，并通过业务Local观察平台公开loader；Android仍是实际OkHttp/BitmapFactory，iOS仍是实际NSURLSession download/UIImage，同默认实现，取消异常原样抛出。没有自定义fake Painter、关闭TLS或修改生产网络策略。活跃任务计数是demo下载任务，不是heap/像素缓存指标。
+- Android真机/iOS模拟器均通过真实PNG解码和Image组件屏幕呈现、十秒延迟HTTPS请求的URL替换取消、取消后十一秒无旧成功结果、surface删除后任务归零；实际截图有花/蜜蜂图像而非占位Box。证据 `.codebuddy/a2ui-device-android-image.log`、`.codebuddy/a2ui-device-ios-image-final.xcresult`及截图附件。
+- 延迟端点 `https://httpbin.org/delay/10` 本身返回JSON，只用于取消在途HTTP，不能作为有效图片解码样例；有效PNG为公开samplelib资源。已执行真实平台取消路径，但尚无受控服务器socket关闭/NSURLSession任务状态探针、内存/缓存压力及迟到解码故障注入，不能宣称iOS物理设备实际取消或全部内存释放验收完成。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。

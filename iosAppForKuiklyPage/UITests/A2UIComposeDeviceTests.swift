@@ -143,6 +143,33 @@ final class A2UIComposeDeviceTests: XCTestCase {
         capture("Audio-removed")
     }
 
+    func testImageDecodeCancelReplaceAndRemove() {
+        open("A2UIComposeCustom")
+        app.buttons["图片"].tap()
+        let decoded = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "image-decoded=sample")).firstMatch
+        XCTAssertTrue(decoded.waitForExistence(timeout: 30), app.debugDescription)
+        XCTAssertTrue(app.images["验收图片"].waitForExistence(timeout: 10), app.debugDescription)
+        capture("Image-decoded")
+        app.buttons["慢请求"].tap()
+        let pending = app.staticTexts["图片任务：1"]
+        XCTAssertTrue(pending.waitForExistence(timeout: 5))
+        sleep(1)
+        app.buttons["图片"].tap()
+        let cancelled = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "image-cancelled=slow")).firstMatch
+        XCTAssertTrue(cancelled.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["图片任务：0"].waitForExistence(timeout: 30))
+        XCTAssertTrue(app.images["验收图片"].exists)
+        sleep(11)
+        XCTAssertFalse(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "image-decoded=slow")).firstMatch.exists)
+        capture("Image-cancelled-replaced")
+        app.buttons["慢请求"].tap()
+        XCTAssertTrue(pending.waitForExistence(timeout: 5))
+        app.buttons["删除"].tap()
+        XCTAssertTrue(app.staticTexts["图片任务：0"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.images["验收图片"].exists)
+        capture("Image-removed")
+    }
+
     func testProtocol() { mountUpdateAndReopen("Protocol") }
     func testCoexistence() { mountUpdateAndReopen("Coexistence") }
 }

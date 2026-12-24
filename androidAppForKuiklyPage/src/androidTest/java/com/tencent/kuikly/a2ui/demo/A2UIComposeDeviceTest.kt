@@ -202,6 +202,45 @@ class A2UIComposeDeviceTest {
         }
     }
 
+    private fun containsText(text: String) = automation.rootInActiveWindow?.let { root ->
+        nodes(root).any { text in (it.contentDescription ?: it.text ?: "").toString() }
+    } == true
+
+    private fun awaitText(text: String, timeout: Long = 30000) {
+        val deadline = SystemClock.uptimeMillis() + timeout
+        while (SystemClock.uptimeMillis() < deadline && !containsText(text)) SystemClock.sleep(100)
+        assertTrue("Missing actual host text '$text'", containsText(text))
+    }
+
+    @Test
+    fun imageDecodeCancelReplaceAndRemove() {
+        val activity = open("A2UIComposeCustom")
+        try {
+            touch("图片")
+            awaitText("image-decoded=sample")
+            await("验收图片")
+            capture("Image-decoded")
+            touch("慢请求")
+            await("图片任务：1")
+            SystemClock.sleep(1000)
+            touch("图片")
+            awaitText("image-cancelled=slow", 5000)
+            await("图片任务：0")
+            await("验收图片")
+            SystemClock.sleep(11000)
+            assertTrue(!containsText("image-decoded=slow"))
+            capture("Image-cancelled-replaced")
+            touch("慢请求")
+            await("图片任务：1")
+            touch("删除")
+            await("图片任务：0")
+            assertTrue(find("验收图片") == null)
+            capture("Image-removed")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
     @Test
     fun pureComposeRoutesMountUpdateAndReopen() {
         for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
