@@ -502,6 +502,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 辅助全量回归 SDK594/Compose161/demo14 项均零失败，日志 `.codebuddy/a2ui-device-final-regressions.log`；它们不是设备验收替代品。无新增IDE诊断。原20类语料未改，旧Compose桥接保留，新增平台配置仅在demo，未引入native View渲染回退。
 - 整体仍未全量验收：需关闭Android无障碍点击、iOSDialog/日期内容链路；补物理iOS音频中断/AVAudioSession释放、业务字体/选区/中文IME与焦点、完整离屏/嵌套滚动/逐卡动态高度、Chart选点/七类视觉签收与Table列宽行高/固定表头滚动、受控图片传输取消探针及内存/缓存压力。已做首轮的条目不可再次当成“尚无实现”，也不可标成全部完成。
 
+### 2026-12-24：独立 Android Compose App 与原示例复刻
+
+- 新增并列 `androidAppForComposePage`，包名 `com.tencent.kuikly.a2ui.demo.composepage`，与旧DSL App并存；双Android settings注册、现有 `A2uiDep` source/artifact依赖选择与统一preBuild资源同步复用。新宿主仅直接依赖SDK/Compose renderer，不注册 `A2UISurfaceView`、旧DSL媒体View或 `MakeKuiklyComposeNode`。
+- 从旧App移出Compose Activity、首页入口和原七项设备测试；新首页只保留一个 `ComposeExamplesActivity` 目录入口，内含八个已有纯Compose场景和天气示例。旧天气桥接页仅在共享demo保留作其它宿主兼容，新App路由使用直接 `A2UIComposeSurface` 的天气复刻。
+- 其余原菜单/Activity/包目录结构与原生UI尺寸/色值复制；卡片三初始/20种追加、正式案例列表、Chart、Table、双向RPC、自定义DSL五类型编辑器及MyA2UIView全部改为纯Compose页面，旧Chart/Table与新页复用同一payload入口，原正式JSON不改。生命周期、dispatch、业务主题/日夜模式、函数metadata和Icon注册沿用统一运行时契约。
+- 原assets仍是唯一源；新App assets由 `sync_demo_assets.sh` 生成且不提交。110个正式JSON、64个Icon与主题均通过字节一致检查。Android demo loader补实际assets/data图像解码与Bitmap回收，不将本地资源发送HTTP-only loader。Icon遵循原size=48；实际截图修复字距继承把px当em造成的“28”截断/“15”消失；Button去掉Material默认最小高度/重复padding，使原协议背景/圆角/padding一次生效。原生Activity视觉参数与纯边界25项守卫全部通过。
+- 实际新App全组15项测试14通过/1原有无障碍ACTION_CLICK失败；补验MyA2UIView后最新八项复刻组全部通过。包括原44dp追加控件、负字距数字真实宽度、原Chart/Table操作、双向RPC、绑定切换、原函数与48dpIcon。日志 `.codebuddy/a2ui-compose-app-final-device.log`、`.codebuddy/a2ui-compose-app-myview-device.log`；实际截图 `.codebuddy/a2ui-compose-app-complete-screens/`。SDK594/Compose164/demo25项零失败，双App与测试APK编译成功。
+- 原DSL参照截图已采集；新增辅助功能尺寸参照测试发现旧DSL不暴露文本节点，该测试不适用，已移除本轮错误测试，保留失败日志和截图，不把它当旧App功能回归。不能据此宣称逐像素一致。Web/Video仍缺纯Compose真实画面API，保留原导航/消息但明确不支持，不做native回退；自定义编辑器内部滚动和排版仍需要完整视觉签收。iOS/OHOS没有新增Compose App，原宿主兼容保留。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
