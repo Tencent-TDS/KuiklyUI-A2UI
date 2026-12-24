@@ -24,6 +24,9 @@ import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.tencent.kuikly.compose.ui.unit.sp
 
+private val tableHorizontalKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
+private val tableVerticalKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
+
 @Composable
 internal fun ComposeTable(scope: A2UIComposeComponentScope) {
     val columns = A2UITableData.columns(scope.properties["columns"])
@@ -35,12 +38,13 @@ internal fun ComposeTable(scope: A2UIComposeComponentScope) {
         val widths = A2UITableData.widths(columns, if (constraints.hasBoundedWidth) maxWidth.value else 0f, options.minColumnWidth)
         val tableWidth = widths.sum().coerceAtLeast(if (constraints.hasBoundedWidth) maxWidth.value else options.minColumnWidth)
         val height = if (constraints.hasBoundedHeight) maxHeight.value else fixedHeight ?: naturalHeight
-        LazyRow(Modifier.height(height.dp)) {
+        LazyRow(Modifier.height(height.dp), state = scope.rememberScrollState(tableHorizontalKey, listOf("table"))) {
             item(key = "table") {
                 Column(Modifier.width(tableWidth.dp)) {
                     if (options.showHeader && options.fixedHeader) TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1)
                     val header = if (options.showHeader && options.fixedHeader) options.headerHeight else 0f
-                    LazyColumn(Modifier.height((height - header).coerceAtLeast(0f).dp).width(tableWidth.dp)) {
+                    LazyColumn(Modifier.height((height - header).coerceAtLeast(0f).dp).width(tableWidth.dp),
+                        state = scope.rememberScrollState(tableVerticalKey)) {
                         if (options.showHeader && !options.fixedHeader) item(key = "header") { TableRow(scope, columns, widths, options, columns.map { it.title }, true, -1) }
                         if (rows.isEmpty() || columns.isEmpty()) item(key = "empty") {
                             Box(Modifier.width(tableWidth.dp).height(options.rowHeight.dp), contentAlignment = Alignment.Center) { Text(options.emptyText) }

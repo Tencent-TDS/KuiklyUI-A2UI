@@ -54,7 +54,9 @@
 - `LocalA2UITheme` 提供当前 resolver，业务 Local 不被替换。已有业务主题可在页面上层正常提供。
 - 使用 `runtime.setTheme(json)` / `clearTheme()`，不要下发 `createSurface.theme`，当前协议明确拒绝该字段。
 - 普通节点属性更新保留 handle；模板保持 index-based 语义，wire 数据替换可导致实例续代。不能承诺状态跟随业务 item.id 重排。
-- 输入回写、普通节点更新、离屏恢复、跨父移动、删除重建是不同状态策略。普通 `remember` 不保证跨后几种场景保留。
+- 业务组件声明稳定 `A2UIComposeStateKey<T>`，使用 `scope.retainedState(key, inputs) { initial }` 保存纯UI状态：活handle跨离屏恢复，inputs改变重新初始化。不要保存Context/View/painter/Job等挂载资源。
+- 同父重排与普通节点更新保留状态；跨父移动、组件替换、模板item续代、删除重建按runtime换代重置。reset/close删除全部保留状态。普通remember仍是挂载级。
+- TextField保存选区、离屏清除IME composition；Tabs/Choice/日期草稿保留。Modal离屏关闭且不自动恢复。List/Table只保存滚动位置，布局/预取对象不跨挂载；Table无行ID时按index恢复。实际输入法/焦点/滚动仍需设备验证。
 - Table 使用共享列宽/行/主题模型；Compose 自己管理双向滚动。视觉、焦点、字体及滚动需与旧路径同设备对照。
 
 ## 当前组件能力

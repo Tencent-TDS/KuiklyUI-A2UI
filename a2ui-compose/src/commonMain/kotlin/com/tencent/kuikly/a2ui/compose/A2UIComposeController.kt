@@ -21,6 +21,7 @@ class A2UIComposeController(
         registry.entry(id, component).writableProperties
     }
     private val nodes = mutableMapOf<String, MutableState<A2UISemanticNode?>>()
+    internal val uiStates = A2UIComposeUiStateStore()
     internal val rootId = mutableStateOf<String?>(null)
     internal val themeRevision = mutableStateOf(0L)
     private var closed = false
@@ -38,6 +39,7 @@ class A2UIComposeController(
     init { runtime.onSnapshotChanged = ::publish }
 
     private fun publish(snapshot: A2UISemanticSnapshot?) {
+        uiStates.reconcile(snapshot)
         Snapshot.withMutableSnapshot {
             nodes.keys.filter { it !in snapshot?.nodes.orEmpty() }.forEach { nodes.getValue(it).value = null }
             snapshot?.nodes?.forEach { (id, node) ->
@@ -85,14 +87,15 @@ class A2UIComposeController(
     }
     fun writeStream(chunk: String) { check(!closed); stream.feed(chunk) }
     fun finishStream() { check(!closed); stream.finish() }
-    fun reset() { check(!closed); activationObservers.clear(); stream.reset(); runtime.reset() }
+    fun reset() { check(!closed); activationObservers.clear(); uiStates.clear(); stream.reset(); runtime.reset() }
     fun close() {
         if (closed) return
+        closed = true
         activationObservers.clear()
+        uiStates.clear()
         stream.close()
         runtime.close()
         onStreamError = null
-        closed = true
     }
 }
 

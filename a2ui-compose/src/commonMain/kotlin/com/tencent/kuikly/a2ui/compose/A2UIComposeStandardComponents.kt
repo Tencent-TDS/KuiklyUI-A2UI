@@ -44,6 +44,9 @@ import com.tencent.kuikly.compose.ui.unit.dp
 import com.tencent.kuikly.compose.ui.unit.sp
 
 internal object A2UIComposeStandardComponents {
+    private val editorKey = A2UIComposeStateKey<TextFieldValue>()
+    private val horizontalScrollKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
+    private val verticalScrollKey = A2UIComposeStateKey<A2UIComposeScrollPosition>()
     val names = setOf("Text", "Row", "Column", "Card", "Button", "Divider", "Image", "TextField", "CheckBox", "Slider", "List") + A2UIComposeExtendedComponents.names
 
     @Composable
@@ -128,11 +131,11 @@ internal object A2UIComposeStandardComponents {
             "List" -> BoxWithConstraints(scope.modifier) {
                 val gap = (number(props["gap"]) ?: 0f).dp
                 if (props["direction"] == "horizontal") {
-                    if (constraints.hasBoundedWidth) LazyRow(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    if (constraints.hasBoundedWidth) LazyRow(state = scope.rememberScrollState(horizontalScrollKey, scope.node.children), horizontalArrangement = Arrangement.spacedBy(gap)) {
                         items(scope.node.children.size, key = { index -> scope.node.children[index] }) { index -> scope.ChildAt(index) }
                     } else Row(horizontalArrangement = Arrangement.spacedBy(gap)) { scope.Children() }
                 } else if (constraints.hasBoundedHeight) {
-                    LazyColumn(verticalArrangement = Arrangement.spacedBy(gap)) {
+                    LazyColumn(state = scope.rememberScrollState(verticalScrollKey, scope.node.children), verticalArrangement = Arrangement.spacedBy(gap)) {
                         items(scope.node.children.size, key = { index -> scope.node.children[index] }) { index -> scope.ChildAt(index) }
                     }
                 } else Column(verticalArrangement = Arrangement.spacedBy(gap)) { scope.Children() }
@@ -146,8 +149,12 @@ internal object A2UIComposeStandardComponents {
     private fun Input(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val props = scope.properties
         val text = props["value"] as? String ?: ""
-        val editor = androidx.compose.runtime.remember(scope.node.handle) { androidx.compose.runtime.mutableStateOf(TextFieldValue(text)) }
-        val value = if (editor.value.text == text) editor.value else editor.value.copy(text = text)
+        val editor = scope.retainedState(editorKey) { TextFieldValue(text) }
+        val value = if (editor.value.text == text) editor.value else editor.value.copy(text = text, composition = null)
+        androidx.compose.runtime.SideEffect { if (editor.value != value) editor.value = value }
+        androidx.compose.runtime.DisposableEffect(scope.node.handle) {
+            onDispose { editor.value = editor.value.copy(composition = null) }
+        }
         Column(scope.modifier) {
             (props["label"] as? String)?.let { Text(it) }
             TextField(
@@ -176,6 +183,11 @@ internal object A2UIComposeInputMode {
 }
 
 internal object A2UIComposeExtendedComponents {
+    private val choiceKey = A2UIComposeStateKey<List<String>>()
+    private val queryKey = A2UIComposeStateKey<TextFieldValue>()
+    private val dateKey = A2UIComposeStateKey<TextFieldValue>()
+    private val attemptedKey = A2UIComposeStateKey<Boolean>()
+    private val tabKey = A2UIComposeStateKey<String?>()
     val names = setOf("Icon", "ChoicePicker", "DateTimeInput", "Tabs", "Modal")
     val unsupported = mapOf(
         "Video" to "Published Kuikly Compose has no video player API",
@@ -226,8 +238,8 @@ internal object A2UIComposeExtendedComponents {
         val props = scope.properties
         val options = A2UIComposeControlValues.options(props["options"])
         val initial = (props["value"] as? List<*>)?.filterIsInstance<String>().orEmpty()
-        val local = remember(scope.node.handle, initial) { mutableStateOf(initial) }
-        val query = remember(scope.node.handle) { mutableStateOf(TextFieldValue("")) }
+        val local = scope.retainedState(choiceKey, initial) { initial }
+        val query = scope.retainedState(queryKey) { TextFieldValue("") }
         val bound = "value" in scope.node.writableTokens
         val selected = if (bound) initial else local.value
         val variant = props["variant"] as? String ?: "mutuallyExclusive"
@@ -262,8 +274,8 @@ internal object A2UIComposeExtendedComponents {
     private fun DateTime(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val props = scope.properties
         val current = props["value"] as? String ?: ""
-        val draft = remember(scope.node.handle, current) { mutableStateOf(TextFieldValue(current)) }
-        val attempted = remember(scope.node.handle, current) { mutableStateOf(false) }
+        val draft = scope.retainedState(dateKey, current) { TextFieldValue(current) }
+        val attempted = scope.retainedState(attemptedKey, current) { false }
         val date = props["enableDate"] == true
         val time = props["enableTime"] == true
         val accepted = A2UIComposeDateTimeValues.accept(draft.value.text, date, time,
@@ -285,7 +297,7 @@ internal object A2UIComposeExtendedComponents {
     @Composable
     private fun Tabs(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val tabs = A2UIComposeControlValues.tabs(scope.properties["tabs"])
-        val selected = remember(scope.node.handle) { mutableStateOf(tabs.firstOrNull()?.child) }
+        val selected = scope.retainedState(tabKey) { tabs.firstOrNull()?.child }
         val index = A2UIComposeControlValues.selectedIndex(tabs, selected.value)
         androidx.compose.runtime.SideEffect { selected.value = tabs.getOrNull(index)?.child }
         Column(scope.modifier) {

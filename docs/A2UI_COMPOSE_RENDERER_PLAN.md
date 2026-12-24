@@ -368,6 +368,14 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新纯语义 6 项，连同旧模板/RPC/writer/runtime 指定集合 101 项通过；Compose 21 项、demo 8 项通过，iOS simulator arm64共享模块编译通过。边界守卫 15 项通过。日志 `.codebuddy/a2ui-convergence-semantics.log`、`.codebuddy/a2ui-convergence-boundaries.log`。
 - 全量 568 项，567通过，仍唯一 golden（2缺基线/249漂移）；未改基线，日志 `.codebuddy/a2ui-convergence-full.log`。本批是共享算法委托增量，未将旧 Adapter 整体替换为 semantic runtime：旧命令顺序/错误策略、模型事务、validation结果策略、RPC超时推进及物化状态仍需后续收敛。
 
+### 2026-12-24：第七批 Compose 实例 UI 状态契约
+
+- controller 新增按完整 semantic handle+typed key 管理的状态仓库；公开 `scope.retainedState` 供业务组件保存纯 UI 值。离屏不释放，模型/主题增量保留，inputs变化重新初始化；协议删除/换代/reset/close立即回收。不同 controller 或退役 handle 不能访问。禁止持有 View/Context/Job/painter 到保留状态。
+- TextField保留文本选区，模型更新权威同步；离屏清除IME composition而非保存平台焦点。Choice过滤/literal选择、日期草稿及Tabs child identity使用同仓库。Modal开关/焦点仍挂载级，离屏关闭，不自动重开；动画/layout/coroutine不放保留状态。
+- List与Table两轴只保留index/offset/可用child锚点，LazyListState按挂载重新创建，避免布局对象/预取任务跨宿主持有。恢复能处理锚点重排、删除/空列表；无稳定行ID的Table按index，当前挂载中的重排由Lazy实现处理。
+- 同父重排保留handle/状态；跨父移动、组件替换、模板item续代遵循既有runtime换代策略重置，而不是强保留退役writer。新增6项仓库/生命周期/结构更新/滚动位置纯回归，Compose共27项、demo8项和iOS simulator arm64编译通过，日志 `.codebuddy/a2ui-ui-state-validation.log`。
+- 验收边界：纯单测验证状态owner与位置规则，不是实际离屏滚动/焦点/IME/弹层视觉自动化；真实设备仍待验收。IDE外层workspace仍有既有Compose classpath导入诊断，实际Gradle两平台编译通过，不为消除IDE错误改变依赖隔离。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

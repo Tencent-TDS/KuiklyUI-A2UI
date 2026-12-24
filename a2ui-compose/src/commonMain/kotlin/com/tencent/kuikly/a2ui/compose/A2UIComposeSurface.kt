@@ -41,6 +41,10 @@ class A2UIComposeComponentScope internal constructor(
 
     fun dispatchAction(): String? = controller.dispatchAction(node.handle)
 
+    /** Retained while the semantic handle is live; reset/delete/replacement invalidate it. */
+    fun <T> retainedState(key: A2UIComposeStateKey<T>, inputs: Any? = Unit, initial: () -> T): androidx.compose.runtime.MutableState<T> =
+        controller.uiStates.state(node.handle, key, inputs, initial)
+
     @Composable
     fun ObserveActivation(componentId: String, onActivate: () -> Unit) {
         val current = androidx.compose.runtime.rememberUpdatedState(onActivate)
