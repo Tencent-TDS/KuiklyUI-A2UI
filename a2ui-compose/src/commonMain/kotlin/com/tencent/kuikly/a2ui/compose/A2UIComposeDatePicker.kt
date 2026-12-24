@@ -9,6 +9,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import com.tencent.kuikly.a2ui.components.A2UIDateTimeValues
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.layout.Arrangement
+import com.tencent.kuikly.compose.foundation.layout.BoxWithConstraints
+import com.tencent.kuikly.compose.foundation.layout.height
+import com.tencent.kuikly.compose.foundation.lazy.LazyColumn
 import com.tencent.kuikly.compose.foundation.layout.Column
 import com.tencent.kuikly.compose.foundation.layout.PaddingValues
 import com.tencent.kuikly.compose.foundation.layout.Row
@@ -119,6 +122,10 @@ internal object A2UIComposeDatePickerValues {
 
     fun shiftHour(selection: Selection, amount: Int): Selection = selection.copy(hour = wrap(selection.hour, amount, 24))
     fun shiftMinute(selection: Selection, amount: Int): Selection = selection.copy(minute = wrap(selection.minute, amount, 60))
+    fun withTimeSuffix(selection: Selection, suffix: String): Selection? =
+        selection.copy(timeSuffix = suffix).takeIf {
+            A2UIDateTimeValues.normalize(format(it, Mode.TIME), false, true) != null
+        }
     fun hours(): List<Int> = (0..23).toList()
     fun minutes(page: Int): List<Int> = if (page in 0..4) (page * 12 until page * 12 + 12).toList() else emptyList()
 
@@ -229,8 +236,14 @@ private fun DateTimeDialog(
     val page = remember(session) { mutableStateOf(initialPage) }
     val yearDraft = remember(session) { mutableStateOf(session.initial.year.toString()) }
     val minutePage = remember(session) { mutableStateOf(session.initial.minute / 12) }
+    val suffixDraft = remember(session) { mutableStateOf(session.initial.timeSuffix) }
+    val suffixSelection = A2UIComposeDatePickerValues.withTimeSuffix(selection.value, suffixDraft.value)
     Dialog(onDismissRequest = onCancel) {
         CompositionLocalProvider(LocalA2UITheme provides scope.theme) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val viewport = if (constraints.hasBoundedHeight) maxHeight.coerceAtMost(560.dp) else 560.dp
+                LazyColumn(Modifier.fillMaxWidth().height(viewport), userScrollEnabled = canInteract()) {
+                    item(key = "date-picker-content") {
             Column(Modifier.fillMaxWidth().background(color("input_bg", scope.theme)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(scope.properties["label"] as? String ?: when (session.mode) {
                     A2UIComposeDatePickerValues.Mode.DATE -> "Choose date"
@@ -249,7 +262,15 @@ private fun DateTimeDialog(
                         onSelect = { selection.value = it }, onYear = { yearDraft.value = selection.value.year.toString(); page.value = DatePickerPage.YEAR })
                     DatePickerPage.TIME -> {
                         Text("Hour and minute; each field wraps independently")
-                        Text("Seconds, fractions and time zone are preserved. Cancel and use the ISO field to edit them or reach a narrower range.")
+                        Text("Precision and zone suffix: :ss.fractionZ or :ss.fraction±HH:mm; empty keeps minute precision")
+                        TextField(value = suffixDraft.value, onValueChange = {
+                            if (canInteract() && it.length <= 64) {
+                                suffixDraft.value = it
+                                A2UIComposeDatePickerValues.withTimeSuffix(selection.value, it)?.let { next -> selection.value = next }
+                            }
+                        }, modifier = Modifier.fillMaxWidth(), singleLine = true, colors = fieldColors(scope),
+                            isError = suffixSelection == null)
+                        if (suffixSelection == null) Text("Invalid seconds, fraction or zone suffix", color = color("function_red", scope.theme))
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             Button(onClick = { if (canInteract()) selection.value = A2UIComposeDatePickerValues.shiftHour(selection.value, -1) }) { Text("H−") }
                             Button(onClick = { if (canInteract()) page.value = DatePickerPage.HOUR }) { Text("Hour ${A2UIComposeDatePickerValues.two(selection.value.hour)}") }
@@ -291,11 +312,15 @@ private fun DateTimeDialog(
                 if (page.value in listOf(DatePickerPage.YEAR, DatePickerPage.HOUR, DatePickerPage.MINUTE)) Button(onClick = {
                     if (canInteract()) page.value = if (page.value == DatePickerPage.YEAR) DatePickerPage.DATE else DatePickerPage.TIME
                 }) { Text("Back") }
-                val accepted = session.confirm(selection.value)
+                val accepted = if (session.mode == A2UIComposeDatePickerValues.Mode.DATE) session.confirm(selection.value)
+                    else suffixSelection?.let(session::confirm)
                 if (accepted == null) Text("Selection is outside the allowed range", color = color("function_red", scope.theme))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = onCancel) { Text("Cancel") }
-                    Button(onClick = { if (canInteract()) onConfirm(selection.value) }, enabled = accepted != null) { Text("Confirm") }
+                    Button(onClick = { if (canInteract() && accepted != null) onConfirm(selection.value) }, enabled = accepted != null) { Text("Confirm") }
+                }
+            }
+                    }
                 }
             }
         }
