@@ -282,7 +282,7 @@ abstract class A2UIComposeReplicaPage : ComposeContainer() {
             }
         }
         configure(controller)
-        feed(controller, messages, finish)
+        controller.loadInitialMessages(messages, finish)
         return controller
     }
 

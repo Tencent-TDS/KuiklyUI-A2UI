@@ -130,6 +130,41 @@ class A2UIComposeReplicaDeviceTest {
     }
 
     @Test
+    fun sharedThemeAndColorModeUpdateMountedComposeCards() {
+        val app = instrumentation.targetContext.applicationContext as A2UIDemoApplication
+        assertTrue(app.themeOptions.size > 1)
+        fun select(index: Int, mode: String) {
+            instrumentation.runOnMainSync { app.selectTheme(index); app.selectColorMode(mode) }
+            val completed = java.util.concurrent.CountDownLatch(1)
+            val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>()
+            com.tencent.kuikly.core.render.android.scheduler.KuiklyRenderCoreContextScheduler.scheduleTask {
+                try {
+                    val expected = app.themeOptions[index].assetPath?.let { app.assets.open(it).bufferedReader().use { reader -> reader.readText() } }
+                        ?: com.tencent.kuikly.a2ui.theme.A2UIThemeDefaults.JSON
+                    assertEquals(expected, com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoHost.themeTokens)
+                    assertEquals(mode, com.tencent.kuikly.a2ui.theme.A2UITheme.mode)
+                } catch (error: Throwable) { failure.set(error) } finally { completed.countDown() }
+            }
+            assertTrue("Theme context update timed out", completed.await(10, java.util.concurrent.TimeUnit.SECONDS))
+            failure.get()?.let { throw it }
+            instrumentation.waitForIdleSync()
+            SystemClock.sleep(500)
+        }
+        try {
+            runPage(A2UISurfaceDSLDemoActivity::class.java) {
+                await("+ Add new AI card")
+                select(1, "dark")
+                await("+ Add new AI card")
+                capture("cards-theme-dark")
+                select(0, "light")
+                touch("+ Add new AI card")
+                await("Last A2UI action:", false)
+                capture("cards-theme-restored")
+            }
+        } finally { select(0, "light") }
+    }
+
+    @Test
     fun originalChartControlsUpdateAndClear() {
         runPage(A2UISurfaceDSLDemoActivity::class.java, mapOf("a2uiPageName" to "A2UIChartDemo")) {
             await("动画开关")

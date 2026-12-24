@@ -173,6 +173,7 @@ class A2UISemanticRuntime(
 
     private fun rebuild(change: A2UIDataChange? = null) {
         if (surfaceId.isEmpty()) return
+        val graph = this.graph
         val nextInstances = A2UISemanticTree(graph, { copySemanticValue(model.read(it)) }) { properties.paths(it) }.build()
         val impact = change?.let { reactive.impact(it) }
         val collectionPaths = (instances.values + nextInstances.values).mapNotNull { instance ->
@@ -192,11 +193,11 @@ class A2UISemanticRuntime(
                 instance.parentId?.let { nextNodes.getValue(it).handle }, instance.scope, instance.templateInputs, instance.item), bindingEdit)
             val unchanged = old != null && handle === old.handle && oldInstance == instance &&
                 change != null && id !in impact!!.components && id !in impact.checks
-            nextNodes[id] = if (unchanged) old!! else evaluate(instance, handle)
+            nextNodes[id] = if (unchanged) old!! else evaluate(instance, handle, graph)
         }
-        val specs = nextInstances.mapValues { (_, instance) -> bindingSpecs(instance) }
+        val specs = nextInstances.mapValues { (_, instance) -> bindingSpecs(instance, graph) }
         val nextReactive = A2UIReactiveEngine()
-        for ((id, instance) in nextInstances) registerDependencies(id, instance, nextReactive)
+        for ((id, instance) in nextInstances) registerDependencies(id, instance, nextReactive, graph)
         val removed = current?.nodes.orEmpty().keys - nextNodes.keys
         current?.nodes.orEmpty().forEach { (id, node) ->
             if (nextNodes[id]?.handle !== node.handle) writers.release(node.handle)
@@ -215,7 +216,7 @@ class A2UISemanticRuntime(
             graph.definitions.mapValues { copySemanticMap(it.value) }, nextNodes.toMap(), changed, removed)
     }
 
-    private fun evaluate(instance: A2UISemanticInstance, handle: A2UISemanticNodeHandle): A2UISemanticNode {
+    private fun evaluate(instance: A2UISemanticInstance, handle: A2UISemanticNodeHandle, graph: A2UIComponentGraph): A2UISemanticNode {
         val definition = graph.definitions.getValue(instance.componentId)
         val scope = instance.scope?.scopePath.orEmpty()
         val diagnostics = mutableListOf<String>()
@@ -235,7 +236,7 @@ class A2UISemanticRuntime(
             diagnostics.toList())
     }
 
-    private fun bindingSpecs(instance: A2UISemanticInstance): Map<String, A2UIPropertyBindingSpec> {
+    private fun bindingSpecs(instance: A2UISemanticInstance, graph: A2UIComponentGraph): Map<String, A2UIPropertyBindingSpec> {
         val definition = graph.definitions.getValue(instance.componentId)
         return writableProperties(instance.catalogId, instance.component).mapNotNull { (property, type) ->
             require(property.isNotBlank() && !property.startsWith("@") && !property.startsWith("__")) { "Invalid writable property '$property'" }
@@ -247,7 +248,7 @@ class A2UISemanticRuntime(
         }.toMap()
     }
 
-    private fun registerDependencies(id: String, instance: A2UISemanticInstance, reactive: A2UIReactiveEngine) {
+    private fun registerDependencies(id: String, instance: A2UISemanticInstance, reactive: A2UIReactiveEngine, graph: A2UIComponentGraph) {
         val definition = graph.definitions.getValue(instance.componentId).filterKeys { it != "action" }
         val scope = instance.scope?.scopePath.orEmpty()
         val paths = properties.paths(definition).mapTo(linkedSetOf()) { A2UIDataPointer.resolve(it, scope) }

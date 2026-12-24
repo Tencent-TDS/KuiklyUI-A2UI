@@ -182,12 +182,22 @@ private fun validateTheme(
     lookup: (String) -> Any?,
 ) {
     if (!patch) schema.keys.forEach { require(values.containsKey(it)) { "Default theme missing '$it'" } }
+    val containers = buildSet {
+        schema.keys.forEach { path ->
+            path.indices.forEach { index -> if (path[index] == '.') add(path.substring(0, index)) }
+        }
+    }
     values.forEach { (path, value) ->
         require(value != null) { "Theme field '$path' cannot be null" }
-        val ancestor = schema.keys.firstOrNull { path.startsWith("$it.") }
+        var ancestor: String? = null
+        var separator = path.indexOf('.')
+        while (separator >= 0 && ancestor == null) {
+            val prefix = path.substring(0, separator)
+            if (schema.containsKey(prefix)) ancestor = prefix
+            separator = path.indexOf('.', separator + 1)
+        }
         require(ancestor == null) { "Theme field '$ancestor' cannot be an object" }
-        val nested = schema.keys.any { it.startsWith("$path.") }
-        require(!nested) { "Theme field '$path' must be an object" }
+        require(path !in containers) { "Theme field '$path' must be an object" }
         when (val expected = schema[path]) {
             is Number -> require(value is Number) { "Theme field '$path' must be numeric" }
             is String -> require(value is String) { "Theme field '$path' must be a string" }

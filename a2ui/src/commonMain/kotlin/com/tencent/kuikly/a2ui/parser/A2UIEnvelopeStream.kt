@@ -57,8 +57,9 @@ class A2UIEnvelopeStream(
     /** Ends this input segment; it does not reset the caller's runtime or prevent a later segment. */
     fun finish() {
         check(!closed) { "Envelope stream is closed" }
-        if (depth > 0 && !discarding) onError(A2UIParseError("Incomplete A2UI envelope at stream end", buffer.toString()))
+        val error = if (depth > 0 && !discarding) A2UIParseError("Incomplete A2UI envelope at stream end", buffer.toString()) else null
         reset()
+        error?.let(onError)
     }
 
     fun reset() {

@@ -26,6 +26,7 @@ class A2UIComposeController(
     internal val rootId = mutableStateOf<String?>(null)
     internal val themeRevision = mutableStateOf(0L)
     private var closed = false
+    private var initialStateBatch = false
     private class ActivationObserver(
         val owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle,
         val componentId: String,
@@ -64,15 +65,7 @@ class A2UIComposeController(
 
     private fun publish(snapshot: A2UISemanticSnapshot?) {
         uiStates.reconcile(snapshot)
-        Snapshot.withMutableSnapshot {
-            nodes.keys.filter { it !in snapshot?.nodes.orEmpty() }.forEach { nodes.getValue(it).value = null }
-            snapshot?.nodes?.forEach { (id, node) ->
-                val state = nodes.getOrPut(id) { mutableStateOf(null) }
-                if (state.value != node) state.value = node
-            }
-            rootId.value = "root".takeIf { snapshot?.nodes?.containsKey(it) == true }
-            themeRevision.value = snapshot?.themeRevision ?: 0L
-        }
+        if (initialStateBatch) publishStates(snapshot) else Snapshot.withMutableSnapshot { publishStates(snapshot) }
         nodes.keys.retainAll(snapshot?.nodes.orEmpty().keys)
         activationObservers.removeAll { snapshot?.nodes?.get(it.owner.id)?.handle !== it.owner }
         resources.reconcile(snapshot)
@@ -80,6 +73,32 @@ class A2UIComposeController(
             val current = snapshot?.nodes?.get(handle.id)
             current?.handle !== handle || current.properties != report.node.properties
         }
+    }
+
+    private fun publishStates(snapshot: A2UISemanticSnapshot?) {
+        nodes.keys.filter { it !in snapshot?.nodes.orEmpty() }.forEach { nodes.getValue(it).value = null }
+        snapshot?.nodes?.forEach { (id, node) ->
+            val state = nodes.getOrPut(id) { mutableStateOf(null) }
+            if (state.value != node) state.value = node
+        }
+        rootId.value = "root".takeIf { snapshot?.nodes?.containsKey(it) == true }
+        themeRevision.value = snapshot?.themeRevision ?: 0L
+    }
+
+    /** Before mounting: each envelope commits independently, only Compose State publication is batched. */
+    fun loadInitialMessages(chunks: List<String>, finish: Boolean = true) {
+        check(!closed && !initialStateBatch && runtime.snapshot() == null && nodes.isEmpty()) { "Initial messages require an unmounted empty controller" }
+        var failure: Throwable? = null
+        Snapshot.withMutableSnapshot {
+            initialStateBatch = true
+            try {
+                chunks.forEach(::writeStream)
+                if (finish) finishStream()
+            } catch (error: Throwable) {
+                failure = error
+            } finally { initialStateBatch = false }
+        }
+        failure?.let { throw it }
     }
 
     internal fun beginResource(owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle, key: A2UIComposeResourceKey, cancel: () -> Unit): A2UIComposeResourceLease {

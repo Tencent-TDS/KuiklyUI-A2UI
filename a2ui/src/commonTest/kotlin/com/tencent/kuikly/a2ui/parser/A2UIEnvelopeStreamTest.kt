@@ -29,6 +29,27 @@ class A2UIEnvelopeStreamTest {
         assertEquals(true, messages.single()["valid"])
     }
 
+    @Test fun throwingFinishCallbackDoesNotRetainTruncatedEnvelope() {
+        val messages = mutableListOf<Map<String, Any?>>()
+        val parser = A2UIEnvelopeStream(messages::add, { throw IllegalStateException(it.message) })
+        parser.feed("{\"pending\":")
+        assertFailsWith<IllegalStateException> { parser.finish() }
+        parser.feed("{\"valid\":true}")
+        parser.finish()
+        assertEquals(true, messages.single()["valid"])
+    }
+
+    @Test fun finishCallbackCanStartTheNextSegment() {
+        val messages = mutableListOf<Map<String, Any?>>()
+        lateinit var parser: A2UIEnvelopeStream
+        parser = A2UIEnvelopeStream(messages::add, { parser.feed("{\"valid\":") })
+        parser.feed("{")
+        parser.finish()
+        parser.feed("true}")
+        parser.finish()
+        assertEquals(true, messages.single()["valid"])
+    }
+
     @Test fun rejectsArraysAndBoundsMemoryThenResumesAtNextEnvelope() {
         val messages = mutableListOf<Map<String, Any?>>()
         val errors = mutableListOf<A2UIParseError>()

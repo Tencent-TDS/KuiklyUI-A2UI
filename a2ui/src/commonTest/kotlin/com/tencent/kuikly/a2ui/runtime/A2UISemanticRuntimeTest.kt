@@ -29,6 +29,29 @@ class A2UISemanticRuntimeTest {
     private fun update(runtime: A2UISemanticRuntime, path: String, value: Any?): A2UISemanticSnapshot =
         runtime.applyMessage(message("updateDataModel", mapOf("surfaceId" to "card", "path" to path, "value" to value)))!!
 
+    @Test fun graphSnapshotChangesAfterComponentsAndRecoversAfterRejectedGraph() {
+        val runtime = runtime()
+        try {
+            val errors = mutableListOf<Map<String, Any?>>()
+            runtime.onProtocolError = { errors.add(it) }
+            create(runtime, listOf(node("root", "Column", "children" to listOf("title")),
+                node("title", "Text", "text" to mapOf("@path" to "/name"))), mapOf("name" to "initial"))
+            runtime.applyMessage(message("updateComponents", mapOf("surfaceId" to "card", "components" to listOf(
+                node("title", "Text", "text" to mapOf("@path" to "/other"))))))
+            val snapshot = runtime.snapshot()!!
+            runtime.applyMessage(message("updateComponents", mapOf("surfaceId" to "card", "components" to listOf(
+                node("root", "Column", "children" to listOf("root"))))))
+            assertEquals(1, errors.size)
+            assertSame(snapshot, runtime.snapshot())
+            val updated = update(runtime, "/other", "fresh")
+            assertEquals("fresh", updated.nodes.getValue("title").properties["text"])
+            assertEquals(mapOf("@path" to "/other"), updated.definitions.getValue("title")["text"])
+            runtime.reset()
+            val recreated = create(runtime, listOf(node("root", "Text", "text" to "new")))
+            assertEquals(setOf("root"), recreated.nodes.keys)
+        } finally { runtime.close() }
+    }
+
     @Test fun legacyGlobalCapabilitiesCannotBePassedToSemanticRuntime() {
         val error = assertFailsWith<IllegalArgumentException> { A2UISemanticRuntime(A2UICapabilityRegistry.bundled(), { 0L }) }
         assertTrue(error.message!!.contains("forRenderer"))

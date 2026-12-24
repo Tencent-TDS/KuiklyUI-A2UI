@@ -184,8 +184,9 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
     private fun load(controller: A2UIComposeController, index: Int) {
         if (route == "A2UIComposeCards" && index < SAMPLE_CARD_KIND_COUNT) {
             val (create, update) = sampleCardEnvelopes(index, index)
-            (create + "\n" + update).chunked(97).forEach(controller::writeStream)
-            controller.finishStream()
+            val chunks = (create + "\n" + update).chunked(97)
+            if (controller.runtime.snapshot() == null) controller.loadInitialMessages(chunks)
+            else { chunks.forEach(controller::writeStream); controller.finishStream() }
         } else controller.applyMessage(A2UIComposeDemoFixtures.create(route))
     }
 

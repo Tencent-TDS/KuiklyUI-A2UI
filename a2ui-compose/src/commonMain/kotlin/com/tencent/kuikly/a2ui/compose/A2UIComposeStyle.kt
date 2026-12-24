@@ -46,9 +46,10 @@ internal fun hidden(properties: Map<String, Any?>): Boolean {
 }
 
 internal fun number(value: Any?): Float? = (value as? Number)?.toFloat()?.takeIf { it.isFinite() }
+private val hexColorPattern = Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")
 internal fun color(value: String, theme: A2UIThemeResolver): Color {
     val hex = if (value.startsWith('#')) value else theme.color(value)
-    require(hex.matches(Regex("#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?"))) { "Unsupported color '$value'" }
+    require(hexColorPattern.matches(hex)) { "Unsupported color '$value'" }
     val parsed = hex.drop(1).toLong(16)
     return Color(if (hex.length == 7) parsed or 0xff000000L else parsed)
 }
@@ -59,19 +60,27 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         else A2UIComponentSpecs.styles(node.component, node.properties)
     var modifier: Modifier = Modifier
     val margin = number(styles["margin"]) ?: 0f
-    modifier = modifier.layout { measurable, constraints ->
-        val left = (number(styles["marginLeft"]) ?: margin).dp.roundToPx()
-        val right = (number(styles["marginRight"]) ?: margin).dp.roundToPx()
-        val top = (number(styles["marginTop"]) ?: margin).dp.roundToPx()
-        val bottom = (number(styles["marginBottom"]) ?: margin).dp.roundToPx()
-        val placeable = measurable.measure(constraints.offset(-left - right, -top - bottom))
-        layout(constraints.constrainWidth((placeable.width + left + right).coerceAtLeast(0)),
-            constraints.constrainHeight((placeable.height + top + bottom).coerceAtLeast(0))) { placeable.placeRelative(left, top) }
+    val marginLeft = number(styles["marginLeft"]) ?: margin
+    val marginRight = number(styles["marginRight"]) ?: margin
+    val marginTop = number(styles["marginTop"]) ?: margin
+    val marginBottom = number(styles["marginBottom"]) ?: margin
+    if (marginLeft != 0f || marginRight != 0f || marginTop != 0f || marginBottom != 0f) {
+        modifier = modifier.layout { measurable, constraints ->
+            val left = marginLeft.dp.roundToPx()
+            val right = marginRight.dp.roundToPx()
+            val top = marginTop.dp.roundToPx()
+            val bottom = marginBottom.dp.roundToPx()
+            val placeable = measurable.measure(constraints.offset(-left - right, -top - bottom))
+            layout(constraints.constrainWidth((placeable.width + left + right).coerceAtLeast(0)),
+                constraints.constrainHeight((placeable.height + top + bottom).coerceAtLeast(0))) { placeable.placeRelative(left, top) }
+        }
     }
     number(styles["zIndex"])?.let { modifier = modifier.zIndex(it) }
     val width = axisSize(styles, "Width")
     val height = axisSize(styles, "Height")
-    modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
+    if (width.min > 0f || height.min > 0f || width.max.isFinite() || height.max.isFinite()) {
+        modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
+    }
     if (styles["width"] == "100%") modifier = modifier.fillMaxWidth()
     else width.fixed?.let { modifier = modifier.width(it.dp) }
     if (styles["height"] == "100%") modifier = modifier.fillMaxHeight()
@@ -123,12 +132,13 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
     }
     number(styles["opacity"])?.let { modifier = modifier.alpha(it.coerceIn(0f, 1f)) }
     val padding = number(styles["padding"]) ?: if (node.component == "Card") theme.shape("card_padding") else 0f
-    modifier = modifier.padding(
-        start = (number(styles["paddingLeft"]) ?: padding).coerceAtLeast(0f).dp,
-        top = (number(styles["paddingTop"]) ?: padding).coerceAtLeast(0f).dp,
-        end = (number(styles["paddingRight"]) ?: padding).coerceAtLeast(0f).dp,
-        bottom = (number(styles["paddingBottom"]) ?: padding).coerceAtLeast(0f).dp,
-    )
+    val paddingLeft = (number(styles["paddingLeft"]) ?: padding).coerceAtLeast(0f)
+    val paddingTop = (number(styles["paddingTop"]) ?: padding).coerceAtLeast(0f)
+    val paddingRight = (number(styles["paddingRight"]) ?: padding).coerceAtLeast(0f)
+    val paddingBottom = (number(styles["paddingBottom"]) ?: padding).coerceAtLeast(0f)
+    if (paddingLeft > 0f || paddingTop > 0f || paddingRight > 0f || paddingBottom > 0f) {
+        modifier = modifier.padding(start = paddingLeft.dp, top = paddingTop.dp, end = paddingRight.dp, bottom = paddingBottom.dp)
+    }
     if (styles["overflow"] == "hidden") modifier = modifier.clipToBounds()
     if (hidden(node.properties)) modifier = modifier.alpha(0f)
     modifier = modifier.semantics {

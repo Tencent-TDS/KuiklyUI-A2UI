@@ -101,6 +101,35 @@ class A2UIComposeStage4Test {
         assertFailsWith<IllegalArgumentException> { A2UIComposeContracts.standard("Column", mapOf("styles" to mapOf("minWidth" to 20, "maxWidth" to 10)), A2UIThemeResolver()) }
     }
 
+    @Test fun emptyMeasurementModifiersAreSkippedButExplicitStylesRemain() {
+        val controller = controller()
+        try {
+            fun elements(styles: Map<String, Any?>): Int {
+                controller.reset()
+                val node = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Text", "text" to "content",
+                    "styles" to styles))))).nodes.getValue("root")
+                return componentModifier(node, controller.runtime.theme).foldIn(0) { count, _ -> count + 1 }
+            }
+            assertEquals(1, elements(emptyMap()))
+            assertEquals(1, elements(mapOf("margin" to 0, "padding" to 0, "minWidth" to 0)))
+            assertEquals(1, elements(mapOf("margin" to 5, "marginLeft" to 0, "marginRight" to 0, "marginTop" to 0, "marginBottom" to 0)))
+            assertEquals(2, elements(mapOf("marginLeft" to -5)))
+            assertEquals(2, elements(mapOf("maxWidth" to 80)))
+            assertEquals(5, elements(mapOf("margin" to 4, "padding" to 8, "minWidth" to 20, "maxWidth" to 80, "width" to 40)))
+        } finally { controller.close() }
+    }
+
+    @Test fun simpleLinearLayoutsSkipSubcompositionWithoutLosingDynamicConstraints() {
+        assertFalse(linearNeedsConstraints(false, null, listOf(emptyMap())))
+        assertFalse(linearNeedsConstraints(true, "center", listOf(emptyMap())))
+        assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("height" to 40)))))
+        assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("maxHeight" to 80)))))
+        assertTrue(linearNeedsConstraints(true, null, listOf(emptyMap())))
+        assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("styles" to mapOf("alignSelf" to "stretch")))))
+        assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("weight" to 1))))
+        assertTrue(linearNeedsConstraints(false, "center", listOf(mapOf("styles" to mapOf("flexGrow" to 1)))))
+    }
+
     @Test fun repeatedTabsKeepDescriptorIdentityAcrossReorderAndDeletion() {
         val values = A2UIComposeControlValues
         val tabs = values.tabs(listOf(mapOf("title" to "One", "child" to "shared"), mapOf("title" to "Two", "child" to "shared"),

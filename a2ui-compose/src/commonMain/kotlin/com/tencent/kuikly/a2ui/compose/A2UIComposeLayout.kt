@@ -83,6 +83,9 @@ internal fun canStretch(properties: Map<String, Any?>, axis: String): Boolean {
     return styles[axis.lowercase()] == null && styles["max$axis"] == null
 }
 internal fun lazyAxis(horizontal: Boolean, boundedWidth: Boolean, boundedHeight: Boolean): Boolean = if (horizontal) boundedWidth else boundedHeight
+internal fun linearNeedsConstraints(horizontal: Boolean, align: Any?, children: List<Map<String, Any?>>): Boolean =
+    children.any { layoutWeight(it, true) > 0f ||
+        (horizontal && childAlignment(it, align) == "stretch" && canStretch(it, "Height")) }
 
 @Composable
 internal fun ComposeLinear(scope: A2UIComposeComponentScope, horizontal: Boolean) {
@@ -92,7 +95,25 @@ internal fun ComposeLinear(scope: A2UIComposeComponentScope, horizontal: Boolean
     }
     val props = scope.properties
     val gap = (number(props["gap"]) ?: scope.theme.shape(if (horizontal) "row_gap" else "column_gap")).coerceAtLeast(0f).dp
-    if (!horizontal && scope.node.children.indices.none { layoutWeight(scope.childProperties(it), true) > 0f }) {
+    val needsConstraints = linearNeedsConstraints(horizontal, props["align"], scope.node.children.indices.map { scope.childProperties(it) })
+    if (horizontal && !needsConstraints) {
+        Row(modifier = scope.modifier, horizontalArrangement = when (props["justify"]) {
+            "center" -> Arrangement.Center; "end" -> Arrangement.End; "spaceBetween" -> Arrangement.SpaceBetween
+            "spaceAround" -> Arrangement.SpaceAround; "spaceEvenly" -> Arrangement.SpaceEvenly; else -> Arrangement.spacedBy(gap)
+        }, verticalAlignment = when (props["align"]) { "center" -> Alignment.CenterVertically; "end" -> Alignment.Bottom; else -> Alignment.Top }) {
+            scope.node.children.indices.forEach { index ->
+                val child = scope.childProperties(index)
+                val modifier = when (childAlignment(child, props["align"])) {
+                    "center" -> Modifier.align(Alignment.CenterVertically)
+                    "end" -> Modifier.align(Alignment.Bottom)
+                    else -> Modifier.align(Alignment.Top)
+                }
+                scope.ChildAt(index, modifier)
+            }
+        }
+        return
+    }
+    if (!horizontal && !needsConstraints) {
         Column(modifier = scope.modifier, verticalArrangement = when (props["justify"]) {
             "center" -> Arrangement.Center; "end" -> Arrangement.Bottom; "spaceBetween" -> Arrangement.SpaceBetween
             "spaceAround" -> Arrangement.SpaceAround; "spaceEvenly" -> Arrangement.SpaceEvenly; else -> Arrangement.spacedBy(gap)

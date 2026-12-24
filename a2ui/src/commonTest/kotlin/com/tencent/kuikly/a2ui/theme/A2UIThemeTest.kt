@@ -255,6 +255,25 @@ class A2UIThemeTest {
     }
 
     @Test
+    fun schemaContainersRemainObjectsAndUnrelatedExtensionPrefixesStayValid() {
+        val theme = A2UIThemeResolver()
+        theme.patch("""{"extensions":{"business":{"spacing":7}}}""")
+        val original = theme.overrideSnapshot()
+        val revision = theme.revision
+        for (invalid in listOf(
+            """{"colors":{"text_primary":"#112233"}}""",
+            """{"typography":{"body":12}}""",
+            """{"shape":{"card_padding":{"nested":1}}}""",
+        )) {
+            assertFailsWith<IllegalArgumentException>(invalid) { theme.patch(invalid) }
+            assertEquals(original, theme.overrideSnapshot())
+            assertEquals(revision, theme.revision)
+        }
+        theme.patch("""{"extensions":{"shape":{"card_padding":{"nested":1}}}}""")
+        assertEquals(1L, theme.value("extensions.shape.card_padding.nested"))
+    }
+
+    @Test
     fun globalListenersAreRemovableAndRepeatedModeIsANoop() {
         A2UITheme.setColorMode("light")
         var calls = 0
