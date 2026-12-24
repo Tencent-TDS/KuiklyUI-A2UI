@@ -17,10 +17,7 @@ import UIKit
 
 /// Main list view controller for **iosAppForBothPages**.
 ///
-/// Mirrors `androidAppForBothPages/A2UIDemoActivity` — two entries side by
-/// side that render the SAME A2UI v1.0 weather-card DSL through two
-/// different integration paths, so users can eyeball that both produce
-/// identical output.
+/// Mirrors the three integration entries in androidAppForBothPages.
 class A2UIDemoListViewController: A2UIDemoBaseListViewController {
 
     override var listTitle: String { "A2UI - Both Pages" }
@@ -42,6 +39,13 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                     icon: "📱",
                     color: UIColor(red: 0.27, green: 0.35, blue: 0.39, alpha: 1.0),
                     build: { NativePageCardViewController() }
+                ),
+                A2UIDemoEntry(
+                    title: "纯 Kuikly Compose 接入示例",
+                    description: "独立 Compose controller，可与 DSL/native 页面往返对照",
+                    icon: "C",
+                    color: UIColor(red: 0.0, green: 0.47, blue: 0.42, alpha: 1.0),
+                    build: { KuiklyPageCardViewController(pageName: "A2UIComposeCoexistence", pageTitle: "纯 Kuikly Compose 接入示例") }
                 )
             ])
         ]

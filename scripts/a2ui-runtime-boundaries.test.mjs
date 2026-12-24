@@ -172,6 +172,18 @@ test('Applier 仅协调职责模块，属性阶段与状态所有权不退化', 
   }
 });
 
+test('iOS BothPages 第三入口复用现framework并保留旧默认页', () => {
+  const list = code('iosAppForBothPages/Sources/A2UIDemoListViewController.swift');
+  assert.match(list, /build: \{ KuiklyPageCardViewController\(\) \}/);
+  assert.match(list, /build: \{ NativePageCardViewController\(\) \}/);
+  assert.match(list, /pageName: "A2UIComposeCoexistence"/);
+  const host = code('iosAppForBothPages/Sources/KuiklyPageCardViewController.swift');
+  assert.match(host, /init\(pageName: String = "A2UISurfaceDemo"/);
+  assert.match(host, /prepareForKuiklyPageHosting\([\s\S]*pageName: pageName/);
+  assert.match(host, /frameworkName: "A2UIDemo"/);
+  assert.match(host, /KuiklyRenderViewControllerBaseDelegator\([\s\S]*pageName: pageName/);
+});
+
 test('Chart 解析和控件算法保持共享，无后端类型泄漏', () => {
   const model = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/components/chart/A2UIChartModel.kt');
   assert.doesNotMatch(model, /import com\.tencent\.kuikly\.(?:compose|core|chart)/);

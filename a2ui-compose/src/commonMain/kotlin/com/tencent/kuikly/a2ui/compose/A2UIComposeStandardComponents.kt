@@ -32,6 +32,13 @@ import com.tencent.kuikly.compose.material3.TextField
 import com.tencent.kuikly.compose.ui.Modifier
 import com.tencent.kuikly.compose.ui.layout.ContentScale
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
+import com.tencent.kuikly.compose.foundation.text.KeyboardOptions
+import com.tencent.kuikly.compose.ui.text.font.FontFamily
+import com.tencent.kuikly.compose.ui.text.font.FontStyle
+import com.tencent.kuikly.compose.ui.text.style.TextDecoration
+import com.tencent.kuikly.compose.ui.text.input.KeyboardType
+import com.tencent.kuikly.compose.ui.text.input.PasswordVisualTransformation
+import com.tencent.kuikly.compose.ui.text.input.VisualTransformation
 import com.tencent.kuikly.compose.ui.text.input.TextFieldValue
 import com.tencent.kuikly.compose.ui.unit.dp
 import com.tencent.kuikly.compose.ui.unit.sp
@@ -55,6 +62,18 @@ internal object A2UIComposeStandardComponents {
                     lineHeight = (number(style["lineHeight"]) ?: 26f).sp,
                     fontWeight = FontWeight((style["fontWeight"]?.toString()?.toIntOrNull() ?: 400).coerceIn(1, 1000)),
                     letterSpacing = (number(style["letterSpacing"]) ?: 0f).sp,
+                    fontFamily = when (style["fontFamily"]?.toString()?.lowercase()) {
+                        "serif" -> FontFamily.Serif
+                        "sans-serif", "sansserif" -> FontFamily.SansSerif
+                        "monospace" -> FontFamily.Monospace
+                        else -> FontFamily.Default
+                    },
+                    fontStyle = if (style["fontStyle"] == "italic") FontStyle.Italic else FontStyle.Normal,
+                    textDecoration = when (style["textDecoration"]) {
+                        "underline" -> TextDecoration.Underline
+                        "line-through", "strikethrough" -> TextDecoration.LineThrough
+                        else -> TextDecoration.None
+                    },
                     maxLines = (number(style["numberOfLines"])?.toInt() ?: Int.MAX_VALUE).coerceAtLeast(1),
                     overflow = TextOverflow.Ellipsis,
                     textAlign = when (style["textAlign"]) { "center" -> TextAlign.Center; "end", "right" -> TextAlign.End; else -> TextAlign.Start },
@@ -137,9 +156,22 @@ internal object A2UIComposeStandardComponents {
                 modifier = Modifier.fillMaxWidth(), enabled = enabled,
                 placeholder = { Text(props["placeholder"] as? String ?: "") },
                 isError = !scope.node.validation.valid,
+                singleLine = props["variant"] != "longText",
+                keyboardOptions = KeyboardOptions(keyboardType = A2UIComposeInputMode.keyboardType(props["variant"])),
+                visualTransformation = if (props["variant"] == "obscured") PasswordVisualTransformation() else VisualTransformation.None,
             )
             scope.node.validation.messages.forEach { Text(it, color = color("function_red", scope.theme)) }
         }
+    }
+}
+
+internal object A2UIComposeInputMode {
+    fun keyboardType(variant: Any?): KeyboardType = when (variant) {
+        "number" -> KeyboardType.Number
+        "email" -> KeyboardType.Email
+        "phone" -> KeyboardType.Phone
+        "obscured" -> KeyboardType.Password
+        else -> KeyboardType.Text
     }
 }
 

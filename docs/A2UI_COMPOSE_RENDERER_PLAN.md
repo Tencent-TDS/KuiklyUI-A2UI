@@ -338,6 +338,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 全量 SDK 562 项，561 通过，仍唯一 golden 失败：2 新增语料缺基线、249 共有语料漂移（含主题及其它属性/消息顺序），日志 `.codebuddy/a2ui-followup-full.log`。没有 accept/删语料/放松断言。两个缺归档只能经明确审阅新增基线关闭，不能仅生产修复；剩余非主题差异仍需逐类处理。
 - 外部 harness 旧守卫还按已移除字段名和 `eventProps` 的旧参数名精确匹配；本批未编辑工作区外 harness、未声称该旧套件全绿。新的项目内守卫及真实 Core 行为覆盖不取消原门面/所有权/阶段约束，外部守卫需要保留语义地同步更新。
 
+### 2026-12-24：第三批输入/文本适配及 iOS 第三入口
+
+- TextField 补 short/longText、number/email/phone/obscured 的真实键盘与密码显示；Text 补通用 serif/sans-serif/monospace、italic/underline/line-through。使用共享规格求值，任意业务字体资源/Markdown/完整样式仍未覆盖。
+- iOS BothPages 第三 entry 通过参数化既有 KuiklyPageCardViewController 加载 `A2UIComposeCoexistence`，保留默认 DSL 和 native 两入口，使用同 `A2UIDemo` framework，无新 controller 文件/新框架。Swift frontend parse 通过，不等同宿主链接或设备验证。
+- 新增整块/17字符分块同原始JSON语料比较：snapshot 所有公开字段、完整节点字段与 action，只归一实例handle；新增键盘variant映射回归。Compose 21 项、demo 8 项及 renderer/demo iOS simulator arm64 Kotlin 编译通过，日志 `.codebuddy/a2ui-followup-compose.log`；项目架构守卫 14 项通过。
+- 本批不声称 UI 自动化、光标/输入法/overlay/滚动恢复或媒体矩阵验收完成；Tabs/List/Modal 离屏状态契约与业务逐页迁移继续保留。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

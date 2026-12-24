@@ -26,6 +26,47 @@ class A2UIThreeEntryCompatibilityTest {
     private fun model(adapter: A2UIProtocolAdapter) = SimpleJsonParser.parse(adapter.getDataModelSnapshot())
     private fun action(json: String): Map<*, *> = (SimpleJsonParser.parse(json)!!.getValue("action") as Map<*, *>).filterKeys { it != "timestamp" }
 
+    @Test fun wholeAndChunkedComposeInputPreserveAllSemanticNodeFields() {
+        val whole = controller()
+        val chunked = controller()
+        try {
+            val commands = listOf(
+                """{"version":"1.0","createSurface":{"surfaceId":"same-wire-id","catalogId":"$OFFICIAL_BASIC_CATALOG_ID","dataModel":{"name":"initial"},"components":[{"id":"root","component":"Column","children":["text","button"]},{"id":"text","component":"Text","text":{"@path":"/name"}},{"id":"button","component":"Button","child":"caption","action":{"event":{"name":"tap","context":{"name":{"@path":"/name"}}}}},{"id":"caption","component":"Text","text":"Tap"}]}}""",
+                """{"version":"1.0","updateDataModel":{"surfaceId":"same-wire-id","path":"/name","value":"escaped \" { text }"}}""",
+            )
+            val errors = mutableListOf<Any>()
+            whole.runtime.onProtocolError = { errors.add(it) }
+            chunked.runtime.onProtocolError = { errors.add(it) }
+            chunked.onStreamError = { errors.add(it) }
+            commands.forEach { whole.applyMessage(assertNotNull(SimpleJsonParser.parse(it))) }
+            commands.joinToString("")
+                .chunked(17).forEach(chunked::writeStream)
+            chunked.finishStream()
+            val expected = whole.runtime.snapshot()!!
+            val actual = chunked.runtime.snapshot()!!
+            assertEquals(expected.surfaceId, actual.surfaceId)
+            assertEquals(expected.catalogId, actual.catalogId)
+            assertEquals(whole.rootId.value, chunked.rootId.value)
+            assertEquals(expected.protocolVersion, actual.protocolVersion)
+            assertEquals(expected.themeOverrides, actual.themeOverrides)
+            assertEquals(expected.definitions, actual.definitions)
+            assertEquals(expected.changedNodeIds, actual.changedNodeIds)
+            assertEquals(expected.removedNodeIds, actual.removedNodeIds)
+            assertEquals(expected.dataModel, actual.dataModel)
+            assertEquals(expected.metadata, actual.metadata)
+            assertEquals(expected.sendDataModel, actual.sendDataModel)
+            assertEquals(expected.revision, actual.revision)
+            assertEquals(expected.themeRevision, actual.themeRevision)
+            assertEquals(expected.nodes.keys, actual.nodes.keys)
+            expected.nodes.forEach { (id, node) ->
+                assertEquals(node, actual.nodes.getValue(id).copy(handle = node.handle))
+            }
+            assertEquals(action(whole.runtime.dispatchAction(expected.nodes.getValue("button").handle)!!),
+                action(chunked.runtime.dispatchAction(actual.nodes.getValue("button").handle)!!))
+            assertTrue(errors.isEmpty(), errors.toString())
+        } finally { whole.close(); chunked.close() }
+    }
+
     @Test fun sameFixturesHaveEqualDataAndActionsAcrossThreeIndependentEntries() {
         val compose = controller()
         val dsl = A2UIProtocolAdapter()
