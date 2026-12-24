@@ -64,6 +64,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoPlatform.attach(applicationContext)
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()

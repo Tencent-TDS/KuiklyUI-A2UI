@@ -124,6 +124,25 @@ final class A2UIComposeDeviceTests: XCTestCase {
         app.buttons["主题一"].tap()
         XCTAssertTrue(app.staticTexts["主题面板一"].exists)
     }
+    func testAudioPlaybackAndRemoval() {
+        open("A2UIComposeCustom")
+        app.buttons["音频"].tap()
+        let play = app.buttons["Play"]
+        expectation(for: NSPredicate(format: "exists == true AND enabled == true"), evaluatedWith: play)
+        waitForExpectations(timeout: 40)
+        play.tap()
+        XCTAssertTrue(app.buttons["Pause"].waitForExistence(timeout: 5))
+        let progress = app.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[1-9][0-9]*s / [0-9]+s")).firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 8))
+        capture("Audio-playing")
+        app.buttons["Pause"].tap()
+        XCTAssertTrue(play.waitForExistence(timeout: 5))
+        play.tap()
+        app.buttons["删除"].tap()
+        XCTAssertFalse(app.buttons["Pause"].exists)
+        capture("Audio-removed")
+    }
+
     func testProtocol() { mountUpdateAndReopen("Protocol") }
     func testCoexistence() { mountUpdateAndReopen("Coexistence") }
 }

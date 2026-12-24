@@ -50,6 +50,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
     override fun willInit() {
         super.willInit()
         val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent()
+        A2UIComposeDemoPlatform.registerAudio(builder)
         builder.register(A2UIComposeDemoFixtures.customCatalog, "Panel") { scope ->
             var expanded by remember { mutableStateOf(true) }
             val theme = LocalA2UITheme.current
@@ -121,6 +122,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                             }
                         }
                     }
+                    item { Button(onClick = { selectAudio() }) { Text("音频") } }
                 }
                 if (route == "A2UIComposeProtocol") item {
                     Row {
@@ -179,6 +181,15 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
             mapOf("id" to "root", "component" to "Column", "children" to listOf(target), "gap" to 12), definition
         ))))
         log("extension=$type")
+    }
+
+    private fun selectAudio() {
+        selectedExtension = null
+        controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("audio")),
+            mapOf("id" to "audio", "component" to "AudioPlayer", "url" to "https://samplelib.com/mp3/sample-15s.mp3")
+        ))))
+        log("audio=public-15s-sample")
     }
 
     private val inputModes = listOf("shortText", "longText", "number", "email", "phone", "obscured")

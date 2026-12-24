@@ -482,6 +482,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Android 真机/iOS 模拟器逐项挂载 pie/doughnut/line/area/bar/scatter/radar 并保存真实更新前后截图；Table验证表头与首行的屏幕位置，触摸合并的整行辅助功能节点后观察到真实 `tableRowTap` wire。两平台该UI测试最终通过，证据 `.codebuddy/a2ui-device-android-chart-verified.log`、`.codebuddy/a2ui-device-ios-chart-verified.xcresult`；截图含真实Canvas图表，不是golden/纯几何结论。
 - 早期未挂载选择器/错误fixture首行定位失败原始报告保留；测试按实际合并语义 `商品 0, 1` 定位Button，而非把可点击行当独立StaticText。完整Chart选点payload、七图表视觉人工签收、Table列宽/行高/固定表头及横纵滚动完整矩阵仍未关闭，首轮通过不代表全量验收。
 
+### 2026-12-24：设备验收第五步——实际音频后端首轮
+
+- demo显式平台注册已有Android MediaPlayer（应用Context、manageAudioFocus=true）与iOS AVPlayer（manageAudioSession=true）；核心标准注册表/纯Compose边界不变。OHOS不注册假后端。原Custom页增加手动“音频”，使用公开样例 `https://samplelib.com/mp3/sample-15s.mp3`，不自动播放、不修改系统音量。
+- iOS模拟器真实AVPlayer准备、播放进度、暂停/恢复与surface删除UI测试通过，证据 `.codebuddy/a2ui-device-ios-audio.xcresult`；仅为模拟器解码/生命周期结果，不证明真机可听输出、来电中断或AVAudioSession owner释放。
+- Android真机首轮达到实际播放与MusicActive=true；竞争系统焦点请求被授予且UI回到Play，但即时MusicActive=false断言失败。保留有界异步状态等待后重跑，又在首次触摸Play等待Pause失败，未完成中断/删除完整验收。证据 `.codebuddy/a2ui-device-android-audio{,-final}.log`。不得以焦点规则单测、UI标签或iOS成功宣称Android音频整项通过；后续需核对屏幕可触达范围、系统音频状态及焦点栈。
+- 本步提交真实可操作后端与失败记录；物理iOS unavailable、真实中断/会话释放及Android失败仍是明确未关闭项。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。

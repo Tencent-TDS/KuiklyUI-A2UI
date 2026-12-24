@@ -3,6 +3,9 @@ package com.tencent.kuikly.a2ui.demo
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Rect
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -158,6 +161,43 @@ class A2UIComposeDeviceTest {
             assertTrue(automation.rootInActiveWindow?.let { nodes(it).any { node -> "tableRowTap" in (node.contentDescription ?: node.text ?: "").toString() } } == true)
             capture("Table-row-action")
         } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
+    }
+
+    @Test
+    fun audioPlaybackFocusInterruptionAndRemoval() {
+        val activity = open("A2UIComposeCustom")
+        val manager = instrumentation.targetContext.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager
+        val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION).build())
+            .setOnAudioFocusChangeListener { }.build()
+        try {
+            touch("音频")
+            val readyDeadline = SystemClock.uptimeMillis() + 40000
+            while (SystemClock.uptimeMillis() < readyDeadline && find("Play")?.isEnabled != true) SystemClock.sleep(200)
+            assertTrue("Real audio engine must prepare", find("Play")?.isEnabled == true)
+            touch("Play")
+            await("Pause")
+            SystemClock.sleep(1200)
+            assertTrue("Real MediaPlayer must be active", manager.isMusicActive)
+            capture("Audio-playing")
+            assertTrue("Competing system focus must be granted", manager.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+            await("Play")
+            val stoppedDeadline = SystemClock.uptimeMillis() + 5000
+            while (SystemClock.uptimeMillis() < stoppedDeadline && manager.isMusicActive) SystemClock.sleep(100)
+            assertTrue("Audio must pause on actual focus loss", !manager.isMusicActive)
+            capture("Audio-focus-interrupted")
+            manager.abandonAudioFocusRequest(focus)
+            touch("Play")
+            await("Pause")
+            touch("删除")
+            SystemClock.sleep(600)
+            assertTrue("Removing surface must stop real playback", !manager.isMusicActive)
+            assertTrue(find("Pause") == null)
+            capture("Audio-removed")
+        } finally {
+            manager.abandonAudioFocusRequest(focus)
             instrumentation.runOnMainSync { activity.finish() }
         }
     }
