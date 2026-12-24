@@ -6,6 +6,7 @@ object A2UITheme {
     internal var defaults: Map<String, Any?> = emptyMap()
         private set
     private val listeners = linkedSetOf<() -> Unit>()
+    private var appliedDefaultsJson: String? = null
     var mode: String = "light"
         private set
     var revision: Long = 0
@@ -16,10 +17,12 @@ object A2UITheme {
     internal fun effectiveDefaults(): Map<String, Any?> = defaults.takeIf { it.isNotEmpty() } ?: builtIn
 
     fun setDefaultTheme(designTokensJson: String) {
+        if (designTokensJson == appliedDefaultsJson) return
         val parsed = A2UIThemeJson.parse(designTokensJson)
         validateSections(parsed, false)
         val candidate = flattenTheme(parsed)
         validateTheme(candidate, builtIn, false) { candidate[it] }
+        appliedDefaultsJson = designTokensJson
         if (candidate == effectiveDefaults()) return
         defaults = candidate
         changed()

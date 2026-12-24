@@ -145,7 +145,12 @@ test('new App assets are synchronized by the existing single source and validate
 test('host callbacks and resource decoding keep explicit scope and cancellation contracts', () => {
   const application = read(`${app}${java}A2UIDemoApplication.kt`);
   assert.match(application, /A2UIComposeDemoPlatform\.attach\(this\)/);
-  assert.match(application, /A2UIThemeResolver\(\)\.patch\(tokens\)/);
+  assert.match(application, /KuiklyRenderCoreContextScheduler\.scheduleTask[\s\S]*A2UIComposeDemoHost\.setDefaultTheme\(tokens\)/);
+  assert.match(application, /KuiklyRenderCoreContextScheduler\.scheduleTask \{ A2UIComposeDemoHost\.setColorMode\(mode\) \}/);
+  assert.doesNotMatch(application, /A2UIThemeResolver\(\)\.patch\(tokens\)/);
+  const host = read(pages + 'A2UIComposeDemoHost.kt');
+  assert.doesNotMatch(host.slice(host.indexOf('fun configure(controller:')), /setDefaultTheme|setColorMode/);
+  assert.doesNotMatch(read(pages + 'A2UIComposeReplicaSupport.kt'), /controller\.runtime\.setTheme\(tokens\)/);
   assert.match(read(pages + 'A2UIComposeDemoHost.kt'), /controller\.runtime\.customFunctionInvoker = invokeFunction/);
   const platform = read('demo/src/androidMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UIComposeDemoPlatform.kt');
   assert.match(platform, /manageAudioFocus = true/);

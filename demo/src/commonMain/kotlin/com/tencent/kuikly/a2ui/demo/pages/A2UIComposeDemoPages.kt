@@ -68,6 +68,9 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
 
     override fun willInit() {
         super.willInit()
+        A2UIComposeDemoHost.configureTheme(
+            pageData.params.optString("themeTokens", "").ifEmpty { A2UIComposeDemoHost.themeTokens },
+            pageData.params.optString("colorMode", "").ifEmpty { A2UIComposeDemoHost.colorMode })
         val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent()
         A2UIComposeDemoPlatform.registerAudio(builder)
         builder.register(A2UIComposeDemoFixtures.customCatalog, "Panel") { scope ->

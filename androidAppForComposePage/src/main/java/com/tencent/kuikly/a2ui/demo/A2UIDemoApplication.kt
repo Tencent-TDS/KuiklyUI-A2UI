@@ -1,9 +1,11 @@
 package com.tencent.kuikly.a2ui.demo
 
 import android.app.Application
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.widget.Toast
-import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
+import com.tencent.kuikly.core.render.android.scheduler.KuiklyRenderCoreContextScheduler
 import com.tencent.kuikly.a2ui.theme.A2UIThemeDefaults
 import com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoHost
 import com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoPlatform
@@ -58,8 +60,17 @@ class A2UIDemoApplication : Application() {
             val tokens = option.assetPath?.let { path ->
                 assets.open(path).bufferedReader().use { it.readText() }
             } ?: A2UIThemeDefaults.JSON
-            A2UIThemeResolver().patch(tokens)
-            A2UIComposeDemoHost.themeTokens = tokens
+            KuiklyRenderCoreContextScheduler.scheduleTask {
+                try { A2UIComposeDemoHost.setDefaultTheme(tokens) } catch (error: Exception) {
+                    Handler(Looper.getMainLooper()).post {
+                        if (selectedThemeIndex != 0) {
+                            updateThemeState(0)
+                            KuiklyRenderCoreContextScheduler.scheduleTask { A2UIComposeDemoHost.setDefaultTheme(A2UIThemeDefaults.JSON) }
+                        }
+                        showThemeError(error.message ?: "Invalid theme")
+                    }
+                }
+            }
             updateThemeState(index)
         } catch (error: Exception) {
             updateThemeState(selectedThemeIndex)
@@ -71,7 +82,7 @@ class A2UIDemoApplication : Application() {
         if (colorMode == mode) return
         try {
             require(mode == "light" || mode == "dark")
-            A2UIComposeDemoHost.colorMode = mode
+            KuiklyRenderCoreContextScheduler.scheduleTask { A2UIComposeDemoHost.setColorMode(mode) }
             updateColorModeState(mode)
         } catch (error: Exception) {
             updateColorModeState(colorMode)

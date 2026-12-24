@@ -223,8 +223,11 @@ abstract class A2UIComposeReplicaPage : ComposeContainer() {
 
     override fun willInit() {
         super.willInit()
-        val mode = pageData.params.optString("colorMode", "light")
-        try { A2UITheme.setColorMode(mode) } catch (error: Exception) { reportError(error.message ?: "Invalid colorMode") }
+        try {
+            A2UIComposeDemoHost.configureTheme(
+                pageData.params.optString("themeTokens", "").ifEmpty { A2UIComposeDemoHost.themeTokens },
+                pageData.params.optString("colorMode", "").ifEmpty { A2UIComposeDemoHost.colorMode })
+        } catch (error: Exception) { reportError(error.message ?: "Invalid theme") }
         val builder = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent()
         A2UIComposeDemoPlatform.registerAudio(builder)
         installComposeReplicaComponents(builder)
@@ -279,8 +282,6 @@ abstract class A2UIComposeReplicaPage : ComposeContainer() {
             }
         }
         configure(controller)
-        val tokens = pageData.params.optString("themeTokens", "")
-        if (tokens.isNotEmpty()) controller.runtime.setTheme(tokens)
         feed(controller, messages, finish)
         return controller
     }
