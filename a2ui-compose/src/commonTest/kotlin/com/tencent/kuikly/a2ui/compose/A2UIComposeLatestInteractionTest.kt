@@ -16,6 +16,9 @@ class A2UIComposeLatestInteractionTest {
         try {
             val old = controller.applyMessage(envelope("createSurface", listOf(column("root", listOf("text")), text())))!!.nodes.getValue("text")
             assertTrue(controller.interactionEnabled(old, true))
+            val invalidDraft = old.copy(validation = com.tencent.kuikly.a2ui.runtime.A2UISemanticValidation(false))
+            assertFalse(controller.interactionEnabled(invalidDraft, false))
+            assertTrue(controller.interactionEnabled(invalidDraft, true))
             for (properties in listOf(mapOf("disabled" to true), mapOf("enabled" to false), mapOf("touchEnable" to false), mapOf("styles" to mapOf("visibility" to false)))) {
                 val latest = controller.applyMessage(envelope("updateComponents", listOf(text(properties))))!!.nodes.getValue("text")
                 assertSame(old.handle, latest.handle)

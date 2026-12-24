@@ -119,7 +119,7 @@ class A2UIComposeController(
         val snapshot = runtime.snapshot() ?: return false
         val current = snapshot.nodes[node.handle.id] ?: return false
         if (current.handle !== node.handle) return false
-        val currentValid = if (valid == node.validation.valid) current.validation.valid else valid
+        val currentValid = valid && (!node.validation.valid || current.validation.valid)
         if (!interactionEnabled(current.properties, currentValid)) return false
         var parent = current.parentId
         val visited = mutableSetOf(current.handle.id)
