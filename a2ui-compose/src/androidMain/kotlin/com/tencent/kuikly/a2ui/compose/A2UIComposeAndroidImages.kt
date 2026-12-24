@@ -1,6 +1,9 @@
 package com.tencent.kuikly.a2ui.compose
 
+import android.graphics.BitmapFactory
 import com.tencent.kuikly.compose.ui.graphics.painter.Painter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.suspendCancellableCoroutine
 import okhttp3.*
 import java.io.ByteArrayOutputStream
@@ -14,6 +17,23 @@ fun androidImageLoader(decode: suspend (ByteArray) -> Painter, maxBytes: Int = 8
     require(maxBytes in 1..32 * 1024 * 1024)
     return A2UIComposeImageLoader { url -> decode(androidImageBytes(url, maxBytes)) }
 }
+
+fun androidImageSourceLoader(maxBytes: Int = 8 * 1024 * 1024): A2UIComposeImageSourceLoader {
+    require(maxBytes in 1..32 * 1024 * 1024)
+    return A2UIComposeImageSourceLoader { url ->
+        val bytes = androidImageBytes(url, maxBytes)
+        withContext(Dispatchers.Default) {
+            imageMime(bytes)
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+            validateImageDimensions(bounds.outWidth, bounds.outHeight)
+            val bitmap = requireNotNull(BitmapFactory.decodeByteArray(bytes, 0, bytes.size)) { "Invalid image pixels" }
+            try { encodedImageSource(bytes, bitmap.width, bitmap.height) } finally { bitmap.recycle() }
+        }
+    }
+}
+private val defaultImageLoader by lazy { androidImageSourceLoader() }
+internal actual fun platformImageSourceLoader(): A2UIComposeImageSourceLoader? = defaultImageLoader
 
 private val imageHttpClient = OkHttpClient.Builder().followRedirects(false).followSslRedirects(false)
     .connectTimeout(15, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS).callTimeout(30, TimeUnit.SECONDS).build()
