@@ -90,7 +90,7 @@
 | AudioPlayer | 默认不注册；显式 `audioComponent(factory)` 使用非 UI 引擎与纯 Compose 控制栏。Android `androidAudioComponent(context?)` 接 MediaPlayer，支持 HTTP/HTTPS/file，提供 Context 与 URI grant 可消费 content；iOS `iosAudioComponent()` 接真实 AVPlayer，支持 HTTP/HTTPS/file。引擎仅挂载效应内创建，错误终态、实际状态/seek、专属回调 Job、立即逻辑取消与主线程排队清理；未做设备播放验收，OHOS、音频焦点/AVAudioSession/后台服务仍由宿主或后续实现 |
 | Video | 当前依赖无可用纯 Compose 视频画面输出 API，保持未注册，不用 native View/旧 DSL 或占位图冒充 |
 
-Android 在 `standardComponents()` 后显式调用 `androidAudioComponent()`；commonMain 使用 `audioComponent(factory)`，每个挂载独立创建引擎。引擎回调回到所属 Composition context 后才更新状态，URL/handle 变化、离屏、delete/reset/close 都释放；旧实例迟到状态不能更新新实例。模块声明 INTERNET 权限，HTTP 明文限制仍由宿主网络安全策略控制，不自动放宽。
+Android 在 `standardComponents()` 后显式调用 `androidAudioComponent()`；可用 `androidAudioComponent(context, manageAudioFocus=true)` 显式管理焦点，loss/transient/duck 请求保守暂停、gain 不自动恢复，暂停/完成/错误/释放放弃焦点。iOS `iosAudioComponent(manageAudioSession=true)` 显式管理 Playback 会话，多个引擎主队列引用计数；中断暂停、无自动恢复，暂停/错误/释放清理租约与观察者。默认两个入口仍由宿主管理全局策略，不能与外部会话管理器混用；后台服务、entitlement、通知和 OHOS 桥接未完成。commonMain 使用 `audioComponent(factory)`，每个挂载独立创建引擎。引擎回调回到所属 Composition context 后才更新状态，URL/handle 变化、离屏、delete/reset/close 都释放；旧实例迟到状态不能更新新实例。模块声明 INTERNET 权限，HTTP 明文限制仍由宿主网络安全策略控制，不自动放宽。
 
 ## Demo 和迁移
 

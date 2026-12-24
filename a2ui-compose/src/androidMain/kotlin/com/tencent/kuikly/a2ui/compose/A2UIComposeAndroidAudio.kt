@@ -2,6 +2,9 @@ package com.tencent.kuikly.a2ui.compose
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.os.Build
 import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Handler
@@ -11,9 +14,14 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Explicit registration. Context enables content URI access; grants and network policy belong to the host. */
 fun A2UIComposeRegistry.Builder.androidAudioComponent(context: Context? = null): A2UIComposeRegistry.Builder =
-    audioComponent { AndroidAudioBackend(context?.applicationContext ?: context) }
+    androidAudioComponent(context, manageAudioFocus = false)
 
-private class AndroidAudioBackend(private val context: Context?) : A2UIComposeAudioBackend {
+fun A2UIComposeRegistry.Builder.androidAudioComponent(context: Context?, manageAudioFocus: Boolean): A2UIComposeRegistry.Builder {
+    require(!manageAudioFocus || context != null) { "Audio focus requires an application Context" }
+    return audioComponent { AndroidAudioBackend(context?.applicationContext ?: context, manageAudioFocus) }
+}
+
+private class AndroidAudioBackend(private val context: Context?, private val manageAudioFocus: Boolean) : A2UIComposeAudioBackend {
     private val handler = Handler(Looper.getMainLooper())
     private val queueOwner = Any()
     private val lock = Any()
@@ -23,6 +31,17 @@ private class AndroidAudioBackend(private val context: Context?) : A2UIComposeAu
     private var prepared = false
     private var callback: ((A2UIComposeAudioState) -> Unit)? = null
     private var state = A2UIComposeAudioState()
+    private val audioManager = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+    private var focusRequest: AudioFocusRequest? = null
+    private var focused = false
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change -> submit {
+        if (audioFocusMustPause(change) && prepared && state.error == null) {
+            if (player?.isPlaying == true) player?.pause()
+            handler.removeCallbacks(tick)
+            abandonFocus()
+            publish()
+        }
+    } }
     private val tick: Runnable = object : Runnable {
         override fun run() {
             if (released.get() || !prepared || state.error != null) return
@@ -43,7 +62,7 @@ private class AndroidAudioBackend(private val context: Context?) : A2UIComposeAu
                 if (isCurrent(current)) try { prepared = true; publish() } catch (error: Exception) { fail("Audio preparation: ${error.message}") }
             }
             media.setOnCompletionListener { current ->
-                if (isCurrent(current)) { handler.removeCallbacks(tick); emit(state.copy(playing = false, positionMillis = state.durationMillis)) }
+                if (isCurrent(current)) { handler.removeCallbacks(tick); abandonFocus(); emit(state.copy(playing = false, positionMillis = state.durationMillis)) }
             }
             media.setOnSeekCompleteListener { current ->
                 if (isCurrent(current) && prepared) try { publish() } catch (error: Exception) { fail("Audio seek: ${error.message}") }
@@ -63,9 +82,42 @@ private class AndroidAudioBackend(private val context: Context?) : A2UIComposeAu
     }
 
     private fun isCurrent(media: MediaPlayer) = !released.get() && state.error == null && player === media
-    override fun play() = submit { if (prepared && state.error == null) { player?.start(); publish(); scheduleTick() } }
+    override fun play() = submit {
+        if (prepared && state.error == null) {
+            check(acquireFocus()) { "Audio focus was denied" }
+            player?.start(); publish(); scheduleTick()
+        }
+    }
     override fun pause() = submit {
-        if (prepared && state.error == null && state.playing) { player?.pause(); handler.removeCallbacks(tick); publish() }
+        if (prepared && state.error == null) {
+            if (state.playing) player?.pause()
+            handler.removeCallbacks(tick); abandonFocus(); publish()
+        }
+    }
+    @Suppress("DEPRECATION")
+    private fun acquireFocus(): Boolean {
+        if (!manageAudioFocus || focused) return true
+        val manager = requireNotNull(audioManager) { "Android AudioManager is unavailable" }
+        val result = if (Build.VERSION.SDK_INT >= 26) {
+            val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
+                .setWillPauseWhenDucked(true).setOnAudioFocusChangeListener(focusListener, handler).build()
+            focusRequest = request
+            manager.requestAudioFocus(request)
+        } else manager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        focused = result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!focused) abandonFocus()
+        return focused
+    }
+    @Suppress("DEPRECATION")
+    private fun abandonFocus() {
+        val request = focusRequest
+        focusRequest = null
+        if (manageAudioFocus && (focused || request != null)) {
+            focused = false
+            if (Build.VERSION.SDK_INT >= 26 && request != null) audioManager?.abandonAudioFocusRequest(request)
+            else audioManager?.abandonAudioFocus(focusListener)
+        }
     }
     @Suppress("DEPRECATION")
     override fun seekTo(positionMillis: Long) = submit {
@@ -106,10 +158,12 @@ private class AndroidAudioBackend(private val context: Context?) : A2UIComposeAu
         prepared = false
         val media = player
         player = null
-        if (media != null) try {
-            media.setOnPreparedListener(null); media.setOnCompletionListener(null)
-            media.setOnSeekCompleteListener(null); media.setOnErrorListener(null)
-        } finally { media.release() }
+        try {
+            if (media != null) try {
+                media.setOnPreparedListener(null); media.setOnCompletionListener(null)
+                media.setOnSeekCompleteListener(null); media.setOnErrorListener(null)
+            } finally { media.release() }
+        } finally { abandonFocus() }
     }
 
     override fun release() {
