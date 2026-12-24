@@ -141,6 +141,10 @@ class A2UIComposeFlexTest {
         assertFalse(naturalMeasureAllowed(false, 1f, 0f, false, true))
         assertFalse(naturalMeasureAllowed(false, 0f, 1f, false, true))
         assertFalse(naturalMeasureAllowed(false, 0f, 0f, true, false))
+        assertTrue(naturalMeasureAllowed(false, 1f, 2f, false, false, resolvedMain = true))
+        assertTrue(naturalMeasureAllowed(false, 1f, 2f, true, true, resolvedMain = true))
+        assertFalse(naturalMeasureAllowed(false, 1f, 2f, true, false, resolvedMain = true))
+        assertFalse(naturalMeasureAllowed(true, 1f, 2f, false, true, resolvedMain = true))
     }
 
     @Test fun unavailableIntrinsicMustNotPretendToBeZeroNaturalContent() {

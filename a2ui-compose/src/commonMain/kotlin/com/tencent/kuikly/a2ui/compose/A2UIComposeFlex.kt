@@ -126,8 +126,9 @@ internal fun requireNaturalSize(value: Int?, horizontal: Boolean): Int {
     return value
 }
 
-internal fun naturalMeasureAllowed(absolute: Boolean, grow: Float, shrink: Float, explicitStretch: Boolean, knownCross: Boolean): Boolean =
-    !absolute && grow == 0f && shrink == 0f && (!explicitStretch || knownCross)
+internal fun naturalMeasureAllowed(absolute: Boolean, grow: Float, shrink: Float, explicitStretch: Boolean, knownCross: Boolean,
+    resolvedMain: Boolean = false): Boolean =
+    !absolute && (resolvedMain || grow == 0f && shrink == 0f) && (!explicitStretch || knownCross)
 
 internal fun absoluteNeedsNatural(fixed: Float?, start: Float?, end: Float?): Boolean =
     fixed == null && (start == null || end == null)
@@ -186,7 +187,8 @@ internal fun ComposeFlex(
                 val stretch = child.styles["alignSelf"] == "stretch" || scope.properties["align"] == "stretch"
                 val knownCross = child.cross.fixed != null || (boundedCross && (!horizontal || crossMin == crossBound))
                 val grow = flexGrowth(child.grow, child.main.fixed, scope.properties["justify"] == "stretch")
-                if (!naturalMeasureAllowed(child.absolute, grow, number(child.styles["flexShrink"]) ?: 0f, stretch, knownCross)) throw error
+                if (!naturalMeasureAllowed(child.absolute, grow, number(child.styles["flexShrink"]) ?: 0f, stretch, knownCross,
+                        resolvedMain = resolvedMain != null)) throw error
                 val fixedMain = resolvedMain ?: (number(child.styles["flexBasis"]) ?: child.main.fixed)?.let { (px(it) + child.mainMargin).roundToInt() }
                 val fixedCross = child.cross.fixed?.let { (px(it) + child.crossMargin).roundToInt() }
                     ?: if (stretch && knownCross) crossBound else null
