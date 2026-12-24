@@ -15,22 +15,23 @@ class A2UIComposeAudioTest {
 
     @Test fun sessionDropsLateStatesAndReleasesExactlyOnce() {
         val backend = Fake()
-        val session = A2UIComposeAudioSession(backend)
         val states = mutableListOf<A2UIComposeAudioState>()
-        session.deliver(A2UIComposeAudioState(prepared = true), states::add)
+        val session = A2UIComposeAudioSession(states::add)
+        session.begin({ backend }, "https://example.com/a") { it() }
+        session.deliver(A2UIComposeAudioState(prepared = true))
         session.close(); session.close()
-        session.deliver(A2UIComposeAudioState(playing = true), states::add)
+        session.deliver(A2UIComposeAudioState(playing = true))
         assertEquals(1, backend.releases)
         assertEquals(1, states.size)
     }
 
     @Test fun releasedSessionCannotDeliverIntoNewMount() {
-        val old = A2UIComposeAudioSession(Fake())
-        val next = A2UIComposeAudioSession(Fake())
-        old.close()
         var state = A2UIComposeAudioState()
-        next.deliver(A2UIComposeAudioState(prepared = true)) { state = it }
-        old.deliver(A2UIComposeAudioState(error = "late")) { state = it }
+        val old = A2UIComposeAudioSession { state = it }
+        val next = A2UIComposeAudioSession { state = it }
+        old.close()
+        next.deliver(A2UIComposeAudioState(prepared = true))
+        old.deliver(A2UIComposeAudioState(error = "late"))
         assertTrue(state.prepared)
         assertNull(state.error)
         next.close()
