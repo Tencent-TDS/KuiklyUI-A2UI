@@ -89,6 +89,22 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
                         Button(onClick = { controllers.first().runtime.clearTheme() }) { Text("清主题") }
                     }
                 }
+                if (route == "A2UIComposeList") {
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Button(onClick = { mutateList("append") }) { Text("追加") }
+                            Button(onClick = { mutateList("reverse") }) { Text("重排") }
+                            Button(onClick = { mutateList("replace") }) { Text("替换") }
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Button(onClick = { mutateList("long") }) { Text("长文") }
+                            Button(onClick = { listDirection(true) }) { Text("横向") }
+                            Button(onClick = { listDirection(false) }) { Text("纵向") }
+                        }
+                    }
+                }
                 if (route == "A2UIComposeProtocol") item {
                     Row {
                         Button(onClick = { controllers.first().applyMessage(A2UIComposeDemoFixtures.envelope("updateDataModel", mapOf("surfaceId" to "wrong", "value" to 7))) }) { Text("非法消息") }
@@ -129,6 +145,30 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         }
         val snapshot = controllers.first().runtime.snapshot()
         log("step=$step revision=${snapshot?.revision} changed=${snapshot?.changedNodeIds} nodes=${snapshot?.nodes?.size}")
+    }
+
+    private fun mutateList(operation: String) {
+        val controller = controllers.first()
+        val items = (controller.runtime.snapshot()?.dataModel?.get("items") as? List<*>)?.mapNotNull { it as? Map<*, *> } ?: return
+        val next = when (operation) {
+            "append" -> items + mapOf("name" to "追加行 ${items.size}")
+            "reverse" -> items.reversed()
+            "replace" -> (0..19).map { mapOf("name" to "替换行 $it") }
+            "long" -> items.mapIndexed { index, item -> if (index == 0) mapOf("name" to (1..6).joinToString("\n") { "动态高度第 $it 行" }) else item }
+            else -> return
+        }
+        controller.runtime.updateDataModelValue("/items", next)
+        log("list=$operation count=${next.size}")
+    }
+
+    private fun listDirection(horizontal: Boolean) {
+        val controller = controllers.first()
+        controller.applyMessage(A2UIComposeDemoFixtures.envelope("updateComponents", mapOf("surfaceId" to "compose-demo", "components" to listOf(
+            mapOf("id" to "root", "component" to "List", "direction" to if (horizontal) "horizontal" else "vertical",
+                "children" to mapOf("componentId" to "row", "path" to "/items")),
+            mapOf("id" to "row", "component" to "Card", "child" to "name", "styles" to if (horizontal) mapOf("width" to 200) else emptyMap<String, Any?>())
+        ))))
+        log("list-axis=${if (horizontal) "horizontal" else "vertical"}")
     }
 
     private fun autoplay() {

@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Rect
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -52,6 +54,63 @@ class A2UIComposeDeviceTest {
         val directory = File(instrumentation.targetContext.getExternalFilesDir(null), "compose-device").apply { mkdirs() }
         File(directory, "$name.png").outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
+    }
+
+    private fun touch(label: String) {
+        val bounds = Rect()
+        await(label).getBoundsInScreen(bounds)
+        val time = SystemClock.uptimeMillis()
+        for (action in listOf(MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP)) {
+            val event = MotionEvent.obtain(time, SystemClock.uptimeMillis(), action, bounds.exactCenterX(), bounds.exactCenterY(), 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            instrumentation.sendPointerSync(event)
+            event.recycle()
+        }
+        SystemClock.sleep(400)
+    }
+
+    @Test
+    fun touchRoutesMountUpdateAndReopen() {
+        for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
+            val activity = open(page)
+            try {
+                capture("$page-touch-mounted")
+                touch("单步")
+                touch("重建")
+                assertTrue(find("单步") != null)
+                capture("$page-touch-recreated")
+            } finally {
+                instrumentation.runOnMainSync { activity.finish() }
+                instrumentation.waitForIdleSync()
+            }
+        }
+    }
+
+    @Test
+    fun templateMutationsChangeActualTextAndHeight() {
+        val activity = open("A2UIComposeList")
+        try {
+            await("模板行 0")
+            touch("追加")
+            touch("重排")
+            val shortBounds = Rect()
+            await("追加行 8").getBoundsInScreen(shortBounds)
+            touch("长文")
+            val longBounds = Rect()
+            await((1..6).joinToString("\n") { "动态高度第 $it 行" }).getBoundsInScreen(longBounds)
+            assertTrue("Text must grow on the actual device: $shortBounds -> $longBounds", longBounds.height() > shortBounds.height() * 2)
+            capture("List-dynamic-height")
+            touch("替换")
+            await("替换行 0")
+            touch("横向")
+            await("替换行 0")
+            capture("List-horizontal")
+            touch("纵向")
+            touch("重建")
+            await("模板行 0")
+        } finally {
+            instrumentation.runOnMainSync { activity.finish() }
+        }
     }
 
     @Test

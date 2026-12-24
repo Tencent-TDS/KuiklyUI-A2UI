@@ -462,6 +462,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增 Android instrumentation 与 iOS UI test target，实际执行首轮，不以 Kotlin 单测代替屏幕交互。Android `ACTION_CLICK` 返回 false（触摸单步有效），首轮测试失败；iOS Components 实际挂载/更新/重建成功，随后 Cards 因 `ComposeFlex` 无法推导非 intrinsic 子树自然宽度而崩溃，整组失败。原始失败保留于 `.codebuddy/a2ui-device-android-smoke.log`、`.codebuddy/a2ui-device-ios-smoke.xcresult`，后续需逐项定位，不能把八路由或阶段验收标记通过。
 - iOS 物理设备当前 unavailable；模拟器结果不代表真机媒体/中断/内存验收。本步只关闭环境与首轮运行准备，模板/布局/输入/主题/Chart/Table/媒体/图片完整矩阵仍未关闭。
 
+### 2026-12-24：设备验收第二步——模板与自然高度定向修复
+
+- 修复实际 iOS Cards 崩溃：无主轴权重的普通 Column 不再套不必要的 `BoxWithConstraints`，使用可 intrinsic 的 Compose Column；保留 weight 分支、flex/absolute 限制及单挂载契约，不吞测量异常或伪造零尺寸。原 20 类语料未改。iOS 八路由实际 UI 挂载/触摸更新/重建全部通过，证据 `.codebuddy/a2ui-device-ios-routes.xcresult`。
+- 现有 List 页面新增追加/重排/替换/长文与横纵轴切换；消息走正式 runtime，不复制原始语料。Android 真机及 iOS 模拟器均验证追加后重排的可见文本、替换20行、六行文本实际高度大于短文两倍、轴切换和重建；iOS 实际执行横向拖动并保存截图。证据 `.codebuddy/a2ui-device-android-list.log`、`.codebuddy/a2ui-device-ios-list-final.xcresult`。
+- Android 八路由独立真实触摸 smoke 通过；原 `ACTION_CLICK` 严格用例仍失败并保留，整组2项1失败，不用触摸成功替代无障碍验收。证据 `.codebuddy/a2ui-device-android-routes.log`。Compose与demo纯回归及APK编译通过，仅作为辅助证据。
+- 本步为首轮定向验收，尚未关闭完整离屏恢复、嵌套滚动物理、逐卡动态高度、Tabs/Modal/日期焦点、输入/字体、七Chart/Table与媒体/图片矩阵；iOS仍为模拟器，不能宣称物理设备验收完成。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。

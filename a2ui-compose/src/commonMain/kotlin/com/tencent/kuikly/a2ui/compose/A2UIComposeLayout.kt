@@ -92,6 +92,24 @@ internal fun ComposeLinear(scope: A2UIComposeComponentScope, horizontal: Boolean
     }
     val props = scope.properties
     val gap = (number(props["gap"]) ?: scope.theme.shape(if (horizontal) "row_gap" else "column_gap")).coerceAtLeast(0f).dp
+    if (!horizontal && scope.node.children.indices.none { layoutWeight(scope.childProperties(it), true) > 0f }) {
+        Column(modifier = scope.modifier, verticalArrangement = when (props["justify"]) {
+            "center" -> Arrangement.Center; "end" -> Arrangement.Bottom; "spaceBetween" -> Arrangement.SpaceBetween
+            "spaceAround" -> Arrangement.SpaceAround; "spaceEvenly" -> Arrangement.SpaceEvenly; else -> Arrangement.spacedBy(gap)
+        }, horizontalAlignment = when (props["align"]) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
+            scope.node.children.indices.forEach { index ->
+                val child = scope.childProperties(index)
+                val modifier = when (childAlignment(child, props["align"])) {
+                    "center" -> Modifier.align(Alignment.CenterHorizontally)
+                    "end" -> Modifier.align(Alignment.End)
+                    "stretch" -> if (canStretch(child, "Width")) Modifier.fillMaxWidth() else Modifier
+                    else -> Modifier.align(Alignment.Start)
+                }
+                scope.ChildAt(index, modifier)
+            }
+        }
+        return
+    }
     BoxWithConstraints(scope.modifier, propagateMinConstraints = true) {
         val bounds = constraints
         if (horizontal) Row(horizontalArrangement = when (props["justify"]) {
