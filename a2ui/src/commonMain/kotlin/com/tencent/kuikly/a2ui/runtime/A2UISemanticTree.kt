@@ -17,11 +17,7 @@ internal class A2UISemanticTree(
     private val read: (String) -> Any?,
     private val paths: (Map<String, Any?>) -> Set<String>,
 ) {
-    private fun complete(id: String, seen: MutableSet<String> = mutableSetOf()): Boolean {
-        if (!seen.add(id)) return true
-        val definition = graph.definitions[id] ?: return false
-        return componentChildReferences(definition).all { complete(it, seen) }
-    }
+    private fun complete(id: String): Boolean = A2UITemplateSemantics.isComplete(id, graph.definitions)
 
     fun build(): Map<String, A2UISemanticInstance> {
         val instances = linkedMapOf<String, A2UISemanticInstance>()

@@ -221,32 +221,20 @@ internal class A2UIEvaluationWorker(
     /**
      * Extract all data path references from a function call (recursively).
      */
-    internal fun extractDataPaths(obj: Any?): Set<String> {
-        val paths = mutableSetOf<String>()
-        when (obj) {
-            is String -> {
-                // Extract all ${...} interpolation references from strings, handling nesting
-                extractPathsFromTemplate(obj, paths)
+    internal fun dependencies(obj: Any?) = com.tencent.kuikly.a2ui.runtime.A2UIExpressionDependencies.scan(
+        obj, ::extractPathsFromTemplate, ::readPathKey, ::readCallKey,
+        typedInput = { value ->
+            when (value) {
+                is A2UIValue.PathBinding -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(mapOf("@path" to value.path))
+                is A2UIValue.IconPathBinding -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(mapOf("@path" to value.binding.path))
+                is A2UIValue.FunctionCall -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(value.definition, call = true)
+                is A2UIValue.Literal -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(null, literal = true)
+                else -> null
             }
-            is Map<*, *> -> {
-                // Check for an @path DataBinding reference.
-                val path = readPathKey(obj)
-                if (path != null) {
-                    paths.add(path)
-                }
-                // Recurse into all values
-                for ((_, v) in obj) {
-                    paths.addAll(extractDataPaths(v))
-                }
-            }
-            is List<*> -> {
-                for (item in obj) {
-                    paths.addAll(extractDataPaths(item))
-                }
-            }
-        }
-        return paths
-    }
+        },
+    )
+
+    internal fun extractDataPaths(obj: Any?): Set<String> = dependencies(obj).paths
 
     /**
      * Extract all data path references from a template string with nested ${...} support.
@@ -1444,7 +1432,17 @@ internal class A2UIValueEngine(
         return resolved
     }
 
-    fun paths(expression: Any?): Set<String> = A2UIEvaluationWorker(
+    fun dependencies(expression: Any?) = A2UIEvaluationWorker(
         A2UIEvaluationContext(emptyMap()), decoder, null, this,
-    ).extractDataPaths(expression)
+    ).dependencies(expression)
+
+    fun paths(expression: Any?): Set<String> = dependencies(expression).paths
+
+    fun scoped(expression: Any?, scope: String): Any? = com.tencent.kuikly.a2ui.runtime.A2UIExpressionDependencies.scoped(expression, scope) { value ->
+        when (value) {
+            is A2UIValue.PathBinding -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(mapOf("@path" to value.path))
+            is A2UIValue.FunctionCall -> com.tencent.kuikly.a2ui.runtime.A2UIExpressionInput(value.definition)
+            else -> null
+        }
+    }
 }

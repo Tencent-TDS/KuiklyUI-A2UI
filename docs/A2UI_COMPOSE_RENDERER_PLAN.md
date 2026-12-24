@@ -360,6 +360,14 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 最终使用 Gradle `--continue` 执行全量及独立任务：SDK 562 项、561通过，仅 golden 失败；Compose 21 项、demo 8 项和三个 Android 宿主 APK 均通过。整体退出码仍失败，没有过滤隐藏 golden。日志 `.codebuddy/a2ui-followup-final-regression.log`。项目架构守卫 14 项通过，IDE 本批检查无诊断。
 - 仍未完成：旧 Adapter 完整共享 runtime 委托、其余 golden 非主题/主题差异及2新基线审阅、外部守卫语义同步、Markdown/任意字体/完整组件与UI状态矩阵、锁屏设备的交互/性能、iOS宿主/Release与OHOS/internal真实矩阵、正式远程发布/灰度和业务逐页迁移。未 remote publish/push，不能标记完整阶段验收结束。
 
+### 2026-12-24：第六批旧 Adapter 渐进收敛
+
+- 旧 Projection / ValueEngine / SemanticProperties 委托唯一中立依赖扫描，包含 Map/List/typed path/function、嵌套插值和 literal 排除。typed View 值只在 Adapter 边界映射，不新增 runtime 对旧 View 类型依赖；旧基础组件根订阅、精确路径、function/pending draft 策略保持。
+- 嵌套 inline 模板完整性归 `A2UITemplateSemantics.isComplete`，旧模板物化与语义树薄委托，覆盖缺定义/缺类型/环/共享 DAG。旧 tag、复合控件展开、延迟挂载不迁入新 renderer。
+- 旧 validation 与语义函数参数共用作用域转换，保留旧首错/默认消息与 semantic 多错误/diagnostics 适配；新增当前模型相对绑定与旧 typed 保真回归。
+- 新纯语义 6 项，连同旧模板/RPC/writer/runtime 指定集合 101 项通过；Compose 21 项、demo 8 项通过，iOS simulator arm64共享模块编译通过。边界守卫 15 项通过。日志 `.codebuddy/a2ui-convergence-semantics.log`、`.codebuddy/a2ui-convergence-boundaries.log`。
+- 全量 568 项，567通过，仍唯一 golden（2缺基线/249漂移）；未改基线，日志 `.codebuddy/a2ui-convergence-full.log`。本批是共享算法委托增量，未将旧 Adapter 整体替换为 semantic runtime：旧命令顺序/错误策略、模型事务、validation结果策略、RPC超时推进及物化状态仍需后续收敛。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

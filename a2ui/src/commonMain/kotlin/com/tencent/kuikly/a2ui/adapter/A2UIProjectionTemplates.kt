@@ -61,23 +61,8 @@ internal fun A2UIComponentProjection.expandChildListBindings(surfaceId: String):
         return expandChildListBindings(surfaceId, onlyParents = null)
     }
 
-internal fun A2UIComponentProjection.hasCompleteTemplate(templateId: String): Boolean {
-    val visiting = mutableSetOf<String>()
-    val complete = mutableSetOf<String>()
-    fun visit(id: String): Boolean {
-        if (id in complete) return true
-        if (!visiting.add(id)) return false
-        val definition = idToOriginalDef[id] ?: return false
-        if (definition["component"] !is String) return false
-        val children = getChildrenIds(definition).toMutableList()
-        getInlineChildListBinding(definition)?.second?.let(children::add)
-        if (!children.all(::visit)) return false
-        visiting.remove(id)
-        complete.add(id)
-        return true
-    }
-    return visit(templateId)
-}
+internal fun A2UIComponentProjection.hasCompleteTemplate(templateId: String): Boolean =
+    A2UITemplateSemantics.isComplete(templateId, idToOriginalDef)
 
 internal fun A2UIComponentProjection.reconcileChildLists(surfaceId: String, output: List<A2UIMessage>): List<A2UIMessage> {
     val pendingTags = output.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.mapTo(mutableSetOf()) { it.tag }

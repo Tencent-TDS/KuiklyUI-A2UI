@@ -39,6 +39,23 @@ internal object A2UITemplateSemantics {
         return path to templateId
     }
 
+    fun isComplete(templateId: String, definitions: Map<String, Map<String, Any?>>): Boolean {
+        val visiting = mutableSetOf<String>()
+        val complete = mutableSetOf<String>()
+        fun visit(id: String): Boolean {
+            if (id in complete) return true
+            if (!visiting.add(id)) return false
+            val definition = definitions[id] ?: return false
+            if (definition["component"] !is String) return false
+            val children = componentChildReferences(definition) + listOfNotNull(inlineBinding(definition)?.second)
+            if (!children.all(::visit)) return false
+            visiting.remove(id)
+            complete.add(id)
+            return true
+        }
+        return visit(templateId)
+    }
+
     fun inputs(
         templateId: String,
         sourceDefinitions: Map<String, Map<String, Any?>>,

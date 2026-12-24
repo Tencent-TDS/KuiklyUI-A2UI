@@ -112,7 +112,8 @@ internal class A2UIComponentProjection(
     }
 
     private fun registerValueDependencies(value: Any?, componentId: String, scopePath: String) {
-        val absolutePaths = extractDataPaths(value).mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
+        val dependencies = values.dependencies(value)
+        val absolutePaths = dependencies.paths.mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
         val definition = idToOriginalDef[componentId]
         val componentType = idToTag[componentId]?.let { tagToComponentName[it] } ?: definition?.get("component") as? String
         val catalogId = if (componentType != null) catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion) else null
@@ -123,13 +124,7 @@ internal class A2UIComponentProjection(
             if (path == "/") path else "/${path.removePrefix("/").substringBefore('/')}"
         }
         val paths = if (ordinaryBasic) rootPaths else absolutePaths
-        fun containsCall(expression: Any?): Boolean = when (expression) {
-            is A2UIValue.FunctionCall -> true
-            is Map<*, *> -> readCallKey(expression) != null || expression.values.any(::containsCall)
-            is List<*> -> expression.any(::containsCall)
-            else -> false
-        }
-        val functions = if (containsCall(value)) absolutePaths + paths + "__a2uiFunction__" else emptySet()
+        val functions = if (dependencies.containsCall) absolutePaths + paths + "__a2uiFunction__" else emptySet()
         val draft = pendingProperties
         if (draft == null) {
             paths.forEach { reactive.registerPath(componentId, it) }
@@ -167,15 +162,7 @@ internal class A2UIComponentProjection(
     internal fun readMixinKey(map: Map<*, *>, key: String) = decoder.readMixinKey(map, key)
     internal fun bindingSkipKeys(extra: Set<String> = emptySet()) = decoder.bindingSkipKeys(extra)
     internal fun unescapeAtKeysDeep(value: Any?) = decoder.unescapeAtKeysDeep(value)
-    internal fun extractDataPaths(value: Any?): Set<String> = when (value) {
-        is A2UIValue.PathBinding -> setOf(value.path)
-        is A2UIValue.IconPathBinding -> setOf(value.binding.path)
-        is A2UIValue.FunctionCall -> extractDataPaths(value.definition)
-        is A2UIValue.Literal -> emptySet()
-        is Map<*, *> -> values.paths(value) + value.values.flatMap(::extractDataPaths)
-        is List<*> -> value.flatMap(::extractDataPaths).toSet()
-        else -> values.paths(value)
-    }
+    internal fun extractDataPaths(value: Any?): Set<String> = values.paths(value)
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
         val explicit = readMixinKey(map, "catalogId")
         return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
@@ -223,18 +210,9 @@ internal class A2UIComponentProjection(
         val item = scopePath?.let { model.read(it) as? Map<String, Any?> } ?: evaluationItem
         val index = scopePath?.substringAfterLast('/')?.toIntOrNull() ?: currentTemplateIndex
         val evaluationContext = context(item).copy(index = index)
-        fun absoluteCondition(expression: Any?): Any? = when (expression) {
-            is Map<*, *> -> expression.mapValues { (key, value) ->
-                if (key == "@path" && value is String) A2UIDataPath.resolveScopedPath(value, scopePath ?: evaluationScopePath)
-                else absoluteCondition(value)
-            }
-            is List<*> -> expression.map(::absoluteCondition)
-            is A2UIValue.PathBinding -> mapOf("@path" to A2UIDataPath.resolveScopedPath(expression.path, scopePath ?: evaluationScopePath))
-            is A2UIValue.FunctionCall -> absoluteCondition(expression.definition)
-            else -> expression
-        }
         for (rule in rules) {
-            val result = values.checkResult(absoluteCondition(rule["condition"]), evaluationContext,
+            val condition = values.scoped(rule["condition"], scopePath ?: evaluationScopePath)
+            val result = values.checkResult(condition, evaluationContext,
                 rule["message"] as? String ?: "Invalid value")
             if (!result.isValid) return result
         }

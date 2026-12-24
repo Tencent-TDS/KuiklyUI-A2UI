@@ -94,6 +94,20 @@ test('模板身份/Pointer 使用共享规则，能力门面不直接查询 DSL/
   assert.match(projection, /catalogs\.hasComponentImplementation\(catalogId, componentType\)/);
 });
 
+test('旧Adapter与语义后端共用依赖扫描和模板完整性', () => {
+  const root = 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/';
+  const projection = code(`${root}adapter/A2UIComponentProjection.kt`);
+  const properties = code(`${root}runtime/A2UISemanticProperties.kt`);
+  assert.match(projection, /values\.dependencies\(value\)/);
+  assert.match(projection, /extractDataPaths\(value: Any\?\): Set<String> = values\.paths\(value\)/);
+  assert.match(properties, /paths\(value: Any\?\): Set<String> = values\.paths\(value\)/);
+  assert.match(code(`${root}adapter/A2UIValueEngine.kt`), /A2UIExpressionDependencies\.scan\(/);
+  assert.doesNotMatch(projection, /fun (?:containsCall|absoluteCondition)\(/);
+  for (const file of ['adapter/A2UIProjectionTemplates.kt', 'runtime/A2UISemanticTree.kt']) {
+    assert.match(code(root + file), /A2UITemplateSemantics\.isComplete\(/);
+  }
+});
+
 test('语义运行时真实组装共享能力，旧动作和 writer 委托同一算法', () => {
   const runtime = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticRuntime.kt');
   for (const component of ['A2UISurfaceModel', 'A2UIProtocolDecoder', 'A2UIValueEngine', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UISemanticTree', 'A2UIPropertyWriterBindings']) {
