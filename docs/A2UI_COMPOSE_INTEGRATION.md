@@ -92,7 +92,8 @@ Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以�
 - 本地发布优先 `publishToMavenLocal`。可使用 `-Dmaven.repo.local=<workspace>/.codebuddy/maven` 避免改动系统 Maven 仓库。发布脚本接受 `a2ui-compose`，`all` 包含三个 Maven 模块；只发布部分平台可选择 `publishAndroidPublicationToMavenLocal` / `publishIosSimulatorArm64PublicationToMavenLocal` 和根 publication。
 - Android 消费者启用 `android.useAndroidX=true` 和匹配 Kotlin 的 Compose compiler plugin。只需使用 Kuikly Compose UI，不必添加 Android Compose UI/Material renderer。
 - 统一渠道 `exclusiveContent` 不允许所选 A2UI group 从其它仓库兜底。工作区 artifact 验证应在独立消费工程中将该 group 显式限定到临时 Maven 路径，其它 Kuikly/Chart group 仍限定到渠道仓库；不要在生产脚本添加本地兜底。
-- 本轮已验证 open/2.1.21 的根、Android、iOS simulator arm64 本地产物，并从独立 Android 工程实际编译 `A2UIComposeSurface`/controller/registry 公共 API。internal/OHOS 实际产物及 iOS 最终 framework 链接仍需匹配工具链与渠道环境。
+- 已验证 open/2.1.21 的根、Android、iOS simulator arm64 本地产物和对应 POM/`.module` 实际坐标、API 依赖、平台链接、引用文件大小/散列；上传前执行 `publish/verify_compose_artifacts.py`，用法见 `publish/README.md`。该门禁只检查指定产物，不替代未构建的平台验证或远程上传。
+- 独立 Android artifact 公共 API 消费已通过；既有 `demo` 的 iOS simulator arm64 `linkPodDebugFramework` 链接已通过，仍保持单一 `A2UIDemo` framework。iOS 宿主 App/真机/Release framework、internal/OHOS 实际产物仍需匹配环境和独立验收。
 - 远程发布必须配置正确 channel、凭据和签名策略；缺凭据明确失败。发布不等于 Git push，本次自动 commit 不授权 remote publish。
 - iOS 使用现有单一宿主 Kotlin framework，不额外链接重复的 A2UI Kotlin framework。平台 native ABI 不因新模块改名。
 

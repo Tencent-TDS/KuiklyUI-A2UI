@@ -137,7 +137,7 @@ object Version {
 
 fun MavenPom.configureMavenCentralMetadata() {
     name.set("KuiklyUI-A2UI")
-    description.set("`KuiklyUI-A2UI` is the standalone A2UI protocol (v0.9) implementation for Kuikly — a rendering engine that lets a server-side LLM stream JSON messages and drive real native UI on Android / iOS / HarmonyOS via Kuikly Core.")
+    description.set("`KuiklyUI-A2UI` is the standalone A2UI protocol (v1.0) implementation for Kuikly — a rendering engine that lets a server-side LLM stream JSON messages and drive real native UI on Android / iOS / HarmonyOS via Kuikly Core.")
     url.set("https://github.com/Tencent-TDS/KuiklyUI-A2UI")
 
     licenses {

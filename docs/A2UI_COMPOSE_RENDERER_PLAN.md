@@ -351,6 +351,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 实际 UI hierarchy 显示 SystemUI keyguard，设备仍锁屏，未操作解锁/PIN，也未继续采集其它界面。锁屏截图/层级及设备临时文件已清理。
 - 三入口进入/返回/再次进入、主题/输入/滚动/销毁、截图和 gfxinfo/meminfo 同设备对比未完成；需要用户手动解锁测试设备后执行。无 Android AVD、无 booted iOS simulator，iOS 真机/framework/性能仍未验收。
 
+### 2026-12-24：第五批发布内容门禁与平台矩阵增量
+
+- 新增 `publish/verify_compose_artifacts.py`，实际检查指定 publication 的 POM / Gradle metadata：精确 group/module/version、两渠道防串、必需共享 A2UI/Kuikly Compose API、依赖管理/约束、根/平台重定向、Android/native目标、文件存在/大小/声明散列。禁止缺版本、自依赖冒充 API、DSL renderer/demo 反向依赖。不是 stub 参数检查；CI 应上传前必经执行，尚未改外部流水线或执行远程上传。
+- 合成双渠道及错误POM/metadata/链接/文件负例 9 项，连同原发布契约共 27 项通过，日志 `.codebuddy/a2ui-followup-publish-tests.log`。buildSrc 全部 48 项通过（含渠道测试）。POM 中过时 v0.9 描述已修正 v1.0。
+- 最新 open/2.1.21 根/Android/iOS simulator arm64 publication 已重新发布到工作区 `.codebuddy/maven-phase456`，内容门禁实际检查 3 个全部通过（含大小/散列）。日志 `.codebuddy/a2ui-followup-local-publish.log`、`.codebuddy/a2ui-followup-artifact-gate.log`。其它渠道/平台未生成不宣称已验证。
+- 既有唯一 `demo` 的 iOS simulator arm64 `linkPodDebugFramework` 实际链接通过，无重复 Kotlin framework，日志 `.codebuddy/a2ui-followup-ios-framework.log`。这关闭该 Debug simulator framework 链接缺口，不关闭 iOS 宿主 App/真机/Release ABI 验收。
+- 最终使用 Gradle `--continue` 执行全量及独立任务：SDK 562 项、561通过，仅 golden 失败；Compose 21 项、demo 8 项和三个 Android 宿主 APK 均通过。整体退出码仍失败，没有过滤隐藏 golden。日志 `.codebuddy/a2ui-followup-final-regression.log`。项目架构守卫 14 项通过，IDE 本批检查无诊断。
+- 仍未完成：旧 Adapter 完整共享 runtime 委托、其余 golden 非主题/主题差异及2新基线审阅、外部守卫语义同步、Markdown/任意字体/完整组件与UI状态矩阵、锁屏设备的交互/性能、iOS宿主/Release与OHOS/internal真实矩阵、正式远程发布/灰度和业务逐页迁移。未 remote publish/push，不能标记完整阶段验收结束。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

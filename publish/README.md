@@ -85,6 +85,14 @@ KUIKLY_KOTLIN_VERSION=2.0.21-mini-009 bash publish/2.0_ohos_internal_publish.sh 
 
 配套的兼容性替换由 `publish/compatible/2.0_ohos.yaml` 定义（Gradle Wrapper 从 7.6.3 切到 8.0），执行前后由脚本自动 `replace` / `restore`。
 
+## Compose 本地产物内容门禁
+
+脚本契约测试不代表产物正确。指定 publication 发布到工作区独立 Maven 仓库后，运行 `python3 publish/verify_compose_artifacts.py --repository .codebuddy/maven-phase456 --channel open --version 1.0.0-2.1.21 --kuikly-version 2.30.0-2.1.21 --modules a2ui-compose a2ui-compose-android a2ui-compose-iossimulatorarm64`。版本参数必须与本次 `A2uiVersion` / `KuiklyDep` 一致；渠道、版本和平台选择不得沿用其它构建的值。
+
+校验实际 POM、Gradle `.module`、API 依赖、根/平台链接和引用文件；任何缺失、错误渠道/版本都返回非零。CI 应把该命令作为上传前必经步骤。此命令只验证指定的已有 publication，不验证未生成的平台，不上传、不改仓库；远程发布与灰度仍须单独授权及验证。生产 `exclusiveContent` 不添加临时 Maven 兜底。
+
+`python3 -m unittest discover -s publish/tests` 同时执行脚本契约和门禁负例回归；双渠道合成测试不等同 internal/OHOS 工具链实际产物验证。
+
 ## iOS 端发版用法（手工）
 
 本仓库不提供 iOS Pod 发版脚本（与 Kuikly 工程保持一致）。两个 iOS pod（`a2ui`、`OpenKuiklyA2UIIOSRender`）的发布流程如下：
