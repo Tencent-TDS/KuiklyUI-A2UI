@@ -35,6 +35,7 @@ internal fun ComposeImage(scope: A2UIComposeComponentScope, url: String?, descri
         val composition = rememberCoroutineScope()
         scope.MountEffect(key, loader, cancel = {
             delivery.cancel(); jobs[0]?.cancel(); jobs[0] = null
+            scope.reportRenderDiagnostic("image-load:$url", null)
         }) {
             val job = SupervisorJob(composition.coroutineContext[Job])
             jobs[0] = job
@@ -44,9 +45,9 @@ internal fun ComposeImage(scope: A2UIComposeComponentScope, url: String?, descri
                     val result = loader.load(url)
                     ensureActive()
                     delivery.deliver(result)
-                    scope.reportRenderDiagnostic("image-load", null)
+                    scope.reportRenderDiagnostic("image-load:$url", null)
                 } catch (cancelled: CancellationException) { throw cancelled }
-                catch (error: Exception) { scope.reportRenderDiagnostic("image-load", "Compose image load failed: ${error.message}") }
+                catch (error: Exception) { scope.reportRenderDiagnostic("image-load:$url", "Compose image load failed: ${error.message}") }
             }
         }
         val loaded = painter
