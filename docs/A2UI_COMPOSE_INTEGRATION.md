@@ -37,6 +37,9 @@
 - `reset()` 删除当前 surface 并重置流；旧 handle/writer 失效。`close()` 终止 controller，不可继续输入。
 - 每个 controller 拥有独立 runtime，wire surfaceId 相同不代表共用一个可变实例。传输层必须先路由到正确 controller。
 - 实例重建以 generation 拒绝迟到 RPC/表达式回调。异步完成仍要经 `dispatch` 回宿主。
+- 自定义一次性任务使用稳定 `A2UIComposeResourceKey` 与 `scope.ResourceEffect(key, inputs, cancel, start)`。start/cancel在宿主context执行；任务回调通过 `lease.complete { ... }` 提交，框架经宿主dispatch检查实例和请求identity，同请求只接受一次。任务完成即结束租约，不适合持续订阅（订阅仍用DisposableEffect负责全程释放）。
+- ResourceEffect离屏、inputs改变、handle换代、delete/reset/close会调用取消；后端必须实现真实cancel，SDK不代建网络。close先封闭controller，取消失败交给 `onResourceError` 且不中断其它清理；错误报告器本身失败也不打断销毁。start抛异常会取消并继续抛出。
+- 标准Image按handle/source隔离挂载，不把painter/宿主存入保留状态。发布版KuiklyPainter/AsyncImagePainter没有可用显式fetch取消句柄、onForgotten部分仍为TODO；本SDK不能承诺网络请求已取消，也不将其接入伪cancel租约。底层请求释放/迟到绘制需升级后端能力及真机验证。
 
 ## 自定义组件与标准替换
 

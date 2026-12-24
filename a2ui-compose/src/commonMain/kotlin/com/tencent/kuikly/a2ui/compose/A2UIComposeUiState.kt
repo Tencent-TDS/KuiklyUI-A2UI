@@ -47,6 +47,15 @@ internal data class A2UIComposeScrollPosition(val index: Int = 0, val offset: In
     }
 }
 
+@Composable
+internal fun A2UIComposeComponentScope.retainedEditor(key: A2UIComposeStateKey<com.tencent.kuikly.compose.ui.text.input.TextFieldValue>, inputs: Any? = Unit, initial: String): MutableState<com.tencent.kuikly.compose.ui.text.input.TextFieldValue> {
+    val editor = retainedState(key, inputs) { com.tencent.kuikly.compose.ui.text.input.TextFieldValue(initial) }
+    DisposableEffect(node.handle, key, editor) {
+        onDispose { editor.value = editor.value.copy(composition = null) }
+    }
+    return editor
+}
+
 /** Only positions survive unmount; the state holding layout/coroutine references remains mount-owned. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

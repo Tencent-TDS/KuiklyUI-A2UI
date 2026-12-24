@@ -376,6 +376,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 同父重排保留handle/状态；跨父移动、组件替换、模板item续代遵循既有runtime换代策略重置，而不是强保留退役writer。新增6项仓库/生命周期/结构更新/滚动位置纯回归，Compose共27项、demo8项和iOS simulator arm64编译通过，日志 `.codebuddy/a2ui-ui-state-validation.log`。
 - 验收边界：纯单测验证状态owner与位置规则，不是实际离屏滚动/焦点/IME/弹层视觉自动化；真实设备仍待验收。IDE外层workspace仍有既有Compose classpath导入诊断，实际Gradle两平台编译通过，不为消除IDE错误改变依赖隔离。
 
+### 2026-12-24：第八批挂载资源取消与迟到结果契约
+
+- controller资源仓库按semantic handle+稳定resource key管理一次性任务；`scope.ResourceEffect`在挂载/inputs变化启动并在离屏/替换时取消，delete/reset/close及换代立即使lease失效。完成经真实宿主dispatcher二次校验请求/handle，只接受一次，已排队结果在取消/重建后丢弃。不同controller独立。
+- 取消前失效并移除任务，禁止取消过程重入注册；取消/错误报告器异常不中断其它资源清理。close先拒绝注册并清空回调；start异常取消后继续抛出。任务完成终止lease，不是持续订阅API；后端必须提供真实cancel，SDK不制造网络连接。
+- Image增加handle/source挂载隔离，painter/加载对象不进入保留状态；全部保留文本草稿离屏清除IME composition。已审查发布版Compose 2.30.0-2.1.21源码：无显式fetch取消句柄、AsyncImagePainter/KuiklyPainter部分onForgotten仍TODO。因此不能声称标准Image底层网络已取消，不以空cancel注册伪实现；请求释放/迟到绘制仍需后端能力和设备验收。
+- 新增8项资源纯controller回归：调度/一次提交、替换/已排队结果、离屏取消、delete重建、reset/close与重入、取消/报告器异常、失败wire与finish保活、双controller隔离。Compose35项、demo8项通过；项目架构守卫16项通过，iOS simulator arm64 renderer/demo及旧Android renderer编译通过。
+- 最终共享SDK568项，567通过，仍唯一golden失败（2缺基线/249漂移），未改基线/弱化断言；整体全量Gradle退出码失败如实保留。日志 `.codebuddy/a2ui-resource-full-final.log`、`.codebuddy/a2ui-resource-boundaries.log`。
+- 本批不执行设备安装/解锁，不宣称真实离屏/IME/焦点/弹层/图片网络和内存验收通过。旧Adapter整体runtime委托、完整UI矩阵、golden和特殊平台/灰度仍未全部关闭。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

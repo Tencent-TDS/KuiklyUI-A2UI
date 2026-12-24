@@ -108,11 +108,13 @@ internal object A2UIComposeStandardComponents {
                 contentPadding = PaddingValues(horizontal = theme.shape("button_padding_horizontal").dp, vertical = theme.shape("button_padding_vertical").dp),
             ) { scope.Children() }
             "Divider" -> HorizontalDivider(scope.modifier, color = color("divider_default", theme))
-            "Image" -> Image(
-                painter = rememberAsyncImagePainter(props["url"] as? String),
-                contentDescription = props["description"] as? String, modifier = scope.modifier,
-                contentScale = when (props["fit"]) { "cover" -> ContentScale.Crop; "fill" -> ContentScale.FillBounds; else -> ContentScale.Fit },
-            )
+            "Image" -> androidx.compose.runtime.key(scope.node.handle, props["url"]) {
+                Image(
+                    painter = rememberAsyncImagePainter(props["url"] as? String),
+                    contentDescription = props["description"] as? String, modifier = scope.modifier,
+                    contentScale = when (props["fit"]) { "cover" -> ContentScale.Crop; "fill" -> ContentScale.FillBounds; else -> ContentScale.Fit },
+                )
+            }
             "TextField" -> Input(scope, enabled)
             "CheckBox" -> Row(scope.modifier) {
                 Checkbox(checked = props["value"] == true, enabled = enabled, onCheckedChange = { scope.writeProperty("value", it); scope.dispatchAction() })
@@ -149,12 +151,9 @@ internal object A2UIComposeStandardComponents {
     private fun Input(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val props = scope.properties
         val text = props["value"] as? String ?: ""
-        val editor = scope.retainedState(editorKey) { TextFieldValue(text) }
+        val editor = scope.retainedEditor(editorKey, initial = text)
         val value = if (editor.value.text == text) editor.value else editor.value.copy(text = text, composition = null)
         androidx.compose.runtime.SideEffect { if (editor.value != value) editor.value = value }
-        androidx.compose.runtime.DisposableEffect(scope.node.handle) {
-            onDispose { editor.value = editor.value.copy(composition = null) }
-        }
         Column(scope.modifier) {
             (props["label"] as? String)?.let { Text(it) }
             TextField(
@@ -239,7 +238,7 @@ internal object A2UIComposeExtendedComponents {
         val options = A2UIComposeControlValues.options(props["options"])
         val initial = (props["value"] as? List<*>)?.filterIsInstance<String>().orEmpty()
         val local = scope.retainedState(choiceKey, initial) { initial }
-        val query = scope.retainedState(queryKey) { TextFieldValue("") }
+        val query = scope.retainedEditor(queryKey, initial = "")
         val bound = "value" in scope.node.writableTokens
         val selected = if (bound) initial else local.value
         val variant = props["variant"] as? String ?: "mutuallyExclusive"
@@ -274,7 +273,7 @@ internal object A2UIComposeExtendedComponents {
     private fun DateTime(scope: A2UIComposeComponentScope, enabled: Boolean) {
         val props = scope.properties
         val current = props["value"] as? String ?: ""
-        val draft = scope.retainedState(dateKey, current) { TextFieldValue(current) }
+        val draft = scope.retainedEditor(dateKey, current, current)
         val attempted = scope.retainedState(attemptedKey, current) { false }
         val date = props["enableDate"] == true
         val time = props["enableTime"] == true

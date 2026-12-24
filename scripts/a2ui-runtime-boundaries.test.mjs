@@ -94,6 +94,30 @@ test('模板身份/Pointer 使用共享规则，能力门面不直接查询 DSL/
   assert.match(projection, /catalogs\.hasComponentImplementation\(catalogId, componentType\)/);
 });
 
+test('Compose UI状态与资源按实例生命周期管理，不持有挂载对象', () => {
+  const root = 'a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/';
+  const controller = code(`${root}A2UIComposeController.kt`);
+  assert.match(controller, /uiStates\.reconcile\(snapshot\)/);
+  assert.match(controller, /resources\.reconcile\(snapshot\)/);
+  assert.ok(controller.indexOf('closed = true') < controller.indexOf('runtime.close()'));
+  assert.match(controller, /resources\.clear\(\)/);
+  const ui = code(`${root}A2UIComposeUiState.kt`);
+  assert.match(ui, /entries\.keys\.retainAll\(live\)/);
+  assert.match(ui, /previous\.inputs != inputs/);
+  assert.doesNotMatch(ui, /(?:mutableMapOf|mutableSetOf)<[^>]*(?:LazyListState|Painter|Context|View|Job)/);
+  const scope = code(`${root}A2UIComposeSurface.kt`);
+  assert.match(scope, /DisposableEffect\(controller, node\.handle, key, inputs\)/);
+  assert.match(scope, /onDispose \{ lease\.cancel\(\) \}/);
+  const resources = code(`${root}A2UIComposeResources.kt`);
+  assert.match(resources, /dispatch\s*\{[\s\S]*task in tasks && owner in live/);
+  assert.match(resources, /task\.lease\.invalidate\(\)/);
+  assert.match(resources, /!clearing && !cancelling && owner in live/);
+  const components = code(`${root}A2UIComposeStandardComponents.kt`);
+  assert.match(components, /key\(scope\.node\.handle, props\["url"\]\)/);
+  assert.match(components, /retainedState\(tabKey\)/);
+  assert.match(components, /rememberScrollState\(verticalScrollKey, scope\.node\.children\)/);
+});
+
 test('旧Adapter与语义后端共用依赖扫描和模板完整性', () => {
   const root = 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/';
   const projection = code(`${root}adapter/A2UIComponentProjection.kt`);

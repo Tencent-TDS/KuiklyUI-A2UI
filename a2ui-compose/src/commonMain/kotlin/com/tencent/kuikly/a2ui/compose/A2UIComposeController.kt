@@ -32,6 +32,8 @@ class A2UIComposeController(
     )
     private val activationObservers = mutableListOf<ActivationObserver>()
     var onStreamError: ((com.tencent.kuikly.a2ui.parser.A2UIParseError) -> Unit)? = null
+    var onResourceError: ((Throwable) -> Unit)? = null
+    internal val resources = A2UIComposeResources(dispatch) { onResourceError?.invoke(it) }
     private val stream = com.tencent.kuikly.a2ui.parser.A2UIEnvelopeStream(
         onEnvelope = { applyMessage(it) }, onError = { onStreamError?.invoke(it) },
     )
@@ -51,6 +53,12 @@ class A2UIComposeController(
         }
         nodes.keys.retainAll(snapshot?.nodes.orEmpty().keys)
         activationObservers.removeAll { snapshot?.nodes?.get(it.owner.id)?.handle !== it.owner }
+        resources.reconcile(snapshot)
+    }
+
+    internal fun beginResource(owner: com.tencent.kuikly.a2ui.runtime.A2UISemanticNodeHandle, key: A2UIComposeResourceKey, cancel: () -> Unit): A2UIComposeResourceLease {
+        check(!closed) { "Controller is closed" }
+        return resources.begin(owner, key, cancel)
     }
 
     internal fun state(id: String): MutableState<A2UISemanticNode?>? = nodes[id]
@@ -87,15 +95,15 @@ class A2UIComposeController(
     }
     fun writeStream(chunk: String) { check(!closed); stream.feed(chunk) }
     fun finishStream() { check(!closed); stream.finish() }
-    fun reset() { check(!closed); activationObservers.clear(); uiStates.clear(); stream.reset(); runtime.reset() }
+    fun reset() { check(!closed); activationObservers.clear(); resources.clear(); uiStates.clear(); stream.reset(); runtime.reset() }
     fun close() {
         if (closed) return
         closed = true
         activationObservers.clear()
+        resources.clear()
         uiStates.clear()
         stream.close()
-        runtime.close()
-        onStreamError = null
+        try { runtime.close() } finally { onStreamError = null; onResourceError = null }
     }
 }
 

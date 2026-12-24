@@ -45,6 +45,16 @@ class A2UIComposeComponentScope internal constructor(
     fun <T> retainedState(key: A2UIComposeStateKey<T>, inputs: Any? = Unit, initial: () -> T): androidx.compose.runtime.MutableState<T> =
         controller.uiStates.state(node.handle, key, inputs, initial)
 
+    /** Start/cancel on the host context; asynchronous callbacks must submit through the lease. */
+    @Composable
+    fun ResourceEffect(key: A2UIComposeResourceKey, inputs: Any? = Unit, cancel: () -> Unit, start: (A2UIComposeResourceLease) -> Unit) {
+        androidx.compose.runtime.DisposableEffect(controller, node.handle, key, inputs) {
+            val lease = controller.beginResource(node.handle, key, cancel)
+            try { start(lease) } catch (error: Throwable) { lease.cancel(); throw error }
+            onDispose { lease.cancel() }
+        }
+    }
+
     @Composable
     fun ObserveActivation(componentId: String, onActivate: () -> Unit) {
         val current = androidx.compose.runtime.rememberUpdatedState(onActivate)
