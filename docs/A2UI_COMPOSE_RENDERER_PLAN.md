@@ -445,10 +445,20 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Markdown 图片支持有界嵌套括号、转义目的 URL、尖括号和标题；代码/转义隔离。仍不是完整 CommonMark/HTML，表格固定行列规格未改。
 - SDK **594/594**、Compose **153/153**、demo **14/14**，SDK/Compose/demo iOS simulator arm64 和旧 Android renderer 编译通过；项目守卫 **17/17**、外部守卫 **35/35**、**264** golden 不变。最终日志 `.codebuddy/a2ui-stage4-correctness-{final,boundaries,harness}.log`。各可实施步骤按用户要求独立 commit，未 push/远程发布/真机安装；阶段 4 全能力仍未关闭。
 
+### 2026-12-24：第十四批平台策略、动态文本与默认图片
+
+- Android 新增显式 `androidAudioComponent(context,manageAudioFocus=true)`，实际申请焦点、loss/transient/duck 暂停且不自动恢复，暂停/完成/错误/释放归还焦点。iOS 新增 `iosAudioComponent(manageAudioSession=true)`，AVAudioSession Playback 激活与多引擎主队列引用计数，中断暂停、租约/观察者释放；默认不改变宿主会话策略，后台服务/通知/entitlement 仍未实现。独立 commit `644e9d7`。
+- 日期旧弹层比较最新 value/mode/min/max，重组前范围变化不再允许旧回调提交；窄屏动作栏竖排。仍是纯 Compose Dialog，不新增平台 picker/native View。独立 commit `9012fdd`。
+- 已由 basis/solver 解析主轴的 grow/shrink 子树，允许无 intrinsic 的交叉轴真实单次测量；缓存 placeable，不复制挂载，不改 Lazy List 的滚动轴无分配和视口 absolute 语义。未知自然 basis/未来 stretch 仍受限制。独立 commit `aecac56`。
+- Markdown 引用/有序/无序列表可嵌套代码、图片、表格，8 层和全篇共享 512 块上限；表格使用真实文字 intrinsic 分配 80～320 dp 列宽、最终宽度一次测量、每行取实测最大高度，不再固定 56 dp/两行截断。不是完整 CommonMark/HTML，尚缺 reference/lazy continuation 等完整语法。独立 commit `bdeaff3`。
+- Android/iOS HTTP 图片默认进入可取消源管道：Android OkHttp/BitmapFactory，iOS NSURLSession 下载任务/UIImage，默认 8 MiB 与 16M 像素；本地 data:image 通过公开 rememberAsyncImagePainter 绘制，不启动第二次远程请求。Kuikly 内部 Painter/Bitmap 类型不可访问，未反射/绕过；新增公开 source loader 保留原 Painter 注入 API 优先。iOS 进度/文件大小控制与重定向拒绝、task/session 取消已编译；未设备实测。data/resource 旧路径、OHOS loader 宿主注入仍保留能力边界。独立 commit `b6ff72b`。
+- 确认当前匹配发布依赖没有 Video 纯 Compose 画面输出、平台原生 picker 和 OHOS 媒体桥接；RenderNodeLayer 仍有 renderEffect/transformOrigin TODO，skew/复杂阴影/部分透视组合不能仅凭 API 名字宣称可用。未制造占位、未引入 native View/旧 DSL、未修改外部 Kuikly checkout 或 Maven 渠道；这些完整能力仍待上游公开 API/匹配工具链。
+- SDK **594/594**、Compose **161/161**、demo **14/14**，SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 联合 **BUILD SUCCESSFUL**，项目守卫 **17/17**、外部守卫 **35/35**、**264** golden 精确不变。证据 `.codebuddy/a2ui-stage4-platforms-{final,boundaries,harness}.log`。平台原生焦点/codec/UI 仅编译与纯规则回归，不称设备验收完成；阶段 4 全能力仍未关闭，未 push/远程发布。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
-2. 剩余编码集中于 Video 真实画面输出、OHOS 音频与跨平台会话/焦点/后台策略、平台原生 picker、复杂 boxShadow/skew/透视组合、无 intrinsic 且需动态 flex/自然 stretch 的子树布局，以及完整 CommonMark/HTML、动态表格排版和默认跨平台图片 fetch/decoder。前三项正确性、iOS 音频、日期精度/小屏滚动、非 flex 自然测量及 Android 注入式图片真实取消已有实现，不再重复列缺；20 类卡片与现有 8 demo 不另建页面。
+2. 剩余编码集中于 Video 真实画面输出、OHOS 媒体/图片与后台通知策略、平台原生 picker、复杂 boxShadow/skew/透视组合、无 intrinsic 且未知自然 basis/stretch 的动态布局，以及完整 CommonMark/HTML。Android 焦点/iOS会话、有限嵌套Markdown/动态表格、已解析主轴flex、Android/iOS默认HTTP fetch/codec已有实现；设备视觉/焦点/codec与iOS取消仍待实际验收，data/resource/OHOS仍须明确资源后端。20 类卡片与现有 8 demo 不另建页面。
 3. 进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收；既有 golden/Applier/Adapter 守卫偏差已关闭，不重复列为缺口。
 
 ### 可重复验证入口
