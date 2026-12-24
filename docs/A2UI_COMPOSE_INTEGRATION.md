@@ -66,15 +66,16 @@
 - TextField保存选区、离屏清除IME composition；Tabs/Choice/日期草稿保留。Modal离屏关闭且不自动恢复。List/Table只保存滚动位置，布局/预取对象不跨挂载；Table无行ID时按index恢复。实际输入法/焦点/滚动仍需设备验证。
 - Table 使用共享列宽/行/主题模型和 `table_header/table_cell` typography；Compose 自己管理双向滚动。只有有限横向视口才使用 LazyRow，无界宽度直接展开；视觉、焦点、字体及滚动需与旧路径同设备对照。
 - 标准组件使用会话主题；Button 的 default/primary/borderless、TextField/CheckBox/Slider、Divider 轴与厚度、Tabs 标题色均有明确映射。`LocalA2UIFontResolver` 由宿主提供已注册字体名到 Kuikly `FontFamily` 的解析；不自动下载字体。未解析业务字体回退系统字体，代码字体回退 Monospace。
-- Text 复用共享 `MarkdownParser` 的行内语法，并提供 fenced code、HTTP/HTTPS 图片和 GFM 表格块。表格支持转义 pipe/代码单元格/列对齐，固定列宽 140 dp、行高 56 dp、单元格两行；有界宽度可横滚，无界展开。图片 160 dp 高度、Fit，仍使用现有 painter，不能承诺真正 fetch cancel。输入限 128 KiB、512 块、表格 32 列/256 行，不是完整 CommonMark；HTML 原样显示并诊断，块级 numberOfLines 仅对各文本块有效。
+- Text 复用共享 `MarkdownParser` 的行内语法，并提供 fenced code、HTTP/HTTPS 图片和 GFM 表格块。表格支持转义 pipe/代码单元格/列对齐，固定列宽 140 dp、行高 56 dp、单元格两行；有界宽度可横滚，无界展开。图片 160 dp 高度、Fit，与标准 Image 共用 `LocalA2UIComposeImageLoader`；未注入 loader 时仍用旧 painter，不承诺真实取消。Android 可注入 `androidImageLoader(decode,maxBytes)`，Call.cancel 真实中断请求，宿主提供兼容 Kuikly Painter 解码器；块图片支持嵌套/转义括号和尖括号目的 URL。输入限 128 KiB、512 块、表格 32 列/256 行，不是完整 CommonMark；HTML 原样显示并诊断，块级 numberOfLines 仅对各文本块有效。
 - `LocalA2UIMarkdownLinkHandler` 由宿主提供导航策略；使用真实 `LinkAnnotation.Clickable` 按 span 触发，不将整段点击映射到首个 URL。仅 HTTP/HTTPS/mailto 允许交互，危险 scheme、控制字符、相对 URL 均拒绝；禁用/隐藏祖先仍门禁。未提供 handler 不自动跳转；现有 demo 记录链接命中日志。文本支持 firstLineHeadIndent、lineSpacing 与结构化 textShadow，单位映射已有回归，真机排版仍待验收。
 - `@accessibility` 的 label/description/live/hidden 映射到语义；`styles.visibility=false`（兼容 `hidden`）保留布局但隐藏绘制和辅助功能并阻止自身/祖先下的交互。`@accessibility.hidden` 本身不等于禁用触摸。
-- Row/Column/Card 在有限主轴处理 weight/flexGrow、flexBasis 和 flexShrink，触及 min/max 的项冻结后继续分配；无界主轴自然展开，不分配无限空间。支持 alignSelf=baseline（Row 的 FirstBaseline）、justify=stretch 和自然交叉轴 stretch。复杂布局路径需要可用 intrinsic 测量；含 BoxWithConstraints/Lazy 等不支持 intrinsic 的子树须声明主轴 basis/固定尺寸及交叉尺寸，或由固定父交叉约束提供 stretch，不会以零尺寸冒充自然测量。
+- Row/Column/Card 在有限主轴处理 weight/flexGrow、flexBasis 和 flexShrink，触及 min/max 的项冻结后继续分配；无界主轴自然展开，不分配无限空间。支持 alignSelf=baseline（Row 的 FirstBaseline）、justify=stretch 和自然交叉轴 stretch。无 intrinsic 的非 flex 流子树可真实自然测量一次并缓存；不进行后续 grow/shrink 分配，显式 stretch 需要已知交叉尺寸。仍需动态分配或未知自然 stretch 的复杂子树须声明 basis/尺寸或提供 intrinsic，absolute 各轴显式尺寸/双边可免 intrinsic，不会以零尺寸冒充自然测量。
 - absolute 子项不进入流、gap 或 weight，四边是物理 left/right/top/bottom 逻辑长度；双边约束可推导尺寸，relative 偏移不改变占位。List 的 absolute 位于视口叠层而非滚动内容；lazy List 只支持 basis 定长/relative 偏移，不进行同轴 shrink 分配。固定尺寸先服从 min/max，支持负 margin、裁剪及轴/lazy-eager 挂载隔离，无界同轴 List 由外层容器负责滚动。
 - `Children(modifier)`、`ChildAt(index, modifier)` 和 `Slot(componentId, modifier)` 可传父布局参数。歧义 Slot 要改用 ChildAt；同一个活 handle 不能在两个挂载点同时渲染。Tabs 保留合法的重复 child 标签并按标题/child/同描述序号保留选择；Modal 触发器使用正常树 modifier，Dialog 内容不复用父级 weight/margin。
 - transform 解析 KR 固定位置字符串或正式结构化对象：旋转为度，translate 为自身 frame 比例，二维 anchor 通过位移补偿；uniform scale/中心 rotateXY 映射 graphicsLayer。skew、非中心 anchor 与 rotateXY、旋转叠加非均匀 scale 因当前后端限制进入 diagnostics。统一圆角边框支持 solid/dotted/dashed，非实线使用实际分段路径而非依赖未实现的 PathEffect。boxShadow 的模糊/内阴影仍未实现，保留诊断，不用 elevation 或硬阴影冒充。
 - registry 的 `validate` 在共享候选事务内执行，可返回能力 diagnostics 或抛错拒绝操作。Chart/Table parser、颜色/尺寸/文本数值、SVG 和日期模式/ISO/范围错误不会等到 Composition 才发现；失败保留之前 snapshot/模型/writer。自定义 override 应同时提供自己的 validate。
-- 无 writer token 的 TextField/DateTimeInput 明确只读；日期草稿不发布到模型，只有成功 writer 提交后才 dispatch。宿主 wire 或直接 writer 更新也校验日期模式、非法边界与范围。
+- 无 writer token 的 TextField/DateTimeInput 明确只读；日期草稿不发布到模型，只有成功 writer 提交后才 dispatch。宿主 wire 或直接 writer 更新也校验日期模式、非法边界与范围。Dialog 使用有界 LazyColumn，可直接编辑秒/小数/时区后缀并校验窄范围；不是平台 native picker，极小屏/IME 仍待验收。
+- 实际绘制诊断通过 controller `onRenderDiagnosticsChanged(handle,messages)` 和 `renderDiagnostics(handle)` 获取，独立于协议 node diagnostics；scope 提供 `reportRenderDiagnostic`。动态 patterned border 超过 100000 点/段时明确跳过边框并保留内容，不抛绘制异常或替换 solid。报告在宿主 dispatcher 执行，按实例与属性版本丢弃迟到报告，去重/恢复/reset/close 清理。
 
 ## 当前组件能力
 
@@ -86,7 +87,7 @@
 | DateTimeInput | 共享 ISO 三模式、范围校验和 string 回写；提供真实 Compose Dialog 日历及时间选择，取消不写模型，确认成功后才 dispatch；不是平台原生 picker |
 | Tabs/Modal | 按原 componentId 渲染 slot；Modal 用真实 Dialog、局部激活观察与作用域隔离，支持内/外 trigger，设备焦点/返回仍待验证 |
 | Table/Chart | 显式注册；Table 共享列/行/列宽，Chart 共享数据/options/animation模型，七类 Canvas；旧 KuiklyChart 内部几何未改写，不保证像素相等 |
-| AudioPlayer | 默认不注册；显式 `audioComponent(factory)` 使用真实非 UI 引擎和纯 Compose 控制栏，Android 可调用 `androidAudioComponent()` 接 MediaPlayer；HTTP/HTTPS/file，main 串行、prepareAsync、播放/暂停/seek/进度/错误与挂载释放。无 native View；其他平台需宿主引擎，未做设备播放验收、音频焦点/后台策略或 content URI 接入 |
+| AudioPlayer | 默认不注册；显式 `audioComponent(factory)` 使用非 UI 引擎与纯 Compose 控制栏。Android `androidAudioComponent(context?)` 接 MediaPlayer，支持 HTTP/HTTPS/file，提供 Context 与 URI grant 可消费 content；iOS `iosAudioComponent()` 接真实 AVPlayer，支持 HTTP/HTTPS/file。引擎仅挂载效应内创建，错误终态、实际状态/seek、专属回调 Job、立即逻辑取消与主线程排队清理；未做设备播放验收，OHOS、音频焦点/AVAudioSession/后台服务仍由宿主或后续实现 |
 | Video | 当前依赖无可用纯 Compose 视频画面输出 API，保持未注册，不用 native View/旧 DSL 或占位图冒充 |
 
 Android 在 `standardComponents()` 后显式调用 `androidAudioComponent()`；commonMain 使用 `audioComponent(factory)`，每个挂载独立创建引擎。引擎回调回到所属 Composition context 后才更新状态，URL/handle 变化、离屏、delete/reset/close 都释放；旧实例迟到状态不能更新新实例。模块声明 INTERNET 权限，HTTP 明文限制仍由宿主网络安全策略控制，不自动放宽。
@@ -121,6 +122,6 @@ Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以�
 
 ## 验收边界
 
-2026-12-24 第十批已关闭既有 golden 与外部 Applier/Adapter 守卫偏差。第十二批 SVG/复杂布局/文本/日期/音频增强后，SDK **594** 项、Compose **133** 项、demo **14** 项全部通过，共享 SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 编译成功，最终日志 `.codebuddy/a2ui-stage4-capabilities-final.log`。264 条全字段基线与原始 fixture 集合一致，项目边界 **17** 项、外部守卫/审阅器 **35** 项通过，日志 `.codebuddy/a2ui-stage4-capabilities-boundaries.log`、`.codebuddy/a2ui-stage4-capabilities-harness.log`。249 条变化及 2 条新增曾经过分类修复和逐条旧/新/原始语料哈希归档，本批未改 baseline 或语料，也未以共同字段子集代替完整比较。
+2026-12-24 第十批已关闭既有 golden 与外部 Applier/Adapter 守卫偏差。第十三批正确性与后端增强后，SDK **594** 项、Compose **153** 项、demo **14** 项全部通过，共享 SDK/Compose/demo iOS simulator arm64 与旧 Android renderer 编译成功，最终日志 `.codebuddy/a2ui-stage4-correctness-final.log`。Compose 包含真实本地 HTTP 取消/字节上限测试；iOS AVPlayer 仅编译验证，不等同设备播放通过。264 条全字段基线与原始 fixture 集合一致，项目边界 **17** 项、外部守卫/审阅器 **35** 项通过，日志 `.codebuddy/a2ui-stage4-correctness-boundaries.log`、`.codebuddy/a2ui-stage4-correctness-harness.log`。249 条变化及 2 条新增曾经过分类修复和逐条旧/新/原始语料哈希归档，本批未改 baseline 或语料，也未以共同字段子集代替完整比较。
 
 单测、POM、编译和包产物是自动验收的一部分，不等同真机视觉/焦点/输入法/滚动帧耗时通过。方案中的 stage4/5/6以逐项证据记录；本次关闭自动验收失败，不代表三入口设备验收、完整平台矩阵或正式发布完成。

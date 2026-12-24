@@ -434,10 +434,21 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 现有 A2UIComposeComponents 增强 SVG、basis/shrink、绝对定位、baseline/stretch、变换、点线/虚线、文本与 Markdown；Binding 的三日期模式自动进入新弹层。原 20 类卡片、8 条路由及共享 golden 不扩写、不复制语料。
 - SDK **594/594**、Compose **133/133**、demo **14/14** 通过，共享 SDK/Compose/demo iOS simulator arm64 和旧 Android renderer 编译成功，联合 Gradle **BUILD SUCCESSFUL**。项目守卫 **17/17**、外部守卫 **35/35** 及 **264** 条 golden 精确匹配；证据 `.codebuddy/a2ui-stage4-capabilities-{sdk,build,boundaries,harness}.log`。阶段 4 全能力、真机、原生 picker、全平台媒体和发布矩阵仍未整体关闭。未 commit/push、设备安装或远程发布，未改 golden/baseline/corpus 或 Maven 渠道。
 
+### 2026-12-24：第十三批正确性收尾与可实施能力扩展
+
+- 交互门禁按单一最新 snapshot 读取节点属性和祖先链，退休 handle、更新后未重组的 disabled/visibility/touch 属性不能由旧回调绕过；显式无效编辑草稿始终拒绝，保留输入修正的 validation override。
+- 动态 dotted/dashed 在分配几何前按实际 frame 检查 100000 点/段上限；超限保留组件内容、不绘制该边框，并通过 `onRenderDiagnosticsChanged`/`renderDiagnostics(handle)` 明确报告 skipped。不替换成 solid，也不让复杂度异常崩溃绘制；报告按实例/属性版本门禁、去重、恢复和 reset/close 清理。
+- 音频引擎移入资源已登记的 MountEffect，新增错误终态、状态归一化、真实 prepared/transport、seek 边界、独立 callback Job 与 factory 内退役防护。Android 主队列/原子释放/任务 token/真实状态/Context content 接入；新增 iOS `iosAudioComponent()` 的真实 AVPlayer 非 UI 后端，主队列操作与 NSLock 立即逻辑取消。平台底层释放在非 main 调用时排队执行；音频会话、焦点、后台/通知及 OHOS 仍未实现。
+- 日期弹层增加有界 LazyColumn 小屏滚动与秒/小数/时区后缀直接编辑，共享 ISO 校验和窄范围纳秒端点回归；仍是 Compose Dialog，不是平台 native picker，未做设备验收。
+- 不支持 intrinsic 的非 flex 流子树可使用真实单次自然测量缓存；无需 grow/shrink/未来自然 stretch 分配，且已有固定 cross 时支持 stretch。需要重分配、无已知 cross 的显式 stretch 和未定长 absolute 仍须 intrinsic 或尺寸，普通快路径与 Lazy List 语义保持。
+- 标准 Image/Markdown 共用 `LocalA2UIComposeImageLoader`，挂载 Job 取消及迟到 Painter 门禁。Android `androidImageLoader(decode,maxBytes)` 提供真实 OkHttp Call.cancel、字节上限与明确重定向策略；本地 HTTP 测试验证响应中断和 socket 关闭。HttpURLConnection 的阻塞读取消实测失败后改用 OkHttp，不放宽测试。宿主必须提供兼容 Kuikly Painter 的 decoder，默认旧 painter 未替换；iOS/OHOS 默认 fetch cancel 仍未关闭。OkHttp 4.12.0 仅 Android implementation，不改变 Maven 渠道。
+- Markdown 图片支持有界嵌套括号、转义目的 URL、尖括号和标题；代码/转义隔离。仍不是完整 CommonMark/HTML，表格固定行列规格未改。
+- SDK **594/594**、Compose **153/153**、demo **14/14**，SDK/Compose/demo iOS simulator arm64 和旧 Android renderer 编译通过；项目守卫 **17/17**、外部守卫 **35/35**、**264** golden 不变。最终日志 `.codebuddy/a2ui-stage4-correctness-{final,boundaries,harness}.log`。各可实施步骤按用户要求独立 commit，未 push/远程发布/真机安装；阶段 4 全能力仍未关闭。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
-2. 剩余编码集中于 Video 真实画面输出、非 Android 音频、平台原生 picker、复杂 boxShadow/skew/透视组合、无 intrinsic 复杂子树布局，以及完整 CommonMark/HTML 和图片真正 fetch cancel。SVG path、Compose 日期弹层、基础复杂 flex/定位/边框与 Markdown 块已实现，不再重复列缺；20 类卡片与现有 8 demo 不另建页面。
+2. 剩余编码集中于 Video 真实画面输出、OHOS 音频与跨平台会话/焦点/后台策略、平台原生 picker、复杂 boxShadow/skew/透视组合、无 intrinsic 且需动态 flex/自然 stretch 的子树布局，以及完整 CommonMark/HTML、动态表格排版和默认跨平台图片 fetch/decoder。前三项正确性、iOS 音频、日期精度/小屏滚动、非 flex 自然测量及 Android 注入式图片真实取消已有实现，不再重复列缺；20 类卡片与现有 8 demo 不另建页面。
 3. 进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收；既有 golden/Applier/Adapter 守卫偏差已关闭，不重复列为缺口。
 
 ### 可重复验证入口
