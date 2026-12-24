@@ -39,7 +39,51 @@ internal sealed interface ComposeMarkdownBlock {
 internal object ComposeMarkdownParser {
     private val fence = Regex("^ {0,3}(`{3,}|~{3,})(.*)$")
     private val delimiter = Regex(":?-{3,}:?")
-    private val image = Regex("!\\[([^]\\n]*)]\\(([^\\s)]+)(?:\\s+[\"'][^\"']*[\"'])?\\)")
+    private data class PictureMatch(val start: Int, val end: Int, val alt: String, val url: String)
+    private fun pictures(text: String): List<PictureMatch> {
+        val result = mutableListOf<PictureMatch>()
+        var index = 0
+        var code = 0
+        while (index < text.length) {
+            if (text[index] == '\\') { index += 2; continue }
+            if (text[index] == '`') {
+                var end = index
+                while (end < text.length && text[end] == '`') end++
+                val count = end - index
+                if (code == 0) code = count else if (code == count) code = 0
+                index = end; continue
+            }
+            if (code != 0 || !text.startsWith("![", index)) { index++; continue }
+            var labelEnd = index + 2
+            while (labelEnd < text.length && text[labelEnd] != ']' && text[labelEnd] != '\n')
+                labelEnd += if (text[labelEnd] == '\\') 2 else 1
+            if (labelEnd >= text.length || !text.startsWith("](", labelEnd)) { index++; continue }
+            var end = labelEnd + 2
+            var depth = 1
+            var angle = false
+            var quote: Char? = null
+            while (end < text.length && text[end] != '\n' && depth > 0) {
+                val char = text[end]
+                if (char == '\\') { end += 2; continue }
+                if (quote != null) { if (char == quote) quote = null }
+                else if (angle) { if (char == '>') angle = false }
+                else when (char) {
+                    '<' -> if (end == labelEnd + 2) angle = true
+                    '"', '\'' -> if (end > labelEnd + 2 && text[end - 1].isWhitespace()) quote = char
+                    '(' -> { depth++; require(depth <= 32) { "Markdown image destination nesting exceeds limit" } }
+                    ')' -> depth--
+                }
+                if (depth > 0) end++
+            }
+            if (depth != 0 || end >= text.length) { index++; continue }
+            val destination = text.substring(labelEnd + 2, end).trim()
+            val url = if (destination.startsWith('<') && '>' in destination) destination.substringAfter('<').substringBefore('>')
+                else destination.substringBefore(' ').substringBefore('\t')
+            result.add(PictureMatch(index, end + 1, text.substring(index + 2, labelEnd).replace("\\]", "]"), url.replace("\\(", "(").replace("\\)", ")")))
+            index = end + 1
+        }
+        return result
+    }
 
     fun parse(raw: String): List<ComposeMarkdownBlock> {
         require(raw.length <= 131072) { "Markdown exceeds the text input limit" }
@@ -50,16 +94,12 @@ internal object ComposeMarkdownParser {
         fun flush() {
             if (paragraph.isEmpty()) return
             val text = paragraph.joinToString("\n")
-            val matches = image.findAll(text).filter { match ->
-                val prefix = text.substring(0, match.range.first)
-                val slashes = prefix.takeLastWhile { it == '\\' }.length
-                slashes % 2 == 0 && !insideCode(text, match.range.first)
-            }.toList()
+            val matches = pictures(text)
             var position = 0
             for (match in matches) {
-                if (match.range.first > position) add(ComposeMarkdownBlock.Paragraph(text.substring(position, match.range.first)))
-                add(ComposeMarkdownBlock.Picture(match.groupValues[1], match.groupValues[2]))
-                position = match.range.last + 1
+                if (match.start > position) add(ComposeMarkdownBlock.Paragraph(text.substring(position, match.start)))
+                add(ComposeMarkdownBlock.Picture(match.alt, match.url))
+                position = match.end
             }
             if (position < text.length || matches.isEmpty()) add(ComposeMarkdownBlock.Paragraph(text.substring(position)))
             paragraph.clear()
