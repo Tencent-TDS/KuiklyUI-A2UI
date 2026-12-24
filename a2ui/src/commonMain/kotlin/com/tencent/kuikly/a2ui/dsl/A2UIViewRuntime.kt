@@ -17,7 +17,6 @@ package com.tencent.kuikly.a2ui.dsl
 
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.base.ViewContainer
-import com.tencent.kuikly.core.manager.BridgeManager
 import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
@@ -30,7 +29,6 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
     internal data class Mount(val view: DeclarativeBaseView<*, *>, val parent: ViewContainer<*, *>, val index: Int)
 
     fun prepareMount(tag: Int, viewName: String, parentTag: Int, index: Int, hasProps: Boolean, applyInitial: (DeclarativeBaseView<*, *>) -> Unit): Mount {
-        BridgeManager.currentPageId = host.hostPagerId
         val view = A2UIViewFactory.create(viewName)
         host.registry.register(tag, view)
         val parent = host.registry.getContainer(if (parentTag < 0) rootTag else parentTag) ?: host.rootContainer
@@ -52,16 +50,18 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
         domContainer.insertDomSubView(view, domIndex.coerceAtLeast(0))
         if (props?.get("__verticalDividerFollowParent") == true) {
             layout.addTaskWhenLayoutFinish {
-                var maxSiblingHeight = 0f
-                for (sibling in parent.getSubviews()) {
-                    if (sibling === view) continue
-                    val height = sibling.flexNode.layoutFrame.height
-                    if (!height.isNaN() && height > maxSiblingHeight) maxSiblingHeight = height
-                }
-                if (maxSiblingHeight > 0f) {
-                    val current = view.flexNode.layoutFrame.height
-                    if (current.isNaN() || kotlin.math.abs(current - maxSiblingHeight) > 0.5f) {
-                        view.attr { height(maxSiblingHeight) }
+                withA2UIPageContext(host.hostPagerId) {
+                    var maxSiblingHeight = 0f
+                    for (sibling in parent.getSubviews()) {
+                        if (sibling === view) continue
+                        val height = sibling.flexNode.layoutFrame.height
+                        if (!height.isNaN() && height > maxSiblingHeight) maxSiblingHeight = height
+                    }
+                    if (maxSiblingHeight > 0f) {
+                        val current = view.flexNode.layoutFrame.height
+                        if (current.isNaN() || kotlin.math.abs(current - maxSiblingHeight) > 0.5f) {
+                            view.attr { height(maxSiblingHeight) }
+                        }
                     }
                 }
             }
@@ -69,7 +69,6 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
     }
 
     fun viewForUpdate(tag: Int): DeclarativeBaseView<*, *>? {
-        BridgeManager.currentPageId = host.hostPagerId
         return host.registry.getView(tag)
     }
 
@@ -86,7 +85,6 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
     }
 
     fun performLayout() {
-        BridgeManager.currentPageId = host.hostPagerId
         layout.performLayout()
     }
 }

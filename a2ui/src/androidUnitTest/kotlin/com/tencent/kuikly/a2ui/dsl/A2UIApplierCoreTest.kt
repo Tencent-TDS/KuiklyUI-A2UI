@@ -88,6 +88,58 @@ class A2UIApplierCoreTest {
         }
     }
 
+    @Test fun completeApplierOperationsRestoreForeignCaller() = withPager { pager, applier, _ ->
+        val original = BridgeManager.currentPageId
+        BridgeManager.currentPageId = "foreign-caller"
+        try {
+            applier.createComponent(1, "KRView", 0, -1, mapOf("width" to 100, "height" to 40))
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            applier.updateComponent(1, "KRView", mapOf("height" to 60))
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            applier.performLayout()
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            pager.setSurfaceSize(300f, 200f)
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            applier.removeComponent(1, 0)
+            assertNull(pager.registry.getView(1))
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            applier.destroy()
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+        } finally { BridgeManager.currentPageId = original }
+    }
+
+    @Test fun extensionFactoryAndPropertiesSeeOwnerAndRestoreAfterFailure() = withPager { pager, applier, _ ->
+        val catalog = "context-extension"
+        val viewName = "ContextExtension"
+        var fail = false
+        val descriptor = A2UIComponentExtension(catalog, "Probe", viewName, emptyMap()) {
+            assertEquals(pager.pagerId, BridgeManager.currentPageId)
+            object : DivView(), A2UIExtensionView {
+                override fun applyExtensionProps(props: Map<String, Any?>) {
+                    assertEquals(pager.pagerId, BridgeManager.currentPageId)
+                    if (fail) error("injected property failure")
+                }
+            }
+        }
+        assertTrue(A2UIExtensionRegistry.register(descriptor))
+        val original = BridgeManager.currentPageId
+        BridgeManager.currentPageId = "foreign-caller"
+        try {
+            applier.createComponent(1, viewName, 0, -1)
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            fail = true
+            kotlin.test.assertFailsWith<IllegalStateException> { applier.updateComponent(1, viewName, mapOf("value" to "bad")) }
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+            fail = false
+            applier.updateComponent(1, viewName, mapOf("value" to "good"))
+            assertEquals("foreign-caller", BridgeManager.currentPageId)
+        } finally {
+            applier.destroy()
+            BridgeManager.currentPageId = original
+            A2UIExtensionRegistry.unregister(catalog, "Probe")
+        }
+    }
+
     private class RecordingExtensionView : DivView(), A2UIExtensionView {
         var props: Map<String, Any?> = emptyMap()
         var propsAtInit: Map<String, Any?>? = null

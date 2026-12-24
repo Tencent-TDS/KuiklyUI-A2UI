@@ -188,7 +188,13 @@ class A2UIDSLBridge(
      * @param deviceWidth Real screen width in dp (legacy mode only)
      * @param deviceHeight Real screen height in dp (legacy mode only)
      */
-    fun initialize(width: Float = 0f, deviceWidth: Float = 0f, deviceHeight: Float = 0f) {
+    private inline fun <T> inPageContext(block: () -> T): T =
+        withA2UIPageContext(externalHost?.hostPagerId ?: host?.hostPagerId ?: instanceId, block)
+
+    fun initialize(width: Float = 0f, deviceWidth: Float = 0f, deviceHeight: Float = 0f) =
+        inPageContext { initializeInContext(width, deviceWidth, deviceHeight) }
+
+    private fun initializeInContext(width: Float, deviceWidth: Float, deviceHeight: Float) {
         if (isInitialized) return
 
         // Initialize BridgeManager if needed
@@ -222,8 +228,6 @@ class A2UIDSLBridge(
             // enclosing Kuikly page; this bridge only wires up A2UIApplier and the parser.
             activeHost = externalHost
 
-            // Ensure currentPageId is set for ReactiveObserver lookup in attr{}.
-            BridgeManager.currentPageId = activeHost.hostPagerId
         } else {
             // Legacy mode: own the Pager lifecycle.
             // In this mode [nativeBridge] is contractually non-null.
@@ -235,10 +239,6 @@ class A2UIDSLBridge(
 
             // Register the A2UIPager as a page
             PagerManager.registerPageRouter("a2ui_dsl_$instanceId") { A2UIPager() }
-
-            // Set currentPageId BEFORE creating pager, because body() → attr{} needs
-            // ReactiveObserver lookup via BridgeManager.currentPageId
-            BridgeManager.currentPageId = instanceId
 
             // Create the pager via PagerManager (standard Kuikly lifecycle)
             val pageData = JSONObject().apply {
@@ -474,8 +474,10 @@ class A2UIDSLBridge(
             invokeCustomFunctionOnNative(name, argsJson, spec)
         }
         protocolAdapter?.onAsyncMessages = { messages ->
-            messages.forEach(::handleMessage)
-            applier?.performLayout()
+            inPageContext {
+                messages.forEach(::handleMessage)
+                applier?.performLayout()
+            }
         }
 
         // Set up stream parser listener
@@ -535,7 +537,9 @@ class A2UIDSLBridge(
         ) { message -> reportThemeError(message) }
     }
 
-    fun setTheme(designTokensJson: String) {
+    fun setTheme(designTokensJson: String) = inPageContext { setThemeInContext(designTokensJson) }
+
+    private fun setThemeInContext(designTokensJson: String) {
         if (!isInitialized) {
             val resolver = pendingTheme ?: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver()
             resolver.patch(designTokensJson)
@@ -545,7 +549,9 @@ class A2UIDSLBridge(
         applyTheme(protocolAdapter?.setTheme(designTokensJson) ?: emptyList())
     }
 
-    fun clearTheme() {
+    fun clearTheme() = inPageContext { clearThemeInContext() }
+
+    private fun clearThemeInContext() {
         pendingTheme = null
         if (!isInitialized) return
         applyTheme(protocolAdapter?.clearTheme() ?: emptyList())
@@ -555,23 +561,19 @@ class A2UIDSLBridge(
         com.tencent.kuikly.a2ui.rpc.A2UIRpcJson.stringify(protocolAdapter?.theme?.overrideSnapshot() ?: pendingTheme?.overrideSnapshot())
 
     fun refreshTheme() {
-        if (!isInitialized) return
-        val previousPageId = BridgeManager.currentPageId
-        try {
-            BridgeManager.currentPageId = host?.hostPagerId ?: instanceId
-            applyTheme(protocolAdapter?.refreshTheme() ?: emptyList())
-        } catch (error: Exception) {
-            reportThemeError(error.message ?: "Unable to refresh theme")
-        } finally {
-            BridgeManager.currentPageId = previousPageId
+        inPageContext {
+            if (!isInitialized) return
+            try {
+                applyTheme(protocolAdapter?.refreshTheme() ?: emptyList())
+            } catch (error: Exception) {
+                reportThemeError(error.message ?: "Unable to refresh theme")
+            }
         }
     }
 
     private fun applyTheme(messages: List<A2UIMessage>) {
         val activeHost = host ?: return
-        val previousPageId = BridgeManager.currentPageId
-        try {
-            BridgeManager.currentPageId = activeHost.hostPagerId
+        withA2UIPageContext(activeHost.hostPagerId) {
             activeHost.rootContainer.attr {
                 backgroundColor(com.tencent.kuikly.core.base.Color.TRANSPARENT)
             }
@@ -582,8 +584,6 @@ class A2UIDSLBridge(
             } else {
                 PagerManager.getPager(activeHost.hostPagerId)?.syncFlushUI()
             }
-        } finally {
-            BridgeManager.currentPageId = previousPageId
         }
     }
 
@@ -625,7 +625,9 @@ class A2UIDSLBridge(
     /**
      * Write a chunk of A2UI JSON protocol stream.
      */
-    fun writeStream(chunk: String) {
+    fun writeStream(chunk: String) = inPageContext { writeStreamInContext(chunk) }
+
+    private fun writeStreamInContext(chunk: String) {
         if (!isInitialized) {
             // Deferred initialization with pending width
             if (pendingWidth > 0f) {
@@ -642,7 +644,7 @@ class A2UIDSLBridge(
      * Triggers final layout calculation.
      */
     fun finishStream() {
-        streamParser?.finish()
+        inPageContext { streamParser?.finish() }
     }
 
     /**
@@ -873,7 +875,9 @@ class A2UIDSLBridge(
      * @param tag The A2UI protocol tag of the DateTimeInput component
      * @param isoString The selected ISO 8601 date/time string
      */
-    fun handlePickerResult(tag: Int, isoString: String) {
+    fun handlePickerResult(tag: Int, isoString: String) = inPageContext { pickerResultInContext(tag, isoString) }
+
+    private fun pickerResultInContext(tag: Int, isoString: String) {
         val target = pickerTargets.remove(tag) ?: return
         val applier = this.applier ?: return
         val adapter = this.protocolAdapter ?: return
@@ -904,7 +908,9 @@ class A2UIDSLBridge(
     /**
      * Destroy the bridge and release all resources.
      */
-    fun destroy() {
+    fun destroy() = inPageContext { destroyInContext() }
+
+    private fun destroyInContext() {
         val wasInitialized = isInitialized
         isInitialized = false
         pickerTargets.clear()
@@ -920,17 +926,11 @@ class A2UIDSLBridge(
         if (!wasInitialized) return
 
         if (externalHost != null) {
-            val previousPageId = BridgeManager.currentPageId
-            try {
-                BridgeManager.currentPageId = externalHost.hostPagerId
-                val children = externalHost.rootContainer.realContainerView().getSubviews().toList()
-                children.forEach { child ->
-                    externalHost.registry.getTag(child)?.let { tag ->
-                        if (tag != 0) applier?.removeComponent(tag, 0)
-                    }
+            val children = externalHost.rootContainer.realContainerView().getSubviews().toList()
+            children.forEach { child ->
+                externalHost.registry.getTag(child)?.let { tag ->
+                    if (tag != 0) applier?.removeComponent(tag, 0)
                 }
-            } finally {
-                BridgeManager.currentPageId = previousPageId
             }
         }
         applier?.destroy()
@@ -940,10 +940,6 @@ class A2UIDSLBridge(
             externalHost.registry.clear()
         } else {
             // Legacy mode: own the pager lifecycle.
-            // Set currentPageId before destroying pager, because onDestroyPager -> didRemoveFromParentView
-            // -> ReactiveObserver.removeObserver needs to find the correct ReactiveObserver via currentPageId
-            BridgeManager.currentPageId = instanceId
-
             // Destroy pager via PagerManager
             PagerManager.destroyPager(instanceId)
         }

@@ -170,8 +170,10 @@ class A2UIProtocolAdapter(
             reportProtocolError("VALIDATION_FAILED", error.message ?: "Invalid A2UI envelope")
             return emptyList()
         }
+        check(!converting) { "Reentrant A2UI conversion is not supported" }
         converting = true
         val messages = mutableListOf<A2UIMessage>()
+        try {
         for (command in envelope.commands) {
             try {
                 if (strictV10 &&
@@ -215,7 +217,9 @@ class A2UIProtocolAdapter(
             }
         }
         rpcDispatcher.tick()
-        converting = false
+        } finally {
+            converting = false
+        }
         if (pendingFunctionRefresh) {
             pendingFunctionRefresh = false
             messages.addAll(refreshFunctionValues())

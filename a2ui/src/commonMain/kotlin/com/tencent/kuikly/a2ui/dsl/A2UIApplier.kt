@@ -61,42 +61,45 @@ class A2UIApplier(private val host: A2UIHost) {
 
     var onSliderValueChanged: ((Int, String, Float) -> Unit)?
         get() = callbacks.onSliderValueChanged
-        set(value) { callbacks.onSliderValueChanged = value }
+        set(value) { callbacks.onSliderValueChanged = pageCallback(host.hostPagerId, value) }
     var onCheckBoxValueChanged: ((Int, String, Boolean) -> Unit)?
         get() = callbacks.onCheckBoxValueChanged
-        set(value) { callbacks.onCheckBoxValueChanged = value }
+        set(value) { callbacks.onCheckBoxValueChanged = pageCallback(host.hostPagerId, value) }
     var onTextFieldValueChanged: ((Int, String, String) -> Unit)?
         get() = callbacks.onTextFieldValueChanged
-        set(value) { callbacks.onTextFieldValueChanged = value }
+        set(value) { callbacks.onTextFieldValueChanged = pageCallback(host.hostPagerId, value) }
     var onShowDateTimePicker: ((Int, Boolean, Boolean, String, String, String, String) -> Unit)?
         get() = callbacks.onShowDateTimePicker
-        set(value) { callbacks.onShowDateTimePicker = value }
+        set(value) { callbacks.onShowDateTimePicker = pageCallback(host.hostPagerId, value) }
     var onChoicePickerValueChanged: ((Int, String, String) -> Unit)?
         get() = callbacks.onChoicePickerValueChanged
-        set(value) { callbacks.onChoicePickerValueChanged = value }
+        set(value) { callbacks.onChoicePickerValueChanged = pageCallback(host.hostPagerId, value) }
     var onChoicePickerFilter: ((String, String) -> Unit)?
         get() = callbacks.onChoicePickerFilter
-        set(value) { callbacks.onChoicePickerFilter = value }
+        set(value) { callbacks.onChoicePickerFilter = pageCallback(host.hostPagerId, value) }
     var onTabSelected: ((String, Int) -> Unit)?
         get() = callbacks.onTabSelected
-        set(value) { callbacks.onTabSelected = value }
+        set(value) { callbacks.onTabSelected = pageCallback(host.hostPagerId, value) }
     var onModalOpen: ((String) -> Unit)?
         get() = callbacks.onModalOpen
-        set(value) { callbacks.onModalOpen = value }
+        set(value) { callbacks.onModalOpen = pageCallback(host.hostPagerId, value) }
     var onModalClose: ((String) -> Unit)?
         get() = callbacks.onModalClose
-        set(value) { callbacks.onModalClose = value }
+        set(value) { callbacks.onModalClose = pageCallback(host.hostPagerId, value) }
     var onMarkdownLinkClick: ((String) -> Unit)?
         get() = callbacks.onMarkdownLinkClick
-        set(value) { callbacks.onMarkdownLinkClick = value }
+        set(value) { callbacks.onMarkdownLinkClick = pageCallback(host.hostPagerId, value) }
     var onViewClick: ((Int) -> Unit)?
         get() = callbacks.onViewClick
-        set(value) { callbacks.onViewClick = value }
+        set(value) { callbacks.onViewClick = pageCallback(host.hostPagerId, value) }
     var onCustomPropertyChanged: ((Int, String, Any?, String) -> Unit)?
         get() = callbacks.onCustomPropertyChanged
-        set(value) { callbacks.onCustomPropertyChanged = value }
+        set(value) { callbacks.onCustomPropertyChanged = pageCallback(host.hostPagerId, value) }
 
-    fun createComponent(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>? = null) {
+    fun createComponent(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>? = null) =
+        withA2UIPageContext(host.hostPagerId) { createInContext(tag, viewName, parentTag, index, props) }
+
+    private fun createInContext(tag: Int, viewName: String, parentTag: Int, index: Int, props: Map<String, Any?>?) {
         if (destroyed) return
         componentProps[tag] = props.orEmpty()
         val mount = runtime.prepareMount(tag, viewName, parentTag, index, true) { view ->
@@ -134,7 +137,10 @@ class A2UIApplier(private val host: A2UIHost) {
         }
     }
 
-    fun updateComponent(tag: Int, viewName: String, props: Map<String, Any?>) {
+    fun updateComponent(tag: Int, viewName: String, props: Map<String, Any?>) =
+        withA2UIPageContext(host.hostPagerId) { updateInContext(tag, viewName, props) }
+
+    private fun updateInContext(tag: Int, viewName: String, props: Map<String, Any?>) {
         if (destroyed) return
         val view = runtime.viewForUpdate(tag) ?: return
         restoreGap(view)
@@ -152,7 +158,10 @@ class A2UIApplier(private val host: A2UIHost) {
         applyProperties(view, effective.filterKeys { it !in liveKeys || it in props }, effective)
     }
 
-    fun removeComponent(tag: Int, parentTag: Int) {
+    fun removeComponent(tag: Int, parentTag: Int) =
+        withA2UIPageContext(host.hostPagerId) { removeInContext(tag, parentTag) }
+
+    private fun removeInContext(tag: Int, parentTag: Int) {
         val view = host.registry.getView(tag) ?: return
         val removed = collectSubtree(view)
         val mountedParent = componentParents[tag] ?: parentTag
@@ -192,7 +201,9 @@ class A2UIApplier(private val host: A2UIHost) {
         media.remove(tag)
     }
 
-    fun performLayout() {
+    fun performLayout() = withA2UIPageContext(host.hostPagerId) { layoutInContext() }
+
+    private fun layoutInContext() {
         val hadGaps = gapMargins.isNotEmpty()
         gapMargins.keys.toList().forEach(::restoreGap)
         val containers = componentProps.filterValues { props -> listOf("gap", "rowGap", "columnGap").any { A2UIRenderValues.toFloat(props[it]) > 0f } }
@@ -225,11 +236,15 @@ class A2UIApplier(private val host: A2UIHost) {
         if (gapMargins.isNotEmpty()) runtime.performLayout()
     }
 
-    fun updateDateTimeInputValue(tag: Int, isoString: String) = controls.updateDateTimeInputValue(tag, isoString)
-    internal fun acceptDateTimePickerResult(tag: Int, isoString: String): String? = controls.acceptDateTimePickerResult(tag, isoString)
+    fun updateDateTimeInputValue(tag: Int, isoString: String) =
+        withA2UIPageContext(host.hostPagerId) { controls.updateDateTimeInputValue(tag, isoString) }
+    internal fun acceptDateTimePickerResult(tag: Int, isoString: String): String? =
+        withA2UIPageContext(host.hostPagerId) { controls.acceptDateTimePickerResult(tag, isoString) }
     fun getDateTimeBindingPath(tag: Int): String? = bindings.getDateTimeBindingPath(tag)
 
-    fun destroy() {
+    fun destroy() = withA2UIPageContext(host.hostPagerId) { destroyInContext() }
+
+    private fun destroyInContext() {
         if (destroyed) return
         destroyed = true
         callbacks.clear()

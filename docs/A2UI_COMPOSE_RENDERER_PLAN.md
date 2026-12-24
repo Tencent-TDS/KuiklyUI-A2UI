@@ -322,6 +322,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 新增 `docs/A2UI_COMPOSE_INTEGRATION.md`：三入口选择、真实 Composition 接入、流与生命周期、主题、自定义/override/slot/writer、支持矩阵、demo、源码/artifact、发布前提及验收边界。iOS 继续单一宿主 Kotlin framework，没有新添重复 framework。
 - OHOS/internal 的实际特殊工具链/产物和远程仓库上传、iOS 完整 framework 链接、真机/灰度/业务逐页迁移未完成。IDE 外层工作区仍报告部分 Android/Kotlin test classpath 未导入（同文件 Gradle 编译/测试通过），没有为消除 IDE 诊断修改依赖规则。阶段 6 只关闭上述自动验证与文档增量，不标记正式发布/灰度验收通过。
 
+### 2026-12-24：第一批宿主上下文隔离
+
+- 新增同步 `withA2UIPageContext`，完整 initialize/write/finish/theme/picker/destroy、Applier create/update/remove/layout/destroy、Pager 尺寸/布局、native event→layout→flush、custom 回调与延迟 divider 布局均在所属宿主执行，并 finally 恢复调用者；删除 runtime/bridge/pager 的裸写。线程仍须由宿主 Context Thread 契约保证，作用域不声称并发安全。
+- 所有 Applier 用户回调执行时重新进入所属 pager，支持 A 回调同步更新 B 后返回 A、异常恢复和相同 tag 隔离；embedded destroy 不销毁任一宿主 Pager。
+- 旧 Adapter converting 改 try/finally 并显式拒绝重入；外部错误回调抛异常后下一合法更新可正常转换。尚未将旧 Adapter 完整委托 semantic runtime，保留后续收敛任务。
+- 新增作用域/真实双 Pager/embedded/扩展失败回归；Core 上下文、回放及协议恢复指定集合 68 项通过，Compose 19 项通过（缓存），iOS simulator arm64 编译通过。日志 `.codebuddy/a2ui-followup-isolation-final.log`。此批不关闭 Applier/golden 或设备性能验收。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

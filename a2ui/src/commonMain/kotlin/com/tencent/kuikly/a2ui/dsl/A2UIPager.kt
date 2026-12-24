@@ -166,11 +166,11 @@ internal class A2UIPager : Pager(), A2UIHost {
      *
      * @param width Width in dp from the native container
      */
-    fun setSurfaceWidth(width: Float) {
+    fun setSurfaceWidth(width: Float) = withA2UIPageContext(pagerId) { setWidthInContext(width) }
+
+    private fun setWidthInContext(width: Float) {
         if (width <= 0f || width == surfaceWidth) return
         surfaceWidth = width
-        // Ensure currentPageId is set for ReactiveObserver lookup
-        BridgeManager.currentPageId = pagerId
         attr {
             width(width)
         }
@@ -187,11 +187,11 @@ internal class A2UIPager : Pager(), A2UIHost {
      * @param width Width in dp
      * @param height Height in dp (>= 10000 means content-driven mode)
      */
-    fun setSurfaceSize(width: Float, height: Float) {
+    fun setSurfaceSize(width: Float, height: Float) = withA2UIPageContext(pagerId) { setSizeInContext(width, height) }
+
+    private fun setSizeInContext(width: Float, height: Float) {
         if (width <= 0f) return
         surfaceWidth = width
-        // Ensure currentPageId is set for ReactiveObserver lookup
-        BridgeManager.currentPageId = pagerId
         attr {
             width(width)
             if (height > 0f && height < 10000f) {
@@ -330,8 +330,10 @@ internal class A2UIPager : Pager(), A2UIHost {
      * (A2UISurfaceView) also needs its height constraint updated.
      */
     override fun onLayoutView() {
-        super.onLayoutView()
-        reportContentHeightIfChanged()
+        withA2UIPageContext(pagerId) {
+            super.onLayoutView()
+            reportContentHeightIfChanged()
+        }
     }
 
     /**
