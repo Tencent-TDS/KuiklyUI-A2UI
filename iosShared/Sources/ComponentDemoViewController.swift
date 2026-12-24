@@ -24,7 +24,11 @@ class ComponentDemoViewController: UIViewController, UITableViewDataSource, UITa
     private let detailBuilder: (String, String, String) -> UIViewController
 
     init(detailBuilder: @escaping (String, String, String) -> UIViewController = { dir, name, rootDir in
+        #if A2UI_COMPOSE_APP
+        A2UIComponentTestComposePageViewController(componentDir: dir, componentName: name, rootDir: rootDir)
+        #else
         A2UIComponentTestViewController(componentDir: dir, componentName: name, rootDir: rootDir)
+        #endif
     }) {
         self.detailBuilder = detailBuilder
         super.init(nibName: nil, bundle: nil)

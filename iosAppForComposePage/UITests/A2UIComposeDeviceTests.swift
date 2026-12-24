@@ -62,6 +62,50 @@ final class A2UIComposeDeviceTests: XCTestCase {
             XCTAssertFalse(app.buttons["Cancel"].exists)
         }
     }
+    func testDateConfirmAndOutsideDismissal() {
+        open("A2UIComposeBinding")
+        let button = app.buttons["Choose date"]
+        for _ in 0..<6 {
+            if button.exists && button.isHittable { break }
+            app.swipeUp()
+        }
+        XCTAssertTrue(button.exists && button.isHittable)
+        button.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Cancel"].exists)
+        XCTAssertTrue(app.buttons["Confirm"].isEnabled)
+        app.buttons["Confirm"].tap()
+        let closed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["Confirm"])
+        XCTAssertEqual(XCTWaiter.wait(for: [closed], timeout: 5), .completed)
+        button.tap()
+        XCTAssertTrue(app.buttons["Confirm"].waitForExistence(timeout: 5))
+        app.buttons["25"].tap()
+        app.buttons["Confirm"].tap()
+        let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: app.buttons["Confirm"])
+        XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 5), .completed)
+        let dateValue = NSPredicate(format: "value == %@", "2026-12-25")
+        XCTAssertTrue(app.textViews.matching(dateValue).firstMatch.exists || app.textFields.matching(dateValue).firstMatch.exists, app.debugDescription)
+        button.tap()
+        XCTAssertTrue(app.buttons["Cancel"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["2026-12-25"].exists, app.debugDescription)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        XCTAssertFalse(app.buttons["Cancel"].exists)
+        capture("Date-confirm-and-outside-dismiss")
+    }
+
+    func testThemeOutsideDismissalAndReopen() {
+        open("A2UIComposeTheme")
+        app.buttons["打开主题弹层"].tap()
+        XCTAssertTrue(app.staticTexts["主题弹层内容"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Close"].exists)
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5)).tap()
+        XCTAssertFalse(app.staticTexts["主题弹层内容"].exists)
+        app.buttons["打开主题弹层"].tap()
+        XCTAssertTrue(app.staticTexts["主题弹层内容"].waitForExistence(timeout: 5))
+        app.buttons["Close"].tap()
+        XCTAssertFalse(app.staticTexts["主题弹层内容"].exists)
+    }
+
     func testCustom() {
         open("A2UIComposeCustom")
         for type in ["pie", "doughnut", "line", "area", "bar", "scatter", "radar"] {

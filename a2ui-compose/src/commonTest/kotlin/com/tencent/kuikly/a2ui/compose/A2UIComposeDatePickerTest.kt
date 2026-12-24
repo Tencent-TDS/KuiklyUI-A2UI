@@ -222,6 +222,31 @@ class A2UIComposeDatePickerTest {
         assertEquals(0, dispatches)
     }
 
+    @Test fun unchangedConfirmationClosesWithoutWritingOrDispatching() {
+        val events = mutableListOf<String>()
+        assertTrue(A2UIComposeDatePickerValues.confirm("2026-12-24", "2026-12-24", { true },
+            { events.add("write"); false }, { events.add("close") }, { events.add("dispatch") }))
+        assertEquals(listOf("close"), events)
+        events.clear()
+        assertFalse(A2UIComposeDatePickerValues.confirm("2026-12-24", "2026-12-24", { false },
+            { events.add("write"); true }, { events.add("close") }, { events.add("dispatch") }))
+        assertTrue(events.isEmpty())
+        assertFalse(A2UIComposeDatePickerValues.confirm(null, "2026-12-24", { true },
+            { true }, { events.add("close") }, { events.add("dispatch") }))
+        assertTrue(events.isEmpty())
+    }
+
+    @Test fun changedConfirmationClosesOnlyAfterSuccessfulWrite() {
+        val events = mutableListOf<String>()
+        assertFalse(A2UIComposeDatePickerValues.confirm("2026-12-25", "2026-12-24", { true },
+            { events.add("rejected"); false }, { events.add("close") }, { events.add("dispatch") }))
+        assertEquals(listOf("rejected"), events)
+        events.clear()
+        assertTrue(A2UIComposeDatePickerValues.confirm("2026-12-25", "2026-12-24", { true },
+            { events.add("write"); true }, { events.add("close") }, { events.add("dispatch") }))
+        assertEquals(listOf("write", "close", "dispatch"), events)
+    }
+
     @Test fun successfulConfirmationWritesBeforeDispatchAndClearIsExplicit() {
         val events = mutableListOf<String>()
         assertTrue(A2UIComposeDatePickerValues.commit("2026-12-21", { true }, { events.add("write:$it"); true }, { events.add("dispatch") }))

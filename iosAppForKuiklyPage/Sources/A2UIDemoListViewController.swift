@@ -15,23 +15,11 @@
 
 import UIKit
 
-/// Main list view controller for **iosAppForKuiklyPage**.
-///
-/// Mirrors `androidAppForKuiklyPage/A2UIDemoActivity` — every entry below
-/// demonstrates hosting A2UI inside a Kuikly-Page (either a Kuikly DSL
-/// page via `A2UISurface { ... }` or a Kuikly Compose page).
-///
-/// Phase-2 wiring is live: `A2UISurfaceDSLDemo` and `ComposePageDemo` now
-/// really host their respective Kuikly pages (backed by the `A2UIDemo`
-/// framework produced by `:demo`'s cocoapods block) via
-/// `KuiklyRenderViewControllerBaseDelegator`, and go through
-/// `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()` so any
-/// custom render view registered via `A2UISurfaceView.registerCustomRenderView`
-/// reaches the KMP-side registry consumed by the A2UI DSL applier.
+/// A2UI Kuikly DSL examples; Compose examples live in iosAppForComposePage.
 class A2UIDemoListViewController: A2UIDemoBaseListViewController {
 
     override var listTitle: String { "A2UI - KuiklyPage" }
-    override var headerSubtitle: String { "A2UI 嵌入 Kuikly DSL / Compose 页面" }
+    override var headerSubtitle: String { "A2UI 嵌入 Kuikly DSL 页面" }
 
     override var sections: [A2UIDemoSection] {
         [
@@ -84,24 +72,8 @@ class A2UIDemoListViewController: A2UIDemoBaseListViewController {
                     // KuiklyPage variant: registers icons + hosts A2UICaseList,
                     // mirrors androidAppForKuiklyPage/CustomIconDemoActivity.
                     build: { CustomIconKuiklyDemoViewController() }
-                ),
-                A2UIDemoEntry(
-                    title: "Compose 页面接入示例",
-                    description: "在 Kuikly Compose 页面（:compose 模块）里承载 A2UI，展示 Compose 世界的 A2UI 集成",
-                    icon: "🎨",
-                    color: UIColor(red: 0.34, green: 0.63, blue: 0.32, alpha: 1.0),
-                    build: { ComposePageDemoViewController() }
                 )
             ]),
-            A2UIDemoSection(title: "纯 Compose renderer", entries: ComposePageDemoViewController.composePages.map { page in
-                A2UIDemoEntry(
-                    title: page.1,
-                    description: "A2UIComposeSurface 直接接入宿主 Composition；提供更新、重建与日志控制台",
-                    icon: "Compose",
-                    color: UIColor(red: 0.0, green: 0.54, blue: 0.48, alpha: 1.0),
-                    build: { ComposePageDemoViewController(pageName: page.0) }
-                )
-            }),
             A2UIDemoSection(title: "组件展示", entries: [
                 A2UIDemoEntry(
                     title: "组件展示",

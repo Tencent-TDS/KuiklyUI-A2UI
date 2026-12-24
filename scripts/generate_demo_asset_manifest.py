@@ -59,7 +59,7 @@ def check_synced_themes(source=FORMAL_SOURCE / "v1_0/theme_config", targets=None
         targets = [ROOT / f"androidAppFor{app}/src/main/assets/v1_0/theme_config"
                    for app in ("ComposePage", "NativePage", "BothPages", "Agent", "Test")]
         targets += [ROOT / f"iosAppFor{app}/Resources/v1_0/theme_config"
-                    for app in ("KuiklyPage", "NativePage", "BothPages", "Test")]
+                    for app in ("ComposePage", "KuiklyPage", "NativePage", "BothPages", "Test")]
         targets += [ROOT / f"ohosAppFor{app}/entry/src/main/resources/rawfile/v1_0/theme_config"
                     for app in ("KuiklyPage", "NativePage", "BothPages", "Test")]
     originals = {asset.name: asset.read_bytes() for asset in source.glob("*.json")}

@@ -67,18 +67,6 @@ targets:
     dependencies:
       - target: A2UIDemoApp
 
-  A2UIComposeUITests:
-    type: bundle.ui-testing
-    platform: iOS
-    sources:
-      - path: UITests
-    settings:
-      base:
-        GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: A2UIDemoApp
-    dependencies:
-      - target: A2UIDemoApp
-
 schemes:
   A2UIDemoApp:
     build:
@@ -87,4 +75,3 @@ schemes:
     test:
       targets:
         - A2UIKuiklyPageTests
-        - A2UIComposeUITests

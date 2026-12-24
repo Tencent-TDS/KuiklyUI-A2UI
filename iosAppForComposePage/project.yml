@@ -1,0 +1,80 @@
+name: A2UIComposeApp
+options:
+  bundleIdPrefix: com.tencent.kuikly.a2ui
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+targets:
+  A2UIComposeApp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+        type: group
+      - path: ../iosShared/Sources/A2UIDemoBaseListViewController.swift
+      - path: ../iosShared/Sources/ComponentDemoViewController.swift
+      - path: ../iosShared/Sources/A2UIComponentExpandHandler.m
+      - path: Resources/Assets.xcassets
+      - path: Resources/LaunchScreen.storyboard
+      - path: Resources/v1_0
+        type: folder
+        buildPhase: resources
+      - path: Resources/a2ui_components
+        type: folder
+        buildPhase: resources
+      - path: Resources/a2ui_custom_components
+        type: folder
+        buildPhase: resources
+      - path: Resources/a2ui_custom_functions
+        type: folder
+        buildPhase: resources
+      - path: Resources/a2ui_icons
+        type: folder
+        buildPhase: resources
+    settings:
+      base:
+        INFOPLIST_FILE: Resources/Info.plist
+        PRODUCT_BUNDLE_IDENTIFIER: com.tencent.kuikly.a2ui.demo.composepage
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) A2UI_COMPOSE_APP"
+        CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES: "$(inherited) YES"
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: CoreMedia.framework
+      - sdk: ImageIO.framework
+  A2UIComposePageTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: Tests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: A2UIComposeApp
+  A2UIComposeUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: UITests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: A2UIComposeApp
+    dependencies:
+      - target: A2UIComposeApp
+schemes:
+  A2UIComposeApp:
+    build:
+      targets:
+        A2UIComposeApp: all
+    test:
+      targets:
+        - A2UIComposePageTests
+        - A2UIComposeUITests

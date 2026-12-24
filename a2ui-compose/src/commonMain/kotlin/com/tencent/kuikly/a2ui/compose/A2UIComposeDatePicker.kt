@@ -24,7 +24,6 @@ import com.tencent.kuikly.compose.material3.TextField
 import com.tencent.kuikly.compose.ui.Modifier
 import com.tencent.kuikly.compose.ui.text.input.TextFieldValue
 import com.tencent.kuikly.compose.ui.unit.dp
-import com.tencent.kuikly.compose.ui.window.Dialog
 
 /** Gregorian wall-clock selection; only the shared ISO model decides accepted values. */
 internal object A2UIComposeDatePickerValues {
@@ -135,6 +134,16 @@ internal object A2UIComposeDatePickerValues {
         return true
     }
 
+    fun confirm(value: String?, current: String, canInteract: () -> Boolean, write: (String) -> Boolean,
+                close: () -> Unit, dispatch: () -> Unit): Boolean {
+        if (value == null || !canInteract()) return false
+        if (value == current) {
+            close()
+            return true
+        }
+        return commit(value, canInteract, write) { close(); dispatch() }
+    }
+
     fun format(selection: Selection, mode: Mode): String {
         val time = "${two(selection.hour)}:${two(selection.minute)}${selection.timeSuffix}"
         return when (mode) {
@@ -215,14 +224,13 @@ internal fun ComposeDateTime(scope: A2UIComposeComponentScope, enabled: Boolean)
     if (session != null && editable) DateTimeDialog(scope, session, canInteract, onCancel = { dialog.value = null }, onConfirm = { selection ->
         if (canInteract()) {
             val value = session.confirm(selection)
-            A2UIComposeDatePickerValues.commit(value, canInteract,
+            A2UIComposeDatePickerValues.confirm(value, current, canInteract,
                 write = { latestScope.value.writeProperty("value", it) != null },
-                dispatch = {
+                close = {
                     draft.value = TextFieldValue(value.orEmpty())
                     attempted.value = false
                     dialog.value = null
-                    latestScope.value.dispatchAction()
-                })
+                }, dispatch = { latestScope.value.dispatchAction() })
         }
     })
     SideEffect { if (!editable) dialog.value = null }
@@ -243,7 +251,7 @@ private fun DateTimeDialog(
     val minutePage = remember(session) { mutableStateOf(session.initial.minute / 12) }
     val suffixDraft = remember(session) { mutableStateOf(session.initial.timeSuffix) }
     val suffixSelection = A2UIComposeDatePickerValues.withTimeSuffix(selection.value, suffixDraft.value)
-    Dialog(onDismissRequest = onCancel) {
+    A2UIComposeDialog(onDismissRequest = onCancel) {
         CompositionLocalProvider(LocalA2UITheme provides scope.theme) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val viewport = if (constraints.hasBoundedHeight) maxHeight.coerceAtMost(560.dp) else 560.dp

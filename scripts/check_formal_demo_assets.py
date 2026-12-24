@@ -21,7 +21,7 @@ def check_synced_icons(source=SOURCE / "a2ui_icons", targets=None):
         targets = [ROOT / f"androidAppFor{kind}/src/main/assets/a2ui_icons"
                    for kind in ("ComposePage", "NativePage")]
         targets += [ROOT / f"iosAppFor{kind}/Resources/a2ui_icons"
-                    for kind in ("KuiklyPage", "NativePage")]
+                    for kind in ("ComposePage", "KuiklyPage", "NativePage")]
         targets += [ROOT / f"ohosAppFor{kind}/entry/src/main/resources/resfile/a2ui_icons"
                     for kind in ("KuiklyPage", "NativePage")]
     for target in targets:
@@ -51,7 +51,7 @@ def check_formal_assets(source_only=False):
         print(f"{len(originals)} formal source assets: explicit 1.0, catalogId present, no legacy labels; canonical icons present")
         return
     targets = [ROOT / f"androidAppFor{kind}/src/main/assets" for kind in ("ComposePage", "NativePage")]
-    targets += [ROOT / f"iosAppFor{kind}/Resources" for kind in ("KuiklyPage", "NativePage")]
+    targets += [ROOT / f"iosAppFor{kind}/Resources" for kind in ("ComposePage", "KuiklyPage", "NativePage")]
     targets += [ROOT / f"ohosAppFor{kind}/entry/src/main/resources/rawfile" for kind in ("KuiklyPage", "NativePage")]
     for target in targets:
         copies = {asset.relative_to(target).as_posix(): asset.read_bytes()

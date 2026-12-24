@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.tencent.kuikly.a2ui.compose.A2UIComposeController
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.layout.Arrangement
+import com.tencent.kuikly.compose.foundation.layout.Box
 import com.tencent.kuikly.compose.foundation.layout.Column
 import com.tencent.kuikly.compose.foundation.layout.Row
 import com.tencent.kuikly.compose.foundation.layout.Spacer
@@ -170,8 +171,10 @@ class A2UIComposeChartDemoPager : A2UIComposeReplicaPage() {
                     ComposeReplicaButton("清空数据", Modifier.weight(1f)) { clearData() }
                 }
                 ReplicaError(lastError)
-                LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
-                    item { Surface(surface, Modifier.fillMaxWidth()) }
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        item { Surface(surface, Modifier.fillMaxWidth()) }
+                    }
                 }
             }
         }

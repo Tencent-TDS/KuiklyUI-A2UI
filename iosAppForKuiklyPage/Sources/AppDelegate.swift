@@ -49,12 +49,6 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         let window = UIWindow(windowScene: windowScene)
         let nav = UINavigationController(rootViewController: A2UIDemoListViewController())
-        #if DEBUG
-        if let page = ProcessInfo.processInfo.environment["A2UI_COMPOSE_TEST_PAGE"],
-           ComposePageDemoViewController.composePages.contains(where: { $0.0 == page }) {
-            nav.pushViewController(ComposePageDemoViewController(pageName: page), animated: false)
-        }
-        #endif
         nav.navigationBar.prefersLargeTitles = false
         window.rootViewController = nav
         self.window = window

@@ -1,0 +1,27 @@
+require_relative '../scripts/lib/kuikly_cocoapods'
+
+kuikly_pod_version = A2UI::KuiklyCocoapods.render_pod_version(__dir__)
+kuikly_pod_options = A2UI::KuiklyCocoapods.render_pod_options(__dir__)
+
+platform :ios, '15.0'
+
+target 'A2UIComposeApp' do
+  use_modular_headers!
+  pod 'a2ui_demo', :path => '../demo'
+  if kuikly_pod_version
+    pod 'OpenKuiklyIOSRender', kuikly_pod_version
+  else
+    pod 'OpenKuiklyIOSRender', **kuikly_pod_options
+  end
+  target 'A2UIComposePageTests' do
+    inherit! :search_paths
+  end
+end
+
+post_install do |installer|
+  installer.pods_project.targets.each do |target|
+    target.build_configurations.each do |config|
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+    end
+  end
+end
