@@ -495,6 +495,13 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - Android真机/iOS模拟器均通过真实PNG解码和Image组件屏幕呈现、十秒延迟HTTPS请求的URL替换取消、取消后十一秒无旧成功结果、surface删除后任务归零；实际截图有花/蜜蜂图像而非占位Box。证据 `.codebuddy/a2ui-device-android-image.log`、`.codebuddy/a2ui-device-ios-image-final.xcresult`及截图附件。
 - 延迟端点 `https://httpbin.org/delay/10` 本身返回JSON，只用于取消在途HTTP，不能作为有效图片解码样例；有效PNG为公开samplelib资源。已执行真实平台取消路径，但尚无受控服务器socket关闭/NSURLSession任务状态探针、内存/缓存压力及迟到解码故障注入，不能宣称iOS物理设备实际取消或全部内存释放验收完成。
 
+### 2026-12-24：最终代码的全量设备复跑结论
+
+- 六步分别提交；本节是最终提交后的完整复跑，不覆盖历史失败。Android真机7项运行、6通过/1失败；唯一失败为严格辅助功能 `ACTION_CLICK` 激活“单步”。模板、八路由触摸、主题/Modal、七Chart/Table、图片和实际音频系统焦点中断/删除均在本次全量通过。音频早期两次失败仍保留，本次通过不代表波动和长期稳定性已关闭。证据 `.codebuddy/a2ui-device-android-final-suite.log`。
+- iOS模拟器11项运行、9通过/2失败；失败为 `testDateDialogs` 与 `testTheme` 的Dialog内容/Cancel不可见；输入/密码、原20类Cards、模板高度/轴切换、七Chart/Table、AVPlayer和图片取消等用例通过。证据 `.codebuddy/a2ui-device-ios-final-suite.xcresult`。物理iOS设备仍 unavailable。
+- 辅助全量回归 SDK594/Compose161/demo14 项均零失败，日志 `.codebuddy/a2ui-device-final-regressions.log`；它们不是设备验收替代品。无新增IDE诊断。原20类语料未改，旧Compose桥接保留，新增平台配置仅在demo，未引入native View渲染回退。
+- 整体仍未全量验收：需关闭Android无障碍点击、iOSDialog/日期内容链路；补物理iOS音频中断/AVAudioSession释放、业务字体/选区/中文IME与焦点、完整离屏/嵌套滚动/逐卡动态高度、Chart选点/七类视觉签收与Table列宽行高/固定表头滚动、受控图片传输取消探针及内存/缓存压力。已做首轮的条目不可再次当成“尚无实现”，也不可标成全部完成。
+
 ### 后续入口
 
 1. 完成完整主题/组件属性与旧后端的设备级一致性，继续 Chart/Table 的设备视觉与交互矩阵；共享模型、七类几何及新增功能回归已完成，不宣称两套 layout 完全一致。
