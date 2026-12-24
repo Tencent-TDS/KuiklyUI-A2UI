@@ -11,8 +11,8 @@ import com.tencent.kuikly.a2ui.demo.adapter.A2UIImageAdapter
 import com.tencent.kuikly.core.render.android.adapter.KuiklyRenderAdapterManager
 
 /**
- * A2UI Demo Application.
- * Registers the image adapter for KRImageView to load images.
+ * A2UI Compose Page Demo Application.
+ * Configures image loading, custom functions and themes for Compose Pages.
  */
 class A2UIDemoApplication : Application() {
 

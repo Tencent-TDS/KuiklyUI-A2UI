@@ -6,7 +6,7 @@
     <application
         android:name=".A2UIDemoApplication"
         android:allowBackup="true"
-        android:label="A2UI ComposePage"
+        android:label="A2UI Compose Page"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
         <activity
             android:name=".A2UIDemoActivity"

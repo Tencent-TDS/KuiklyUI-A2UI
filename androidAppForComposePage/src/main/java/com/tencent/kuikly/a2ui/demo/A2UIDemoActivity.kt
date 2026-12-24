@@ -37,14 +37,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 
 /**
- * A2UI KuiklyPage Demo main Activity.
+ * A2UI Compose Page Demo main Activity.
  *
- * All examples here host A2UI through the *Kuikly Page* integration path:
- * a hand-written Kuikly `Pager` (in `:demo`) embeds `A2UISurface` as
- * a child of its own Flex tree, and each Activity below spins up a
- * `KuiklyBaseView.onAttach(pageName = …)` to load the corresponding page.
+ * All examples load Compose Pages from `:demo` through `KuiklyBaseView`.
+ * Their Compose DSL content renders A2UI directly with `A2UIComposeSurface`.
  *
- * Group 1 — Kuikly 页面接入示例：
+ * Group 1 — Compose 页面接入示例：
  *   卡片场景接入示例 / 自定义函数示例 / 自定义组件示例 / 自定义 Icon 图片 / Compose 页面接入示例
  * Group 2 — 组件展示：v1.0 协议的 18 个语义化组件
  */
@@ -142,12 +140,12 @@ class A2UIDemoActivity : AppCompatActivity() {
             )
         }
 
-        // ===== Group 1: Kuikly 页面接入示例 =====
+        // ===== Group 1: Compose 页面接入示例 =====
         contentLayout.addView(createSectionHeader("Compose 页面接入示例"))
 
         contentLayout.addView(createDemoEntry(
             title = "卡片场景接入示例",
-            description = "在 Kuikly Compose 页面里嵌入 A2UIComposeSurface：同源卡片、同布局，点击按钮追加 A2UI 卡片",
+            description = "在 Compose Page 中通过 Compose DSL 嵌入 A2UIComposeSurface：同源卡片、同布局，点击按钮追加 A2UI 卡片",
             iconText = "🧬",
             color = "#3F51B5"
         ) {
@@ -178,7 +176,7 @@ class A2UIDemoActivity : AppCompatActivity() {
             iconText = "DSL",
             color = "#4F46E5"
         ) {
-            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UICustomDSL"))
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UIComposeCustomDSL"))
         })
 
         contentLayout.addView(createDemoEntry(
@@ -196,7 +194,7 @@ class A2UIDemoActivity : AppCompatActivity() {
             iconText = "Chart",
             color = "#5470C6"
         ) {
-            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UIChartDemo"))
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UIComposeChartDemo"))
         })
 
         contentLayout.addView(createDemoEntry(
@@ -205,12 +203,12 @@ class A2UIDemoActivity : AppCompatActivity() {
             iconText = "Table",
             color = "#5470C6"
         ) {
-            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UITableDemo"))
+            startActivity(Intent(this, A2UISurfaceDSLDemoActivity::class.java).putExtra("a2uiPageName", "A2UIComposeTableDemo"))
         })
 
         contentLayout.addView(createDemoEntry(
             title = "RPC 回路 Demo",
-            description = "演示 A2UI v1.0 双向 RPC：Agent → Renderer 本地处理 openPage，Renderer → Agent 发起 fetchUser 并由 Mock Agent 应答",
+            description = "演示 A2UI v1.0 双向 RPC：Agent → Renderer 本地处理 getGreeting，Renderer → Agent 发起 fetchUser 并由 Mock Agent 应答",
             iconText = "🔁",
             color = "#1A73E8"
         ) {
@@ -219,7 +217,7 @@ class A2UIDemoActivity : AppCompatActivity() {
 
         contentLayout.addView(createDemoEntry(
             title = "Compose 页面接入示例",
-            description = "在 Kuikly Compose 页面（:compose 模块）里承载 A2UI，展示 Compose 世界的 A2UI 集成",
+            description = "在 Compose Page 中通过 Compose DSL 承载 A2UI，统一进入基础组件、卡片、绑定、主题和协议示例",
             iconText = "🧵",
             color = "#009688"
         ) {

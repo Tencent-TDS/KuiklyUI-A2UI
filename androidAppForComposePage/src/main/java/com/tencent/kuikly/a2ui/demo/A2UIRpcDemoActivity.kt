@@ -36,9 +36,9 @@ import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
  *  - an outbound-RPC trigger (`callAgentFunction("fetchUser", ...)` →
  *    mock agent reply → `agentFunctionResponse` → `onComplete`).
  *
- * This Activity only performs the usual Kuikly-page plumbing (KuiklyBaseView
- * + onAttach). No Activity-side RPC wiring is required because the demo
- * uses `A2UIBridgeManager`'s common APIs directly from the page.
+ * This Activity hosts a Compose Page through KuiklyBaseView + onAttach.
+ * The Compose Page uses the shared A2UI runtime's RPC APIs directly;
+ * no Activity-side RPC wiring or legacy DSL bridge is required.
  */
 class A2UIRpcDemoActivity : AppCompatActivity() {
 
@@ -132,6 +132,6 @@ class A2UIRpcDemoActivity : AppCompatActivity() {
 
     companion object {
         /** Must equal the `name` value on `@Page` in `:demo`. */
-        private const val PAGE_NAME = "A2UIRpcDemo"
+        private const val PAGE_NAME = "A2UIComposeRpcDemo"
     }
 }

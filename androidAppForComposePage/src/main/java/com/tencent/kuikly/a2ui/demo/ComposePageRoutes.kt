@@ -1,7 +1,7 @@
 package com.tencent.kuikly.a2ui.demo
 
 object ComposePageRoutes {
-    val replicas = linkedMapOf(
+    val replicas: Map<String, String> = mapOf(
         "A2UISurfaceDemo" to "A2UIComposeSurfaceDemo",
         "A2UICaseList" to "A2UIComposeCaseList",
         "A2UIChartDemo" to "A2UIComposeChartDemo",

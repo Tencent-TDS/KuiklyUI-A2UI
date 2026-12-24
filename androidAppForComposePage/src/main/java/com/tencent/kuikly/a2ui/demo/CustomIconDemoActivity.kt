@@ -38,22 +38,21 @@ import org.json.JSONObject
  * Icon rendering with its own PNG assets:
  *  1. On create: registers a curated set of icons into [A2UIIconRegistry]
  *     — plus the reserved `_fallback` entry — so every subsequent A2UI Icon
- *     component in this process renders via `KRImageView` instead of the
- *     framework's built-in glyph.
- *  2. Hosts the visualisation inside a Kuikly Page ([A2UICaseListPager])
+ *     component renders through Compose Image instead of the built-in glyph.
+ *  2. Hosts the visualisation inside a Compose Page ([A2UIComposeCaseListPager])
  *     containing a few A2UI Icon cards that stress-test the registered names
  *     as well as an *unknown* name (should fall back to `_fallback`).
  *  3. On destroy: undoes the registration so other screens keep rendering
  *     the built-in glyphs.
  *
- * This is the *only* activity in the KuiklyPage app that touches
+ * This is the *only* activity in the Compose Page app that touches
  * [A2UIIconRegistry]; other screens deliberately keep the default rendering
  * to prove that icon customisation is opt-in.
  */
 class CustomIconDemoActivity : AppCompatActivity() {
 
     companion object {
-        /** Must match the `@Page` name on `A2UICaseListPager` in :demo. */
+        /** Must match the `@Page` name on `A2UIComposeCaseListPager` in :demo. */
         private const val PAGE_NAME = "A2UIComposeCaseList"
         /**
          * Only a handful of icons are registered here — enough to prove the
@@ -74,7 +73,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // 1. Register our PNGs before the Kuikly page mounts so the very
+        // 1. Register our PNGs before the Compose Page mounts so the very
         //    first Icon layout resolves against them.
         com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoHost.iconUris = REGISTERED_ICONS
         A2UIIconRegistry.registerIcons(REGISTERED_ICONS)
@@ -122,7 +121,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "宿主：Kuikly Page（A2UICaseList）\n已注册 ${REGISTERED_ICONS.size - 1} 个 Icon + _fallback，其它 Icon 名称均落到 _fallback"
+            text = "宿主：Compose Page（A2UIComposeCaseList）\n已注册 ${REGISTERED_ICONS.size - 1} 个 Icon + _fallback，其它 Icon 名称均落到 _fallback"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor("#FCE4EC"))
             setPadding(0, dp(4), 0, 0)
@@ -140,14 +139,14 @@ class CustomIconDemoActivity : AppCompatActivity() {
         }
         rootLayout.addView(container)
 
-        container.post { attachKuiklyPage(container) }
+        container.post { attachComposePage(container) }
         return rootLayout
     }
 
-    private fun attachKuiklyPage(container: ViewGroup) {
+    private fun attachComposePage(container: ViewGroup) {
         val casesArr = JSONArray().apply {
             put(buildIconGridCase(
-                name = "已注册 Icon（走 KRImageView）",
+                name = "已注册 Icon（Compose Image）",
                 description = "star / favorite / home / settings / search 均命中 REGISTERED_ICONS",
                 iconNames = listOf("star", "favorite", "home", "settings", "search")
             ))
@@ -169,7 +168,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
         renderView = view
         view.onAttach(
             contextCode = "",
-            pageName = PAGE_NAME,
+            pageName = ComposePageRoutes.resolve(PAGE_NAME),
             pageData = mapOf(
                 "title" to "自定义 Icon 图片",
                 "cases" to casesArr.toString(),
@@ -182,7 +181,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
     }
 
     /**
-     * Build one "case" object for [A2UICaseListPager] whose surface contains a
+     * Build one "case" object for [A2UIComposeCaseListPager] whose surface contains a
      * horizontal Row of A2UI Icon components. Each icon references [iconNames]
      * so the Icon rendering path exercises the freshly-registered PNGs.
      */

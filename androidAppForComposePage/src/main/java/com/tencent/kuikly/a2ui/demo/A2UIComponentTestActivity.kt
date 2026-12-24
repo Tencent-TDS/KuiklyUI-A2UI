@@ -33,12 +33,12 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Component Test Activity (KuiklyPage variant).
+ * Component Test Activity (Compose Page variant).
  *
  * Reads all `<caseName>.json` files under `assets/<rootDir>/<componentDir>/`
- * and forwards them to the KMP page `A2UICaseList` (see
- * `:demo/…/A2UICaseListPager`) via `KuiklyBaseView.onAttach`. The Kuikly
- * page then renders every case as a stand-alone A2UISurface, giving us the
+ * and forwards them to `A2UIComposeCaseListPager` in `:demo` via
+ * `KuiklyBaseView.onAttach`. The Compose Page renders every case with
+ * a stand-alone A2UIComposeSurface, giving us the
  * "many-cards-per-screen" UX with a single KMP page instance.
  *
  * Intent extras (all optional aside from EXTRA_COMPONENT_DIR):
@@ -57,7 +57,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         private const val DEFAULT_ROOT_DIR = "a2ui_components"
         private const val DEFAULT_TITLE_SUFFIX = "组件测试"
         private const val TAG = "A2UIComponentTest"
-        /** Must match the `@Page` name on `A2UICaseListPager` in :demo. */
+        /** Must match the `@Page` name on `A2UIComposeCaseListPager` in :demo. */
         private const val PAGE_NAME = "A2UIComposeCaseList"
     }
 
@@ -126,8 +126,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         header.addView(headerSubtitle)
         rootLayout.addView(header)
 
-        // Kuikly page container — fills the remaining vertical space so the
-        // Kuikly render view has a positive size before onAttach() runs.
+        // Compose Page container with a positive size before onAttach().
         val container = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -139,7 +138,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         rootLayout.addView(container)
 
         container.post {
-            attachKuiklyPage(container)
+            attachComposePage(container)
         }
 
         return rootLayout
@@ -148,9 +147,9 @@ class A2UIComponentTestActivity : AppCompatActivity() {
     /**
      * Aggregate every JSON test case under the target assets directory into a
      * single `cases` JSON array string, then attach a KuiklyBaseView bound to
-     * the `A2UICaseList` KMP page and forward the array via `pageData`.
+     * the `A2UIComposeCaseList` Compose Page and forward the array via `pageData`.
      */
-    private fun attachKuiklyPage(container: ViewGroup) {
+    private fun attachComposePage(container: ViewGroup) {
         val dirPath = "$rootDir/$componentDir"
         val files = try {
             assets.list(dirPath)?.filter { it.endsWith(".json") }?.sorted() ?: emptyList()
@@ -199,7 +198,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         renderView = view
         view.onAttach(
             contextCode = "",
-            pageName = PAGE_NAME,
+            pageName = ComposePageRoutes.resolve(PAGE_NAME),
             pageData = mapOf(
                 "title" to "$componentName $titleSuffix",
                 "cases" to casesArr.toString(),

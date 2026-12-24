@@ -75,10 +75,33 @@ class A2UIComposeReplicaDeviceTest {
     }
 
     @Test
+    fun onlyComposeRoutesCanBeAttached() {
+        val replicas = mapOf(
+            "A2UISurfaceDemo" to "A2UIComposeSurfaceDemo", "A2UICaseList" to "A2UIComposeCaseList",
+            "A2UIChartDemo" to "A2UIComposeChartDemo", "A2UITableDemo" to "A2UIComposeTableDemo",
+            "A2UIRpcDemo" to "A2UIComposeRpcDemo", "A2UICustomDSL" to "A2UIComposeCustomDSL"
+        )
+        assertEquals(replicas, ComposePageRoutes.replicas)
+        replicas.forEach { (alias, page) ->
+            assertEquals(page, ComposePageRoutes.resolve(alias))
+            assertEquals(page, ComposePageRoutes.resolve(page))
+        }
+        ComposePageDemoActivity.COMPOSE_PAGES.keys.forEach { page -> assertEquals(page, ComposePageRoutes.resolve(page)) }
+        for (page in listOf("ComposeSamplePager", "A2UIComposeSample", "A2UICustomDSLPager", "A2UISurfaceDemoPager", "A2UIComposeUnknown", "")) {
+            assertTrue("Must reject unlisted/legacy page: $page", runCatching { ComposePageRoutes.resolve(page) }.exceptionOrNull() is IllegalArgumentException)
+        }
+    }
+
+    @Test
     fun migratedExamplesHaveOneDirectoryAndWeatherIsPureCompose() {
         assertEquals(9, ComposePageDemoActivity.COMPOSE_PAGES.size)
+        runPage(A2UIDemoActivity::class.java) {
+            await("A2UI · Compose Page")
+            assertTrue(find("Kuikly Page", false) == null)
+        }
         runPage(ComposeExamplesActivity::class.java) {
             touch("Compose 天气卡片接入")
+            await("宿主：Compose Page", false)
             await("深圳 · 今日天气", false)
             capture("weather")
             automation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
@@ -167,7 +190,9 @@ class A2UIComposeReplicaDeviceTest {
             capture("formal-text")
         }
         runPage(CustomIconDemoActivity::class.java) {
-            await("已注册 Icon", false)
+            await("宿主：Compose Page（A2UIComposeCaseList）", false)
+            assertTrue(find("Kuikly Page", false) == null)
+            await("已注册 Icon（Compose Image）", false)
             await("Last A2UI action:", false)
             val icon = Rect()
             await("star").getBoundsInScreen(icon)

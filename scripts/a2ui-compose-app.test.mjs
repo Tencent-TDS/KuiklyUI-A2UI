@@ -80,6 +80,44 @@ test('new app cannot register native A2UI views or navigate to a legacy DSL page
   }
 });
 
+test('all attached pages are allowlisted Compose DSL implementations', () => {
+  const routes = read(`${app}${java}ComposePageRoutes.kt`);
+  assert.match(routes, /val replicas: Map<String, String> = mapOf\(/);
+  assert.match(routes, /requireNotNull\(replicas\[page\] \?: page\.takeIf/);
+  assert.match(routes, /it in replicas\.values \|\| it in ComposePageDemoActivity\.COMPOSE_PAGES/);
+  const replicas = [...routes.matchAll(/"A2UI[^\"]+" to "(A2UICompose[^\"]+)"/g)].map(match => match[1]);
+  const demos = [...read(`${app}${java}ComposePageDemoActivity.kt`).matchAll(/"(A2UICompose[^\"]+)" to /g)].map(match => match[1]);
+  const allowed = [...replicas, ...demos].sort();
+  assert.equal(allowed.length, 15);
+  assert.equal(new Set(allowed).size, 15);
+  const sources = ['A2UIComposeReplicaPages.kt', 'A2UIComposeCustomDSLPage.kt', 'A2UIComposeDemoPages.kt'].map(file => read(pages + file));
+  const declarations = sources.flatMap(code => [...code.matchAll(/@Page\("([^\"]+)"\)\s+class\s+\w+\s*:\s*(\w+)/g)]);
+  assert.deepEqual(declarations.map(match => match[1]).sort(), allowed);
+  declarations.forEach(match => assert.ok(['A2UIComposeReplicaPage', 'A2UIComposeDemoPage'].includes(match[2]), match[1]));
+  assert.match(read(pages + 'A2UIComposeReplicaSupport.kt'), /abstract class A2UIComposeReplicaPage\s*:\s*ComposeContainer\(\)/);
+  assert.match(read(pages + 'A2UIComposeDemoPages.kt'), /abstract class A2UIComposeDemoPage[^\n]+:\s*ComposeContainer\(\)/);
+  for (const file of kotlinFiles(`${app}/src/main`)) {
+    const code = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    const attaches = [...code.matchAll(/pageName\s*=\s*([^\n]+)/g)];
+    attaches.forEach(match => assert.ok(match[1].startsWith('ComposePageRoutes.resolve('), file));
+    const constants = [...code.matchAll(/const val PAGE_NAME = "([^\"]+)"/g)];
+    constants.forEach(match => assert.ok(allowed.includes(match[1]), `${file}: ${match[1]}`));
+  }
+  const home = read(`${app}${java}A2UIDemoActivity.kt`);
+  const extras = [...home.matchAll(/putExtra\("a2uiPageName", "([^\"]+)"\)/g)].map(match => match[1]);
+  assert.deepEqual(extras, ['A2UIComposeCustomDSL', 'A2UIComposeChartDemo', 'A2UIComposeTableDemo']);
+  sources.forEach(code => assert.doesNotMatch(code, /MakeKuiklyComposeNode|A2UISurfaceDSLView|A2UIKuiklyBaseViewSupport|A2UIBridgeManager/));
+});
+
+test('Compose App labels never describe the old Kuikly Page host', () => {
+  const obsolete = /Kuikly\s*Page|Kuikly\s*页面|Kuikly\s*DSL|\[DSL\]|KRImageView|attachKuiklyPage/i;
+  for (const file of kotlinFiles(`${app}/src/main`)) assert.doesNotMatch(read(file), obsolete, file);
+  assert.match(read(`${app}/src/main/AndroidManifest.xml`), /android:label="A2UI Compose Page"/);
+  for (const name of ['A2UIDemoActivity', 'ComposePageDemoActivity', 'A2UIComponentTestActivity', 'CustomIconDemoActivity']) {
+    assert.match(read(`${app}${java}${name}.kt`), /Compose Page/, name);
+  }
+});
+
 test('replica bodies use direct Compose rendering with original payloads, not simplified fixtures', () => {
   for (const file of ['A2UIComposeReplicaPages.kt', 'A2UIComposeReplicaSupport.kt', 'A2UIComposeCustomDSLPage.kt', 'A2UIComposeReplicaComponents.kt']) {
     const code = read(pages + file);

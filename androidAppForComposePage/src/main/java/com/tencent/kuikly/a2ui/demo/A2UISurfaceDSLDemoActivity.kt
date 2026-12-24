@@ -29,7 +29,7 @@ import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
 
-    /** The single KuiklyBaseView hosting the DSL page. */
+    /** The single KuiklyBaseView hosting the Compose DSL page. */
     private var renderView: KuiklyBaseView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,7 +45,7 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
         }
         root.addView(buildTitleBar())
 
-        // Container filling the remaining vertical space so the Kuikly page
+        // Container filling the remaining vertical space so the Compose Page
         // has a positive size when we call onAttach() below.
         val container = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -74,9 +74,8 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
             renderView = view
             view.onAttach(
                 contextCode = "",
-                // Must match the value on `@Page("A2UISurfaceDemo")` declared
-                // in :demo/…/A2UISurfaceDemoPager.kt. KSP registers this
-                // string into the generated PagerRoute at compile time.
+                // Only Compose Page routes may be attached here; legacy
+                // Intent aliases are mapped to their Compose implementations.
                 pageName = ComposePageRoutes.resolve(intent.getStringExtra("a2uiPageName") ?: PAGE_NAME),
                 pageData = A2UIComposeThemeProvider.pageData(),
                 size = Size(container.width, container.height),
@@ -130,6 +129,6 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
 
     companion object {
         /** Must equal the `name` value on `@Page` in :demo. */
-        private const val PAGE_NAME = "A2UISurfaceDemo"
+        private const val PAGE_NAME = "A2UIComposeSurfaceDemo"
     }
 }

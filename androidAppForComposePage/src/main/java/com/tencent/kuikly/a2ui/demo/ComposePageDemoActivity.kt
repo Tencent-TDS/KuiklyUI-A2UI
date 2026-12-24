@@ -33,7 +33,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
     companion object {
         private const val PAGE_NAME = "A2UIComposeWeatherDemo"
         const val PAGE_EXTRA = "a2uiComposePageName"
-        val COMPOSE_PAGES = linkedMapOf(
+        val COMPOSE_PAGES: Map<String, String> = linkedMapOf(
             "A2UIComposeWeatherDemo" to "Compose 天气卡片接入",
             "A2UIComposeComponents" to "纯 Compose 基础组件",
             "A2UIComposeCards" to "纯 Compose 多卡片",
@@ -92,7 +92,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "宿主：Kuikly Compose（:compose 模块 · ComposeContainer + setContent）"
+            text = "宿主：Compose Page（Compose DSL · A2UIComposeSurface）"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor("#B2DFDB"))
             setPadding(0, dp(4), 0, 0)
@@ -100,7 +100,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         header.addView(headerSubtitle)
         rootLayout.addView(header)
 
-        // Kuikly page container
+        // Compose Page container
         val container = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -111,11 +111,11 @@ class ComposePageDemoActivity : AppCompatActivity() {
         }
         rootLayout.addView(container)
 
-        container.post { attachKuiklyPage(container) }
+        container.post { attachComposePage(container) }
         setContentView(rootLayout)
     }
 
-    private fun attachKuiklyPage(container: ViewGroup) {
+    private fun attachComposePage(container: ViewGroup) {
         val view = KuiklyBaseView(this)
         container.addView(
             view,
@@ -127,7 +127,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         renderView = view
         view.onAttach(
             contextCode = "",
-            pageName = intent.getStringExtra(PAGE_EXTRA)?.takeIf { it in COMPOSE_PAGES } ?: PAGE_NAME,
+            pageName = ComposePageRoutes.resolve(intent.getStringExtra(PAGE_EXTRA)?.takeIf { it in COMPOSE_PAGES } ?: PAGE_NAME),
             pageData = A2UIComposeThemeProvider.pageData(),
             size = Size(container.width, container.height),
             assetsPath = null
