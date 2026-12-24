@@ -51,6 +51,11 @@ internal class A2UIInteractionState {
         selectedTabs.remove(id)
         openModals.remove(id)
     }
+    fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(actions); state.map(disabledActions); state.map(selectedTabs); state.collection(openModals)
+        return state::restore
+    }
     fun reset() {
         actions.clear()
         disabledActions.clear()

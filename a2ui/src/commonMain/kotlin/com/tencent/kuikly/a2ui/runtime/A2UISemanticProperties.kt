@@ -29,14 +29,9 @@ internal class A2UISemanticProperties(private val values: A2UIValueEngine) {
     }
 
     fun validation(checks: List<*>, context: A2UIEvaluationContext, read: (String) -> Any?, scope: String, diagnostics: MutableList<String>): A2UISemanticValidation {
-        val errors = checks.filterIsInstance<Map<*, *>>().mapNotNull { rule ->
-            val condition = resolve(rule["condition"], context, read, scope, diagnostics)
-            val valid = if (condition is Map<*, *>) condition["valid"] == true else values.check(condition, context)
-            if (valid) null else {
-                val fallback = resolve(rule["message"], context, read, scope, diagnostics) as? String ?: "Validation failed"
-                (condition as? Map<*, *>)?.get("message") as? String ?: fallback
-            }
-        }
-        return A2UISemanticValidation(errors.isEmpty(), errors)
+        return A2UIValidationEngine.evaluate(checks, false,
+            { resolve(it["message"], context, read, scope, diagnostics) as? String ?: "Validation failed" },
+            { condition, fallback -> values.checkResult(values.scoped(condition, scope), context, fallback, diagnostics) }
+        ).semantic()
     }
 }

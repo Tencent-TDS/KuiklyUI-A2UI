@@ -52,6 +52,8 @@ internal class A2UIComponentProjection(
     internal val reactive: A2UIReactiveEngine,
     internal val interactions: A2UIInteractionState,
     internal val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry,
+    internal val lifecycle: com.tencent.kuikly.a2ui.runtime.A2UIInstanceLifecycle = com.tencent.kuikly.a2ui.runtime.A2UIInstanceLifecycle(),
+    internal val templates: com.tencent.kuikly.a2ui.runtime.A2UITemplateMaterializations = com.tencent.kuikly.a2ui.runtime.A2UITemplateMaterializations(),
 ) {
     internal val idToOriginalDef get() = model.definitions
     internal val originalChildToParent get() = model.originalParents
@@ -210,13 +212,40 @@ internal class A2UIComponentProjection(
         val item = scopePath?.let { model.read(it) as? Map<String, Any?> } ?: evaluationItem
         val index = scopePath?.substringAfterLast('/')?.toIntOrNull() ?: currentTemplateIndex
         val evaluationContext = context(item).copy(index = index)
-        for (rule in rules) {
-            val condition = values.scoped(rule["condition"], scopePath ?: evaluationScopePath)
-            val result = values.checkResult(condition, evaluationContext,
-                rule["message"] as? String ?: "Invalid value")
-            if (!result.isValid) return result
+        return com.tencent.kuikly.a2ui.runtime.A2UIValidationEngine.evaluate(rules, true,
+            { it["message"] as? String ?: "Invalid value" },
+            { condition, fallback -> values.checkResult(values.scoped(condition, scopePath ?: evaluationScopePath), evaluationContext, fallback) }
+        ).legacy()
+    }
+
+    internal fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(idToTag); state.map(tagToComponentName); state.map(idToChildren)
+        state.map(idToCheckErrorTag); state.map(idToCheckWrapperTag); state.map(idToFieldLabelTag); state.map(idToFieldLabelSpec)
+        state.map(choicePickerChipTags); state.map(choicePickerChipValues); state.map(choicePickerChipLabels)
+        state.map(choicePickerDisplayStyles); state.map(choicePickerVariants); state.map(choicePickerFilterInputTag)
+        state.map(choicePickerFilters); state.map(choicePickerLocalSelections); state.map(compositeChildTags)
+        state.map(modalInstanceBindings); state.map(modalInstanceContentPaths)
+        state.map(tabsDefinitions); state.map(tabsHeaderTags); state.map(tabsContentWrapperTags)
+        state.map(modalDefinitions); state.map(modalTriggerToId); state.collection(modalDeferredIds)
+        state.map(modalOverlayTags) { it.toMutableList() }
+        state.map(childListBindings); state.map(instanceScopePath); state.map(lastMaterializedIds)
+        state.collection(templateIndexStack)
+        (childListBindings.values + modalInstanceBindings.values).distinct().forEach { binding ->
+            state.collection(binding.generatedInstanceIds)
+            state.map(binding.lastInstancesByIndex) { it.toMutableList() }
+            state.map(binding.lastItemSnapshots) { com.tencent.kuikly.a2ui.runtime.copySemanticValue(it) }
+            val inputs = binding.templateInputSnapshot
+            state.value { binding.templateInputSnapshot = inputs }
         }
-        return ValidationResult.VALID
+        val tag = nextTag; val item = evaluationItem; val scope = evaluationScopePath; val pending = pendingProperties
+        val restoreMaterialization = materialization.checkpoint()
+        val restoreBindings = customBindings.checkpoint()
+        val restoreInteractions = interactions.checkpoint()
+        return {
+            state.restore(); nextTag = tag; evaluationItem = item; evaluationScopePath = scope; pendingProperties = pending
+            restoreMaterialization(); restoreBindings(); restoreInteractions()
+        }
     }
 
     fun reset() {
@@ -719,6 +748,8 @@ internal class A2UIComponentProjection(
         currentSurfaceId = surfaceId
         sendDataModel = data["sendDataModel"] as? Boolean ?: false
         currentCatalogId = catalogId
+        @Suppress("UNCHECKED_CAST")
+        model.metadata = com.tencent.kuikly.a2ui.runtime.copySemanticMap(data["metadata"] as? Map<String, Any?> ?: emptyMap())
         model.clearCatalogs()
 
         // Emit the CREATE_SURFACE message first so downstream consumers

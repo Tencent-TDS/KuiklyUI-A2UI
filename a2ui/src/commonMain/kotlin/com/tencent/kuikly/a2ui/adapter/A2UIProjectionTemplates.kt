@@ -89,8 +89,7 @@ internal fun A2UIComponentProjection.preserveEditedTemplateSnapshot(instanceId: 
             val definition = idToOriginalDef[getOriginalComponentId(id)] ?: continue
             val nested = getInlineChildListBinding(definition) ?: continue
             val nestedPath = A2UIDataPath.resolveScopedPath(nested.first, instanceScopePath[id].orEmpty())
-            if (changedPath == nestedPath || nestedPath.startsWith("$changedPath/") ||
-                changedPath.startsWith("$nestedPath/") && !changedPath.removePrefix("$nestedPath/").contains('/')) {
+            if (A2UITemplateSemantics.isStructuralEdit(changedPath, nestedPath)) {
                 structural = true
                 break
             }

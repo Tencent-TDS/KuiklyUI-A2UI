@@ -24,6 +24,11 @@ internal class A2UIPropertyWriterBindings<K> {
         return tokens(key)
     }
 
+    fun checkpoint(): () -> Unit {
+        val saved = bindings.toMap()
+        return { bindings.clear(); bindings.putAll(saved) }
+    }
+
     fun release(key: K) { bindings.remove(key) }
     fun reset() { bindings.clear() }
 

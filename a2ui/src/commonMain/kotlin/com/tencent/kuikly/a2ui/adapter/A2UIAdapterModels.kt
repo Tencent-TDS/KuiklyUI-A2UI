@@ -43,6 +43,7 @@ data class ChildListBinding(
      */
     val lastItemSnapshots: MutableMap<Int, Any?> = mutableMapOf()
 ) {
+    internal val materializationOwner = Any()
     internal var templateInputSnapshot: String? = null
 }
 

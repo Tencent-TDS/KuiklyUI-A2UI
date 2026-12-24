@@ -134,13 +134,30 @@ test('旧Adapter与语义后端共用依赖扫描和模板完整性', () => {
 
 test('语义运行时真实组装共享能力，旧动作和 writer 委托同一算法', () => {
   const runtime = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticRuntime.kt');
-  for (const component of ['A2UISurfaceModel', 'A2UIProtocolDecoder', 'A2UIValueEngine', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UISemanticTree', 'A2UIPropertyWriterBindings']) {
+  const session = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UIRuntimeSession.kt');
+  const legacy = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt');
+  for (const component of ['A2UISurfaceModel', 'A2UIProtocolDecoder', 'A2UIValueEngine', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UIInstanceLifecycle', 'A2UITemplateMaterializations']) {
+    assert.ok(session.includes(`${component}(`), component);
+    if (component === 'A2UIReactiveEngine') {
+      assert.match(runtime, /private var reactive\s+get\(\) = session\.reactive\s+set\(value\) \{ session\.reactive = value \}/);
+    } else {
+      assert.ok(!runtime.includes(`${component}(`), `Duplicate runtime constructor: ${component}`);
+    }
+    assert.ok(!legacy.includes(`${component}(`), `Duplicate legacy constructor: ${component}`);
+  }
+  assert.match(runtime, /A2UIRuntimeSession\(catalogs, clock, dispatch\)/);
+  assert.match(legacy, /A2UIRuntimeSession\(catalogs/);
+  for (const component of ['A2UISemanticTree', 'A2UIPropertyWriterBindings']) {
     assert.ok(runtime.includes(`${component}(`) || runtime.includes(`${component}<`), component);
   }
   assert.match(runtime, /fun applyMessage\(message: Map<String, Any\?>\)/);
   assert.match(runtime, /A2UIComponentGraphBuilder\.build\(/);
   assert.match(runtime, /reactive\.impact\(it\)/);
-  assert.match(runtime, /generation == lifecycleGeneration/);
+  assert.match(session, /val epoch = generation/);
+  assert.match(session, /epoch == generation && id == model\.surfaceId/);
+  assert.match(session, /generation\+\+[\s\S]*rpc\.markSurfaceClosed\(active\)[\s\S]*rpcDispatcher\.cancelAll/);
+  assert.match(runtime, /session\.endSurface\(null\)/);
+  assert.match(legacy, /session\.endSurface\((?:deletedId|null)\)/);
   const controller = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIInteractionController.kt');
   assert.match(controller, /A2UIActionDispatcher\(values\)\.prepare\(/);
   assert.doesNotMatch(controller, /formatActionTimestamp\(/);

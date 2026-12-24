@@ -36,7 +36,11 @@
 - `finishStream()` 结束当前输入段、报告截断并清空解析缓冲，但保留 runtime 的图、绑定、handle 和动作。后续还能接收更新。
 - `reset()` 删除当前 surface 并重置流；旧 handle/writer 失效。`close()` 终止 controller，不可继续输入。
 - 每个 controller 拥有独立 runtime，wire surfaceId 相同不代表共用一个可变实例。传输层必须先路由到正确 controller。
-- 实例重建以 generation 拒绝迟到 RPC/表达式回调。异步完成仍要经 `dispatch` 回宿主。
+- DSL/native Adapter 与 Compose 语义入口委托同一 `A2UIRuntimeSession` 实现，各实例独立拥有模型、求值、订阅、RPC、实例代次和模板物化状态，不共用可变 session。
+- 每次操作使用共同保存点，规划失败恢复事实、绑定与后端状态，未提交 RPC 外发/取消不泄漏；旧 Adapter 的宿主数据更新允许嵌套保存点，但 wire 转换仍拒绝重入。已提交的宿主副作用不作外部补偿回滚。
+- validation 共用逐规则计算；旧 Adapter 保留首失败策略，Compose 保留全部失败与诊断。旧 `getDispatchActionForTag()` 返回消息但不自动发送，Compose `dispatchAction()` 返回并发送，不能将这类接口差异归一成相同调用行为。
+- 实例重建以 generation 拒绝迟到 RPC/表达式回调。异步完成仍要经 `dispatch` 回宿主。每批普通消息提交后也推进 RPC 超时；无新输入时，宿主 timer 仍需调用 `expireRpcRequests()`，SDK 不创建后台计时线程。
+- 模板叶子 binding 编辑保留活实例；整项/列表/嵌套结构替换按 index-based 规则换代，陈旧 handle/writer 拒写。删除后同 ID 重建在远程表达式外发前提交 reopen，不接收前代结果。
 - 自定义一次性任务使用稳定 `A2UIComposeResourceKey` 与 `scope.ResourceEffect(key, inputs, cancel, start)`。start/cancel在宿主context执行；任务回调通过 `lease.complete { ... }` 提交，框架经宿主dispatch检查实例和请求identity，同请求只接受一次。任务完成即结束租约，不适合持续订阅（订阅仍用DisposableEffect负责全程释放）。
 - ResourceEffect离屏、inputs改变、handle换代、delete/reset/close会调用取消；后端必须实现真实cancel，SDK不代建网络。close先封闭controller，取消失败交给 `onResourceError` 且不中断其它清理；错误报告器本身失败也不打断销毁。start抛异常会取消并继续抛出。
 - 标准Image按handle/source隔离挂载，不把painter/宿主存入保留状态。发布版KuiklyPainter/AsyncImagePainter没有可用显式fetch取消句柄、onForgotten部分仍为TODO；本SDK不能承诺网络请求已取消，也不将其接入伪cancel租约。底层请求释放/迟到绘制需升级后端能力及真机验证。

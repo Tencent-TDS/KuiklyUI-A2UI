@@ -27,24 +27,25 @@ class A2UISemanticRuntime(
     private val dispatch: (() -> Unit) -> Unit = { it() },
     private val writableProperties: (catalogId: String, component: String) -> Map<String, String> = { _, _ -> emptyMap() },
 ) {
-    private val owner = Any()
-    private val model = A2UISurfaceModel()
-    private val decoder = A2UIProtocolDecoder(
-        getCatalogId = { model.catalogId },
-        isCustomComponent = { id, type -> id !in com.tencent.kuikly.a2ui.capability.A2UIStandardCatalog.ids && catalogs.hasComponentImplementation(id, type) },
-        getSurfaceId = { model.surfaceId },
-    )
-    private val values = A2UIValueEngine(decoder, catalogs)
-    private var reactive = A2UIReactiveEngine()
+    private val session = A2UIRuntimeSession(catalogs, clock, dispatch)
+    private val owner get() = session.instances.owner
+    private val model get() = session.model
+    private val decoder get() = session.decoder
+    private val values get() = session.values
+    private var reactive
+        get() = session.reactive
+        set(value) { session.reactive = value }
     private val properties = A2UISemanticProperties(values)
     private val writers = A2UIPropertyWriterBindings<A2UISemanticNodeHandle>()
-    private var graph = emptyGraph()
+    private var graph
+        get() = model.graph
+        set(value) { model.updateGraph(value) }
     private var instances = emptyMap<String, A2UISemanticInstance>()
-    private var metadata = emptyMap<String, Any?>()
+    private var metadata
+        get() = model.metadata
+        set(value) { model.metadata = value }
     private var current: A2UISemanticSnapshot? = null
     private var revision = 0L
-    private var nextGeneration = 1L
-    private var lifecycleGeneration = 0L
     private var busy = false
     private var pendingRefresh = false
     private var closed = false
@@ -57,28 +58,24 @@ class A2UISemanticRuntime(
         set(value) { decoder.strictV10 = value }
     var onSnapshotChanged: ((A2UISemanticSnapshot?) -> Unit)? = null
     var onProtocolError: ((Map<String, Any?>) -> Unit)? = null
-    var emitWireMessage: ((String) -> Unit)? = null
-    var onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)? = null
-    var preferHostRpcHandler = false
+    var emitWireMessage: ((String) -> Unit)?
+        get() = session.emitWireMessage
+        set(value) { session.emitWireMessage = value }
+    var onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)?
+        get() = session.onIncomingAgentCall
+        set(value) { session.onIncomingAgentCall = value }
+    var preferHostRpcHandler: Boolean
+        get() = session.preferHostRpcHandler
+        set(value) { session.preferHostRpcHandler = value }
     var customFunctionInvoker: ((name: String, argsJson: String, spec: String) -> Any?)?
         get() = values.customFunctionInvoker
         set(value) { values.customFunctionInvoker = value }
-    private val rpcDispatcher = A2UIRpcDispatcher()
-    private val rpc = A2UIRpcAdapter(
-        rpcDispatcher, { surfaceId }, { protocolVersion }, { strictV10 }, { onIncomingAgentCall },
-        { emitWireMessage }, A2UIJsonValue::serializeToJson, { model.catalogId }, catalogs,
-        evaluateArguments = { args, id, _ -> args.mapValues { (_, value) ->
-            val resolved = values.dispatchActionValue(value, contextForSurface(id).copy(caller = "agent"))
-            require(resolved != null || value !is Map<*, *> || !value.containsKey("@call")) { "RPC argument expression failed" }
-            resolved
-        } },
-        getDataModelValue = { path, id -> if (id == surfaceId) model.read(path) else null },
-        evaluateRendererFunction = { request -> values.evaluateRpcFunction(
-            mapOf("@call" to request.name, "catalogId" to request.catalogId, "args" to request.args),
-            contextForSurface(request.surfaceId).copy(caller = "agent", argsResolved = true)) },
-        hasRendererFunction = { id, name -> values.hasLocalFunction(name, id) },
-        preferHostHandler = { preferHostRpcHandler },
-    )
+    private val rpcDispatcher get() = session.rpcDispatcher
+    private val rpc get() = session.rpc
+    fun expireRpcRequests(nowMs: Long? = null): Int {
+        check(!closed) { "Runtime is closed" }
+        return session.expireRpcRequests(nowMs)
+    }
     private val themeListener: () -> Unit = { dispatch {
         if (!closed && surfaceId.isNotEmpty()) {
             if (busy) pendingRefresh = true else refreshTheme()
@@ -94,21 +91,10 @@ class A2UISemanticRuntime(
                 if (busy) pendingRefresh = true else operation { rebuild(A2UIDataChange(emptySet(), A2UIUpdateOrigin.FUNCTION)) }
             }
         }
-        values.agentFunctionInvoker = { name, args, id, activated, complete ->
-            val generation = lifecycleGeneration
-            if (emitWireMessage == null) complete(Result.failure(IllegalStateException("Agent transport is not installed")))
-            else rpc.invokeAgentFunction(surfaceId, name, args, null, { response ->
-                dispatch {
-                    if (!closed && generation == lifecycleGeneration) {
-                        if (response.error != null) complete(Result.failure(IllegalStateException(response.error.message)))
-                        else complete(Result.success(response.result))
-                    }
-                }
-            }, id, activated)
-        }
     }
 
     fun snapshot(): A2UISemanticSnapshot? = current
+    internal fun protocolFacts() = session.facts()
     fun setExpectedProtocolVersion(version: A2UIProtocolVersion?) = decoder.setExpectedProtocolVersion(version)
 
     fun applyMessage(message: Map<String, Any?>): A2UISemanticSnapshot? = operation {
@@ -149,7 +135,6 @@ class A2UISemanticRuntime(
         val initialGraph = buildGraph(payload["components"] as? List<*> ?: emptyList<Any?>(), catalog, emptyMap())
         val data = decoder.unescapeAtKeysDeep(payload["dataModel"])
         require(data == null || data is Map<*, *>) { "The data model root must be an object or null" }
-        lifecycleGeneration++
         model.surfaceId = id
         model.catalogId = catalog
         model.sendDataModel = payload["sendDataModel"] as? Boolean ?: false
@@ -157,7 +142,7 @@ class A2UISemanticRuntime(
         @Suppress("UNCHECKED_CAST")
         metadata = copySemanticMap(payload["metadata"] as? Map<String, Any?> ?: emptyMap())
         writeData("/", data, A2UIUpdateOrigin.WIRE)
-        rpc.markSurfaceOpen(id)
+        session.openSurface(id)
         rebuild()
     }
 
@@ -189,16 +174,21 @@ class A2UISemanticRuntime(
         if (surfaceId.isEmpty()) return
         val nextInstances = A2UISemanticTree(graph, { copySemanticValue(model.read(it)) }) { properties.paths(it) }.build()
         val impact = change?.let { reactive.impact(it) }
+        val collectionPaths = (instances.values + nextInstances.values).mapNotNull { instance ->
+            A2UITemplateSemantics.inlineBinding(graph.definitions[instance.componentId].orEmpty())?.let {
+                A2UIDataPointer.resolve(it.first, instance.scope?.scopePath.orEmpty())
+            }
+        }.toSet()
+        val bindingEdit = change?.origin == A2UIUpdateOrigin.BINDING && change.paths.none { path ->
+            val changedPath = A2UIDataPointer.resolve(path)
+            collectionPaths.any { A2UITemplateSemantics.isStructuralEdit(changedPath, it) }
+        }
         val nextNodes = linkedMapOf<String, A2UISemanticNode>()
         for ((id, instance) in nextInstances) {
             val oldInstance = instances[id]
             val old = current?.nodes?.get(id)
-            val bindingEdit = change?.origin == A2UIUpdateOrigin.BINDING
-            val parentUnchanged = instance.parentId == null || current?.nodes?.get(instance.parentId)?.handle === nextNodes[instance.parentId]?.handle
-            val identityUnchanged = oldInstance != null && oldInstance.component == instance.component &&
-                oldInstance.catalogId == instance.catalogId && oldInstance.parentId == instance.parentId && oldInstance.scope == instance.scope &&
-                parentUnchanged && (bindingEdit || (oldInstance.item == instance.item && oldInstance.templateInputs == instance.templateInputs))
-            val handle = old?.handle?.takeIf { identityUnchanged } ?: A2UISemanticNodeHandle(owner, id, nextGeneration++)
+            val handle = session.instances.acquire(id, A2UIInstanceIdentity(instance.component, instance.catalogId,
+                instance.parentId?.let { nextNodes.getValue(it).handle }, instance.scope, instance.templateInputs, instance.item), bindingEdit)
             val unchanged = old != null && handle === old.handle && oldInstance == instance &&
                 change != null && id !in impact!!.components && id !in impact.checks
             nextNodes[id] = if (unchanged) old!! else evaluate(instance, handle)
@@ -218,6 +208,7 @@ class A2UISemanticRuntime(
         reactive = nextReactive
         val changed = nextNodes.keys.filterTo(linkedSetOf()) { nextNodes[it] != current?.nodes?.get(it) }
         instances = nextInstances
+        session.instances.retain(nextNodes.keys)
         current = A2UISemanticSnapshot(surfaceId, model.catalogId, protocolVersion, model.sendDataModel, ++revision,
             theme.revision, copySemanticMap(theme.overrideSnapshot()), metadata, copySemanticMap(model.data),
             graph.definitions.mapValues { copySemanticMap(it.value) }, nextNodes.toMap(), changed, removed)
@@ -306,6 +297,7 @@ class A2UISemanticRuntime(
         busy = true
         try {
             recover(block)
+            session.expireRpcRequests()
             while (pendingRefresh && surfaceId.isNotEmpty()) {
                 pendingRefresh = false
                 recover { rebuild(A2UIDataChange(emptySet(), A2UIUpdateOrigin.FUNCTION)) }
@@ -322,35 +314,16 @@ class A2UISemanticRuntime(
     }
 
     private fun recover(block: () -> Unit) {
-        val oldGraph = graph
-        val oldMetadata = metadata
-        val oldData = copySemanticMap(model.data)
-        val oldId = surfaceId
-        val oldCatalog = model.catalogId
-        val oldSend = model.sendDataModel
-        val oldCurrent = current
-        val oldInstances = instances
-        val oldReactive = reactive
-        val oldRevision = revision
+        val oldGraph = graph; val oldMetadata = metadata; val oldCurrent = current
+        val oldInstances = instances; val oldReactive = reactive; val oldRevision = revision
+        val pending = pendingRefresh
+        val restoreWriters = writers.checkpoint()
         try {
-            block()
+            session.atomic({
+                graph = oldGraph; metadata = oldMetadata; current = oldCurrent; instances = oldInstances
+                reactive = oldReactive; revision = oldRevision; pendingRefresh = pending; restoreWriters()
+            }, block)
         } catch (error: IllegalArgumentException) {
-            if (oldId.isEmpty() && surfaceId.isNotEmpty()) {
-                lifecycleGeneration++
-                rpc.markSurfaceClosed(surfaceId)
-                values.clearAsyncValues()
-            }
-            graph = oldGraph
-            metadata = oldMetadata
-            model.surfaceId = oldId
-            model.catalogId = oldCatalog
-            model.sendDataModel = oldSend
-            model.replaceData(oldData, A2UIUpdateOrigin.WIRE)
-            current = oldCurrent
-            instances = oldInstances
-            reactive = oldReactive
-            revision = oldRevision
-            pendingRefresh = false
             report("VALIDATION_FAILED", error.message ?: "Invalid A2UI message")
         }
     }
@@ -364,11 +337,8 @@ class A2UISemanticRuntime(
 
     private fun clearSurface() {
         val id = surfaceId
-        lifecycleGeneration++
-        values.clearAsyncValues()
+        session.endSurface(null)
         pendingRefresh = false
-        if (id.isNotEmpty()) rpc.markSurfaceClosed(id)
-        rpcDispatcher.cancelAll(surfaceId = null)
         reactive.reset()
         writers.reset()
         graph = emptyGraph()

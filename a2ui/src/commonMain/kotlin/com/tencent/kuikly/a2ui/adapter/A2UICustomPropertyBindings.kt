@@ -16,6 +16,7 @@ internal class A2UICustomPropertyBindings {
     fun renew(tag: Int): Map<String, String> = bindings.renew(tag)
     fun release(tag: Int) = bindings.release(tag)
     fun reset() = bindings.reset()
+    fun checkpoint(): () -> Unit = bindings.checkpoint()
 
     companion object {
         val types = com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings.types

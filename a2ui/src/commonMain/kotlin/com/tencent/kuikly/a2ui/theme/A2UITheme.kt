@@ -51,6 +51,10 @@ class A2UIThemeResolver {
     private var localRevision: Long = 0
     val revision: Long get() = A2UITheme.revision + localRevision
     val overrideCount: Int get() = overrides.size
+    internal fun checkpoint(): () -> Unit {
+        val saved = overrides; val revision = localRevision
+        return { overrides = saved; localRevision = revision }
+    }
 
     fun value(path: String): Any? = copyThemeValue(if (overrides.containsKey(path)) overrides[path] else A2UITheme.defaultValue(path))
 

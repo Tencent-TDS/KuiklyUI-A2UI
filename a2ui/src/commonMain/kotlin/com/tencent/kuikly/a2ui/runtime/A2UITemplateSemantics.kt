@@ -32,6 +32,10 @@ internal object A2UITemplateSemantics {
     fun canReuse(hadOld: Boolean, oldItem: Any?, newItem: Any?, inputsUnchanged: Boolean, rootAvailable: Boolean): Boolean =
         hadOld && oldItem == newItem && inputsUnchanged && rootAvailable
 
+    fun isStructuralEdit(changedPath: String, collectionPath: String): Boolean =
+        changedPath == "/" || changedPath == collectionPath || collectionPath.startsWith("$changedPath/") ||
+            changedPath.startsWith("$collectionPath/") && !changedPath.removePrefix("$collectionPath/").contains('/')
+
     fun inlineBinding(definition: Map<String, Any?>): Pair<String, String>? {
         val children = definition["children"] as? Map<*, *> ?: return null
         val path = children["path"] as? String ?: return null

@@ -182,9 +182,9 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 ### 阶段 2：共享语义运行时
 
 - [x] 提取无 renderer 依赖的组件图构建器与纯测试；旧 Projection 保留薄适配。
-- [x] 提取模板实例/作用域和后端实现查询（身份/路径/输入/复用规则已共用；tag、generation 与物化所有权继续由旧后端管理）。
-- [x] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC（v1.0 初版语义闭环；逐命令事务、全量布局/平台语义与最终旧 Adapter 收敛仍需继续验证）。
-- [ ] 旧 Adapter 委托共享逻辑，DSL/native 关键回归通过。
+- [x] 提取模板实例/作用域和后端实现查询；实例代次与模板物化状态由共享 session 管理，tag/复合控件/延迟挂载命令仍属于旧后端。
+- [x] 提供窄的 runtime/snapshot API，统一求值/action/writer/主题/RPC，以及逐操作事务、validation 计算与生命周期；完整布局/平台语义不在本项验收范围。
+- [x] 旧 Adapter 委托共享 session，DSL/native 关键自动回归通过；保持旧命令顺序、错误策略及宿主数据重入。既有 golden 和真实设备验收仍独立未完成。
 
 ### 阶段 3：Compose backend
 
@@ -385,9 +385,20 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 最终共享SDK568项，567通过，仍唯一golden失败（2缺基线/249漂移），未改基线/弱化断言；整体全量Gradle退出码失败如实保留。日志 `.codebuddy/a2ui-resource-full-final.log`、`.codebuddy/a2ui-resource-boundaries.log`。
 - 本批不执行设备安装/解锁，不宣称真实离屏/IME/焦点/弹层/图片网络和内存验收通过。旧Adapter整体runtime委托、完整UI矩阵、golden和特殊平台/灰度仍未全部关闭。
 
+### 2026-12-24：第九批旧 Adapter 核心架构完整收敛
+
+- 新增 `A2UIRuntimeSession`，两入口委托同一模型/decoder/求值/reactive/RPC/提交副作用实现，各 session 独立。协议图、metadata、实例生命周期和模板物化快照归共同 owner；共享层不查询旧 View 注册表，旧入口显式注入实现查询。旧 Projection 保留 tag、复合控件和延迟挂载映射，不把 DSL/native UI 引入 Compose。
+- 模型、主题、求值缓存、订阅、writer、实例/模板与后端渲染计划均纳入逐操作保存点；失败恢复既有事实与 token，未提交副作用丢弃。嵌套保存点兼容旧宿主函数同步更新数据，最外层成功才外发候选 RPC；wire 转换仍拒绝重入。提交后的宿主副作用不承诺外部补偿回滚。
+- validation 共用逐规则计算和结果集合，旧后端保留首失败/默认文案，新后端保留全部失败/diagnostics；成功不求值失败文案，函数结果文案优先。旧 action 返回与新 action 外发差异、失败 create 的错误 surfaceId 上下文分别完整断言，不删除差异字段伪造一致。
+- RPC 共用双方向调度、超时、取消与异步结果推进；普通消息提交后推进 timeout，delete/reset 的代次检查过滤前代完成。同 ID recreate 的 reopen 排在远程表达式外发前，并仅在操作成功时执行。模板按 binding 唯一 owner 登记，删除 Modal 别名不清空存活物化；叶子 binding 编辑保留身份，整项/列表/嵌套结构替换退休陈旧 handle/writer。
+- 新增 13 项 `A2UIAdapterConvergenceTest` 与 5 项 `A2UISessionTransactionTest`，覆盖独立原始输入的完整协议事实、整块/17字符分块的完整消息/快照、数据/求值/action、失败恢复、双方向 RPC/超时/取消/异步/迟到响应、模板追加/替换/删除、旧 writer 和结束/recreate。专项及旧宿主重入/回调替换回归通过，不以共同字段子集替代完整输出断言。
+- 最终 SDK 586 项、585 通过，仅既有 `A2UIGoldenTest.corpus_matchesBaseline` 失败（2 缺基线/249 漂移）；在工作区临时隔离 HEAD `2f78b3b` 重跑严格 golden，failure message、完整 264 组实际快照/原始语料输出及 stderr 同本轮逐字一致。未修改/接受基线、删语料或跳过测试；隔离 worktree 已清理，证据为 `.codebuddy/a2ui-convergence-head-golden.xml` 和 `.codebuddy/a2ui-convergence-final-golden.xml`。
+- Compose 35 项、demo 8 项、共享 SDK/Compose/demo iOS simulator arm64 及旧 Android renderer 编译通过，项目边界守卫 16 项通过。守卫改为验证 session 的真实异步代次/关闭取消及两入口委托，不取消原依赖/生命周期约束；日志 `.codebuddy/a2ui-convergence-final.log`、`.codebuddy/a2ui-convergence-boundaries.log`。整体 Gradle 退出码仍为失败，不宣称全量 SDK 验收通过。
+- 本批关闭旧 Adapter 核心共享架构项，不关闭完整组件/布局/平台属性、golden、外部 harness、设备 UI/图片网络/性能与发布灰度矩阵；未 remote publish/push。
+
 ### 后续入口
 
-1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
+1. 完成完整主题/组件属性与旧后端的设备级一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。
 2. 完成尚缺标准组件和 layout/slot/overlay/输入等语义，接通原 fixtures 与 20 类卡片，增强现有 8 demo，不以页面数量冒充完整功能。
 3. 单独关闭既有 golden/Applier 守卫偏差；进入阶段 5 真机三入口并存、生命周期/视觉/性能和最终发布矩阵验收。
 
@@ -395,4 +406,5 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 
 - `node --test scripts/a2ui-runtime-boundaries.test.mjs`。
 - 使用 JDK 17：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --tests '*A2UIComponentGraphTest*' --tests '*A2UITemplateSemanticsTest*' --tests '*A2UIDataPointerTest*' --tests '*A2UIRendererCapabilityTest*' --tests '*A2UIV10TemplateRenderingTest*' --tests '*A2UIDataPathV10Test*' --tests '*A2UICatalogIdentityIntegrationTest*' --tests '*A2UICatalogMultiplexTest*' --tests '*A2UIV10ComponentExtensionTest*' --tests '*A2UI*Architecture*Test*' --tests '*A2UIApplierReplayTest*' :a2ui-render-android:compileDebugKotlin --console=plain`。
+- 本轮收敛专项（JDK 17）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --tests '*A2UIAdapterConvergenceTest*' --tests '*A2UISessionTransactionTest*' --tests '*A2UIProjectionArchitectureTest*' --console=plain`。
 - 全量（当前存在上述已记录失败）：`./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :a2ui:testDebugUnitTest --console=plain`。

@@ -179,6 +179,11 @@ internal class A2UIMaterializationState {
     fun parentOf(tag: Int): Int? = parents[tag]
     fun snapshot(): List<A2UIMessage> = rendered.values.toList()
     fun reset() { parents.clear(); rendered.clear() }
+    fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(parents); state.map(rendered)
+        return state::restore
+    }
     fun commit(batch: A2UIProjectionBatch) {
         for (message in batch.messages) {
             when (message.type) {
@@ -391,5 +396,20 @@ internal fun A2UIComponentProjection.commitBatch(batch: A2UIProjectionBatch): Li
         } else message
     }
     materialization.commit(A2UIProjectionBatch(messages))
+    val ids = idToTag.filterValues { materialization.contains(it) }
+    val rendered = materialization.snapshot().associateBy { it.tag }
+    for ((id, tag) in ids) {
+        val original = getOriginalComponentId(id)
+        val scope = instanceScopePath[id]
+        lifecycle.acquire(id, com.tencent.kuikly.a2ui.runtime.A2UIInstanceIdentity(
+            tagToComponentName[tag].orEmpty(), idToOriginalDef[original]?.let(::resolveComponentCatalogId), rendered[tag]?.parentTag, scope,
+            null, scope?.let { model.read(it) }, tag))
+    }
+    lifecycle.retain(ids.keys)
+    val groups = (childListBindings.values + modalInstanceBindings.values).associateBy { it.materializationOwner }
+    groups.forEach { (id, binding) -> templates.own(id, com.tencent.kuikly.a2ui.runtime.A2UITemplateMaterialization(
+        binding.generatedInstanceIds, binding.lastInstancesByIndex, binding.lastItemSnapshots,
+        { binding.templateInputSnapshot }, { binding.templateInputSnapshot = it })) }
+    templates.retain(groups.keys)
     return messages
 }

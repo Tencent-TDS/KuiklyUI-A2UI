@@ -1180,6 +1180,11 @@ internal class A2UIValueEngine(
     var onFunctionError: ((String) -> Unit)? = null
     private val asyncValues = mutableMapOf<A2UIAsyncFunctionKey, A2UIAsyncFunctionValue>()
 
+    internal fun checkpoint(): () -> Unit {
+        val saved = asyncValues.toMap()
+        return { asyncValues.clear(); asyncValues.putAll(saved) }
+    }
+
     fun clearAsyncValues(surfaceId: String? = null) {
         if (surfaceId == null) asyncValues.clear() else asyncValues.keys.filter { it.surfaceId == surfaceId }.forEach { asyncValues.remove(it) }
     }
@@ -1291,7 +1296,10 @@ internal class A2UIValueEngine(
     fun check(condition: Any?, context: A2UIEvaluationContext): Boolean =
         A2UIEvaluationWorker(context, decoder, customFunctionInvoker, this).evaluateDynamicBoolean(condition)
 
-    fun checkResult(condition: Any?, context: A2UIEvaluationContext, fallback: String): ValidationResult {
+    fun checkResult(condition: Any?, context: A2UIEvaluationContext, fallback: String): ValidationResult =
+        checkResult(condition, context, { fallback })
+
+    fun checkResult(condition: Any?, context: A2UIEvaluationContext, fallback: () -> String, diagnostics: MutableList<String>? = null): ValidationResult {
         val worker = A2UIEvaluationWorker(context, decoder, customFunctionInvoker, this)
         val expression = condition as? Map<*, *>
         val path = expression?.let(decoder::readPathKey)
@@ -1310,8 +1318,9 @@ internal class A2UIValueEngine(
             }
             else -> worker.evaluateDynamicBoolean(condition)
         }
+        diagnostics?.addAll(worker.diagnostics)
         if (valid) return ValidationResult.VALID
-        val message = (resolved as? Map<*, *>)?.get("message") as? String ?: fallback
+        val message = (resolved as? Map<*, *>)?.get("message") as? String ?: fallback()
         return ValidationResult.failure(message, call)
     }
 

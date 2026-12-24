@@ -968,5 +968,6 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             messages.addAll(opened)
         }
         messages.addAll(reconcileChildLists(surfaceId, messages))
+        model.updateGraph(graph)
         return messages
     }

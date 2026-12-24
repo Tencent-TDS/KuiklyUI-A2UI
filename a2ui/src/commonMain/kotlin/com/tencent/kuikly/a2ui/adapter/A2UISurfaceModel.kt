@@ -30,6 +30,17 @@ internal class A2UISurfaceModel {
     private var batchParents = mutableMapOf<String, String>()
     private val batchVariants = mutableMapOf<String, String>()
     private val catalogs = mutableMapOf<String, String>()
+    private val childOrder = mutableMapOf<String, Int>()
+    private val reachable = mutableSetOf<String>()
+    var metadata: Map<String, Any?> = emptyMap()
+    val graph get() = com.tencent.kuikly.a2ui.runtime.A2UIComponentGraph(originalDefinitions.toMap(), catalogs.toMap(), parents.toMap(), childOrder.toMap(), reachable.toSet())
+    fun updateGraph(graph: com.tencent.kuikly.a2ui.runtime.A2UIComponentGraph) {
+        originalDefinitions.clear(); originalDefinitions.putAll(graph.definitions)
+        catalogs.clear(); catalogs.putAll(graph.catalogIds)
+        parents.clear(); parents.putAll(graph.parents)
+        childOrder.clear(); childOrder.putAll(graph.childOrder)
+        reachable.clear(); reachable.addAll(graph.reachableIds)
+    }
 
     val data: Map<String, Any?> get() = values
     val definitions: Map<String, Map<String, Any?>> get() = originalDefinitions
@@ -66,6 +77,19 @@ internal class A2UISurfaceModel {
         parents.putAll(newParents)
     }
 
+    internal fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(values) { com.tencent.kuikly.a2ui.runtime.copySemanticValue(it) }
+        state.map(originalDefinitions) { com.tencent.kuikly.a2ui.runtime.copySemanticMap(it) }
+        state.map(parents); state.map(batchParents); state.map(batchVariants); state.map(catalogs)
+        state.map(childOrder); state.collection(reachable)
+        val savedMetadata = metadata
+        state.value { metadata = savedMetadata }
+        val id = surfaceId; val catalog = catalogId; val send = sendDataModel; val batch = batchParents
+        val restoreTheme = theme.checkpoint()
+        return { state.restore(); batchParents = batch; surfaceId = id; catalogId = catalog; sendDataModel = send; restoreTheme() }
+    }
+
     fun read(path: String): Any? = A2UIDataPath.resolveNestedDataPath(values, path)
 
     fun write(path: String, value: Any?, origin: A2UIUpdateOrigin): A2UIDataChange {
@@ -90,6 +114,7 @@ internal class A2UISurfaceModel {
         batchParents.clear()
         batchVariants.clear()
         catalogs.clear()
+        childOrder.clear(); reachable.clear(); metadata = emptyMap()
         surfaceId = ""
         sendDataModel = false
         catalogId = null
