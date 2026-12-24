@@ -329,6 +329,15 @@ fixture 一份来源：复用现有 A2UISurfaceDemoSample 20 类卡片及正式 
 - 旧 Adapter converting 改 try/finally 并显式拒绝重入；外部错误回调抛异常后下一合法更新可正常转换。尚未将旧 Adapter 完整委托 semantic runtime，保留后续收敛任务。
 - 新增作用域/真实双 Pager/embedded/扩展失败回归；Core 上下文、回放及协议恢复指定集合 68 项通过，Compose 19 项通过（缓存），iOS simulator arm64 编译通过。日志 `.codebuddy/a2ui-followup-isolation-final.log`。此批不关闭 Applier/golden 或设备性能验收。
 
+### 2026-12-24：第二批 Applier 职责收敛与 golden 定向修复
+
+- Applier 属性/parent/扩展 token 与 echo guard 移至内部封闭 `A2UIAppliedState`；子树遍历归 runtime，gap 状态与计算归 layout effects，live 输入属性过滤归 property pipeline。门面无可变集合/类型分发/attr/event 算法，公共 API 和 native-before-logical 删除顺序保持。
+- 属性管线实际执行 common→type→text corrections→composite events，保留合并完整事件属性、无重复绑定；token/identity、删除/重绑/禁用/错误和真实 Core 回放继续严格断言。嵌套扩展应用不会提前释放外层 echo guard。
+- 修复已有 golden 中确认的真实非主题错误：wrapped TextField/DateTimeInput 的刷新 margin/flex 与创建保持 wrapper 所有权，避免再次写到控件本体；增加模型/主题刷新专测，未改变 golden baseline。
+- 指定 Core/上下文/wrapper 集合 68 项、Compose 19 项、demo 8 项及 iOS simulator arm64 编译通过；架构守卫新增门面/token/pipeline 验证共 13 项通过。日志 `.codebuddy/a2ui-followup-applier-validation.log`、`.codebuddy/a2ui-followup-boundaries.log`。
+- 全量 SDK 562 项，561 通过，仍唯一 golden 失败：2 新增语料缺基线、249 共有语料漂移（含主题及其它属性/消息顺序），日志 `.codebuddy/a2ui-followup-full.log`。没有 accept/删语料/放松断言。两个缺归档只能经明确审阅新增基线关闭，不能仅生产修复；剩余非主题差异仍需逐类处理。
+- 外部 harness 旧守卫还按已移除字段名和 `eventProps` 的旧参数名精确匹配；本批未编辑工作区外 harness、未声称该旧套件全绿。新的项目内守卫及真实 Core 行为覆盖不取消原门面/所有权/阶段约束，外部守卫需要保留语义地同步更新。
+
 ### 后续入口
 
 1. 收尾共享运行时的逐命令事务/错误、完整主题/组件属性与旧 Adapter 一致性，再扩展两套适配共用的 Chart/Table 规格/模型/算法；不宣称两套 layout 完全一致。

@@ -361,8 +361,16 @@ internal class A2UIComponentProjection(
         return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))
     }
 
+    private fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> =
+        if (componentId in idToCheckWrapperTag) props.filterKeys { it != "margin" && it != "flex" } else props
+
     private fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
         val output = mutableListOf<A2UIMessage>()
+        idToCheckWrapperTag[componentId]?.let { wrapperTag ->
+            val outer = props.filterKeys { it == "margin" || it == "flex" }
+            if (outer.isNotEmpty()) output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
+                surfaceId = currentSurfaceId, tag = wrapperTag, viewName = "KRView", props = outer))
+        }
         val scope = instanceScopePath[componentId].orEmpty()
         @Suppress("UNCHECKED_CAST")
         val item = if (scope.isEmpty()) null else model.read(scope) as? Map<String, Any?>
@@ -492,7 +500,7 @@ internal class A2UIComponentProjection(
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = liveControlProps(compId, props)))
                 messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }
@@ -866,7 +874,7 @@ internal class A2UIComponentProjection(
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = liveControlProps(compId, props)))
                 messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }

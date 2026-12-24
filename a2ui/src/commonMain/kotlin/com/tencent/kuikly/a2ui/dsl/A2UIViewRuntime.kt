@@ -72,6 +72,20 @@ internal class A2UIViewRuntime(private val host: A2UIHost, private val layout: A
         return host.registry.getView(tag)
     }
 
+    fun collectSubtree(root: DeclarativeBaseView<*, *>): List<Pair<Int, DeclarativeBaseView<*, *>>> {
+        val visited = mutableSetOf<DeclarativeBaseView<*, *>>()
+        val registered = mutableListOf<Pair<Int, DeclarativeBaseView<*, *>>>()
+        fun visit(view: DeclarativeBaseView<*, *>) {
+            if (!visited.add(view)) return
+            if (view is ViewContainer<*, *>) {
+                (view.getSubviews().toList() + view.realContainerView().getSubviews().toList()).forEach(::visit)
+            }
+            host.registry.getTag(view)?.let { registered.add(it to view) }
+        }
+        visit(root)
+        return registered
+    }
+
     fun remove(tag: Int, parentTag: Int): Boolean {
         val view = host.registry.getView(tag) ?: return false
         val parent = host.registry.getContainer(if (parentTag < 0) rootTag else parentTag)

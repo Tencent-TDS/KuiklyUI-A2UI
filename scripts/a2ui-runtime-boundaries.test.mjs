@@ -148,6 +148,30 @@ test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', ()
   assert.doesNotMatch(host, /MakeKuiklyComposeNode|A2UISurfaceDSLView|androidx\.compose/);
 });
 
+test('Applier 仅协调职责模块，属性阶段与状态所有权不退化', () => {
+  const root = 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/';
+  const facade = code(`${root}A2UIApplier.kt`);
+  assert.ok(facade.split('\n').length <= 250);
+  for (const name of ['A2UIViewRuntime', 'A2UIPropertyPipeline', 'A2UITextRenderer', 'A2UIControlRenderer', 'A2UIMediaRenderer', 'A2UIEventBindings', 'A2UIAppliedState', 'A2UILayoutEffects']) {
+    assert.ok(facade.includes(`${name}(`), name);
+  }
+  assert.doesNotMatch(facade, /mutable(?:Map|Set|List)Of|\bwhen\s*\(view\)|\.attr\s*\{|\.event\s*\{|fun\s+(?:apply\w*Props|collectSubtree|restoreGap|addGap)\s*\(/);
+  const pipeline = code(`${root}A2UIPropertyPipeline.kt`);
+  const common = pipeline.indexOf('applyCommonProps(view, props)');
+  const dispatch = pipeline.indexOf('when (view)', common);
+  const layout = pipeline.indexOf('text.enqueueCorrections(view, props)', dispatch);
+  const event = pipeline.indexOf('bindings.applyComposite(view, eventProps)', layout);
+  assert.ok(common >= 0 && dispatch > common && layout > dispatch && event > layout);
+  assert.doesNotMatch(pipeline, /mutable(?:Map|Set|List)Of/);
+  const state = code(`${root}A2UIAppliedState.kt`);
+  assert.match(state, /current\?\.get\(property\) == token/);
+  assert.match(state, /host\.registry\.getView\(tag\) === view/);
+  assert.match(state, /finally/);
+  for (const name of ['A2UIViewRuntime', 'A2UIAppliedState', 'A2UILayoutEffects', 'A2UIEventBindings']) {
+    assert.doesNotMatch(code(`${root}${name}.kt`), /:\s*A2UIApplier\b|\bA2UIApplier\s*\(/);
+  }
+});
+
 test('Chart 解析和控件算法保持共享，无后端类型泄漏', () => {
   const model = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/components/chart/A2UIChartModel.kt');
   assert.doesNotMatch(model, /import com\.tencent\.kuikly\.(?:compose|core|chart)/);
