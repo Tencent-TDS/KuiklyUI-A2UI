@@ -133,10 +133,10 @@ ohosAppForBothPages/entry/src/main/cpp/thirdparty/biz_entry/libshared_api.h
 ohosAppForTest/entry/libs/
 ohosAppForTest/entry/src/main/cpp/thirdparty/biz_entry/libshared_api.h
 
-# Synced assets for the Native-Page Android demo app.
+# Synced assets for the Compose-Page and Native-Page Android demo apps.
 # Source of truth lives at androidAppForKuiklyPage/src/main/assets/ and is
-# copied here by the `syncAssetsFromKuiklyPage` Gradle task (see
-# androidAppForNativePage/build.gradle.kts) before every build.
+# copied by the root syncAndroidDemoAssets task before each app's preBuild.
+androidAppForComposePage/src/main/assets/
 androidAppForNativePage/src/main/assets/
 
 AGENTS.md

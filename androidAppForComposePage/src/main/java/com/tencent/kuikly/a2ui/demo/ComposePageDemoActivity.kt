@@ -26,29 +26,15 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
-/**
- * Compose Page Demo Activity.
- *
- * Hosts the Kuikly Compose page `ComposeSampleWithA2UI` (see
- * `:demo/…/ComposeSampleWithA2UIPager`) inside a plain Android
- * Activity via `KuiklyBaseView.onAttach(pageName = ...)`. The Kuikly
- * Compose page in turn embeds an `A2UISurfaceDSLView` through
- * `MakeKuiklyComposeNode`, giving us a proper *Compose Page → A2UI*
- * integration example.
- *
- * This is the only screen in the KuiklyPage app that goes through
- * `:compose`.
- */
 class ComposePageDemoActivity : AppCompatActivity() {
 
     companion object {
-        /** Must match the `@Page` name on `ComposeSampleWithA2UIPager`. */
-        private const val PAGE_NAME = "ComposeSampleWithA2UI"
+        private const val PAGE_NAME = "A2UIComposeWeatherDemo"
         const val PAGE_EXTRA = "a2uiComposePageName"
         val COMPOSE_PAGES = linkedMapOf(
+            "A2UIComposeWeatherDemo" to "Compose 天气卡片接入",
             "A2UIComposeComponents" to "纯 Compose 基础组件",
             "A2UIComposeCards" to "纯 Compose 多卡片",
             "A2UIComposeBinding" to "纯 Compose 绑定与输入",
@@ -130,7 +116,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
     }
 
     private fun attachKuiklyPage(container: ViewGroup) {
-        val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+        val view = KuiklyBaseView(this)
         container.addView(
             view,
             FrameLayout.LayoutParams(
@@ -142,7 +128,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         view.onAttach(
             contextCode = "",
             pageName = intent.getStringExtra(PAGE_EXTRA)?.takeIf { it in COMPOSE_PAGES } ?: PAGE_NAME,
-            pageData = emptyMap(),
+            pageData = A2UIComposeThemeProvider.pageData(),
             size = Size(container.width, container.height),
             assetsPath = null
         )

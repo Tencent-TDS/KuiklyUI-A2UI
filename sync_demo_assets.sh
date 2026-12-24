@@ -96,10 +96,12 @@ sync_theme_assets() {
 
 sync_android() {
     echo "→ Syncing Android formal assets…"
-    for app in NativePage BothPages Agent Test; do
+    for app in ComposePage NativePage BothPages Agent Test; do
         sync_theme_assets "$SCRIPT_DIR/androidAppFor$app/src/main/assets"
     done
-    sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppForNativePage/src/main/assets" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
+    for app in ComposePage NativePage; do
+        sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppFor$app/src/main/assets" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
+    done
     for dir in "${COMPONENT_DIRS[@]}"; do
         if [ -d "$SCRIPT_DIR/androidAppForBothPages/src/main/assets/$dir" ]; then
             sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppForBothPages/src/main/assets" "$dir"

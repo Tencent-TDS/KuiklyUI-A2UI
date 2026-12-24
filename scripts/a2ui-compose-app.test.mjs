@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = path => readFileSync(resolve(root, path), 'utf8');
+const app = 'androidAppForComposePage';
+const old = 'androidAppForKuiklyPage';
+const java = '/src/main/java/com/tencent/kuikly/a2ui/demo/';
+const pages = 'demo/src/commonMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/';
+
+function kotlinFiles(path) {
+  return readdirSync(resolve(root, path), { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? kotlinFiles(`${path}/${entry.name}`) : entry.name.endsWith('.kt') ? [`${path}/${entry.name}`] : []);
+}
+
+function styles(source) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  return [...code.matchAll(/(?:setPadding\([^\n]+|setTextSize\([^\n]+|textSize\s*=\s*[^\n]+|cornerRadius\s*=\s*[^\n]+|elevation\s*=\s*[^\n]+|setBackgroundColor\([^\n]+|setTextColor\([^\n]+)/g)].map(match => match[0].trim());
+}
+
+test('parallel Android apps have separate identities and the shared source/artifact dependency selectors', () => {
+  for (const settings of ['settings.gradle.kts', 'settings.2.1.21.gradle.kts']) {
+    assert.match(read(settings), /include\(":androidAppForComposePage"\)/);
+    assert.match(read(settings), /project\(":androidAppForComposePage"\)\.buildFileName = "build.gradle.kts"/);
+  }
+  const gradle = read(`${app}/build.gradle.kts`);
+  assert.match(gradle, /applicationId = "com.tencent.kuikly.a2ui.demo.composepage"/);
+  assert.match(gradle, /A2uiDep\.a2ui\(project\)/);
+  assert.match(gradle, /A2uiDep\.a2uiCompose\(project\)/);
+  assert.doesNotMatch(gradle, /a2uiRenderAndroid|exoplayer/);
+  assert.match(read(`${old}/build.gradle.kts`), /a2uiRenderAndroid/);
+});
+
+test('old app no longer owns Compose routes or instrumentation while retaining DSL pages', () => {
+  assert.ok(!existsSync(resolve(root, `${old}${java}ComposePageDemoActivity.kt`)));
+  assert.ok(!existsSync(resolve(root, `${old}/src/androidTest/java/com/tencent/kuikly/a2ui/demo/A2UIComposeDeviceTest.kt`)));
+  assert.doesNotMatch(read(`${old}${java}A2UIDemoActivity.kt`), /ComposePageDemoActivity|COMPOSE_PAGES/);
+  assert.doesNotMatch(read(`${old}/src/main/AndroidManifest.xml`), /ComposePageDemoActivity/);
+  assert.match(read(`${old}${java}A2UISurfaceDSLDemoActivity.kt`), /A2UIKuiklyBaseViewSupport/);
+});
+
+test('migrated Compose demos are collected behind exactly one home entry and one launcher', () => {
+  const home = read(`${app}${java}A2UIDemoActivity.kt`);
+  assert.equal((home.match(/ComposeExamplesActivity::class\.java/g) ?? []).length, 1);
+  assert.doesNotMatch(home, /ComposePageDemoActivity::class|COMPOSE_PAGES/);
+  const activity = read(`${app}${java}ComposePageDemoActivity.kt`);
+  const routes = [...activity.matchAll(/"(A2UICompose[^"]+)" to /g)].map(match => match[1]);
+  assert.equal(routes.length, 9);
+  assert.equal(new Set(routes).size, 9);
+  assert.ok(routes.includes('A2UIComposeWeatherDemo'));
+  const manifest = read(`${app}/src/main/AndroidManifest.xml`);
+  assert.equal((manifest.match(/android.intent.category.LAUNCHER/g) ?? []).length, 1);
+  assert.match(manifest, /\.ComposeExamplesActivity/);
+});
+
+test('all original non-Compose Activity shells retain visual styling parameters and directory structure', () => {
+  for (const name of ['A2UIDemoActivity', 'ComponentDemoActivity', 'CustomFunctionDemoActivity', 'CustomComponentDemoActivity',
+    'CustomIconDemoActivity', 'A2UIComponentTestActivity', 'A2UIRpcDemoActivity', 'A2UISurfaceDSLDemoActivity']) {
+    const baseline = read(`${old}${java}${name}.kt`);
+    const copy = read(`${app}${java}${name}.kt`);
+    const baselineUi = name === 'CustomComponentDemoActivity' ? baseline.slice(baseline.indexOf('private fun buildLayout'), baseline.indexOf('// ============================================================', baseline.indexOf('private fun buildLayout'))) : baseline;
+    const copyUi = name === 'CustomComponentDemoActivity' ? copy.slice(copy.indexOf('private fun buildLayout')) : copy;
+    assert.ok(styles(baselineUi).length > 4, `${name}: visual parameter baseline must not be empty`);
+    assert.deepEqual(styles(copyUi), styles(baselineUi), `${name}: Activity styling drift`);
+  }
+});
+
+test('new app cannot register native A2UI views or navigate to a legacy DSL pager', () => {
+  for (const file of kotlinFiles(`${app}/src/main`)) {
+    const code = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    assert.doesNotMatch(code, /com\.tencent\.kuikly\.a2ui\.render\.android|A2UIKuiklyBaseViewSupport|MakeKuiklyComposeNode|A2UISurfaceDSLView/, file);
+  }
+  const mappings = read(`${app}${java}ComposePageRoutes.kt`);
+  for (const name of ['SurfaceDemo', 'CaseList', 'ChartDemo', 'TableDemo', 'RpcDemo', 'CustomDSL']) {
+    assert.match(mappings, new RegExp(`"A2UI${name}" to "A2UICompose${name}"`));
+    assert.match(read(pages + (name === 'CustomDSL' ? 'A2UIComposeCustomDSLPage.kt' : 'A2UIComposeReplicaPages.kt')), new RegExp(`@Page\\("A2UICompose${name}"\\)`));
+  }
+});
+
+test('replica bodies use direct Compose rendering with original payloads, not simplified fixtures', () => {
+  for (const file of ['A2UIComposeReplicaPages.kt', 'A2UIComposeReplicaSupport.kt', 'A2UIComposeCustomDSLPage.kt', 'A2UIComposeReplicaComponents.kt']) {
+    const code = read(pages + file);
+    assert.doesNotMatch(code, /MakeKuiklyComposeNode|A2UISurfaceDSLView|A2UIComposeDemoFixtures/);
+  }
+  const support = read(pages + 'A2UIComposeReplicaSupport.kt');
+  assert.match(support, /sampleCardEnvelopes\(index, cardKind\(index\)\)/);
+  assert.match(support, /A2UIComposeSurface\(controller, modifier\)/);
+  assert.match(support, /ownedControllers\.forEach\(A2UIComposeController::close\)/);
+  assert.match(read(pages + 'A2UIComposeCustomDSLPage.kt'), /A2UICustomDSLDemo\.initialMessages/);
+  assert.match(read(pages + 'A2UIChartDemoPager.kt'), /A2UIComposeReplicaPayloads\.chartInitial/);
+  assert.match(read(pages + 'A2UITableDemoPager.kt'), /A2UIComposeReplicaPayloads\.tableInitial/);
+});
+
+test('new App assets are synchronized by the existing single source and validated byte-for-byte', () => {
+  const sync = read('sync_demo_assets.sh');
+  assert.match(sync, /SRC_KUIKLYPAGE="\$SCRIPT_DIR\/androidAppForKuiklyPage\/src\/main\/assets"/);
+  assert.match(sync, /for app in ComposePage NativePage; do[\s\S]*?sync_dirs "\$SRC_KUIKLYPAGE" "\$SCRIPT_DIR\/androidAppFor\$app\/src\/main\/assets"/);
+  assert.match(read('scripts/check_formal_demo_assets.py'), /ComposePage/);
+  assert.match(read('scripts/generate_demo_asset_manifest.py'), /ComposePage/);
+  assert.match(read('.gitignore'), /^androidAppForComposePage\/src\/main\/assets\/$/m);
+  assert.match(read('build.2.1.21.gradle.kts'), /tasks\.matching \{ it\.name == "preBuild" \}\.configureEach/);
+});
+
+test('host callbacks and resource decoding keep explicit scope and cancellation contracts', () => {
+  const application = read(`${app}${java}A2UIDemoApplication.kt`);
+  assert.match(application, /A2UIComposeDemoPlatform\.attach\(this\)/);
+  assert.match(application, /A2UIThemeResolver\(\)\.patch\(tokens\)/);
+  assert.match(read(pages + 'A2UIComposeDemoHost.kt'), /controller\.runtime\.customFunctionInvoker = invokeFunction/);
+  const platform = read('demo/src/androidMain/kotlin/com/tencent/kuikly/a2ui/demo/pages/A2UIComposeDemoPlatform.kt');
+  assert.match(platform, /manageAudioFocus = true/);
+  assert.match(platform, /assets\.open\(path\)/);
+  assert.match(platform, /bitmap\.recycle\(\)/);
+});

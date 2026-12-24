@@ -217,26 +217,6 @@ class A2UIDemoActivity : AppCompatActivity() {
             startActivity(Intent(this, A2UIRpcDemoActivity::class.java))
         })
 
-        contentLayout.addView(createDemoEntry(
-            title = "Compose 页面接入示例",
-            description = "在 Kuikly Compose 页面（:compose 模块）里承载 A2UI，展示 Compose 世界的 A2UI 集成",
-            iconText = "🧵",
-            color = "#009688"
-        ) {
-            startActivity(Intent(this, ComposePageDemoActivity::class.java))
-        })
-
-        ComposePageDemoActivity.COMPOSE_PAGES.forEach { (route, title) ->
-            contentLayout.addView(createDemoEntry(
-                title = title,
-                description = "A2UIComposeSurface 直接接入宿主 Composition；提供更新、重建与日志控制台",
-                iconText = "Compose",
-                color = "#009688"
-            ) {
-                startActivity(Intent(this, ComposePageDemoActivity::class.java).putExtra(ComposePageDemoActivity.PAGE_EXTRA, route))
-            })
-        }
-
         // ===== Group 2: 组件展示 =====
         contentLayout.addView(createSectionHeader("组件展示"))
 

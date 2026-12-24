@@ -40,16 +40,13 @@ dependencies {
     implementation(A2uiDep.a2uiRenderAndroid(project))
     // KMP business module holding the @Page-annotated DSL example pages
     // (A2UISurfaceDemoPager for the "card scene", A2UIJsonHostPager for the
-    // component / custom-function / custom-component / custom-icon details,
-    // ComposeSamplePager for the Compose integration entry). Consumed via
+    // component / custom-function / custom-component / custom-icon details).
+    // Consumed via
     // KuiklyBaseView.onAttach(pageName=...).
     implementation(project(":demo"))
     // Kuikly render engine — required to host the DSL page inside a native
     // Android Activity (provides KuiklyBaseView / KuiklyRenderView).
     implementation(KuiklyDep.coreRenderAndroid(project))
-    // Kuikly Compose module — used by the "Compose Page integration" entry to
-    // showcase embedding A2UI inside a Kuikly Compose page.
-    implementation(KuiklyDep.compose(project))
     implementation("androidx.appcompat:appcompat:1.4.2")
     implementation("androidx.core:core-ktx:1.7.0")
     implementation("com.github.bumptech.glide:glide:4.16.0")

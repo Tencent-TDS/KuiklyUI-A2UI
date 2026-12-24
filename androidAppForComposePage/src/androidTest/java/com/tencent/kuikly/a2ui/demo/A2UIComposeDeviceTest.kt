@@ -74,7 +74,7 @@ class A2UIComposeDeviceTest {
 
     @Test
     fun touchRoutesMountUpdateAndReopen() {
-        for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
+        for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys.filter { it != "A2UIComposeWeatherDemo" }) {
             val activity = open(page)
             try {
                 capture("$page-touch-mounted")
@@ -243,7 +243,7 @@ class A2UIComposeDeviceTest {
 
     @Test
     fun pureComposeRoutesMountUpdateAndReopen() {
-        for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys) {
+        for (page in ComposePageDemoActivity.COMPOSE_PAGES.keys.filter { it != "A2UIComposeWeatherDemo" }) {
             val activity = open(page)
             try {
                 capture("$page-mounted")

@@ -86,6 +86,7 @@ abstract class A2UIComposeDemoPage(private val route: String) : ComposeContainer
         val count = when (route) { "A2UIComposeCards" -> SAMPLE_CARD_KIND_COUNT + 1; "A2UIComposeCoexistence" -> 2; else -> 1 }
         repeat(count) { index ->
             val controller = A2UIComposeController(registry, DateTime::currentTimestamp) { post(task = it) }
+            A2UIComposeDemoHost.configure(controller)
             controller.runtime.onProtocolError = { log("实例$index error=$it") }
             controller.runtime.emitWireMessage = { log("实例$index wire=$it") }
             A2UIComposeDemoFixtures.installMockRpc(controller.runtime)

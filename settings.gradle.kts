@@ -149,6 +149,10 @@ project(":demo").buildFileName = buildFileName
 include(":androidAppForKuiklyPage")
 project(":androidAppForKuiklyPage").projectDir = file("androidAppForKuiklyPage")
 
+include(":androidAppForComposePage")
+project(":androidAppForComposePage").projectDir = file("androidAppForComposePage")
+project(":androidAppForComposePage").buildFileName = "build.gradle.kts"
+
 include(":androidAppForNativePage")
 project(":androidAppForNativePage").projectDir = file("androidAppForNativePage")
 
