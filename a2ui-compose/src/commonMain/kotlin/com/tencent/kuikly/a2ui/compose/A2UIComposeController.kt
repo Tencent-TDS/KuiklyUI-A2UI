@@ -93,11 +93,18 @@ class A2UIComposeController(
     private fun activationEnabled(node: A2UISemanticNode): Boolean = interactionEnabled(node, node.validation.valid)
 
     internal fun interactionEnabled(node: A2UISemanticNode, valid: Boolean): Boolean {
-        if (closed || runtime.snapshot()?.nodes?.get(node.handle.id)?.handle !== node.handle || !interactionEnabled(node.properties, valid)) return false
-        var parent = node.parentId
+        if (closed) return false
+        val snapshot = runtime.snapshot() ?: return false
+        val current = snapshot.nodes[node.handle.id] ?: return false
+        if (current.handle !== node.handle) return false
+        val currentValid = if (valid == node.validation.valid) current.validation.valid else valid
+        if (!interactionEnabled(current.properties, currentValid)) return false
+        var parent = current.parentId
+        val visited = mutableSetOf(current.handle.id)
         while (parent != null) {
-            val ancestor = runtime.snapshot()?.nodes?.get(parent) ?: return false
-            if (hidden(ancestor.properties)) return false
+            if (!visited.add(parent)) return false
+            val ancestor = snapshot.nodes[parent] ?: return false
+            if (!interactionEnabled(ancestor.properties, true)) return false
             parent = ancestor.parentId
         }
         return true
