@@ -53,11 +53,8 @@ internal object A2UIComposeStandardComponents {
             "Divider" -> if (props["axis"] == "vertical") com.tencent.kuikly.compose.material3.VerticalDivider(scope.modifier, thickness = theme.shape("divider_thickness").dp, color = color("divider_default", theme))
                 else HorizontalDivider(scope.modifier, thickness = theme.shape("divider_thickness").dp, color = color("divider_default", theme))
             "Image" -> androidx.compose.runtime.key(scope.node.handle, props["url"]) {
-                Image(
-                    painter = rememberAsyncImagePainter(props["url"] as? String),
-                    contentDescription = props["description"] as? String, modifier = scope.modifier,
-                    contentScale = when (props["fit"]) { "cover" -> ContentScale.Crop; "fill" -> ContentScale.FillBounds; else -> ContentScale.Fit },
-                )
+                ComposeImage(scope, props["url"] as? String, props["description"] as? String, scope.modifier,
+                    when (props["fit"]) { "cover" -> ContentScale.Crop; "fill" -> ContentScale.FillBounds; else -> ContentScale.Fit })
             }
             "TextField" -> Input(scope, enabled)
             "CheckBox" -> Row(scope.modifier, verticalAlignment = Alignment.CenterVertically) {

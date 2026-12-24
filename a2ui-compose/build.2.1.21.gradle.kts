@@ -41,6 +41,9 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        getByName("androidMain").dependencies {
+            implementation("com.squareup.okhttp3:okhttp:4.12.0")
+        }
     }
 }
 

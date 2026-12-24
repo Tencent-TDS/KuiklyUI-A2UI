@@ -3,8 +3,6 @@ package com.tencent.kuikly.a2ui.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.tencent.kuikly.a2ui.markdown.MarkdownParser
-import com.tencent.kuikly.compose.coil3.rememberAsyncImagePainter
-import com.tencent.kuikly.compose.foundation.Image
 import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.lazy.LazyRow
 import com.tencent.kuikly.compose.foundation.layout.Arrangement
@@ -170,7 +168,7 @@ internal fun ComposeMarkdown(scope: A2UIComposeComponentScope, blocks: List<Comp
                     val source = safeMarkdownLink(block.url)?.takeIf { it.substringBefore(':').lowercase() in setOf("http", "https") }
                     if (source == null) ComposeStyledText(scope, AnnotatedString(block.alt), style)
                     else androidx.compose.runtime.key(scope.node.handle, source) {
-                        Image(rememberAsyncImagePainter(source), contentDescription = block.alt, modifier = Modifier.height(160.dp), contentScale = ContentScale.Fit)
+                        ComposeImage(scope, source, block.alt, Modifier.height(160.dp), ContentScale.Fit)
                     }
                 }
                 is ComposeMarkdownBlock.Table -> BoxWithConstraints {
