@@ -126,6 +126,9 @@ internal fun requireNaturalSize(value: Int?, horizontal: Boolean): Int {
     return value
 }
 
+internal fun naturalMeasureAllowed(absolute: Boolean, grow: Float, shrink: Float, explicitStretch: Boolean, knownCross: Boolean): Boolean =
+    !absolute && grow == 0f && shrink == 0f && (!explicitStretch || knownCross)
+
 internal fun absoluteNeedsNatural(fixed: Float?, start: Float?, end: Float?): Boolean =
     fixed == null && (start == null || end == null)
 
@@ -175,12 +178,36 @@ internal fun ComposeFlex(
                 margin(styles, if (horizontal) "marginTop" else "marginLeft", if (horizontal) "marginBottom" else "marginRight"),
                 layoutWeight(props, boundedMain), styles["positionType"] == "absolute")
         }
+        val placeables = arrayOfNulls<com.tencent.kuikly.compose.ui.layout.Placeable>(children.size)
+        fun naturalSize(index: Int, onMain: Boolean, cross: Int, resolvedMain: Int? = null): Int {
+            placeables[index]?.let { return if (onMain == horizontal) it.width else it.height }
+            return try { measurables[index].natural(onMain, cross) } catch (error: IllegalStateException) {
+                val child = children[index]
+                val stretch = child.styles["alignSelf"] == "stretch" || scope.properties["align"] == "stretch"
+                val knownCross = child.cross.fixed != null || (boundedCross && (!horizontal || crossMin == crossBound))
+                val grow = flexGrowth(child.grow, child.main.fixed, scope.properties["justify"] == "stretch")
+                if (!naturalMeasureAllowed(child.absolute, grow, number(child.styles["flexShrink"]) ?: 0f, stretch, knownCross)) throw error
+                val fixedMain = resolvedMain ?: (number(child.styles["flexBasis"]) ?: child.main.fixed)?.let { (px(it) + child.mainMargin).roundToInt() }
+                val fixedCross = child.cross.fixed?.let { (px(it) + child.crossMargin).roundToInt() }
+                    ?: if (stretch && knownCross) crossBound else null
+                fun lower(value: Float, margin: Int) = (px(value).roundToInt() + margin).coerceAtLeast(0)
+                fun upper(value: Float, margin: Int, bound: Int) = if (value.isFinite())
+                    (px(value).roundToInt() + margin).coerceIn(0, bound) else bound
+                val maxMain = fixedMain ?: upper(child.main.max, child.mainMargin, mainBound)
+                val maxCross = fixedCross ?: upper(child.cross.max, child.crossMargin, crossBound)
+                val measured = measurables[index].measure(axisConstraints(horizontal,
+                    fixedMain ?: lower(child.main.min, child.mainMargin).coerceAtMost(maxMain), maxMain,
+                    fixedCross ?: lower(child.cross.min, child.crossMargin).coerceAtMost(maxCross), maxCross))
+                placeables[index] = measured
+                if (onMain == horizontal) measured.width else measured.height
+            }
+        }
         val items = children.mapIndexed { index, child ->
             val basis = number(child.styles["flexBasis"]) ?: child.main.fixed
             val anchored = child.absolute && !absoluteNeedsNatural(child.main.fixed,
                 number(child.styles[if (horizontal) "left" else "top"]), number(child.styles[if (horizontal) "right" else "bottom"]))
             val natural = basis?.let { px(it) + child.mainMargin }
-                ?: if (anchored) 0f else measurables[index].natural(horizontal, crossBound).toFloat()
+                ?: if (anchored) 0f else naturalSize(index, horizontal, crossBound).toFloat()
             val grow = flexGrowth(child.grow, child.main.fixed, scope.properties["justify"] == "stretch")
             A2UIFlexItem(natural, (px(child.main.min) + child.mainMargin).coerceAtLeast(0f),
                 (pxLimit(child.main.max) + child.mainMargin).coerceAtLeast(0f), grow,
@@ -195,9 +222,10 @@ internal fun ComposeFlex(
             val anchored = child.absolute && !absoluteNeedsNatural(fixed,
                 number(child.styles[if (horizontal) "top" else "left"]), number(child.styles[if (horizontal) "bottom" else "right"]))
             val knownStretch = !child.absolute && child.align == "stretch" && boundedCross && (!horizontal || crossMin == crossBound)
-            val natural = fixed?.let { px(it).roundToInt() + child.crossMargin }
+            val cached = placeables[index]?.let { if (horizontal) it.height else it.width }
+            val natural = cached ?: fixed?.let { px(it).roundToInt() + child.crossMargin }
                 ?: if (anchored) 0 else if (knownStretch) crossBound
-                else measurables[index].natural(!horizontal, sizes[index].roundToInt().coerceAtLeast(0))
+                else naturalSize(index, !horizontal, sizes[index].roundToInt().coerceAtLeast(0), sizes[index].roundToInt().coerceAtLeast(0))
             natural.coerceAtLeast((px(child.cross.min).roundToInt() + child.crossMargin).coerceAtLeast(0))
                 .let { if (child.cross.max.isFinite()) it.coerceAtMost((px(child.cross.max).roundToInt() + child.crossMargin).coerceAtLeast(0)) else it }
         }
@@ -208,7 +236,6 @@ internal fun ComposeFlex(
         val desiredCross = if (!horizontal && boundedCross && flow.any { children[it].align == "stretch" && children[it].cross.fixed == null }) crossBound
             else (flow.maxOfOrNull { crossNatural[it] } ?: 0).coerceAtLeast(crossMin)
         var parentCross = if (boundedCross) desiredCross.coerceAtMost(crossBound) else desiredCross
-        val placeables = arrayOfNulls<com.tencent.kuikly.compose.ui.layout.Placeable>(children.size)
         val absoluteMain = arrayOfNulls<A2UIAbsoluteAxis>(children.size)
         val absoluteCross = arrayOfNulls<A2UIAbsoluteAxis>(children.size)
         fun main(index: Int): Int = placeables[index]!!.let { if (horizontal) it.width else it.height }
@@ -216,6 +243,7 @@ internal fun ComposeFlex(
         fun stretches(index: Int): Boolean = children[index].align == "stretch" && children[index].cross.fixed == null &&
             children[index].styles[if (horizontal) "height" else "width"] != "100%"
         fun measureFlow(index: Int, stretch: Boolean = stretches(index)) {
+            if (placeables[index] != null) return
             val child = children[index]
             val naturalMain = number(child.styles["flexBasis"]) == null && child.main.fixed == null &&
                 (!boundedMain || (items[index].basis == 0f && items[index].grow == 0f && items[index].shrink == 0f))

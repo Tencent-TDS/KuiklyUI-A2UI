@@ -134,6 +134,15 @@ class A2UIComposeFlexTest {
         assertEquals(50f, stretchCrossSize(80f, 20f, 50f))
     }
 
+    @Test fun singleNaturalMeasureOnlyAdmitsFlowWithoutFutureRedistribution() {
+        assertTrue(naturalMeasureAllowed(false, 0f, 0f, false, false))
+        assertTrue(naturalMeasureAllowed(false, 0f, 0f, true, true))
+        assertFalse(naturalMeasureAllowed(true, 0f, 0f, false, true))
+        assertFalse(naturalMeasureAllowed(false, 1f, 0f, false, true))
+        assertFalse(naturalMeasureAllowed(false, 0f, 1f, false, true))
+        assertFalse(naturalMeasureAllowed(false, 0f, 0f, true, false))
+    }
+
     @Test fun unavailableIntrinsicMustNotPretendToBeZeroNaturalContent() {
         val error = assertFailsWith<IllegalStateException> { requireNaturalSize(null, true) }
         assertTrue(error.message!!.contains("flexBasis"))
