@@ -169,7 +169,8 @@ internal fun ComposeDateTime(scope: A2UIComposeComponentScope, enabled: Boolean)
     val writable = "value" in scope.node.writableTokens
     val editable = enabled && (date || time) && writable
     val accepted = A2UIDateTimeValues.pickerValue(draft.value.text, date, time, min, max)
-    val canInteract = { editable && latestScope.value.interactionEnabled() }
+    val canInteract = { editable && latestScope.value.interactionEnabled() &&
+        scope.propertiesCurrent(listOf("value", "enableDate", "enableTime", "min", "max")) }
     Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         (props["label"] as? String)?.let { FieldLabel(it, scope) }
         TextField(
@@ -180,7 +181,8 @@ internal fun ComposeDateTime(scope: A2UIComposeComponentScope, enabled: Boolean)
             isError = !scope.node.validation.valid || attempted.value && accepted == null,
             placeholder = { Text(when { date && time -> "YYYY-MM-DDTHH:mm"; date -> "YYYY-MM-DD"; time -> "HH:mm"; else -> "Date and time selection disabled" }) },
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val buttons: @Composable () -> Unit = {
             Button(onClick = {
                 if (canInteract()) {
                     val raw = draft.value.text.takeIf {
@@ -202,6 +204,9 @@ internal fun ComposeDateTime(scope: A2UIComposeComponentScope, enabled: Boolean)
                         })
                 }
             }, enabled = editable) { Text("Apply") }
+            }
+            if (constraints.hasBoundedWidth && maxWidth < 320.dp) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { buttons() }
+            else Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { buttons() }
         }
         if (attempted.value && accepted == null) Text("Invalid or out-of-range ISO date/time", color = color("function_red", scope.theme))
         scope.node.validation.messages.forEach { Text(it, color = color("function_red", scope.theme)) }

@@ -48,6 +48,7 @@ class A2UIComposeComponentScope internal constructor(
 
     fun dispatchAction(): String? = controller.dispatchAction(node.handle)
     fun interactionEnabled(valid: Boolean = true): Boolean = controller.interactionEnabled(node, valid)
+    internal fun propertiesCurrent(keys: List<String>): Boolean = controller.propertiesCurrent(node, keys)
     fun reportRenderDiagnostic(code: String, message: String?) = controller.reportRenderDiagnostic(node, code, message)
 
     /** Retained while the semantic handle is live; reset/delete/replacement invalidate it. */

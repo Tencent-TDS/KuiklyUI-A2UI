@@ -114,6 +114,12 @@ class A2UIComposeController(
 
     private fun activationEnabled(node: A2UISemanticNode): Boolean = interactionEnabled(node, node.validation.valid)
 
+    internal fun propertiesCurrent(node: A2UISemanticNode, keys: List<String>): Boolean {
+        if (closed) return false
+        val current = runtime.snapshot()?.nodes?.get(node.handle.id) ?: return false
+        return current.handle === node.handle && keys.all { current.properties[it] == node.properties[it] }
+    }
+
     internal fun interactionEnabled(node: A2UISemanticNode, valid: Boolean): Boolean {
         if (closed) return false
         val snapshot = runtime.snapshot() ?: return false
