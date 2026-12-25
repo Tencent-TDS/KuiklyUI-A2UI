@@ -51,7 +51,9 @@ class A2UIComponentTestActivityTest {
         assertEquals(listOf("agenda.json", "travel-plan.json"), assets.list("v1_0/a2ui_pages").orEmpty().sorted())
         assertTrue(assets.list("v1_0/a2ui_examples").orEmpty().none { it == "travel-plan.json" })
         assertTrue(assets.list("v1_0/a2ui_agenda").orEmpty().isEmpty())
-        assertDirectoryRenders("v1_0/a2ui_pages")
+        for (file in listOf("agenda.json", "travel-plan.json")) {
+            assertDirectoryRenders("v1_0/a2ui_pages", sampleFile = file)
+        }
     }
 
     @Test
@@ -178,16 +180,17 @@ class A2UIComponentTestActivityTest {
         assertTrue("Legacy assets must not be packaged", assets.list("v0_9").orEmpty().isEmpty())
     }
 
-    private fun assertDirectoryRenders(root: String, child: String = "") {
+    private fun assertDirectoryRenders(root: String, child: String = "", sampleFile: String? = null) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val directory = if (child.isEmpty()) root else "$root/$child"
-        val expectedCount = context.assets.list(directory).orEmpty().count { it.endsWith(".json") }
+        val expectedCount = A2UIDemoAssetPath.selectJsonFiles(context.assets.list(directory).orEmpty().toList(), sampleFile).size
         assertTrue("Missing test assets: $directory", expectedCount > 0)
         val intent = Intent(context, A2UIComponentTestActivity::class.java).apply {
             putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, root)
             putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, child)
             putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, directory.substringAfterLast('/'))
+            if (sampleFile != null) putExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE, sampleFile)
         }
         ActivityScenario.launch<A2UIComponentTestActivity>(intent).use { scenario ->
             var state = ""

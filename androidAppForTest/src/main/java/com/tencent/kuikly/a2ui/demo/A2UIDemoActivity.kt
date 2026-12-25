@@ -148,11 +148,9 @@ class A2UIDemoActivity : AppCompatActivity() {
             iconText = "Cards",
             color = "#00B894"
         ) {
-            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
-                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_pages")
-                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
-                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "卡片用例")
-                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "展示")
+            startActivity(Intent(this, A2UIAssetBrowserActivity::class.java).apply {
+                putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0/a2ui_pages")
+                putExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, true)
             })
         })
         contentLayout.addView(createDemoEntry(
