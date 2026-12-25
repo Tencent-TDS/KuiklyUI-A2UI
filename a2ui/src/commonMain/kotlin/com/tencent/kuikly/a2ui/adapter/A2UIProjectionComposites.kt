@@ -175,8 +175,13 @@ internal fun A2UIComponentProjection.applyChoiceProperties(
     val resolved = resolveValue(value, id)
     val initial = (resolved as? List<*>)?.filterIsInstance<String>().orEmpty()
     val local = if (path == null) id?.let { choicePickerLocalSelections[it] } else null
-    if (id != null && local != null && local.first != initial) choicePickerLocalSelections.remove(id)
-    props["__choicePickerDirectValue"] = if (local?.first == initial) local.second else initial
+    val selected = if (local?.first == initial) local.second else initial
+    props["__choicePickerDirectValue"] = selected
+    if (id != null) {
+        val draft = checkNotNull(pendingProperties)
+        draft.choiceSelections[id] = selected
+        if (local != null && local.first != initial) draft.expiredChoiceSelections.add(id)
+    }
 }
 
 internal fun A2UIComponentProjection.refreshComposite(id: String, definition: Map<String, Any?>): List<A2UIMessage> {

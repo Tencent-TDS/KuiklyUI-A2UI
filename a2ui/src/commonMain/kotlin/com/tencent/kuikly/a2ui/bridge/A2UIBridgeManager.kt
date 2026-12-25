@@ -162,6 +162,18 @@ object A2UIBridgeManager {
      * @param arg2 Third argument (varies by method)
      */
     fun callKotlinMethod(methodId: Int, arg0: Any?, arg1: Any?, arg2: Any?) {
+        val instanceId = arg0 as? String
+        if (instanceId == null) {
+            dispatchKotlinMethod(methodId, arg0, arg1, arg2)
+        } else {
+            val pageId = dslBridgeMap[instanceId]?.getHostPagerId() ?: instanceId
+            com.tencent.kuikly.a2ui.dsl.withA2UIPageContext(pageId) {
+                dispatchKotlinMethod(methodId, arg0, arg1, arg2)
+            }
+        }
+    }
+
+    private fun dispatchKotlinMethod(methodId: Int, arg0: Any?, arg1: Any?, arg2: Any?) {
         when (methodId) {
             A2UIKotlinMethod.INIT -> {
                 val instanceId = arg0 as? String ?: return
@@ -473,15 +485,19 @@ object A2UIBridgeManager {
     ) {
         val view = com.tencent.kuikly.a2ui.views
             .A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef) ?: return
-        view.handleNativeResize(newWidth, newHeight)
+        com.tencent.kuikly.a2ui.dsl.withA2UIPageContext(pagerId) {
+            view.handleNativeResize(newWidth, newHeight)
+        }
     }
 
     fun notifyCustomPropertyChanged(pagerId: String, nativeRef: Int, property: String, valueJson: String, token: String) {
         if (nativeRef <= 0 || property.isEmpty() || token.isEmpty()) return
         val parsed = runCatching { com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson.parse(valueJson) }
         if (parsed.isFailure) return
-        com.tencent.kuikly.a2ui.views.A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef)
-            ?.handleNativePropertyChanged(property, parsed.getOrNull(), token)
+        com.tencent.kuikly.a2ui.dsl.withA2UIPageContext(pagerId) {
+            com.tencent.kuikly.a2ui.views.A2UICustomComponentViewRegistry.lookup(pagerId, nativeRef)
+                ?.handleNativePropertyChanged(property, parsed.getOrNull(), token)
+        }
     }
 
     // region Private Methods
@@ -516,15 +532,16 @@ object A2UIBridgeManager {
             null
         }
         // Ensure currentPageId is set for ReactiveObserver to work correctly
-        com.tencent.kuikly.core.manager.BridgeManager.currentPageId = pager.pagerId
-        pager.onViewEvent(nativeRef, eventName, dataJson)
+        com.tencent.kuikly.a2ui.dsl.withA2UIPageContext(pager.pagerId) {
+            pager.onViewEvent(nativeRef, eventName, dataJson)
 
-        // After event handling, trigger layout recalculation and UI flush.
-        // This is needed because event handlers (e.g. SliderView.handlePanGesture)
-        // may update observable properties that trigger reactive updates and markDirty().
-        // In normal Kuikly, KuiklyRenderCoreUIScheduler handles this automatically.
-        pager.onLayoutView()
-        pager.syncFlushUI()
+            // After event handling, trigger layout recalculation and UI flush.
+            // This is needed because event handlers (e.g. SliderView.handlePanGesture)
+            // may update observable properties that trigger reactive updates and markDirty().
+            // In normal Kuikly, KuiklyRenderCoreUIScheduler handles this automatically.
+            pager.onLayoutView()
+            pager.syncFlushUI()
+        }
     }
 
     private fun handleViewClick(instanceId: String, tag: Int) {

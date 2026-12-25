@@ -1,5 +1,6 @@
 package com.tencent.kuikly.a2ui.extensions.chart
 
+import com.tencent.kuikly.a2ui.components.chart.A2UIChartRenderAnimationOptions
 import com.tencent.kuiklybase.chart.core.animation.ChartAnimationConfig
 import com.tencent.kuiklybase.chart.core.animation.ChartAnimationMode
 import com.tencent.kuiklybase.chart.core.animation.ChartEasing
@@ -28,26 +29,10 @@ internal data class A2UIChartAnimationOptions(
     }
 
     companion object {
-        fun from(value: Any?): A2UIChartAnimationOptions {
-            val options = value as? Map<*, *> ?: return A2UIChartAnimationOptions()
-            val duration = (options["durationMs"] as? Number)?.toDouble()
-                ?.takeIf { it.isFinite() && it in 0.0..10000.0 && it % 1.0 == 0.0 }?.toInt() ?: 800
-            return A2UIChartAnimationOptions(
-                enabled = options["enabled"] as? Boolean ?: true,
-                mode = when (val mode = options["mode"]) {
-                    null -> "auto"
-                    "auto", "none" -> mode as String
-                    else -> "none"
-                },
-                durationMs = duration,
-                easing = when (options["easing"]) {
-                    "linear" -> ChartEasing.LINEAR
-                    "easeIn" -> ChartEasing.EASE_IN
-                    "easeInOut" -> ChartEasing.EASE_IN_OUT
-                    else -> ChartEasing.EASE_OUT
-                },
-                animateDataChange = options["animateDataChange"] as? Boolean ?: true,
-            )
-        }
+        fun from(value: Any?): A2UIChartAnimationOptions = fromNeutral(A2UIChartRenderAnimationOptions.from(value))
+
+        fun fromNeutral(value: A2UIChartRenderAnimationOptions): A2UIChartAnimationOptions = A2UIChartAnimationOptions(
+            value.enabled, value.mode, value.durationMs, ChartEasing.valueOf(value.easing.name), value.animateDataChange,
+        )
     }
 }

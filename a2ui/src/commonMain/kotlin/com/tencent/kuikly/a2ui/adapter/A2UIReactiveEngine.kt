@@ -87,6 +87,13 @@ internal class A2UIReactiveEngine {
         checkReads.keys.filter { checkReads[it].isNullOrEmpty() }.forEach(checkReads::remove)
     }
 
+    fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(functionReads) { it.toMutableSet() }; state.map(pathReads) { it.toMutableSet() }
+        state.map(checkReads) { it.toMutableSet() }; state.map(rules)
+        return state::restore
+    }
+
     fun reset() {
         functionReads.clear()
         pathReads.clear()

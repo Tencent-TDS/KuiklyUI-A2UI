@@ -111,12 +111,16 @@ if (useKuiklySource) {
 }
 
 // ── A2UI-owned modules (this repo, top-level paths) ──────────────────────
-// `:a2ui` + `:a2ui-render-android` are gated by `a2ui.useSource` — see
+// `:a2ui` + `:a2ui-compose` + `:a2ui-render-android` are gated by `a2ui.useSource` — see
 // settings.gradle.kts for the full rationale.
 if (useA2uiSource) {
     include(":a2ui")
     project(":a2ui").projectDir = file("a2ui")
     project(":a2ui").buildFileName = buildFileName
+
+    include(":a2ui-compose")
+    project(":a2ui-compose").projectDir = file("a2ui-compose")
+    project(":a2ui-compose").buildFileName = buildFileName
 
     include(":a2ui-render-android")
     project(":a2ui-render-android").projectDir = file("a2ui-render-android")

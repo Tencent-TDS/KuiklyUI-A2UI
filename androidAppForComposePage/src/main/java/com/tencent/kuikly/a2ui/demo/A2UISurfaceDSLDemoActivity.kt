@@ -1,0 +1,134 @@
+/*
+ * Tencent is pleased to support the open source community by making KuiklyUI
+ * available.
+ * Copyright (C) 2025 Tencent. All rights reserved.
+ * Licensed under the License of KuiklyUI;
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/LICENSE
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.tencent.kuikly.a2ui.demo
+
+import android.graphics.Color
+import android.graphics.Typeface
+import android.os.Bundle
+import android.util.Size
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
+
+class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
+
+    /** The single KuiklyBaseView hosting the Compose DSL page. */
+    private var renderView: KuiklyBaseView? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        root.addView(buildTitleBar())
+
+        // Container filling the remaining vertical space so the Compose Page
+        // has a positive size when we call onAttach() below.
+        val container = FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+            setBackgroundColor(Color.parseColor("#F5F5F5"))
+        }
+        root.addView(container)
+        setContentView(root)
+
+        // Post-attach so `container` has been measured — we pass an explicit
+        // Size so the KuiklyRenderView delegator doesn't have to wait for its
+        // first onLayout pass. Using displayMetrics is a safe upper bound
+        // (the delegator honours real frame dimensions once available).
+        container.post {
+            val view = KuiklyBaseView(this)
+            container.addView(
+                view,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+            )
+            renderView = view
+            view.onAttach(
+                contextCode = "",
+                // Only Compose Page routes may be attached here; legacy
+                // Intent aliases are mapped to their Compose implementations.
+                pageName = ComposePageRoutes.resolve(intent.getStringExtra("a2uiPageName") ?: PAGE_NAME),
+                pageData = A2UIComposeThemeProvider.pageData(),
+                size = Size(container.width, container.height),
+                assetsPath = null
+            )
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        renderView?.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        renderView?.onPause()
+    }
+
+    override fun onDestroy() {
+        renderView?.onDetach()
+        renderView = null
+        super.onDestroy()
+    }
+
+    // ─────────────────────────────────────────────────────────────────────
+    private fun buildTitleBar(): FrameLayout {
+        val bar = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#6200EE"))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(56)
+            )
+        }
+        val title = TextView(this).apply {
+            text = "[Compose] A2UI in Compose Page"
+            setTextColor(Color.WHITE)
+            textSize = 18f
+            typeface = Typeface.DEFAULT_BOLD
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), 0, 0, 0)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        }
+        bar.addView(title)
+        return bar
+    }
+
+    private fun dp(v: Int): Int = (v * resources.displayMetrics.density).toInt()
+
+    companion object {
+        /** Must equal the `name` value on `@Page` in :demo. */
+        private const val PAGE_NAME = "A2UIComposeSurfaceDemo"
+    }
+}

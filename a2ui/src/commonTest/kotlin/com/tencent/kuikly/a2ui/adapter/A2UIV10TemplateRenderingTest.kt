@@ -235,6 +235,39 @@ class A2UIV10TemplateRenderingTest {
     }
 
     @Test
+    fun nonObjectItemsKeepIndexHolesAndRemovePreviousSubtree() {
+        val adapter = adapter()
+        create(adapter, initial = mapOf("entries" to listOf(mapOf("name" to "A"), null, 7, mapOf("name" to "D"))))
+        val initial = update(adapter, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to mapOf("componentId" to "row__name", "path" to "/entries")),
+            mapOf("id" to "row__name", "component" to "Text", "text" to mapOf("@path" to "name")),
+        ))
+        val root = creates(initial).single { it.parentTag < 0 }
+        val rows = creates(initial).filter { it.parentTag == root.tag }
+        assertEquals(listOf(0, 3), rows.map { it.index })
+        assertEquals(listOf("A", "D"), rows.map { it.props?.get("text") })
+        val changed = adapter.convertMessage(mapOf("version" to "1.0", "updateDataModel" to mapOf(
+            "surfaceId" to "cart", "path" to "/entries", "value" to listOf(null, null, 7, mapOf("name" to "D")))))
+        assertTrue(changed.any { it.type == A2UIMessageType.REMOVE_COMPONENT && it.tag == rows.first().tag })
+        assertFalse(changed.any { it.type == A2UIMessageType.REMOVE_COMPONENT && it.tag == rows.last().tag })
+        assertTrue(creates(changed).isEmpty())
+    }
+
+    @Test
+    fun reorderingDataRecreatesChangedIndicesRatherThanFollowingItemIdentity() {
+        val adapter = adapter()
+        create(adapter)
+        val initial = update(adapter)
+        val list = creates(initial).single { it.viewName == "KRScrollView" }
+        val rows = creates(initial).filter { it.parentTag == list.tag }
+        val reordered = dataUpdate(adapter, listOf(items[1], items[0], items[2]))
+        assertEquals(listOf(0, 1), creates(reordered).filter { it.parentTag == list.tag }.map { it.index })
+        assertTrue(reordered.any { it.type == A2UIMessageType.REMOVE_COMPONENT && it.tag == rows[0].tag })
+        assertTrue(reordered.any { it.type == A2UIMessageType.REMOVE_COMPONENT && it.tag == rows[1].tag })
+        assertFalse(reordered.any { it.type == A2UIMessageType.REMOVE_COMPONENT && it.tag == rows[2].tag })
+    }
+
+    @Test
     fun nestedTemplatesUseInnermostIndexAndRelativeCollectionScope() {
         val adapter = adapter()
         val initial = mapOf("groups" to listOf(mapOf("items" to listOf(mapOf("name" to "A"), mapOf("name" to "B")))))

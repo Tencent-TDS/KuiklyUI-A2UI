@@ -51,6 +51,11 @@ internal class A2UIInteractionState {
         selectedTabs.remove(id)
         openModals.remove(id)
     }
+    fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(actions); state.map(disabledActions); state.map(selectedTabs); state.collection(openModals)
+        return state::restore
+    }
     fun reset() {
         actions.clear()
         disabledActions.clear()
@@ -90,31 +95,8 @@ internal class A2UIInteractionController(
         } else null
         val context = A2UIEvaluationContext(model.data, item, registration.templateIndex, model.catalogId,
             caller = "renderer", userActivated = true, surfaceId = model.surfaceId)
-        val functionCall = action["functionCall"] as? Map<*, *>
-        if (action.containsKey("functionCall")) {
-            if (functionCall == null) return null
-            val resolvedCall = values.prepareFunctionAction(functionCall, context) ?: return null
-            return A2UIJsonValue.serializeToJson(linkedMapOf("functionCall" to resolvedCall))
-        }
-        val event = action["event"] as? Map<*, *> ?: action
-        val name = event["name"] as? String ?: return null
-        val resolvedContext = if (event.containsKey("context")) {
-            values.dispatchActionValue(event["context"], context) as? Map<*, *> ?: return null
-        } else emptyMap<String, Any?>()
-        val userMessage = if (event.containsKey("userMessage")) {
-            values.dispatchActionValue(event["userMessage"], context) as? String ?: return null
-        } else null
-        val payload = linkedMapOf<String, Any?>(
-            "name" to name,
-            "surfaceId" to model.surfaceId,
-            "sourceComponentId" to registration.componentId,
-            "timestamp" to formatActionTimestamp(clock()),
-            "context" to resolvedContext,
-        )
-        if (userMessage != null) {
-            payload["userMessage"] = userMessage
-        }
-        return A2UIJsonValue.serializeToJson(linkedMapOf("version" to "1.0", "action" to payload))
+        val prepared = A2UIActionDispatcher(values).prepare(action, registration.componentId, context, clock) ?: return null
+        return A2UIJsonValue.serializeToJson(prepared)
     }
 
     fun getActionTags(): Set<Int> = state.actionTags()
@@ -128,12 +110,8 @@ internal class A2UIInteractionController(
         return commit(projection.reconcileChildLists(model.surfaceId, emptyList()) + projection.refreshBindingValue(change))
     }
 
-    private fun sameJsonValue(previous: Any?, next: Any?): Boolean = when {
-        previous is Number && next is Number -> previous.toDouble() == next.toDouble()
-        previous is List<*> && next is List<*> -> previous.size == next.size && previous.indices.all { sameJsonValue(previous[it], next[it]) }
-        previous is Map<*, *> && next is Map<*, *> -> previous.keys == next.keys && previous.keys.all { sameJsonValue(previous[it], next[it]) }
-        else -> previous == next
-    }
+    private fun sameJsonValue(previous: Any?, next: Any?): Boolean =
+        com.tencent.kuikly.a2ui.runtime.A2UIPropertyWriterBindings.sameJsonValue(previous, next)
 
     fun getCustomPropertyBindingTokens(tag: Int): Map<String, String> =
         if (model.surfaceId.isNotEmpty() && projection.materialization.contains(tag) && tag in projection.idToTag.values)
@@ -180,12 +158,8 @@ internal class A2UIInteractionController(
         val selection = if (bindingPath == null) {
             if (local?.first == initial) local.second else initial
         } else (model.read(effectivePath) as? List<*>)?.filterIsInstance<String>().orEmpty()
-        val updated = when (variant) {
-            "mutuallyExclusive" -> if (selectedValue in selection) emptyList() else listOf(selectedValue)
-            "multipleSelection" -> if (selectedValue in selection) selection.filter { it != selectedValue }
-                else selection + selectedValue
-            else -> listOf(selectedValue)
-        }
+        val updated = com.tencent.kuikly.a2ui.components.A2UIChoiceValues.selection(selection, selectedValue, variant)
+        projection.choicePickerResolvedSelections[componentId] = updated
         if (bindingPath == null) projection.choicePickerLocalSelections[componentId] = initial to updated
         else projection.choicePickerLocalSelections.remove(componentId)
         val change = model.write(effectivePath, updated, A2UIUpdateOrigin.CHOICE)

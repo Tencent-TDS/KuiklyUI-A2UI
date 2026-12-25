@@ -52,6 +52,8 @@ internal class A2UIComponentProjection(
     internal val reactive: A2UIReactiveEngine,
     internal val interactions: A2UIInteractionState,
     internal val catalogs: com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry,
+    internal val lifecycle: com.tencent.kuikly.a2ui.runtime.A2UIInstanceLifecycle = com.tencent.kuikly.a2ui.runtime.A2UIInstanceLifecycle(),
+    internal val templates: com.tencent.kuikly.a2ui.runtime.A2UITemplateMaterializations = com.tencent.kuikly.a2ui.runtime.A2UITemplateMaterializations(),
 ) {
     internal val idToOriginalDef get() = model.definitions
     internal val originalChildToParent get() = model.originalParents
@@ -88,7 +90,7 @@ internal class A2UIComponentProjection(
         val previousItem = evaluationItem
         val previousScope = evaluationScopePath
         val currentScope = scopePath.ifEmpty { instanceId?.let { instanceScopePath[it] }.orEmpty() }
-        val index = if (item != null) currentScope.substringAfterLast('/').toIntOrNull() else null
+        val index = if (item != null) com.tencent.kuikly.a2ui.runtime.A2UITemplateSemantics.scopeIndex(currentScope) else null
         evaluationItem = item
         evaluationScopePath = currentScope
         if (index != null) templateIndexStack.addLast(index)
@@ -112,7 +114,8 @@ internal class A2UIComponentProjection(
     }
 
     private fun registerValueDependencies(value: Any?, componentId: String, scopePath: String) {
-        val absolutePaths = extractDataPaths(value).mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
+        val dependencies = values.dependencies(value)
+        val absolutePaths = dependencies.paths.mapTo(linkedSetOf()) { A2UIDataPath.resolveScopedPath(it, scopePath) }
         val definition = idToOriginalDef[componentId]
         val componentType = idToTag[componentId]?.let { tagToComponentName[it] } ?: definition?.get("component") as? String
         val catalogId = if (componentType != null) catalogs.resolve(componentCatalogIds[componentId], model.catalogId, _protocolVersion) else null
@@ -123,13 +126,7 @@ internal class A2UIComponentProjection(
             if (path == "/") path else "/${path.removePrefix("/").substringBefore('/')}"
         }
         val paths = if (ordinaryBasic) rootPaths else absolutePaths
-        fun containsCall(expression: Any?): Boolean = when (expression) {
-            is A2UIValue.FunctionCall -> true
-            is Map<*, *> -> readCallKey(expression) != null || expression.values.any(::containsCall)
-            is List<*> -> expression.any(::containsCall)
-            else -> false
-        }
-        val functions = if (containsCall(value)) absolutePaths + paths + "__a2uiFunction__" else emptySet()
+        val functions = if (dependencies.containsCall) absolutePaths + paths + "__a2uiFunction__" else emptySet()
         val draft = pendingProperties
         if (draft == null) {
             paths.forEach { reactive.registerPath(componentId, it) }
@@ -167,26 +164,14 @@ internal class A2UIComponentProjection(
     internal fun readMixinKey(map: Map<*, *>, key: String) = decoder.readMixinKey(map, key)
     internal fun bindingSkipKeys(extra: Set<String> = emptySet()) = decoder.bindingSkipKeys(extra)
     internal fun unescapeAtKeysDeep(value: Any?) = decoder.unescapeAtKeysDeep(value)
-    internal fun extractDataPaths(value: Any?): Set<String> = when (value) {
-        is A2UIValue.PathBinding -> setOf(value.path)
-        is A2UIValue.IconPathBinding -> setOf(value.binding.path)
-        is A2UIValue.FunctionCall -> extractDataPaths(value.definition)
-        is A2UIValue.Literal -> emptySet()
-        is Map<*, *> -> values.paths(value) + value.values.flatMap(::extractDataPaths)
-        is List<*> -> value.flatMap(::extractDataPaths).toSet()
-        else -> values.paths(value)
-    }
+    internal fun extractDataPaths(value: Any?): Set<String> = values.paths(value)
     internal fun resolveComponentCatalogId(map: Map<*, *>): String? {
         val explicit = readMixinKey(map, "catalogId")
         return catalogs.resolve(explicit, model.catalogId, _protocolVersion)
     }
 
     internal fun hasComponentImplementation(catalogId: String, componentType: String): Boolean =
-        catalogs.supportsComponent(catalogId, componentType) &&
-            ((catalogId == com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID ||
-                catalogId == com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID) && componentType in BASIC_COMPONENTS ||
-                com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.lookupCatalog(catalogId, componentType) != null ||
-                com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType) != null)
+        catalogs.supportsComponent(catalogId, componentType) && catalogs.hasComponentImplementation(catalogId, componentType)
 
     internal fun writableProperties(catalogId: String, componentType: String): Map<String, String> {
         val extension = com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentType)
@@ -205,10 +190,7 @@ internal class A2UIComponentProjection(
         else A2UIComponentMapper.mapComponentName(componentType)
     }
 
-    private val BASIC_COMPONENTS = setOf(
-        "Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column", "List", "Card", "Tabs", "Modal",
-        "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput",
-    )
+    private val BASIC_COMPONENTS = com.tencent.kuikly.a2ui.capability.A2UIStandardCatalog.components
 
     internal fun registerChecks(id: String, checks: List<*>) {
         val scopePath = instanceScopePath[id] ?: evaluationScopePath
@@ -230,22 +212,41 @@ internal class A2UIComponentProjection(
         val item = scopePath?.let { model.read(it) as? Map<String, Any?> } ?: evaluationItem
         val index = scopePath?.substringAfterLast('/')?.toIntOrNull() ?: currentTemplateIndex
         val evaluationContext = context(item).copy(index = index)
-        fun absoluteCondition(expression: Any?): Any? = when (expression) {
-            is Map<*, *> -> expression.mapValues { (key, value) ->
-                if (key == "@path" && value is String) A2UIDataPath.resolveScopedPath(value, scopePath ?: evaluationScopePath)
-                else absoluteCondition(value)
-            }
-            is List<*> -> expression.map(::absoluteCondition)
-            is A2UIValue.PathBinding -> mapOf("@path" to A2UIDataPath.resolveScopedPath(expression.path, scopePath ?: evaluationScopePath))
-            is A2UIValue.FunctionCall -> absoluteCondition(expression.definition)
-            else -> expression
+        return com.tencent.kuikly.a2ui.runtime.A2UIValidationEngine.evaluate(rules, true,
+            { it["message"] as? String ?: "Invalid value" },
+            { condition, fallback -> values.checkResult(values.scoped(condition, scopePath ?: evaluationScopePath), evaluationContext, fallback) }
+        ).legacy()
+    }
+
+    internal fun checkpoint(): () -> Unit {
+        val state = com.tencent.kuikly.a2ui.runtime.A2UIStateCheckpoint()
+        state.map(idToTag); state.map(tagToComponentName); state.map(idToChildren)
+        state.map(idToCheckErrorTag); state.map(idToCheckWrapperTag); state.map(idToFieldLabelTag); state.map(idToFieldLabelSpec)
+        state.map(choicePickerChipTags); state.map(choicePickerChipValues); state.map(choicePickerChipLabels)
+        state.map(choicePickerDisplayStyles); state.map(choicePickerVariants); state.map(choicePickerFilterInputTag)
+        state.map(choicePickerFilters); state.map(choicePickerLocalSelections); state.map(choicePickerResolvedSelections)
+        state.map(compositeChildTags)
+        state.map(modalInstanceBindings); state.map(modalInstanceContentPaths)
+        state.map(tabsDefinitions); state.map(tabsHeaderTags); state.map(tabsContentWrapperTags)
+        state.map(modalDefinitions); state.map(modalTriggerToId); state.collection(modalDeferredIds)
+        state.map(modalOverlayTags) { it.toMutableList() }
+        state.map(childListBindings); state.map(instanceScopePath); state.map(lastMaterializedIds)
+        state.collection(templateIndexStack)
+        (childListBindings.values + modalInstanceBindings.values).distinct().forEach { binding ->
+            state.collection(binding.generatedInstanceIds)
+            state.map(binding.lastInstancesByIndex) { it.toMutableList() }
+            state.map(binding.lastItemSnapshots) { com.tencent.kuikly.a2ui.runtime.copySemanticValue(it) }
+            val inputs = binding.templateInputSnapshot
+            state.value { binding.templateInputSnapshot = inputs }
         }
-        for (rule in rules) {
-            val result = values.checkResult(absoluteCondition(rule["condition"]), evaluationContext,
-                rule["message"] as? String ?: "Invalid value")
-            if (!result.isValid) return result
+        val tag = nextTag; val item = evaluationItem; val scope = evaluationScopePath; val pending = pendingProperties
+        val restoreMaterialization = materialization.checkpoint()
+        val restoreBindings = customBindings.checkpoint()
+        val restoreInteractions = interactions.checkpoint()
+        return {
+            state.restore(); nextTag = tag; evaluationItem = item; evaluationScopePath = scope; pendingProperties = pending
+            restoreMaterialization(); restoreBindings(); restoreInteractions()
         }
-        return ValidationResult.VALID
     }
 
     fun reset() {
@@ -269,6 +270,7 @@ internal class A2UIComponentProjection(
         choicePickerFilterInputTag.clear()
         choicePickerFilters.clear()
         choicePickerLocalSelections.clear()
+        choicePickerResolvedSelections.clear()
         compositeChildTags.clear()
         modalInstanceBindings.clear()
         modalInstanceContentPaths.clear()
@@ -309,6 +311,7 @@ internal class A2UIComponentProjection(
         choicePickerFilterInputTag.remove(instanceId)
         choicePickerFilters.remove(instanceId)
         choicePickerLocalSelections.remove(instanceId)
+        choicePickerResolvedSelections.remove(instanceId)
         tabsDefinitions.remove(instanceId)
         tabsHeaderTags.remove(instanceId)
         tabsContentWrapperTags.remove(instanceId)
@@ -368,8 +371,23 @@ internal class A2UIComponentProjection(
         return commitProperties(planProperties(componentType, definition, instanceId = componentId, item = item, scopePath = scopePath))
     }
 
-    private fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
+    internal fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> {
+        if (componentId !in idToCheckWrapperTag) return props
+        val inner = props.filterKeys { it != "margin" && it != "flex" }.toMutableMap()
+        if (idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") == "CheckBox" &&
+            "marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
+            inner["marginRight"] = theme.shape("check_box_label_gap")
+        }
+        return inner
+    }
+
+    internal fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
         val output = mutableListOf<A2UIMessage>()
+        idToCheckWrapperTag[componentId]?.let { wrapperTag ->
+            val outer = props.filterKeys { it == "margin" || it == "flex" }
+            if (outer.isNotEmpty()) output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
+                surfaceId = currentSurfaceId, tag = wrapperTag, viewName = "KRView", props = outer))
+        }
         val scope = instanceScopePath[componentId].orEmpty()
         @Suppress("UNCHECKED_CAST")
         val item = if (scope.isEmpty()) null else model.read(scope) as? Map<String, Any?>
@@ -437,6 +455,7 @@ internal class A2UIComponentProjection(
     internal val choicePickerFilterInputTag = mutableMapOf<String, Int>()
     internal val choicePickerFilters = mutableMapOf<String, String>()
     internal val choicePickerLocalSelections = mutableMapOf<String, Pair<List<String>, List<String>>>()
+    internal val choicePickerResolvedSelections = mutableMapOf<String, List<String>>()
     internal val compositeChildTags = mutableMapOf<String, List<Int>>()
     internal val modalInstanceBindings = mutableMapOf<String, ChildListBinding>()
     internal val modalInstanceContentPaths = mutableMapOf<String, String>()
@@ -499,7 +518,7 @@ internal class A2UIComponentProjection(
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = liveControlProps(compId, props)))
                 messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }
@@ -740,6 +759,8 @@ internal class A2UIComponentProjection(
         currentSurfaceId = surfaceId
         sendDataModel = data["sendDataModel"] as? Boolean ?: false
         currentCatalogId = catalogId
+        @Suppress("UNCHECKED_CAST")
+        model.metadata = com.tencent.kuikly.a2ui.runtime.copySemanticMap(data["metadata"] as? Map<String, Any?> ?: emptyMap())
         model.clearCatalogs()
 
         // Emit the CREATE_SURFACE message first so downstream consumers
@@ -873,7 +894,7 @@ internal class A2UIComponentProjection(
             if (requiresLivePlan(compId, componentType, originalDef)) {
                 val props = replanLiveProperties(compId, componentType, originalDef) ?: continue
                 messages.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = props))
+                    tag = tag, viewName = resolveViewName(componentType, getOriginalComponentId(compId)), props = liveControlProps(compId, props)))
                 messages.addAll(refreshFieldAccessories(compId, props))
                 continue
             }

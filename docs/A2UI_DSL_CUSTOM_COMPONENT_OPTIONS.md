@@ -1,6 +1,10 @@
 # A2UI 自定义组件：Kuikly DSL 与 Compose DSL 方案比较
 
+> 现行纯 Compose renderer 已实现于独立 `a2ui-compose`，接入见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。本文保留历史 DSL 组件互操作方案比较，不将旧桥接页作为纯 renderer，也不改写历史实施结论。
+
 ## 范围与结论
+
+> 本文保留 DSL Extension 的历史实施范围。后续已确认的“纯 Kuikly Compose renderer、DSL 与 native 三入口并存”方案见 [整体方案与实施进度](A2UI_COMPOSE_RENDERER_PLAN.md)。新方案在已有 Compose 页面直接输出子树，不以组件级嵌入宿主为前置条件；下文的 Compose 宿主方案不代表新 renderer 已实现。
 
 本次实现 **Kuikly DSL 自定义组件**：开放已有 Extension 机制，与内置 Chart、Table 共用注册、属性投影、视图创建和事件分派链路。业务组件随 Kotlin/KMP 模块编译交付；A2UI 1.0 消息只选择组件和传入属性，不动态执行 DSL 源码。
 

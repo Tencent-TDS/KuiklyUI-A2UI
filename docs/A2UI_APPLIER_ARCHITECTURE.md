@@ -2,6 +2,8 @@
 
 > 实现与验证快照：2026-11-23。本文记录已落地的职责拆分、兼容约束和验证边界，不把后续治理建议描述为已实现能力。生产源码目录为 `a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/`。
 
+> 当前纯 Compose 后端位于独立 `a2ui-compose`，完整接入见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。本文只记录旧 DSL/native Applier，不代表 Compose 复用此组件树。
+
 ## 1. 重构动机与结果
 
 原 `A2UIApplier.kt` 共 2325 行，同时承担视图创建/删除、通用属性、文本与 Markdown、表单控件、事件绑定、媒体属性和后置布局。仅拆工具函数或将方法搬成扩展文件，无法解决共享状态和执行顺序耦合。

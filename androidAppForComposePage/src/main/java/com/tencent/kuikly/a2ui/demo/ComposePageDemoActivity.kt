@@ -26,33 +26,31 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
-/**
- * Compose Page Demo Activity.
- *
- * Hosts the Kuikly Compose page `ComposeSampleWithA2UI` (see
- * `:demo/…/ComposeSampleWithA2UIPager`) inside a plain Android
- * Activity via `KuiklyBaseView.onAttach(pageName = ...)`. The Kuikly
- * Compose page in turn embeds an `A2UISurfaceDSLView` through
- * `MakeKuiklyComposeNode`, giving us a proper *Compose Page → A2UI*
- * integration example.
- *
- * This is the only screen in the KuiklyPage app that goes through
- * `:compose`.
- */
 class ComposePageDemoActivity : AppCompatActivity() {
 
     companion object {
-        /** Must match the `@Page` name on `ComposeSampleWithA2UIPager`. */
-        private const val PAGE_NAME = "ComposeSampleWithA2UI"
+        private const val PAGE_NAME = "A2UIComposeWeatherDemo"
+        const val PAGE_EXTRA = "a2uiComposePageName"
+        val COMPOSE_PAGES: Map<String, String> = linkedMapOf(
+            "A2UIComposeWeatherDemo" to "Compose 天气卡片接入",
+            "A2UIComposeComponents" to "纯 Compose 基础组件",
+            "A2UIComposeCards" to "纯 Compose 多卡片",
+            "A2UIComposeBinding" to "纯 Compose 绑定与输入",
+            "A2UIComposeCustom" to "纯 Compose 自定义组件 / slot",
+            "A2UIComposeList" to "纯 Compose 模板列表",
+            "A2UIComposeTheme" to "纯 Compose 主题 / Local",
+            "A2UIComposeProtocol" to "纯 Compose 协议 / RPC",
+            "A2UIComposeCoexistence" to "纯 Compose 多实例生命周期",
+        )
     }
 
     private var renderView: KuiklyBaseView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.tencent.kuikly.a2ui.demo.pages.A2UIComposeDemoPlatform.attach(applicationContext)
 
         val density = resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
@@ -94,7 +92,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "宿主：Kuikly Compose（:compose 模块 · ComposeContainer + setContent）"
+            text = "宿主：Compose Page（Compose DSL · A2UIComposeSurface）"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor("#B2DFDB"))
             setPadding(0, dp(4), 0, 0)
@@ -102,7 +100,7 @@ class ComposePageDemoActivity : AppCompatActivity() {
         header.addView(headerSubtitle)
         rootLayout.addView(header)
 
-        // Kuikly page container
+        // Compose Page container
         val container = FrameLayout(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -113,12 +111,12 @@ class ComposePageDemoActivity : AppCompatActivity() {
         }
         rootLayout.addView(container)
 
-        container.post { attachKuiklyPage(container) }
+        container.post { attachComposePage(container) }
         setContentView(rootLayout)
     }
 
-    private fun attachKuiklyPage(container: ViewGroup) {
-        val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+    private fun attachComposePage(container: ViewGroup) {
+        val view = KuiklyBaseView(this)
         container.addView(
             view,
             FrameLayout.LayoutParams(
@@ -129,8 +127,8 @@ class ComposePageDemoActivity : AppCompatActivity() {
         renderView = view
         view.onAttach(
             contextCode = "",
-            pageName = PAGE_NAME,
-            pageData = emptyMap(),
+            pageName = ComposePageRoutes.resolve(intent.getStringExtra(PAGE_EXTRA)?.takeIf { it in COMPOSE_PAGES } ?: PAGE_NAME),
+            pageData = A2UIComposeThemeProvider.pageData(),
             size = Size(container.width, container.height),
             assetsPath = null
         )

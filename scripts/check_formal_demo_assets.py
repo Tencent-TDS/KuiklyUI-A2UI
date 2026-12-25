@@ -8,6 +8,28 @@ SOURCE = ROOT / "androidAppForKuiklyPage/src/main/assets"
 DIRECTORIES = ("a2ui_components", "a2ui_custom_components", "a2ui_custom_functions")
 
 
+def asset_bytes(directory):
+    return {asset.relative_to(directory).as_posix(): asset.read_bytes()
+            for asset in directory.rglob("*") if asset.is_file()}
+
+
+def check_synced_icons(source=SOURCE / "a2ui_icons", targets=None):
+    originals = asset_bytes(source)
+    if not originals:
+        raise ValueError(f"Missing canonical icon assets: {source}")
+    if targets is None:
+        targets = [ROOT / f"androidAppFor{kind}/src/main/assets/a2ui_icons"
+                   for kind in ("ComposePage", "NativePage")]
+        targets += [ROOT / f"iosAppFor{kind}/Resources/a2ui_icons"
+                    for kind in ("ComposePage", "KuiklyPage", "NativePage")]
+        targets += [ROOT / f"ohosAppFor{kind}/entry/src/main/resources/resfile/a2ui_icons"
+                    for kind in ("KuiklyPage", "NativePage")]
+    for target in targets:
+        if originals != asset_bytes(target):
+            raise ValueError(f"Missing, extra or changed synchronized icons: {target}")
+    return len(originals)
+
+
 def check_formal_assets(source_only=False):
     originals = {asset.relative_to(SOURCE).as_posix(): asset.read_bytes()
                  for directory in DIRECTORIES for asset in (SOURCE / directory).rglob("*.json")}
@@ -23,11 +45,13 @@ def check_formal_assets(source_only=False):
         for key in ("name", "description"):
             if "0.9" in document.get(key, "") or "v0_9" in document.get(key, ""):
                 raise ValueError(f"Legacy demo wording: {relative}, {key}")
+    if not asset_bytes(SOURCE / "a2ui_icons"):
+        raise ValueError(f"Missing canonical icon assets: {SOURCE / 'a2ui_icons'}")
     if source_only:
-        print(f"{len(originals)} formal source assets: explicit 1.0, catalogId present, no legacy labels")
+        print(f"{len(originals)} formal source assets: explicit 1.0, catalogId present, no legacy labels; canonical icons present")
         return
-    targets = [ROOT / "androidAppForNativePage/src/main/assets"]
-    targets += [ROOT / f"iosAppFor{kind}/Resources" for kind in ("KuiklyPage", "NativePage")]
+    targets = [ROOT / f"androidAppFor{kind}/src/main/assets" for kind in ("ComposePage", "NativePage")]
+    targets += [ROOT / f"iosAppFor{kind}/Resources" for kind in ("ComposePage", "KuiklyPage", "NativePage")]
     targets += [ROOT / f"ohosAppFor{kind}/entry/src/main/resources/rawfile" for kind in ("KuiklyPage", "NativePage")]
     for target in targets:
         copies = {asset.relative_to(target).as_posix(): asset.read_bytes()
@@ -42,7 +66,8 @@ def check_formal_assets(source_only=False):
                 relative = asset.relative_to(directory).as_posix()
                 if relative not in originals or originals[relative] != asset.read_bytes():
                     raise ValueError(f"Stale BothPages asset: {asset}")
-    print(f"{len(originals)} formal assets: explicit 1.0, catalogId present, no legacy labels; all five consumer copies byte-identical")
+    icon_count = check_synced_icons()
+    print(f"{len(originals)} formal assets: explicit 1.0, catalogId present, no legacy labels; all {len(targets)} consumer copies and {icon_count} icons byte-identical")
 
 
 if __name__ == "__main__":

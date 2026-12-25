@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.views.A2UICustomComponentView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.base.BoxShadow
 import com.tencent.kuikly.core.base.Border
@@ -41,7 +42,18 @@ import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toFloat
 import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toColor
 
 @Suppress("DEPRECATION")
-internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private val controls: A2UIControlRenderer, private val media: A2UIMediaRenderer) {
+internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private val controls: A2UIControlRenderer, private val media: A2UIMediaRenderer, private val bindings: A2UIEventBindings) {
+    fun updateProps(view: DeclarativeBaseView<*, *>, effective: Map<String, Any?>, updates: Map<String, Any?>): Map<String, Any?> {
+        val liveKeys = when (view) {
+            is InputView, is TextAreaView -> setOf("text")
+            is CheckBoxView -> setOf("checked")
+            is A2UISliderView, is DateTimeInputView -> setOf("value")
+            is A2UICustomComponentView -> effective.keys.filterNot { it.startsWith("__") }.toSet()
+            else -> emptySet()
+        }
+        return effective.filterKeys { it !in liveKeys || it in updates }
+    }
+
     /** Keys already handled by applyCommonProps (layout/style/container props) - not forwarded to native for custom components */
     private val COMMON_HANDLED_KEYS = setOf(
         // Size
@@ -70,7 +82,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         "accessibility"
     )
 
-    fun apply(view: DeclarativeBaseView<*, *>, properties: Map<String, Any?>) {
+    fun apply(view: DeclarativeBaseView<*, *>, properties: Map<String, Any?>, eventProps: Map<String, Any?> = properties) {
         val props = a2uiHostProperties(properties)
         applyCommonProps(view, props)
         when (view) {
@@ -93,6 +105,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
             }
         }
         text.enqueueCorrections(view, props)
+        bindings.applyComposite(view, eventProps)
     }
     private fun applyCommonProps(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         view.attr {

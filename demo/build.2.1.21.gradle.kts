@@ -117,6 +117,7 @@ kotlin {
                 // coordinate (e.g. `com.tencent.kuikly-a2ui-open:a2ui:
                 // 1.0.0-2.1.21`).
                 implementation(A2uiDep.a2ui(project))
+                implementation(A2uiDep.a2uiCompose(project))
                 // For the "Compose Page integration" example page. Consumed
                 // by `:androidAppForKuiklyPage` at runtime; unused apps
                 // let R8 strip the Compose entry classes.

@@ -99,6 +99,24 @@ class A2UIDateTimeValuesTest {
     }
 
     @Test
+    fun fractionsRemainExactAtLargeDateEpochs() {
+        val bound = "2026-12-21T09:00:00.000000Z"
+        assertNull(A2UIDateTimeValues.pickerValue("2026-12-21T09:00:00.000001Z", true, true, "", bound))
+        assertNull(A2UIDateTimeValues.pickerValue("2026-12-21T08:59:59.999999999Z", true, true, bound, ""))
+        val exact = "2026-12-21T17:00:00.000000000+08:00"
+        assertEquals(exact, A2UIDateTimeValues.pickerValue(exact, true, true, bound, bound))
+        assertNull(A2UIDateTimeValues.pickerValue("9999-12-31T23:59:59.123456790", true, true, "", "9999-12-31T23:59:59.123456789"))
+    }
+
+    @Test
+    fun reversedFractionalBoundariesAreNotRoundedToTheSameInstant() {
+        assertNull(A2UIDateTimeValues.pickerValue("2026-12-21T09:00:00.1", true, true,
+            "2026-12-21T09:00:00.100000001", "2026-12-21T09:00:00.100000000"))
+        assertEquals("09:00:00.100000000", A2UIDateTimeValues.pickerValue("09:00:00.100000000", false, true,
+            "09:00:00.1", "09:00:00.10"))
+    }
+
+    @Test
     fun reversedBoundsRejectSelectionAndMalformedBoundsAreIgnored() {
         assertNull(A2UIDateTimeValues.pickerValue("2026-12-21", true, false, "2026-12-22", "2026-12-20"))
         assertEquals("2026-12-21", A2UIDateTimeValues.pickerValue("2026-12-21", true, false, "invalid", ""))

@@ -144,6 +144,15 @@ startActivity(Intent(this, KuiklyPageCardActivity::class.java))
 startActivity(Intent(this, NativePageCardActivity::class.java))
         })
 
+        contentLayout.addView(createDemoEntry(
+            title = "纯 Kuikly Compose 接入示例",
+            description = "独立 Compose controller；可与 DSL/native 页面往返对照",
+            iconText = "C",
+            color = "#00796B"
+        ) {
+            startActivity(Intent(this, ComposePageCardActivity::class.java))
+        })
+
         rootLayout.addView(contentLayout)
         setContentView(rootLayout)
     }

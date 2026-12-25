@@ -1,5 +1,9 @@
 # A2UI Table 内置组件方案
 
+## Compose Page 分流
+
+纯 Kuikly Compose 页面使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。构建 registry 时必须显式调用 `tableComponent()`；`standardComponents()` 不包含 Table，未注册不会回退到旧 DSL。下文“自动安装”“无需业务注册”与 `extensions/table/`、Scroller、ExtensionView 是旧 DSL/native 的实现说明。Compose 共享数据/列宽/主题模型，自行布局和滚动；既有 catalog 与历史验收记录保持不变。
+
 ## 定位与首版范围
 
 Table 是 SDK 自动安装的共享 Kotlin 扩展，加入现有 `kuikly_a2ui_catalog_v1_0.json`，官方 catalog 原样保留。实现独立放在 `extensions/table/`，复用 Core 2.30.0 的文本、布局和 Scroller，不增加第三方依赖，不使用三端各自的原生 Table。

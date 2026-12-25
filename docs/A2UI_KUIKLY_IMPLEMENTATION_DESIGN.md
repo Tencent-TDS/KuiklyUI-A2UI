@@ -1,7 +1,7 @@
 ## A2UI on Kuikly：原理 / 实现架构 / 关键流程 / 逻辑细节
 
 > 版本：本项目仅支持 [A2UI 1.0 官方规范](https://a2ui.org/) + Kuikly `styles` 扩展。每条 envelope 必须携带 `version: "1.0"`，不支持其他版本与混合版本消息流；下文基于本仓库 `a2ui/` 模块整理。
-> 作用范围：[a2ui 模块根 README](../README.md) 描述的全部跨平台子模块（`a2ui/`、`a2ui-render-android/`、`a2ui-render-ios/`、`a2ui-render-ohos/` 及各 `androidAppFor*` / `iosAppFor*` / `ohosAppFor*` 示例工程）
+> 作用范围：本文详述 `a2ui/` 的旧 DSL/native Adapter、Applier 和平台 renderer。项目另有独立 `a2ui-compose/`，由 controller/registry/surface 在 Kuikly Composition 内渲染；共享协议会话，不复用旧 Flex 子树。现行平台接入见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)，总体模块清单见 [根 README](../README.md)。
 
 ---
 
@@ -74,7 +74,7 @@ Kuikly A2UI 目前支持三种接入方式：
 | **Kuikly 页面接入** | Kuikly `Pager`（`@Page` + DSL）| `A2UISurface { }`（DSL 组件） | [A2UI_INTEGRATION_KUIKLY_PAGE.md](./A2UI_INTEGRATION_KUIKLY_PAGE.md) |
 | **同一 App 同时接入两种页面** | 混合原生页 + Kuikly 页 | 上述两者共存 | [A2UI_INTEGRATION_BOTH_PAGES.md](./A2UI_INTEGRATION_BOTH_PAGES.md) |
 
-Kuikly 页接入模式下，`A2UISurface { }` DSL 组件会构造一个 `A2UISurfaceDSLView`，直接把 A2UI 子树嵌入宿主 Pager 的 Flex 布局树中，宿主 Pager 与 A2UI 共享同一颗 FlexNode，不再新建独立 Pager。核心实现位于 [`dsl/embed/A2UISurface.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurface.kt) 与 [`dsl/embed/A2UISurfaceDSLView.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt)。
+Kuikly 页接入模式下，`A2UISurface { }` DSL 组件会构造一个 `A2UISurfaceDSLView`，直接把 A2UI 子树嵌入宿主 Pager 的 Flex 布局树中，宿主 Pager 与 A2UI 共享同一颗 FlexNode，不再新建独立 Pager。核心实现位于 [`dsl/embed/A2UISurface.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) 与 [`dsl/embed/A2UISurfaceDSLView.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt)。
 
 ---
 
@@ -155,7 +155,7 @@ flowchart LR
 | 文本测量 | 复用 RichTextView 内置 Shadow，无需手动 MeasureFunction | Kuikly Core `RichTextView` / `A2UITextRenderer` |
 | 双向绑定 | TextField / CheckBox / Slider / ChoicePicker / DateTimeInput 走 `__xxxBindingPath` | `Applier.onXxxValueChanged` 回调链 |
 | 容器自适应高度 | WRAP_CONTENT：root FlexNode 算完高度后回报给 Native | `pageViewHeight = 10000` 哨兵 + `onContentHeightChanged` |
-| Kuikly 页嵌入 | 用 `A2UISurface { }` DSL 组件把 A2UI 子树挂到宿主 Pager 的 Flex 树 | [`embed/A2UISurface.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurface.kt) / [`A2UISurfaceDSLView.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) |
+| Kuikly 页嵌入 | 用 `A2UISurface { }` DSL 组件把 A2UI 子树挂到宿主 Pager 的 Flex 树 | [`embed/A2UISurface.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) / [`A2UISurfaceDSLView.kt`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) |
 | 三大对外扩展 | 自定义函数 / 自定义组件 / 自定义 Icon 图片均为一等对外能力 | `A2UICustomFunctionRegistry` / `A2UICustomViewRegistry` / `A2UIIconRegistry` |
 
 ---
@@ -606,7 +606,7 @@ Build 方面，鸿蒙侧提供两份 Option-A 构建脚本（在项目根目录�
 
 #### 5.7 Kuikly 页嵌入通道（`A2UISurface { }`）
 
-除了平台 `A2UISurfaceView`（用于原生页），Kuikly 页面（`@Page` + DSL）通过 [`A2UISurface { }`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurface.kt) DSL 组件把 A2UI 子树直接嵌入宿主 Pager 的 Flex 布局树中，不再新建独立 Pager，也不需要平台壳。
+除了平台 `A2UISurfaceView`（用于原生页），Kuikly 页面（`@Page` + DSL）通过 [`A2UISurface { }`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) DSL 组件把 A2UI 子树直接嵌入宿主 Pager 的 Flex 布局树中，不再新建独立 Pager，也不需要平台壳。
 
 - 底层实现是 [`A2UISurfaceDSLView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt)（一个 Kuikly `ComposeView`）：
   - 内部持有独立的 `A2UIProtocolAdapter` / `A2UIStreamParser` / `A2UIApplier`；
@@ -893,7 +893,7 @@ KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可�
 | 类型安全值 | [A2UIValue.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIValue.kt) | 71 |
 | Icon 注册表 | [A2UIIconRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIIconRegistry.kt) | — |
 | DSL 桥接 | [A2UIPager.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIPager.kt) / [A2UIApplier.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIApplier.kt) / [A2UIDSLBridge.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIDSLBridge.kt) | 376 / 1855 / 750 |
-| Kuikly 页嵌入 | [A2UISurface.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurface.kt) / [A2UISurfaceDSLView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) | — / 534 |
+| Kuikly 页嵌入 | [A2UISurface.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) / [A2UISurfaceDSLView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt) | — / 534 |
 | 桥接定义 | [A2UIBridgeManager.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UIBridgeManager.kt) / [A2UINativeMethod.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UINativeMethod.kt) / [A2UICoreEntry.kt(android)](../a2ui/src/androidMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UICoreEntry.kt) / [A2UICoreEntry.kt(ios)](../a2ui/src/iosMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UICoreEntry.kt) | 711 / 183 / — / — |
 | 三大扩展 Registry | [A2UICustomViewRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) / [A2UICustomFunction.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/function/A2UICustomFunction.kt) / [A2UIIconRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIIconRegistry.kt) | — / — / — |
 | 自有视图 | [DateTimeInputView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/DateTimeInputView.kt) / [A2UICustomComponentView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) | 292 / — |

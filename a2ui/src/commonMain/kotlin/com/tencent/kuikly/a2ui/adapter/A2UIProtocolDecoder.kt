@@ -25,6 +25,9 @@ internal data class A2UIDecodedEnvelope(val commands: List<A2UICommand>)
 
 internal class A2UIProtocolDecoder(
     private val getCatalogId: () -> String? = { null },
+    private val isCustomComponent: (String, String) -> Boolean = { id, type ->
+        com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(id, type) != null
+    },
     private val getSurfaceId: () -> String,
 ) {
     val protocolVersion = A2UIProtocolVersion.V1_0
@@ -196,7 +199,7 @@ internal class A2UIProtocolDecoder(
             val catalogId = definition["@catalogId"] as? String ?: create?.get("catalogId") as? String ?: getCatalogId()
             val componentName = definition["component"] as? String
             val customExtension = catalogId != null && catalogId != com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID &&
-                componentName != null && com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(catalogId, componentName) != null
+                componentName != null && isCustomComponent(catalogId, componentName)
             val basic = !customExtension && definition["component"] in setOf("Text", "Image", "Icon", "Video", "AudioPlayer", "Row", "Column",
                 "List", "Card", "Tabs", "Modal", "Divider", "Button", "TextField", "CheckBox", "ChoicePicker", "Slider", "DateTimeInput")
             val scalarFields = setOf("text", "url", "posterUrl", "description", "name", "label", "value", "placeholder",

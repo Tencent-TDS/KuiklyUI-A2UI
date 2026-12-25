@@ -2,6 +2,10 @@
 
 > KuiklyUI-A2UI 仅支持 A2UI 1.0。所有消息使用 `"version": "1.0"`；自定义组件必须在对应 catalog 下精确注册，不因未知组件名或 `KR*` 前缀自动启用。不接受 Kuikly 原生组件/属性直通或 renderer IR JSON；共享 DSL 自定义组件是精确注册的实现，不是新的 JSON 协议。
 
+## Compose Page 分流
+
+纯 Kuikly Compose 页面使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。`A2UIComposeRegistry.Builder.register(catalogId, component, writableProperties)` 注册 Composable；标准组件替换用 `override()`，Table/Chart 显式 `tableComponent()` / `chartComponent()`。子树用 scope 的 Children/ChildAt/Slot，可写属性通过 `scope.writeProperty()`；不返回旧 DeclarativeBaseView，也不安装旧平台 creator。以下原生注册与共享 DSL Extension 示例仍适用于原有后端，协议身份和生命周期规则共用。
+
 ## 当前 1.0 接入：能力注册与精确实现
 
 客户端只维护 `catalogId → 组件名/函数名集合` 与精确实现，不加载或解析 Catalog JSON，不运行 schema/属性/参数契约校验，也不打包 bundled schema。根 `catalogs/` 仅供服务端生成与离线严格测试；自定义属性必须在该侧满足契约，不是无限制 wire 字段。此设计替代旧 JSON-only 客户端加载方案。

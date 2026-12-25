@@ -2,6 +2,8 @@
 
 > 适用于宿主是**纯原生页面**（Android `Activity`、iOS `UIViewController`、HarmonyOS ArkTS `@Entry`）、不使用 Kuikly DSL Pager 的场景。A2UI 内容以 `A2UISurfaceView` 作为一块子 View 嵌入原生视图树。
 
+纯 Kuikly Compose 页使用独立 `a2ui-compose` 而非本页的 native Surface，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。Native/DSL 入口无需为了自身渲染强制添加 Compose 依赖。
+
 参考实现：仓库中的 [`androidAppForNativePage`](../androidAppForNativePage) / [`iosAppForNativePage`](../iosAppForNativePage) / [`ohosAppForNativePage`](../ohosAppForNativePage) 三个示例工程。
 
 ---
@@ -196,9 +198,10 @@ iOS 侧的三类 pod **消费姿势不同**，下游接入 A2UI 时必须注意�
 |-----|------|---------------------------|-----------|
 | `OpenKuiklyIOSRender` | Kuikly 原生渲染层（ObjC/C++） | ✅ 已发布 | 直接 `pod 'OpenKuiklyIOSRender', '${kuiklyVersion}'` |
 | `OpenKuiklyA2UIIOSRender` | A2UI 原生渲染层（ObjC/C++，依赖 Kuikly） | ✅ 已发布 | 直接 `pod 'OpenKuiklyA2UIIOSRender', '${a2uiVersion}'` |
-| `a2ui` / `a2ui_demo` | A2UI 核心 **Kotlin/Native framework** | ❌ 不发布到 Trunk | **下游不能用 pod 方式拉取**——这是 Kotlin cocoapods 插件在仓库内生成的本地 podspec，构建期间需要跑 `./gradlew :a2ui:syncFramework`，只能本仓内 `:path =>` 使用 |
+| `a2ui` | A2UI 核心 **Kotlin/Native A2UICore.framework** | 有手工发布流程，须确认所选版本实际可用 | 可消费已发布 framework Pod，或本仓内 `:path =>` 构建；见 [发布说明](../publish/README.md) |
+| `a2ui_demo` | 示例业务 **A2UIDemo.framework**，包含 A2UI 核心 | 不发布 | 仅本仓内 `:path => '../demo'` 使用；下游使用自己的业务模块 |
 
-**下游业务拿到 A2UI Kotlin framework 的正确姿势**：业务侧自建一个 **KMP 业务模块**，在该模块的 `commonMainImplementation` 里以 **Maven 坐标**依赖 A2UI 核心（`com.tencent.kuikly-a2ui-open:a2ui:${a2uiVersion}`），然后用业务自己的 KMP cocoapods 配置把生成的 K/N framework 以 pod 形式嵌到 App。Native 页宿主通常**可以不用业务自建 KMP 模块**——如果你**没有任何 Kuikly DSL `@Page` 页面要承载**，`pod 'OpenKuiklyA2UIIOSRender'` + `pod 'OpenKuiklyIOSRender'` 两个产物 pod 就够了（KMP 核心代码由渲染 pod 内部静态链接）。一旦涉及 Kuikly DSL 页面，就必须自建业务 KMP 模块，详见 [A2UI_INTEGRATION_KUIKLY_PAGE.md](A2UI_INTEGRATION_KUIKLY_PAGE.md)。
+**Native 页也必须提供一份含 A2UI 核心的 Kotlin framework**；两个 renderer Pod 仅提供原生渲染源码，不静态内置 Kotlin 核心。推荐业务侧自建 **KMP 业务模块**，在 `commonMain` 以 **Maven 坐标**依赖 `com.tencent.kuikly-a2ui-open:a2ui:${a2uiVersion}`，再以业务 Pod 链接生成的 framework，并把 `A2UISurfaceView.frameworkName` 设置为该业务 framework 名。也可使用确认已发布的 `a2ui` framework Pod，但不能与已包含同一核心的业务 framework 重复链接。涉及 DSL 页面时见 [Kuikly Page](A2UI_INTEGRATION_KUIKLY_PAGE.md)，纯 Compose 页面见 [Compose Page](A2UI_INTEGRATION_COMPOSE_PAGE.md)；后者不需要 A2UI renderer Pod。
 
 ### 2. Podfile
 
@@ -210,7 +213,7 @@ platform :ios, '15.0'
 target 'MyApp' do
   use_modular_headers!
 
-  # Kuikly 原生渲染层（CocoaPods Trunk 产物）
+  pod 'mybiz', :path => '../mybiz'
   pod 'OpenKuiklyIOSRender', '2.30.0'
 
   # A2UI 原生渲染层（CocoaPods Trunk 产物）
@@ -219,6 +222,8 @@ target 'MyApp' do
   pod 'OpenKuiklyA2UIIOSRender', '1.0.0'
 end
 ```
+
+`mybiz` 是下游自己的 KMP 业务模块，其 A2UI 依赖使用 Maven 产物，App 通过本地业务 podspec 链接 `MyBizFramework`；不是本仓库发布的 SDK Pod。仅 Native 页也可改用确认已发布的 `pod 'a2ui', '<已发布版本>'`，此时默认 framework 名为 `A2UICore`，不要同时保留含同一核心的业务 framework。
 
 **源码/`:path` 模式（仅本仓内示例工程使用，下游业务请忽略）**：
 
@@ -245,9 +250,9 @@ end
 ./gradlew :a2ui:generateDummyFramework
 ```
 
-### 2. AppDelegate 初始化
+### 3. AppDelegate 初始化
 
-Native 页宿主使用 `pod 'a2ui'`，运行时 Kotlin/Native framework 就是 `A2UICore`。因为这是默认值，通常不需要手动指定 `frameworkName`。
+使用上面的业务 Pod 时，指定业务 framework 名；若改用独立 `pod 'a2ui'`，framework 名为默认的 `A2UICore`，可省略赋值。渲染层通过该名称查找核心入口，不能仅链接 renderer Pod。
 
 ```swift
 import UIKit
@@ -261,9 +266,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // 默认 frameworkName = "A2UICore"，与 pod 'a2ui' 对应，通常无需改。
-        // 若使用 pod 'a2ui_demo'（把 A2UI 打进业务 KMP framework）则需指定：
-        // A2UISurfaceView.frameworkName = "MyBizFramework"
+        A2UISurfaceView.frameworkName = "MyBizFramework"
 
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = ViewController()
@@ -275,7 +278,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 > **说明**：`import OpenKuiklyA2UIIOSRender` 即可，不要 `import A2UICore`。渲染 pod 会用 `NSClassFromString` 在运行时按 `frameworkName` 解析 `A2UICoreEntry`，避免将 KMP 类型泄漏到业务代码。
 
-### 3. UIViewController 使用 `A2UISurfaceView`
+### 4. UIViewController 使用 `A2UISurfaceView`
 
 ```swift
 import UIKit
@@ -331,7 +334,7 @@ extension MyViewController: A2UISurfaceViewDelegate {
 }
 ```
 
-### 4. 注册自定义组件 / 函数
+### 5. 注册自定义组件 / 函数
 
 ```swift
 A2UISurfaceView.registerCustomRenderView(viewName: "A2UIWeb") {

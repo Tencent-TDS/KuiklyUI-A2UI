@@ -6,6 +6,7 @@ object A2UITheme {
     internal var defaults: Map<String, Any?> = emptyMap()
         private set
     private val listeners = linkedSetOf<() -> Unit>()
+    private var appliedDefaultsJson: String? = null
     var mode: String = "light"
         private set
     var revision: Long = 0
@@ -16,10 +17,12 @@ object A2UITheme {
     internal fun effectiveDefaults(): Map<String, Any?> = defaults.takeIf { it.isNotEmpty() } ?: builtIn
 
     fun setDefaultTheme(designTokensJson: String) {
+        if (designTokensJson == appliedDefaultsJson) return
         val parsed = A2UIThemeJson.parse(designTokensJson)
         validateSections(parsed, false)
         val candidate = flattenTheme(parsed)
         validateTheme(candidate, builtIn, false) { candidate[it] }
+        appliedDefaultsJson = designTokensJson
         if (candidate == effectiveDefaults()) return
         defaults = candidate
         changed()
@@ -51,6 +54,10 @@ class A2UIThemeResolver {
     private var localRevision: Long = 0
     val revision: Long get() = A2UITheme.revision + localRevision
     val overrideCount: Int get() = overrides.size
+    internal fun checkpoint(): () -> Unit {
+        val saved = overrides; val revision = localRevision
+        return { overrides = saved; localRevision = revision }
+    }
 
     fun value(path: String): Any? = copyThemeValue(if (overrides.containsKey(path)) overrides[path] else A2UITheme.defaultValue(path))
 
@@ -175,12 +182,22 @@ private fun validateTheme(
     lookup: (String) -> Any?,
 ) {
     if (!patch) schema.keys.forEach { require(values.containsKey(it)) { "Default theme missing '$it'" } }
+    val containers = buildSet {
+        schema.keys.forEach { path ->
+            path.indices.forEach { index -> if (path[index] == '.') add(path.substring(0, index)) }
+        }
+    }
     values.forEach { (path, value) ->
         require(value != null) { "Theme field '$path' cannot be null" }
-        val ancestor = schema.keys.firstOrNull { path.startsWith("$it.") }
+        var ancestor: String? = null
+        var separator = path.indexOf('.')
+        while (separator >= 0 && ancestor == null) {
+            val prefix = path.substring(0, separator)
+            if (schema.containsKey(prefix)) ancestor = prefix
+            separator = path.indexOf('.', separator + 1)
+        }
         require(ancestor == null) { "Theme field '$ancestor' cannot be an object" }
-        val nested = schema.keys.any { it.startsWith("$path.") }
-        require(!nested) { "Theme field '$path' must be an object" }
+        require(path !in containers) { "Theme field '$path' must be an object" }
         when (val expected = schema[path]) {
             is Number -> require(value is Number) { "Theme field '$path' must be numeric" }
             is String -> require(value is String) { "Theme field '$path' must be a string" }

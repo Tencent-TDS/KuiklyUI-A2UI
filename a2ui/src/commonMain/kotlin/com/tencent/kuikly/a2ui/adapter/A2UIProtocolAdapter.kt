@@ -16,6 +16,7 @@
 package com.tencent.kuikly.a2ui.adapter
 
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
+import com.tencent.kuikly.a2ui.runtime.facts
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
 import com.tencent.kuikly.a2ui.protocol.ValidationResult
@@ -30,13 +31,15 @@ class A2UIProtocolAdapter(
 ) {
     companion object {}
 
-    private val model = A2UISurfaceModel()
-    private val decoder = A2UIProtocolDecoder(getCatalogId = { model.catalogId }) { model.surfaceId }
-    private val values = A2UIValueEngine(decoder, catalogs)
-    private val reactive = A2UIReactiveEngine()
-    private val interactionState = A2UIInteractionState()
-    private val projection = A2UIComponentProjection(model, decoder, values, reactive, interactionState, catalogs)
     internal var actionClock: () -> Long = com.tencent.kuikly.core.datetime.DateTime::currentTimestamp
+    private val session = com.tencent.kuikly.a2ui.runtime.A2UIRuntimeSession(catalogs, { actionClock() }, { it() },
+        isCustomComponent = { id, type -> com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(id, type) != null })
+    private val model get() = session.model
+    private val decoder get() = session.decoder
+    private val values get() = session.values
+    private val reactive get() = session.reactive
+    private val interactionState = A2UIInteractionState()
+    private val projection = A2UIComponentProjection(model, decoder, values, reactive, interactionState, catalogs, session.instances, session.templates)
     private val interactions = A2UIInteractionController(model, decoder, values, projection, interactionState) { actionClock() }
 
     val protocolVersion: A2UIProtocolVersion get() = decoder.protocolVersion
@@ -54,43 +57,17 @@ class A2UIProtocolAdapter(
                 { name, args, spec -> projection.withoutPendingProperties { invoker(name, args, spec) } }
             }
         }
-    internal val rpcDispatcher: A2UIRpcDispatcher = A2UIRpcDispatcher()
-    internal var onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)? = null
-    internal var emitWireMessage: ((String) -> Unit)? = null
-    internal var preferHostRpcHandler: Boolean = false
-    private val rpcAdapter = A2UIRpcAdapter(
-        rpcDispatcher = rpcDispatcher,
-        getSurfaceId = { model.surfaceId },
-        getProtocolVersion = { decoder.protocolVersion },
-        getStrictV10 = { decoder.strictV10 },
-        getIncomingAgentCall = { onIncomingAgentCall },
-        getEmitWireMessage = { emitWireMessage },
-        serializeToJson = A2UIJsonValue::serializeToJson,
-        getCatalogId = { model.catalogId },
-        catalogs = catalogs,
-        getDataModelValue = { path, surfaceId -> if (surfaceId == model.surfaceId) model.read(path.removePrefix("/")) else null },
-        evaluateArguments = { args, surfaceId, _ ->
-            @Suppress("UNCHECKED_CAST")
-            args.mapValues { (_, value) ->
-                val resolved = values.dispatchActionValue(value, A2UIEvaluationContext(
-                    if (surfaceId == model.surfaceId) model.data else emptyMap(),
-                    catalogId = if (surfaceId == model.surfaceId) model.catalogId else null,
-                    caller = "agent", surfaceId = surfaceId,
-                ))
-                if (resolved == null && value is Map<*, *> && value.containsKey("@call"))
-                    throw IllegalArgumentException("RPC argument expression failed")
-                resolved
-            }
-        },
-        evaluateRendererFunction = { request ->
-            values.evaluateRpcFunction(mapOf("@call" to request.name, "catalogId" to request.catalogId, "args" to request.args),
-                A2UIEvaluationContext(if (request.surfaceId == model.surfaceId) model.data else emptyMap(),
-                    catalogId = if (request.surfaceId == model.surfaceId) model.catalogId else null,
-                    caller = "agent", surfaceId = request.surfaceId, argsResolved = true))
-        },
-        hasRendererFunction = { catalogId, name -> values.hasLocalFunction(name, catalogId) },
-        preferHostHandler = { preferHostRpcHandler },
-    )
+    internal val rpcDispatcher: A2UIRpcDispatcher get() = session.rpcDispatcher
+    internal var onIncomingAgentCall: ((A2UIRpcRequest) -> Unit)?
+        get() = session.onIncomingAgentCall
+        set(value) { session.onIncomingAgentCall = value }
+    internal var emitWireMessage: ((String) -> Unit)?
+        get() = session.emitWireMessage
+        set(value) { session.emitWireMessage = value }
+    internal var preferHostRpcHandler: Boolean
+        get() = session.preferHostRpcHandler
+        set(value) { session.preferHostRpcHandler = value }
+    private val rpcAdapter get() = session.rpc
 
     var onProtocolError: ((Map<String, Any?>) -> Unit)? = null
     var onAsyncMessages: ((List<A2UIMessage>) -> Unit)? = null
@@ -109,14 +86,6 @@ class A2UIProtocolAdapter(
             else onAsyncMessages?.invoke(refreshFunctionValues())
         }
         values.onFunctionError = { message -> reportProtocolError("EXPRESSION_ERROR", message) }
-        values.agentFunctionInvoker = { name, args, catalogId, activated, complete ->
-            if (emitWireMessage == null) complete(Result.failure(IllegalStateException("Agent transport is not installed")))
-            else rpcAdapter.invokeAgentFunction(surfaceId = model.surfaceId, name = name, args = args, catalogId = catalogId,
-                timeoutMs = null, trustedUserActivation = activated, onComplete = { response ->
-                if (response.error != null) complete(Result.failure(IllegalStateException(response.error.message)))
-                else complete(Result.success(response.result))
-            })
-        }
     }
 
     fun registerCatalog(catalogId: String, components: Set<String> = emptySet(), functions: Set<String> = emptySet()) {
@@ -141,27 +110,30 @@ class A2UIProtocolAdapter(
 
     val theme: com.tencent.kuikly.a2ui.theme.A2UIThemeResolver get() = model.theme
 
-    fun setTheme(designTokensJson: String): List<A2UIMessage> {
+    private fun <T> modelOperation(block: () -> T): T {
+        val restore = projection.checkpoint()
+        val pending = pendingFunctionRefresh
+        return session.atomic({ restore(); pendingFunctionRefresh = pending }, block)
+    }
+
+    fun setTheme(designTokensJson: String): List<A2UIMessage> = themeOperation {
         val revision = theme.revision
         theme.patch(designTokensJson)
-        return if (revision == theme.revision) emptyList() else refreshTheme()
+        if (revision == theme.revision || model.surfaceId.isEmpty()) emptyList() else projection.commitBatch(A2UIProjectionBatch(projection.refreshTheme()))
     }
 
-    fun clearTheme(): List<A2UIMessage> {
+    fun clearTheme(): List<A2UIMessage> = themeOperation {
         val revision = theme.revision
         theme.clear()
-        return if (revision == theme.revision) emptyList() else refreshTheme()
+        if (revision == theme.revision || model.surfaceId.isEmpty()) emptyList() else projection.commitBatch(A2UIProjectionBatch(projection.refreshTheme()))
     }
 
-    fun refreshTheme(): List<A2UIMessage> {
-        if (model.surfaceId.isEmpty()) return emptyList()
-        return try {
-            projection.commitBatch(A2UIProjectionBatch(projection.refreshTheme()))
-        } catch (error: IllegalArgumentException) {
-            reportProtocolError("THEME_ERROR", error.message ?: "Invalid theme token")
-            emptyList()
-        }
+    fun refreshTheme(): List<A2UIMessage> = themeOperation {
+        if (model.surfaceId.isEmpty()) emptyList() else projection.commitBatch(A2UIProjectionBatch(projection.refreshTheme()))
     }
+
+    private fun themeOperation(block: () -> List<A2UIMessage>): List<A2UIMessage> = try { modelOperation(block) }
+        catch (error: IllegalArgumentException) { reportProtocolError("THEME_ERROR", error.message ?: "Invalid theme token"); emptyList() }
 
     fun convertMessage(rawMessage: Map<String, Any?>): List<A2UIMessage> {
         val envelope = try {
@@ -170,10 +142,16 @@ class A2UIProtocolAdapter(
             reportProtocolError("VALIDATION_FAILED", error.message ?: "Invalid A2UI envelope")
             return emptyList()
         }
+        check(!converting) { "Reentrant A2UI conversion is not supported" }
         converting = true
         val messages = mutableListOf<A2UIMessage>()
+        try {
         for (command in envelope.commands) {
+            val offset = messages.size
+            val restoreProjection = projection.checkpoint()
+            val pending = pendingFunctionRefresh
             try {
+                session.atomic({ restoreProjection(); pendingFunctionRefresh = pending; while (messages.size > offset) messages.removeAt(messages.lastIndex) }) {
                 if (strictV10 &&
                     command.kind in setOf(A2UICommandKind.COMPONENTS, A2UICommandKind.DATA)) {
                     require(model.surfaceId.isNotEmpty() && command.payload?.get("surfaceId") == model.surfaceId) {
@@ -182,16 +160,14 @@ class A2UIProtocolAdapter(
                 }
                 when (command.kind) {
                     A2UICommandKind.CREATE -> command.payload?.let {
+                        (it["surfaceId"] as? String)?.takeIf(String::isNotEmpty)?.let(session::openSurface)
                         messages.addAll(projection.handleCreateSurface(it))
-                        if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceOpen(model.surfaceId)
                     }
                     A2UICommandKind.DELETE -> command.payload?.let { payload ->
                         val deletedId = payload["surfaceId"] as? String
                         if (!deletedId.isNullOrEmpty() && deletedId == model.surfaceId &&
                             (!strictV10 || payload.keys.all { it == "surfaceId" })) {
-                            rpcAdapter.markSurfaceClosed(deletedId)
-                            values.clearAsyncValues(deletedId)
-                            rpcDispatcher.cancelAll(deletedId)
+                            session.endSurface(deletedId)
                             projection.reset()
                             interactions.reset()
                             model.reset()
@@ -206,6 +182,10 @@ class A2UIProtocolAdapter(
                     A2UICommandKind.CALL_AGENT -> rpcAdapter.handleCallAgentFunctionIncoming(command.payload)
                     A2UICommandKind.AGENT_RESPONSE -> rpcAdapter.handleAgentFunctionResponse(command.payload)
                 }
+                val committed = projection.commitBatch(A2UIProjectionBatch(messages.drop(offset)))
+                while (messages.size > offset) messages.removeAt(messages.lastIndex)
+                messages.addAll(committed)
+                }
             } catch (error: IllegalArgumentException) {
                 val detail = error.message ?: "Unsupported A2UI capability"
                 val code = if (detail.startsWith("INTEGRITY_ERROR")) "INTEGRITY_ERROR" else "VALIDATION_FAILED"
@@ -215,13 +195,17 @@ class A2UIProtocolAdapter(
             }
         }
         rpcDispatcher.tick()
-        converting = false
+        } finally {
+            converting = false
+        }
         if (pendingFunctionRefresh) {
             pendingFunctionRefresh = false
             messages.addAll(refreshFunctionValues())
         }
-        return projection.commitBatch(A2UIProjectionBatch(messages))
+        return messages
     }
+
+    fun expireRpcRequests(nowMs: Long? = null): Int = session.expireRpcRequests(nowMs)
 
     fun convertMessages(rawMessages: List<Map<String, Any?>>): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
@@ -233,11 +217,9 @@ class A2UIProtocolAdapter(
     }
 
     fun reset() {
-        if (model.surfaceId.isNotEmpty()) rpcAdapter.markSurfaceClosed(model.surfaceId)
-        values.clearAsyncValues()
+        session.endSurface(null)
         pendingFunctionRefresh = false
         converting = false
-        rpcDispatcher.cancelAll(surfaceId = null)
         projection.reset()
         interactions.reset()
         model.reset()
@@ -249,6 +231,7 @@ class A2UIProtocolAdapter(
 
     /** Current surface identity used by renderer callbacks. */
     val surfaceId: String get() = model.surfaceId
+    internal fun protocolFacts() = session.facts()
 
     /** Resolves live event values and returns the v1 callback envelope; functionCall stays top-level. */
     fun getDispatchActionForTag(tag: Int): String? = interactions.getDispatchActionForTag(tag)
@@ -262,9 +245,9 @@ class A2UIProtocolAdapter(
 
     fun getActionTags(): Set<Int> = interactions.getActionTags()
     fun getDataModelSnapshot(): String = A2UIJsonValue.buildJsonString(model.data)
-    fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> = interactions.updateDataModelValue(key, value)
+    fun updateDataModelValue(key: String, value: Any?): List<A2UIMessage> = modelOperation { interactions.updateDataModelValue(key, value) }
     fun updateCustomPropertyValue(tag: Int, property: String, value: Any?, token: String): A2UICustomPropertyUpdate? =
-        interactions.updateCustomPropertyValue(tag, property, value, token)
+        modelOperation { interactions.updateCustomPropertyValue(tag, property, value, token) }
     fun getCustomPropertyBindingTokens(tag: Int): Map<String, String> = interactions.getCustomPropertyBindingTokens(tag)
     fun resolveDataBindings(): List<A2UIMessage> = emptyList()
     fun evaluateChecksForComponent(componentId: String): ValidationResult = projection.evaluateChecksForComponent(componentId)

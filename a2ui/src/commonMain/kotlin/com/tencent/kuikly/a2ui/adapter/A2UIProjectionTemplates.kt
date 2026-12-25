@@ -33,6 +33,7 @@ import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDateString
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDouble
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.splitArguments
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
+import com.tencent.kuikly.a2ui.runtime.componentChildReferences
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolVersion
@@ -43,6 +44,8 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcDispatcher
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcError
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcRequest
 import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
+import com.tencent.kuikly.a2ui.runtime.A2UITemplateScope
+import com.tencent.kuikly.a2ui.runtime.A2UITemplateSemantics
 
 internal fun A2UIComponentProjection.getChildrenIds(compMap: Map<String, Any?>): List<String> =
     componentChildReferences(compMap)
@@ -58,23 +61,8 @@ internal fun A2UIComponentProjection.expandChildListBindings(surfaceId: String):
         return expandChildListBindings(surfaceId, onlyParents = null)
     }
 
-internal fun A2UIComponentProjection.hasCompleteTemplate(templateId: String): Boolean {
-    val visiting = mutableSetOf<String>()
-    val complete = mutableSetOf<String>()
-    fun visit(id: String): Boolean {
-        if (id in complete) return true
-        if (!visiting.add(id)) return false
-        val definition = idToOriginalDef[id] ?: return false
-        if (definition["component"] !is String) return false
-        val children = getChildrenIds(definition).toMutableList()
-        getInlineChildListBinding(definition)?.second?.let(children::add)
-        if (!children.all(::visit)) return false
-        visiting.remove(id)
-        complete.add(id)
-        return true
-    }
-    return visit(templateId)
-}
+internal fun A2UIComponentProjection.hasCompleteTemplate(templateId: String): Boolean =
+    A2UITemplateSemantics.isComplete(templateId, idToOriginalDef)
 
 internal fun A2UIComponentProjection.reconcileChildLists(surfaceId: String, output: List<A2UIMessage>): List<A2UIMessage> {
     val pendingTags = output.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.mapTo(mutableSetOf()) { it.tag }
@@ -86,21 +74,9 @@ internal fun A2UIComponentProjection.reconcileChildLists(surfaceId: String, outp
      * currently open. Such components have a protocol tag but no view yet.
      */
 internal fun A2UIComponentProjection.templateInputSnapshot(templateId: String): String {
-    val definitions = linkedMapOf<String, Map<String, Any?>>()
-    val rootPaths = linkedSetOf<String>()
-    fun visit(id: String) {
-        if (id in definitions) return
-        val definition = idToOriginalDef[id] ?: return
-        definitions[id] = definition
-        rootPaths.addAll(extractDataPaths(definition).filter { it.startsWith("/") })
-        getChildrenIds(definition).forEach(::visit)
-        getInlineChildListBinding(definition)?.let { (path, child) ->
-            if (path.startsWith("/")) rootPaths.add(path)
-            visit(child)
-        }
-    }
-    visit(templateId)
-    return A2UIJsonValue.buildJsonString(listOf(definitions, rootPaths.associateWith { model.read(it.removePrefix("/")) }))
+    val inputs = A2UITemplateSemantics.inputs(templateId, idToOriginalDef,
+        dataPaths = { extractDataPaths(it) }, readRoot = { model.read(it.removePrefix("/")) })
+    return A2UIJsonValue.buildJsonString(listOf(inputs.definitions, inputs.rootValues))
 }
 
 internal fun A2UIComponentProjection.preserveEditedTemplateSnapshot(instanceId: String, path: String) {
@@ -113,8 +89,7 @@ internal fun A2UIComponentProjection.preserveEditedTemplateSnapshot(instanceId: 
             val definition = idToOriginalDef[getOriginalComponentId(id)] ?: continue
             val nested = getInlineChildListBinding(definition) ?: continue
             val nestedPath = A2UIDataPath.resolveScopedPath(nested.first, instanceScopePath[id].orEmpty())
-            if (changedPath == nestedPath || nestedPath.startsWith("$changedPath/") ||
-                changedPath.startsWith("$nestedPath/") && !changedPath.removePrefix("$nestedPath/").contains('/')) {
+            if (A2UITemplateSemantics.isStructuralEdit(changedPath, nestedPath)) {
                 structural = true
                 break
             }
@@ -223,8 +198,9 @@ internal fun A2UIComponentProjection.expandChildListBindings(
             binding.generatedInstanceIds.clear()
 
             for ((index, item) in arrayData.withIndex()) {
+                val itemScope = A2UITemplateSemantics.rootScope(binding.dataPath, index)
+                val rootId = A2UITemplateSemantics.instanceId(binding.templateId, itemScope.indexPath)
                 if (item !is Map<*, *>) {
-                    val rootId = "${binding.templateId}__$index"
                     idToTag[rootId]?.let { tag ->
                         messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag, parentTag = parentTag))
                         removeInstanceTree(rootId, surfaceId, parentTag, messages)
@@ -236,10 +212,10 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                 val oldItem = oldSnapshots[index]
                 val hadOld = oldInstancesByIndex.containsKey(index)
 
-                val oldRootTag = idToTag["${binding.templateId}__$index"]
-                val reusable = templateUnchanged && oldRootTag != null &&
+                val oldRootTag = idToTag[rootId]
+                val rootAvailable = oldRootTag != null &&
                     (materialization.contains(oldRootTag) || oldRootTag in pendingParentTags)
-                if (hadOld && oldItem == itemData && reusable) {
+                if (A2UITemplateSemantics.canReuse(hadOld, oldItem, itemData, templateUnchanged, rootAvailable)) {
                     // Unchanged: preserve the entire subtree for this index.
                     val preservedIds = oldInstancesByIndex[index] ?: mutableListOf()
                     newInstancesByIndex[index] = preservedIds.toMutableList()
@@ -258,7 +234,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                         // Only REMOVE the top-level template root; nested
                         // children are torn down via removeInstanceTree so we
                         // don't double-REMOVE already-detached children.
-                        if (oldInstanceId == "${binding.templateId}__$index") {
+                        if (oldInstanceId == rootId) {
                             if (!materialization.contains(oldInstanceTag)) {
                                 removeInstanceTree(oldInstanceId, surfaceId, parentTag, mutableListOf())
                                 break
@@ -277,7 +253,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                     }
                 }
 
-                val scopePath = "/${dataKey}/$index"
+                val scopePath = itemScope.scopePath
                 val sizeBefore = binding.generatedInstanceIds.size
                 // v1.0 `@index` support: publish the current data-array
                 // index to [templateIndexStack] for the duration of this
@@ -292,7 +268,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                             originalId = binding.templateId,
                             parentInstanceTag = parentTag,
                             indexInSiblings = index,
-                            indexPath = "$index",
+                            indexPath = itemScope.indexPath,
                             itemData = itemData,
                             scopePath = scopePath,
                             surfaceId = surfaceId,
@@ -356,15 +332,8 @@ internal fun A2UIComponentProjection.expandChildListBindings(
      * `items`). Relative paths are resolved against the enclosing template scope
      * at expansion time.
      */
-internal fun A2UIComponentProjection.getInlineChildListBinding(compDef: Map<String, Any?>): Pair<String, String>? {
-        val children = compDef["children"] as? Map<*, *> ?: return null
-        // NOTE(v1.0): ChildList template objects keep bare `path` and
-        //   `componentId` keys in v1.0 (see handleUpdateComponents for the
-        //   reference to evolution_guide.md). Do not route through readPathKey.
-        val path = children["path"] as? String ?: return null
-        val templateId = children["componentId"] as? String ?: return null
-        return path to templateId
-    }
+internal fun A2UIComponentProjection.getInlineChildListBinding(compDef: Map<String, Any?>): Pair<String, String>? =
+    A2UITemplateSemantics.inlineBinding(compDef)
 
     /**
      * Resolve a `path` (absolute or relative) into a value using the current
@@ -414,7 +383,8 @@ internal fun A2UIComponentProjection.instantiateSubtree(
         val compDef = idToOriginalDef[originalId] ?: return messages
         val componentType = compDef["component"] as? String ?: return messages
 
-        val instanceId = "${originalId}__${indexPath}"
+        val templateScope = A2UITemplateScope(indexPath, scopePath, currentTemplateIndex)
+        val instanceId = A2UITemplateSemantics.instanceId(originalId, indexPath)
         binding.generatedInstanceIds.add(instanceId)
 
         if (!idToTag.containsKey(instanceId)) {
@@ -438,7 +408,8 @@ internal fun A2UIComponentProjection.instantiateSubtree(
             if (componentType == "Tabs") {
                 tabsDefinitions[instanceId].orEmpty().forEachIndexed { childIndex, tab ->
                     val wrapper = tabsContentWrapperTags[instanceId]?.getOrNull(childIndex) ?: return@forEachIndexed
-                    messages.addAll(instantiateSubtree(tab.childId, wrapper, 0, "${indexPath}_${childIndex}", itemData, scopePath, surfaceId, binding))
+                    val childScope = A2UITemplateSemantics.childScope(templateScope, childIndex)
+                    messages.addAll(instantiateSubtree(tab.childId, wrapper, 0, childScope.indexPath, itemData, childScope.scopePath, surfaceId, binding))
                 }
             }
             return messages
@@ -448,13 +419,14 @@ internal fun A2UIComponentProjection.instantiateSubtree(
             val content = compDef["content"] as? String ?: return messages
             modalDefinitions[instanceId] = ModalDefinition(trigger, content)
             modalInstanceBindings[instanceId] = binding
-            modalInstanceContentPaths[instanceId] = "${indexPath}_1"
-            val triggerInstance = "${trigger}__${indexPath}_0"
+            modalInstanceContentPaths[instanceId] = A2UITemplateSemantics.childScope(templateScope, 1).indexPath
+            val triggerScope = A2UITemplateSemantics.childScope(templateScope, 0)
+            val triggerInstance = A2UITemplateSemantics.instanceId(trigger, triggerScope.indexPath)
             modalTriggerToId[triggerInstance] = instanceId
             messages.add(A2UIMessage(type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId,
                 tag = instanceTag, viewName = "KRView", parentTag = parentInstanceTag, index = indexInSiblings,
                 props = mapOf("flexDirection" to "column", "alignSelf" to "stretch")))
-            messages.addAll(instantiateSubtree(trigger, instanceTag, 0, "${indexPath}_0", itemData, scopePath, surfaceId, binding))
+            messages.addAll(instantiateSubtree(trigger, instanceTag, 0, triggerScope.indexPath, itemData, triggerScope.scopePath, surfaceId, binding))
             return messages
         }
 
@@ -481,17 +453,13 @@ internal fun A2UIComponentProjection.instantiateSubtree(
                 // Compose a readable scope path for downstream absolute-path
                 // fallback behavior. For an absolute inner path we use it as-is;
                 // for a relative inner path we append it under the current scope.
-                val innerScopeBase = if (innerPath.startsWith("/")) {
-                    innerPath
-                } else {
-                    "${scopePath}/${innerPath}"
-                }
                 for ((innerIdx, innerItem) in innerArray.withIndex()) {
                     if (innerItem !is Map<*, *>) continue
                     @Suppress("UNCHECKED_CAST")
                     val innerItemData = innerItem as Map<String, Any?>
-                    val innerScopePath = "${innerScopeBase}/${innerIdx}"
-                    val innerIndexPath = "${indexPath}_${innerIdx}"
+                    val innerScope = A2UITemplateSemantics.itemScope(templateScope, innerPath, innerIdx)
+                    val innerScopePath = innerScope.scopePath
+                    val innerIndexPath = innerScope.indexPath
                     // Nested ChildList: push the inner index on top of
                     // the outer one. `@index` deepest-scope semantics
                     // means the inner template sees `innerIdx`; when we
@@ -522,14 +490,15 @@ internal fun A2UIComponentProjection.instantiateSubtree(
         // Branch 2: regular children — recurse preserving current scope.
         val childrenIds = getChildrenIds(compDef)
         for ((childIndex, childId) in childrenIds.withIndex()) {
+            val childScope = A2UITemplateSemantics.childScope(templateScope, childIndex)
             messages.addAll(
                 instantiateSubtree(
                     originalId = childId,
                     parentInstanceTag = instanceTag,
                     indexInSiblings = childIndex,
-                    indexPath = "${indexPath}_${childIndex}",
+                    indexPath = childScope.indexPath,
                     itemData = itemData,
-                    scopePath = scopePath,
+                    scopePath = childScope.scopePath,
                     surfaceId = surfaceId,
                     binding = binding
                 )
@@ -539,15 +508,8 @@ internal fun A2UIComponentProjection.instantiateSubtree(
         return messages
     }
 
-internal fun A2UIComponentProjection.getOriginalComponentId(instanceId: String): String {
-        if (instanceId in idToOriginalDef && instanceId !in instanceScopePath) return instanceId
-        val separatorIndex = instanceId.lastIndexOf("__")
-        return if (separatorIndex > 0) {
-            instanceId.substring(0, separatorIndex)
-        } else {
-            instanceId
-        }
-    }
+internal fun A2UIComponentProjection.getOriginalComponentId(instanceId: String): String =
+    A2UITemplateSemantics.originalId(instanceId, instanceId in idToOriginalDef, instanceId in instanceScopePath)
 
     /**
      * Get the parent component ID for an instance (works for both regular and template instances).

@@ -70,6 +70,7 @@ exit "${TEST_GRADLE_EXIT:-0}"
                 result = self.run_script(f"{variant}_publish.sh")
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(":a2ui:publishToMavenLocal", self.arguments())
+                self.assertIn(":a2ui-compose:publishToMavenLocal", self.arguments())
                 self.assertIn(":a2ui-render-android:publishToMavenLocal", self.arguments())
                 self.assertIn("-Pkuikly.maven.channel=open", self.arguments())
                 self.assert_restored(variant)
@@ -80,9 +81,22 @@ exit "${TEST_GRADLE_EXIT:-0}"
                 result = self.run_script(f"{variant}_internal_publish.sh")
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(":a2ui:publishAllPublicationsToMavenRepository", self.arguments())
+                self.assertIn(":a2ui-compose:publishAllPublicationsToMavenRepository", self.arguments())
                 self.assertIn(":a2ui-render-android:publishAllPublicationsToMavenRepository", self.arguments())
                 self.assertIn("-Pkuikly.maven.channel=internal", self.arguments())
                 self.assert_restored(variant)
+
+    def test_compose_can_be_published_independently_in_both_channels(self):
+        for variant in ("2.1.21", "2.0_ohos"):
+            for channel in ("open", "internal"):
+                with self.subTest(variant=variant, channel=channel):
+                    suffix = "_internal_publish.sh" if channel == "internal" else "_publish.sh"
+                    result = self.run_script(variant + suffix, "a2ui-compose", "publishToMavenLocal")
+                    self.assertEqual(0, result.returncode, result.stderr)
+                    self.assertIn(":a2ui-compose:publishToMavenLocal", self.arguments())
+                    self.assertNotIn(":a2ui:publishToMavenLocal", self.arguments())
+                    self.assertNotIn(":a2ui-render-android:publishToMavenLocal", self.arguments())
+                    self.assert_restored(variant)
 
     def test_internal_local_validation_forwards_properties_and_options(self):
         result = self.run_script(

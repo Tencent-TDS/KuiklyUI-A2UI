@@ -12,7 +12,7 @@
 
 Kuikly A2UI 核心 SDK 提供了从 JSON 流到渲染 UI 卡片的能力，以及操作 UI 卡片产生 Action 回调给业务的能力。业务接入后可连接服务端 AI 智能体、业务客户端和 Kuikly A2UI SDK 三者。服务端 AI 智能体生成 JSON 流给到业务客户端，进而给到 Kuikly A2UI SDK 渲染 UI 卡片；用户操作 UI 卡片，产生 Action 回调给业务客户端，业务客户端根据 Action 类型，判断出本地处理 Action，还是传给服务端 AI 智能体；服务端 AI 智能体收到 Action 可以进一步生成新的 JSON 流给客户端渲染新的 UI 卡片。
 
-Kuikly A2UI 核心 SDK 内部直接对接 Kuikly DSL 组件树，将服务端下发的 JSON 协议转换为 Kuikly Core 管理的原生视图树，实现真正的“服务端驱动 UI”能力。内部整个流程即： 协议 → 内部消息 → DSL 操作 → 原生视图。
+Kuikly A2UI 的 DSL/native 后端对接 Kuikly DSL 组件树，流程为：协议 → 内部消息 → DSL 操作 → 原生视图。纯 Kuikly Compose 后端通过 `a2ui-compose` 在宿主 Composition 内直接渲染；两条路径共享协议、模型、绑定和 RPC 语义，不共享可变会话或布局树。
 
 <div style="display: inline-block; text-align: center; margin-left: 20px;">
   <img src="docs/a2ui_and_llm.png" alt="Kuikly A2UI Architecture" width="800">
@@ -88,6 +88,8 @@ cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace
 ---
 
 ## 立即开始
+
+原生页面、Kuikly DSL 页面和纯 Kuikly Compose 页面是独立接入路径。纯 Compose 使用新增 `a2ui-compose` 模块和 `A2UIComposeController` / `A2UIComposeSurface`，详见 [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)，可运行 `androidAppForComposePage` / `iosAppForComposePage`；不把旧 Surface 包装为 Compose renderer。下例仅为 Native 接入，不需要为此添加 Compose 依赖。
 
 以 Native 页面接入 Kuikly A2UI 卡片的场景举例，Android 平台接入方式如下。
 
@@ -182,6 +184,7 @@ class MyActivity : AppCompatActivity() {
 - **接入指南**：
   - **Native 页面接入指南**：[docs/A2UI_INTEGRATION_NATIVE_PAGE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_INTEGRATION_NATIVE_PAGE.md)
   - **Kuikly 页面接入指南**：[docs/A2UI_INTEGRATION_KUIKLY_PAGE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_INTEGRATION_KUIKLY_PAGE.md)
+  - **纯 Kuikly Compose 页面接入指南**：[docs/A2UI_INTEGRATION_COMPOSE_PAGE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)
   - **两种页面同时接入指南**：[docs/A2UI_INTEGRATION_BOTH_PAGES.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_INTEGRATION_BOTH_PAGES.md)
 - **架构与实现设计**：[docs/A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md)
 - **自定义组件指南**：[docs/A2UI_CUSTOM_COMPONENT_GUIDE.md](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/docs/A2UI_CUSTOM_COMPONENT_GUIDE.md)

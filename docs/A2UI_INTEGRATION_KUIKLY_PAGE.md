@@ -2,6 +2,8 @@
 
 > 适用于宿主页本身就是**Kuikly Pager（`@Page` 注解的 Kotlin 类 + Kuikly DSL）**，希望在 DSL 组件树里直接嵌入 A2UI 子树。渲染路径为：Kuikly Pager 的 Flex 树 → `A2UISurface { }` DSL 组件 → A2UI 子树，全程只有一颗组件树、一次布局。
 
+**本文只描述 Kuikly DSL 页。** 纯 Kuikly Compose 页依赖独立 `a2ui-compose` 并使用 `A2UIComposeController` / `A2UIComposeSurface`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)；不能把旧 `A2UISurface { }` 桥接包装当作纯 renderer。
+
 参考实现：仓库中的 [`androidAppForKuiklyPage`](../androidAppForKuiklyPage) / [`iosAppForKuiklyPage`](../iosAppForKuiklyPage) / [`ohosAppForKuiklyPage`](../ohosAppForKuiklyPage) 三个示例工程，以及承载业务 Pager 的 [`:demo`](../demo) KMP 模块。
 
 ---

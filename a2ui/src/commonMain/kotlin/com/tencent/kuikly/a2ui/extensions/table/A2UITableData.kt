@@ -3,11 +3,12 @@ package com.tencent.kuikly.a2ui.extensions.table
 import com.tencent.kuikly.a2ui.theme.A2UITheme
 import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 
-internal data class A2UITableColumn(val title: String, val width: Float? = null, val align: String? = null, val type: String = "text") {
+/** Shared table model for the Kuikly and Compose rendering adapters. */
+data class A2UITableColumn(val title: String, val width: Float? = null, val align: String? = null, val type: String = "text") {
     val resolvedAlign: String get() = align ?: when (type) { "number" -> "end"; "boolean" -> "center"; else -> "start" }
 }
 
-internal object A2UITableData {
+object A2UITableData {
     fun columns(value: Any?): List<A2UITableColumn> = (value as? List<*>)?.mapNotNull { raw ->
         val item = raw as? Map<*, *> ?: return@mapNotNull null
         val title = item["title"] as? String ?: return@mapNotNull null
@@ -48,7 +49,7 @@ internal object A2UITableData {
     }
 }
 
-internal data class A2UITableOptions(
+data class A2UITableOptions(
     val showHeader: Boolean = true, val fixedHeader: Boolean = true,
     val rowHeight: Float = A2UITheme.globalResolver.shape("table_row_height"), val headerHeight: Float = A2UITheme.globalResolver.shape("table_header_height"), val cellPadding: Float = A2UITheme.globalResolver.shape("table_cell_padding"),
     val bordered: Boolean = true, val striped: Boolean = false,

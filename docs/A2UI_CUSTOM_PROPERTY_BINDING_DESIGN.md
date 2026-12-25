@@ -1,5 +1,9 @@
 # A2UI 1.0 自定义组件属性双向绑定方案
 
+## Compose Page 分流
+
+纯 Kuikly Compose 使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。自定义组件通过 `A2UIComposeRegistry.Builder.register(..., writableProperties = ...)` 注册 Composable，用户输入用 `scope.writeProperty(property, value)` 写回；类型为 `string`、`number`、`boolean`、`stringList`、`json`。写回复用精确 `@path`、模板作用域、类型、token 和活实例校验；解绑、换代或删除后的旧 writer 拒写。下文 native 通知和旧 DSL `bindPropertyWriter` 不作为 Compose API。`writableProperties` 与 token 仍为 SDK 信息，不增加 wire 字段，也不自动建立网络传输。
+
 ## 目标与规范依据
 
 在 KuiklyUI-A2UI 中实现自定义输入组件的通用属性双向绑定。只支持 A2UI 1.0；不增加核心协议字段，不保留旧版绑定字段、点号/方括号 flatten 路径或静默降级。

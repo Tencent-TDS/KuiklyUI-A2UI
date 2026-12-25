@@ -42,6 +42,7 @@ SRC_TEST="$SCRIPT_DIR/androidAppForTest/src/main/assets"
 # ─── iOS targets ──────────────────────────────────────────────────────────
 IOS_NATIVE_DIR="$SCRIPT_DIR/iosAppForNativePage/Resources"
 IOS_KUIKLY_DIR="$SCRIPT_DIR/iosAppForKuiklyPage/Resources"
+IOS_COMPOSE_DIR="$SCRIPT_DIR/iosAppForComposePage/Resources"
 IOS_TEST_DIR="$SCRIPT_DIR/iosAppForTest/Resources"
 
 # ─── ohos targets (per-app; mirrors the Android/iOS 4-App split) ──────────
@@ -96,10 +97,12 @@ sync_theme_assets() {
 
 sync_android() {
     echo "→ Syncing Android formal assets…"
-    for app in NativePage BothPages Agent Test; do
+    for app in ComposePage NativePage BothPages Agent Test; do
         sync_theme_assets "$SCRIPT_DIR/androidAppFor$app/src/main/assets"
     done
-    sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppForNativePage/src/main/assets" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
+    for app in ComposePage NativePage; do
+        sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppFor$app/src/main/assets" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
+    done
     for dir in "${COMPONENT_DIRS[@]}"; do
         if [ -d "$SCRIPT_DIR/androidAppForBothPages/src/main/assets/$dir" ]; then
             sync_dirs "$SRC_KUIKLYPAGE" "$SCRIPT_DIR/androidAppForBothPages/src/main/assets" "$dir"
@@ -119,10 +122,13 @@ sync_ios() {
     echo "  · iosAppForKuiklyPage/Resources ← androidAppForKuiklyPage/assets"
     sync_dirs "$SRC_KUIKLYPAGE" "$IOS_KUIKLY_DIR" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
 
+    echo "  · iosAppForComposePage/Resources ← androidAppForKuiklyPage/assets"
+    sync_dirs "$SRC_KUIKLYPAGE" "$IOS_COMPOSE_DIR" "${COMPONENT_DIRS[@]}" "${ICON_DIRS[@]}"
+
     echo "  · iosAppForTest/Resources ← androidAppForTest/assets"
     sync_dirs "$SRC_TEST" "$IOS_TEST_DIR" "${TEST_ONLY_DIRS[@]}"
 
-    for app in KuiklyPage NativePage BothPages Test; do
+    for app in ComposePage KuiklyPage NativePage BothPages Test; do
         sync_theme_assets "$SCRIPT_DIR/iosAppFor$app/Resources" default
     done
 

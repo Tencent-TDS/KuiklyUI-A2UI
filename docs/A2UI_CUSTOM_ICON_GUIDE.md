@@ -1,5 +1,9 @@
 # A2UI 自定义 Icon 图片使用指南
 
+## Compose Page 分流
+
+纯 Kuikly Compose 页面使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。Compose 共享 `A2UIIconRegistry`、URI 和 fallback 规则，使用 Compose Image 加载链；HTTP 图片可通过 `LocalA2UIComposeImageSourceLoader` 注入，Bundle/asset URI 由宿主校验读取。下文 mapper → KRRichTextView/KRImageView 和平台注册桥接属于旧 DSL/native，不是 Compose renderer 接线；共享协议不变。
+
 ## 概述
 
 A2UI 内置的 `Icon` 组件默认通过一套 Unicode / Emoji 字符表（`ICON_MAP`）渲染系统图标，能够满足通用场景，但在业务需要**统一视觉风格**、**品牌化图标**或**替换特定图标**时表现有限。自定义 Icon 图片能力允许业务在应用启动时注册一套图片资源，让 A2UI 协议中所有 `Icon` 组件自动改用注册的图片渲染。

@@ -38,14 +38,28 @@ internal object A2UIMessageSnapshot {
     fun renderState(label: String, state: Any?): String =
         "#state $label ${value(state)}\n"
 
-    fun render(messages: List<A2UIMessage>, startIndex: Int = 0): String {
+    fun render(messages: List<A2UIMessage>, startIndex: Int = 0, tokenAliases: MutableMap<String, String> = linkedMapOf()): String {
         val sb = StringBuilder()
         messages.forEachIndexed { index, msg ->
             sb.append('#').append(startIndex + index).append(' ')
-            renderMessage(msg, sb, indent = "")
+            renderMessage(aliasTokens(msg, tokenAliases), sb, indent = "")
             sb.append('\n')
         }
         return sb.toString()
+    }
+
+    private fun aliasTokens(msg: A2UIMessage, aliases: MutableMap<String, String>): A2UIMessage {
+        val props = msg.props?.mapValues { (key, raw) ->
+            if (key != "__a2uiBindingTokens") raw else {
+                require(raw is Map<*, *>) { "Binding tokens must be an object" }
+                require(raw.keys.all { it is String }) { "Binding token properties must be strings" }
+                raw.entries.sortedBy { it.key as String }.associate { (property, token) ->
+                    require(token is String && token.isNotEmpty()) { "Binding token must be a non-empty string" }
+                    property as String to aliases.getOrPut(token) { "writer-${aliases.size + 1}" }
+                }
+            }
+        }
+        return msg.copy(props = props, messages = msg.messages?.map { aliasTokens(it, aliases) })
     }
 
     private fun renderMessage(msg: A2UIMessage, sb: StringBuilder, indent: String) {

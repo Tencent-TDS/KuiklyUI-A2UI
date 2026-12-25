@@ -17,7 +17,7 @@
  * KuiklyUI-A2UI standalone project — version constants.
  *
  * This is the single source of truth for the version of every artifact
- * shipped by *this* repository (a2ui KMP core, a2ui-render-android,
+ * shipped by *this* repository (a2ui KMP core, a2ui-compose, a2ui-render-android,
  * a2ui-render-ohos, OpenKuiklyA2UIIOSRender pod).
  *
  * ─────────────────────────────────────────────────────────────────────────
@@ -74,6 +74,8 @@
  *   getArtifactVersion(project):
  *     - a2ui/build.2.1.21.gradle.kts             `version = ...`
  *     - a2ui/build.2.0.ohos.gradle.kts           `version = ...`
+ *     - a2ui-compose/build.2.1.21.gradle.kts     `version = ...`
+ *     - a2ui-compose/build.2.0.ohos.gradle.kts   `version = ...`
  *     - demo/build.2.1.21.gradle.kts             `version = ...`
  *     - demo/build.2.0.ohos.gradle.kts           `version = ...`
  *     - a2ui-render-android/build.2.1.21.gradle.kts (top-level + publication)

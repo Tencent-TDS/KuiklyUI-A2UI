@@ -5,7 +5,7 @@
 | 目标产物 | 通道 | 脚本 |
 |---------|------|------|
 | **Android AAR + KMP klib**（open group 为 `com.tencent.kuikly-a2ui-open`，internal 为 `com.tencent.kuikly-a2ui`，Kotlin 2.1.21 主线） | 当前渠道 Maven / 显式 Maven Local | [`2.1.21_publish.sh`](2.1.21_publish.sh)、[`2.1.21_internal_publish.sh`](2.1.21_internal_publish.sh) |
-| **HarmonyOS KMP klib + Android AAR**（`:a2ui` / `:a2ui-render-android`，默认 Kotlin `2.0.21-KBA-010` / `-ohos` 坐标） | 当前渠道 Maven / 显式 Maven Local | [`2.0_ohos_publish.sh`](2.0_ohos_publish.sh)、[`2.0_ohos_internal_publish.sh`](2.0_ohos_internal_publish.sh) |
+| **HarmonyOS KMP klib + Android AAR**（`:a2ui` / `:a2ui-compose` / `:a2ui-render-android`；Compose 仅根 metadata + OHOS arm64 KLIB，无 Android AAR；默认 Kotlin `2.0.21-KBA-010` / `-ohos` 坐标） | 当前渠道 Maven / 显式 Maven Local | [`2.0_ohos_publish.sh`](2.0_ohos_publish.sh)、[`2.0_ohos_internal_publish.sh`](2.0_ohos_internal_publish.sh) |
 | **iOS Pod**（`a2ui` / `OpenKuiklyA2UIIOSRender`；`a2ui_demo` 属业务示例代码不发布） | pod trunk / 私有 spec repo | 无脚本，手工发布（见下文） |
 
 Maven 下载与 A2UI 远程发布由 `kuikly.maven.channel`（环境变量 `KUIKLY_MAVEN_CHANNEL`）统一选择：
@@ -23,16 +23,19 @@ Kuikly、Chart、A2UI 与 Web 共用渠道地址，无 Chart / Web 专属仓库�
 
 其中 [`FileReplacer.java`](FileReplacer.java) 是一个通用文本 patch 工具，[`compatible/`](compatible/) 目录下的 YAML 配置文件描述"切换到某个兼容构建（例如 HarmonyOS 2.0 + Gradle 8.0）时需要临时改哪些文件"，配合 `2.0_a2ui_ohos_build.sh` / `2.1.21_publish.sh` / `2.0_ohos_publish.sh` 使用。
 
-## Android 端发版用法（`2.1.21_publish.sh`）
+## 主线 Maven 发版用法（`2.1.21_publish.sh`）
 
 脚本结构完全对齐 Kuikly 工程（`KuiklyUI/publish/2.1.21_publish.sh`）：
 
 ```bash
-# 显式发所有 Android 端模块到本地 ~/.m2
+# 显式发布三个 Maven 模块（含各自平台 publication）到本地 ~/.m2
 bash publish/2.1.21_publish.sh all publishToMavenLocal
 
 # 显式只发 :a2ui 到本地
 bash publish/2.1.21_publish.sh a2ui publishToMavenLocal
+
+# 单独发布 Compose（根 metadata + Android + iOS 三架构）
+bash publish/2.1.21_publish.sh a2ui-compose publishToMavenLocal
 
 # 发所有模块到 open 渠道 Maven（需凭据）
 bash publish/2.1.21_publish.sh all publishAllPublicationsToMavenRepository
@@ -45,7 +48,7 @@ bash publish/2.1.21_internal_publish.sh a2ui
 
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
-| `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
+| `$1` | `MODULE` | `all` | 模块名 `a2ui` / `a2ui-compose` / `a2ui-render-android`；`all` 时发布三者 |
 | `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
 脚本会在 Gradle 执行前后分别调用 `java publish/FileReplacer.java replace/restore publish/compatible/2.1.21.yaml`，用于按需做跨 Kotlin 版本的文件兼容性替换与还原（当前 2.1.21 配置为空占位，与 Kuikly 保持结构一致）。
@@ -78,16 +81,43 @@ KUIKLY_KOTLIN_VERSION=2.0.21-mini-009 bash publish/2.0_ohos_internal_publish.sh 
 
 | 位置 | 名称 | 默认值 | 说明 |
 |------|------|--------|------|
-| `$1` | `MODULE` | `all` | 模块名；`all` 时依次发布 `:a2ui` 与 `:a2ui-render-android` |
+| `$1` | `MODULE` | `all` | 模块名 `a2ui` / `a2ui-compose` / `a2ui-render-android`；`all` 时发布三者 |
 | `$2` | `PUBLISH_TASK` | `publishToMavenLocal` | Gradle 发布 task 名；本地显式用 `publishToMavenLocal`，远端用 `publishAllPublicationsToMavenRepository`，不分 Release / Snapshot 任务 |
 
 脚本会使用 `-c settings.2.0.ohos.gradle.kts` 切换到 HarmonyOS 构建变体，并通过 `KUIKLY_KOTLIN_VERSION=2.0.21-KBA-010` 环境变量驱动 Kotlin toolchain，最终产出带 `-ohos` 后缀的 Maven 坐标（例如 `com.tencent.kuikly-a2ui-open:a2ui:1.0.0-2.0.21-ohos`）。
 
 配套的兼容性替换由 `publish/compatible/2.0_ohos.yaml` 定义（Gradle Wrapper 从 7.6.3 切到 8.0），执行前后由脚本自动 `replace` / `restore`。
 
+## Compose 本地产物内容门禁
+
+`all` 和单独 `a2ui-compose` 已由四个 wrapper 共用的 `publish_common.sh` 覆盖，无需新增 Compose 专用 Maven 仓库。主线完整矩阵为根 `a2ui-compose`、Android AAR 和 iOS arm64/x64/simulator arm64 KLIB；OHOS 工具链矩阵为根 metadata 与 OHOS arm64 KLIB，不生成 Compose Android publication。它们均依赖相同渠道/版本的共享 `a2ui` 与匹配 Kuikly Compose。
+
+脚本契约测试不代表产物正确。先发布到工作区独立 Maven 仓库，上传前校验实际 POM、Gradle `.module`、API 依赖、平台链接、库文件类型/存在性/大小和散列。版本参数必须与本次 `A2uiVersion` / `KuiklyDep` 一致：
+
+```bash
+# 主线完整发布：缺任一平台或仅传子集都会失败
+python3 publish/verify_compose_artifacts.py \
+  --repository .codebuddy/maven-compose --channel open \
+  --version 1.0.0-2.1.21 --kuikly-version 2.30.0-2.1.21 \
+  --matrix mainline --modules a2ui-compose a2ui-compose-android \
+  a2ui-compose-iosarm64 a2ui-compose-iosx64 a2ui-compose-iossimulatorarm64
+
+# OHOS 完整发布：使用本次特殊工具链实际计算出的版本
+python3 publish/verify_compose_artifacts.py \
+  --repository .codebuddy/maven-compose-ohos --channel open \
+  --version 1.0.0-2.0.21-ohos --kuikly-version 2.30.0-2.0.21-ohos \
+  --matrix ohos --modules a2ui-compose a2ui-compose-ohosarm64
+```
+
+省略 `--matrix` 可以验证本机已生成的部分平台（仍必须包含根 publication），但不能作为完整发版验收。CI 必须串联完整矩阵门禁后再授权上传；wrapper 本身不会自动生成独立 staging 或调用此 Python 门禁。验证不上传、不改仓库，不替代远程权限/灰度验收。生产 `exclusiveContent` 不添加临时 Maven 兜底。Compose Page 用法见 [接入指南](../docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。
+
+`python3 -m unittest discover -s publish/tests` 同时执行脚本契约和门禁负例回归；双渠道合成测试不等同 internal/OHOS 工具链实际产物验证。
+
 ## iOS 端发版用法（手工）
 
-本仓库不提供 iOS Pod 发版脚本（与 Kuikly 工程保持一致）。两个 iOS pod（`a2ui`、`OpenKuiklyA2UIIOSRender`）的发布流程如下：
+本仓库不提供 iOS Pod 发版脚本（与 Kuikly 工程保持一致）。以下两个 Pod（`a2ui`、`OpenKuiklyA2UIIOSRender`）服务于旧 Native/DSL 接入；纯 Compose 的 iOS KLIB 由前述 Maven 发布矩阵交付，业务模块把 `a2ui-compose` 与共享 `a2ui` 链接为单一 framework，App 使用业务 Pod + `OpenKuiklyIOSRender`。没有单独 Compose Pod，也不把 Compose 模块加入 OHPM/Web npm 专用发布。
+
+旧 Pod 的发布流程如下：
 
 ### 1) `OpenKuiklyA2UIIOSRender`（纯 ObjC/Swift 源码 pod）
 

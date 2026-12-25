@@ -1,0 +1,274 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const code = (name) => read(name).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const forbiddenDependency = /a2ui-compose|KuiklyDep\.compose\s*\(|(?:api|implementation|compileOnly)\s*\(\s*["'][^"']*(?:compose|:demo)|(?:kotlin\s*\(\s*["']plugin\.compose|id\s*\(\s*["']org\.jetbrains\.compose)/;
+
+function kotlinFiles(directory) {
+  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+    const file = path.join(directory, entry.name);
+    return entry.isDirectory() ? kotlinFiles(file) : entry.name.endsWith('.kt') ? [file] : [];
+  });
+}
+
+test('A2UI 与 Android native renderer 的所有构建变体不强制依赖 Compose 或 demo', () => {
+  for (const directory of ['a2ui', 'a2ui-render-android']) {
+    const builds = fs.readdirSync(path.join(root, directory)).filter((file) => /^build.*\.gradle\.kts$/.test(file));
+    assert.ok(builds.length > 0, directory);
+    for (const file of builds) assert.doesNotMatch(code(`${directory}/${file}`), forbiddenDependency, `${directory}/${file}`);
+  }
+});
+
+test('共享 A2UI 源码不暴露或导入 Compose 类型', () => {
+  const files = kotlinFiles(path.join(root, 'a2ui/src'));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    if (file.includes(`${path.sep}commonTest${path.sep}`) || file.includes(`${path.sep}androidUnitTest${path.sep}`)) continue;
+    assert.doesNotMatch(fs.readFileSync(file, 'utf8'), /^\s*import\s+(?:androidx|org\.jetbrains|com\.tencent\.kuikly)\.compose\b|@Composable\b/gm, path.relative(root, file));
+  }
+});
+
+test('native-only Android 接入不通过 Compose 业务 demo 传递依赖', () => {
+  const build = code('androidAppForNativePage/build.gradle.kts');
+  assert.doesNotMatch(build, forbiddenDependency);
+  assert.match(build, /A2uiDep\.a2ui\(project\)/);
+  assert.match(build, /A2uiDep\.a2uiRenderAndroid\(project\)/);
+});
+
+test('native 与 embedded DSL 保留原宿主入口', () => {
+  const bridge = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UIDSLBridge.kt');
+  assert.match(bridge, /private val externalHost: A2UIHost\? = null/);
+  assert.match(bridge, /if \(externalHost != null\)[\s\S]*?activeHost = externalHost/);
+  assert.match(bridge, /PagerManager\.createPager\(instanceId,/);
+  assert.match(bridge, /applier = A2UIApplier\(activeHost\)/);
+  const manager = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/bridge/A2UIBridgeManager.kt');
+  assert.match(manager, /A2UIDSLBridge\(instanceId, nativeBridge, catalogs = catalogs\)/);
+});
+
+test('DSL Surface 卸载先注销路由再释放自己的 bridge', () => {
+  const surface = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/embed/A2UISurfaceDSLView.kt');
+  const remove = surface.slice(surface.indexOf('override fun willRemoveFromParentView()'), surface.indexOf('// === Imperative API'));
+  assert.ok(remove.includes('unregisterDslBridge(instanceId)'));
+  assert.ok(remove.indexOf('unregisterDslBridge(instanceId)') < remove.indexOf('bridge.destroy()'));
+  assert.doesNotMatch(remove, /PagerManager\.destroyPager/);
+});
+
+test('共享组件图与后端无关，旧 Projection 只接线不重复构图', () => {
+  const directory = path.join(root, 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime');
+  const files = kotlinFiles(directory);
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /^\s*import\s+com\.tencent\.kuikly\.(?:core|compose)\b|^\s*import\s+com\.tencent\.kuikly\.a2ui\.(?:dsl|bridge|views)\b/gm, path.relative(root, file));
+    const semanticDependencies = new Set(['A2UIActionDispatcher', 'A2UICommandKind', 'A2UIDataChange', 'A2UIEvaluationContext', 'A2UIJsonValue', 'A2UIProtocolDecoder', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UISurfaceModel', 'A2UIUpdateOrigin', 'A2UIValueEngine']);
+    for (const [, symbol] of text.matchAll(/^\s*import\s+com\.tencent\.kuikly\.a2ui\.adapter\.([^\s;]+)/gm)) {
+      assert.ok(semanticDependencies.has(symbol), `Non-semantic adapter dependency: ${symbol}`);
+    }
+    assert.doesNotMatch(text, /\b(?:A2UIComponentProjection|A2UIProtocolAdapter|A2UIExtensionRegistry|A2UICustomViewRegistry|DeclarativeBaseView|ComposeScene|idToTag|parentTag)\b/, path.relative(root, file));
+  }
+  const graph = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UIComponentGraph.kt');
+  assert.match(graph, /resolveCatalog:\s*\(Map<String, Any\?>\)\s*->\s*String/);
+  assert.match(graph, /hasImplementation:\s*\(catalogId: String, componentType: String\)\s*->\s*Boolean/);
+  const projection = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProjectionStructure.kt');
+  assert.match(projection, /A2UIComponentGraphBuilder\.build\(/);
+  assert.doesNotMatch(projection, /fun\s+(?:attach|checkCycle)\s*\(/);
+});
+
+test('模板身份/Pointer 使用共享规则，能力门面不直接查询 DSL/native 注册表', () => {
+  const templates = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProjectionTemplates.kt');
+  for (const method of ['inputs', 'rootScope', 'itemScope', 'childScope', 'instanceId', 'originalId', 'canReuse', 'inlineBinding']) {
+    assert.ok(templates.includes(`A2UITemplateSemantics.${method}(`), method);
+  }
+  const dataPath = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIDataPath.kt');
+  assert.match(dataPath, /A2UIDataPointer\.resolve\(path, scopePath\)/);
+  assert.doesNotMatch(dataPath, /fun\s+(?:decodeSegment|encodeSegment)\s*\(/);
+  const capabilities = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/capability/A2UICapabilityRegistry.kt');
+  assert.doesNotMatch(capabilities, /\b(?:A2UICustomViewRegistry|A2UIExtensionRegistry)\b/);
+  assert.match(capabilities, /fun forRenderer\(components: Map<String, Set<String>>\)/);
+  const projection = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentProjection.kt');
+  assert.match(projection, /catalogs\.hasComponentImplementation\(catalogId, componentType\)/);
+});
+
+test('Compose UI状态与资源按实例生命周期管理，不持有挂载对象', () => {
+  const root = 'a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/';
+  const controller = code(`${root}A2UIComposeController.kt`);
+  assert.match(controller, /uiStates\.reconcile\(snapshot\)/);
+  assert.match(controller, /resources\.reconcile\(snapshot\)/);
+  assert.ok(controller.indexOf('closed = true') < controller.indexOf('runtime.close()'));
+  assert.match(controller, /resources\.clear\(\)/);
+  const ui = code(`${root}A2UIComposeUiState.kt`);
+  assert.match(ui, /entries\.keys\.retainAll\(live\)/);
+  assert.match(ui, /previous\.inputs != inputs/);
+  assert.doesNotMatch(ui, /(?:mutableMapOf|mutableSetOf)<[^>]*(?:LazyListState|Painter|Context|View|Job)/);
+  const scope = code(`${root}A2UIComposeSurface.kt`);
+  assert.match(scope, /DisposableEffect\(controller, node\.handle, key, inputs\)/);
+  assert.match(scope, /onDispose \{ lease\.cancel\(\) \}/);
+  const resources = code(`${root}A2UIComposeResources.kt`);
+  assert.match(resources, /dispatch\s*\{[\s\S]*task in tasks && owner in live/);
+  assert.match(resources, /task\.lease\.invalidate\(\)/);
+  assert.match(resources, /!clearing && !cancelling && owner in live/);
+  const components = code(`${root}A2UIComposeStandardComponents.kt`);
+  assert.match(components, /key\(scope\.node\.handle, props\["url"\]\)/);
+  assert.match(components, /retainedState\(tabKey\)/);
+  const layout = code(`${root}A2UIComposeLayout.kt`);
+  assert.match(components, /"List" -> ComposeList\(scope\)/);
+  assert.match(layout, /val absolute = scope\.node\.children\.indices\.filter \{ absoluteChild\(scope\.childProperties\(it\)\) \}/);
+  assert.match(layout, /val flow = scope\.node\.children\.indices\.filter \{ it !in absolute \}/);
+  assert.match(layout, /val flowIds = flow\.map \{ scope\.node\.children\[it\] \}/);
+  assert.match(layout, /rememberScrollState\(verticalListKey, flowIds\)/);
+  assert.match(layout, /rememberScrollState\(horizontalListKey, flowIds\)/);
+  assert.match(layout, /key\(horizontal, lazy\)/);
+  assert.match(scope, /DisposableEffect\(controller, node\.handle\)[\s\S]*mounts\.acquire\(node\.handle, owner\)[\s\S]*onDispose \{ controller\.mounts\.release\(node\.handle, owner\) \}/);
+});
+
+test('旧Adapter与语义后端共用依赖扫描和模板完整性', () => {
+  const root = 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/';
+  const projection = code(`${root}adapter/A2UIComponentProjection.kt`);
+  const properties = code(`${root}runtime/A2UISemanticProperties.kt`);
+  assert.match(projection, /values\.dependencies\(value\)/);
+  assert.match(projection, /extractDataPaths\(value: Any\?\): Set<String> = values\.paths\(value\)/);
+  assert.match(properties, /paths\(value: Any\?\): Set<String> = values\.paths\(value\)/);
+  assert.match(code(`${root}adapter/A2UIValueEngine.kt`), /A2UIExpressionDependencies\.scan\(/);
+  assert.doesNotMatch(projection, /fun (?:containsCall|absoluteCondition)\(/);
+  for (const file of ['adapter/A2UIProjectionTemplates.kt', 'runtime/A2UISemanticTree.kt']) {
+    assert.match(code(root + file), /A2UITemplateSemantics\.isComplete\(/);
+  }
+});
+
+test('语义运行时真实组装共享能力，旧动作和 writer 委托同一算法', () => {
+  const runtime = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticRuntime.kt');
+  const session = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UIRuntimeSession.kt');
+  const legacy = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIProtocolAdapter.kt');
+  for (const component of ['A2UISurfaceModel', 'A2UIProtocolDecoder', 'A2UIValueEngine', 'A2UIReactiveEngine', 'A2UIRpcAdapter', 'A2UIInstanceLifecycle', 'A2UITemplateMaterializations']) {
+    assert.ok(session.includes(`${component}(`), component);
+    if (component === 'A2UIReactiveEngine') {
+      assert.match(runtime, /private var reactive\s+get\(\) = session\.reactive\s+set\(value\) \{ session\.reactive = value \}/);
+    } else {
+      assert.ok(!runtime.includes(`${component}(`), `Duplicate runtime constructor: ${component}`);
+    }
+    assert.ok(!legacy.includes(`${component}(`), `Duplicate legacy constructor: ${component}`);
+  }
+  assert.match(runtime, /A2UIRuntimeSession\(catalogs, clock, dispatch\)/);
+  assert.match(legacy, /A2UIRuntimeSession\(catalogs/);
+  for (const component of ['A2UISemanticTree', 'A2UIPropertyWriterBindings']) {
+    assert.ok(runtime.includes(`${component}(`) || runtime.includes(`${component}<`), component);
+  }
+  assert.match(runtime, /fun applyMessage\(message: Map<String, Any\?>\)/);
+  assert.match(runtime, /A2UIComponentGraphBuilder\.build\(/);
+  assert.match(runtime, /reactive\.impact\(it\)/);
+  assert.match(session, /val epoch = generation/);
+  assert.match(session, /epoch == generation && id == model\.surfaceId/);
+  assert.match(session, /generation\+\+[\s\S]*rpc\.markSurfaceClosed\(active\)[\s\S]*rpcDispatcher\.cancelAll/);
+  assert.match(runtime, /session\.endSurface\(null\)/);
+  assert.match(legacy, /session\.endSurface\((?:deletedId|null)\)/);
+  const controller = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIInteractionController.kt');
+  assert.match(controller, /A2UIActionDispatcher\(values\)\.prepare\(/);
+  assert.doesNotMatch(controller, /formatActionTimestamp\(/);
+  const bindings = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UICustomPropertyBindings.kt');
+  assert.match(bindings, /A2UIPropertyWriterBindings<Int>/);
+  assert.doesNotMatch(bindings, /nextToken|private fun isJson/);
+  const snapshot = read('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/runtime/A2UISemanticSnapshot.kt');
+  assert.doesNotMatch(snapshot, /A2UIMessage|DeclarativeBaseView|Modifier|@Composable|parentTag|viewName/);
+});
+
+test('Compose 后端直渲染且仅正向依赖共享运行时，不创建 DSL/独立宿主', () => {
+  const files = kotlinFiles(path.join(root, 'a2ui-compose/src/commonMain/kotlin'));
+  assert.ok(files.length > 0);
+  for (const file of files) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /\b(?:A2UISurfaceDSLView|A2UIDSLBridge|MakeKuiklyComposeNode|DeclarativeBaseView|ComposeScene|PagerManager|measureContentHeight|A2UIApplier|setFrameToRenderView)\b/, path.relative(root, file));
+    assert.doesNotMatch(source, /^\s*import\s+(?:androidx\.compose\.(?:ui|foundation|material)|com\.tencent\.kuikly\.a2ui\.(?:dsl|bridge|views))\b/gm, path.relative(root, file));
+  }
+  const controller = read('a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/A2UIComposeController.kt');
+  assert.match(controller, /A2UISemanticRuntime\(registry\.capabilities\(\)/);
+  assert.match(controller, /Snapshot\.withMutableSnapshot/);
+  assert.match(controller, /mutableStateOf/);
+  for (const file of ['build.2.1.21.gradle.kts', 'build.2.0.ohos.gradle.kts']) {
+    const build = read(`a2ui-compose/${file}`);
+    assert.match(build, /api\(A2uiDep\.a2ui\(project\)\)/);
+    assert.match(build, /api\(KuiklyDep\.compose\(project\)\)/);
+    assert.doesNotMatch(build, /a2ui-render|compose\.material|compose\.ui|compose\.foundation/);
+  }
+});
+
+test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', () => {
+  const activity = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIDemoActivity.kt');
+  for (const name of ['KuiklyPageCardActivity', 'NativePageCardActivity', 'ComposePageCardActivity']) {
+    assert.ok(activity.includes(`${name}::class.java`), name);
+  }
+  const manifest = read('androidAppForBothPages/src/main/AndroidManifest.xml');
+  assert.match(manifest, /android:name="\.ComposePageCardActivity" android:exported="false"/);
+  const host = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/ComposePageCardActivity.kt');
+  assert.match(host, /KuiklyBaseView\(this, A2UIKuiklyBaseViewSupport\.wrap\(\)\)/);
+  assert.match(host, /pageName = "A2UIComposeCoexistence"/);
+  assert.match(host, /if \(!destroyed\)/);
+  assert.match(host, /renderView\?\.onDetach\(\)/);
+  assert.doesNotMatch(host, /MakeKuiklyComposeNode|A2UISurfaceDSLView|androidx\.compose/);
+});
+
+test('Applier 仅协调职责模块，属性阶段与状态所有权不退化', () => {
+  const root = 'a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/';
+  const facade = code(`${root}A2UIApplier.kt`);
+  assert.ok(facade.split('\n').length <= 250);
+  for (const name of ['A2UIViewRuntime', 'A2UIPropertyPipeline', 'A2UITextRenderer', 'A2UIControlRenderer', 'A2UIMediaRenderer', 'A2UIEventBindings', 'A2UIAppliedState', 'A2UILayoutEffects']) {
+    assert.ok(facade.includes(`${name}(`), name);
+  }
+  assert.doesNotMatch(facade, /mutable(?:Map|Set|List)Of|\bwhen\s*\(view\)|\.attr\s*\{|\.event\s*\{|fun\s+(?:apply\w*Props|collectSubtree|restoreGap|addGap)\s*\(/);
+  const pipeline = code(`${root}A2UIPropertyPipeline.kt`);
+  const common = pipeline.indexOf('applyCommonProps(view, props)');
+  const dispatch = pipeline.indexOf('when (view)', common);
+  const layout = pipeline.indexOf('text.enqueueCorrections(view, props)', dispatch);
+  const event = pipeline.indexOf('bindings.applyComposite(view, eventProps)', layout);
+  assert.ok(common >= 0 && dispatch > common && layout > dispatch && event > layout);
+  assert.doesNotMatch(pipeline, /mutable(?:Map|Set|List)Of/);
+  const state = code(`${root}A2UIAppliedState.kt`);
+  assert.match(state, /current\?\.get\(property\) == token/);
+  assert.match(state, /host\.registry\.getView\(tag\) === view/);
+  assert.match(state, /finally/);
+  for (const name of ['A2UIViewRuntime', 'A2UIAppliedState', 'A2UILayoutEffects', 'A2UIEventBindings']) {
+    assert.doesNotMatch(code(`${root}${name}.kt`), /:\s*A2UIApplier\b|\bA2UIApplier\s*\(/);
+  }
+});
+
+test('iOS BothPages 第三入口复用现framework并保留旧默认页', () => {
+  const list = code('iosAppForBothPages/Sources/A2UIDemoListViewController.swift');
+  assert.match(list, /build: \{ KuiklyPageCardViewController\(\) \}/);
+  assert.match(list, /build: \{ NativePageCardViewController\(\) \}/);
+  assert.match(list, /pageName: "A2UIComposeCoexistence"/);
+  const host = code('iosAppForBothPages/Sources/KuiklyPageCardViewController.swift');
+  assert.match(host, /init\(pageName: String = "A2UISurfaceDemo"/);
+  assert.match(host, /prepareForKuiklyPageHosting\([\s\S]*pageName: pageName/);
+  assert.match(host, /frameworkName: "A2UIDemo"/);
+  assert.match(host, /KuiklyRenderViewControllerBaseDelegator\([\s\S]*pageName: pageName/);
+});
+
+test('Chart 解析和控件算法保持共享，无后端类型泄漏', () => {
+  const model = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/components/chart/A2UIChartModel.kt');
+  assert.doesNotMatch(model, /import com\.tencent\.kuikly\.(?:compose|core|chart)/);
+  const legacy = code('a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/extensions/chart/A2UIChartData.kt');
+  for (const name of ['slices', 'series', 'radar']) assert.ok(legacy.includes(`A2UIChartModel.${name}(`), name);
+  const controls = code('a2ui-compose/src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/A2UIComposeStandardComponents.kt');
+  assert.ok(controls.includes('A2UIChoiceValues.selection('));
+  assert.ok(controls.includes('A2UIDateTimeValues.pickerValue('));
+});
+
+test('Compose 组件与平台音频引擎不回退到 native View 或旧 DSL renderer', () => {
+  for (const file of kotlinFiles(path.join(root, 'a2ui-compose/src'))) {
+    if (file.includes(`${path.sep}commonTest${path.sep}`)) continue;
+    const text = fs.readFileSync(file, 'utf8');
+    assert.doesNotMatch(text, /^\s*import\s+(?:android\.(?:view|widget)|com\.tencent\.kuikly\.core\.view|com\.tencent\.kuikly\.a2ui\.(?:dsl|views|bridge))\b/gm, path.relative(root, file));
+    assert.doesNotMatch(text, /\b(?:AndroidView|PlayerView|DeclarativeBaseView|A2UISurfaceDSLView|A2UIApplier)\b/, path.relative(root, file));
+  }
+});
+
+test('iOS native entry 的既有 selector 契约保留', () => {
+  const source = read('a2ui-render-ios/Sources/A2UISurfaceView.swift');
+  assert.match(source, /@objc\(callNativeMethodId:arg0:arg1:arg2:arg3:arg4:arg5:\)/);
+  assert.match(source, /@objc\(callKotlinMethodMethodId:arg0:arg1:arg2:\)/);
+  assert.match(source, /@objc var hrCoreDelegate: A2UICoreEntryDelegateProtocol\?/);
+});

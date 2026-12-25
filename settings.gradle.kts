@@ -26,6 +26,7 @@ pluginManagement {
 //   Physical dir (this repo)         Logical Gradle path
 //   ─────────────────────────       ────────────────────────
 //   a2ui/                            :a2ui
+//   a2ui-compose/                    :a2ui-compose
 //   a2ui-render-android/             :a2ui-render-android
 //   demo/                            :demo
 //   androidAppForKuiklyPage/         :androidAppForKuiklyPage
@@ -121,7 +122,7 @@ if (useKuiklySource) {
 }
 
 // ── A2UI-owned modules (this repo, top-level paths) ──────────────────────
-// `:a2ui` + `:a2ui-render-android` are gated by `a2ui.useSource`: in
+// `:a2ui` + `:a2ui-compose` + `:a2ui-render-android` are gated by `a2ui.useSource`: in
 // artifact mode we DO NOT include them, so Gradle doesn't try to compile
 // them from source — demos pull the published Maven coordinates instead
 // (resolved via `A2uiDep`). `:demo` is NOT publishable (business sample)
@@ -132,6 +133,10 @@ if (useA2uiSource) {
     include(":a2ui")
     project(":a2ui").projectDir = file("a2ui")
     project(":a2ui").buildFileName = buildFileName
+
+    include(":a2ui-compose")
+    project(":a2ui-compose").projectDir = file("a2ui-compose")
+    project(":a2ui-compose").buildFileName = buildFileName
 
     include(":a2ui-render-android")
     project(":a2ui-render-android").projectDir = file("a2ui-render-android")
@@ -144,6 +149,10 @@ project(":demo").buildFileName = buildFileName
 
 include(":androidAppForKuiklyPage")
 project(":androidAppForKuiklyPage").projectDir = file("androidAppForKuiklyPage")
+
+include(":androidAppForComposePage")
+project(":androidAppForComposePage").projectDir = file("androidAppForComposePage")
+project(":androidAppForComposePage").buildFileName = "build.gradle.kts"
 
 include(":androidAppForNativePage")
 project(":androidAppForNativePage").projectDir = file("androidAppForNativePage")

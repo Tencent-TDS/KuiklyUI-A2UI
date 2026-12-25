@@ -231,7 +231,7 @@ internal class A2UIEventBindings(private val host: A2UIHost, private val callbac
             dateTimeStaticTags.add(tag)
         }
     }
-    fun apply(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
+    fun applyComposite(view: DeclarativeBaseView<*, *>, props: Map<String, Any?>) {
         val tag = host.registry.getTag(view) ?: return
         val previous = viewEvents[tag]
         if (previous != null && previous.view !== view) remove(tag)

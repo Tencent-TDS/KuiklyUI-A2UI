@@ -62,6 +62,15 @@ iosAppForKuiklyPage/A2UIDemoApp.xcodeproj
 iosAppForKuiklyPage/A2UIDemoApp.xcworkspace
 iosAppForKuiklyPage/Pods
 iosAppForKuiklyPage/Podfile.lock
+iosAppForComposePage/A2UIComposeApp.xcodeproj
+iosAppForComposePage/A2UIComposeApp.xcworkspace
+iosAppForComposePage/Pods
+iosAppForComposePage/Podfile.lock
+iosAppForComposePage/Resources/a2ui_components/
+iosAppForComposePage/Resources/a2ui_custom_components/
+iosAppForComposePage/Resources/a2ui_custom_functions/
+iosAppForComposePage/Resources/a2ui_icons/
+iosAppForComposePage/Resources/v1_0/
 iosAppForBothPages/A2UIDemoApp.xcodeproj
 iosAppForBothPages/A2UIDemoApp.xcworkspace
 iosAppForBothPages/Pods
@@ -133,10 +142,10 @@ ohosAppForBothPages/entry/src/main/cpp/thirdparty/biz_entry/libshared_api.h
 ohosAppForTest/entry/libs/
 ohosAppForTest/entry/src/main/cpp/thirdparty/biz_entry/libshared_api.h
 
-# Synced assets for the Native-Page Android demo app.
+# Synced assets for the Compose-Page and Native-Page Android demo apps.
 # Source of truth lives at androidAppForKuiklyPage/src/main/assets/ and is
-# copied here by the `syncAssetsFromKuiklyPage` Gradle task (see
-# androidAppForNativePage/build.gradle.kts) before every build.
+# copied by the root syncAndroidDemoAssets task before each app's preBuild.
+androidAppForComposePage/src/main/assets/
 androidAppForNativePage/src/main/assets/
 
 AGENTS.md

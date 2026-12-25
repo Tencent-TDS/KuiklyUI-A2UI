@@ -29,6 +29,24 @@ class A2UIMessageSnapshotTest {
     private fun snapshot(msg: A2UIMessage) = A2UIMessageSnapshot.render(listOf(msg))
     private fun data(value: Any?) = A2UIMessageSnapshot.renderState("data", mapOf("value" to value))
 
+    @Test fun writerAliasesPreservePropertiesCrossMessageReuseRenewalAndCollisions() {
+        fun message(tag: Int, tokens: Map<String, String>) = A2UIMessage(A2UIMessageType.UPDATE_COMPONENT, "s", tag = tag,
+            props = mapOf("__a2uiBindingTokens" to tokens, "text" to "unchanged"))
+        val first = listOf(message(1, mapOf("text" to "100", "count" to "101")), message(1, mapOf("text" to "100")),
+            message(2, mapOf("text" to "102")))
+        val renamed = listOf(message(1, mapOf("count" to "301", "text" to "300")), message(1, mapOf("text" to "300")),
+            message(2, mapOf("text" to "302")))
+        val whole = A2UIMessageSnapshot.render(first)
+        assertEquals(whole, A2UIMessageSnapshot.render(renamed))
+        val aliases = linkedMapOf<String, String>()
+        assertEquals(whole, first.mapIndexed { index, msg -> A2UIMessageSnapshot.render(listOf(msg), index, aliases) }.joinToString(""))
+        assertNotEquals(whole, A2UIMessageSnapshot.render(first.dropLast(1) + message(2, mapOf("text" to "100"))))
+        assertNotEquals(whole, A2UIMessageSnapshot.render(listOf(first[0], message(1, mapOf("text" to "new")), first[2])))
+        assertNotEquals(whole, A2UIMessageSnapshot.render(first.drop(1)))
+        assertNotEquals(whole, A2UIMessageSnapshot.render(listOf(message(1, emptyMap())) + first.drop(1)))
+        assertFailsWith<IllegalArgumentException> { snapshot(first[0].copy(props = mapOf("__a2uiBindingTokens" to mapOf("text" to 1)))) }
+    }
+
     @Test
     fun themeSnapshotPreservesSparseSnakeCaseShapeOverrides() {
         val theme = A2UIThemeResolver()

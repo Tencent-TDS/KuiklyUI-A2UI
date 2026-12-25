@@ -30,7 +30,20 @@ import OpenKuiklyA2UIIOSRender
 /// Support.prepareForKuiklyPageHosting(pageName:frameworkName:)` rationale.
 final class KuiklyPageCardViewController: UIViewController {
 
-    private static let pageName = "A2UISurfaceDemo"
+    private let pageName: String
+    private let pageTitle: String
+
+    init(pageName: String = "A2UISurfaceDemo", pageTitle: String = "Kuikly 页面接入示例") {
+        self.pageName = pageName
+        self.pageTitle = pageTitle
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    required init?(coder: NSCoder) {
+        pageName = "A2UISurfaceDemo"
+        pageTitle = "Kuikly 页面接入示例"
+        super.init(coder: coder)
+    }
 
     private var delegator: KuiklyRenderViewControllerBaseDelegator?
     private let container = UIView()
@@ -45,11 +58,11 @@ final class KuiklyPageCardViewController: UIViewController {
         // just because `NativePageCardViewController` already warmed up
         // the A2UI DSL bridge.
         A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
+            pageName: pageName,
             frameworkName: "A2UIDemo"
         )
 
-        title = "Kuikly 页面接入示例"
+        title = pageTitle
         view.backgroundColor = UIColor(red: 245/255.0, green: 245/255.0, blue: 245/255.0, alpha: 1.0)
 
         setupContainer()
@@ -97,7 +110,7 @@ final class KuiklyPageCardViewController: UIViewController {
 
     private func setupDelegator() {
         let d = KuiklyRenderViewControllerBaseDelegator(
-            pageName: Self.pageName,
+            pageName: pageName,
             pageData: [:]
         )
         d.delegate = self
