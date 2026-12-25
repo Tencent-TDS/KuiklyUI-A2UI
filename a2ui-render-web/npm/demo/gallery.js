@@ -117,7 +117,14 @@ try {
     onReady: () => log('ready', 'Kuikly Web renderer'),
     onAction: (event) => log('action', event),
     onDataModelChanged: (event) => log('dataModelChanged', event),
-    onOpenUrl: (url) => log('openUrl', url),
+    onOpenUrl: (url) => {
+      try {
+        const target = new URL(url);
+        if (!['https:', 'http:'].includes(target.protocol)) throw new Error('导航仅支持 HTTP/HTTPS 链接');
+        log('openUrl', url);
+        window.open(target.href, '_blank', 'noopener,noreferrer');
+      } catch (error) { log('error', error.message); }
+    },
     onError: (error) => log('error', error.message),
     onContentHeightChanged: fitHeight,
   });

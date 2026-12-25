@@ -156,6 +156,20 @@ class A2UIDemoActivity : AppCompatActivity() {
             })
         })
         contentLayout.addView(createDemoEntry(
+            title = "重庆三日游",
+            description = "旅行封面、三日行程标签、横向景点卡片与高德地图导航",
+            iconText = "Travel",
+            color = "#0984E3"
+        ) {
+            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
+                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_examples")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "重庆三日游")
+                putExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE, "travel-plan.json")
+                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "卡片展示")
+            })
+        })
+        contentLayout.addView(createDemoEntry(
             title = "示例展示",
             description = "a2ui_examples：天气、表单、列表等 A2UI 1.0 示例",
             iconText = "Demo",

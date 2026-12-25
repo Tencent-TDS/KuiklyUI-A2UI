@@ -11,6 +11,7 @@ const selected = [
   ['contact-card', '联系人', '头像、信息分组与联系操作'],
   ['product-card', '商品展示', '商品图、评分、价格与购物车操作'],
   ['chat-message', '聊天消息', '消息列表模板、头像与时间格式化'],
+  ['travel-plan', '重庆三日游', '旅行封面、三日标签、横向景点列表与地图导航'],
 ];
 const examples = selected.map(([id, label, summary]) => {
   const fixture = JSON.parse(readFileSync(resolve(source, id + '.json'), 'utf8'));

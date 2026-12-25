@@ -6,6 +6,7 @@ const cards = [
   ['contact-card', 'David Park', 'Message'],
   ['product-card', 'Wireless Headphones Pro', 'Add to Cart'],
   ['chat-message', 'Mike Chen', 'Sarah Kim'],
+  ['travel-plan', '重庆三日游玩规划', '解放碑'],
 ];
 
 for (const [id, text, bottom] of cards) {
