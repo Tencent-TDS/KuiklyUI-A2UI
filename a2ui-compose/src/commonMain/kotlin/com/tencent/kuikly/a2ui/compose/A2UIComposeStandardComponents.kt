@@ -26,6 +26,9 @@ import com.tencent.kuikly.compose.material3.Slider
 import com.tencent.kuikly.compose.material3.Text
 import com.tencent.kuikly.compose.material3.TextField
 import com.tencent.kuikly.compose.ui.Modifier
+import com.tencent.kuikly.compose.ui.platform.LocalDensity
+import com.tencent.kuikly.compose.ui.unit.Constraints
+import com.tencent.kuikly.compose.ui.unit.Density
 import com.tencent.kuikly.compose.ui.layout.ContentScale
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.foundation.text.KeyboardOptions
@@ -210,7 +213,9 @@ internal object A2UIComposeExtendedComponents {
         val selected = scope.retainedState(tabKey) { tabs.firstOrNull()?.identity }
         val index = A2UIComposeControlValues.selectedTabIndex(tabs, selected.value)
         androidx.compose.runtime.SideEffect { selected.value = tabs.getOrNull(index)?.identity }
+        val density = LocalDensity.current
         BoxWithConstraints(scope.modifier, propagateMinConstraints = true) {
+            if (!canMeasureScrollableTabs(constraints, density)) return@BoxWithConstraints
             val bounded = constraints.hasBoundedHeight
             Column {
                 if (tabs.isNotEmpty()) {
@@ -250,6 +255,9 @@ internal object A2UIComposeExtendedComponents {
         scope.node.validation.messages.forEach { Text(it, color = color("function_red", scope.theme)) }
     }
 }
+
+internal fun canMeasureScrollableTabs(constraints: Constraints, density: Density): Boolean =
+    constraints.maxWidth >= with(density) { 5.dp.roundToPx().coerceAtLeast(1) }
 
 internal object A2UIComposeControlValues {
     data class Option(val label: String, val value: String)

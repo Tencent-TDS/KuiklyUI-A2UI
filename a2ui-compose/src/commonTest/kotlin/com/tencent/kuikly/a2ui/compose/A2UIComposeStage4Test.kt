@@ -9,6 +9,9 @@ import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 import com.tencent.kuikly.compose.ui.text.font.FontFamily
 import com.tencent.kuikly.compose.ui.text.font.FontWeight
 import com.tencent.kuikly.compose.ui.text.style.TextDecoration
+import com.tencent.kuikly.compose.ui.unit.Constraints
+import com.tencent.kuikly.compose.ui.unit.Density
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -128,6 +131,25 @@ class A2UIComposeStage4Test {
         assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("styles" to mapOf("alignSelf" to "stretch")))))
         assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("weight" to 1))))
         assertTrue(linearNeedsConstraints(false, "center", listOf(mapOf("styles" to mapOf("flexGrow" to 1)))))
+    }
+
+    @Test fun scrollableTabsWaitForValidWidthAndRecoverAfterZeroWidth() {
+        for (scale in listOf(1f, 1.25f, 1.5f, 2f, 3f)) {
+            val density = Density(scale)
+            val minimum = (5 * scale).roundToInt()
+            for (width in 0 until minimum) {
+                val bounds = Constraints(maxWidth = width)
+                assertFalse(canMeasureScrollableTabs(bounds, density))
+            }
+            for (width in listOf(minimum, 320, 0, 320)) {
+                val bounds = Constraints(minWidth = width, maxWidth = width)
+                assertEquals(width >= minimum, canMeasureScrollableTabs(bounds, density))
+                if (canMeasureScrollableTabs(bounds, density)) {
+                    assertEquals(minimum, bounds.copy(minWidth = minimum).minWidth)
+                }
+            }
+            assertTrue(canMeasureScrollableTabs(Constraints(), density))
+        }
     }
 
     @Test fun repeatedTabsKeepDescriptorIdentityAcrossReorderAndDeletion() {

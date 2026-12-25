@@ -43,6 +43,40 @@ final class A2UIComposeReplicaTests: XCTestCase {
         XCTAssertTrue(text("Compose 页面接入 A2UI 示例").waitForExistence(timeout: 15), app.debugDescription)
         capture("compose-entry")
     }
+    private func tapCell(_ value: String) {
+        let table = app.tables.firstMatch
+        XCTAssertTrue(table.waitForExistence(timeout: 10))
+        let cell = table.cells.containing(.staticText, identifier: value).firstMatch
+        for _ in 0..<8 {
+            if cell.exists && cell.isHittable { cell.tap(); return }
+            table.swipeUp()
+        }
+        XCTFail("Missing cell: \(value)\n\(app.debugDescription)")
+    }
+    func testOriginalTabsDirectorySwitchesAndSurvivesReentry() {
+        launch()
+        tapCell("组件展示")
+        tapCell("Tabs")
+        XCTAssertTrue(text("Tabs 组件测试").waitForExistence(timeout: 15), app.debugDescription)
+        XCTAssertTrue(text("Tab 1: Overview content").waitForExistence(timeout: 15), app.debugDescription)
+        tap("Details")
+        XCTAssertTrue(text("Tab 2: Details content").waitForExistence(timeout: 5), app.debugDescription)
+        tap("Overview")
+        XCTAssertTrue(text("Tab 1: Overview content").waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(text("Component 'Video' has no implementation").exists, app.debugDescription)
+        tap("Settings")
+        XCTAssertTrue(text("Theme: Dark").waitForExistence(timeout: 5), app.debugDescription)
+        tap("Profile")
+        XCTAssertTrue(text("Name: Alex Chen").waitForExistence(timeout: 5), app.debugDescription)
+        tap("Bound B")
+        XCTAssertTrue(text("Content for tab 2").waitForExistence(timeout: 5), app.debugDescription)
+        tap("Bound A")
+        XCTAssertTrue(text("Content for tab 1").waitForExistence(timeout: 5), app.debugDescription)
+        capture("tabs-original-directory")
+        app.navigationBars.buttons.firstMatch.tap()
+        tap("Tabs")
+        XCTAssertTrue(text("Tab 1: Overview content").waitForExistence(timeout: 15), app.debugDescription)
+    }
     func testCardsMatchButtonDimensionsAndAppend() {
         launch("A2UIComposeSurfaceDemo")
         let add = app.buttons["+ Add new AI card"]
