@@ -160,3 +160,5 @@ androidAppForAgent/src/main/assets/v1_0/theme_config/
 androidAppForTest/src/main/assets/v1_0/theme_config/
 iosAppFor*/Resources/v1_0/theme_config/
 ohosAppFor*/entry/src/main/resources/rawfile/v1_0/theme_config/
+
+demo/demo.podspec
