@@ -31,7 +31,11 @@ import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toColor
 @Suppress("DEPRECATION")
 internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private val layout: A2UILayoutEffects) {
     private val imageAutoSizeRegistered = mutableSetOf<Int>()
-    fun remove(tag: Int) { imageAutoSizeRegistered.remove(tag) }
+    private val imageFixedHeight = mutableMapOf<Int, Boolean>()
+    fun remove(tag: Int) {
+        imageAutoSizeRegistered.remove(tag)
+        imageFixedHeight.remove(tag)
+    }
     /**
      * Apply image-specific properties to an ImageView.
      */
@@ -124,6 +128,11 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
         //     width = min(imgW, availW), leading-aligned (alignSelf=AUTO).
         //
         // smallFeature reuses the mediumFeature path with cap=100×100.
+        val tag = registry.getTag(view)
+        val explicitStyleKeys = props["__explicitStyleKeys"] as? Set<*> ?: emptySet<Any>()
+        val fixedHeight = "height" in explicitStyleKeys
+        if (tag != null) imageFixedHeight[tag] = fixedHeight
+        if (fixedHeight) return
         val autoSizeMaxHeight = (props["__featureAutoSizeMaxHeightDp"] as? Number)?.toFloat()
         if (autoSizeMaxHeight != null && autoSizeMaxHeight > 0f) {
             val isHeader = props["__featureAutoSizeHeader"] == true
@@ -131,11 +140,11 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
             //                       Absent   -> no width cap, no centering (largeFeature).
             val autoSizeMaxWidth =
                 (props["__featureAutoSizeMaxWidthDp"] as? Number)?.toFloat()
-            val tag = registry.getTag(view)
             if (tag != null && !imageAutoSizeRegistered.contains(tag)) {
                 imageAutoSizeRegistered.add(tag)
                 view.event {
                     loadResolution { params ->
+                        if (imageFixedHeight[tag] == true) return@loadResolution
                         if (isHeader) {
                             applyHeaderAutoSize(
                                 view,

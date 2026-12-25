@@ -437,6 +437,44 @@ class A2UIApplierReplayTest {
     }
 
     @Test
+    fun fixedCoverKeepsItsBoundsWhenResolutionArrives() = currentOnly { execution, _ ->
+        val adapter = com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter()
+        val created = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "cover", "catalogId" to "kuikly_a2ui_catalog_v1_0.json",
+            "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("cover"),
+                    "styles" to mapOf("width" to 416, "height" to 278, "paddingLeft" to 8, "paddingRight" to 8)),
+                mapOf("id" to "cover", "component" to "Image", "url" to "cover.png", "variant" to "largeFeature",
+                    "styles" to mapOf("positionType" to "absolute", "left" to 0, "right" to 0, "top" to 0, "height" to 278, "margin" to 0)),
+            ),
+        )))
+        created.forEach(execution::consume)
+        execution.layout()
+        val message = created.single { it.viewName == "KRImageView" }
+        val image = assertNotNull(execution.registry.getView(message.tag))
+        val before = image.flexNode.layoutFrame.copy()
+        assertEquals(416f, before.width)
+        assertEquals(278f, before.height)
+        for ((width, height) in listOf(1200 to 822, 300 to 600)) {
+            execution.fire(message.tag, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", width).put("imageHeight", height))
+            execution.layout()
+            assertTrue(image.flexNode.styleWidth.isNaN())
+            assertEquals(278f, image.flexNode.styleHeight)
+            assertEquals(before, image.flexNode.layoutFrame)
+        }
+    }
+
+    @Test
+    fun lateResolutionDoesNotOverrideAnUpdatedFixedHeight() = currentOnly { execution, _ ->
+        execution.create(1, "Image", props = mapOf("__featureAutoSizeMaxHeightDp" to 400))
+        execution.update(1, mapOf("width" to 416, "height" to 278, "__explicitStyleKeys" to setOf("width", "height")))
+        execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 1200).put("imageHeight", 822))
+        val image = assertNotNull(execution.registry.getView(1))
+        assertEquals(416f, image.flexNode.styleWidth)
+        assertEquals(278f, image.flexNode.styleHeight)
+    }
+
+    @Test
     fun removalAndLateLayoutAllowCompositeRecreation() = currentOnly { execution, recorder ->
         execution.create(1, "View", props = mapOf("width" to 300))
         execution.create(2, "Text", 1, mapOf("text" to "queued", "__textAlignPostLayout" to "center"))

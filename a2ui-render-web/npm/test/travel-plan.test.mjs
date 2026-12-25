@@ -66,6 +66,10 @@ test('travel fixture preserves three days, nine stops, five navigation buttons a
   assert.equal(components.get('root').styles.backgroundColor, 'bg_primary');
   assert.equal(components.get('hero').styles.height, 278);
   assert.equal(components.get('cover').styles.positionType, 'absolute');
+  assert.equal(components.get('cover').styles.height, 278);
+  assert.equal(Object.hasOwn(components.get('cover').styles, 'margin'), false);
+  assert.equal(components.get('cover').styles.left, 0);
+  assert.equal(components.get('cover').styles.right, 0);
 });
 
 test('Web gallery synchronizes the exact Android travel messages', () => {

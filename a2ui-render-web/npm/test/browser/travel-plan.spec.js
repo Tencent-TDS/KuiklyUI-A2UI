@@ -15,17 +15,17 @@ test('travel card switches days, scrolls stops and opens bound map links', async
   const host = page.locator('#card-host');
   await expect(host).toContainText('重庆三日游玩规划');
   await expect(host.getByText('解放碑', { exact: true })).toBeVisible();
-  await host.getByText('导航', { exact: true }).first().click();
+  await host.getByText('导航', { exact: true }).filter({ visible: true }).first().click();
   await expect.poll(() => page.evaluate(() => window.openedNavigation.length)).toBe(1);
 
   await host.getByText('第2天 · 古镇', { exact: true }).click();
   await expect(host.getByText('磁器口古镇', { exact: true })).toBeVisible();
-  await host.getByText('导航', { exact: true }).first().click();
+  await host.getByText('导航', { exact: true }).filter({ visible: true }).first().click();
   await expect.poll(() => page.evaluate(() => window.openedNavigation.length)).toBe(2);
 
   await host.getByText('第3天 · 大足', { exact: true }).click();
   await expect(host.getByText('大足石刻', { exact: true })).toBeVisible();
-  await host.getByText('导航', { exact: true }).first().click();
+  await host.getByText('导航', { exact: true }).filter({ visible: true }).first().click();
   await expect.poll(() => page.evaluate(() => window.openedNavigation.length)).toBe(3);
   const opened = await page.evaluate(() => window.openedNavigation);
   expect(opened).toEqual(navigationUrls.map((url) => [new URL(url).href, '_blank', 'noopener,noreferrer']));
