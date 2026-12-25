@@ -336,7 +336,7 @@ class A2UIThemeIntegrationTest {
         val checkbox = initial.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.viewName == "KRCheckBoxView" }
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#323232"), text.props?.get("color"))
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#0052D9"), checkbox.props?.get("checkedColor"))
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#FFFFFF"), checkbox.props?.get("checkMarkColor"))
+        assertEquals(A2UIColorSupport.hexToKuiklyColor("#0E1522"), checkbox.props?.get("checkMarkColor"))
         val tags = initial.filter { it.type == A2UIMessageType.CREATE_COMPONENT }.map { it.tag }.toSet()
         val data = adapter.getDataModelSnapshot()
         A2UITheme.setColorMode("dark")
