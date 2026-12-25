@@ -1,0 +1,109 @@
+package com.tencent.kuikly.a2ui.adapter
+
+import com.tencent.kuikly.a2ui.components.A2UIStyleNormalization
+import com.tencent.kuikly.a2ui.protocol.A2UIMessage
+import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class A2UIRowColumnLayoutProjectionTest {
+    private fun render(template: Boolean, styles: Map<String, Any?> = emptyMap(), weight: Int? = null): List<A2UIMessage> {
+        val timeCell = linkedMapOf<String, Any?>(
+            "id" to "time_cell", "component" to "Column", "children" to listOf("time"),
+            "styles" to styles, "weight" to weight,
+        )
+        val row = mapOf("id" to if (template) "agenda_row" else "root", "component" to "Row",
+            "align" to "center", "children" to listOf("time_cell", "item"))
+        val components = listOfNotNull(
+            if (template) mapOf("id" to "root", "component" to "List", "children" to mapOf("componentId" to "agenda_row", "path" to "/items")) else null,
+            row, timeCell,
+            mapOf("id" to "time", "component" to "Text", "text" to if (template) mapOf("@path" to "time") else "09:30"),
+            mapOf("id" to "item", "component" to "Column", "children" to listOf("event"), "weight" to 1,
+                "styles" to mapOf("minWidth" to 0, "paddingLeft" to 12)),
+            mapOf("id" to "event", "component" to "Text", "text" to "项目晨会"),
+        )
+        val adapter = A2UIProtocolAdapter().apply {
+            strictV10 = true
+            onProtocolError = { error("Unexpected layout error: $it") }
+        }
+        return adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "agenda", "catalogId" to "kuikly_a2ui_catalog_v1_0.json", "components" to components,
+            "dataModel" to mapOf("items" to listOf(mapOf("time" to "09:30"))),
+        ))).filter { it.type == A2UIMessageType.CREATE_COMPONENT }
+    }
+
+    private fun cell(messages: List<A2UIMessage>, text: String): A2UIMessage {
+        val leaf = messages.single { it.props?.get("text") == text }
+        return messages.single { it.tag == leaf.parentTag }
+    }
+
+    @Test
+    fun ordinaryAndTemplateColumnsDoNotGrowWithoutExplicitWeight() {
+        for (template in listOf(false, true)) {
+            val messages = render(template)
+            assertFalse("flex" in cell(messages, "09:30").props.orEmpty())
+            assertEquals(1, cell(messages, "项目晨会").props?.get("flex"))
+        }
+    }
+
+    @Test
+    fun fixedTimeSlotKeepsWidthWithoutImplicitGrowth() {
+        for (template in listOf(false, true)) {
+            val props = cell(render(template, mapOf("width" to 58, "flexShrink" to 0)), "09:30").props.orEmpty()
+            assertEquals(58, props["width"])
+            assertEquals(0, props["flexShrink"])
+            assertFalse("flex" in props)
+        }
+    }
+
+    @Test
+    fun styleGrowthOverridesWeightIncludingZero() {
+        for (template in listOf(false, true)) {
+            for ((styles, expected) in listOf(
+                mapOf("flex" to 0) to 0,
+                mapOf("flexGrow" to 0) to 0,
+                mapOf("flex" to 2, "flexGrow" to 4) to 4,
+                mapOf("flexGrow" to 4, "flex" to 2) to 4,
+            )) {
+                assertEquals(expected, cell(render(template, styles, 3), "09:30").props?.get("flex"))
+            }
+        }
+    }
+
+    @Test
+    fun shorthandOverridesDefaultsAndExplicitSidesWinRegardlessOfOrder() {
+        for (template in listOf(false, true)) {
+            for (styles in listOf(
+                linkedMapOf("paddingLeft" to 0, "padding" to 8, "marginRight" to 0, "margin" to 3),
+                linkedMapOf("margin" to 3, "marginRight" to 0, "padding" to 8, "paddingLeft" to 0),
+            )) {
+                val props = cell(render(template, styles), "09:30").props.orEmpty()
+                assertEquals(0, props["paddingLeft"])
+                assertEquals(8, props["paddingRight"])
+                assertEquals(8, props["paddingTop"])
+                assertEquals(0, props["marginRight"])
+                assertEquals(3, props["marginLeft"])
+                assertTrue(props.keys.indexOf("padding") < props.keys.indexOf("paddingLeft"))
+            }
+        }
+    }
+
+    @Test
+    fun explicitCrossAxisAlignmentSurvivesParentCorrection() {
+        for (template in listOf(false, true)) {
+            val props = cell(render(template, mapOf("height" to 32, "alignSelf" to "stretch")), "09:30").props.orEmpty()
+            assertEquals("stretch", props["alignSelf"])
+            assertEquals(32, props["height"])
+        }
+    }
+
+    @Test
+    fun explicitTextConstraintsRemoveInheritedPostLayoutHint() {
+        val props = mutableMapOf<String, Any?>("__textAlignPostLayout" to "center", "flex" to 2)
+        A2UIStyleNormalization.apply(props, mapOf("width" to 58, "flexGrow" to 0))
+        assertFalse("__textAlignPostLayout" in props)
+        assertEquals(0, props["flex"])
+    }
+}

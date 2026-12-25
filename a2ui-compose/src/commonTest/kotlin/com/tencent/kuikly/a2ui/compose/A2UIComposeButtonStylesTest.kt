@@ -19,7 +19,7 @@ class A2UIComposeButtonStylesTest {
         for (padding in listOf(0, 4, 12)) {
             val styles = composeButtonStyles(mapOf("variant" to "primary", "styles" to mapOf("padding" to padding)), A2UIThemeResolver())
             assertEquals(0f, styles["borderWidth"])
-            for (side in listOf("Left", "Right", "Top", "Bottom")) assertEquals(padding.toFloat(), styles["padding$side"])
+            for (side in listOf("Left", "Right", "Top", "Bottom")) assertEquals(padding.toFloat(), number(styles["padding$side"]))
             assertEquals(null, styles["minHeight"])
         }
     }

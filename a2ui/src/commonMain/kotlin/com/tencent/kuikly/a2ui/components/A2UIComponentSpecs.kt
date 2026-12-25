@@ -21,9 +21,9 @@ object A2UIComponentSpecs {
         key in commonStyles || component == "Text" && key in textStyles || component == "MyA2UIView" && key == "color"
 
     fun styles(component: String, properties: Map<String, Any?>): Map<String, Any?> =
-        (properties["styles"] as? Map<*, *>).orEmpty().entries.mapNotNull { (key, value) ->
+        A2UIStyleNormalization.normalize((properties["styles"] as? Map<*, *>).orEmpty().entries.mapNotNull { (key, value) ->
             (key as? String)?.takeIf { value != null && acceptsStyle(component, it) }?.let { it to value }
-        }.toMap()
+        }.toMap())
 
     fun typographyRole(variant: String): String = when (val role = variant.lowercase()) {
         "h1", "h2", "h3", "h4", "h5", "caption", "body" -> role

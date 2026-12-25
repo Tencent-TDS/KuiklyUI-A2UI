@@ -106,6 +106,27 @@ class A2UIChartProjectionTest {
         assertFalse(catalogs.supportsComponent(OFFICIAL_BASIC_CATALOG_ID, "Chart"))
     }
 
+    @Test fun nativeChartInteractionRemainsEnabledWithoutProtocolAction() {
+        for (type in A2UIChartData.types) {
+            val adapter = A2UIProtocolAdapter()
+            create(adapter)
+            fun update(action: Map<String, Any?>?) = flatten(adapter.convertMessage(mapOf(
+                "version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s", "components" to listOf(
+                    mapOf("id" to "root", "component" to "Chart", "type" to type, "chartData" to emptyList<Any?>()) +
+                        if (action != null) mapOf("action" to action) else emptyMap(),
+                )),
+            )))
+            val created = assertNotNull(update(null).firstOrNull { it.type == A2UIMessageType.CREATE_COMPONENT })
+            assertEquals(1, created.props?.get("touchEnable"), type)
+            assertEquals(null, adapter.getDispatchActionForTag(created.tag), type)
+            update(mapOf("event" to mapOf("name" to "chartSelected")))
+            assertNotNull(adapter.getDispatchActionForTag(created.tag), type)
+            update(null)
+            assertEquals(null, adapter.getDispatchActionForTag(created.tag), type)
+            assertEquals(1, A2UIChartExtension.descriptor.defaultProps["touchEnable"], type)
+        }
+    }
+
     @Test fun animationOptionsRemainStructuredAndRemovedOptionsResetToDefaults() {
         val adapter = A2UIProtocolAdapter()
         create(adapter)

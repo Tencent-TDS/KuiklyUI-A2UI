@@ -37,16 +37,41 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
-    fun componentBackgroundsFollowClientThemeAndStylesRemainExplicit() {
+    fun contentAndLayoutBackgroundsRemainTransparentWhenPrimaryBackgroundChanges() {
         val f = Fixture()
-        f.model.theme.patch("""{"colors":{"bg_primary":{"light":"#123456","dark":"#654321"}}}""")
-        val expected = A2UIColorSupport.hexToKuiklyColor("#123456")
-        for (type in listOf("Text", "Row", "Column", "List", "Card", "Image", "Icon", "Chart", "Table", "Video", "AudioPlayer", "Slider", "CheckBox")) {
-            val props = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
-            assertEquals(expected, props["backgroundColor"], type)
+        val types = listOf("Text", "Row", "Column", "List", "Image", "Icon", "Chart", "Table", "Slider", "CheckBox", "ChoicePicker", "Tabs", "Modal")
+        for (patch in listOf("{}", """{"colors":{"bg_primary":{"light":"#123456","dark":"#654321"}}}""")) {
+            f.model.theme.patch(patch)
+            for (type in types) {
+                val props = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
+                assertEquals("0", props["backgroundColor"], type)
+            }
         }
-        val styled = f.projection.planProperties("Text", mapOf("id" to "styled", "component" to "Text", "styles" to mapOf("backgroundColor" to "transparent"))).props
-        assertEquals(A2UIColorSupport.hexToKuiklyColor("#00000000"), styled["backgroundColor"])
+    }
+
+    @Test
+    fun surfaceAndControlBackgroundsKeepTheirSemanticThemeTokens() {
+        val f = Fixture()
+        f.model.theme.patch("""{"colors":{"bg_primary":{"light":"#123456","dark":"#654321"},"input_bg":{"light":"#ABCDEF","dark":"#FEDCBA"}}}""")
+        for ((type, token) in listOf("Card" to "bg_primary", "Video" to "bg_primary", "AudioPlayer" to "bg_primary", "TextField" to "input_bg", "DateTimeInput" to "input_bg", "Divider" to "divider_default", "Button" to "button_gray")) {
+            val props = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
+            assertEquals(A2UIColorSupport.hexToKuiklyColor(f.model.theme.color(token)), props["backgroundColor"], type)
+        }
+        for ((variant, token) in listOf("primary" to "button_primary", "borderless" to "transparent")) {
+            val props = f.projection.planProperties("Button", mapOf("id" to variant, "component" to "Button", "variant" to variant)).props
+            assertEquals(A2UIColorSupport.hexToKuiklyColor(f.model.theme.color(token)), props["backgroundColor"], variant)
+        }
+    }
+
+    @Test
+    fun explicitBackgroundStylesOverrideDefaultsAndSourceColorsRemainStrict() {
+        val f = Fixture()
+        for (type in listOf("Text", "Row", "Column", "List", "Card", "Image", "Icon", "Chart", "Table", "Video", "AudioPlayer", "Slider", "CheckBox")) {
+            for (token in listOf("transparent", "bg_primary", "function_red")) {
+                val styled = f.projection.planProperties(type, mapOf("id" to type, "component" to type, "styles" to mapOf("backgroundColor" to token))).props
+                assertEquals(A2UIColorSupport.hexToKuiklyColor(f.model.theme.color(token)), styled["backgroundColor"], "$type/$token")
+            }
+        }
         kotlin.test.assertFailsWith<IllegalArgumentException> {
             f.projection.planProperties("Text", mapOf("id" to "bad", "component" to "Text", "color" to "text_primary"))
         }

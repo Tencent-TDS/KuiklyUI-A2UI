@@ -16,7 +16,7 @@ internal object A2UIChartExtension {
             "title" to "",
             "chartData" to emptyList<Any?>(),
             "options" to emptyMap<String, Any?>(),
-            "touchEnable" to 0,
+            "touchEnable" to 1,
         ),
         creator = { A2UIChartView() },
     )

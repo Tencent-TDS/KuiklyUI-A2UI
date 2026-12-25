@@ -1,0 +1,192 @@
+{
+  "name": "今日日程",
+  "description": "单条 A2UI 1.0 createSurface 消息内联组件树和数据模型，展示日程列表的相对路径绑定。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "daily-agenda",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json",
+        "components": [
+          {
+            "child": "content",
+            "component": "Card",
+            "id": "root",
+            "styles": {
+              "backgroundColor": "bg_primary",
+              "borderColor": "card_border"
+            }
+          },
+          {
+            "children": ["header", "divider", "agenda"],
+            "component": "Column",
+            "id": "content"
+          },
+          {
+            "align": "center",
+            "children": ["header_text", "summary"],
+            "component": "Row",
+            "id": "header",
+            "justify": "spaceBetween",
+            "styles": {
+              "paddingBottom": 10
+            }
+          },
+          {
+            "children": ["title", "date"],
+            "component": "Column",
+            "id": "header_text",
+            "styles": {
+              "minWidth": 0,
+              "paddingRight": 10
+            },
+            "weight": 1
+          },
+          {
+            "component": "Text",
+            "id": "title",
+            "styles": {
+              "fontSize": 22,
+              "fontWeight": "semibold",
+              "lineHeight": 30,
+              "margin": 0
+            },
+            "text": "今日日程"
+          },
+          {
+            "component": "Text",
+            "id": "date",
+            "styles": {
+              "color": "text_secondary",
+              "lineHeight": 20,
+              "margin": 0,
+              "marginTop": 2
+            },
+            "text": {"@path": "/agenda/dateLabel"},
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "summary",
+            "styles": {
+              "backgroundColor": "choice_selected_bg",
+              "borderRadius": 6,
+              "color": "choice_selected_title",
+              "flexShrink": 0,
+              "fontWeight": "semibold"
+            },
+            "text": {"@path": "/agenda/summary"},
+            "variant": "caption"
+          },
+          {
+            "axis": "horizontal",
+            "component": "Divider",
+            "id": "divider"
+          },
+          {
+            "align": "stretch",
+            "children": {
+              "componentId": "agenda_row",
+              "path": "/agenda/items"
+            },
+            "component": "List",
+            "direction": "vertical",
+            "id": "agenda",
+            "styles": {
+              "paddingTop": 8
+            }
+          },
+          {
+            "align": "center",
+            "children": ["time_cell", "item"],
+            "component": "Row",
+            "id": "agenda_row",
+            "styles": {
+              "paddingBottom": 4,
+              "paddingTop": 4
+            }
+          },
+          {
+            "align": "center",
+            "children": ["time"],
+            "component": "Column",
+            "id": "time_cell",
+            "justify": "center",
+            "styles": {
+              "backgroundColor": "table_stripe_bg",
+              "borderRadius": 6,
+              "flexShrink": 0,
+              "minHeight": 32
+            }
+          },
+          {
+            "component": "Text",
+            "id": "time",
+            "styles": {
+              "color": "brand_primary",
+              "fontSize": 14,
+              "fontWeight": "semibold",
+              "lineHeight": 22
+            },
+            "text": {"@path": "time"}
+          },
+          {
+            "children": ["event", "location"],
+            "component": "Column",
+            "id": "item",
+            "styles": {
+              "minWidth": 0,
+              "paddingLeft": 12
+            },
+            "weight": 1
+          },
+          {
+            "component": "Text",
+            "id": "event",
+            "styles": {
+              "fontSize": 15,
+              "fontWeight": "semibold",
+              "lineHeight": 22,
+              "margin": 0
+            },
+            "text": {"@path": "title"}
+          },
+          {
+            "component": "Text",
+            "id": "location",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0,
+              "marginTop": 2
+            },
+            "text": {"@path": "location"},
+            "variant": "caption"
+          }
+        ],
+        "dataModel": {
+          "agenda": {
+            "dateLabel": "12 月 16 日 · 周三 · 示例日程",
+            "items": [
+              {
+                "location": "线上会议",
+                "time": "09:30",
+                "title": "项目晨会"
+              },
+              {
+                "location": "会议室 A",
+                "time": "11:00",
+                "title": "模板样式评审"
+              },
+              {
+                "location": "协作区",
+                "time": "15:00",
+                "title": "组件联调"
+              }
+            ],
+            "summary": "3 项安排"
+          }
+        }
+      }
+    }
+  ]
+}

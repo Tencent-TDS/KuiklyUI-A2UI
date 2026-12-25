@@ -9,10 +9,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class A2UIComponentSpecsTest {
-    @Test fun commonAndTextWhitelistMatchesLegacyMapper() {
+    @Test fun commonAndTextWhitelistMatchesLegacyMapperWithNormalizedEdges() {
         val source = mapOf<String, Any?>("padding" to 4, "fontSize" to 20, "unsupported" to 8, "height" to null)
         for (component in listOf("Text", "Image", "Icon", "MyA2UIView")) {
-            assertEquals(A2UIComponentMapper.expandStyles(component, source).toMap(), A2UIComponentSpecs.styles(component, mapOf("styles" to source)))
+            val expected = A2UIComponentMapper.expandStyles(component, source).toMap() + mapOf(
+                "paddingTop" to 4, "paddingRight" to 4, "paddingBottom" to 4, "paddingLeft" to 4,
+            )
+            assertEquals(expected, A2UIComponentSpecs.styles(component, mapOf("styles" to source)))
         }
         assertFalse(A2UIComponentSpecs.acceptsStyle("Icon", "fontSize"))
         assertTrue(A2UIComponentSpecs.acceptsStyle("Text", "fontSize"))

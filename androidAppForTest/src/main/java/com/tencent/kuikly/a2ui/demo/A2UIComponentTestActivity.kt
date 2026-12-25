@@ -49,6 +49,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_COMPONENT_DIR = "extra_component_dir"
         const val EXTRA_COMPONENT_NAME = "extra_component_name"
+        const val EXTRA_SAMPLE_FILE = "extra_sample_file"
         /** Optional. Asset root dir override. Callers should always pass this via EXTRA_ROOT_DIR. */
         const val EXTRA_ROOT_DIR = "extra_root_dir"
         /** Optional. Title suffix. Defaults to "组件测试" (component test). */
@@ -141,7 +142,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
 
         val dirPath = directoryPath
         val files = try {
-            assets.list(dirPath)?.filter { it.endsWith(".json") }?.sorted() ?: emptyList()
+            A2UIDemoAssetPath.selectJsonFiles(assets.list(dirPath).orEmpty().toList(), intent.getStringExtra(EXTRA_SAMPLE_FILE))
         } catch (e: Exception) {
             Log.w(TAG, "Failed to list assets at $dirPath: ${e.message}")
             emptyList()

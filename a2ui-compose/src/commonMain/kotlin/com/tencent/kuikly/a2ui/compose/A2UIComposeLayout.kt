@@ -72,7 +72,7 @@ internal fun axisSize(styles: Map<String, Any?>, axis: String): A2UIComposeAxisS
 internal fun layoutWeight(properties: Map<String, Any?>, bounded: Boolean): Float {
     if (!bounded) return 0f
     val styles = A2UIComponentSpecs.styles("Column", properties)
-    return (number(properties["weight"]) ?: number(styles["flexGrow"]) ?: number(styles["flex"]) ?: 0f).coerceAtLeast(0f)
+    return (number(com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.growth(styles, properties["weight"])) ?: 0f).coerceAtLeast(0f)
 }
 internal fun childAlignment(properties: Map<String, Any?>, parent: Any?): String =
     when (val value = (A2UIComponentSpecs.styles("Column", properties)["alignSelf"] as? String)?.takeIf { it != "auto" } ?: parent as? String ?: "stretch") {

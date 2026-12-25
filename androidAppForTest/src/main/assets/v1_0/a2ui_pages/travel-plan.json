@@ -1,0 +1,364 @@
+{
+  "name": "重庆三日游玩规划",
+  "description": "旅行封面、三日行程标签、横向景点列表与高德地图导航。缩略图为占位示意图，非景点实景。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "gallery-travel-plan",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json",
+        "components": [
+          {
+            "child": "content", "component": "Card", "id": "root",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "padding": 12 }
+          },
+          { "align": "stretch", "children": ["title", "hero"], "component": "Column", "id": "content" },
+          {
+            "component": "Text", "id": "title",
+            "styles": { "fontSize": 19, "fontWeight": "semibold", "lineHeight": 28, "margin": 0, "marginBottom": 10, "marginLeft": 2 },
+            "text": { "@path": "/travel/title" }
+          },
+          {
+            "align": "stretch", "children": ["cover", "days"], "component": "Column", "id": "hero", "justify": "end",
+            "styles": { "flexShrink": 0, "height": 278, "minWidth": 0, "paddingBottom": 10, "paddingLeft": 8, "paddingRight": 8, "positionType": "relative" }
+          },
+          {
+            "component": "Image", "description": { "@path": "/travel/coverDescription" }, "fit": "cover", "id": "cover",
+            "styles": { "borderRadius": 16, "height": 278, "left": 0, "maxHeight": 278, "positionType": "absolute", "right": 0, "top": 0 },
+            "url": { "@path": "/travel/coverUrl" }, "variant": "largeFeature"
+          },
+          {
+            "component": "Tabs", "id": "days",
+            "styles": { "alignSelf": "stretch", "flexShrink": 0, "minWidth": 0, "zIndex": 1 },
+            "tabs": [
+              { "child": "day1", "title": { "@path": "/travel/days/0/label" } },
+              { "child": "day2", "title": { "@path": "/travel/days/1/label" } },
+              { "child": "day3", "title": { "@path": "/travel/days/2/label" } }
+            ]
+          },
+          {
+            "align": "center", "children": ["d1s1", "d1s2", "d1s3"], "component": "List", "direction": "horizontal", "id": "day1",
+            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+          },
+          {
+            "align": "center", "children": ["d1s1_photo", "d1s1_body", "d1s1_nav"], "component": "Row", "id": "d1s1",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d1s1_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/0/stops/0/thumbnail" }
+          },
+          {
+            "children": ["d1s1_name", "d1s1_desc"], "component": "Column", "id": "d1s1_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d1s1_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/0/name" }
+          },
+          {
+            "component": "Text", "id": "d1s1_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/0/summary" }, "variant": "caption"
+          },
+          {
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/0/stops/0/navigationUrl" } } } },
+            "child": "d1s1_nav_label", "component": "Button", "id": "d1s1_nav",
+            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+          },
+          { "component": "Text", "id": "d1s1_nav_label", "text": "导航", "variant": "caption" },
+          {
+            "align": "center", "children": ["d1s2_photo", "d1s2_body"], "component": "Row", "id": "d1s2",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d1s2_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/0/stops/1/thumbnail" }
+          },
+          {
+            "children": ["d1s2_name", "d1s2_desc"], "component": "Column", "id": "d1s2_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d1s2_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/1/name" }
+          },
+          {
+            "component": "Text", "id": "d1s2_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/1/summary" }, "variant": "caption"
+          },
+          {
+            "align": "center", "children": ["d1s3_index", "d1s3_body"], "component": "Row", "id": "d1s3",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Text", "id": "d1s3_index",
+            "styles": { "borderColor": "card_border", "borderRadius": 8, "borderWidth": 1, "color": "brand_primary", "flexShrink": 0, "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
+            "text": "03", "variant": "caption"
+          },
+          {
+            "children": ["d1s3_name", "d1s3_desc"], "component": "Column", "id": "d1s3_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d1s3_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/2/name" }
+          },
+          {
+            "component": "Text", "id": "d1s3_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/0/stops/2/summary" }, "variant": "caption"
+          },
+          {
+            "align": "center", "children": ["d2s1", "d2s2", "d2s3"], "component": "List", "direction": "horizontal", "id": "day2",
+            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+          },
+          {
+            "align": "center", "children": ["d2s1_photo", "d2s1_body", "d2s1_nav"], "component": "Row", "id": "d2s1",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s1_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/1/stops/0/thumbnail" }
+          },
+          {
+            "children": ["d2s1_name", "d2s1_desc"], "component": "Column", "id": "d2s1_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d2s1_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/0/name" }
+          },
+          {
+            "component": "Text", "id": "d2s1_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/0/summary" }, "variant": "caption"
+          },
+          {
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/1/stops/0/navigationUrl" } } } },
+            "child": "d2s1_nav_label", "component": "Button", "id": "d2s1_nav",
+            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+          },
+          { "component": "Text", "id": "d2s1_nav_label", "text": "导航", "variant": "caption" },
+          {
+            "align": "center", "children": ["d2s2_photo", "d2s2_body", "d2s2_nav"], "component": "Row", "id": "d2s2",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s2_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/1/stops/1/thumbnail" }
+          },
+          {
+            "children": ["d2s2_name", "d2s2_desc"], "component": "Column", "id": "d2s2_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d2s2_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/1/name" }
+          },
+          {
+            "component": "Text", "id": "d2s2_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/1/summary" }, "variant": "caption"
+          },
+          {
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/1/stops/1/navigationUrl" } } } },
+            "child": "d2s2_nav_label", "component": "Button", "id": "d2s2_nav",
+            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+          },
+          { "component": "Text", "id": "d2s2_nav_label", "text": "导航", "variant": "caption" },
+          {
+            "align": "center", "children": ["d2s3_photo", "d2s3_body"], "component": "Row", "id": "d2s3",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s3_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/1/stops/2/thumbnail" }
+          },
+          {
+            "children": ["d2s3_name", "d2s3_desc"], "component": "Column", "id": "d2s3_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d2s3_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/2/name" }
+          },
+          {
+            "component": "Text", "id": "d2s3_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/1/stops/2/summary" }, "variant": "caption"
+          },
+          {
+            "align": "center", "children": ["d3s1", "d3s2", "d3s3"], "component": "List", "direction": "horizontal", "id": "day3",
+            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+          },
+          {
+            "align": "center", "children": ["d3s1_photo", "d3s1_body", "d3s1_nav"], "component": "Row", "id": "d3s1",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d3s1_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/2/stops/0/thumbnail" }
+          },
+          {
+            "children": ["d3s1_name", "d3s1_desc"], "component": "Column", "id": "d3s1_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d3s1_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/0/name" }
+          },
+          {
+            "component": "Text", "id": "d3s1_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/0/summary" }, "variant": "caption"
+          },
+          {
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/2/stops/0/navigationUrl" } } } },
+            "child": "d3s1_nav_label", "component": "Button", "id": "d3s1_nav",
+            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+          },
+          { "component": "Text", "id": "d3s1_nav_label", "text": "导航", "variant": "caption" },
+          {
+            "align": "center", "children": ["d3s2_index", "d3s2_body", "d3s2_nav"], "component": "Row", "id": "d3s2",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Text", "id": "d3s2_index",
+            "styles": { "borderColor": "card_border", "borderRadius": 8, "borderWidth": 1, "color": "brand_primary", "flexShrink": 0, "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
+            "text": "02", "variant": "caption"
+          },
+          {
+            "children": ["d3s2_name", "d3s2_desc"], "component": "Column", "id": "d3s2_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d3s2_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/1/name" }
+          },
+          {
+            "component": "Text", "id": "d3s2_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/1/summary" }, "variant": "caption"
+          },
+          {
+            "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/2/stops/1/navigationUrl" } } } },
+            "child": "d3s2_nav_label", "component": "Button", "id": "d3s2_nav",
+            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+          },
+          { "component": "Text", "id": "d3s2_nav_label", "text": "导航", "variant": "caption" },
+          {
+            "align": "center", "children": ["d3s3_photo", "d3s3_body"], "component": "Row", "id": "d3s3",
+            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+          },
+          {
+            "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d3s3_photo",
+            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "url": { "@path": "/travel/days/2/stops/2/thumbnail" }
+          },
+          {
+            "children": ["d3s3_name", "d3s3_desc"], "component": "Column", "id": "d3s3_body",
+            "styles": { "minWidth": 0 }, "weight": 1
+          },
+          {
+            "component": "Text", "id": "d3s3_name",
+            "styles": { "fontSize": 14, "fontWeight": "semibold", "lineHeight": 20, "margin": 0, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/2/name" }
+          },
+          {
+            "component": "Text", "id": "d3s3_desc",
+            "styles": { "color": "text_secondary", "margin": 0, "marginTop": 3, "numberOfLines": 1 },
+            "text": { "@path": "/travel/days/2/stops/2/summary" }, "variant": "caption"
+          }
+        ],
+        "dataModel": {
+          "travel": {
+            "coverDescription": "重庆洪崖洞灯火与背后的城市楼群夜景",
+            "coverUrl": "https://images.pexels.com/photos/40449503/pexels-photo-40449503.jpeg?auto=compress&cs=tinysrgb&w=1200",
+            "days": [
+              {
+                "id": "d1", "label": "第1天 · 渝中",
+                "stops": [
+                  {
+                    "category": "景点", "id": "d1-jiefangbei", "name": "解放碑",
+                    "navigationUrl": "https://uri.amap.com/navigation?from=106.5773,29.5583,解放碑&to=106.5765,29.5566,八一好吃街&mode=walk&src=yuanbao",
+                    "summary": "重庆解放的象征，周边商场林立，是打卡拍照的绝佳地点",
+                    "thumbnail": "https://picsum.photos/seed/jiefangbei/200/200"
+                  },
+                  {
+                    "category": "美食", "id": "d1-bayihaochijie", "name": "八一好吃街",
+                    "summary": "小面和酸辣粉开启美食探索之旅，晚上摊位最全",
+                    "thumbnail": "https://picsum.photos/seed/bayihaochijie/200/200"
+                  },
+                  {
+                    "category": "景点", "id": "d1-hongyadong", "name": "洪崖洞",
+                    "summary": "吊脚楼群依山而建，天黑后灯光全开最出片"
+                  }
+                ]
+              },
+              {
+                "id": "d2", "label": "第2天 · 古镇",
+                "stops": [
+                  {
+                    "category": "景点", "id": "d2-ciqikou", "name": "磁器口古镇",
+                    "navigationUrl": "https://uri.amap.com/navigation?from=106.4470,29.5810,磁器口古镇&to=106.5878,29.5601,白象居&mode=bus&src=yuanbao",
+                    "summary": "千年古镇的青石板路，早上人少适合慢慢逛",
+                    "thumbnail": "https://picsum.photos/seed/ciqikou/200/200"
+                  },
+                  {
+                    "id": "d2-baixiangju", "name": "白象居",
+                    "navigationUrl": "https://uri.amap.com/navigation?from=106.5878,29.5601,白象居&to=106.6110,29.5316,南山火锅一条街&mode=car&src=yuanbao",
+                    "summary": "极具老重庆味道的居民楼，二十四层没有电梯",
+                    "thumbnail": "https://picsum.photos/seed/baixiangju/200/200"
+                  },
+                  {
+                    "category": "美食", "id": "d2-nanshanhuoguo", "name": "南山火锅一条街",
+                    "summary": "半山腰的老火锅，一边吃一边俯瞰渝中半岛",
+                    "thumbnail": "https://picsum.photos/seed/nanshanhuoguo/200/200"
+                  }
+                ]
+              },
+              {
+                "id": "d3", "label": "第3天 · 大足",
+                "stops": [
+                  {
+                    "category": "景点", "id": "d3-dazushike", "name": "大足石刻",
+                    "navigationUrl": "https://uri.amap.com/navigation?from=105.7960,29.6980,大足石刻&to=105.7160,29.7220,北山石刻&mode=car&src=yuanbao",
+                    "summary": "世界文化遗产，宝顶山的千手观音要留足两小时",
+                    "thumbnail": "https://picsum.photos/seed/dazushike/200/200"
+                  },
+                  {
+                    "category": "景点", "id": "d3-beishanshike", "name": "北山石刻",
+                    "navigationUrl": "https://uri.amap.com/navigation?from=105.7160,29.7220,北山石刻&to=105.7250,29.5780,龙水湖&mode=bus&src=yuanbao",
+                    "summary": "造像密集且保存完好，人比宝顶山少很多"
+                  },
+                  {
+                    "category": "景点", "id": "d3-longshuihu", "name": "龙水湖",
+                    "summary": "湖中散着上百座小岛，环湖骑行一圈刚好一下午",
+                    "thumbnail": "https://picsum.photos/seed/longshuihu/200/200"
+                  }
+                ]
+              }
+            ],
+            "title": "重庆三日游玩规划"
+          }
+        }
+      }
+    }
+  ]
+}

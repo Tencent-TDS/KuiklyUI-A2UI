@@ -373,10 +373,11 @@ internal class A2UIComponentProjection(
 
     internal fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> {
         if (componentId !in idToCheckWrapperTag) return props
-        val inner = props.filterKeys { it != "margin" && it != "flex" }.toMutableMap()
-        if (idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") == "CheckBox" &&
-            "marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-            inner["marginRight"] = theme.shape("check_box_label_gap")
+        val inner = props.filterKeys { it !in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }.toMutableMap()
+        if (idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") == "CheckBox") {
+            inner["marginRight"] = if ("marginRight" in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
+                props["marginRight"]
+            } else theme.shape("check_box_label_gap")
         }
         return inner
     }
@@ -384,7 +385,7 @@ internal class A2UIComponentProjection(
     internal fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
         val output = mutableListOf<A2UIMessage>()
         idToCheckWrapperTag[componentId]?.let { wrapperTag ->
-            val outer = props.filterKeys { it == "margin" || it == "flex" }
+            val outer = props.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
             if (outer.isNotEmpty()) output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
                 surfaceId = currentSurfaceId, tag = wrapperTag, viewName = "KRView", props = outer))
         }

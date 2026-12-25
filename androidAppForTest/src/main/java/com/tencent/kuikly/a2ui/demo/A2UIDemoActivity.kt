@@ -143,6 +143,17 @@ class A2UIDemoActivity : AppCompatActivity() {
         contentLayout.addView(createSectionHeader("A2UI 1.0 测试"))
 
         contentLayout.addView(createDemoEntry(
+            title = "卡片用例",
+            description = "a2ui_pages：今日日程、重庆三日游等完整卡片页面",
+            iconText = "Cards",
+            color = "#00B894"
+        ) {
+            startActivity(Intent(this, A2UIAssetBrowserActivity::class.java).apply {
+                putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0/a2ui_pages")
+                putExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, true)
+            })
+        })
+        contentLayout.addView(createDemoEntry(
             title = "示例展示",
             description = "a2ui_examples：天气、表单、列表等 A2UI 1.0 示例",
             iconText = "Demo",

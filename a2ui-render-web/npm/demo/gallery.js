@@ -51,6 +51,9 @@ function messagesFromJson(text) {
 function renderJson() {
   let messages;
   try { messages = messagesFromJson(el('json').value); } catch (error) { log('error', error.message); return; }
+  const chart = messages.flatMap((message) => message.updateComponents?.components ?? message.createSurface?.components ?? []).find((component) => component.component === 'Chart');
+  el('chart-action-control').hidden = !chart;
+  el('chart-action').checked = Boolean(chart?.action);
   failures = 0;
   status(`已提交 ${messages.length} 条消息，等待 Kuikly 布局…`);
   try {
@@ -114,7 +117,14 @@ try {
     onReady: () => log('ready', 'Kuikly Web renderer'),
     onAction: (event) => log('action', event),
     onDataModelChanged: (event) => log('dataModelChanged', event),
-    onOpenUrl: (url) => log('openUrl', url),
+    onOpenUrl: (url) => {
+      try {
+        const target = new URL(url);
+        if (!['https:', 'http:'].includes(target.protocol)) throw new Error('导航仅支持 HTTP/HTTPS 链接');
+        log('openUrl', url);
+        window.open(target.href, '_blank', 'noopener,noreferrer');
+      } catch (error) { log('error', error.message); }
+    },
     onError: (error) => log('error', error.message),
     onContentHeightChanged: fitHeight,
   });
@@ -125,6 +135,18 @@ try {
   choose(examples.find((example) => example.id === card) ?? examples[0]);
   el('render').onclick = renderJson;
   el('restore').onclick = () => choose(selected);
+  el('chart-action').onchange = () => {
+    try {
+      const messages = messagesFromJson(el('json').value);
+      const components = messages.flatMap((message) => message.updateComponents?.components ?? message.createSurface?.components ?? []);
+      for (const chart of components.filter((component) => component.component === 'Chart')) {
+        if (el('chart-action').checked) chart.action = { event: { name: 'chartSelected', context: { chartType: chart.type } } };
+        else delete chart.action;
+      }
+      el('json').value = JSON.stringify(messages, null, 2);
+      renderJson();
+    } catch (error) { log('error', error.message); }
+  };
   el('width').onchange = () => {
     el('card-host').style.width = `${Number(el('width').value)}px`;
     surface.resize(Number(el('width').value), desiredHeight);

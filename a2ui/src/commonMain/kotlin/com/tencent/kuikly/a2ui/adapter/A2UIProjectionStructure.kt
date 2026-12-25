@@ -480,16 +480,15 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     // Extract props that belong on the wrapper rather than the input.
                     val mutableProps = props.toMutableMap()
                     val errorMessage = mutableProps.remove("__checkError") as? String
-                    val flexValue = mutableProps.remove("flex")
-                    val outerMargin = mutableProps.remove("margin")
+                    val outerProps = mutableProps.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
+                    outerProps.keys.forEach(mutableProps::remove)
 
                     // 1. Wrapper Column in place of the component
                     val wrapperProps = mutableMapOf<String, Any?>(
                         "alignSelf" to "stretch",
                         "flexDirection" to "column"
                     )
-                    if (flexValue != null) wrapperProps["flex"] = flexValue
-                    if (outerMargin != null) wrapperProps["margin"] = outerMargin
+                    wrapperProps.putAll(outerProps)
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
                         surfaceId = surfaceId,
@@ -886,8 +885,8 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     val labelText = resolveLabelString(compMap["label"], id)
                     val mutableProps = props.toMutableMap()
                     // Move the outer margin to the Row; keep the box itself tight.
-                    val outerMargin = mutableProps.remove("margin")
-                    val outerFlex = mutableProps.remove("flex")
+                    val outerProps = mutableProps.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
+                    outerProps.keys.forEach(mutableProps::remove)
 
                     // 1. Row wrapper in place of the checkbox
                     val rowTag = nextTag++
@@ -898,8 +897,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         "alignItems" to "center",
                         "alignSelf" to "stretch"
                     )
-                    if (outerMargin != null) rowProps["margin"] = outerMargin
-                    if (outerFlex != null) rowProps["flex"] = outerFlex
+                    rowProps.putAll(outerProps)
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
                         surfaceId = surfaceId,
@@ -911,9 +909,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     ))
 
                     // 2. The checkbox itself (index 0)
-                    if ("marginRight" !in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                        mutableProps["marginRight"] = theme.shape("check_box_label_gap")
-                    }
+                    mutableProps["marginRight"] = if ("marginRight" in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
+                        props["marginRight"]
+                    } else theme.shape("check_box_label_gap")
                     messages.add(A2UIMessage(
                         type = A2UIMessageType.CREATE_COMPONENT,
                         surfaceId = surfaceId,

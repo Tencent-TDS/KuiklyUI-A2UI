@@ -231,7 +231,7 @@ internal class A2UITableView : DivView(), A2UIExtensionView, IPagerLayoutEventOb
         }
         rowViews.forEachIndexed { index, holder ->
             val row = rows.getOrNull(index) ?: return@forEachIndexed
-            val background = if (options.striped && index % 2 == 1) Color(options.stripeColor) else A2UIRenderValues.themedColor("bg_primary", visualProps)
+            val background = if (options.striped && index % 2 == 1) Color(options.stripeColor) else Color(0L)
             holder.view.attr { height(currentOptions.rowHeight); backgroundColor(background) }
             holder.cells.forEachIndexed { cellIndex, cell -> cell.getViewAttr().text(row[cellIndex]); updateTextStyle(cell) }
         }

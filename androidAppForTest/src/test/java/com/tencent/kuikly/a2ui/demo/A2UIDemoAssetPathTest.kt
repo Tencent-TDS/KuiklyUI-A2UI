@@ -29,6 +29,25 @@ class A2UIDemoAssetPathTest {
     }
 
     @Test
+    fun sampleSelectionPreservesAllCardPagesOrSelectsOne() {
+        val files = listOf("travel-plan.json", "nested", "agenda.json")
+        assertEquals("v1_0/a2ui_pages", A2UIDemoAssetPath.join("v1_0/a2ui_pages", ""))
+        assertEquals(listOf("agenda.json", "travel-plan.json"), A2UIDemoAssetPath.selectJsonFiles(files))
+        assertEquals(listOf("agenda.json"), A2UIDemoAssetPath.selectJsonFiles(files, "agenda.json"))
+        assertEquals(listOf("travel-plan.json"), A2UIDemoAssetPath.selectJsonFiles(files, "travel-plan.json"))
+        assertEquals(emptyList<String>(), A2UIDemoAssetPath.selectJsonFiles(files, "missing.json"))
+    }
+
+    @Test
+    fun sampleSelectionRejectsPathsAndNonJsonFiles() {
+        for (file in listOf("../travel-plan.json", "nested/travel-plan.json", "nested\\travel-plan.json", "travel-plan", "")) {
+            assertThrows(IllegalArgumentException::class.java) {
+                A2UIDemoAssetPath.selectJsonFiles(emptyList(), file)
+            }
+        }
+    }
+
+    @Test
     fun emptyPathsAndTraversalAreRejected() {
         assertThrows(IllegalArgumentException::class.java) { A2UIDemoAssetPath.join("", "/") }
         assertThrows(IllegalArgumentException::class.java) { A2UIDemoAssetPath.join("v1_0", "../text") }
