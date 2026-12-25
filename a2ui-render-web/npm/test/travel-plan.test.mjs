@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
-const fixtureUrl = new URL('../../../androidAppForTest/src/main/assets/v1_0/a2ui_examples/travel-plan.json', import.meta.url);
+const fixtureUrl = new URL('../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/travel-plan.json', import.meta.url);
 const fixture = JSON.parse(readFileSync(fixtureUrl, 'utf8'));
 const surface = fixture.messages[0].createSurface;
 
@@ -75,5 +75,5 @@ test('Web gallery synchronizes the exact Android travel messages', () => {
   assert.ok(travel);
   assert.deepEqual(travel.messages, fixture.messages);
   assert.equal(travel.name, fixture.name);
-  assert.ok(travel.source.endsWith('/travel-plan.json'));
+  assert.equal(travel.source, 'androidAppForTest/src/main/assets/v1_0/a2ui_pages/travel-plan.json');
 });

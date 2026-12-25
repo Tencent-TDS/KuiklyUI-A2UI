@@ -39,7 +39,7 @@ class A2UIAgendaLayoutTest {
     private fun assertAgenda(width: Int?, overrideGrowth: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        val envelope = JSONObject(context.assets.open("v1_0/a2ui_agenda/agenda.json").bufferedReader().use { it.readText() })
+        val envelope = JSONObject(context.assets.open("v1_0/a2ui_pages/agenda.json").bufferedReader().use { it.readText() })
             .getJSONArray("messages").getJSONObject(0)
         val definitions = envelope.getJSONObject("createSurface").getJSONArray("components")
         for (index in 0 until definitions.length()) {
@@ -69,7 +69,8 @@ class A2UIAgendaLayoutTest {
         }
         assertEquals(3, tags.size)
         val intent = Intent(context, A2UIComponentTestActivity::class.java).apply {
-            putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_agenda")
+            putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_pages")
+            putExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE, "agenda.json")
         }
         ActivityScenario.launch<A2UIComponentTestActivity>(intent).use { scenario ->
             lateinit var surface: A2UISurfaceView
@@ -81,7 +82,7 @@ class A2UIAgendaLayoutTest {
                 parent.removeView(old)
                 surface = A2UISurfaceView(activity).apply { layoutParams = params }
                 parent.addView(surface, position)
-                surface.init(A2UIDemoAssetVersion.config("v1_0/a2ui_agenda"))
+                surface.init(A2UIDemoAssetVersion.config("v1_0/a2ui_pages"))
                 surface.writeStream(envelope.toString())
                 surface.finishStream()
             }

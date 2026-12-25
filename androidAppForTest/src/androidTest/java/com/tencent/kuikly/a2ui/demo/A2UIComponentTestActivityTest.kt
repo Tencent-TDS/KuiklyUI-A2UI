@@ -46,14 +46,18 @@ class A2UIComponentTestActivityTest {
     }
 
     @Test
-    fun dailyAgendaRendersNativeContent() {
-        assertDirectoryRenders("v1_0/a2ui_agenda")
+    fun cardPagesRenderNativeContent() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        assertEquals(listOf("agenda.json", "travel-plan.json"), assets.list("v1_0/a2ui_pages").orEmpty().sorted())
+        assertTrue(assets.list("v1_0/a2ui_examples").orEmpty().none { it == "travel-plan.json" })
+        assertTrue(assets.list("v1_0/a2ui_agenda").orEmpty().isEmpty())
+        assertDirectoryRenders("v1_0/a2ui_pages")
     }
 
     @Test
     fun dailyAgendaInlineMessageResolvesHeaderAndAllTemplateRows() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
-        val document = JSONObject(assets.open("v1_0/a2ui_agenda/agenda.json").bufferedReader().use { it.readText() })
+        val document = JSONObject(assets.open("v1_0/a2ui_pages/agenda.json").bufferedReader().use { it.readText() })
         val envelopes = document.getJSONArray("messages")
         assertEquals(1, envelopes.length())
         val envelope = envelopes.getJSONObject(0)

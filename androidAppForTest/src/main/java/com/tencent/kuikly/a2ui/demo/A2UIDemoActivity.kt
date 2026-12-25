@@ -143,30 +143,16 @@ class A2UIDemoActivity : AppCompatActivity() {
         contentLayout.addView(createSectionHeader("A2UI 1.0 测试"))
 
         contentLayout.addView(createDemoEntry(
-            title = "今日日程",
-            description = "内联 UI 与数据模型，展示 3 项日程及模板相对路径绑定",
-            iconText = "Agenda",
+            title = "卡片用例",
+            description = "a2ui_pages：今日日程、重庆三日游等完整卡片页面",
+            iconText = "Cards",
             color = "#00B894"
         ) {
             startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
-                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_agenda")
+                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_pages")
                 putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
-                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "今日日程")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "卡片用例")
                 putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "展示")
-            })
-        })
-        contentLayout.addView(createDemoEntry(
-            title = "重庆三日游",
-            description = "旅行封面、三日行程标签、横向景点卡片与高德地图导航",
-            iconText = "Travel",
-            color = "#0984E3"
-        ) {
-            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
-                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_examples")
-                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
-                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "重庆三日游")
-                putExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE, "travel-plan.json")
-                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "卡片展示")
             })
         })
         contentLayout.addView(createDemoEntry(

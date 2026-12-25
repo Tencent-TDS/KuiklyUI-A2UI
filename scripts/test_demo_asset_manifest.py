@@ -30,6 +30,17 @@ class DemoAssetManifestTest(unittest.TestCase):
         self.assertEqual(["1_text.json"], manifest["files"]["v1_0/a2ui_components/text"])
         self.assertEqual(["1_inline.json"], manifest["files"]["v1_0/a2ui_v10_tests"])
 
+    def test_card_pages_are_separate_from_examples(self):
+        self.write_asset("v1_0/a2ui_pages/agenda.json", ["1.0"])
+        self.write_asset("v1_0/a2ui_pages/travel-plan.json", ["1.0"])
+        self.write_asset("v1_0/a2ui_examples/coffee-order.json", ["1.0"])
+        manifest = build_manifest(self.source)
+        self.assertEqual(["a2ui_examples", "a2ui_pages"], manifest["directories"]["v1_0"])
+        self.assertEqual(["agenda.json", "travel-plan.json"], manifest["files"]["v1_0/a2ui_pages"])
+        self.assertEqual(["coffee-order.json"], manifest["files"]["v1_0/a2ui_examples"])
+        self.assertNotIn("v1_0/a2ui_agenda", manifest["directories"])
+        self.assertNotIn("v1_0/a2ui_agenda", manifest["files"])
+
     def test_theme_tokens_are_not_protocol_examples(self):
         self.write_asset("v1_0/a2ui_components/1_text.json", ["1.0"])
         theme = self.source / "v1_0/theme_config/tokens1.json"
