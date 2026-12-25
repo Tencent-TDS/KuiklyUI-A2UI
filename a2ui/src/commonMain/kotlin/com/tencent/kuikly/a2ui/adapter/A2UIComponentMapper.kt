@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.components.A2UIBorderStyles
 import com.tencent.kuikly.a2ui.dsl.supportsA2UIWebHostProperties
 import com.tencent.kuikly.a2ui.theme.A2UITheme
 import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
@@ -222,8 +223,7 @@ object A2UIComponentMapper {
     private val GENERIC_PROP_MAP = mapOf(
         "backgroundColor" to "backgroundColor",
         "borderRadius" to "borderRadius",
-        "borderColor" to "borderColor",
-        "borderWidth" to "borderWidth",
+        "border" to "border",
         "opacity" to "opacity",
         "overflow" to "overflow"
     )
@@ -231,9 +231,8 @@ object A2UIComponentMapper {
     // region ---- Kuikly `styles` extension ----
 
     /**
-     * Whitelist of common style keys accepted inside `styles` on every A2UI component.
-     * Matches Kuikly common view properties, excluding fields owned by the
-     * A2UI protocol layer and native event routing.
+     * Component-specific common, text and container style keys from the Kuikly catalog.
+     * Excludes fields owned by the A2UI protocol layer and native event routing.
      */
     private fun acceptsStyle(componentName: String, key: String): Boolean =
         com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.acceptsStyle(componentName, key)
@@ -249,7 +248,7 @@ object A2UIComponentMapper {
      *   [A2UIValue] via [resolveTextValue] so the caller's `resolveValue` /
      *   `resolveValueWithScope` can dereference it against the live data model
      *   (making styles fully data-bindable);
-     * - structural Map values for `backgroundLinearGradient`, `boxShadow` and
+     * - structural Map values for `border`, `backgroundLinearGradient`, `boxShadow` and
      *   `transform` are converted here into the space/pipe-separated strings
      *   that Kuikly's KR layer expects (see [gradientMapToCssString],
      *   [boxShadowMapToCssString], [transformMapToCssString]); malformed maps
@@ -278,6 +277,9 @@ object A2UIComponentMapper {
                     val hasCall = readBindingCall(rawValue) != null
                     when {
                         hasPath || hasCall -> resolveTextValue(rawValue)
+                        key == "border" -> A2UIBorderStyles.parse(rawValue, requireColorToken = false)?.let { border ->
+                            border.toShorthand(normalizeColorToArgbDecimal(border.color))
+                        }
                         // Structured backgroundLinearGradient →  CSS linear-gradient string
                         // expected by KRCSSBackgroundDrawable.parseBackgroundImage().
                         // Kuikly gradient extension input shape:

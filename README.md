@@ -69,12 +69,15 @@ The `styles` examples below are **fixed host-controlled cards**, not AI-generate
 payloads. Fixed-card colors use client-resolved snake_case tokens; AI-generated
 messages must omit `styles` entirely. See the [theme guide](theme/a2ui-theme.md).
 
-`styles` is split into two schemas:
+`styles` is split into three schemas:
 
 | Schema fragment | Applies to | Contents |
 |-------------|---------|------|
-| `KuiklyCommonStyles` | 17 components (all except `Text`) | size / Flex / margin / padding / background / border / opacity / shadow / transform / absolute positioning |
-| `KuiklyTextStyles` | `Text` only | On top of `KuiklyCommonStyles`, adds 13 text-specific fields such as font, text decoration, textShadow, … |
+| `KuiklyCommonStyles` | `Image`, `Icon`, `Video`, `AudioPlayer`, `Divider`, `Button`, `TextField`, `CheckBox`, `ChoicePicker`, `Slider`, `DateTimeInput`, `Chart`, `Table` | 26 common fields: size / margin / background / border / opacity / shadow / transform / positioning |
+| `KuiklyTextStyles` | `Text` only | All 26 common fields plus 13 text-specific fields (39 total) |
+| `KuiklyContainerStyles` | `Row`, `Column`, `Card`, `List`, `Tabs`, `Modal` only | All 26 common fields plus 5 padding fields (31 total) |
+
+Text and container schemas include the common definition via `allOf` + `$ref`; `styles` remains a flat object. The common definition stays open for reuse. Direct common-style component references and both composed schemas close the final object with `unevaluatedProperties: false`, rejecting unknown, removed, or component-inapplicable fields.
 
 > **Note**: fields whose semantics overlap with A2UI protocol-level fields (`id` / `action` / `@accessibility`) are deliberately excluded from `styles` to avoid ambiguity.
 
@@ -85,15 +88,25 @@ The list below is grouped by function. **Full definitions** (including `oneOf` s
 | Group | Typical fields | Purpose |
 |------|---------|------|
 | **Size** | `width` / `height` / `minWidth` / `minHeight` / `maxWidth` / `maxHeight` | Explicit size constraints (dp/pt) |
-| **Flex** | `flex` / `flexGrow` / `flexShrink` / `flexBasis` / `alignSelf` | Participation in parent Flex allocation (`alignSelf: auto\|flex-start\|flex-end\|center\|stretch\|baseline`) |
 | **Margin** | `margin` / `marginTop` / `marginBottom` / `marginLeft` / `marginRight` | Outer margins |
-| **Padding** | `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight` | Inner padding |
 | **Background & gradient** | `backgroundColor` / `backgroundLinearGradient` | Color token or a structured linear gradient (`direction` + token-valued `colorStops[]`) |
-| **Border** | `borderWidth` / `borderColor` / `borderStyle` / `borderRadius` | Border width / color / style (`solid\|dotted\|dashed`) + corner radius |
+| **Border** | `border` / `borderRadius` | `border` is a strict `width style color_token` string or an object requiring `width`, `style`, `color` (`solid\|dotted\|dashed`); corner radius stays independent |
 | **Opacity & visibility** | `opacity` / `visibility` / `overflow` / `zIndex` | Common in overlay / clipping scenarios |
 | **Shadow** | `boxShadow` | Structured: `offsetX` / `offsetY` / `radius` / `color` / `fill` (`fill:true` = inner shadow) |
 | **Transform** | `transform` | Structured: `rotate` / `scale` / `translate` / `anchor` / `skew` / `rotateXY`; `translate` is a ratio relative to the element's own frame |
 | **Absolute positioning** | `positionType` / `top` / `left` / `bottom` / `right` | With `positionType: absolute`, offsets are relative to the nearest positioned ancestor |
+
+### `KuiklyContainerStyles` — Container-only fields
+
+Only `Row`, `Column`, `Card`, `List`, `Tabs`, and `Modal` accept `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight`. `Text`, `Button`, `TextField`, `Table`, and the other common-style components do not. Host-internal Kuikly layout attributes and Button theme padding remain implementation details, not public `styles` fields.
+
+### Removed-field migration
+
+- Remove `flex`, `flexGrow`, `flexShrink`, `flexBasis`, and `alignSelf` from all `styles`. The protocol-level `weight` remains a top-level property, meaningful only for direct children of `Row` / `Column`; it is not a mechanical replacement for every removed field.
+- Move padding only to one of the six container components, without changing child identity or protocol actions.
+- Replace `borderWidth` / `borderStyle` / `borderColor` with `border`, for example `"1 solid button_gray_border"` or `{ "width": 1, "style": "solid", "color": "button_gray_border" }`. Supply all three values explicitly; do not invent missing historical values. Width must be non-negative, string parts use single spaces, and objects reject extra fields.
+
+See the [styles specification](docs/A2UI_CATALOG_STYLES_SPEC.md) for the complete migration contract. Catalog validation rejects invalid fields. Compose's default standard registry entries (including opt-in Audio/Table/Chart) reject unsupported keys before expression evaluation; custom catalogs and explicit overrides retain host-defined contracts and validation. DSL/native filters invalid standard styles before value evaluation and binding subscriptions. Ignoring an invalid field at runtime does not make it valid catalog input. Public `styles.width` / `height` must be numbers; `"100%"` is only an internal modifier capability, not a wire value.
 
 ### `KuiklyTextStyles` — Text-only fields
 
@@ -483,7 +496,7 @@ Handles A2UI 1.0 + Kuikly `styles`-extended protocol:
 
 - **Data binding**: resolves `{"@path": "/xxx"}` and string-valued `@call` expressions, then re-evaluates on `updateDataModel`
 - **Component mapping**: maps 1.0 standard components (Text/Image/Button …) to Kuikly components
-- **`styles` application**: converts `KuiklyCommonStyles` / `KuiklyTextStyles` into native Kuikly attributes
+- **`styles` application**: filters `KuiklyCommonStyles` / `KuiklyTextStyles` / `KuiklyContainerStyles` by component before value evaluation or binding subscriptions, then converts supported fields into native Kuikly attributes; unsupported fields are ignored
 - **Action registration**: collects component `action` properties and builds a tag → action map
 
 ---

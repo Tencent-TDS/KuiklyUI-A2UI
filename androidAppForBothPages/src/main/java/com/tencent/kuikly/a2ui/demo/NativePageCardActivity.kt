@@ -153,13 +153,13 @@ class NativePageCardActivity : AppCompatActivity() {
                   {
                     "id": "temp",
                     "component": "Text",
+                    "weight": 1,
                     "text": "27°",
                     "styles": {
                       "color": "button_primary_title",
                       "fontSize": 84,
                       "fontWeight": "light",
                       "letterSpacing": -2,
-                      "flexGrow": 1,
                       "marginTop": 0,
                       "marginBottom": 0,
                       "transform": {
@@ -184,6 +184,7 @@ class NativePageCardActivity : AppCompatActivity() {
                   {
                     "id": "cond",
                     "component": "Text",
+                    "weight": 1,
                     "text": "多云转晴",
                     "variant": "body",
                     "styles": {
@@ -192,7 +193,6 @@ class NativePageCardActivity : AppCompatActivity() {
                       "fontWeight": "medium",
                       "opacity": 0.9,
                       "textAlign": "right",
-                      "flexGrow": 1,
                       "marginTop": 0,
                       "marginBottom": 0,
                       "textShadow": {

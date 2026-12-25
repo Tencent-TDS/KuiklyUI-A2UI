@@ -27,6 +27,7 @@ class A2UISemanticRuntime(
     private val dispatch: (() -> Unit) -> Unit = { it() },
     private val writableProperties: (catalogId: String, component: String) -> Map<String, String> = { _, _ -> emptyMap() },
 ) {
+    var validatePropertyKeys: ((String, String, Map<String, Any?>) -> Unit)? = null
     var validateProperties: ((String, String, Map<String, Any?>, A2UIThemeResolver) -> List<String>)? = null
     private val session = A2UIRuntimeSession(catalogs, clock, dispatch)
     private val owner get() = session.instances.owner
@@ -222,6 +223,7 @@ class A2UISemanticRuntime(
         val diagnostics = mutableListOf<String>()
         val context = context(instance)
         val props = definition.filterKeys { it !in setOf("id", "component", "children", "action", "@catalogId", "@checks", "@accessibility") }
+        validatePropertyKeys?.invoke(instance.catalogId, instance.component, props)
         @Suppress("UNCHECKED_CAST")
         val resolved = properties.resolve(props, context, model::read, scope, diagnostics) as Map<String, Any?>
         validateProperties?.invoke(instance.catalogId, instance.component, resolved, theme)?.let(diagnostics::addAll)

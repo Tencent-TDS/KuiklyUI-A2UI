@@ -53,12 +53,15 @@ class A2UIComposeDemoFixturesTest {
             assertEquals(setOf("M", "L", "C", "A", "Z"), Regex("[MLCAZ]").findAll(svg["svgPath"] as String).map { it.value }.toSet())
             assertEquals(24, styles("svgIcon")["width"])
             assertEquals(24, styles("svgIcon")["height"])
-            assertEquals(listOf("flexFirst", "flexSecond"), snapshot.nodes.getValue("flexRow").children)
+            assertEquals(listOf("flexFirstContainer", "flexSecondContainer"), snapshot.nodes.getValue("flexRow").children)
             assertEquals(280, styles("flexRow")["width"])
-            assertEquals(180, styles("flexFirst")["flexBasis"])
-            assertEquals(180, styles("flexSecond")["flexBasis"])
-            assertEquals(1, styles("flexFirst")["flexShrink"])
-            assertEquals(2, styles("flexSecond")["flexShrink"])
+            for ((id, weight) in mapOf("flexFirstContainer" to 1, "flexSecondContainer" to 2)) {
+                assertEquals(weight, properties(id)["weight"])
+                assertEquals(72, styles(id)["minWidth"])
+                assertEquals(8, styles(id)["padding"])
+                assertEquals(listOf(id.removeSuffix("Container")), snapshot.nodes.getValue(id).children)
+            }
+            assertEquals(com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID, snapshot.nodes.getValue("root").catalogId)
             assertEquals("relative", styles("relativeBody")["positionType"])
             assertEquals(6, styles("relativeBody")["left"])
             assertEquals(18, styles("relativeBody")["top"])
@@ -66,22 +69,28 @@ class A2UIComposeDemoFixturesTest {
             assertEquals(0, styles("absoluteBadge")["top"])
             assertEquals(0, styles("absoluteBadge")["right"])
             assertEquals(2, styles("absoluteBadge")["zIndex"])
-            for (id in listOf("baselineLarge", "baselineSmall")) assertEquals("baseline", styles(id)["alignSelf"])
+            assertEquals("end", properties("baselineRow")["align"])
+            for (id in listOf("baselineLarge", "baselineSmall")) assertTrue("alignSelf" !in styles(id))
             assertEquals("stretch", properties("stretchRow")["align"])
             assertEquals(64, styles("stretchRow")["height"])
-            for (id in listOf("stretchFirst", "stretchSecond")) assertTrue("height" !in styles(id))
+            for (id in listOf("stretchFirstContainer", "stretchSecondContainer")) {
+                assertTrue("height" !in styles(id))
+                assertEquals(8, styles(id)["padding"])
+                assertEquals(1, properties(id)["weight"])
+            }
             assertEquals("-6|0.95 0.95|0.1 0|0.5 0.5", styles("transformString")["transform"])
             assertEquals(mapOf("rotate" to 6, "scale" to 0.95, "translate" to mapOf("x" to -0.1, "y" to 0), "anchor" to listOf(0.5, 0.5)),
                 styles("transformObject")["transform"])
-            for ((id, border) in mapOf("dottedBorder" to "dotted", "dashedBorder" to "dashed")) {
-                assertEquals(border, styles(id)["borderStyle"])
-                assertEquals(2, styles(id)["borderWidth"])
+            assertEquals(mapOf("width" to 2, "style" to "dotted", "color" to "brand_primary"), styles("dottedBorderContainer")["border"])
+            assertEquals("2 dashed brand_primary", styles("dashedBorderContainer")["border"])
+            for (id in listOf("dottedBorderContainer", "dashedBorderContainer")) {
                 assertEquals(12, styles(id)["borderRadius"])
-                assertEquals("brand_primary", styles(id)["borderColor"])
+                assertEquals(10, styles(id)["padding"])
+                assertEquals(listOf(id.removeSuffix("Container")), snapshot.nodes.getValue(id).children)
             }
             assertEquals(24, styles("paragraph")["firstLineHeadIndent"])
             assertEquals(6, styles("paragraph")["lineSpacing"])
-            assertEquals(mapOf("offsetX" to 1, "offsetY" to 1, "radius" to 2, "color" to "#CCD6E0"), styles("paragraph")["textShadow"])
+            assertEquals(mapOf("offsetX" to 1, "offsetY" to 1, "radius" to 2, "color" to "text_tertiary"), styles("paragraph")["textShadow"])
             val markdown = properties("markdown")["text"] as String
             assertTrue(markdown.contains("![山间湖景](https://upload.wikimedia.org/"))
             assertTrue(markdown.contains("| :--- | ---: |"))
@@ -92,6 +101,15 @@ class A2UIComposeDemoFixturesTest {
             snapshot.nodes.forEach { (id, node) ->
                 val styles = (node.properties["styles"] as? Map<*, *>).orEmpty()
                 assertTrue("boxShadow" !in styles, id)
+                assertTrue(styles.keys.none { it in setOf("flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf",
+                    "borderWidth", "borderColor", "borderStyle") }, id)
+                val padding = setOf("padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight")
+                if (node.component !in setOf("Row", "Column", "Card", "List", "Tabs", "Modal")) {
+                    assertTrue(styles.keys.none { it in padding }, id)
+                }
+                val textStyles = setOf("fontSize", "color", "fontWeight", "fontStyle", "fontFamily", "textAlign", "textDecoration",
+                    "lineHeight", "lineSpacing", "letterSpacing", "numberOfLines", "firstLineHeadIndent", "textShadow")
+                if (node.component != "Text") assertTrue(styles.keys.none { it in textStyles }, id)
                 assertTrue("native" !in node.properties, id)
             }
             assertTrue(errors.isEmpty(), errors.toString())

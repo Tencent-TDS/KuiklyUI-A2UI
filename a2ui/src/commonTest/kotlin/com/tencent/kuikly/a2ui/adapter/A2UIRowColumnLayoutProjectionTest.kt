@@ -53,21 +53,25 @@ class A2UIRowColumnLayoutProjectionTest {
         for (template in listOf(false, true)) {
             val props = cell(render(template, mapOf("width" to 58, "flexShrink" to 0)), "09:30").props.orEmpty()
             assertEquals(58, props["width"])
-            assertEquals(0, props["flexShrink"])
+            assertFalse("flexShrink" in props)
             assertFalse("flex" in props)
         }
     }
 
     @Test
-    fun styleGrowthOverridesWeightIncludingZero() {
+    fun illegalGrowthStylesCannotOverrideTopLevelWeight() {
         for (template in listOf(false, true)) {
-            for ((styles, expected) in listOf(
-                mapOf("flex" to 0) to 0,
-                mapOf("flexGrow" to 0) to 0,
-                mapOf("flex" to 2, "flexGrow" to 4) to 4,
-                mapOf("flexGrow" to 4, "flex" to 2) to 4,
+            for (styles in listOf(
+                mapOf("flex" to 0),
+                mapOf("flexGrow" to 0),
+                mapOf("flex" to 2, "flexGrow" to 4),
+                mapOf("flexGrow" to 4, "flex" to 2, "flexShrink" to 0, "flexBasis" to 58),
             )) {
-                assertEquals(expected, cell(render(template, styles, 3), "09:30").props?.get("flex"))
+                for (weight in listOf(null, 0, 3)) {
+                    val props = cell(render(template, styles, weight), "09:30").props.orEmpty()
+                    if (weight == null) assertFalse("flex" in props) else assertEquals(weight, props["flex"])
+                    for (key in listOf("flexGrow", "flexShrink", "flexBasis")) assertFalse(key in props)
+                }
             }
         }
     }
@@ -91,19 +95,20 @@ class A2UIRowColumnLayoutProjectionTest {
     }
 
     @Test
-    fun explicitCrossAxisAlignmentSurvivesParentCorrection() {
+    fun illegalCrossAxisAlignmentCannotOverrideParentCorrection() {
         for (template in listOf(false, true)) {
+            val baseline = cell(render(template, mapOf("height" to 32)), "09:30").props.orEmpty()
             val props = cell(render(template, mapOf("height" to 32, "alignSelf" to "stretch")), "09:30").props.orEmpty()
-            assertEquals("stretch", props["alignSelf"])
+            assertEquals(baseline["alignSelf"], props["alignSelf"])
             assertEquals(32, props["height"])
         }
     }
 
     @Test
-    fun explicitTextConstraintsRemoveInheritedPostLayoutHint() {
+    fun explicitTextConstraintsRemoveInheritedPostLayoutHintWithoutChangingInternalGrowth() {
         val props = mutableMapOf<String, Any?>("__textAlignPostLayout" to "center", "flex" to 2)
-        A2UIStyleNormalization.apply(props, mapOf("width" to 58, "flexGrow" to 0))
+        A2UIStyleNormalization.apply(props, mapOf("width" to 58))
         assertFalse("__textAlignPostLayout" in props)
-        assertEquals(0, props["flex"])
+        assertEquals(2, props["flex"])
     }
 }

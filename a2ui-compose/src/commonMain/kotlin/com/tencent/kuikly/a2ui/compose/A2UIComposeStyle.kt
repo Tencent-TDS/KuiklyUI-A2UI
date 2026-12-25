@@ -1,5 +1,6 @@
 package com.tencent.kuikly.a2ui.compose
 
+import com.tencent.kuikly.a2ui.components.A2UIBorderStyles
 import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.runtime.A2UISemanticNode
 import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
@@ -120,13 +121,15 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         }
         modifier = modifier.background(brush, shape)
     }
-    val border = number(styles["borderWidth"]) ?: if (node.component == "Card") theme.shape("card_border_width") else 0f
-    if (border > 0) {
-        val borderColor = color(styles["borderColor"] as? String ?: "card_border", theme)
-        modifier = when (styles["borderStyle"] ?: "solid") {
-            "solid" -> modifier.border(border.dp, borderColor, shape)
-            "dotted" -> modifier.patternBorder(border, borderColor, radius, true, reportDiagnostic)
-            "dashed" -> modifier.patternBorder(border, borderColor, radius, false, reportDiagnostic)
+    val border = A2UIBorderStyles.parse(styles["border"]) ?: if (node.component == "Card")
+        A2UIBorderStyles.parse(mapOf("width" to theme.shape("card_border_width"), "style" to "solid", "color" to "card_border")) else null
+    if (border != null && border.width > 0.0) {
+        val borderWidth = border.width.toFloat()
+        val borderColor = color(border.color, theme)
+        modifier = when (border.style) {
+            "solid" -> modifier.border(borderWidth.dp, borderColor, shape)
+            "dotted" -> modifier.patternBorder(borderWidth, borderColor, radius, true, reportDiagnostic)
+            "dashed" -> modifier.patternBorder(borderWidth, borderColor, radius, false, reportDiagnostic)
             else -> modifier
         }
     }
@@ -262,19 +265,17 @@ internal object A2UIComposeTransforms {
             if (styles["boxShadow"] != null) {
                 add("Compose boxShadow is not implemented: the backend has no working blur effect matching offset, radius and outer/inner fill")
             }
-            val borderStyle = styles["borderStyle"]
-            if (borderStyle != null && borderStyle !in setOf("solid", "dotted", "dashed")) {
-                add("Compose borderStyle '$borderStyle' is not implemented; supported values are solid, dotted and dashed")
+            styles["border"]?.let { raw ->
+                val border = requireNotNull(A2UIBorderStyles.parse(raw)) { "Invalid Compose border" }
+                if (border.style == "dotted" || border.style == "dashed")
+                    validatePatternBorder(styles, border.width.toFloat(), border.style == "dotted")
             }
-            if (borderStyle == "dotted" || borderStyle == "dashed") validatePatternBorder(styles, borderStyle == "dotted")
         }
     }
 
-    private fun validatePatternBorder(styles: Map<String, Any?>, dotted: Boolean) {
-        val rawWidth = styles["borderWidth"] ?: return
-        val borderWidth = finiteNumber(rawWidth, "borderWidth")
-        require(borderWidth == 0f || borderWidth >= 0.01f) {
-            "Compose patterned borderWidth must be zero or at least 0.01 dp for safe geometry"
+    private fun validatePatternBorder(styles: Map<String, Any?>, borderWidth: Float, dotted: Boolean) {
+        require(borderWidth.isFinite() && (borderWidth == 0f || borderWidth >= 0.01f)) {
+            "Compose patterned border width must be zero or at least 0.01 dp for safe geometry"
         }
         if (borderWidth == 0f) return
         val width = axisSize(styles, "Width").fixed ?: return

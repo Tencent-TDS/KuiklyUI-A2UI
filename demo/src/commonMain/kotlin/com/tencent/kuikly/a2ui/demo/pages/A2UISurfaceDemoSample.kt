@@ -581,9 +581,7 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
               "event_2",
               "event_3"
             ],
-            "styles": {
-              "flexGrow": 1
-            }
+            "weight": 1
           },
           {
             "id": "event_1",
@@ -788,9 +786,17 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "discard_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["discard_btn_text"],
+            "styles": {"paddingLeft": 14, "paddingRight": 14, "paddingTop": 4, "paddingBottom": 4}
+          },
+          {
             "id": "discard_btn",
             "component": "Button",
-            "child": "discard_btn_text",
+            "child": "discard_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -803,10 +809,6 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 8,
-              "paddingLeft": 14,
-              "paddingRight": 14,
-              "paddingTop": 4,
-              "paddingBottom": 4,
               "marginTop": 0,
               "marginBottom": 0,
               "marginRight": 8
@@ -825,9 +827,17 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "add_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["add_btn_text"],
+            "styles": {"paddingLeft": 14, "paddingRight": 14, "paddingTop": 4, "paddingBottom": 4}
+          },
+          {
             "id": "add_btn",
             "component": "Button",
-            "child": "add_btn_text",
+            "child": "add_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -840,10 +850,6 @@ private const val CARD1_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 8,
-              "paddingLeft": 14,
-              "paddingRight": 14,
-              "paddingTop": 4,
-              "paddingBottom": 4,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -1409,18 +1415,16 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
             "component": "Row",
             "align": "center",
             "children": [
-              "tag_new",
-              "tag_hot"
+              "tag_new_container",
+              "tag_hot_container"
             ]
           },
           {
-            "id": "tag_new",
-            "component": "Text",
-            "text": "新品",
+            "id": "tag_new_container",
+            "component": "Row",
+            "align": "center",
+            "children": ["tag_new"],
             "styles": {
-              "color": "function_green",
-              "fontSize": 11,
-              "fontWeight": "bold",
               "backgroundColor": "bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
@@ -1433,13 +1437,21 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
-            "id": "tag_hot",
+            "id": "tag_new",
             "component": "Text",
-            "text": "畅销",
+            "text": "新品",
             "styles": {
-              "color": "function_orange",
+              "color": "function_green",
               "fontSize": 11,
-              "fontWeight": "bold",
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "id": "tag_hot_container",
+            "component": "Row",
+            "align": "center",
+            "children": ["tag_hot"],
+            "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
@@ -1448,6 +1460,16 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
               "paddingBottom": 2,
               "marginTop": 0,
               "marginBottom": 0
+            }
+          },
+          {
+            "id": "tag_hot",
+            "component": "Text",
+            "text": "畅销",
+            "styles": {
+              "color": "function_orange",
+              "fontSize": 11,
+              "fontWeight": "bold"
             }
           },
           {
@@ -1562,9 +1584,17 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "cart_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["cart_btn_text"],
+            "styles": {"paddingLeft": 14, "paddingRight": 14, "paddingTop": 8, "paddingBottom": 8}
+          },
+          {
             "id": "cart_btn",
             "component": "Button",
-            "child": "cart_btn_text",
+            "child": "cart_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -1577,10 +1607,6 @@ private const val CARD3_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 10,
-              "paddingLeft": 14,
-              "paddingRight": 14,
-              "paddingTop": 8,
-              "paddingBottom": 8,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -1675,9 +1701,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
               "progress_row",
               "controls_row"
             ],
-            "styles": {
-              "flexGrow": 1
-            }
+            "weight": 1
           },
           {
             "id": "title",
@@ -1732,6 +1756,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
           {
             "id": "progress_bar",
             "component": "Row",
+            "weight": 1,
             "align": "center",
             "children": [
               "progress_fill",
@@ -1740,8 +1765,7 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "height": 3,
               "backgroundColor": "bg_primary",
-              "borderRadius": 2,
-              "flexGrow": 1
+              "borderRadius": 2
             }
           },
           {
@@ -1805,9 +1829,17 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "btn_prev_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["btn_prev_text"],
+            "styles": {"paddingLeft": 4, "paddingRight": 4, "paddingTop": 2, "paddingBottom": 2}
+          },
+          {
             "id": "btn_prev",
             "component": "Button",
-            "child": "btn_prev_text",
+            "child": "btn_prev_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -1819,10 +1851,6 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             },
             "styles": {
               "backgroundColor": "bg_primary",
-              "paddingLeft": 4,
-              "paddingRight": 4,
-              "paddingTop": 2,
-              "paddingBottom": 2,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -1840,9 +1868,17 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "btn_play_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["btn_play_text"],
+            "styles": {"paddingLeft": 14, "paddingRight": 14, "paddingTop": 6, "paddingBottom": 6}
+          },
+          {
             "id": "btn_play",
             "component": "Button",
-            "child": "btn_play_text",
+            "child": "btn_play_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -1855,10 +1891,6 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 100,
-              "paddingLeft": 14,
-              "paddingRight": 14,
-              "paddingTop": 6,
-              "paddingBottom": 6,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -1875,9 +1907,17 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "btn_next_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["btn_next_text"],
+            "styles": {"paddingLeft": 4, "paddingRight": 4, "paddingTop": 2, "paddingBottom": 2}
+          },
+          {
             "id": "btn_next",
             "component": "Button",
-            "child": "btn_next_text",
+            "child": "btn_next_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -1889,10 +1929,6 @@ private const val CARD4_UPDATE_COMPONENTS_JSON = """
             },
             "styles": {
               "backgroundColor": "bg_primary",
-              "paddingLeft": 4,
-              "paddingRight": 4,
-              "paddingTop": 2,
-              "paddingBottom": 2,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -1977,9 +2013,7 @@ private const val CARD5_UPDATE_COMPONENTS_JSON = """
               "task_title",
               "task_meta"
             ],
-            "styles": {
-              "flexGrow": 1
-            }
+            "weight": 1
           },
           {
             "id": "task_title",
@@ -2306,9 +2340,17 @@ private const val CARD6_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "follow_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["follow_btn_text"],
+            "styles": {"paddingLeft": 22, "paddingRight": 22, "paddingTop": 7, "paddingBottom": 7}
+          },
+          {
             "id": "follow_btn",
             "component": "Button",
-            "child": "follow_btn_text",
+            "child": "follow_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -2321,10 +2363,6 @@ private const val CARD6_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 100,
-              "paddingLeft": 22,
-              "paddingRight": 22,
-              "paddingTop": 7,
-              "paddingBottom": 7,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -2566,9 +2604,17 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "view_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["view_btn_text"],
+            "styles": {"paddingLeft": 22, "paddingRight": 22, "paddingTop": 8, "paddingBottom": 8}
+          },
+          {
             "id": "view_btn",
             "component": "Button",
-            "child": "view_btn_text",
+            "child": "view_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -2581,10 +2627,6 @@ private const val CARD7_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 10,
-              "paddingLeft": 22,
-              "paddingRight": 22,
-              "paddingTop": 8,
-              "paddingBottom": 8,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -3106,9 +3148,17 @@ private const val CARD9_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "pay_btn_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["pay_btn_text"],
+            "styles": {"paddingLeft": 14, "paddingRight": 14, "paddingTop": 8, "paddingBottom": 8}
+          },
+          {
             "id": "pay_btn",
             "component": "Button",
-            "child": "pay_btn_text",
+            "child": "pay_btn_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -3121,10 +3171,6 @@ private const val CARD9_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 10,
-              "paddingLeft": 14,
-              "paddingRight": 14,
-              "paddingTop": 8,
-              "paddingBottom": 8,
               "marginTop": 0,
               "marginBottom": 0
             }
@@ -3575,9 +3621,18 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "btn_in_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["btn_in_text"],
+            "styles": {"paddingLeft": 22, "paddingRight": 22, "paddingTop": 7, "paddingBottom": 7}
+          },
+          {
             "id": "btn_in",
             "component": "Button",
-            "child": "btn_in_text",
+            "weight": 1,
+            "child": "btn_in_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -3590,14 +3645,9 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 10,
-              "paddingLeft": 22,
-              "paddingRight": 22,
-              "paddingTop": 7,
-              "paddingBottom": 7,
               "marginTop": 0,
               "marginBottom": 0,
-              "marginRight": 8,
-              "flexGrow": 1
+              "marginRight": 8
             }
           },
           {
@@ -3613,9 +3663,18 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
+            "id": "btn_out_content",
+            "component": "Row",
+            "align": "center",
+            "justify": "center",
+            "children": ["btn_out_text"],
+            "styles": {"paddingLeft": 22, "paddingRight": 22, "paddingTop": 7, "paddingBottom": 7}
+          },
+          {
             "id": "btn_out",
             "component": "Button",
-            "child": "btn_out_text",
+            "weight": 1,
+            "child": "btn_out_content",
             "action": {
               "event": {
                 "name": "toast",
@@ -3628,13 +3687,8 @@ private const val CARD11_UPDATE_COMPONENTS_JSON = """
             "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 10,
-              "paddingLeft": 22,
-              "paddingRight": 22,
-              "paddingTop": 7,
-              "paddingBottom": 7,
               "marginTop": 0,
-              "marginBottom": 0,
-              "flexGrow": 1
+              "marginBottom": 0
             }
           }
         ]
@@ -5349,9 +5403,7 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
               "desc_text",
               "tag_row"
             ],
-            "styles": {
-              "flexGrow": 1
-            }
+            "weight": 1
           },
           {
             "id": "movie_title",
@@ -5442,8 +5494,8 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
             "component": "Row",
             "align": "center",
             "children": [
-              "tag_imax",
-              "tag_hot"
+              "tag_imax_container",
+              "tag_hot_container"
             ],
             "styles": {
               "marginTop": 8,
@@ -5451,13 +5503,11 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
-            "id": "tag_imax",
-            "component": "Text",
-            "text": "IMAX",
+            "id": "tag_imax_container",
+            "component": "Row",
+            "align": "center",
+            "children": ["tag_imax"],
             "styles": {
-              "color": "text_primary",
-              "fontSize": 10,
-              "fontWeight": "bold",
               "backgroundColor": "bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
@@ -5470,13 +5520,21 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
             }
           },
           {
-            "id": "tag_hot",
+            "id": "tag_imax",
             "component": "Text",
-            "text": "🔥 热映",
+            "text": "IMAX",
             "styles": {
-              "color": "function_red",
+              "color": "text_primary",
               "fontSize": 10,
-              "fontWeight": "bold",
+              "fontWeight": "bold"
+            }
+          },
+          {
+            "id": "tag_hot_container",
+            "component": "Row",
+            "align": "center",
+            "children": ["tag_hot"],
+            "styles": {
               "backgroundColor": "bg_primary",
               "borderRadius": 4,
               "paddingLeft": 6,
@@ -5485,6 +5543,16 @@ private const val CARD19_UPDATE_COMPONENTS_JSON = """
               "paddingBottom": 2,
               "marginTop": 0,
               "marginBottom": 0
+            }
+          },
+          {
+            "id": "tag_hot",
+            "component": "Text",
+            "text": "🔥 热映",
+            "styles": {
+              "color": "function_red",
+              "fontSize": 10,
+              "fontWeight": "bold"
             }
           }
         ]

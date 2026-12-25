@@ -149,7 +149,8 @@ class A2UIComposeFlexTest {
 
     @Test fun unavailableIntrinsicMustNotPretendToBeZeroNaturalContent() {
         val error = assertFailsWith<IllegalStateException> { requireNaturalSize(null, true) }
-        assertTrue(error.message!!.contains("flexBasis"))
+        assertTrue(error.message!!.contains("styles.width"))
+        assertFalse(error.message!!.contains("flexBasis"))
         assertTrue(error.message!!.contains("intrinsic"))
         assertFailsWith<IllegalStateException> { requireNaturalSize(Int.MAX_VALUE, false) }
         assertFailsWith<IllegalStateException> { requireNaturalSize(-1, true) }
@@ -173,9 +174,11 @@ class A2UIComposeFlexTest {
         assertFalse(needsFlexLayout(emptyMap(), listOf(mapOf("weight" to 1)), true))
         assertFalse(needsFlexLayout(emptyMap(), listOf(emptyMap()), false))
         assertTrue(needsFlexLayout(mapOf("align" to "stretch"), listOf(emptyMap()), true))
-        assertTrue(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("alignSelf" to "stretch"))), true))
-        assertTrue(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("alignSelf" to "baseline"))), true))
-        assertTrue(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("flexBasis" to 0))), false))
+        assertFalse(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("alignSelf" to "stretch"))), true))
+        assertFalse(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("alignSelf" to "baseline"))), true))
+        assertFalse(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("flexBasis" to 0, "flexShrink" to 1))), false))
+        assertTrue(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("positionType" to "absolute"))), false))
+        assertTrue(needsFlexLayout(emptyMap(), listOf(mapOf("styles" to mapOf("left" to 4))), true))
     }
 
     @Test fun rtlMirrorsFlowBeforeApplyingPhysicalRelativeEdgesButNeverMirrorsAbsolute() {
@@ -189,9 +192,9 @@ class A2UIComposeFlexTest {
         assertEquals(150f, physicalFlowOffset(200f, right.size, right.offset, rtl = true, absolute = true))
     }
 
-    @Test fun alignmentAndLegacyAxisFunctionsRemainAvailable() {
-        assertEquals("baseline", childAlignment(mapOf("styles" to mapOf("alignSelf" to "baseline")), "center"))
-        assertEquals("end", childAlignment(mapOf("styles" to mapOf("alignSelf" to "flex-end")), "stretch"))
+    @Test fun alignmentInheritsOnlyTheParentAndAxisFunctionsRemainAvailable() {
+        assertEquals("center", childAlignment(mapOf("styles" to mapOf("alignSelf" to "baseline")), "center"))
+        assertEquals("stretch", childAlignment(mapOf("styles" to mapOf("alignSelf" to "flex-end")), "stretch"))
         assertEquals("center", childAlignment(mapOf("styles" to mapOf("alignSelf" to "auto")), "center"))
         assertEquals(A2UIComposeAxisSize(80f, 20f, 80f), axisSize(mapOf("width" to 100, "minWidth" to 20, "maxWidth" to 80), "Width"))
         assertTrue(absoluteChild(mapOf("styles" to mapOf("positionType" to "absolute"))))

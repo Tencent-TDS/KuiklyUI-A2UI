@@ -99,8 +99,7 @@ internal fun needsFlexLayout(properties: Map<String, Any?>, children: List<Map<S
     properties["justify"] == "stretch" || (horizontal && properties["align"] == "stretch") ||
         children.any { child ->
             val styles = A2UIComponentSpecs.styles("Column", child)
-            styles.keys.any { it in setOf("flexBasis", "flexShrink", "positionType", "top", "left", "right", "bottom") } ||
-                styles["alignSelf"] == "baseline" || (horizontal && styles["alignSelf"] == "stretch")
+            styles.keys.any { it in setOf("positionType", "top", "left", "right", "bottom") }
         }
 
 internal fun needsFlexLayout(scope: A2UIComposeComponentScope, horizontal: Boolean): Boolean =
@@ -120,7 +119,7 @@ private data class FlexChild(
 internal fun requireNaturalSize(value: Int?, horizontal: Boolean): Int {
     check(value != null && value >= 0 && value != Constraints.Infinity) {
         "A2UI Compose cannot infer natural ${if (horizontal) "width" else "height"} for a child without intrinsic measurement support; " +
-            "declare styles.${if (horizontal) "width (or flexBasis on the horizontal main axis)" else "height (or flexBasis on the vertical main axis)"}. " +
+            "declare styles.${if (horizontal) "width" else "height"}. " +
             "Absolute children may instead declare both opposing edges; natural cross-axis stretch requires an explicit child size or fixed parent cross size."
     }
     return value
@@ -184,12 +183,12 @@ internal fun ComposeFlex(
             placeables[index]?.let { return if (onMain == horizontal) it.width else it.height }
             return try { measurables[index].natural(onMain, cross) } catch (error: IllegalStateException) {
                 val child = children[index]
-                val stretch = child.styles["alignSelf"] == "stretch" || scope.properties["align"] == "stretch"
+                val stretch = scope.properties["align"] == "stretch"
                 val knownCross = child.cross.fixed != null || (boundedCross && (!horizontal || crossMin == crossBound))
                 val grow = flexGrowth(child.grow, child.main.fixed, scope.properties["justify"] == "stretch")
-                if (!naturalMeasureAllowed(child.absolute, grow, number(child.styles["flexShrink"]) ?: 0f, stretch, knownCross,
+                if (!naturalMeasureAllowed(child.absolute, grow, 0f, stretch, knownCross,
                         resolvedMain = resolvedMain != null)) throw error
-                val fixedMain = resolvedMain ?: (number(child.styles["flexBasis"]) ?: child.main.fixed)?.let { (px(it) + child.mainMargin).roundToInt() }
+                val fixedMain = resolvedMain ?: child.main.fixed?.let { (px(it) + child.mainMargin).roundToInt() }
                 val fixedCross = child.cross.fixed?.let { (px(it) + child.crossMargin).roundToInt() }
                     ?: if (stretch && knownCross) crossBound else null
                 fun lower(value: Float, margin: Int) = (px(value).roundToInt() + margin).coerceAtLeast(0)
@@ -205,7 +204,7 @@ internal fun ComposeFlex(
             }
         }
         val items = children.mapIndexed { index, child ->
-            val basis = number(child.styles["flexBasis"]) ?: child.main.fixed
+            val basis = child.main.fixed
             val anchored = child.absolute && !absoluteNeedsNatural(child.main.fixed,
                 number(child.styles[if (horizontal) "left" else "top"]), number(child.styles[if (horizontal) "right" else "bottom"]))
             val natural = basis?.let { px(it) + child.mainMargin }
@@ -213,7 +212,7 @@ internal fun ComposeFlex(
             val grow = flexGrowth(child.grow, child.main.fixed, scope.properties["justify"] == "stretch")
             A2UIFlexItem(natural, (px(child.main.min) + child.mainMargin).coerceAtLeast(0f),
                 (pxLimit(child.main.max) + child.mainMargin).coerceAtLeast(0f), grow,
-                (number(child.styles["flexShrink"]) ?: 0f).coerceAtLeast(0f),
+                0f,
                 (natural - child.mainMargin).coerceAtLeast(0f), child.absolute)
         }
         val sizes = solveFlex(items, mainBound.toFloat().takeIf { boundedMain }, gap.toFloat())
@@ -247,7 +246,7 @@ internal fun ComposeFlex(
         fun measureFlow(index: Int, stretch: Boolean = stretches(index)) {
             if (placeables[index] != null) return
             val child = children[index]
-            val naturalMain = number(child.styles["flexBasis"]) == null && child.main.fixed == null &&
+            val naturalMain = child.main.fixed == null &&
                 (!boundedMain || (items[index].basis == 0f && items[index].grow == 0f && items[index].shrink == 0f))
             val mainSize = sizes[index].roundToInt().coerceAtLeast(0)
             val exactCross = child.cross.fixed != null || stretch
@@ -320,19 +319,10 @@ internal fun ComposeFlex(
     }
 }
 
-internal fun relativeChildModifier(properties: Map<String, Any?>, horizontal: Boolean): Modifier {
+internal fun relativeChildModifier(properties: Map<String, Any?>, @Suppress("UNUSED_PARAMETER") horizontal: Boolean): Modifier {
     val styles = A2UIComponentSpecs.styles("Column", properties)
     return Modifier.layout { measurable, constraints ->
-        val axis = axisSize(styles, if (horizontal) "Width" else "Height")
-        val basis = number(styles["flexBasis"])?.coerceIn(axis.min, axis.max)?.dp?.roundToPx()
-        val margin = number(styles["margin"]) ?: 0f
-        val mainMargin = (number(styles[if (horizontal) "marginLeft" else "marginTop"]) ?: margin).dp.roundToPx() +
-            (number(styles[if (horizontal) "marginRight" else "marginBottom"]) ?: margin).dp.roundToPx()
-        val size = basis?.let { (it + mainMargin).coerceAtLeast(0) }
-        val childConstraints = if (size == null) constraints else if (horizontal)
-            constraints.copy(minWidth = constraints.constrainWidth(size), maxWidth = constraints.constrainWidth(size))
-        else constraints.copy(minHeight = constraints.constrainHeight(size), maxHeight = constraints.constrainHeight(size))
-        val placeable = measurable.measure(childConstraints)
+        val placeable = measurable.measure(constraints)
         val x = relativeOffset(number(styles["left"]), number(styles["right"])).dp.roundToPx()
         val y = relativeOffset(number(styles["top"]), number(styles["bottom"])).dp.roundToPx()
         layout(placeable.width, placeable.height) { placeable.place(x, y) }

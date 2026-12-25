@@ -32,6 +32,179 @@ class A2UIComposeStage4Test {
         "updateComponents" to mapOf("surfaceId" to "s", "components" to components))
     private fun path(value: String) = mapOf("@path" to value)
 
+    @Test fun unknownStyleKeysRejectBeforeLocalOrRemoteExpressionsExecute() {
+        val controller = controller()
+        try {
+            val text = mapOf("id" to "root", "component" to "Text", "text" to "before")
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(text))))
+            val wire = mutableListOf<String>()
+            var localCalls = 0
+            controller.runtime.emitWireMessage = wire::add
+            controller.runtime.customFunctionInvoker = { _, _, _ -> localCalls++; 17 }
+            for (name in listOf("touch", "remoteTouch")) controller.runtime.catalogs.registerFunction(
+                com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor(name,
+                    com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType.NUMBER,
+                    com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode.SYNC, OFFICIAL_BASIC_CATALOG_ID,
+                    hasLocalImplementation = name == "touch"))
+            fun call(name: String) = mapOf("@call" to name, "args" to emptyMap<String, Any?>())
+            for (key in listOf("unknownStyle", "flexGrow", "padding", "borderWidth")) {
+                for (name in listOf("touch", "remoteTouch")) {
+                    val count = errors.size
+                    assertSame(snapshot, controller.applyMessage(update(listOf(text + mapOf("text" to call("touch"),
+                        "styles" to mapOf(key to call(name)))))))
+                    assertEquals(count + 1, errors.size)
+                    assertEquals(0, localCalls, "$key:$name")
+                    assertEquals(count + 1, wire.size, "$key:$name")
+                    for (message in wire) {
+                        val envelope = assertNotNull(com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(message))
+                        assertFalse("callAgentFunction" in envelope || "callRendererFunction" in envelope, "$key:$name")
+                        val error = assertNotNull(envelope["error"] as? Map<*, *>)
+                        assertEquals("VALIDATION_FAILED", error["code"], "$key:$name")
+                    }
+                    assertSame(snapshot, controller.runtime.snapshot())
+                }
+            }
+            val valid = assertNotNull(controller.applyMessage(update(listOf(text + ("styles" to mapOf("width" to call("touch")))))))
+            assertEquals(1, localCalls)
+            assertEquals(17f, number((valid.nodes.getValue("root").properties["styles"] as Map<*, *>)["width"]))
+        } finally { controller.close() }
+    }
+
+    @Test fun standardKeysPreflightDoesNotConstrainCustomCatalogsOrExplicitOverrides() {
+        val custom = "compose.custom.styles"
+        val registries = listOf(custom to A2UIComposeRegistry.Builder().register(custom, "Text") { }.build(),
+            OFFICIAL_BASIC_CATALOG_ID to A2UIComposeRegistry.Builder().standardComponents().override(OFFICIAL_BASIC_CATALOG_ID, "Text") { }.build(),
+            KUIKLY_BASIC_CATALOG_ID to A2UIComposeRegistry.Builder().standardComponents().override(KUIKLY_BASIC_CATALOG_ID, "Text") { }.build())
+        for ((catalog, registry) in registries) {
+            val controller = A2UIComposeController(registry, { 0L }, { it() })
+            try {
+                var calls = 0
+                controller.runtime.catalogs.registerFunction(com.tencent.kuikly.a2ui.function.A2UICustomFunctionDescriptor("touch",
+                    com.tencent.kuikly.a2ui.function.A2UIFunctionReturnType.NUMBER,
+                    com.tencent.kuikly.a2ui.function.A2UIFunctionInvokeMode.SYNC, catalog))
+                controller.runtime.customFunctionInvoker = { _, _, _ -> calls++; 17 }
+                val snapshot = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Text",
+                    "text" to "custom", "styles" to mapOf("customStyle" to mapOf("@call" to "touch", "args" to emptyMap<String, Any?>())))), catalog = catalog)))
+                assertEquals(1, calls)
+                assertEquals(17f, number((snapshot.nodes.getValue("root").properties["styles"] as Map<*, *>)["customStyle"]))
+                assertNull(registry.entry(catalog, "Text").validateKeys)
+            } finally { controller.close() }
+        }
+        val standard = A2UIComposeRegistry.Builder().standardComponents().tableComponent().chartComponent().audioComponent { error("not mounted") }.build()
+        for ((_, entry) in standard.entries) assertNotNull(entry.validateKeys)
+    }
+
+    @Test fun allComponentsFollowCommonContainerAndTextStyleOwnership() {
+        val theme = A2UIThemeResolver()
+        val components = A2UIComposeStandardComponents.names + setOf("Video", "AudioPlayer", "Table", "Chart")
+        val containers = setOf("Row", "Column", "Card", "List", "Tabs", "Modal")
+        val common = mapOf<String, Any?>(
+            "width" to 120, "height" to 40, "minWidth" to 10, "minHeight" to 10, "maxWidth" to 200, "maxHeight" to 100,
+            "margin" to 2, "marginTop" to 3, "marginBottom" to 3, "marginLeft" to 3, "marginRight" to 3,
+            "backgroundColor" to "bg_primary", "backgroundLinearGradient" to mapOf("direction" to "to-right",
+                "colorStops" to listOf(mapOf("color" to "bg_primary", "stop" to 0), mapOf("color" to "brand_primary", "stop" to 1))),
+            "borderRadius" to 4, "border" to "1 solid card_border", "opacity" to 0.5, "visibility" to true,
+            "overflow" to "hidden", "zIndex" to 1, "boxShadow" to mapOf("color" to "text_primary"),
+            "transform" to mapOf("rotate" to 0), "positionType" to "relative", "top" to 1, "left" to 2, "bottom" to 3, "right" to 4)
+        val padding = mapOf("padding" to 2, "paddingTop" to 3, "paddingBottom" to 3, "paddingLeft" to 3, "paddingRight" to 3)
+        val text = mapOf<String, Any?>("fontSize" to 14, "color" to "text_primary", "fontWeight" to "600", "fontStyle" to "italic",
+            "fontFamily" to "monospace", "textAlign" to "center", "textDecoration" to "underline", "lineHeight" to 20,
+            "lineSpacing" to 1, "letterSpacing" to 0.2, "numberOfLines" to 2, "firstLineHeadIndent" to 2,
+            "textShadow" to mapOf("offsetX" to 1, "offsetY" to 2, "radius" to 3, "color" to "text_primary"))
+        assertEquals(26, common.size)
+        assertEquals(13, text.size)
+        for (component in components) {
+            A2UIComposeContracts.standard(component, mapOf("styles" to common), theme)
+            if (component in containers) A2UIComposeContracts.standard(component, mapOf("styles" to padding), theme)
+            else for ((key, value) in padding) assertFailsWith<IllegalArgumentException>("$component.$key") {
+                A2UIComposeContracts.standard(component, mapOf("styles" to mapOf(key to value)), theme)
+            }
+            if (component == "Text") A2UIComposeContracts.standard(component, mapOf("styles" to text), theme)
+            else for ((key, value) in text) assertFailsWith<IllegalArgumentException>("$component.$key") {
+                A2UIComposeContracts.standard(component, mapOf("styles" to mapOf(key to value)), theme)
+            }
+            for (key in listOf("flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf", "borderWidth", "borderStyle", "borderColor", "unknownStyle")) {
+                assertFailsWith<IllegalArgumentException>("$component.$key") {
+                    A2UIComposeContracts.standard(component, mapOf("styles" to mapOf(key to 1)), theme)
+                }
+            }
+        }
+    }
+
+    @Test fun unifiedBorderFormatsCommitAndProduceTheSameModifiers() {
+        val controller = controller()
+        try {
+            for (style in listOf("solid", "dotted", "dashed")) {
+                controller.reset()
+                val shorthand = "2 $style card_border"
+                val structured = mapOf("width" to 2, "style" to style, "color" to "card_border")
+                fun text(border: Any) = mapOf("id" to "root", "component" to "Text", "text" to "Border", "styles" to mapOf("border" to border))
+                val before = assertNotNull(controller.applyMessage(create(listOf(text(shorthand)))))
+                val first = before.nodes.getValue("root")
+                val after = assertNotNull(controller.applyMessage(update(listOf(text(structured)))))
+                val second = after.nodes.getValue("root")
+                assertSame(first.handle, second.handle)
+                assertTrue(first.diagnostics.isEmpty())
+                assertTrue(second.diagnostics.isEmpty())
+                assertEquals(componentModifier(first, controller.runtime.theme).foldIn(0) { count, _ -> count + 1 },
+                    componentModifier(second, controller.runtime.theme).foldIn(0) { count, _ -> count + 1 })
+                assertEquals(com.tencent.kuikly.a2ui.components.A2UIBorderStyles.parse(shorthand),
+                    com.tencent.kuikly.a2ui.components.A2UIBorderStyles.parse(structured))
+            }
+            assertTrue(errors.isEmpty(), errors.toString())
+        } finally { controller.close() }
+    }
+
+    @Test fun malformedBordersUnknownStylesAndOwnershipErrorsRejectWholeTransactions() {
+        val controller = controller()
+        try {
+            val text = mapOf("id" to "root", "component" to "Text", "text" to "before", "weight" to 3)
+            val snapshot = assertNotNull(controller.applyMessage(create(listOf(text), mapOf("value" to "before"))))
+            val malformed = listOf<Any>("", "1 solid", "1px solid card_border", "-1 solid card_border", "1 double card_border",
+                "1 solid #ffffff", "1 solid CardBorder", "1  solid card_border", "1e2 solid card_border", "1 solid card_border extra",
+                mapOf("width" to 1, "style" to "solid"), mapOf("width" to "1", "style" to "solid", "color" to "card_border"),
+                mapOf("width" to -1, "style" to "solid", "color" to "card_border"),
+                mapOf("width" to Double.NaN, "style" to "solid", "color" to "card_border"),
+                mapOf("width" to Double.POSITIVE_INFINITY, "style" to "solid", "color" to "card_border"),
+                mapOf("width" to 1, "style" to "double", "color" to "card_border"),
+                mapOf("width" to 1, "style" to "solid", "color" to "#ffffff"),
+                mapOf("width" to 1, "style" to "solid", "color" to "card_border", "extra" to 1), 1, listOf(1, "solid", "card_border"))
+            val invalidStyles = malformed.map { mapOf("border" to it) } + listOf(mapOf("unknownStyle" to 1), mapOf("padding" to 4),
+                mapOf("alignSelf" to "stretch"), mapOf("flexGrow" to 1), mapOf("borderWidth" to 1), mapOf("border" to null))
+            for (styles in invalidStyles) {
+                val count = errors.size
+                assertSame(snapshot, controller.applyMessage(update(listOf(text + mapOf("text" to "after", "weight" to 9, "styles" to styles)))))
+                assertEquals(count + 1, errors.size, styles.toString())
+                assertSame(snapshot, controller.runtime.snapshot())
+                assertEquals("before", controller.runtime.snapshot()!!.nodes.getValue("root").properties["text"])
+                assertEquals(3, controller.runtime.snapshot()!!.nodes.getValue("root").properties["weight"])
+                assertEquals(snapshot.dataModel, controller.runtime.snapshot()!!.dataModel)
+            }
+        } finally { controller.close() }
+    }
+
+    @Test fun malformedAllowedStyleValuesRejectBeforePublication() {
+        val theme = A2UIThemeResolver()
+        val invalid = listOf<Map<String, Any?>>(
+            mapOf("width" to "20dp"), mapOf("width" to "100%"), mapOf("height" to "100%"),
+            mapOf("minWidth" to -1), mapOf("maxHeight" to Double.POSITIVE_INFINITY),
+            mapOf("opacity" to 2), mapOf("opacity" to -0.1), mapOf("zIndex" to 0.5), mapOf("visibility" to "hidden"),
+            mapOf("overflow" to "scroll"), mapOf("positionType" to "fixed"), mapOf("backgroundColor" to "#ffffff"),
+            mapOf("backgroundColor" to 1), mapOf("fontSize" to 0), mapOf("fontWeight" to 600), mapOf("fontWeight" to "heavy"),
+            mapOf("fontStyle" to "oblique"), mapOf("fontFamily" to 1), mapOf("textAlign" to "justify"),
+            mapOf("textDecoration" to "overline"), mapOf("numberOfLines" to 0), mapOf("numberOfLines" to 1.5),
+            mapOf("textShadow" to mapOf("color" to "text_primary")),
+            mapOf("boxShadow" to mapOf("color" to "text_primary", "unknown" to 1)),
+            mapOf("backgroundLinearGradient" to mapOf("direction" to "to-right", "colorStops" to emptyList<Any>())),
+            mapOf("backgroundLinearGradient" to mapOf("direction" to "unknown", "colorStops" to listOf(
+                mapOf("color" to "bg_primary", "stop" to 0), mapOf("color" to "brand_primary", "stop" to 1)))))
+        for (styles in invalid) assertFailsWith<IllegalArgumentException>(styles.toString()) {
+            A2UIComposeContracts.standard("Text", mapOf("styles" to styles), theme)
+        }
+        assertFailsWith<IllegalArgumentException> { A2UIComposeContracts.standard("Text", mapOf("styles" to "not an object"), theme) }
+        assertFailsWith<IllegalArgumentException> { A2UIComposeContracts.standard("Text", mapOf("styles" to mapOf(1 to 1)), theme) }
+    }
+
     @Test fun markdownPreservesHeadingEmphasisCodeStrikeAndLinkAnnotations() {
         val theme = A2UIThemeResolver()
         val text = markdownText("# Heading\n**Bold** *italic* ~~gone~~ `code` [link](https://example.com)", theme) { null }
@@ -92,14 +265,15 @@ class A2UIComposeStage4Test {
     @Test fun fixedSizesRespectRangesAndWeightsOnlyUseFiniteMainAxis() {
         assertEquals(40f, axisSize(mapOf("width" to 10, "minWidth" to 40, "maxWidth" to 80), "Width").fixed)
         assertEquals(80f, axisSize(mapOf("width" to 100, "minWidth" to 40, "maxWidth" to 80), "Width").fixed)
-        assertEquals(2f, layoutWeight(mapOf("styles" to mapOf("flexGrow" to 2)), true))
-        assertEquals(2f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flexGrow" to 2)), true))
-        assertEquals(0f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flexGrow" to 0)), true))
-        assertEquals(0f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flex" to 0)), true))
-        assertEquals(4f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flex" to 2, "flexGrow" to 4)), true))
+        assertEquals(0f, layoutWeight(mapOf("styles" to mapOf("flexGrow" to 2)), true))
+        assertEquals(3f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flexGrow" to 2)), true))
+        assertEquals(3f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flexGrow" to 0)), true))
+        assertEquals(3f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flex" to 0)), true))
+        assertEquals(3f, layoutWeight(mapOf("weight" to 3, "styles" to mapOf("flex" to 2, "flexGrow" to 4)), true))
         assertEquals(0f, layoutWeight(mapOf("weight" to 3), false))
+        assertEquals(0f, layoutWeight(mapOf("weight" to Double.NaN), true))
         assertEquals("stretch", childAlignment(emptyMap(), null))
-        assertEquals("end", childAlignment(mapOf("styles" to mapOf("alignSelf" to "flex-end")), "center"))
+        assertEquals("center", childAlignment(mapOf("styles" to mapOf("alignSelf" to "flex-end")), "center"))
         assertFalse(canStretch(mapOf("styles" to mapOf("width" to 40)), "Width"))
         assertFalse(canStretch(mapOf("styles" to mapOf("maxWidth" to 80)), "Width"))
         assertTrue(canStretch(emptyMap(), "Width"))
@@ -112,7 +286,7 @@ class A2UIComposeStage4Test {
         try {
             fun elements(styles: Map<String, Any?>): Int {
                 controller.reset()
-                val node = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Text", "text" to "content",
+                val node = assertNotNull(controller.applyMessage(create(listOf(mapOf("id" to "root", "component" to "Column", "children" to emptyList<String>(),
                     "styles" to styles))))).nodes.getValue("root")
                 return componentModifier(node, controller.runtime.theme).foldIn(0) { count, _ -> count + 1 }
             }
@@ -131,9 +305,10 @@ class A2UIComposeStage4Test {
         assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("height" to 40)))))
         assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("maxHeight" to 80)))))
         assertTrue(linearNeedsConstraints(true, null, listOf(emptyMap())))
-        assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("styles" to mapOf("alignSelf" to "stretch")))))
+        assertFalse(linearNeedsConstraints(true, "center", listOf(mapOf("styles" to mapOf("alignSelf" to "stretch")))))
         assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("weight" to 1))))
-        assertTrue(linearNeedsConstraints(false, "center", listOf(mapOf("styles" to mapOf("flexGrow" to 1)))))
+        assertFalse(linearNeedsConstraints(false, "center", listOf(mapOf("styles" to mapOf("flexGrow" to 1)))))
+        assertTrue(linearNeedsConstraints(false, "center", listOf(mapOf("weight" to 1))))
     }
 
     @Test fun scrollableTabsWaitForValidWidthAndRecoverAfterZeroWidth() {
@@ -196,8 +371,8 @@ class A2UIComposeStage4Test {
         try {
             val root = mapOf("id" to "root", "component" to "Row", "children" to listOf("text"), "align" to "stretch", "justify" to "stretch")
             val text = mapOf("id" to "text", "component" to "Text", "text" to "Caption", "styles" to mapOf(
-                "width" to 80, "height" to 40, "flexBasis" to 80, "flexShrink" to 1, "alignSelf" to "baseline", "left" to 3,
-                "firstLineHeadIndent" to 4, "lineSpacing" to 2, "borderWidth" to 2, "borderStyle" to "dashed",
+                "width" to 80, "height" to 40, "left" to 3,
+                "firstLineHeadIndent" to 4, "lineSpacing" to 2, "border" to "2 dashed card_border",
                 "transform" to mapOf("rotate" to 15, "scale" to 1.1, "translate" to listOf(0.1, 0.2))))
             val snapshot = assertNotNull(controller.applyMessage(create(listOf(root, text))))
             assertTrue(snapshot.nodes.values.all { it.diagnostics.isEmpty() })

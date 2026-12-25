@@ -64,12 +64,15 @@ Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`]
 
 下方 `styles` 示例属于**宿主控制的固定卡片**，不是 AI 生成报文。固定卡片颜色使用客户端解析的 snake_case token；AI 生成消息须完全省略 `styles`。详见[主题指南](theme/a2ui-theme.md)。
 
-`styles` 分为两类：
+`styles` 分为三类：
 
 | Schema 片段 | 适用组件 | 说明 |
 |-------------|---------|------|
-| `KuiklyCommonStyles` | 17 个组件（除 `Text`） | 尺寸/Flex/Margin/Padding/背景/边框/透明度/阴影/变换/绝对定位 |
-| `KuiklyTextStyles` | 仅 `Text` | 在 `KuiklyCommonStyles` 之上追加字体/文本装饰/textShadow 等 13 个文本专属字段 |
+| `KuiklyCommonStyles` | `Image`、`Icon`、`Video`、`AudioPlayer`、`Divider`、`Button`、`TextField`、`CheckBox`、`ChoicePicker`、`Slider`、`DateTimeInput`、`Chart`、`Table` | 26 个公共字段：尺寸/Margin/背景/边框/透明度/阴影/变换/定位 |
+| `KuiklyTextStyles` | 仅 `Text` | 全部 26 个公共字段 + 13 个文本专属字段，共 39 个 |
+| `KuiklyContainerStyles` | 仅 `Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` | 全部 26 个公共字段 + 5 个内边距字段，共 31 个 |
+
+文本和容器定义通过 `allOf` + `$ref` 包括公共定义，报文中的 `styles` 仍为扁平对象。公共定义保持开放以便复用；直接引用公共定义的组件以及两类组合定义在最终对象层使用 `unevaluatedProperties: false` 闭合，拒绝未知、已删除或不属于该组件的字段。
 
 > **说明**：与 A2UI 协议层字段（`id` / `action` / `@accessibility`）有语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
 
@@ -80,15 +83,25 @@ Kuikly A2UI 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v1_0.json`]
 | 分组 | 典型字段 | 用途 |
 |------|---------|------|
 | **尺寸** | `width` / `height` / `minWidth` / `minHeight` / `maxWidth` / `maxHeight` | 显式尺寸约束（dp/pt） |
-| **Flex** | `flex` / `flexGrow` / `flexShrink` / `flexBasis` / `alignSelf` | 参与父级 Flex 分配（`alignSelf: auto\|flex-start\|flex-end\|center\|stretch\|baseline`） |
 | **Margin** | `margin` / `marginTop` / `marginBottom` / `marginLeft` / `marginRight` | 外边距 |
-| **Padding** | `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight` | 内边距 |
 | **背景与渐变** | `backgroundColor` / `backgroundLinearGradient` | 颜色 token 或结构化线性渐变（`direction` + 使用 token 的 `colorStops[]`） |
-| **边框** | `borderWidth` / `borderColor` / `borderStyle` / `borderRadius` | 边框粗细/颜色/线型（`solid\|dotted\|dashed`）+ 圆角 |
+| **边框** | `border` / `borderRadius` | `border` 严格使用 `width style color_token` 字符串，或必填 `width`、`style`、`color` 的对象（线型为 `solid\|dotted\|dashed`）；圆角保持独立 |
 | **不透明与可见性** | `opacity` / `visibility` / `overflow` / `zIndex` | 全屏叠加/裁剪场景常用 |
 | **阴影** | `boxShadow` | 结构化：`offsetX` / `offsetY` / `radius` / `color` / `fill`（`fill:true` = 内阴影） |
 | **变换** | `transform` | 结构化：`rotate` / `scale` / `translate` / `anchor` / `skew` / `rotateXY`，其中 translate 是相对自身 frame 的比例 |
 | **绝对定位** | `positionType` / `top` / `left` / `bottom` / `right` | `positionType: absolute` 时相对最近的定位祖先偏移 |
+
+### `KuiklyContainerStyles` 专属字段（仅容器）
+
+仅 `Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` 接受 `padding` / `paddingTop` / `paddingBottom` / `paddingLeft` / `paddingRight`。`Text`、`Button`、`TextField`、`Table` 等公共样式组件不接受这些字段。宿主内部 Kuikly 布局属性和 Button 主题内边距仍是实现细节，不属于公开 `styles` 字段。
+
+### 删除字段的迁移
+
+- 从全部 `styles` 删除 `flex`、`flexGrow`、`flexShrink`、`flexBasis`、`alignSelf`。协议层 `weight` 仍为顶层属性，仅对 `Row` / `Column` 的直接子组件有意义；不能机械替代全部已删除字段。
+- 内边距仅移到上述六类容器，不改变子组件身份或协议动作。
+- 将 `borderWidth` / `borderStyle` / `borderColor` 替换为 `border`，例如 `"1 solid button_gray_border"` 或 `{ "width": 1, "style": "solid", "color": "button_gray_border" }`。显式补齐三个值，不臆造历史配置的缺失值；宽度非负，字符串使用单个空格分隔，对象禁止额外字段。
+
+完整迁移契约见[样式规范](docs/A2UI_CATALOG_STYLES_SPEC.md)。Catalog 校验拒绝无效字段；Compose 默认标准 registry Entry（含 opt-in Audio/Table/Chart）在表达式求值前拒绝不支持的键，自定义 catalog 与显式 override 保留宿主定义的合同和校验。DSL/native 在值求解与绑定订阅之前过滤忽略无效标准样式。运行时忽略无效字段不代表该字段符合 Catalog。公开 `styles.width` / `height` 必须为数字，`"100%"` 仅是内部 modifier 能力，不是 wire 值。
 
 ### `KuiklyTextStyles` 专属字段（仅 Text）
 
@@ -482,7 +495,7 @@ Kotlin Common 层的旧 DSL/native 入口，管理对应 A2UI 实例生命周期
 
 - **数据绑定**：解析 `{"@path": "/xxx"}` 和字符串 `@call` 表达式，在 `updateDataModel` 时重新评估
 - **组件映射**：将 1.0 标准组件（Text/Image/Button …）映射为 Kuikly 组件
-- **`styles` 应用**：将 `KuiklyCommonStyles` / `KuiklyTextStyles` 转换为 Kuikly 原生属性
+- **`styles` 应用**：按组件过滤 `KuiklyCommonStyles` / `KuiklyTextStyles` / `KuiklyContainerStyles`，先过滤再求值和订阅绑定，将合法字段转换为 Kuikly 原生属性；不支持的字段忽略
 - **Action 注册**：收集组件的 action 属性，建立 tag → action 映射
 
 ---

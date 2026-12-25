@@ -19,17 +19,13 @@ object A2UIStyleNormalization {
         return normalized
     }
 
-    fun growth(styles: Map<String, Any?>, weight: Any?): Any? =
-        styles["flexGrow"] ?: styles["flex"] ?: weight
-
     fun apply(props: MutableMap<String, Any?>, styles: Map<String, Any?>) {
         val normalized = normalize(styles)
         for ((key, value) in normalized) {
             props.remove(key)
             props[key] = value
         }
-        growth(normalized, null)?.let { props["flex"] = it }
-        if ("alignSelf" in normalized || "width" in normalized || "maxWidth" in normalized) {
+        if ("width" in normalized || "maxWidth" in normalized) {
             props.remove("__textAlignPostLayout")
         }
     }

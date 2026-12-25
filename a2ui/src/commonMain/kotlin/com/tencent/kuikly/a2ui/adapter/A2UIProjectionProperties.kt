@@ -20,6 +20,8 @@ import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.normalizeColorFieldsInPl
 import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.normalizeHexInShorthand
 import com.tencent.kuikly.a2ui.adapter.A2UIColorSupport.withNormalizedColors
 import com.tencent.kuikly.a2ui.adapter.A2UIDataPath.parsePathSegments
+import com.tencent.kuikly.a2ui.components.A2UIBorderStyles
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.dsl.supportsA2UIWebHostProperties
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.addThousandsSeparator
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.coerceToBool
@@ -108,17 +110,19 @@ internal fun A2UIComponentProjection.resolveThemeProperty(
                 require(value is String) { "Color '$value' must resolve to a theme token" }
                 theme.resolveColor(value)
             }
+            key == "border" -> {
+                val rawBorder = if (value is Map<*, *>) value.mapValues { evaluate(it.value) } else value
+                val border = requireNotNull(A2UIBorderStyles.parse(rawBorder)) {
+                    "border requires a non-negative width, solid/dotted/dashed style and color token"
+                }
+                border.toShorthand(hexToKuiklyColor(theme.resolveColor(border.color)))
+            }
             value is Map<*, *> -> value.entries.associate { (nestedKey, nestedValue) ->
                 val name = nestedKey.toString()
                 name to resolveThemeProperty(name, nestedValue, componentId, item, "$path.$name")
             }
             value is List<*> -> value.mapIndexed { index, nested ->
                 resolveThemeProperty("", nested, componentId, item, "$path[$index]")
-            }
-            key == "border" && value is String -> {
-                val parts = value.trim().split(Regex("\\s+"))
-                require(parts.size == 3) { "border must contain width, style and color token" }
-                "${parts[0]} ${parts[1]} ${hexToKuiklyColor(theme.resolveColor(parts[2]))}"
             }
             key == "boxShadow" && value is String -> {
                 val parts = value.trim().split(Regex("\\s+"))
@@ -149,10 +153,11 @@ internal fun A2UIComponentProjection.expandThemeStyles(
     componentId: String?,
     item: Map<String, Any?>? = null,
 ): List<Pair<String, Any?>> {
-    val resolved = styles.entries.associate { (key, value) ->
-        val name = key.toString()
-        name to resolveThemeProperty(name, value, componentId, item, "styles.$name")
-    }
+    val resolved = styles.entries.filter { (key, _) -> key is String && A2UIComponentSpecs.acceptsStyle(componentType, key) }
+        .associate { (key, value) ->
+            val name = key as String
+            name to resolveThemeProperty(name, value, componentId, item, "styles.$name")
+        }
     return A2UIComponentMapper.expandStyles(componentType, resolved)
 }
 
@@ -188,18 +193,12 @@ internal fun A2UIComponentProjection.themeBorder(token: String, width: Float = 1
 internal fun A2UIComponentProjection.clearThemeDefaultsIfGradient(props: MutableMap<String, Any?>, source: Map<*, *>, definition: Map<String, Any?> = emptyMap()) {
     if (props["backgroundLinearGradient"] == null) return
     props["backgroundColor"] = null
-    if (listOf("border", "borderColor", "borderWidth").none { source.containsKey(it) || definition.containsKey(it) }) props["border"] = null
+    if (!source.containsKey("border") && !definition.containsKey("border")) props["border"] = null
     if (!source.containsKey("boxShadow") && !definition.containsKey("boxShadow")) props["boxShadow"] = null
     if (props["boxShadow"] == null) props["wrapperBoxShadowView"] = null
 }
 
 internal fun A2UIComponentProjection.finalizeThemeProps(props: MutableMap<String, Any?>) {
-    val borderWidth = props.remove("borderWidth")
-    val borderColor = props.remove("borderColor")
-    if (borderWidth != null || borderColor != null) {
-        val current = (props["border"] as? String)?.split(' ')
-        props["border"] = "${borderWidth ?: current?.getOrNull(0) ?: 1} solid ${hexToKuiklyColor(borderColor?.toString() ?: theme.color("button_gray_border"))}"
-    }
     for (key in listOf("backgroundLinearGradient", "boxShadow", "textShadow", "border", "transform")) {
         val value = props[key]
         if (value is Map<*, *>) {
@@ -250,7 +249,8 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
     }
     props["__theme"] = theme
     props["__themeRevision"] = theme.revision
-    props["__explicitStyleKeys"] = definition.keys.filter { isThemeVisualProperty(it) && !it.startsWith("__") }.toSet() + (definition["styles"] as? Map<*, *>)?.keys.orEmpty().map { it.toString() }
+    props["__explicitStyleKeys"] = definition.keys.filter { isThemeVisualProperty(it) && !it.startsWith("__") }.toSet() +
+        (definition["styles"] as? Map<*, *>)?.keys.orEmpty().filterIsInstance<String>().filter { A2UIComponentSpecs.acceptsStyle(componentType, it) }
     val parentId = renderedId?.let { childToParentCache[it] ?: getOriginalParentId(it) }
     val parent = parentId?.let { idToOriginalDef[it] ?: idToOriginalDef[getOriginalComponentId(it)] }
     val parentType = parent?.get("component") as? String
@@ -299,8 +299,6 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
                 "borderless" -> "transparent"
                 else -> "button_gray"
             })
-            props.remove("borderWidth")
-            props.remove("borderColor")
             props["border"] = themeBorder(if (variant == "default") "button_gray_border" else "transparent", if (variant == "default") theme.shape("button_border_width") else 0f)
         }
         "Divider" -> {

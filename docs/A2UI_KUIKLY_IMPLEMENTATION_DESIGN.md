@@ -32,12 +32,15 @@ Kuikly A2UI 采用的 1.0 协议 catalog 位于 [`catalogs/kuikly_a2ui_catalog_v
 - 官方基础组件使用受支持的 1.0 basic catalog ID；
 - `styles`、Chart、Table 等扩展使用 `catalogId: "kuikly_a2ui_catalog_v1_0.json"`。这些 JSON 仅供服务端生成与离线校验，客户端不加载或解析 schema。
 
-`styles` 分两组：
+`styles` 分三类：
 
 | Schema 片段 | 适用组件 | 覆盖字段 |
 |-------------|---------|---------|
-| `KuiklyCommonStyles` | 17 个组件（除 `Text`） | 尺寸/Flex/Margin/Padding/背景/边框/透明度/阴影/变换/绝对定位 |
-| `KuiklyTextStyles` | 仅 `Text` | 在 `KuiklyCommonStyles` 之上追加字体/文本装饰/textShadow 等 13 个文本专属字段 |
+| `KuiklyCommonStyles` | `Image`、`Icon`、`Video`、`AudioPlayer`、`Divider`、`Button`、`TextField`、`CheckBox`、`ChoicePicker`、`Slider`、`DateTimeInput`、`Chart`、`Table` | 26 个公共字段：尺寸/Margin/背景/边框/透明度/阴影/变换/定位 |
+| `KuiklyTextStyles` | 仅 `Text` | 全部公共字段 + 保留的 13 个文本专属字段，共 39 个 |
+| `KuiklyContainerStyles` | 仅 `Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` | 全部公共字段 + 5 个内边距字段，共 31 个 |
+
+文本和容器定义通过 `allOf` 中的 `$ref` 包括开放的公共定义，`styles` 保持扁平对象；直接使用公共样式的组件及两类组合定义在最终对象层使用 `unevaluatedProperties: false` 闭合。`flex`、`flexGrow`、`flexShrink`、`flexBasis`、`alignSelf` 及独立的 `borderWidth` / `borderColor` / `borderStyle` 不再属于任何公开样式；内边距仅属于上述六类容器。迁移规则见[样式规范](A2UI_CATALOG_STYLES_SPEC.md)。
 
 > 与 A2UI 协议层字段（`id` / `action` / `@accessibility`）语义重叠的字段被有意排除在 `styles` 之外，避免歧义。
 
@@ -172,7 +175,7 @@ flowchart LR
 | ④ 1.0 协议适配主线 | 实现 1.0 basic catalog；36 个官方示例接入；ChildList 模板；14 个内置函数 |
 | ⑤ 组件与交互完备 | Tabs / ChoicePicker / DateTimeInput / Slider / CheckBox / TextField / Checks 校验 / Action 机制 |
 | ⑥ 双向绑定与数据同步 | `A2UIValue` 类型安全值、`sendDataModel` 双向同步、模板 scope 相对路径、依赖追踪 |
-| ⑦ Kuikly `styles` 扩展 | catalog 增加 `KuiklyCommonStyles` / `KuiklyTextStyles`；`A2UIComponentMapper.expandStyles(...)` 展开 |
+| ⑦ Kuikly `styles` 扩展 | catalog 定义 Common / Text / Container 三类样式；`A2UIComponentMapper.expandStyles(...)` 按组件过滤后展开 |
 | ⑧ Kuikly 页嵌入 | `A2UISurface { }` DSL 组件 + `A2UISurfaceDSLView`，与宿主 Pager 共享同一颗 Flex 树 |
 | ⑨ HarmonyOS 平台壳 | `a2ui-render-ohos` 模块 + ArkTS `A2UINativeManager` + Option-A 双 libshared.so 构建脚本 |
 | ⑩ 三大对外扩展 | `A2UICustomFunctionRegistry` / `A2UICustomViewRegistry` / `A2UIIconRegistry` 一等 API |
@@ -240,7 +243,7 @@ basic catalog 内置 14 个函数：`required` / `regex` / `length` / `numeric` 
 
 #### 4.7 Kuikly `styles` 扩展
 
-每个 A2UI 标准组件都可以在 1.0 语义字段之外，追加一个可选的 `styles` 对象——里面的键属于 `KuiklyCommonStyles`（17 组件）或 `KuiklyTextStyles`（仅 `Text`）：
+每个 A2UI 标准组件及内置 `Chart`、`Table` 都可以在 1.0 语义字段之外，追加一个可选、扁平的 `styles` 对象。`Text` 使用 `KuiklyTextStyles`；`Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` 使用 `KuiklyContainerStyles`，仅这六类接受内边距；其余组件使用 `KuiklyCommonStyles`：
 
 ```json
 {
@@ -417,10 +420,10 @@ Video / AudioPlayer → KRView (placeholder)
 
 在 `buildProps` 处理完 1.0 语义字段后，会读取组件 JSON 中可选的 `styles` map 交给 `A2UIComponentMapper.expandStyles(componentName, styles)`：
 
-- 按 `COMMON_STYLE_KEYS` / `TEXT_STYLE_KEYS` 白名单过滤——未知键静默丢弃，避免协议演进时旧客户端崩溃。
-- **不做 literal 计算**：`styles` 里的值原样返还（可能是 `Any`、`{"@path":...}`、`{"@call":...}`），后续由 Applier 的 `resolveValue`/`resolveValueWithScope` 统一评估，保证与协议层字段等价的 data binding / functionCall 能力。
-- 对于 `borderColor`+`borderWidth`+`borderStyle` 这种"组合类" prop，`expandStyles` 会依据顺序合并为单一 Kuikly `border`，确保 `attr {}` 内一次设置生效。
-- `Text` 组件同时接受 `KuiklyCommonStyles` + `KuiklyTextStyles` 两组白名单；其他组件只接受 `KuiklyCommonStyles`。
+- DSL/native 按组件的 Common / Text / Container 字段集合先过滤；未知、已删除或不属于组件的字段忽略，不对其执行值求解、函数调用或绑定订阅。Catalog 校验严格拒绝这些字段；Compose 默认标准 registry Entry（含 opt-in Audio/Table/Chart）在表达式求值前拒绝，自定义 catalog 与显式 override 保留宿主合同和 validate。不能把 DSL 的忽略行为当成有效契约。
+- **合法字段才求值**：对允许动态值的字段，在过滤后按普通或模板 scope 统一评估路径/函数绑定，再交给原生属性解析；字段类型仍以当前 Catalog 为准，不保证任意字段都接受动态对象。
+- `border` 统一使用严格字符串 `width style color_token` 或必填 `width`、`style`、`color` 的对象，两端共享解析规则并保留 `solid` / `dotted` / `dashed` 线型。独立 `borderWidth` / `borderColor` / `borderStyle` 不再合并或接受；迁移时需显式补齐值，`borderRadius` 保持独立。
+- `Text` 接受公共字段与 13 个文本字段；`Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` 接受公共字段与 5 个 padding 字段；其余组件只接受公共字段。内部 Kuikly flex/alignSelf 和 Button 主题 padding 保持，不作为公开 JSON 样式能力。
 
 展开完成后的 `(key, value)` 列表直接 `putAll` 到主 props map 上，与协议层字段（`text` / `align` / `justify` / …）共用同一份 `attr {}` 通道，实现"协议 + 表现层"透明混合。
 
@@ -816,7 +819,7 @@ KuiklyUI-A2UI 工程没有重写 Kuikly 组件，而是直接复用：
 
 | 组件体系 | 命名 | 适配路径 | 属性 | 默认样式 |
 |---|---|---|---|---|
-| **A2UI 协议标准组件（含 `styles` 扩展）** | `Text` `Image` `Button` `Card` `Column` `Row` `Tabs` … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | 1.0 协议语义 + `KuiklyCommonStyles` / `KuiklyTextStyles` | 注入实现指南要求的默认值（margin/padding/border/...） |
+| **A2UI 协议标准组件（含 `styles` 扩展）** | `Text` `Image` `Button` `Card` `Column` `Row` `Tabs` … | [`A2UIComponentMapper`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIComponentMapper.kt) | 1.0 协议语义 + 按组件选择 Common / Text / Container 样式 | 内部组件/主题默认值仍可使用 padding、border 等，不扩大公开样式字段 |
 | **业务自定义组件** | catalog-qualified 语义名（如 `A2UIWeb` / `MyA2UIView` / `MyA2UIDSLView`） | `A2UIExtensionRegistry` 共享 DSL 实现，或 `registerCatalogRenderView` + [`A2UICustomComponentView`](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) 原生实现 | 共享 DSL 使用自身 Flex 子树；原生实现使用测量/resize 通道 | 由业务侧决定 |
 
 判定逻辑主要发生在 `handleUpdateComponents` 的 Pass 5：先解析组件自身 `@catalogId` 或 surface 默认 `catalogId`，再查找该精确身份的共享 DSL/原生实现；标准组件仅在对应基础 catalog 中执行 1.0 语义映射与 `styles` 展开。

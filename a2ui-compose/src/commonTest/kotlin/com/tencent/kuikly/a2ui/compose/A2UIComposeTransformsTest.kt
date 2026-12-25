@@ -70,8 +70,9 @@ class A2UIComposeTransformsTest {
     }
 
     @Test fun knownPathologicalPatternComplexityIsRejectedBeforeDrawing() {
-        assertFailsWith<IllegalArgumentException> { A2UIComposeTransforms.diagnostics(mapOf("borderStyle" to "dotted", "borderWidth" to 0.001)) }
-        assertFailsWith<IllegalArgumentException> { A2UIComposeTransforms.diagnostics(mapOf("borderStyle" to "dotted", "borderWidth" to 0.01, "width" to 100000, "height" to 100000)) }
+        assertFailsWith<IllegalArgumentException> { A2UIComposeTransforms.diagnostics(mapOf("border" to "0.001 dotted card_border")) }
+        assertFailsWith<IllegalArgumentException> { A2UIComposeTransforms.diagnostics(mapOf("border" to mapOf("width" to 0.01,
+            "style" to "dotted", "color" to "card_border"), "width" to 100000, "height" to 100000)) }
         assertFailsWith<IllegalArgumentException> { A2UIComposeBorders.dashRanges(Double.POSITIVE_INFINITY, 2f) }
         assertFailsWith<IllegalArgumentException> { A2UIComposeBorders.dotPositions(100.0, 0f) }
     }

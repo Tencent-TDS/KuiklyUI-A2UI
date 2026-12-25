@@ -59,7 +59,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         // Size
         "width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight",
         // Flex
-        "flex", "flexGrow", "flexShrink", "flexBasis",
+        "flex",
         "flexDirection", "justifyContent", "alignItems", "alignContent", "flexWrap",
         // Margin
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
@@ -70,7 +70,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
         "backgroundColor", "backgroundLinearGradient",
         "borderRadius",
         "opacity", "overflow", "visibility", "zIndex", "transform",
-        "border", "borderWidth", "borderColor", "borderStyle",
+        "border",
         "boxShadow",
         // Position
         "positionType", "top", "left", "bottom", "right",
@@ -114,8 +114,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     when (key) {
                         "boxShadow" -> boxShadow(BoxShadow(0f, 0f, 0f, A2UIRenderValues.themedColor("transparent", props)))
                         "border" -> border(Border(0f, BorderStyle.SOLID, A2UIRenderValues.themedColor("transparent", props)))
-                        "borderWidth" -> "borderWidth" with "0"
-                        "borderColor" -> "borderColor" with A2UIRenderValues.theme(props).color("transparent")
                         "borderRadius" -> borderRadius(0f)
                         "backgroundColor" -> backgroundColor(A2UIRenderValues.themedColor("transparent", props))
                         "opacity" -> opacity(1f)
@@ -133,9 +131,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
 
                     // Flex layout
                     "flex" -> flex(toFloat(value))
-                    "flexGrow" -> "flexGrow" with toFloat(value).toString()
-                    "flexShrink" -> "flexShrink" with toFloat(value).toString()
-                    "flexBasis" -> "flexBasis" with toFloat(value).toString()
 
                     // Margin
                     "margin" -> margin(toFloat(value))
@@ -176,9 +171,6 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     // per-side borderTop*/borderBottom*/borderLeft*/borderRight* are NOT
                     // implemented in any KR render layer and are therefore not exposed.
                     "border" -> "border" with value.toString()
-                    "borderWidth" -> "borderWidth" with value.toString()
-                    "borderColor" -> "borderColor" with (if (value is String && !value.startsWith("#") && value.toLongOrNull() == null) A2UIRenderValues.theme(props).color(value) else value.toString())
-                    "borderStyle" -> "borderStyle" with value.toString()
 
                     // Box shadow (pass as raw string prop to native layer)
                     "boxShadow" -> "boxShadow" with value.toString()

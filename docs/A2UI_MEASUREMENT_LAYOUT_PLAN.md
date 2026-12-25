@@ -17,25 +17,23 @@
 
 ## 2. 有效属性契约
 
-优先级：平台基础默认 < Catalog/主题组件默认 < A2UI 显式属性 < 扩展 styles。先解析绑定，再按影响属性归一化合并，不依赖 JSON 键顺序。后续默认布局、weight 映射及父对齐修正不能覆盖最终显式 styles。
+优先级：平台基础默认 < Catalog/主题组件默认 < A2UI 显式属性 < 合法的扩展 `styles`。DSL/native 先按组件过滤样式字段，再解析绑定、订阅依赖并按影响属性归一化合并，不依赖 JSON 键顺序；Compose 默认标准 registry Entry（含 opt-in Audio/Table/Chart）在候选事务中、表达式求值前拒绝未知、已删除或不属于组件的样式键，自定义 catalog 与显式 override 保留宿主合同和校验。本节样式键范围针对标准组件，不强制自定义 Entry 使用同一键表。后续默认布局、顶层 `weight` 映射及父对齐修正不能覆盖最终合法的显式样式。
 
-| styles 属性 | 影响范围 |
+| `styles` 属性 | 影响范围 |
 | --- | --- |
-| width/height | 对应轴首选尺寸；抑制低优先级派生填充 |
-| min/maxWidth、min/maxHeight | 尺寸上下界 |
-| flex、flexGrow | 增长因子，包括 weight 派生增长 |
-| flexShrink | 收缩因子 |
-| flexBasis | 主轴基础尺寸，包括 weight 派生 basis |
-| alignSelf | 当前节点交叉轴对齐；auto 回归父对齐 |
-| margin/padding 及单边 | 主题/组件默认间距 |
-| 字体/行高/字距/行数等 | Text variant 与主题文字测量参数 |
-| positionType/top/left/right/bottom | 当前节点定位 |
+| `width` / `height` | 对应轴首选尺寸；抑制低优先级派生填充 |
+| `minWidth` / `maxWidth`、`minHeight` / `maxHeight` | 尺寸上下界 |
+| `margin` 及单边 | 主题/组件默认外边距 |
+| `padding` 及单边 | 仅 `Row`、`Column`、`Card`、`List`、`Tabs`、`Modal` 的内边距 |
+| 字体/行高/字距/行数等 | 仅 `Text` 的 variant 与主题文字测量参数 |
+| `border` / `borderRadius` | 严格双格式边框及独立圆角；不接受独立边框宽度/颜色/线型字段 |
+| `positionType` / `top` / `left` / `right` / `bottom` | 当前节点定位 |
 
-styles 仅覆盖对应属性域；明确尺寸仍遵守 min/max 和父约束。width 与显式 grow 并非互斥。无显式 grow 的固定尺寸项不得隐式增长。
+`styles` 仅覆盖所属样式类型的对应属性域；明确尺寸仍遵守 min/max 和父约束。显式尺寸与顶层 `weight` 并非互斥；没有顶层权重的固定尺寸项不得隐式增长。
 
-当前 Kuikly Catalog 的 styles.flex 是数值 grow 别名，不是 CSS 三元简写。有效增长优先取 styles.flexGrow，其次 styles.flex，其次 weight。显式 0 有效。同一 styles 内单边 margin/padding 优先全边；全边 styles 必须覆盖低优先级默认单边。未知、非法或后端不支持字段应提供组件 ID、字段路径、后端和原因诊断，不静默丢弃。
+当前 Catalog 使用 Common 26、Text 39、Container 31 三类属性，组合与闭合规则见[样式规范](A2UI_CATALOG_STYLES_SPEC.md)。`flex`、`flexGrow`、`flexShrink`、`flexBasis`、`alignSelf` 已从所有公开样式中删除；顶层 `weight` 不读取 `styles.weight`，也不是全部已删除字段的机械替代。同一合法样式内单边 margin/padding 优先全边，全边值覆盖低优先级默认单边。DSL/native 忽略不适用字段且不求值或订阅，Catalog 校验和 Compose 拒绝它们；后端尚未实现的合法能力与非法字段应分别处理。
 
-当前 Catalog 不允许 styles.align/justify/gap/flexDirection/flexWrap、百分比字符串尺寸。不得未经扩展契约就添加这些字段。
+当前 Catalog 也不允许 `styles.align` / `justify` / `gap` / `flexDirection` / `flexWrap`、百分比字符串尺寸。协议布局使用组件顶层字段，不得未经扩展契约就添加样式字段。
 
 ## 3. 测量与盒模型
 
@@ -58,11 +56,11 @@ styles 仅覆盖对应属性域；明确尺寸仍遵守 min/max 和父约束。w
 - 不根据 Column/Row 的组件类型推断增长。无权重项按内容/显式尺寸测量。
 - weight 仅按直接父 Row/Column 的主轴解释，不因 List 包装层改变语义。
 - 官方 Web weight 使用数值 CSS flex；严格参考兼容时需处理零 basis、显式零、自动最小尺寸、grow 总和小于 1、无界轴等细节。不能简单把 weight 在某端映射为 grow，在另一端映射为完整简写。
-- styles 的有效 grow/shrink/basis 覆盖相应派生域；单独 flexGrow 不清除其他无关域。
-- 正剩余按 grow 分配；负剩余按 shrink×basis 分配，margin 不参与收缩权重；min/max 触界冻结并重算。
+- 对外只读取组件顶层 `weight`，不再由 `styles` 覆盖 grow/shrink/basis；内部派生布局参数及宿主 Kuikly 布局属性保持独立。
+- 内部求解器正剩余按 grow 分配；负剩余按 shrink×basis 分配，margin 不参与收缩权重；min/max 触界冻结并重算。这些算法不代表公开样式可声明 grow/shrink/basis。
 - 无界主轴不存在无限剩余空间，采用自然/明确尺寸。
-- justify 调整分配后的空白，不替代 weight。justify:stretch 不自动给所有项添加 flex:1。
-- align 为交叉轴，styles.alignSelf 优先；stretch 尊重显式交叉尺寸和上下界。
+- 顶层 `justify` 调整分配后的空白，不替代 `weight`；`justify:stretch` 不自动给所有项添加权重。
+- 顶层 `align` 控制交叉轴，公开 `styles.alignSelf` 已删除；内部 stretch 仍尊重显式交叉尺寸和上下界。
 - 文字换行不同于 Row 孩子换行；官方 Row 不默认 flex-wrap。不能用默认 wrap 掩盖缺失 shrink。
 - 自动最小尺寸与 styles.minWidth:0 必须有明确语义，不统一对所有组件补 0。
 
@@ -74,7 +72,7 @@ styles 仅覆盖对应属性域；明确尺寸仍遵守 min/max 和父约束。w
 | Card | 外盒先确定，扣除 padding/border 后测量 child |
 | Text | 最终文字样式及宽度下换行；自然宽度、行数限制、baseline |
 | Image/Icon | variant/主题默认尺寸与加载状态；显式尺寸优先；fit 控制盒内图像 |
-| Button | 外盒承接 flex/margin/尺寸，内部 child+padding+border 自然测量 |
+| Button | 外盒承接顶层 `weight`、公共 margin/尺寸，内部 child + 主题 padding + border 自然测量；不接受公开 `styles.padding` |
 | TextField/DateTimeInput | 输入、标签、错误共同影响高度，内部文字受最终宽度约束 |
 | CheckBox/Slider/ChoicePicker | 明确控件默认盒与内部布局，选项/错误变化触发重测量 |
 | Divider | 方向、厚度及长度独立，显式尺寸可覆盖 |
@@ -96,30 +94,30 @@ styles 仅覆盖对应属性域；明确尺寸仍遵守 min/max 和父约束。w
 
 ## 7. 测试策略
 
-1. 属性层：weight 缺省/0/1/2/删除；styles grow/flex/basis 覆盖；alignSelf；全边与单边；显式零；绑定；JSON 键顺序；主题与普通/模板/各端一致性。
-2. 求解器层：固定+弹性、自然+弹性、多权重、零 basis、min/max 冻结、shrink、无界、gap/margin、定位、RTL、舍入、重复布局无累计。
+1. 属性层：顶层 `weight` 缺省/0/1/2/删除；三类合法字段与已删除字段隔离；仅六类容器 padding、仅 Text 文本属性；严格双格式 border；全边与单边、显式零、绑定、JSON 键顺序、主题与普通/模板/各端一致性。非法字段在 DSL/native 不求值/不订阅且忽略，在 Catalog/Compose 拒绝。
+2. 内部求解器层：固定+弹性、自然+弹性、多权重、零 basis、min/max 冻结、shrink、无界、gap/margin、定位、RTL、舍入、重复布局无累计；测试内部算法不代表开放对应 `styles` 字段。
 3. 组件几何层：标准组件组合，窄/中/宽与自然/固定高，长中文/不可断词/Markdown、字体缩放、图片/输入错误、baseline、溢出/滚动。
 4. 官方对照层：同协议/Catalog 映射、字体、主题与 viewport，官方 React 真浏览器和原生后端比较业务外盒、排列与换行，允许字体引擎合理像素容差。
 
-日程专门验收：无 width 时间栏按文字及显式 padding/border 测量，不能将“自然宽度”误解为“没有内边距”；fixed58 不增长；右侧占余宽；styles.flexGrow:0 覆盖 weight；窄屏文字换行不擅自拆栏；模板更新不残留旧属性。旧的挂载/绑定烟测不是比例验收。
+日程专门验收：无 width 时间栏按文字及容器的显式 padding/border 测量，不能将“自然宽度”误解为“没有内边距”；fixed58 不增长，右侧按顶层 `weight` 占余宽；顶层 `weight:0` 保留零权重，而无效 `styles.flexGrow:0` 不覆盖顶层权重；窄屏文字换行不擅自拆栏，模板更新不残留旧属性。旧的挂载/绑定烟测不是比例验收。
 
-时间栏示例已增加 paddingLeft/paddingRight 各 8，宽度应为文字宽度加 16，保留 minHeight:32、居中及无固定宽度。不得因为设置背景或圆角就对所有 Column 自动加 padding：留白属于组件主题或显式 styles 的设计意图。对应三项真机几何测试已再次通过，日志为 build/agenda-padding-validation.log。
+时间栏容器示例使用 `paddingLeft` / `paddingRight` 各 8，宽度应为文字宽度加 16，保留 `minHeight:32`、居中及无固定宽度。不得因为设置背景或圆角就对所有 Column 自动加 padding：留白属于组件主题或合法显式样式的设计意图。历史三项真机验证日志为 `build/agenda-padding-validation.log`，包含已删除 grow 字段的用例属于迁移前结果，不作为本轮验收通过证明。
 
 ## 8. 分阶段实施与状态
 
-### 第一阶段：已实施并验证
+### 第一阶段：迁移前历史实施与验证
 
-范围：共享 styles 归一化（单边优先全边、显式零、grow 优先级）；普通/模板取消 Row 子 Column 隐式增长；缓存首次 styles 解析结果并在最后合并，保护显式对齐；Compose 增长优先级接入；补属性回归及日程几何验证。不得重写大型投影文件或整个 Core。
+范围：共享样式归一化（单边优先全边、显式零及当时的 grow 优先级）；普通/模板取消 Row 子 Column 隐式增长；缓存样式解析结果并在最后合并；补属性回归及日程几何验证。不得重写大型投影文件或整个 Core。
 
-状态：首批代码与验证已完成。
+状态：以下记录属于样式精简前的首批代码与验证，不代表本轮全量回归结果；其中旧 grow/alignSelf 输入已由当前三类样式契约替代。
 
-已实施：A2UIStyleNormalization 统一单边优先及应用顺序；explicit styles 缓存后最后覆盖 weight/父对齐；取消普通与模板 Row 内 Column 默认增长；Compose styles grow 优先；复合输入/CheckBox 的四边 margin 转移到外盒，避免内外双重边距。
+已实施的历史工作包括：`A2UIStyleNormalization` 统一单边优先及应用顺序，取消普通与模板 Row 内 Column 默认增长，复合输入/CheckBox 的四边 margin 转移到外盒以避免内外双重边距。当时的 `styles` grow 优先和覆盖父对齐策略不再作为公开能力。
 
-验证记录：
+历史验证记录（保留原日志与数量，不据此宣称本轮全部测试通过）：
 - a2ui 全量 609 项：607 通过；2 项为 A2UIGoldenTest 与 A2UIThemeDocumentationTest。已在 build 内独立导出修改前 HEAD 复现同名失败；主题失败为旧文档检查依赖的已移除源码段。没有盲目接受 Golden 基线。修改前与当前实际快照差异已审阅，23 个案例变动来自隐式 flex 移除、四边展开及末尾样式应用顺序。基线修复/正式更新单独处理。
 - a2ui-compose 全量 176 项全部通过；期间本地 HTTP 图片用例曾发生一次读超时，完整重跑通过。
-- 新增 A2UIRowColumnLayoutProjectionTest 六项：普通/模板无权重、fixed58、styles grow/zero、键顺序、交叉轴及 Text 后布局提示。
-- Android A2UIAgendaLayoutTest 三项真机通过：按实际 JSON 构造自然时间栏、fixed58、styles.flexGrow:0 覆盖 weight；同时断言 Core 行/时间/内容宽度及原生时间 View 宽度，而非仅验证挂载。
+- 历史 `A2UIRowColumnLayoutProjectionTest` 六项包含普通/模板无权重、fixed58、当时的 styles grow/zero、键顺序、交叉轴及 Text 后布局提示；grow/zero 项需按本轮字段删除与过滤语义迁移。
+- 历史 Android `A2UIAgendaLayoutTest` 三项真机通过，验证自然时间栏、fixed58 及当时的 `styles.flexGrow:0` 覆盖 weight，并断言 Core 行/时间/内容宽度与原生时间 View 宽度；当前无效 grow 字段不能覆盖顶层权重，旧结果不能代替迁移后重跑。
 - Debug APK 已构建并安装连接设备；git diff --check 及编辑文件 IDE 检查无新增问题。
 
 验证命令（使用 JDK 17，kuikly.useSource=false、a2ui.useSource=true）：:a2ui:testDebugUnitTest、:a2ui-compose:testDebugUnitTest、指定 A2UIAgendaLayoutTest 的 :androidAppForTest:connectedDebugAndroidTest 与 :androidAppForTest:installDebug。完整日志位于 build/layout-phase1-*.log。
@@ -135,8 +133,8 @@ styles 仅覆盖对应属性域；明确尺寸仍遵守 min/max 和父约束。w
 ## 9. 当前已知缺陷与风险
 
 - 已修复普通与模板 Row 内 Column 自动 flex=1；日程自然/固定时间栏几何已验证。
-- 已修复 weight 后写及 Compose weight 优先覆盖 styles 的首批路径。
-- 已归一化四边/增长并保护最终显式样式；父 align、Text 后布局与复合控件的完整语义仍需后续矩阵验证。
+- 首批曾修复 weight 后写的样式优先级；本轮只接受组件顶层 `weight`，已删除样式字段不能覆盖其值。
+- 合法 margin 与六类容器 padding 的四边归一化保持；公开 grow/alignSelf 已删除，内部增长/对齐及 Text 后布局、复合控件的完整语义仍需后续矩阵验证。
 - 布局属性删除尚缺通用 reset。
 - Core shrink/basis 完整支持未确认，转发属性不等于引擎已消费。
 - 默认 Row wrap、额外包装层、官方 Web 默认 CSS 与原生主题存在差异，需独立迁移与验证。

@@ -10,7 +10,7 @@
         "components": [
           {
             "child": "content", "component": "Card", "id": "root",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "padding": 12 }
+            "styles": { "backgroundColor": "bg_primary", "padding": 12 }
           },
           { "align": "stretch", "children": ["title", "hero"], "component": "Column", "id": "content" },
           {
@@ -20,7 +20,7 @@
           },
           {
             "align": "stretch", "children": ["cover", "days"], "component": "Column", "id": "hero", "justify": "end",
-            "styles": { "flexShrink": 0, "height": 278, "minWidth": 0, "paddingBottom": 10, "paddingLeft": 8, "paddingRight": 8, "positionType": "relative" }
+            "styles": { "height": 278, "minWidth": 0, "paddingBottom": 10, "paddingLeft": 8, "paddingRight": 8, "positionType": "relative" }
           },
           {
             "component": "Image", "description": { "@path": "/travel/coverDescription" }, "fit": "cover", "id": "cover",
@@ -29,7 +29,7 @@
           },
           {
             "component": "Tabs", "id": "days",
-            "styles": { "alignSelf": "stretch", "flexShrink": 0, "minWidth": 0, "zIndex": 1 },
+            "styles": { "minWidth": 0, "zIndex": 1 },
             "tabs": [
               { "child": "day1", "title": { "@path": "/travel/days/0/label" } },
               { "child": "day2", "title": { "@path": "/travel/days/1/label" } },
@@ -38,15 +38,15 @@
           },
           {
             "align": "center", "children": ["d1s1", "d1s2", "d1s3"], "component": "List", "direction": "horizontal", "id": "day1",
-            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+            "styles": { "height": 80, "marginTop": 8, "minWidth": 0 }
           },
           {
             "align": "center", "children": ["d1s1_photo", "d1s1_body", "d1s1_nav"], "component": "Row", "id": "d1s1",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d1s1_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/0/stops/0/thumbnail" }
           },
           {
@@ -65,17 +65,18 @@
           },
           {
             "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/0/stops/0/navigationUrl" } } } },
-            "child": "d1s1_nav_label", "component": "Button", "id": "d1s1_nav",
-            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+            "child": "d1s1_nav_content", "component": "Button", "id": "d1s1_nav",
+            "styles": { "marginLeft": 2, "minHeight": 44, "minWidth": 44 }, "variant": "borderless"
           },
+          { "component": "Row", "id": "d1s1_nav_content", "align": "center", "justify": "center", "children": ["d1s1_nav_label"], "styles": { "paddingLeft": 4, "paddingRight": 4 } },
           { "component": "Text", "id": "d1s1_nav_label", "text": "导航", "variant": "caption" },
           {
             "align": "center", "children": ["d1s2_photo", "d1s2_body"], "component": "Row", "id": "d1s2",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d1s2_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/0/stops/1/thumbnail" }
           },
           {
@@ -94,11 +95,11 @@
           },
           {
             "align": "center", "children": ["d1s3_index", "d1s3_body"], "component": "Row", "id": "d1s3",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
           },
           {
             "component": "Text", "id": "d1s3_index",
-            "styles": { "borderColor": "card_border", "borderRadius": 8, "borderWidth": 1, "color": "brand_primary", "flexShrink": 0, "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
+            "styles": { "border": "1 solid card_border", "borderRadius": 8, "color": "brand_primary", "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
             "text": "03", "variant": "caption"
           },
           {
@@ -117,15 +118,15 @@
           },
           {
             "align": "center", "children": ["d2s1", "d2s2", "d2s3"], "component": "List", "direction": "horizontal", "id": "day2",
-            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+            "styles": { "height": 80, "marginTop": 8, "minWidth": 0 }
           },
           {
             "align": "center", "children": ["d2s1_photo", "d2s1_body", "d2s1_nav"], "component": "Row", "id": "d2s1",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s1_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/1/stops/0/thumbnail" }
           },
           {
@@ -144,17 +145,18 @@
           },
           {
             "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/1/stops/0/navigationUrl" } } } },
-            "child": "d2s1_nav_label", "component": "Button", "id": "d2s1_nav",
-            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+            "child": "d2s1_nav_content", "component": "Button", "id": "d2s1_nav",
+            "styles": { "marginLeft": 2, "minHeight": 44, "minWidth": 44 }, "variant": "borderless"
           },
+          { "component": "Row", "id": "d2s1_nav_content", "align": "center", "justify": "center", "children": ["d2s1_nav_label"], "styles": { "paddingLeft": 4, "paddingRight": 4 } },
           { "component": "Text", "id": "d2s1_nav_label", "text": "导航", "variant": "caption" },
           {
             "align": "center", "children": ["d2s2_photo", "d2s2_body", "d2s2_nav"], "component": "Row", "id": "d2s2",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s2_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/1/stops/1/thumbnail" }
           },
           {
@@ -173,17 +175,18 @@
           },
           {
             "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/1/stops/1/navigationUrl" } } } },
-            "child": "d2s2_nav_label", "component": "Button", "id": "d2s2_nav",
-            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+            "child": "d2s2_nav_content", "component": "Button", "id": "d2s2_nav",
+            "styles": { "marginLeft": 2, "minHeight": 44, "minWidth": 44 }, "variant": "borderless"
           },
+          { "component": "Row", "id": "d2s2_nav_content", "align": "center", "justify": "center", "children": ["d2s2_nav_label"], "styles": { "paddingLeft": 4, "paddingRight": 4 } },
           { "component": "Text", "id": "d2s2_nav_label", "text": "导航", "variant": "caption" },
           {
             "align": "center", "children": ["d2s3_photo", "d2s3_body"], "component": "Row", "id": "d2s3",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d2s3_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/1/stops/2/thumbnail" }
           },
           {
@@ -202,15 +205,15 @@
           },
           {
             "align": "center", "children": ["d3s1", "d3s2", "d3s3"], "component": "List", "direction": "horizontal", "id": "day3",
-            "styles": { "alignSelf": "stretch", "flexShrink": 0, "height": 80, "marginTop": 8, "minWidth": 0 }
+            "styles": { "height": 80, "marginTop": 8, "minWidth": 0 }
           },
           {
             "align": "center", "children": ["d3s1_photo", "d3s1_body", "d3s1_nav"], "component": "Row", "id": "d3s1",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d3s1_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/2/stops/0/thumbnail" }
           },
           {
@@ -229,17 +232,18 @@
           },
           {
             "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/2/stops/0/navigationUrl" } } } },
-            "child": "d3s1_nav_label", "component": "Button", "id": "d3s1_nav",
-            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+            "child": "d3s1_nav_content", "component": "Button", "id": "d3s1_nav",
+            "styles": { "marginLeft": 2, "minHeight": 44, "minWidth": 44 }, "variant": "borderless"
           },
+          { "component": "Row", "id": "d3s1_nav_content", "align": "center", "justify": "center", "children": ["d3s1_nav_label"], "styles": { "paddingLeft": 4, "paddingRight": 4 } },
           { "component": "Text", "id": "d3s1_nav_label", "text": "导航", "variant": "caption" },
           {
             "align": "center", "children": ["d3s2_index", "d3s2_body", "d3s2_nav"], "component": "Row", "id": "d3s2",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 8, "padding": 8, "width": 228 }
           },
           {
             "component": "Text", "id": "d3s2_index",
-            "styles": { "borderColor": "card_border", "borderRadius": 8, "borderWidth": 1, "color": "brand_primary", "flexShrink": 0, "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
+            "styles": { "border": "1 solid card_border", "borderRadius": 8, "color": "brand_primary", "height": 44, "lineHeight": 44, "margin": 0, "marginRight": 8, "textAlign": "center", "width": 44 },
             "text": "02", "variant": "caption"
           },
           {
@@ -258,17 +262,18 @@
           },
           {
             "action": { "functionCall": { "@call": "openUrl", "args": { "url": { "@path": "/travel/days/2/stops/1/navigationUrl" } } } },
-            "child": "d3s2_nav_label", "component": "Button", "id": "d3s2_nav",
-            "styles": { "flexShrink": 0, "marginLeft": 2, "minHeight": 44, "minWidth": 44, "paddingLeft": 4, "paddingRight": 4 }, "variant": "borderless"
+            "child": "d3s2_nav_content", "component": "Button", "id": "d3s2_nav",
+            "styles": { "marginLeft": 2, "minHeight": 44, "minWidth": 44 }, "variant": "borderless"
           },
+          { "component": "Row", "id": "d3s2_nav_content", "align": "center", "justify": "center", "children": ["d3s2_nav_label"], "styles": { "paddingLeft": 4, "paddingRight": 4 } },
           { "component": "Text", "id": "d3s2_nav_label", "text": "导航", "variant": "caption" },
           {
             "align": "center", "children": ["d3s3_photo", "d3s3_body"], "component": "Row", "id": "d3s3",
-            "styles": { "backgroundColor": "bg_primary", "borderColor": "card_border", "borderRadius": 14, "borderWidth": 1, "flexShrink": 0, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
+            "styles": { "backgroundColor": "bg_primary", "border": "1 solid card_border", "borderRadius": 14, "height": 76, "marginRight": 0, "padding": 8, "width": 228 }
           },
           {
             "component": "Image", "description": "占位示意图，非景点实景", "fit": "cover", "id": "d3s3_photo",
-            "styles": { "borderRadius": 8, "flexShrink": 0, "height": 44, "marginRight": 8, "width": 44 },
+            "styles": { "borderRadius": 8, "height": 44, "marginRight": 8, "width": 44 },
             "url": { "@path": "/travel/days/2/stops/2/thumbnail" }
           },
           {

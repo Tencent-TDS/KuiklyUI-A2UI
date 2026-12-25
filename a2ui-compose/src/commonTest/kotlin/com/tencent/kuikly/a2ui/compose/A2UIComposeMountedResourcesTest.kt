@@ -59,9 +59,13 @@ class A2UIComposeMountedResourcesTest {
             var releases = 0
             controller.beginResource(handle, A2UIComposeResourceKey()) { releases++; error("engine release failed") }
             controller.beginResource(handle, A2UIComposeResourceKey()) { releases++ }
-            assertSame(snapshot, controller.applyMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s",
-                "components" to listOf(mapOf("id" to "root", "component" to "Text", "text" to "bad", "styles" to mapOf("flexBasis" to -1)))))))
-            assertEquals(0, releases)
+            for (styles in listOf(mapOf("unknownStyle" to 1), mapOf("flexBasis" to 1), mapOf("padding" to 8),
+                mapOf("border" to mapOf("width" to 1, "style" to "solid")))) {
+                assertSame(snapshot, controller.applyMessage(mapOf("version" to "1.0", "updateComponents" to mapOf("surfaceId" to "s",
+                    "components" to listOf(mapOf("id" to "root", "component" to "Text", "text" to "bad", "styles" to styles))))))
+                assertSame(handle, controller.runtime.snapshot()!!.nodes.getValue("root").handle)
+                assertEquals(0, releases)
+            }
             controller.close()
             assertEquals(2, releases)
             assertEquals(1, failures.size)

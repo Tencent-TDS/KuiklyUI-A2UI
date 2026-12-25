@@ -34,9 +34,9 @@ class A2UIAgendaLayoutTest {
     fun explicitTimeWidthDoesNotGrow() = assertAgenda(58, false)
 
     @Test
-    fun styleZeroGrowthOverridesExplicitWeightInRealLayout() = assertAgenda(58, true)
+    fun explicitZeroWeightKeepsTimeColumnFixedInRealLayout() = assertAgenda(58, true)
 
-    private fun assertAgenda(width: Int?, overrideGrowth: Boolean) {
+    private fun assertAgenda(width: Int?, explicitZeroWeight: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val envelope = JSONObject(context.assets.open("v1_0/a2ui_pages/agenda.json").bufferedReader().use { it.readText() })
@@ -48,10 +48,7 @@ class A2UIAgendaLayoutTest {
                 val styles = component.getJSONObject("styles")
                 styles.remove("width")
                 width?.let { styles.put("width", it) }
-                if (overrideGrowth) {
-                    component.put("weight", 1)
-                    styles.put("flexGrow", 0)
-                }
+                if (explicitZeroWeight) component.put("weight", 0)
             }
         }
         val adapter = A2UIProtocolAdapter().apply {

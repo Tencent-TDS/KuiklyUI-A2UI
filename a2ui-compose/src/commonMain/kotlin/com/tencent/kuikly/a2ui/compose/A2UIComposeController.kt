@@ -59,6 +59,7 @@ class A2UIComposeController(
     )
 
     init {
+        runtime.validatePropertyKeys = { catalog, component, properties -> registry.entry(catalog, component).validateKeys?.invoke(properties) }
         runtime.validateProperties = { catalog, component, properties, theme -> registry.entry(catalog, component).validate(properties, theme) }
         runtime.onSnapshotChanged = ::publish
     }
