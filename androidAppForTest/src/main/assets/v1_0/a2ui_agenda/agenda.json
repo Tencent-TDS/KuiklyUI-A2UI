@@ -121,8 +121,7 @@
               "backgroundColor": "table_stripe_bg",
               "borderRadius": 6,
               "flexShrink": 0,
-              "minHeight": 32,
-              "width": 58
+              "minHeight": 32
             }
           },
           {
