@@ -7,6 +7,9 @@ import android.view.ViewGroup
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
+import com.tencent.kuikly.a2ui.parser.SimpleJsonParser
+import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.render.android.A2UISurfaceView
 import com.tencent.kuikly.core.global.GlobalFunctions
 import com.tencent.kuikly.core.manager.BridgeManager
@@ -40,6 +43,53 @@ class A2UIComponentTestActivityTest {
     @Test
     fun migratedChildListRendersNativeContent() {
         assertDirectoryRenders("v1_0/a2ui_databinding_tests/03_child_list_template")
+    }
+
+    @Test
+    fun dailyAgendaRendersNativeContent() {
+        assertDirectoryRenders("v1_0/a2ui_agenda")
+    }
+
+    @Test
+    fun dailyAgendaInlineMessageResolvesHeaderAndAllTemplateRows() {
+        val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
+        val document = JSONObject(assets.open("v1_0/a2ui_agenda/agenda.json").bufferedReader().use { it.readText() })
+        val envelopes = document.getJSONArray("messages")
+        assertEquals(1, envelopes.length())
+        val envelope = envelopes.getJSONObject(0)
+        assertEquals("1.0", envelope.getString("version"))
+        val surface = envelope.getJSONObject("createSurface")
+        assertEquals("kuikly_a2ui_catalog_v1_0.json", surface.getString("catalogId"))
+        assertEquals(15, surface.getJSONArray("components").length())
+        val agenda = surface.getJSONObject("dataModel").getJSONObject("agenda")
+        val adapter = A2UIProtocolAdapter().apply {
+            strictV10 = true
+            onProtocolError = { error("Unexpected agenda protocol error: $it") }
+        }
+        val messages = adapter.convertMessage(requireNotNull(SimpleJsonParser.parse(envelope.toString())))
+        val created = messages.filter { it.type == A2UIMessageType.CREATE_COMPONENT }
+        val texts = created.mapNotNull { it.props?.get("text")?.toString() }
+        assertEquals(12, texts.size)
+        assertTrue(texts.contains("今日日程"))
+        assertTrue(texts.contains(agenda.getString("dateLabel")))
+        assertTrue(texts.contains(agenda.getString("summary")))
+        val list = created.single { it.viewName == "KRScrollView" }
+        val rows = created.filter { it.parentTag == list.tag }
+        val items = agenda.getJSONArray("items")
+        assertEquals(3, rows.size)
+        assertEquals(items.length(), rows.size)
+        assertEquals(listOf(0, 1, 2), rows.map { it.index })
+        rows.forEachIndexed { index, row ->
+            val tags = mutableSetOf(row.tag)
+            val rowTexts = created.filter {
+                if (it.parentTag in tags) {
+                    tags.add(it.tag)
+                    true
+                } else false
+            }.mapNotNull { it.props?.get("text")?.toString() }
+            val item = items.getJSONObject(index)
+            assertEquals(listOf(item.getString("time"), item.getString("title"), item.getString("location")), rowTexts)
+        }
     }
 
     @Test

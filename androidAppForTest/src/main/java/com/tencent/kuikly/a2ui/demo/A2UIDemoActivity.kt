@@ -143,6 +143,19 @@ class A2UIDemoActivity : AppCompatActivity() {
         contentLayout.addView(createSectionHeader("A2UI 1.0 测试"))
 
         contentLayout.addView(createDemoEntry(
+            title = "今日日程",
+            description = "内联 UI 与数据模型，展示 3 项日程及模板相对路径绑定",
+            iconText = "Agenda",
+            color = "#00B894"
+        ) {
+            startActivity(Intent(this, A2UIComponentTestActivity::class.java).apply {
+                putExtra(A2UIComponentTestActivity.EXTRA_ROOT_DIR, "v1_0/a2ui_agenda")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_DIR, "")
+                putExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME, "今日日程")
+                putExtra(A2UIComponentTestActivity.EXTRA_TITLE_SUFFIX, "展示")
+            })
+        })
+        contentLayout.addView(createDemoEntry(
             title = "示例展示",
             description = "a2ui_examples：天气、表单、列表等 A2UI 1.0 示例",
             iconText = "Demo",
