@@ -134,6 +134,46 @@ class A2UIThemeIntegrationTest {
     }
 
     @Test
+    fun nestedTextAndLayoutsStayTransparentWhileExplicitBackgroundsRefresh() {
+        val adapter = adapter()
+        adapter.setTheme("""{"colors":{"bg_primary":{"light":"#123456","dark":"#654321"}}}""")
+        val initial = create(adapter, listOf(
+            mapOf("id" to "root", "component" to "Card", "child" to "body"),
+            mapOf("id" to "body", "component" to "Column", "children" to listOf("plain", "fixed", "clear", "button")),
+            mapOf("id" to "plain", "component" to "Text", "text" to "Plain"),
+            mapOf("id" to "fixed", "component" to "Text", "text" to "Fixed", "styles" to mapOf("backgroundColor" to "bg_primary")),
+            mapOf("id" to "clear", "component" to "Text", "text" to "Clear", "styles" to mapOf("backgroundColor" to "transparent")),
+            mapOf("id" to "button", "component" to "Button", "variant" to "primary", "child" to "button-row"),
+            mapOf("id" to "button-row", "component" to "Row", "children" to listOf("button-title")),
+            mapOf("id" to "button-title", "component" to "Text", "text" to "Nested title"),
+        ))
+        val created = initial.filter { it.type == A2UIMessageType.CREATE_COMPONENT }
+        val card = created.first { it.parentTag == -1 }
+        val body = created.first { it.parentTag == card.tag }
+        val buttonTitle = created.first { it.props?.get("text") == "Nested title" }
+        val buttonRow = created.first { it.tag == buttonTitle.parentTag }
+        val button = created.first { it.tag == buttonRow.parentTag }
+        val backgrounds = mutableMapOf(card.tag to "bg_primary", body.tag to "transparent", button.tag to "button_primary", buttonRow.tag to "transparent")
+        for ((text, token) in listOf("Plain" to "transparent", "Fixed" to "bg_primary", "Clear" to "transparent", "Nested title" to "transparent")) {
+            backgrounds[created.first { it.props?.get("text") == text }.tag] = token
+        }
+        fun assertBackgrounds(messages: List<A2UIMessage>) {
+            for ((tag, token) in backgrounds) {
+                assertEquals(A2UIColorSupport.hexToKuiklyColor(adapter.theme.color(token)), messages.first { it.tag == tag }.props?.get("backgroundColor"), "$tag/$token")
+            }
+        }
+        assertBackgrounds(created)
+        for (mode in listOf("dark", "light")) {
+            A2UITheme.setColorMode(mode)
+            val updates = adapter.refreshTheme()
+            assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+            assertBackgrounds(updates)
+        }
+        assertBackgrounds(adapter.setTheme("""{"colors":{"bg_primary":{"light":"#ABCDEF","dark":"#FEDCBA"}}}"""))
+        assertBackgrounds(adapter.clearTheme())
+    }
+
+    @Test
     fun explicitColorTokenHasPriorityOverTheTypographyColor() {
         val adapter = adapter()
         val messages = create(adapter, listOf(mapOf(
@@ -211,9 +251,13 @@ class A2UIThemeIntegrationTest {
         ), mapOf("rows" to listOf(mapOf("title" to "First", "tone" to "custom_title"), mapOf("title" to "Second", "tone" to "function_red"))))
         val first = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "First" }
         val second = created.first { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Second" }
+        assertEquals("0", first.props?.get("backgroundColor"))
+        assertEquals("0", second.props?.get("backgroundColor"))
         val data = adapter.getDataModelSnapshot()
         A2UITheme.setColorMode("dark")
         val updates = adapter.refreshTheme()
+        assertEquals("0", updates.first { it.tag == first.tag }.props?.get("backgroundColor"))
+        assertEquals("0", updates.first { it.tag == second.tag }.props?.get("backgroundColor"))
         assertEquals(A2UIColorSupport.hexToKuiklyColor("#654321"), updates.first { it.tag == first.tag }.props?.get("color"))
         assertEquals(color("function_red"), updates.first { it.tag == second.tag }.props?.get("color"))
         assertTrue(updates.all { it.type == A2UIMessageType.UPDATE_COMPONENT })

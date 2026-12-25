@@ -254,7 +254,7 @@ internal fun A2UIComponentProjection.applyThemeDefaults(
     val parentId = renderedId?.let { childToParentCache[it] ?: getOriginalParentId(it) }
     val parent = parentId?.let { idToOriginalDef[it] ?: idToOriginalDef[getOriginalComponentId(it)] }
     val parentType = parent?.get("component") as? String
-    props["backgroundColor"] = if (parentType == "Button") "#00000000" else theme.color("bg_primary")
+    props["backgroundColor"] = "#00000000"
     if (componentType !in setOf("Row", "Column", "List", "Tabs", "Modal")) {
         props["margin"] = if (parentType == "Card" || parentType == "Button") 0f else theme.shape("leaf_margin")
     }

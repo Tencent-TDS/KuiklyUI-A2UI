@@ -67,12 +67,12 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 项目尚未正式发布，直接更新现有 Kuikly Catalog，不更换 catalogId；官方协议快照和原 18 个基础组件属性保持不变，只有固定卡片增加的 `styles` 例外。
 
 - 主题只通过客户端默认／surface 接口设置，A2UI JSON 不携带主题定义、排版角色、shape 字段或图表调色板。
-- 固定卡片只在 `styles` 中使用颜色 token；所有 `styles.backgroundColor` 统一为 `bg_primary`。颜色、边框、阴影和渐变 stop 的 token 均在该 styles 对象内部。
+- 固定卡片只在 `styles` 中使用颜色 token；`styles.backgroundColor` 按组件用途选择，卡片表面可用 `bg_primary`，无背景内容可省略或显式用 `transparent`，不要求统一铺底。颜色、边框、阴影和渐变 stop 的 token 均在该 styles 对象内部。
 - AI 生成的创建、更新、替换和修复结果不得包含 `styles`，包括空对象；通过生成验收层拒绝，不影响固定卡片恢复。仅修改 Prompt 不足以保证此规则。
 - Chart 的切片、系列、点、雷达系列不得有 `color`；Table options 不再提供 `headerBackgroundColor`／`stripeColor`，自定义组件不再提供 `textColor`。绑定目标按相同视觉字段约束检查，不扫描普通文本或无关业务数据。
 - 图表前 10 项按顺序使用 `chart_series_1`～`chart_series_10`；第 11 项及以后全部使用 `chart_series_others`，不循环。pie／doughnut 按切片，line／area／bar／scatter／radar 按系列；点继承系列颜色。
 - 固定 styles 内颜色按绑定求值 → token 查找 → 当前模式颜色 → 平台转换／结构序列化处理。渐变和阴影只使用结构对象；边框可以使用 `1 solid card_border` 简写。
-- `bg_primary` 是所有组件的通用默认背景，组件已有独立状态背景可以覆盖；宿主 root、按钮内辅助绘制层及技术清除操作保持透明，避免反复叠绘。内部 renderer 的最终颜色不属于服务端 A2UI 属性。
+- 普通内容和布局默认完全透明，包括 Text、Row／Column／List、Image／Icon、Chart／Table、Slider／CheckBox 及复合组件外层；显式 `styles.backgroundColor` 仍优先于默认值。`bg_primary` 仅作为 Card、Modal 弹窗面板和旧后端 Video／AudioPlayer 等表面背景，不用于给所有子组件铺底。输入框、按钮、分割线、选项和 Tab 内部状态层继续使用各自的语义 token；宿主 root、辅助绘制层及技术清除操作保持透明。Table 普通行透明，保留表头和启用的交替条纹背景。内部 renderer 的最终颜色不属于服务端 A2UI 属性。
 - 对未知 token 或不允许的源视觉字段输出诊断，不静默删除后继续提交。
 
 ## 4. 全部颜色 token 中文说明
@@ -81,7 +81,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 
 | Token | 中文解释 | 消费位置与说明 |
 |---|---|---|
-| `bg_primary` | 所有组件的通用默认背景 | 只由客户端设置，固定 demo 的 styles.backgroundColor 使用此名；宿主 root 保持透明 |
+| `bg_primary` | 主表面背景 | Card、Modal 弹窗面板、旧后端 Video／AudioPlayer；固定 styles 可按用途显式使用，普通文本和布局默认透明，宿主 root 保持透明 |
 | `brand_primary` | 品牌主色／通用选中强调色 | Slider 进度、CheckBox 选中色；不替代主按钮专属色 |
 | `button_borderless_title` | 无边框按钮标题色 | borderless Button |
 | `button_gray` | 灰色／次级按钮背景 | default Button，仅代表背景 |
