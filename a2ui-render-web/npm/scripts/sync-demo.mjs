@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
+import { chartExamples } from '../demo/chart-examples.js';
 
 const pkg = fileURLToPath(new URL('../', import.meta.url));
 const source = resolve(pkg, '../../androidAppForTest/src/main/assets/v1_0/a2ui_examples');
@@ -16,6 +17,7 @@ const examples = selected.map(([id, label, summary]) => {
   if (!Array.isArray(fixture.messages) || fixture.messages.some((message) => message.version !== '1.0')) throw new Error(`Invalid A2UI 1.0 fixture: ${id}`);
   return { id, label, summary, source: `androidAppForTest/src/main/assets/v1_0/a2ui_examples/${id}.json`, ...fixture };
 });
+examples.push(...chartExamples);
 mkdirSync(resolve(pkg, 'demo/generated'), { recursive: true });
 writeFileSync(resolve(pkg, 'demo/generated/examples.json'), JSON.stringify(examples, null, 2) + '\n');
 console.log(`Synced ${examples.length} A2UI card fixtures`);

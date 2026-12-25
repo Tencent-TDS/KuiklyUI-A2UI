@@ -122,7 +122,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         when (current) {
             is CartesianChartView<*> -> current.getViewAttr().let {
                 it.title = title
-                it.legend.show = options.showLegend
+                it.legend.show = options.showLegend; it.legend.interactive = true
                 it.grid.show = options.showGrid
                 it.xAxis.show = options.showXAxis
                 it.yAxis.show = options.showYAxis
@@ -137,7 +137,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 }
             }
             is PieChartView -> current.getViewAttr().let {
-                it.title = title; it.legend.show = options.showLegend
+                it.title = title; it.legend.show = options.showLegend; it.legend.interactive = true
                 options.animation.applyTo(it.animation, chartType)
                 if (suppressPaintAnimation) it.animation.animateDataChange = false
                 it.ringWidth = if (chartType == "doughnut") options.ringWidth else 0f
@@ -145,7 +145,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                 applyTheme(it.theme)
             }
             is RadarChartView -> current.getViewAttr().let {
-                it.title = title; it.legend.show = options.showLegend
+                it.title = title; it.legend.show = options.showLegend; it.legend.interactive = true
                 options.animation.applyTo(it.animation, chartType)
                 if (suppressPaintAnimation) it.animation.animateDataChange = false
                 applyTheme(it.theme)
@@ -223,6 +223,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                     next.attr {
                         this.title = ctx.title
                         legend.show = ctx.options.showLegend
+                        legend.interactive = true
                         ctx.options.animation.applyTo(animation, ctx.chartType)
                         grid.show = ctx.options.showGrid
                         xAxis.show = ctx.options.showXAxis
@@ -248,6 +249,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                     next.attr {
                         this.title = ctx.title
                         legend.show = ctx.options.showLegend
+                        legend.interactive = true
                         ctx.options.animation.applyTo(animation, ctx.chartType)
                         ringWidth = if (ctx.chartType == "doughnut") ctx.options.ringWidth else 0f
                         centerText = ctx.options.centerText
@@ -258,6 +260,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
                     next.attr {
                         this.title = ctx.title
                         legend.show = ctx.options.showLegend
+                        legend.interactive = true
                         ctx.options.animation.applyTo(animation, ctx.chartType)
                         dimensions.addAll(ctx.radarData.dimensions)
                     }
