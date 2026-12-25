@@ -3,7 +3,7 @@
   "$id": "kuikly_a2ui_catalog_v1_0.json",
   "protocolVersion": "1.0",
   "title": "Kuikly Extended A2UI Basic Catalog (v1.0)",
-  "description": "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with only optional Kuikly styles and merged closed text-style leaves. Includes SDK built-in Chart and Table components.",
+  "description": "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with optional KuiklyCommonStyles, KuiklyTextStyles and KuiklyContainerStyles. Text and container styles compose the common definition without duplicating properties; component styles reject unknown fields. Includes SDK built-in Chart and Table components.",
   "catalogId": "kuikly_a2ui_catalog_v1_0.json",
   "instructions": "For layout, use the Row and Column components to organize other components.\n\n## Catalog Guidelines\n\n1. String Concatenation & Formatting: A2UI does not support binary operators like '+' or formatting symbols. To concatenate strings or dynamically inject data bindings into text, you must use the catalog function `formatString(value)` where the value string contains placeholders formatted as `${expression}`:\n   formatString(\"Hello ${/user/name}\")\n\n2. Strict Hierarchy: You must strictly adhere to the requested component nesting and hierarchy. If the prompt specifies that a component is 'inside' or 'contained in' another component, you MUST place it as a child of that specific component, not as a sibling or in a different container.\n\n3. Validation Checks: When components support validation checks, specify any custom error messages directly as the 'message' inside the check. Do NOT create separate text-display components to display validation errors.\n\n## Examples\n\nExample 1: Dynamic text form\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Column\",\n          \"children\": [\"repField\", \"valueField\"]\n        },\n        {\n          \"id\": \"repField\",\n          \"component\": \"TextField\",\n          \"label\": \"Representative\",\n          \"value\": {\"@path\": \"/form/rep\"},\n          \"placeholder\": \"Enter name\"\n        },\n        {\n          \"id\": \"valueField\",\n          \"component\": \"TextField\",\n          \"label\": \"Deal Value\",\n          \"value\": {\"@path\": \"/form/value\"},\n          \"placeholder\": \"0.00\",\n          \"variant\": \"number\",\n          \"@checks\": [\n            {\n              \"condition\": {\n                \"@call\": \"required\",\n                \"args\": {\"value\": {\"@path\": \"/form/value\"}}\n              },\n              \"message\": \"Deal value is required.\"\n            }\n          ]\n        }\n      ],\n      \"dataModel\": {\n        \"form\": {\n          \"rep\": \"John Doe\",\n          \"value\": 1500.00\n        }\n      }\n    }\n  }\n]\n```\n\nExample 2: Dynamic list with templates\n```json\n[\n  {\n    \"version\": \"1.0\",\n    \"createSurface\": {\n      \"surfaceId\": \"main\",\n      \"catalogId\": \"kuikly_a2ui_catalog_v1_0.json\",\n      \"components\": [\n        {\n          \"id\": \"root\",\n          \"component\": \"Card\",\n          \"child\": \"breedList\"\n        },\n        {\n          \"id\": \"breedList\",\n          \"component\": \"List\",\n          \"children\": {\n            \"path\": \"/breeds\",\n            \"componentId\": \"breedTemplate\"\n          },\n          \"direction\": \"horizontal\"\n        },\n        {\n          \"id\": \"breedTemplate\",\n          \"component\": \"Image\",\n          \"url\": {\"@path\": \"url\"}\n        }\n      ],\n      \"dataModel\": {\n        \"breeds\": [\n          {\n            \"url\": \"https://example.com/poodle.jpg\"\n          },\n          {\n            \"url\": \"https://example.com/lab.jpg\"\n          }\n        ]\n      }\n    }\n  }\n]\n```\n\nTheme configuration belongs only to the client. Only fixed A2UI styles may reference snake_case design tokens; colors and theme fields are forbidden outside styles. Fixed styles.backgroundColor uses bg_primary. Never emit literal colors in styles. Chart data has no color fields: the client assigns palette numbers 1 through 10 and uses others from the 11th item onward. Table options and MyA2UIView have no theme color properties. AI-generated messages must omit styles entirely, including empty objects, and must not generate theme or color token configuration. Preserve text and business IDs as data; do not interpret their contents as visual configuration.",
   "components": {
@@ -81,7 +81,8 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -183,7 +184,8 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -209,7 +211,8 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -235,7 +238,8 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -283,7 +287,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -331,7 +335,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -373,7 +377,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -395,7 +399,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -436,7 +440,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -462,7 +466,7 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyContainerStyles"
         }
       },
       "required": [
@@ -490,7 +494,8 @@
           "$ref": "#/$defs/Weight"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       },
       "required": [
@@ -539,7 +544,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -591,7 +597,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -628,7 +635,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -711,7 +719,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -762,7 +771,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -860,7 +870,8 @@
       ],
       "properties": {
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         }
       }
     },
@@ -913,7 +924,8 @@
           "$ref": "#/$defs/ChartOptions"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         },
         "weight": {
           "$ref": "#/$defs/Weight"
@@ -1042,7 +1054,8 @@
           "$ref": "#/$defs/TableOptions"
         },
         "styles": {
-          "$ref": "#/$defs/KuiklyCommonStyles"
+          "$ref": "#/$defs/KuiklyCommonStyles",
+          "unevaluatedProperties": false
         },
         "weight": {
           "$ref": "#/$defs/Weight"
@@ -1670,7 +1683,7 @@
     },
     "KuiklyCommonStyles": {
       "type": "object",
-      "description": "Kuikly common style attributes. Fields whose semantics belong to the A2UI protocol layer (id, action, @accessibility, touchEnable) are intentionally excluded to avoid ambiguity with the standard protocol. Note the `@`-prefix on accessibility reflects the v1.0 naming convention.",
+      "description": "Kuikly common style attributes shared by all components. This definition stays open for allOf composition; direct component styles references close it with unevaluatedProperties: false. Padding belongs only to KuiklyContainerStyles; flex, flexGrow, flexShrink, flexBasis and alignSelf are excluded; border replaces borderWidth, borderColor and borderStyle. Fields whose semantics belong to the A2UI protocol layer (id, action, @accessibility, touchEnable) are intentionally excluded to avoid ambiguity with the standard protocol. Note the `@`-prefix on accessibility reflects the v1.0 naming convention.",
       "properties": {
         "width": {
           "type": "number",
@@ -1698,34 +1711,6 @@
           "type": "number",
           "minimum": 0
         },
-        "flex": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Flex grow factor."
-        },
-        "flexGrow": {
-          "type": "number",
-          "minimum": 0
-        },
-        "flexShrink": {
-          "type": "number",
-          "minimum": 0
-        },
-        "flexBasis": {
-          "type": "number",
-          "minimum": 0
-        },
-        "alignSelf": {
-          "type": "string",
-          "enum": [
-            "auto",
-            "flex-start",
-            "flex-end",
-            "center",
-            "stretch",
-            "baseline"
-          ]
-        },
         "margin": {
           "type": "number"
         },
@@ -1739,21 +1724,6 @@
           "type": "number"
         },
         "marginRight": {
-          "type": "number"
-        },
-        "padding": {
-          "type": "number"
-        },
-        "paddingTop": {
-          "type": "number"
-        },
-        "paddingBottom": {
-          "type": "number"
-        },
-        "paddingLeft": {
-          "type": "number"
-        },
-        "paddingRight": {
           "type": "number"
         },
         "backgroundColor": {
@@ -1809,24 +1779,6 @@
         "borderRadius": {
           "type": "number",
           "minimum": 0
-        },
-        "borderWidth": {
-          "type": "number",
-          "minimum": 0
-        },
-        "borderColor": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$",
-          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-        },
-        "borderStyle": {
-          "type": "string",
-          "enum": [
-            "solid",
-            "dotted",
-            "dashed"
-          ],
-          "default": "solid"
         },
         "opacity": {
           "type": "number",
@@ -2096,82 +2048,17 @@
             }
           ]
         }
-      },
-      "additionalProperties": false
+      }
     },
-    "KuiklyTextStyles": {
+    "KuiklyContainerStyles": {
       "type": "object",
-      "description": "Kuikly text style attributes: KuiklyCommonStyles plus font/text-specific fields. Only applies to `Text` components.",
+      "description": "Kuikly container style attributes: KuiklyCommonStyles plus padding fields. Only applies to Row, Column, Card, List, Tabs and Modal components.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/KuiklyCommonStyles"
+        }
+      ],
       "properties": {
-        "width": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Fixed width in dp/pt."
-        },
-        "height": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Fixed height in dp/pt."
-        },
-        "minWidth": {
-          "type": "number",
-          "minimum": 0
-        },
-        "minHeight": {
-          "type": "number",
-          "minimum": 0
-        },
-        "maxWidth": {
-          "type": "number",
-          "minimum": 0
-        },
-        "maxHeight": {
-          "type": "number",
-          "minimum": 0
-        },
-        "flex": {
-          "type": "number",
-          "minimum": 0,
-          "description": "Flex grow factor."
-        },
-        "flexGrow": {
-          "type": "number",
-          "minimum": 0
-        },
-        "flexShrink": {
-          "type": "number",
-          "minimum": 0
-        },
-        "flexBasis": {
-          "type": "number",
-          "minimum": 0
-        },
-        "alignSelf": {
-          "type": "string",
-          "enum": [
-            "auto",
-            "flex-start",
-            "flex-end",
-            "center",
-            "stretch",
-            "baseline"
-          ]
-        },
-        "margin": {
-          "type": "number"
-        },
-        "marginTop": {
-          "type": "number"
-        },
-        "marginBottom": {
-          "type": "number"
-        },
-        "marginLeft": {
-          "type": "number"
-        },
-        "marginRight": {
-          "type": "number"
-        },
         "padding": {
           "type": "number"
         },
@@ -2186,347 +2073,19 @@
         },
         "paddingRight": {
           "type": "number"
-        },
-        "backgroundColor": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$",
-          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-        },
-        "backgroundLinearGradient": {
-          "type": "object",
-          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
-          "properties": {
-            "direction": {
-              "type": "string",
-              "enum": [
-                "to-top",
-                "to-bottom",
-                "to-left",
-                "to-right",
-                "to-bottom-right"
-              ]
-            },
-            "colorStops": {
-              "type": "array",
-              "minItems": 2,
-              "items": {
-                "type": "object",
-                "properties": {
-                  "color": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9_]*$",
-                    "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-                  },
-                  "stop": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1
-                  }
-                },
-                "required": [
-                  "color",
-                  "stop"
-                ],
-                "additionalProperties": false
-              }
-            }
-          },
-          "required": [
-            "direction",
-            "colorStops"
-          ],
-          "additionalProperties": false
-        },
-        "borderRadius": {
-          "type": "number",
-          "minimum": 0
-        },
-        "borderWidth": {
-          "type": "number",
-          "minimum": 0
-        },
-        "borderColor": {
-          "type": "string",
-          "pattern": "^[a-z][a-z0-9_]*$",
-          "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-        },
-        "borderStyle": {
-          "type": "string",
-          "enum": [
-            "solid",
-            "dotted",
-            "dashed"
-          ],
-          "default": "solid"
-        },
-        "opacity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
-        },
-        "visibility": {
-          "type": "boolean",
-          "default": true
-        },
-        "overflow": {
-          "type": "string",
-          "enum": [
-            "visible",
-            "hidden"
-          ],
-          "default": "visible"
-        },
-        "zIndex": {
-          "type": "integer"
-        },
-        "boxShadow": {
-          "type": "object",
-          "description": "Structured style with color design tokens; literal color values and native strings are forbidden.",
-          "properties": {
-            "offsetX": {
-              "type": "number",
-              "default": 0
-            },
-            "offsetY": {
-              "type": "number",
-              "default": 0
-            },
-            "radius": {
-              "type": "number",
-              "minimum": 0,
-              "default": 0
-            },
-            "color": {
-              "type": "string",
-              "pattern": "^[a-z][a-z0-9_]*$",
-              "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-            },
-            "fill": {
-              "type": "boolean",
-              "default": false,
-              "description": "true => inner shadow, false => outer drop shadow."
-            }
-          },
-          "required": [
-            "color"
-          ],
-          "additionalProperties": false
-        },
-        "transform": {
-          "oneOf": [
-            {
-              "type": "string",
-              "description": "KR-native pipe-separated shorthand parsed positionally: 'rotate|scaleX scaleY|translateX translateY|pivotX pivotY[|skewX skewY][|rotateX rotateY]'. translate/pivot are fractions of the view's frame, not dp."
-            },
-            {
-              "type": "object",
-              "description": "Structured form. Converted to the shorthand above by A2UIComponentMapper.transformMapToCssString(). Missing fields fall back to the identity (rotate=0, scale=1, translate=0, anchor=0.5).",
-              "properties": {
-                "rotate": {
-                  "type": "number",
-                  "description": "Z-axis rotation in degrees."
-                },
-                "scale": {
-                  "oneOf": [
-                    {
-                      "type": "number",
-                      "minimum": 0,
-                      "description": "Uniform scale factor."
-                    },
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": {
-                        "type": "number",
-                        "minimum": 0
-                      },
-                      "description": "[scaleX, scaleY]."
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "x": {
-                          "type": "number",
-                          "minimum": 0
-                        },
-                        "y": {
-                          "type": "number",
-                          "minimum": 0
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "translate": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": {
-                        "type": "number"
-                      },
-                      "description": "[fractionX, fractionY] — fraction of the view's own frame, e.g. [0.5, 0] moves right by half width."
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "x": {
-                          "type": "number"
-                        },
-                        "y": {
-                          "type": "number"
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "anchor": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": {
-                        "type": "number",
-                        "minimum": 0,
-                        "maximum": 1
-                      },
-                      "description": "[anchorX, anchorY] — pivot point as fractions in [0, 1]. Defaults to [0.5, 0.5] (center)."
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "x": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1
-                        },
-                        "y": {
-                          "type": "number",
-                          "minimum": 0,
-                          "maximum": 1
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "skew": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": {
-                        "type": "number"
-                      },
-                      "description": "[skewX, skewY] in degrees."
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "x": {
-                          "type": "number"
-                        },
-                        "y": {
-                          "type": "number"
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                },
-                "rotateXY": {
-                  "oneOf": [
-                    {
-                      "type": "array",
-                      "minItems": 2,
-                      "maxItems": 2,
-                      "items": {
-                        "type": "number"
-                      },
-                      "description": "[rotateX, rotateY] — 3D rotations around X/Y axes in degrees. Requires newer KR versions."
-                    },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "x": {
-                          "type": "number"
-                        },
-                        "y": {
-                          "type": "number"
-                        }
-                      },
-                      "additionalProperties": false
-                    }
-                  ]
-                }
-              },
-              "additionalProperties": false
-            }
-          ]
-        },
-        "positionType": {
-          "type": "string",
-          "enum": [
-            "relative",
-            "absolute"
-          ],
-          "default": "relative"
-        },
-        "top": {
-          "type": "number"
-        },
-        "left": {
-          "type": "number"
-        },
-        "bottom": {
-          "type": "number"
-        },
-        "right": {
-          "type": "number"
-        },
-        "border": {
-          "oneOf": [
-            {
-              "type": "string",
-              "pattern": "^(?:[0-9]+(?:\\.[0-9]+)?|\\.[0-9]+) (?:solid|dotted|dashed) [a-z][a-z0-9_]*$",
-              "description": "Width in dp/pt, line style and color token, e.g. '1 solid button_gray_border'."
-            },
-            {
-              "type": "object",
-              "properties": {
-                "width": {
-                  "type": "number",
-                  "minimum": 0
-                },
-                "style": {
-                  "type": "string",
-                  "enum": [
-                    "solid",
-                    "dotted",
-                    "dashed"
-                  ]
-                },
-                "color": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9_]*$",
-                  "description": "Color design token name in snake_case; resolved by the surface theme. Literal color values are forbidden."
-                }
-              },
-              "required": [
-                "width",
-                "style",
-                "color"
-              ],
-              "additionalProperties": false
-            }
-          ]
-        },
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "KuiklyTextStyles": {
+      "type": "object",
+      "description": "Kuikly text style attributes: KuiklyCommonStyles plus font/text-specific fields. Only applies to `Text` components.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/KuiklyCommonStyles"
+        }
+      ],
+      "properties": {
         "fontSize": {
           "type": "number",
           "minimum": 1,
@@ -2627,7 +2186,7 @@
           "additionalProperties": false
         }
       },
-      "additionalProperties": false
+      "unevaluatedProperties": false
     },
     "ChartSlice": {
       "type": "object",
