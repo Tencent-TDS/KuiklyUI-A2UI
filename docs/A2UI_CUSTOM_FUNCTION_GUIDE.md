@@ -2,6 +2,10 @@
 
 > KuiklyUI-A2UI 仅支持 A2UI 1.0。所有消息使用 `"version": "1.0"`；本文不提供旧协议或 name-only 注册示例。
 
+## Compose Page 分流
+
+纯 Kuikly Compose 页面使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。共享函数 descriptor/registry 与 RPC 语义保持不变；本地调用配置 `controller.runtime.invokeLocalFunction`，远程调用接入其 runtime RPC 通道。下文 `A2UISurfaceView` 与平台桥接示例属于旧 DSL/native，不是 Compose API；纯 Compose 页面不需要安装旧 A2UI renderer。
+
 ## 当前 1.0 接入：能力注册与精确实现
 
 客户端不加载或解析 Catalog JSON，不执行运行时 schema、属性或参数契约校验，不生成或打包 bundled schema。根 `catalogs/` 是服务端生成和离线严格测试材料，不是客户端资源；客户端只维护实例能力成员名与精确函数实现。这替代此前 JSON-only 客户端方案。

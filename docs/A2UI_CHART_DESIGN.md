@@ -1,5 +1,9 @@
 # A2UI Chart 内置组件方案
 
+## Compose Page 分流
+
+纯 Kuikly Compose 页面使用独立 `a2ui-compose`，见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。构建 registry 时必须显式调用 `chartComponent()`；`standardComponents()` 不包含 Chart，未注册不会回退到旧 DSL。下文“无需注册”“自动安装”和包装 ComposeView 的实现属于旧 DSL/native；纯 Compose 使用自己的 Canvas 布局，复用共享数据/options/animation模型，不复制旧 View 子树，也不承诺逐像素相同。既有 catalog 与历史验收记录保持不变。
+
 ## 1. 定位与依赖
 
 Chart 是 KuiklyUI-A2UI 内置组件，契约加入现有 `kuikly_a2ui_catalog_v1_0.json`，业务不需要调用注册接口。官方 catalog 不变。

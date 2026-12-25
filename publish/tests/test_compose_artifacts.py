@@ -25,15 +25,20 @@ class ComposeArtifactsTest(unittest.TestCase):
         group, kuikly = VERIFIER.GROUPS[channel]
         directory = self.root / group.replace(".", "/") / module / self.version
         directory.mkdir(parents=True, exist_ok=True)
-        artifact = directory / f"{module}-{self.version}.jar"
+        suffix = module.removeprefix("a2ui-compose-")
+        extension = "aar" if suffix == "android" else "klib" if suffix in VERIFIER.TARGETS else "jar"
+        artifact = directory / f"{module}-{self.version}.{extension}"
         artifact.write_text("artifact")
         deps = [(group, "a2ui", self.version), (kuikly, "compose", self.kuikly)]
         pom = f'<project xmlns="http://maven.apache.org/POM/4.0.0"><groupId>{group}</groupId><artifactId>{module}</artifactId><version>{self.version}</version><dependencies>'
         pom += "".join(f"<dependency><groupId>{g}</groupId><artifactId>{m}</artifactId><version>{v}</version></dependency>" for g, m, v in deps)
         pom += "</dependencies></project>"
+        attributes = {"org.gradle.category": "library", "org.jetbrains.kotlin.platform.type": "androidJvm" if suffix == "android" else "native" if suffix in VERIFIER.TARGETS else "common"}
+        if suffix in VERIFIER.TARGETS:
+            attributes["org.jetbrains.kotlin.native.target"] = VERIFIER.TARGETS[suffix]
         metadata = {
             "formatVersion": "1.1", "component": {"group": group, "module": module, "version": self.version},
-            "variants": [{"name": "api", "attributes": {"org.gradle.category": "library", "org.jetbrains.kotlin.platform.type": "androidJvm" if module.endswith("-android") else "common"},
+            "variants": [{"name": "api", "attributes": attributes,
                 "dependencies": [{"group": g, "module": m, "version": {"requires": v}} for g, m, v in deps],
                 "files": [{"url": artifact.name, "size": artifact.stat().st_size}]}],
         }
@@ -124,9 +129,82 @@ class ComposeArtifactsTest(unittest.TestCase):
         self.publish(mutate=mutation)
         with self.assertRaises(ValueError): self.verify()
 
+    def test_native_resources_and_metadata_do_not_replace_api_klib(self):
+        self.publish()
+        module = "a2ui-compose-iossimulatorarm64"
+        directory = self.publish(module=module)
+        metadata_path = directory / f"{module}-{self.version}.module"
+        metadata = json.loads(metadata_path.read_text())
+        api = metadata["variants"][0]
+        api["attributes"]["org.gradle.usage"] = "kotlin-api"
+        for usage, extension in (("kotlin-multiplatformresources", ".zip"), ("kotlin-metadata", ".jar")):
+            artifact = directory / f"{usage}{extension}"
+            artifact.write_text("artifact")
+            variant = json.loads(json.dumps(api))
+            variant["name"] = usage
+            variant["attributes"]["org.gradle.usage"] = usage
+            variant["files"] = [{"url": artifact.name, "size": artifact.stat().st_size}]
+            metadata["variants"].append(variant)
+        metadata_path.write_text(json.dumps(metadata))
+        modules = ["a2ui-compose", module]
+        self.assertEqual(modules, self.verify(modules=modules))
+        metadata["variants"].pop(0)
+        metadata_path.write_text(json.dumps(metadata))
+        with self.assertRaisesRegex(ValueError, "missing local library variant"):
+            self.verify(modules=modules)
+
+    def test_every_supported_native_target_in_both_channels(self):
+        for channel in VERIFIER.GROUPS:
+            for suffix in VERIFIER.TARGETS:
+                with self.subTest(channel=channel, target=suffix):
+                    self.publish(channel)
+                    self.publish(channel, f"a2ui-compose-{suffix}")
+                    modules = ["a2ui-compose", f"a2ui-compose-{suffix}"]
+                    self.assertEqual(modules, self.verify(channel, modules))
+                    def invalid_target(pom, metadata):
+                        metadata["variants"][0]["attributes"]["org.jetbrains.kotlin.native.target"] = "invalid"
+                        return pom, metadata
+                    self.publish(channel, f"a2ui-compose-{suffix}", invalid_target)
+                    with self.assertRaises(ValueError): self.verify(channel, modules)
+
+    def test_missing_or_wrong_library_type_is_rejected(self):
+        for module in VERIFIER.MODULES:
+            for failure in ("empty", "extension"):
+                with self.subTest(module=module, failure=failure):
+                    self.publish()
+                    def mutation(pom, metadata):
+                        variant = metadata["variants"][0]
+                        if failure == "empty":
+                            variant.pop("files")
+                        else:
+                            entry = variant["files"][0]
+                            entry["url"] = "wrong.txt"
+                            group = VERIFIER.GROUPS["open"][0]
+                            directory = self.root / group.replace(".", "/") / module / self.version
+                            (directory / "wrong.txt").write_text("artifact")
+                        return pom, metadata
+                    self.publish(module=module, mutate=mutation)
+                    with self.assertRaises(ValueError): self.verify(modules=list(dict.fromkeys(["a2ui-compose", module])))
+
+    def test_complete_matrix_cli_rejects_partial_publications(self):
+        import subprocess
+        import sys
+        for matrix, modules in VERIFIER.MATRICES.items():
+            with self.subTest(matrix=matrix):
+                for module in modules: self.publish(module=module)
+                args = [sys.executable, str(Path(__file__).resolve().parents[1] / "verify_compose_artifacts.py"),
+                    "--repository", str(self.root), "--channel", "open", "--version", self.version,
+                    "--kuikly-version", self.kuikly, "--matrix", matrix, "--modules"]
+                result = subprocess.run(args + sorted(modules), capture_output=True, text=True)
+                self.assertEqual(0, result.returncode, result.stderr)
+                partial = subprocess.run(args + ["a2ui-compose"], capture_output=True, text=True)
+                self.assertNotEqual(0, partial.returncode)
+                self.assertIn("Incomplete", partial.stderr)
+
     def test_missing_metadata_root_or_unknown_module_fail_closed(self):
         self.publish()
-        for modules in (["a2ui-compose-iosarm64"], ["a2ui-compose", "unknown"], ["a2ui-compose", "a2ui-compose-iosarm64"]):
+        for modules in (["a2ui-compose-iosarm64"], ["a2ui-compose", "unknown"], ["a2ui-compose", "a2ui-compose-js"],
+                        ["a2ui-compose", "a2ui-compose-android", "a2ui-compose-ohosarm64"], ["a2ui-compose", "a2ui-compose-iosarm64"]):
             with self.subTest(modules=modules):
                 with self.assertRaises(ValueError): self.verify(modules=modules)
 

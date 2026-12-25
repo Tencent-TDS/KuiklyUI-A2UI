@@ -26,6 +26,7 @@ pluginManagement {
 //   Physical dir (this repo)         Logical Gradle path
 //   ─────────────────────────       ────────────────────────
 //   a2ui/                            :a2ui
+//   a2ui-compose/                    :a2ui-compose
 //   a2ui-render-android/             :a2ui-render-android
 //   demo/                            :demo
 //   androidAppForKuiklyPage/         :androidAppForKuiklyPage
@@ -121,7 +122,7 @@ if (useKuiklySource) {
 }
 
 // ── A2UI-owned modules (this repo, top-level paths) ──────────────────────
-// `:a2ui` + `:a2ui-render-android` are gated by `a2ui.useSource`: in
+// `:a2ui` + `:a2ui-compose` + `:a2ui-render-android` are gated by `a2ui.useSource`: in
 // artifact mode we DO NOT include them, so Gradle doesn't try to compile
 // them from source — demos pull the published Maven coordinates instead
 // (resolved via `A2uiDep`). `:demo` is NOT publishable (business sample)

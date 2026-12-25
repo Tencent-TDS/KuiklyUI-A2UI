@@ -99,7 +99,7 @@ kuiklyChart.version=1.4.3-2.1.21
 本项目已经通过依赖 helper 切换坐标，无需逐个修改现有 Gradle 文件中的 group：
 
 - Kuikly：`KuiklyDep.core(project)`、`coreAnnotations(project)`、`coreKsp(project)`、`coreRenderAndroid(project)`、`compose(project)`。
-- A2UI：`A2uiDep.a2ui(project)`、`a2uiRenderAndroid(project)`。
+- A2UI：`A2uiDep.a2ui(project)`、`a2uiCompose(project)`、`a2uiRenderAndroid(project)`。纯 Kuikly Compose Page 选择 `a2ui-compose`，由其传递依赖共享 `a2ui`。
 - Chart：`KuiklyChartDep.version(project)`。
 
 新增或迁移 demo 依赖时，优先使用上述 helper；遗留的硬编码 Maven 依赖应将 group 切换到表中 internal group，并配置对应的已发布版本。
@@ -158,7 +158,7 @@ KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
   -Pkuikly.maven.channel=internal -Pkuikly.useSource=false -Pa2ui.useSource=true
 ```
 
-任务模块可替换为 `androidAppForNativePage`、`androidAppForBothPages`、`androidAppForTest`、`androidAppForAgent`。Agent 使用默认 settings；OHOS settings 不包含这些 Android App 模块。
+任务模块可替换为 `androidAppForNativePage`、`androidAppForComposePage`、`androidAppForBothPages`、`androidAppForTest`、`androidAppForAgent`。Agent 使用默认 settings；OHOS settings 不包含这些 Android App 模块。
 
 **验证已发布的 internal A2UI：** 设置 `a2ui.useSource=false`，并把 `a2ui.version` 设置为该产物的基础版本，确保当前 Kotlin 后缀与发布时一致：
 
@@ -168,13 +168,13 @@ KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
   -Pa2ui.version=1.0.0
 ```
 
-此时 settings 不再包含本仓库的 `:a2ui` 和 `:a2ui-render-android`，demo 使用内部 Maven 坐标。上述 `1.0.0` 是示例，必须与仓库实际产物匹配。
+此时 settings 不再包含本仓库的 `:a2ui`、`:a2ui-compose` 和 `:a2ui-render-android`，demo 使用内部 Maven 坐标。上述 `1.0.0` 是示例，必须与仓库实际产物匹配。
 
 **同时调试 Kuikly 源码：** 设置 `kuikly.useSource=true` 和 `kuikly.projectDir` 为相应内部 Kuikly checkout 路径；这与 `a2ui.useSource` 独立。源码模式不会自动修复 Chart 的 open 传递依赖。
 
 ### 4.2 iOS demo
 
-四个 `iosAppFor*/Podfile` 当前仍使用 open Pod 名称，`scripts/lib/kuikly_cocoapods.rb` 和 `a2ui_cocoapods.rb` 不读取 Maven channel，需要手动对齐：
+包括 `iosAppForComposePage` 在内的 `iosAppFor*/Podfile` 当前仍使用 open Pod 名称，`scripts/lib/kuikly_cocoapods.rb` 和 `a2ui_cocoapods.rb` 不读取 Maven channel，需要手动对齐实际使用的 Pod：
 
 | 当前 open Pod / Swift 模块 | internal Pod / Swift 模块 |
 | --- | --- |
@@ -183,7 +183,7 @@ KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
 
 操作步骤：
 
-1. 修改所用 demo 的 Podfile 中两种 render Pod 的名称，保留需要的本地 `a2ui` 或 `a2ui_demo` KMP Pod。
+1. 仅修改所用 demo 实际依赖的 render Pod 名称，保留需要的本地 `a2ui` 或 `a2ui_demo` KMP Pod。纯 Compose App 只使用业务 Pod + Kuikly renderer，不为切换 internal 新增 A2UI renderer Pod。
 2. 使用本仓库 A2UI render 时，内部 Pod 为 `pod 'KuiklyA2UIIOSRender', :path => '../'`，对应根目录 `KuiklyA2UIIOSRender.podspec`；内部 Kuikly render 可使用含该 Pod 的 checkout，或实际的内部 Specs 源及发布版本。
 3. 显式配置 `KUIKLY_VERSION` 为内部 Pod 基础版本（例如当前 internal podspec 默认的 `2.30.0-beta`）。Ruby helper 不会随 Gradle channel 自动改默认版本；CocoaPods 版本不要填写 Maven 的 Kotlin 后缀。
 4. 修改 demo Swift 源码及 `iosShared/Sources` 的 Open 模块 import，改为对应内部模块，或增加 `canImport` 条件分支。A2UI render 中已有兼容分支的文件无需重复改写。
@@ -223,12 +223,13 @@ KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
   sh publish/2.0_ohos_internal_publish.sh all
 ```
 
-`all` 包含 `a2ui` 和 `a2ui-render-android`；也可以传入单个模块。两个入口默认任务为 `publishAllPublicationsToMavenRepository`，强制 `kuikly.useSource=false`、`a2ui.useSource=true`。
+`all` 包含 `a2ui`、`a2ui-compose` 和 `a2ui-render-android`；也可以传入单个模块。纯 Compose Page 接入见 [A2UI_INTEGRATION_COMPOSE_PAGE.md](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)，其主线发布含根 metadata、Android 和三种 iOS KLIB；OHOS 工具链另含根 metadata 与 OHOS KLIB，不发布 Compose Pod 或 Web npm。两个入口默认任务为 `publishAllPublicationsToMavenRepository`，强制 `kuikly.useSource=false`、`a2ui.useSource=true`。
 
 仅发布到本地时可显式指定：
 
 ```bash
 sh publish/2.1.21_internal_publish.sh a2ui publishToMavenLocal
+sh publish/2.1.21_internal_publish.sh a2ui-compose publishToMavenLocal
 ```
 
 `publishToMavenLocal` 不要求远程凭据，但不会绕过依赖校验；依赖仍从固定 internal 渠道仓下载，不会回退到 Maven Local。OHOS 两个普通工具链仓库补丁脚本目前不会被发布入口自动调用，流水线按需在发布前执行它们。

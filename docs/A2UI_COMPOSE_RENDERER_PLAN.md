@@ -1,5 +1,7 @@
 # A2UI 三入口并存与 Kuikly Compose renderer 实施方案
 
+> 当前平台接入与依赖说明见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)，SDK 模块为 `a2ui-compose`，专用示例为 `androidAppForComposePage` / `iosAppForComposePage`。本文保留分批计划及历史勾选记录，不据现行导航自动关闭未验收项目。
+
 ## 1. 状态与范围
 
 - 方案确认日期：2026-12-23。

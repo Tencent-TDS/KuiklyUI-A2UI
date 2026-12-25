@@ -81,6 +81,7 @@ exit "${TEST_GRADLE_EXIT:-0}"
                 result = self.run_script(f"{variant}_internal_publish.sh")
                 self.assertEqual(0, result.returncode, result.stderr)
                 self.assertIn(":a2ui:publishAllPublicationsToMavenRepository", self.arguments())
+                self.assertIn(":a2ui-compose:publishAllPublicationsToMavenRepository", self.arguments())
                 self.assertIn(":a2ui-render-android:publishAllPublicationsToMavenRepository", self.arguments())
                 self.assertIn("-Pkuikly.maven.channel=internal", self.arguments())
                 self.assert_restored(variant)

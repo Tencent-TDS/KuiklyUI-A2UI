@@ -1,5 +1,9 @@
 # KuiklyUI-A2UI 组件与函数扩展规范
 
+## Compose Page 分流
+
+纯 Kuikly Compose 后端位于独立 `a2ui-compose`，完整接口见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。共享 catalog 与协议规则不变；组件实现使用 `A2UIComposeRegistry.Builder.register()`，替换已有 entry 使用 `override()`，Table/Chart 需显式注册。以下“SDK 自动安装”“不可覆盖”和 DSL/native creator 规则仅适用于对应旧入口，不表示 Compose 标准 registry 自动含全部扩展。Compose 业务自定义实现不调用旧 ExtensionView 创建链。
+
 ## 1. 能力归属
 
 - 官方 A2UI catalog 原样保留，不增加 Kuikly 属性、组件或函数。

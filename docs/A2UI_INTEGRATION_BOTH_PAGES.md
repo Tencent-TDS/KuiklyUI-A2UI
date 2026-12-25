@@ -7,6 +7,8 @@
 - [A2UI 接入指南 · Native 页面](A2UI_INTEGRATION_NATIVE_PAGE.md)
 - [A2UI 接入指南 · Kuikly 页面](A2UI_INTEGRATION_KUIKLY_PAGE.md)
 
+若同一 App 还包含纯 Kuikly Compose 页，另按 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md) 给业务 KMP 模块添加 `a2ui-compose` 并独立挂载 controller/surface。本文 Native + DSL 组合本身不强制依赖 Compose；iOS 仍只链接一份业务 Kotlin framework，不能因新增模块重复链接 A2UI 核心。
+
 参考实现：仓库中的 [`androidAppForBothPages`](../androidAppForBothPages) / [`iosAppForBothPages`](../iosAppForBothPages) / [`ohosAppForBothPages`](../ohosAppForBothPages) 三个示例工程。
 
 ---

@@ -1,5 +1,7 @@
 # Kuikly Compose A2UI 接入与发布指南
 
+> 完整依赖、最小页面、Android/iOS 挂载和发布入口见 [Compose Page 接入指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。本文保留模块能力、布局契约与历史实施验收边界。
+
 ## 接入选择
 
 | 页面 | 依赖 | 接入入口 |
@@ -59,7 +61,7 @@
 ## 主题和状态
 
 - `LocalA2UITheme` 提供当前 resolver，业务 Local 不被替换。已有业务主题可在页面上层正常提供。
-- 使用 `runtime.setTheme(json)` / `clearTheme()`，不要下发 `createSurface.theme`，当前协议明确拒绝该字段。
+- `A2UITheme.setDefaultTheme(tokens)` / `setColorMode(mode)` 设置共享全局默认与日夜模式；`runtime.setTheme(json)` / `clearTheme()` 只影响单实例覆盖。不要将完整默认主题复制为各surface覆盖，也不要下发协议已拒绝的 `createSurface.theme`。
 - 普通节点属性更新保留 handle；模板保持 index-based 语义，wire 数据替换可导致实例续代。不能承诺状态跟随业务 item.id 重排。
 - 业务组件声明稳定 `A2UIComposeStateKey<T>`，使用 `scope.retainedState(key, inputs) { initial }` 保存纯UI状态：活handle跨离屏恢复，inputs改变重新初始化。不要保存Context/View/painter/Job等挂载资源。
 - 同父重排与普通节点更新保留状态；跨父移动、组件替换、模板item续代、删除重建按runtime换代重置。reset/close删除全部保留状态。普通remember仍是挂载级。
@@ -94,7 +96,7 @@ Android 在 `standardComponents()` 后显式调用 `androidAudioComponent()`；�
 
 ## Demo 和迁移
 
-Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以下纯 Compose 路由：
+纯 renderer 示例已迁至专用 [`androidAppForComposePage`](../androidAppForComposePage) / [`iosAppForComposePage`](../iosAppForComposePage)，收敛到一个综合示例入口；旧 KuiklyPage App 不再保留已迁移的 Compose 入口。九个综合示例包含 `A2UIComposeWeatherDemo` 同源天气复刻和以下八个页面；旧 `ComposeSampleWithA2UI` 含 DSL 桥接，被专用 App 白名单拒绝：
 
 - `A2UIComposeComponents`：基础控件和布局。
 - `A2UIComposeCards`：原20类同源卡片、表格及七类 Chart。
@@ -115,8 +117,8 @@ Android `androidAppForKuiklyPage` 首页保留旧桥接示例，同时提供以�
 - 本地发布优先 `publishToMavenLocal`。可使用 `-Dmaven.repo.local=<workspace>/.codebuddy/maven` 避免改动系统 Maven 仓库。发布脚本接受 `a2ui-compose`，`all` 包含三个 Maven 模块；只发布部分平台可选择 `publishAndroidPublicationToMavenLocal` / `publishIosSimulatorArm64PublicationToMavenLocal` 和根 publication。
 - Android 消费者启用 `android.useAndroidX=true` 和匹配 Kotlin 的 Compose compiler plugin。只需使用 Kuikly Compose UI，不必添加 Android Compose UI/Material renderer。
 - 统一渠道 `exclusiveContent` 不允许所选 A2UI group 从其它仓库兜底。工作区 artifact 验证应在独立消费工程中将该 group 显式限定到临时 Maven 路径，其它 Kuikly/Chart group 仍限定到渠道仓库；不要在生产脚本添加本地兜底。
-- 已验证 open/2.1.21 的根、Android、iOS simulator arm64 本地产物和对应 POM/`.module` 实际坐标、API 依赖、平台链接、引用文件大小/散列；上传前执行 `publish/verify_compose_artifacts.py`，用法见 `publish/README.md`。该门禁只检查指定产物，不替代未构建的平台验证或远程上传。
-- 独立 Android artifact 公共 API 消费已通过；既有 `demo` 的 iOS simulator arm64 `linkPodDebugFramework` 链接已通过，仍保持单一 `A2UIDemo` framework。iOS 宿主 App/真机/Release framework、internal/OHOS 实际产物仍需匹配环境和独立验收。
+- 已验证 open/2.1.21 主线完整五项 publication：根 metadata、Android AAR、iOS arm64/x64/simulator arm64 KLIB，以及 POM/`.module` 实际坐标、API 依赖、平台链接、引用文件类型/大小/散列。独立仓库为 `.codebuddy/maven-docs-compose`，完整 `--matrix mainline` 门禁通过；上传前执行 `publish/verify_compose_artifacts.py`，用法见 `publish/README.md`。不代表 internal/OHOS 实际产物或远程上传已验证。
+- 独立 Android artifact 公共 API 消费与 `demo` iOS simulator arm64 framework 链接已通过。专用 iOS App 已完成 26 项自动化回归、模拟器及 generic iOS arm64 构建和三架构 Kotlin 编译；仍保持单一 `A2UIDemo` framework。实体设备运行、Release framework、internal/OHOS 实际发布产物仍需独立验收，详见新接入指南。
 - 远程发布必须配置正确 channel、凭据和签名策略；缺凭据明确失败。发布不等于 Git push，本次自动 commit 不授权 remote publish。
 - iOS 使用现有单一宿主 Kotlin framework，不额外链接重复的 A2UI Kotlin framework。平台 native ABI 不因新模块改名。
 

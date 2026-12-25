@@ -145,7 +145,7 @@ internal object ComposeMarkdownParser {
                 while (index < lines.size) {
                     val item = listItem.matchEntire(lines[index]) ?: break
                     if ((item.groupValues[1].dropLast(1).toIntOrNull() != null) != (start != null)) break
-                    val indent = item.groups[2]!!.range.first
+                    val indent = item.value.length - item.groupValues[2].length
                     val body = mutableListOf(item.groupValues[2]); index++
                     while (index < lines.size && lines[index].takeWhile { it == ' ' }.length >= indent) {
                         body.add(lines[index].drop(indent)); index++

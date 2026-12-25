@@ -12,8 +12,8 @@
 
 > 除了对上游 Kuikly 的 `kuikly.useSource` 之外，本仓库还有一个**独立
 > 开关 `a2ui.useSource`** 用来控制 A2UI **自身模块**（`:a2ui` /
-> `:a2ui-render-android`）在 iOS / HarmonyOS 侧是走源码还是产物。两者
-> 互不绑定，各端场景约束不同，详见 §2。
+> `:a2ui-compose` / `:a2ui-render-android`）在 Android / KMP 及适用的
+> 平台消费路径中是走源码还是产物。两者互不绑定，各端场景约束不同，详见 §2。
 
 > 作用范围：`kuikly.useSource` 开关同时影响三端的 Kuikly 依赖消费
 > 方式：
@@ -36,9 +36,9 @@
 >   [`scripts/link-kuikly.sh`](scripts/link-kuikly.sh) 统一驱动（详见
 >   §4 HarmonyOS 段）。
 >
-> A2UI 自身的 iOS Pod（`pod 'a2ui'` / `pod 'a2ui_demo'` /
-> `pod 'OpenKuiklyA2UIIOSRender'`）在仓库内 `iosAppFor*` 示例中始终以
-> `:path =>` 接入，详见 §4 iOS 段。
+> 仓库内 Kotlin Pod（`pod 'a2ui'` / `pod 'a2ui_demo'`）使用本地
+> `:path =>` podspec；Native/DSL 的 `OpenKuiklyA2UIIOSRender` 随
+> `a2ui.useSource` 切换，纯 Compose App 不依赖此 renderer，详见 §5 iOS 段。
 
 ## 1. 选择依赖模式：`kuikly.useSource`
 
@@ -62,7 +62,7 @@ echo "kuikly.useSource=true" >> local.properties
 ## 2. 选择 A2UI 自身的依赖模式：`a2ui.useSource`
 
 **默认 `true`（源码模式）**。此开关与 `kuikly.useSource` 完全独立，
-只影响 A2UI 自身模块（`:a2ui` / `:a2ui-render-android`）在
+只影响 A2UI 自身模块（`:a2ui` / `:a2ui-compose` / `:a2ui-render-android`）在
 `settings.*.gradle.kts` 中是否被 `include(...)`，进而影响 iOS 侧
 `pod 'a2ui'` 能否被解析、HarmonyOS 侧 `:a2ui:linkShared…` Gradle 任
 务是否存在。
@@ -83,21 +83,22 @@ A2UI 的 Native 入口类必须打进 Kotlin/Native 链接产物（iOS 的
 
 | 场景 | 消费的 A2UI 产物 | 是否支持 `a2ui.useSource=false`（产物模式） |
 |---|---|---|
-| **Android / KMP**：所有 `androidAppFor*` | Maven 坐标 `com.tencent.kuikly-a2ui-open:a2ui:<ver>` / `a2ui-render-android:<ver>` | ✅ 支持 — Android 侧完全走 Maven artifact |
-| **iOS**：`iosAppForKuiklyPage` / `iosAppForBothPages` | `pod 'a2ui_demo', :path => '../demo'` → `:demo` 以 `api(A2uiDep.a2ui(…))` 消费 A2UI | ✅ 支持 — artifact 模式下 `:demo` 从 Maven 拉 `a2ui:<ver>` KMP 坐标 |
+| **Android / KMP**：所有 `androidAppFor*` | 所选渠道 A2UI group 的 `a2ui:<ver>` / `a2ui-render-android:<ver>`；Compose 页使用 `a2ui-compose:<ver>` | ✅ 支持 — 对应产物及传递依赖必须已发布 |
+| **iOS**：`iosAppForKuiklyPage` / `iosAppForBothPages` / `iosAppForComposePage` | `pod 'a2ui_demo', :path => '../demo'` → `:demo` 消费 `A2uiDep.a2ui(…)` / `a2uiCompose(…)` | ✅ 支持 — artifact 模式需 `a2ui`、`a2ui-compose` 及匹配 Kuikly 产物均已存在，链接为单一业务 framework |
 | **iOS**：`iosAppForNativePage` / `iosAppForTest` | `pod 'a2ui', :path => '../a2ui'` → 直接消费 `:a2ui/iosMain` 原件 | ❌ **强制 `true`** — 本地 `a2ui.podspec` 要求 `:a2ui:generateDummyFramework` 任务存在，而该任务只有在 `:a2ui` 作为本地 subproject 被 include 时才存在 |
 | **HarmonyOS**：`ohosAppForKuiklyPage` / `ohosAppForBothPages` | `:demo:linkSharedDebugSharedOhosArm64` 产的 `libshared.so`（`:demo` 以 `api(A2uiDep.a2ui(…))` 消费 A2UI） | 原理上可行 — artifact 模式下 `:demo` 从 Maven 拉 `a2ui:<ver>-<kotlin>-ohos`。但统一入口脚本 `2.0_a2ui_ohos_build.sh` 为简化流程**无条件 `export A2UI_USE_SOURCE=true`**，详见 §2.3 |
 | **HarmonyOS**：`ohosAppForNativePage` / `ohosAppForTest` | `:a2ui:linkSharedDebugSharedOhosArm64` 产的 `libshared.so` | ❌ **强制 `true`** — 该 Gradle 任务只有在 `:a2ui` 作为本地 subproject 被 include 时才存在；Kotlin/Native `.so` 是链接产物，发布的 `.klib` 无法替代 |
 
 ### 2.2 iOS `setup.sh` 的行为
 
-四个 `iosAppFor*/setup.sh` 对 `a2ui.useSource=false` 的处理方式按上表
+各 `iosAppFor*/setup.sh` 对 `a2ui.useSource=false` 的处理方式按上表
 场景区分：
 
 - `iosAppForKuiklyPage/setup.sh`、`iosAppForBothPages/setup.sh`：
   在 artifact 模式下**跳过 `:a2ui:generateDummyFramework`**（该任务
   不存在），仅运行 `:demo:generateDummyFramework`，然后 `pod install`
-  从 trunk 拉 `OpenKuiklyA2UIIOSRender`。
+  安装其 Podfile 中的依赖。
+- `iosAppForComposePage/setup.sh`：仅生成 `:demo:generateDummyFramework`，同步正式资源后生成工程并安装 `a2ui_demo` + `OpenKuiklyIOSRender`，不依赖旧 `OpenKuiklyA2UIIOSRender`。产物模式需要 `a2ui-compose`、`a2ui` 及匹配 Kuikly 产物已存在，详见 [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。
 - `iosAppForNativePage/setup.sh`、`iosAppForTest/setup.sh`：
   在 artifact 模式下**直接 `exit 1` 并打印友好提示**，要求切回
   `a2ui.useSource=true`，因为这两个场景的 Podfile 用了
@@ -210,25 +211,30 @@ Podfile、iOS setup 脚本、HarmonyOS DevEco Studio（通过
 
 ## 5. 各平台说明
 
+**Android Compose** — 使用独立 `androidAppForComposePage`，不是旧 DSL App。构建命令为 `./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :androidAppForComposePage:assembleDebug`；产物模式还需要已发布的匹配 `a2ui-compose`、`a2ui` 和 Kuikly 依赖。详见 [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。
+
 **iOS** — 本仓库中 iOS 侧使用两类 A2UI Pod：
 
 | Pod | 产物 Framework | 内含的 `@ObjCName` 入口类来源 | 典型消费者 |
 |---|---|---|---|
 | `pod 'a2ui'` | `A2UICore.framework`（`:a2ui` 模块产物） | `:a2ui/iosMain` 原件（5 个入口类：`A2UICoreEntry` / `A2UICustomViewRegistryBridge` / `A2UIIconRegistryBridge` / `A2UICustomFunctionRegistryBridge` / `A2UIPickerResultBridge`） | `iosAppForNativePage`、`iosAppForTest` — Native 页接入场景 |
-| `pod 'a2ui_demo'` | `A2UIDemo.framework`（`:demo` 模块产物） | `:demo/iosMain` 自家薄壳（同 5 个 `@ObjCName` 名，内部转调 `:a2ui` 的 commonMain 单例） | `iosAppForKuiklyPage`、`iosAppForBothPages` — Kuikly 页接入场景 |
+| `pod 'a2ui_demo'` | `A2UIDemo.framework`（`:demo` 模块产物） | `:demo/iosMain` 自家薄壳（同 5 个 `@ObjCName` 名，内部转调 `:a2ui` 的 commonMain 单例） | `iosAppForKuiklyPage`、`iosAppForBothPages`、`iosAppForComposePage` — 业务 KMP 页接入场景 |
 
 > **二选一原则**：这两个 Pod 由于都注册同名的 `@ObjCName` 类（如
 > `A2UICoreEntry`），不能同时链接进同一个 App。实际使用上，每个
 > `iosAppFor*` demo 的 Podfile 要么用 `a2ui` 要么用 `a2ui_demo`，不会
 > 两者并存。下游业务通常复刻 `a2ui_demo` 的模式（自建 KMP 业务模块、
 > 自家 iosMain 持有 5 个 `@ObjCName` 薄壳），不直接依赖 `a2ui_demo`。
+> 这些桥接薄壳用于 Native/DSL facade；纯 Compose 宿主不必为了渲染
+> `A2UIComposeSurface` 额外添加旧 A2UI 桥接入口。
 
-**在仓库内（本地开发期）** — 不论源码还是产物模式，`iosAppFor*/Podfile`
-中 **A2UI 侧** Pod（`a2ui`、`a2ui_demo`、`OpenKuiklyA2UIIOSRender`）**始终**以
-`:path => '../a2ui'` / `:path => '../demo'` / `:path => '../a2ui-render-ios'`
-方式接入，这是本仓库 Podfile 的既定约定——A2UI 自身的 Kotlin
-`.framework` 必须随 Xcode 构建触发 Gradle `syncFramework` 实时生成，
-无法通过 trunk 消费。
+**在仓库内（本地开发期）** — Kotlin Pod `a2ui` / `a2ui_demo`
+使用 `:path => '../a2ui'` / `:path => '../demo'`，随 Xcode 构建触发
+Gradle `syncFramework` 生成选中的单一 framework。这是示例的本地约定，
+不表示已发布的 `a2ui` framework Pod 永远不可消费。Native/DSL render Pod
+`OpenKuiklyA2UIIOSRender` 随 `a2ui.useSource` 切换：源码模式通过
+`:path => '../'` 使用根目录 podspec，产物模式使用选定语义版本。
+纯 Compose 不消费此 render Pod。
 
 **上游 Kuikly 侧** Pod（`OpenKuiklyIOSRender`）则由 `kuikly.useSource`
 开关决定，与 Gradle 侧 [`KuiklyDep`](buildSrc/src/main/java/KuiklyDep.kt)
@@ -246,7 +252,7 @@ Podfile、iOS setup 脚本、HarmonyOS DevEco Studio（通过
 SemVer（无 Kotlin 后缀），所以 Podfile 侧只取 `kuikly.version` 的
 SemVer 段，有 `-SNAPSHOT` 后缀会被剥去。
 
-**产物模式下集成方（下游 App）** — 可以通过 CocoaPods trunk 拉已发布版本：
+**产物模式下集成方（下游 Native/DSL App）** — 可以通过 CocoaPods trunk 拉已发布版本：
 
 ```ruby
 pod 'a2ui', '~> 1.0.0'
@@ -254,6 +260,8 @@ pod 'OpenKuiklyA2UIIOSRender', '~> 1.0.0'
 # OpenKuiklyIOSRender 通过 OpenKuiklyA2UIIOSRender 的 spec.dependency 自动引入
 # （版本号已在 OpenKuiklyA2UIIOSRender.podspec 中锚定为 Kuikly 2.30.0）
 ```
+
+**纯 Compose 下游 App**：业务 KMP 模块消费 `a2ui-compose`（传递 `a2ui` 与 Kuikly Compose），链接为一个业务 framework，iOS App 使用业务 Pod + `OpenKuiklyIOSRender`。没有单独的 Compose Pod，也无需旧 `OpenKuiklyA2UIIOSRender`；见 [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。
 
 本仓库没有自动发布 iOS Pod 的脚本（与 Kuikly 工程保持一致），如需
 发布请在对应目录执行 `pod trunk push <podspec> --allow-warnings`，
@@ -328,7 +336,7 @@ bash scripts/link-kuikly.sh
 
 | 产物 | 方案 | 示例 | 来源 |
 |---|---|---|---|
-| Maven 上的 Android AAR / KMP klib（`com.tencent.kuikly-open:a2ui`、`a2ui-render-android`） | `${semantic}-${kotlin}[-ohos][-SNAPSHOT]` | `1.0.0-2.1.21`、`1.0.0-2.0.21-ohos` | `A2uiVersion.getArtifactVersion(project)` |
+| Maven 上的 Android AAR / KMP klib（所选 A2UI group 的 `a2ui`、`a2ui-compose`、`a2ui-render-android`） | `${semantic}-${kotlin}[-ohos][-SNAPSHOT]` | `1.0.0-2.1.21`、`1.0.0-2.0.21-ohos` | `A2uiVersion.getArtifactVersion(project)` |
 | iOS pods（`a2ui`、`OpenKuiklyA2UIIOSRender`） | `${semantic}`（纯 SemVer，CocoaPods 要求） | `1.0.0` | `A2uiVersion.getSemantic(project)` |
 | HarmonyOS ohpm（`@kuikly-a2ui-open/render`） | `${semantic}`（纯 SemVer，OHPM 要求） | `1.0.0` | `A2uiVersion.getSemantic(project)` |
 | README / 展示用途 | `${semantic}` | `1.0.0` | `A2uiVersion.getSemantic()` |

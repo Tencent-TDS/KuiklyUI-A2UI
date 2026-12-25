@@ -167,6 +167,7 @@ KuiklyUI-A2UI/                             # 工程根目录（本仓库）
 │       ├── parser/                        # JSON 流式解析器
 │       └── protocol/                      # 协议数据模型
 │
+├── a2ui-compose/                          # 纯 Kuikly Compose renderer（controller / registry / surface）
 ├── a2ui-render-android/                   # Android 渲染模块（A2UISurfaceView）
 ├── a2ui-render-ios/                       # iOS 渲染模块（A2UISurfaceView）
 ├── a2ui-render-ohos/                      # HarmonyOS 渲染模块（A2UISurfaceView）
@@ -177,11 +178,13 @@ KuiklyUI-A2UI/                             # 工程根目录（本仓库）
 ├── demo/                                  # 业务 KMP 示例模块（@Page 页面样例）
 │
 ├── androidAppForNativePage/               # Android Native 页接入示例
-├── androidAppForKuiklyPage/               # Android Kuikly 页接入示例
+├── androidAppForKuiklyPage/               # Android Kuikly DSL 页接入示例
+├── androidAppForComposePage/              # Android 纯 Compose 页接入示例
 ├── androidAppForBothPages/                # Android 两种页面同时接入示例
 ├── androidAppForTest/                     # Android 协议 & 功能测试 App
 ├── iosAppForNativePage/                   # iOS Native 页接入示例
-├── iosAppForKuiklyPage/                   # iOS Kuikly 页接入示例
+├── iosAppForKuiklyPage/                   # iOS Kuikly DSL 页接入示例
+├── iosAppForComposePage/                  # iOS 纯 Compose 页接入示例
 ├── iosAppForBothPages/                    # iOS 两种页面同时接入示例
 ├── iosAppForTest/                         # iOS 协议 & 功能测试 App
 ├── ohosAppForNativePage/                  # HarmonyOS Native 页接入示例
@@ -206,7 +209,15 @@ KuiklyUI-A2UI/                             # 工程根目录（本仓库）
 
 ## 架构概览
 
-A2UI 采用 **直接对接 Kuikly DSL 组件树** 的架构，JSON 协议经过解析和适配后，直接操作 Kuikly Core 的组件树，由 Kuikly Core 统一负责布局计算和原生渲染：
+A2UI 由共享 `a2ui` 会话处理协议、模型、求值、绑定与 RPC，再选择独立渲染后端：旧 DSL/native 经 Adapter/Applier 操作 Kuikly Flex 树；纯 Compose 经 `a2ui-compose` 的 controller/registry/surface 进入宿主 Composition，不创建旧 DSL 子树。两条后端共享协议语义，但不共享可变 session 或布局树。
+
+```text
+A2UI JSON → a2ui 共享运行时
+             ├─ DSL/native：Adapter → Applier → Kuikly Flex/View
+             └─ Compose：A2UIComposeController → A2UIComposeSurface → Kuikly Compose
+```
+
+以下详细图为 **旧 DSL/native 路径**，不是 Compose 渲染链：
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -254,7 +265,9 @@ A2UI 采用 **直接对接 Kuikly DSL 组件树** 的架构，JSON 协议经过�
 └─────────────────────────────────────────────────────────┘
 ```
 
-### 核心设计决策
+### 核心设计决策（旧 DSL/native 路径）
+
+Compose 使用 Kuikly Compose 测量、文本和 Canvas，由 `A2UIComposeController` 发布状态；共享会话保证数据绑定与协议事务，但不复用下表中的 Flex 布局链。
 
 | 设计点 | 说明 |
 |--------|------|
@@ -269,13 +282,14 @@ A2UI 采用 **直接对接 Kuikly DSL 组件树** 的架构，JSON 协议经过�
 
 ## 三种页面接入模式
 
-A2UI 支持三种页面接入模式，每种模式有独立的接入文档：
+A2UI 支持 Native、Kuikly DSL、Kuikly Compose 三个独立入口；Both Pages 是 Native 与 DSL 的组合场景，不是第四个 renderer：
 
 | 接入模式 | 宿主形态 | 何时选 | 文档 |
 |---------|---------|--------|------|
 | **Native 页面接入** | 原生 `Activity` / `UIViewController` / ArkTS `@Entry` | 宿主是纯原生页 | [A2UI_INTEGRATION_NATIVE_PAGE.md](docs/A2UI_INTEGRATION_NATIVE_PAGE.md) |
 | **Kuikly 页面接入** | Kuikly Pager（`@Page` 注解 + DSL）| 宿主页本身是 Kuikly DSL 页，希望在 DSL 里嵌入 A2UI 子树，共享一颗 Flex 布局树 | [A2UI_INTEGRATION_KUIKLY_PAGE.md](docs/A2UI_INTEGRATION_KUIKLY_PAGE.md) |
-| **同一 App 同时接入两种页面** | 一部分是原生页、一部分是 Kuikly 页 | 增量迁移、混合 UI 栈 | [A2UI_INTEGRATION_BOTH_PAGES.md](docs/A2UI_INTEGRATION_BOTH_PAGES.md) |
+| **Compose 页面接入** | Kuikly `ComposeContainer` + `@Page` | 在现有 Composition 中渲染 `A2UIComposeSurface`，依赖 `a2ui-compose` | [A2UI_INTEGRATION_COMPOSE_PAGE.md](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md) |
+| **同一 App 同时接入两种页面** | 一部分是原生页、一部分是 Kuikly DSL 页 | 增量迁移、混合 UI 栈 | [A2UI_INTEGRATION_BOTH_PAGES.md](docs/A2UI_INTEGRATION_BOTH_PAGES.md) |
 
 ### 最小 Hello World
 
@@ -318,7 +332,7 @@ iOS / HarmonyOS 的 API 语义与 Android **完全一致**（`initSurface` / `wr
 
 ## 接入文档
 
-> **依赖写法约定**：下方三份接入指南中的依赖代码块默认按**产物版本（已发布坐标）模式**书写——这是下游业务从 Maven / CocoaPods trunk / ohpm registry 消费 A2UI 的推荐路径。每个依赖小节会额外并列一个**源码 / `:path` 模式**的代码块，那是**仅本仓库内示例工程使用**的写法（由 `a2ui.useSource` / `kuikly.useSource` 开关切换），下游业务请忽略。开关详见 [`SETUP-zh_CN.md`](SETUP-zh_CN.md)。
+> **依赖写法约定**：下方接入指南中的依赖代码块默认按**产物版本（已发布坐标）模式**书写——这是下游业务从 Maven / CocoaPods trunk / ohpm registry 消费 A2UI 的推荐路径。每个依赖小节会额外并列一个**源码 / `:path` 模式**的代码块，那是**仅本仓库内示例工程使用**的写法（由 `a2ui.useSource` / `kuikly.useSource` 开关切换），下游业务请忽略。开关详见 [`SETUP-zh_CN.md`](SETUP-zh_CN.md)。
 
 ### 接入指南
 
@@ -326,6 +340,7 @@ iOS / HarmonyOS 的 API 语义与 Android **完全一致**（`initSurface` / `wr
 |------|------|
 | [Native 页面接入指南](docs/A2UI_INTEGRATION_NATIVE_PAGE.md) | 宿主是原生 `Activity`/`UIViewController`/ArkTS 页时的接入流程（三端） |
 | [Kuikly 页面接入指南](docs/A2UI_INTEGRATION_KUIKLY_PAGE.md) | 宿主是 Kuikly Pager（DSL 页）时的接入流程（三端） |
+| [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md) | 纯 Kuikly Compose 的依赖、最小页面、Android/iOS 挂载、绑定与发布 |
 | [两种页面同时接入指南](docs/A2UI_INTEGRATION_BOTH_PAGES.md) | 一个 App 内两种页面共存时的依赖合并与平台陷阱 |
 
 ### 自定义扩展
@@ -380,7 +395,7 @@ Android / iOS / HarmonyOS 三端 Demo 已内置：
 
 ### 编译 Demo
 
-仓库中提供了 3 × 4 = 12 个示例工程，覆盖 3 端（Android / iOS / HarmonyOS）× 4 种（Native 页接入 / Kuikly 页接入 / 两种同时接入 / 协议测试）。
+仓库提供 Android / iOS / HarmonyOS 的 Native、Kuikly DSL、Both 和协议测试工程，另有 Android / iOS 专用 Compose App；当前没有 OHOS Compose App，不能将 KMP target 配置等同完整平台应用验收。
 
 **先决条件**：**无需** clone KuiklyUI 源码。Android / iOS / HarmonyOS 三端默认都从已发布的 **Maven / CocoaPods trunk / ohpm registry** 消费 Kuikly（当前默认 `kuikly.version=2.30.0`），`./gradlew` / `bash setup.sh` / `./2.0_a2ui_ohos_build.sh` 执行时会自动拉取对应产物。只有在想和 KuiklyUI 一起源码联调时才需要 clone KuiklyUI 并在 `local.properties` 中设 `kuikly.useSource=true` + `kuikly.projectDir=…`，具体步骤见 [`SETUP-zh_CN.md`](SETUP-zh_CN.md)。
 
@@ -390,14 +405,16 @@ Android / iOS / HarmonyOS 三端 Demo 已内置：
 # Android：任选一个示例工程
 ./gradlew :androidAppForNativePage:installDebug
 ./gradlew :androidAppForKuiklyPage:installDebug
+./gradlew :androidAppForComposePage:installDebug
 ./gradlew :androidAppForBothPages:installDebug
 ./gradlew :androidAppForTest:installDebug
 
 # iOS：任选一个示例工程
-cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForKuiklyPage && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForBothPages  && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForTest       && bash setup.sh && open A2UIDemoApp.xcworkspace
+(cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForKuiklyPage && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForComposePage && bash setup.sh && open A2UIComposeApp.xcworkspace)
+(cd iosAppForBothPages && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForTest && bash setup.sh && open A2UIDemoApp.xcworkspace)
 
 # HarmonyOS：先在【本工程根目录】执行构建脚本，产出 libshared.so 到各 ohosAppFor* 模块
 ./2.0_a2ui_ohos_build.sh          # Debug 构建
@@ -410,9 +427,18 @@ cd iosAppForTest       && bash setup.sh && open A2UIDemoApp.xcworkspace
 
 ## 核心模块说明
 
+### a2ui-compose（纯 Kuikly Compose renderer）
+
+- `A2UIComposeRegistry` 注册标准/业务 Composable，Table/Chart 显式安装。
+- `A2UIComposeController` 拥有共享语义运行时和 Compose State，消息逐条提交。
+- `A2UIComposeSurface` 渲染当前 Composition 的子树，不创建旧 DSL Surface。
+- 自定义组件通过 scope children/slot 和 `writeProperty()` 双向绑定；宿主在 Context 调用、销毁时 `close()`。
+
+完整接入见 [Compose Page 指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)，Maven 发布见 [publish/README.md](publish/README.md)。
+
 ### A2UIBridgeManager（入口管理器）
 
-Kotlin Common 层的统一入口，管理所有 A2UI 实例的生命周期：
+Kotlin Common 层的旧 DSL/native 入口，管理对应 A2UI 实例生命周期；纯 Compose 使用独立 controller，不经过此管理器：
 
 | 方法 | 说明 |
 |------|------|
@@ -468,7 +494,7 @@ Kotlin Common 层的统一入口，管理所有 A2UI 实例的生命周期：
 | **Main Thread** | UI 渲染、View 创建/更新、用户交互事件 |
 | **Context Queue** | Kotlin 逻辑执行、JSON 解析、DSL 组件树操作、布局计算 |
 
-- `writeStream` / `finishStream` 将任务调度到 Context Queue
+- 旧 facade 的 `writeStream` / `finishStream` 将任务调度到 Context Queue；纯 Compose controller 的公开方法须由宿主在所属 Context 调用，`dispatch` 只用于异步完成，不自动使所有方法线程安全
 - Kuikly Core 在 Context Queue 完成布局计算后，通过 `FLUSH_UI_TASKS` 批量提交渲染指令到 Main Thread
 - 用户点击等交互事件在 Main Thread 触发，通过桥接回调到 Context Queue 处理
 - 所有 DSL 组件树操作（`attr {}`、`addChild`）必须在 Context Queue 执行
@@ -485,7 +511,7 @@ Kotlin Common 层的统一入口，管理所有 A2UI 实例的生命周期：
 - **HarmonyOS**：API 12 及以上（DevEco Studio 4.1+）
 - **Kotlin 版本**：2.1.21
 - **Gradle 版本**：7.6.3（HarmonyOS 2.0 兼容构建下切至 8.0，由 `publish/FileReplacer` 临时打补丁）
-- **JDK 要求**：1.8+（字节码目标与 KuiklyUI Core 对齐，固定为 1.8；本地开发使用 JDK 11 / 17 均可，Gradle 会以 1.8 产出 class 文件）
+- **JDK 要求**：17。JVM 字节码目标固定为 1.8，但不表示 Gradle / Compose 构建可使用 JDK 8。
 
 > 依赖策略与版本覆盖方式详见 [`SETUP-zh_CN.md`](SETUP-zh_CN.md)。
 

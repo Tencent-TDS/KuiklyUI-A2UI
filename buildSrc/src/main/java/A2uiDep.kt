@@ -17,7 +17,7 @@ import org.gradle.api.Project
 
 /**
  * A2UI dependency resolver — dual-mode support for this repository's own
- * publishable Android/KMP artefacts (`:a2ui` and `:a2ui-render-android`).
+ * publishable Android/KMP artefacts (`:a2ui`, `:a2ui-compose` and `:a2ui-render-android`).
  *
  * Mirrors [KuiklyDep] on the Kuikly side with two deliberate inversions:
  *   1. The default mode is `source` (not `artifact`): A2UI lives in this
@@ -40,7 +40,7 @@ import org.gradle.api.Project
  *   4. `<root>/gradle.properties` → key `a2ui.useSource`
  *   5. Default: `true` (source mode — same-repo dev loop)
  *
- *  - `true`  → consume `:a2ui` / `:a2ui-render-android` as source-linked
+ *  - `true`  → consume `:a2ui` / `:a2ui-compose` / `:a2ui-render-android` as source-linked
  *              Gradle sub-projects.
  *  - `false` → consume them as published Maven artefacts under
  *              `com.tencent.kuikly-a2ui-open:<module>:<coord-version>`.

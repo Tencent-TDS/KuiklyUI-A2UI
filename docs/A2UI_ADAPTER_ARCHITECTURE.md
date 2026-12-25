@@ -4,6 +4,8 @@
 
 > 后续演进见 [三入口并存与 Kuikly Compose renderer 实施方案](A2UI_COMPOSE_RENDERER_PLAN.md)。共享组件图校验逐步与 renderer 解耦；本文的原实现快照及兼容契约保留。
 
+> 当前纯 Compose 后端位于独立 `a2ui-compose`，完整接入见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)。本文保留旧 Adapter 的历史快照，不将其 Flex/Applier 链作为 Compose 实现。
+
 ## 1. 重构目标与结果
 
 原 `A2UIProtocolAdapter.kt` 同时承担协议解释、数据模型、求值、依赖登记、树构建、模板实例化、控件交互和 RPC 接线。仅抽出路径、颜色、格式化等叶子算法后，文件仍约 6860 行，核心耦合并未消除。

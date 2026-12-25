@@ -29,6 +29,17 @@ class A2UIComposeMarkdownTest {
         assertEquals(ComposeMarkdownBlock.Code("literal"), ComposeMarkdownParser.parse("~~~\nliteral").single())
     }
 
+    @Test fun listContinuationIndentPreservesMarkersRepeatedInBody() {
+        val list = ComposeMarkdownParser.parse("  12. prefix 12. body\n      continued\n      - nested\n\nAfter")
+        val first = list[0] as ComposeMarkdownBlock.ListBlock
+        assertEquals(12, first.start)
+        assertEquals(ComposeMarkdownBlock.Paragraph("prefix 12. body\ncontinued"), first.items.single()[0])
+        assertTrue(first.items.single()[1] is ComposeMarkdownBlock.ListBlock)
+        assertEquals(ComposeMarkdownBlock.Paragraph("After"), list[1])
+        val unordered = ComposeMarkdownParser.parse("- prefix - body\n  next").single() as ComposeMarkdownBlock.ListBlock
+        assertEquals(ComposeMarkdownBlock.Paragraph("prefix - body\nnext"), unordered.items.single().single())
+    }
+
     @Test fun mixedImageTextKeepsOrderButCodeAndEscapesAreNotImages() {
         val blocks = ComposeMarkdownParser.parse("Before ![alt](https://example.com/a.png) after")
         assertEquals(listOf(ComposeMarkdownBlock.Paragraph("Before "), ComposeMarkdownBlock.Picture("alt", "https://example.com/a.png"), ComposeMarkdownBlock.Paragraph(" after")), blocks)

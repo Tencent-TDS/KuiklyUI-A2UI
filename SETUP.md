@@ -16,9 +16,10 @@ modes** against KuiklyUI; the active mode is chosen by a single switch
 > In addition to `kuikly.useSource` (which governs the upstream Kuikly
 > dependency), this repository has a **separate switch `a2ui.useSource`**
 > that controls whether A2UI's **own modules** (`:a2ui` /
-> `:a2ui-render-android`) are consumed from source or from published
-> artefacts on the iOS / HarmonyOS side. The two switches are
-> independent, and the per-platform constraints differ — see §2.
+> `:a2ui-compose` / `:a2ui-render-android`) are consumed from source or
+> from published artefacts on Android / KMP and the applicable platform
+> paths. The two switches are independent, and the per-platform
+> constraints differ — see §2.
 
 > Scope: the `kuikly.useSource` switch drives Kuikly consumption on all
 > three platforms:
@@ -43,10 +44,10 @@ modes** against KuiklyUI; the active mode is chosen by a single switch
 >   by [`scripts/link-kuikly.sh`](scripts/link-kuikly.sh) (see the
 >   HarmonyOS section in §4).
 >
-> The A2UI-side iOS pods themselves (`pod 'a2ui'` / `pod 'a2ui_demo'` /
-> `pod 'OpenKuiklyA2UIIOSRender'`) are always consumed via `:path =>` inside
-> the in-repo `iosAppFor*` samples. See the iOS section in §4 for the
-> full rundown.
+> In-repo Kotlin pods (`pod 'a2ui'` / `pod 'a2ui_demo'`) use local
+> `:path =>` podspecs. Native/DSL `OpenKuiklyA2UIIOSRender` follows
+> `a2ui.useSource`; the pure Compose app does not depend on that renderer.
+> See the iOS notes in §5.
 
 ## 1. Choose dependency mode: `kuikly.useSource`
 
@@ -71,7 +72,7 @@ echo "kuikly.useSource=true" >> local.properties
 
 **Default `true` (source mode).** This switch is fully independent of
 `kuikly.useSource` and only governs whether A2UI's own modules
-(`:a2ui` / `:a2ui-render-android`) are `include(...)`-ed in
+(`:a2ui` / `:a2ui-compose` / `:a2ui-render-android`) are `include(...)`-ed in
 `settings.*.gradle.kts`. That in turn decides whether the iOS pod
 `pod 'a2ui'` can be resolved and whether the Gradle task
 `:a2ui:linkShared…` exists on the HarmonyOS side.
@@ -93,13 +94,13 @@ artefacts on Maven / CocoaPods / ohpm, so some scenarios **require**
 
 | Scenario | How A2UI is consumed | `a2ui.useSource=false` (artifact mode) supported? |
 |---|---|---|
-| **Android / KMP**: all `androidAppFor*` | Maven coordinates `com.tencent.kuikly-a2ui-open:a2ui:<ver>` / `a2ui-render-android:<ver>` | ✅ Yes — Android side is 100% Maven-artifact driven |
-| **iOS**: `iosAppForKuiklyPage` / `iosAppForBothPages` | `pod 'a2ui_demo', :path => '../demo'` → `:demo` consumes A2UI via `api(A2uiDep.a2ui(…))` | ✅ Yes — under artifact mode `:demo` pulls the `a2ui:<ver>` KMP coordinate from Maven |
+| **Android / KMP**: all `androidAppFor*` | Selected-channel `a2ui:<ver>` / `a2ui-render-android:<ver>`; Compose pages use `a2ui-compose:<ver>` | ✅ Yes — all required artifacts and transitive dependencies must exist |
+| **iOS**: `iosAppForKuiklyPage` / `iosAppForBothPages` / `iosAppForComposePage` | Local `a2ui_demo` → `:demo` consumes `A2uiDep.a2ui(…)` / `a2uiCompose(…)` and links one business framework | ✅ Yes — published `a2ui`, `a2ui-compose` and matching Kuikly artifacts must exist |
 | **iOS**: `iosAppForNativePage` / `iosAppForTest` | `pod 'a2ui', :path => '../a2ui'` → directly consumes `:a2ui/iosMain` originals | ❌ **Must be `true`** — the local `a2ui.podspec` requires the `:a2ui:generateDummyFramework` task, which only exists while `:a2ui` is included as a local subproject |
 | **HarmonyOS**: `ohosAppForKuiklyPage` / `ohosAppForBothPages` | `libshared.so` from `:demo:linkSharedDebugSharedOhosArm64` (`:demo` consumes A2UI via `api(A2uiDep.a2ui(…))`) | Technically yes — under artifact mode `:demo` pulls `a2ui:<ver>-<kotlin>-ohos` from Maven. But the unified entrypoint script `2.0_a2ui_ohos_build.sh` **unconditionally `export`s `A2UI_USE_SOURCE=true`** for simplicity — see §2.3 |
 | **HarmonyOS**: `ohosAppForNativePage` / `ohosAppForTest` | `libshared.so` from `:a2ui:linkSharedDebugSharedOhosArm64` | ❌ **Must be `true`** — this Gradle task only exists while `:a2ui` is included as a local subproject; a Kotlin/Native `.so` is a link product and published `.klib`s cannot substitute |
 
-### 2.2 Behaviour of the four iOS `setup.sh` scripts
+### 2.2 Behaviour of the iOS `setup.sh` scripts
 
 Each `iosAppFor*/setup.sh` handles `a2ui.useSource=false` differently,
 in line with the per-scenario constraint above:
@@ -107,7 +108,8 @@ in line with the per-scenario constraint above:
 - `iosAppForKuiklyPage/setup.sh`, `iosAppForBothPages/setup.sh`:
   under artifact mode, **skip `:a2ui:generateDummyFramework`** (the
   task does not exist), run only `:demo:generateDummyFramework`, then
-  let `pod install` pull `OpenKuiklyA2UIIOSRender` from the trunk.
+  install the dependencies defined by the Podfile.
+- `iosAppForComposePage/setup.sh`: generate the single `:demo` framework, synchronize formal resources, generate the project and install `a2ui_demo` + `OpenKuiklyIOSRender`; no legacy A2UI render Pod is required. Artifact mode requires `a2ui-compose`, `a2ui` and matching Kuikly artifacts to exist. See the [Compose Page guide](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md).
 - `iosAppForNativePage/setup.sh`, `iosAppForTest/setup.sh`:
   under artifact mode, **`exit 1` with a friendly error** instructing
   the user to flip `a2ui.useSource=true`. The Podfiles here use
@@ -230,12 +232,14 @@ Recommended: put an absolute path in `local.properties` (git-ignored).
 
 ## 5. Per-platform notes
 
+**Android Compose** — use the dedicated `androidAppForComposePage` app rather than the legacy DSL app. Build with `./gradlew -Pkuikly.useSource=false -Pa2ui.useSource=true :androidAppForComposePage:assembleDebug`; artifact mode additionally requires matching `a2ui-compose`, `a2ui` and Kuikly publications. See the [Compose Page guide](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md).
+
 **iOS** — this repo ships two kinds of A2UI pods:
 
 | Pod | Framework | Source of the five `@ObjCName` entry classes | Typical consumer |
 |---|---|---|---|
 | `pod 'a2ui'` | `A2UICore.framework` (produced by `:a2ui`) | Originals in `:a2ui/iosMain` (`A2UICoreEntry` / `A2UICustomViewRegistryBridge` / `A2UIIconRegistryBridge` / `A2UICustomFunctionRegistryBridge` / `A2UIPickerResultBridge`) | `iosAppForNativePage`, `iosAppForTest` — Native-page embedding |
-| `pod 'a2ui_demo'` | `A2UIDemo.framework` (produced by `:demo`) | Thin shells in `:demo/iosMain` (same five `@ObjCName` names, forwarding to `:a2ui`'s commonMain singletons) | `iosAppForKuiklyPage`, `iosAppForBothPages` — Kuikly-page embedding |
+| `pod 'a2ui_demo'` | `A2UIDemo.framework` (produced by `:demo`) | Thin shells in `:demo/iosMain` (same five `@ObjCName` names, forwarding to `:a2ui`'s commonMain singletons) | `iosAppForKuiklyPage`, `iosAppForBothPages`, `iosAppForComposePage` — business KMP page embedding |
 
 > **Pick-one-pod rule**: both pods register `@ObjCName` classes under
 > the same ObjC names (e.g. `A2UICoreEntry`), so they cannot be linked
@@ -243,15 +247,18 @@ Recommended: put an absolute path in `local.properties` (git-ignored).
 > exactly one of them. Downstream products are expected to mimic the
 > `a2ui_demo` pattern (own KMP business module + its own iosMain
 > shells of the five `@ObjCName` entry classes), rather than depending
-> on `a2ui_demo` itself.
+> on `a2ui_demo` itself. Those bridge shells are for Native/DSL
+> facades; a pure Compose host does not need to add legacy A2UI
+> bridge entry points just to render `A2UIComposeSurface`.
 
-**In-repo local development** — regardless of source/artifact mode,
-`iosAppFor*/Podfile` consumes the **A2UI-side** pods (`a2ui`,
-`a2ui_demo`, `OpenKuiklyA2UIIOSRender`) via `:path => '../a2ui'` /
-`:path => '../demo'` / `:path => '../a2ui-render-ios'`. This is a fixed
-convention of this repo's Podfiles — A2UI's own Kotlin `.framework`
-must be regenerated by Gradle `syncFramework` on each Xcode build and
-cannot be consumed from trunk.
+**In-repo local development** — Kotlin pods `a2ui` / `a2ui_demo`
+use `:path => '../a2ui'` / `:path => '../demo'`; Xcode builds trigger
+Gradle `syncFramework` to produce the chosen single framework. This
+is the samples' local convention, not a claim that a published
+`a2ui` framework Pod can never be consumed. Native/DSL render Pod
+`OpenKuiklyA2UIIOSRender` follows `a2ui.useSource`: source uses the
+root podspec via `:path => '../'`, artifact mode uses the selected
+semantic version. Pure Compose does not consume this render Pod.
 
 **Upstream Kuikly-side** pod (`OpenKuiklyIOSRender`) is governed by
 `kuikly.useSource`, aligned with the Gradle-side
@@ -271,7 +278,7 @@ with plain SemVer tags (no Kotlin suffix), so the Podfile-side logic
 keeps only the SemVer segment of `kuikly.version` and strips any
 `-SNAPSHOT` tail.
 
-**Artifact-mode downstream integrators** — may pull published versions
+**Artifact-mode downstream Native/DSL integrators** — may pull published versions
 from the CocoaPods trunk instead:
 
 ```ruby
@@ -282,12 +289,14 @@ pod 'OpenKuiklyA2UIIOSRender', '~> 1.0.0'
 # OpenKuiklyA2UIIOSRender.podspec).
 ```
 
+**Pure Compose downstream apps** consume `a2ui-compose` (transitive `a2ui` and Kuikly Compose) in a business KMP module and link one business framework. The App uses its business Pod + `OpenKuiklyIOSRender`; there is no separate Compose Pod and no legacy A2UI render Pod requirement. See the [Compose Page guide](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md).
+
 This repository does not ship an automated iOS pod publish script
 (aligned with the upstream Kuikly project); to publish, run
 `pod trunk push <podspec> --allow-warnings` manually from each pod's
 directory. See [publish/README.md](publish/README.md) for the exact
 commands. `a2ui_demo` — while consumed inside this repo by
-`iosAppForKuiklyPage` / `iosAppForBothPages` via `:path => '../demo'`
+`iosAppForKuiklyPage` / `iosAppForBothPages` / `iosAppForComposePage` via `:path => '../demo'`
 — is positioned as a **business-side sample** rather than a public
 API; downstream integrators are expected to implement their own
 equivalent KMP module and integrate it via `:path`, so this pod is
@@ -368,7 +377,7 @@ different** version schemes:
 
 | Artefact | Scheme | Example | Source |
 |---|---|---|---|
-| Android AAR / KMP klib on Maven (`com.tencent.kuikly-open:a2ui`, `a2ui-render-android`) | `${semantic}-${kotlin}[-ohos][-SNAPSHOT]` | `1.0.0-2.1.21`, `1.0.0-2.0.21-ohos` | `A2uiVersion.getArtifactVersion(project)` |
+| Android AAR / KMP klib on Maven (selected A2UI group: `a2ui`, `a2ui-compose`, `a2ui-render-android`) | `${semantic}-${kotlin}[-ohos][-SNAPSHOT]` | `1.0.0-2.1.21`, `1.0.0-2.0.21-ohos` | `A2uiVersion.getArtifactVersion(project)` |
 | iOS pods (`a2ui`, `OpenKuiklyA2UIIOSRender`) | `${semantic}` (plain SemVer, required by CocoaPods) | `1.0.0` | `A2uiVersion.getSemantic(project)` |
 | HarmonyOS ohpm (`@kuikly-a2ui-open/render`) | `${semantic}` (plain SemVer, required by OHPM) | `1.0.0` | `A2uiVersion.getSemantic(project)` |
 | README / display usage | `${semantic}` | `1.0.0` | `A2uiVersion.getSemantic()` |

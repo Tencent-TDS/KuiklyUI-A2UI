@@ -10,6 +10,12 @@ GROUPS = {
     "internal": ("com.tencent.kuikly-a2ui", "com.tencent.kuikly"),
 }
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
+TARGETS = {"iosarm64": "ios_arm64", "iosx64": "ios_x64", "iossimulatorarm64": "ios_simulator_arm64", "ohosarm64": "ohos_arm64"}
+MATRICES = {
+    "mainline": {"a2ui-compose", "a2ui-compose-android", "a2ui-compose-iosarm64", "a2ui-compose-iosx64", "a2ui-compose-iossimulatorarm64"},
+    "ohos": {"a2ui-compose", "a2ui-compose-ohosarm64"},
+}
+MODULES = set().union(*MATRICES.values())
 
 
 def require(condition, message):
@@ -22,6 +28,9 @@ def verify_repository(repository, channel, version, kuikly_version, modules):
     other_group, other_kuikly = GROUPS["internal" if channel == "open" else "open"]
     require(modules and "a2ui-compose" in modules, "The root publication must be included")
     require(len(modules) == len(set(modules)), "Duplicate publication selection")
+    require(set(modules) <= MODULES, "Unsupported Compose publication selection")
+    if set(modules) & {"a2ui-compose-android", "a2ui-compose-iosarm64", "a2ui-compose-iosx64", "a2ui-compose-iossimulatorarm64"}:
+        require("a2ui-compose-ohosarm64" not in modules, "Cannot mix mainline and OHOS publications")
     for expected in (version, kuikly_version):
         require(expected and "${" not in expected and "unspecified" not in expected, "Expected versions must be concrete")
         require("/" not in expected and "\\" not in expected and ".." not in expected, "Invalid version path")
@@ -83,7 +92,7 @@ def verify_repository(repository, channel, version, kuikly_version, modules):
             if redirect:
                 require(redirect.get("group") == group and redirect.get("version") == version, f"{source}: cross-channel or wrong-version redirect")
                 target_module = redirect.get("module", "")
-                require(target_module.startswith("a2ui-compose-") and "/" not in target_module and "\\" not in target_module, f"{source}: invalid platform redirect")
+                require(target_module in MODULES - {"a2ui-compose"}, f"{source}: invalid platform redirect")
                 url = redirect.get("url", "")
                 target = Path(repository).resolve() / group.replace(".", "/") / target_module / version / f"{target_module}-{version}.module"
                 require(url and (directory / url).resolve() == target, f"{source}: invalid platform redirect link")
@@ -101,14 +110,21 @@ def verify_repository(repository, channel, version, kuikly_version, modules):
                 coordinate((dependency.get("group"), dependency.get("module"), selector.get("strictly") or selector.get("requires")), source)
             attributes = variant.get("attributes", {})
             if not redirect and attributes.get("org.gradle.category") == "library":
-                library_variants += 1
+                usage = attributes.get("org.gradle.usage")
+                if usage != "kotlin-multiplatformresources" and not (module != "a2ui-compose" and usage == "kotlin-metadata"):
+                    library_variants += 1
                 required_dependencies(deps, source, module)
                 if module.endswith("-android"):
                     require(attributes.get("org.jetbrains.kotlin.platform.type") == "androidJvm", f"{source}: wrong Android platform")
-                targets = {"iosarm64": "ios_arm64", "iosx64": "ios_x64", "iossimulatorarm64": "ios_simulator_arm64", "ohosarm64": "ohos_arm64"}
-                target = targets.get(module.removeprefix("a2ui-compose-"))
+                target = TARGETS.get(module.removeprefix("a2ui-compose-"))
                 if target:
                     require(attributes.get("org.jetbrains.kotlin.platform.type") == "native" and attributes.get("org.jetbrains.kotlin.native.target") == target, f"{source}: wrong native platform")
+                if module == "a2ui-compose":
+                    require(attributes.get("org.jetbrains.kotlin.platform.type") == "common", f"{source}: wrong metadata platform")
+                extension = ".zip" if usage == "kotlin-multiplatformresources" else ".jar" if usage == "kotlin-metadata" else ".aar" if module.endswith("-android") else ".klib" if target else ".jar"
+                files = variant.get("files", [])
+                require(files, f"{source}: missing library artifact")
+                require(all(file.get("url", "").endswith(extension) for file in files), f"{source}: wrong library artifact type; expected {extension}")
             for file in variant.get("files", []):
                 url = file.get("url", "")
                 require(url and "/" not in url and "\\" not in url and ".." not in url, f"{source}: invalid artifact URL")
@@ -131,8 +147,11 @@ def main():
     parser.add_argument("--version", required=True)
     parser.add_argument("--kuikly-version", required=True)
     parser.add_argument("--modules", nargs="+", required=True)
+    parser.add_argument("--matrix", choices=MATRICES, help="Require the complete mainline or OHOS publication matrix")
     args = parser.parse_args()
     try:
+        if args.matrix:
+            require(set(args.modules) == MATRICES[args.matrix], f"Incomplete {args.matrix} publication matrix")
         reports = verify_repository(args.repository, args.channel, args.version, args.kuikly_version, args.modules)
     except (ValueError, OSError, ET.ParseError) as error:
         parser.exit(1, f"Artifact verification failed: {error}\n")

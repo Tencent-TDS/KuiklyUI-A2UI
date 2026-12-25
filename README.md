@@ -172,6 +172,7 @@ KuiklyUI-A2UI/                             # Project root (this repo)
 │       ├── parser/                        # JSON stream parser
 │       └── protocol/                      # Protocol data models
 │
+├── a2ui-compose/                          # Pure Kuikly Compose renderer (controller / registry / surface)
 ├── a2ui-render-android/                   # Android render module (A2UISurfaceView)
 ├── a2ui-render-ios/                       # iOS render module (A2UISurfaceView)
 ├── a2ui-render-ohos/                      # HarmonyOS render module (A2UISurfaceView)
@@ -182,11 +183,13 @@ KuiklyUI-A2UI/                             # Project root (this repo)
 ├── demo/                                  # Business KMP sample module (@Page samples)
 │
 ├── androidAppForNativePage/               # Android sample: native-page integration
-├── androidAppForKuiklyPage/               # Android sample: Kuikly-page integration
+├── androidAppForKuiklyPage/               # Android sample: Kuikly DSL-page integration
+├── androidAppForComposePage/              # Android sample: pure Compose-page integration
 ├── androidAppForBothPages/                # Android sample: both integrations in one app
 ├── androidAppForTest/                     # Android protocol & feature test app
 ├── iosAppForNativePage/                   # iOS sample: native-page integration
-├── iosAppForKuiklyPage/                   # iOS sample: Kuikly-page integration
+├── iosAppForKuiklyPage/                   # iOS sample: Kuikly DSL-page integration
+├── iosAppForComposePage/                  # iOS sample: pure Compose-page integration
 ├── iosAppForBothPages/                    # iOS sample: both integrations in one app
 ├── iosAppForTest/                         # iOS protocol & feature test app
 ├── ohosAppForNativePage/                  # HarmonyOS sample: native-page integration
@@ -211,7 +214,15 @@ KuiklyUI-A2UI/                             # Project root (this repo)
 
 ## Architecture Overview
 
-A2UI adopts an architecture that **plugs directly into the Kuikly DSL component tree**. After the JSON protocol is parsed and adapted, it operates the Kuikly Core component tree directly, and Kuikly Core takes care of layout calculation and native rendering uniformly:
+The shared `a2ui` runtime handles protocol transactions, models, bindings and RPC. DSL/native uses Adapter/Applier and the Kuikly Flex tree; pure Compose uses the separate `a2ui-compose` controller/registry/surface in the host Composition. They share semantics, not mutable sessions or layout trees.
+
+```text
+A2UI JSON → shared a2ui runtime
+              ├─ DSL/native: Adapter → Applier → Kuikly Flex/View
+              └─ Compose: A2UIComposeController → A2UIComposeSurface → Kuikly Compose
+```
+
+The detailed diagram below describes the **DSL/native backend only**:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -259,7 +270,9 @@ A2UI adopts an architecture that **plugs directly into the Kuikly DSL component 
 └─────────────────────────────────────────────────────────┘
 ```
 
-### Core Design Decisions
+### Core Design Decisions (DSL/native backend)
+
+Compose uses Kuikly Compose measurement, text and Canvas, with state published by `A2UIComposeController`. It shares protocol transactions and bindings, not the Flex pipeline below.
 
 | Decision | Notes |
 |--------|------|
@@ -274,13 +287,14 @@ A2UI adopts an architecture that **plugs directly into the Kuikly DSL component 
 
 ## Three Page-Integration Modes
 
-A2UI supports three page-integration modes, each with its own dedicated guide:
+A2UI has three independent entry paths: Native, Kuikly DSL and Kuikly Compose. Both Pages combines Native and DSL; it is not a fourth renderer:
 
 | Mode | Host form | When to choose | Doc |
 |---------|---------|--------|------|
 | **Native-page integration** | Native `Activity` / `UIViewController` / ArkTS `@Entry` | Host is a pure native page | [A2UI_INTEGRATION_NATIVE_PAGE.md](docs/A2UI_INTEGRATION_NATIVE_PAGE.md) |
 | **Kuikly-page integration** | Kuikly Pager (`@Page`-annotated DSL page) | Host page is a Kuikly DSL page and you want to embed an A2UI subtree that shares a single Flex layout tree | [A2UI_INTEGRATION_KUIKLY_PAGE.md](docs/A2UI_INTEGRATION_KUIKLY_PAGE.md) |
-| **Both page types in one app** | Some pages native, some Kuikly | Incremental migration, mixed UI stack | [A2UI_INTEGRATION_BOTH_PAGES.md](docs/A2UI_INTEGRATION_BOTH_PAGES.md) |
+| **Compose-page integration** | Kuikly `ComposeContainer` + `@Page` | Render `A2UIComposeSurface` in the existing Composition using `a2ui-compose` | [A2UI_INTEGRATION_COMPOSE_PAGE.md](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md) |
+| **Both page types in one app** | Some pages native, some Kuikly DSL | Incremental migration, mixed UI stack | [A2UI_INTEGRATION_BOTH_PAGES.md](docs/A2UI_INTEGRATION_BOTH_PAGES.md) |
 
 ### Minimal Hello World
 
@@ -331,6 +345,7 @@ iOS / HarmonyOS APIs are **semantically identical** to Android (`initSurface` / 
 |------|------|
 | [Native-page integration guide](docs/A2UI_INTEGRATION_NATIVE_PAGE.md) | Integration flow (all three platforms) when the host is a native `Activity` / `UIViewController` / ArkTS page |
 | [Kuikly-page integration guide](docs/A2UI_INTEGRATION_KUIKLY_PAGE.md) | Integration flow (all three platforms) when the host is a Kuikly Pager (DSL page) |
+| [Compose Page integration guide](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md) | Pure Kuikly Compose dependencies, minimal page, Android/iOS hosting, bindings and publication |
 | [Both-page-types integration guide](docs/A2UI_INTEGRATION_BOTH_PAGES.md) | Dependency-merging and platform pitfalls when both page types co-exist in one app |
 
 ### Custom Extensions
@@ -385,7 +400,7 @@ Android users can scan and try quickly. For iPhone and HarmonyOS phones, follow 
 
 ### Build the Demo
 
-The repository ships 3 × 4 = 12 sample projects covering 3 platforms (Android / iOS / HarmonyOS) × 4 flavours (native-page integration / Kuikly-page integration / both / protocol test).
+The repository provides Native, Kuikly DSL, Both and protocol-test projects on Android / iOS / HarmonyOS, plus dedicated Compose apps on Android and iOS. There is no OHOS Compose app yet; a KMP target configuration is not full application acceptance.
 
 **Prerequisite**: **no need** to clone the KuiklyUI source tree. All three platforms (Android / iOS / HarmonyOS) default to consuming Kuikly from the published **Maven / CocoaPods trunk / ohpm registry** (defaulting to `kuikly.version=2.30.0`); `./gradlew` / `bash setup.sh` / `./2.0_a2ui_ohos_build.sh` pull the matching artefacts automatically. Clone KuiklyUI and set `kuikly.useSource=true` + `kuikly.projectDir=…` in `local.properties` only when you want to co-develop against a local KuiklyUI checkout — see [`SETUP.md`](SETUP.md) for the full flow.
 
@@ -395,14 +410,16 @@ Then run any demo per platform:
 # Android — pick any sample
 ./gradlew :androidAppForNativePage:installDebug
 ./gradlew :androidAppForKuiklyPage:installDebug
+./gradlew :androidAppForComposePage:installDebug
 ./gradlew :androidAppForBothPages:installDebug
 ./gradlew :androidAppForTest:installDebug
 
 # iOS — pick any sample
-cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForKuiklyPage && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForBothPages  && bash setup.sh && open A2UIDemoApp.xcworkspace
-cd iosAppForTest       && bash setup.sh && open A2UIDemoApp.xcworkspace
+(cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForKuiklyPage && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForComposePage && bash setup.sh && open A2UIComposeApp.xcworkspace)
+(cd iosAppForBothPages && bash setup.sh && open A2UIDemoApp.xcworkspace)
+(cd iosAppForTest && bash setup.sh && open A2UIDemoApp.xcworkspace)
 
 # HarmonyOS — first run the build script from the project root to produce
 # libshared.so into each ohosAppFor* module:
@@ -416,9 +433,13 @@ cd iosAppForTest       && bash setup.sh && open A2UIDemoApp.xcworkspace
 
 ## Core Modules
 
+### a2ui-compose (pure Kuikly Compose renderer)
+
+`A2UIComposeRegistry` registers Composables (Table/Chart explicitly); `A2UIComposeController` owns a shared semantic runtime and Compose State; `A2UIComposeSurface` renders within the existing Composition. Scope children/slots and `writeProperty()` support custom components and two-way binding. Call on the owning Kuikly Context and close with host destruction. See the [Compose Page guide](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md) and [publication guide](publish/README.md).
+
 ### A2UIBridgeManager (entry-point manager)
 
-The unified entry point at the Kotlin Common layer, managing the lifecycle of every A2UI instance:
+The DSL/native entry point at the Kotlin Common layer, managing those instances. Pure Compose uses its own controller, not this manager:
 
 | Method | Purpose |
 |------|------|
@@ -474,7 +495,8 @@ Handles A2UI 1.0 + Kuikly `styles`-extended protocol:
 | **Main Thread** | UI rendering, View creation/update, user-interaction events |
 | **Context Queue** | Kotlin logic execution, JSON parsing, DSL component-tree operations, layout calculation |
 
-- `writeStream` / `finishStream` dispatch tasks onto the Context Queue
+- Legacy platform/DSL facade `writeStream` / `finishStream` calls dispatch onto the Context Queue
+- Pure Compose controller public methods must be called by the host on the owning Kuikly Context; its `dispatch` callback schedules asynchronous completions, not every public call. Close the controller when the host is destroyed, and return UI notifications to the Main Thread
 - After Kuikly Core finishes layout on the Context Queue, it batch-submits render instructions to the Main Thread via `FLUSH_UI_TASKS`
 - User taps and other interactions fire on the Main Thread and are bridged back to the Context Queue for handling
 - All DSL component-tree operations (`attr {}`, `addChild`) must run on the Context Queue
@@ -491,7 +513,7 @@ Handles A2UI 1.0 + Kuikly `styles`-extended protocol:
 - **HarmonyOS**: API 12 and above (DevEco Studio 4.1+)
 - **Kotlin**: 2.1.21
 - **Gradle**: 7.6.3 (temporarily switched to 8.0 under the HarmonyOS 2.0 compatibility build via `publish/FileReplacer` patches)
-- **JDK**: 1.8+ (bytecode target is pinned at 1.8 to align with KuiklyUI Core; local JDK 11 / 17 is fine — Gradle still emits 1.8 class files)
+- **JDK**: 17. JVM bytecode targets 1.8; this does not make JDK 8 suitable for the Gradle/Compose build.
 
 > Dependency strategy and version-override mechanics are documented in [`SETUP.md`](SETUP.md).
 

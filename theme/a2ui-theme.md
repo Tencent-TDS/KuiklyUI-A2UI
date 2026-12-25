@@ -1,5 +1,9 @@
 # A2UI 主题、设计 token 与日夜模式
 
+## Compose Page 分流
+
+纯 Kuikly Compose 使用独立 `a2ui-compose`，见 [Compose Page 接入指南](../docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。共享 `A2UITheme.setDefaultTheme(tokensJson)` / `setColorMode(mode)` 设置全局默认与日夜模式；`controller.runtime.setTheme(patchJson)` 设置单实例覆盖，`clearTheme()` 恢复默认继承。直接调用在所属 Kuikly Context 执行，UI 提示回主线程；不要将完整默认主题复制为每个 surface 的覆盖。下文 Native facade、DSL bridge 和 `A2UISurfaceDSLView` 是旧后端入口，不是 Compose API；token 与主题继承规则共用。
+
 ## 1. 方案与配置约定
 
 采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 52 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。

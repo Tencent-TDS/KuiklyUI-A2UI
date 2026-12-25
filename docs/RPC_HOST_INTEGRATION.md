@@ -7,6 +7,10 @@ Audience: integrators of
 Scope: wire-protocol & bridge APIs only — business-level function
 registration is still per-app and out of scope.
 
+## Compose Page routing
+
+Pure Kuikly Compose uses `a2ui-compose`; see the [Compose Page integration guide](A2UI_INTEGRATION_COMPOSE_PAGE.md). Configure `runtime.emitWireMessage`, `runtime.onRpcRequest` / `onRpcCancel` and `runtime.invokeLocalFunction` on the owning `A2UIComposeController`, route replies to that instance, and schedule `runtime.expireRpcRequests()` when no input arrives. Async completion must return to the owning Kuikly Context. The `WRITE_STREAM`, methodId 108 and BridgeManager channels below describe the historical DSL/native bridge, not the Compose API. Shared wire identity, authorization and lifecycle rules still apply.
+
 ---
 
 ## 1. What changed in PR-6a / PR-6b

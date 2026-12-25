@@ -6,6 +6,31 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = path => readFileSync(resolve(root, path), 'utf8');
+test('current guides and release entry points include the independent Compose path', () => {
+  const guide = 'docs/A2UI_INTEGRATION_COMPOSE_PAGE.md';
+  for (const path of ['README.md', 'README-zh_CN.md', 'SETUP.md', 'SETUP-zh_CN.md',
+    'INTRODUCING_A2UI.md', 'publish/README.md', 'docs/A2UI_INTEGRATION_NATIVE_PAGE.md',
+    'docs/A2UI_INTEGRATION_KUIKLY_PAGE.md', 'docs/A2UI_INTEGRATION_BOTH_PAGES.md']) {
+    const source = read(path);
+    assert.ok(source.includes('A2UI_INTEGRATION_COMPOSE_PAGE.md'), `${path}: missing Compose guide`);
+  }
+  for (const path of ['README.md', 'README-zh_CN.md', 'SETUP.md', 'SETUP-zh_CN.md', 'README_Internal.md']) {
+    const source = read(path);
+    for (const entry of ['a2ui-compose', 'androidAppForComposePage', 'iosAppForComposePage']) {
+      assert.ok(source.includes(entry), `${path}: missing ${entry}`);
+    }
+  }
+  const source = read(guide);
+  for (const entry of ['A2UIComposeController', 'A2UIComposeSurface', 'com.tencent.kuikly.compose.setContent',
+    '.tableComponent()', '.chartComponent()', 'scope.writeProperty', 'controller.close()']) {
+    assert.ok(source.includes(entry), `${guide}: missing ${entry}`);
+  }
+  for (const matrix of ['mainline', 'ohos']) {
+    assert.ok(read('publish/README.md').includes(`--matrix ${matrix}`));
+  }
+  assert.match(read('publish/publish_common.sh'), /all\) set -- ":a2ui:\$PUBLISH_TASK" ":a2ui-compose:\$PUBLISH_TASK" ":a2ui-render-android:\$PUBLISH_TASK"/);
+});
+
 const app = 'androidAppForComposePage';
 const old = 'androidAppForKuiklyPage';
 const java = '/src/main/java/com/tencent/kuikly/a2ui/demo/';

@@ -120,7 +120,7 @@ if (useKuiklySource) {
 }
 
 // ── A2UI-owned modules (this repo, top-level paths) ──────────────────────
-// `:a2ui` + `:a2ui-render-android` are gated by `a2ui.useSource` — see
+// `:a2ui` + `:a2ui-compose` + `:a2ui-render-android` are gated by `a2ui.useSource` — see
 // settings.gradle.kts for the full rationale.
 if (useA2uiSource) {
     include(":a2ui")

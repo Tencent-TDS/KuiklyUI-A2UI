@@ -4,6 +4,10 @@
 >
 > 协议依据：`ka2ui-harness/contracts/protocol/specification/v1_0/json/` 和 `ka2ui-harness/contracts/protocol/catalogs/basic/v1/catalog.json`。平台注册、权限与生命周期边界见 [Catalog 运行时设计](A2UI_CATALOG_RUNTIME_DESIGN.md)。
 
+## 渲染入口选择
+
+报文规则由共享 `a2ui` 会话处理，Native、Kuikly DSL 和纯 Kuikly Compose 共用协议语义、各自布局；不会共享可变 controller/session。纯 Compose 额外依赖 `a2ui-compose`，宿主接入见 [Compose Page 指南](A2UI_INTEGRATION_COMPOSE_PAGE.md)；[Native](A2UI_INTEGRATION_NATIVE_PAGE.md) / [Kuikly DSL](A2UI_INTEGRATION_KUIKLY_PAGE.md) 不因新增renderer强制引入Compose。
+
 ## 1. 消息与 surface 生命周期
 
 每条 envelope 只包含 `version` 和一个对应方向的消息字段。Agent→Renderer 支持 `createSurface`、`updateComponents`、`updateDataModel`、`deleteSurface`、`callRendererFunction`、`agentFunctionResponse`；Renderer→Agent 支持 `action`、`callAgentFunction`、`rendererFunctionResponse`、`error`。
