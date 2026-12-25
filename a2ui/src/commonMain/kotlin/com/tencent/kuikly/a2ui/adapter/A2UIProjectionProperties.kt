@@ -471,6 +471,7 @@ internal fun A2UIComponentProjection.computeExtensionProperties(
 
 internal fun A2UIComponentProjection.computeProperties(componentType: String, compMap: Map<String, Any?>): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
+        val explicitStyles = mutableMapOf<String, Any?>()
         val nativeCustom = resolveComponentCatalogId(compMap)?.let {
             com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(it, componentType)
         } == true
@@ -515,18 +516,6 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 }
                 // Renderer layout fills parent width and measures content height.
                 props["alignSelf"] = "stretch"
-                // When Column is inside a Row and has no explicit weight, it should
-                // flex to fill remaining space. Without this, Column's width is determined
-                // by content (e.g. text natural width), causing text overflow without wrapping.
-                if (id != null && compMap["weight"] == null) {
-                    val parentId = childToParentCache[id]
-                    if (parentId != null) {
-                        val parentComp = idToTag[parentId]?.let { tagToComponentName[it] }
-                        if (parentComp == "Row") {
-                            props["flex"] = 1
-                        }
-                    }
-                }
             }
             "Card" -> {
                 props["flexDirection"] = "column"
@@ -993,9 +982,8 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             // Placed after semantic defaults (applyDefaultLayoutProps and the
             // per-component blocks above) so that user-specified styles win.
             if (key == "styles" && value is Map<*, *>) {
-                for ((sk, sv) in expandThemeStyles(componentType, value, id)) {
-                    props[sk] = sv
-                }
+                explicitStyles.putAll(expandThemeStyles(componentType, value, id))
+                props.putAll(explicitStyles)
                 clearThemeDefaultsIfGradient(props, value, compMap)
                 continue
             }
@@ -1196,6 +1184,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
         // No-op when the component has no accessibility metadata.
         injectAccessibilityProps(compMap, props)
 
+        com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.apply(props, explicitStyles)
         finalizeThemeProps(props)
         return props
     }
@@ -1220,6 +1209,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
         scopePath: String
     ): Map<String, Any?> {
         val props = mutableMapOf<String, Any?>()
+        val explicitStyles = mutableMapOf<String, Any?>()
         val nativeCustom = resolveComponentCatalogId(compMap)?.let {
             com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(it, componentType)
         } == true
@@ -1244,9 +1234,8 @@ internal fun A2UIComponentProjection.computeScopedProperties(
             // catalog whitelist, and hand each raw sub-value to resolveValueWithScope
             // so both absolute `/…` paths and relative item-scoped paths work.
             if (key == "styles" && value is Map<*, *>) {
-                for ((sk, sv) in expandThemeStyles(componentType, value, instanceId, itemData)) {
-                    props[sk] = sv
-                }
+                explicitStyles.putAll(expandThemeStyles(componentType, value, instanceId, itemData))
+                props.putAll(explicitStyles)
                 clearThemeDefaultsIfGradient(props, value, compMap)
                 continue
             }
@@ -1358,6 +1347,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
             }
         }
 
+        com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.apply(props, explicitStyles)
         finalizeThemeProps(props)
         return props
     }
@@ -1380,10 +1370,6 @@ internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: Stri
                 val originalHasAlign = idToOriginalDef[originalId]?.containsKey("align") == true
                 if (!originalHasAlign) {
                     props["alignItems"] = "stretch"
-                }                // When Column is inside a Row, flex to fill remaining space
-                val parentIsRow = isParentRow(instanceId)
-                if (parentIsRow) {
-                    props["flex"] = 1
                 }
             }
             "Icon" -> {

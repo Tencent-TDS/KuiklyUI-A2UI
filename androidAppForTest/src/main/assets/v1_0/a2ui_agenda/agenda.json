@@ -73,12 +73,7 @@
               "borderRadius": 6,
               "color": "choice_selected_title",
               "flexShrink": 0,
-              "fontWeight": "semibold",
-              "margin": 0,
-              "paddingBottom": 3,
-              "paddingLeft": 8,
-              "paddingRight": 8,
-              "paddingTop": 3
+              "fontWeight": "semibold"
             },
             "text": {"@path": "/agenda/summary"},
             "variant": "caption"
@@ -131,8 +126,7 @@
               "color": "brand_primary",
               "fontSize": 14,
               "fontWeight": "semibold",
-              "lineHeight": 22,
-              "margin": 0
+              "lineHeight": 22
             },
             "text": {"@path": "time"}
           },

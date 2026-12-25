@@ -357,7 +357,7 @@ upsert dataModel
 | 组件 | 默认值（节选） |
 |---|---|
 | `Row` | `flexDirection=row`、`alignSelf=stretch` |
-| `Column` | `flexDirection=column`、`alignSelf=stretch`；若父是 Row 且无 weight，则 `flex=1` |
+| `Column` | `flexDirection=column`、`alignSelf=stretch`；不再给 Row 内无权重 Column 注入 `flex=1`，显式 `styles` 最后覆盖默认属性（见 [测量布局方案](A2UI_MEASUREMENT_LAYOUT_PLAN.md)） |
 | `Card` | `borderRadius=12`、`borderWidth=1 #E0E0E0`、`padding=16`、`margin=8`（root 时 margin=0） |
 | `Divider` | 1dp 线 + 8dp 上下 margin |
 | `Button` | `padding=10/16` + 三 variant：primary 用 `primaryColor`、borderless 透明、default 灰底 |
