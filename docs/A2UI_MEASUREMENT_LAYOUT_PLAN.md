@@ -309,7 +309,7 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 | P0 快照/reset | `790ccc7` | 新增内部 `A2UIPropertyPatch`；完整重投影与局部 patch 分层；删除键进入 reset 集合，物化/已应用状态不复活旧值；尺寸 auto、margin/padding、定位、绑定 token、visibility/opacity reset |
 | P1 DSL/外盒 | `9609d88` | 普通/模板 Row/Column 统一 nowrap、start/stretch；仅逻辑直接父解释 weight，保留零值来源；复合外盒承接 weight/显式尺寸/定位/margin，内盒保留主题；新增 A2UI 局部有限轴分配、收缩/min-max 冻结、自然与确定约束区分；Text 使用最终宽度，移除隐藏后写死 opacity=1 的旧纠偏 |
 | P1 Compose | `e20966f` | ComposeLinear 全部进入同一 MeasurePolicy；weight 缺省/零/正、零 basis、小数 grow<1、缩放 shrink、min/max 冻结、absolute 排除和 physical relative 定位统一；每个 Measurable 最多一次最终 measure，intrinsic 不可用时明确能力失败；增加实际 MeasurePolicy 回归而非仅纯函数 |
-| P2 动态测量 | `bfca96b` | 图片按显式轴、资源比例与父约束更新，资源版本/实例防过期；保留 viewport 分配，不用 List 宽度倍数封顶自动高度；内容与 viewport 分离、方向更新、边框预算、模板和控件回归；Text 外部纠偏批量 next-tick 并按输入/父约束限制重复尝试 |
+| P2 DSL 动态测量（部分） | `bfca96b` | DSL 图片按显式轴、资源比例与父约束更新，版本/实例检查防旧闭包写入；取消 DSL List 宽度倍数封顶，增加内容/viewport 与分配阶段接口、方向/边框回归；Text 外部纠偏 next-tick 合批。List 阶段接口尚未接入实际属性/分配路径，Compose Image/Lazy 的 P2 改造不在此提交内 |
 
 本次未改 Catalog Schema、公开 styles 或 AI 生成规则，也未替换整个 Kuikly Core。原生 border 除视觉属性外已同步到 `FlexNode`，内容预算只扣一次，不能再通过加 padding 模拟同一边框。
 
@@ -331,7 +331,8 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 
 | 验证 | 结果与证据 |
 | --- | --- |
-| DSL 完整 Android 单元回归 | 640 项，638 通过、2 失败；`build/layout-final-junit.log` 与 `a2ui/build/test-results/testDebugUnitTest/`。布局/reset/媒体/List/控件/重放专项通过，完整任务退出码为 1，不能记为全绿 |
+| DSL 完整 Android 单元回归（补充包装盒测试前） | 640 项，638 通过、2 失败；历史运行日志 `build/layout-final-junit.log`。布局/reset/媒体/List/控件/重放专项通过，完整任务退出码为 1，不能记为全绿；后续专项运行会覆盖同目录 JUnit XML，不能将其混作当时全量结果 |
+| 包装盒交付补充 | `6cc2208` 新增 `A2UIWrappedControlLayoutTest` 的 3 项真实 adapter 消息回归，连同既有 `A2UIWrapperRefreshTest` 的 3 项按精确类名执行，6 项全部通过、退出码 0；日志 `build/layout-wrapper-handoff.log`。覆盖普通外盒尺寸/权重 reset、空标签绑定、普通/模板一致性、重建清旧值及直接模板 CheckBox 删除外盒；尚不代表五类型/Modal 完整矩阵 |
 | Compose 完整 Android 单元回归 | 201 项，0 失败；同一最终日志及 `a2ui-compose/build/test-results/testDebugUnitTest/` |
 | Web 源码编译 | `settings.web.gradle.kts` 下 `:a2ui:compileKotlinJs`、`:a2ui-render-web:compileKotlinJs` 通过；修复 common Kotlin 使用 Java-only `putIfAbsent` 的问题 |
 | iOS 源码编译 | `:a2ui:compileKotlinIosSimulatorArm64`、`:a2ui-compose:compileKotlinIosSimulatorArm64` 通过；未执行 iOS 设备/模拟器几何测试 |
@@ -351,5 +352,9 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 3. **设备验收阻塞**：Android instrumentation 的宿主初始化/线程与清理超时需单独定位；当前不能声称新日程真机几何已验证。iOS/OHOS 几何、Compose 真机矩阵及长列表/字体性能矩阵也未完成。
 4. **平台依赖与新产物**：OHOS 需要真实可用的 Core/Chart target 依赖；Web 需要用当前源码构建 SDK 再执行双端几何。不能用跨渠道取包或陈旧 npm 产物代替验证。
 5. **合同边界**：DSL min-content 的 Unicode/可替换元素差异、无 intrinsic 的复合/自定义节点、触摸/无障碍隐藏语义和定位/溢出全矩阵仍需提交逐端证据。第 13 节完整矩阵是发布门槛，不因本次编译与单元测试成功自动勾选。
+6. **Compose P1/P2 缺口**：显式 min:0 / 零 basis 下的 padding+border 外盒最低尺寸尚未独立求解；有限非确定父轴被 min 撑大后的 grow 与 DSL 保守 grow=0 不一致，官方共同子集 27 项没有覆盖该扩展组合；min>max 仍按现有 Compose standard 拒绝，跨端政策待统一。Compose Image 的取消/挂载交付机制是既有代码，不等于本次完成四轴/比例/密度/父约束合同；Lazy content/viewport、方向/稳定滚动位置与横轴 stretch/max 也尚未完整改造。不得把 DSL 媒体专项成绩记入 Compose。
+7. **DSL List 接入缺口（补充只读核验）**：当前 `A2UIScrollerView.updateViewportConstraints` 与 `setAllocatedViewportHeight` 仅定义在 Scroller 文件；实际 `A2UIPropertyPipeline.applyScrollerProps` 没有调用前者，`A2UILayoutEffects.allocate` / 派生恢复没有调用后者。因此直接测试阶段入口通过不能证明生产路径能保护 weight:0 的已分配 viewport 或区分同值显式高度。后续接入时传入完整有效来源，恢复时清标记、分配时设置标记，并新增经真实 Applier/父 Column 分配的几何测试；不能只靠手工调用接口验收。
+8. **媒体来源与 fallback**：当前 ratio 避免混用 raw resolution 单位，但绝对资源自然尺寸/density 未完成。若 native 旧请求通过当前 handler 且 payload 无 src/request token，renderer 的输入版本无法严格判断请求来源；需宿主返回源身份或取消合同。媒体/List 的 padding side/ALL fallback 也需与统一盒模型核对，不能用已有 border fallback 成绩替代。
+9. **复合组件矩阵**：补充包装盒 6 项验证关闭普通/模板 TextField/CheckBox 的基础消息回归缺口；DateTimeInput/Slider/Button checks 五类型一致性、Modal 包装及实际原生控件盒几何仍待独立测试。交付样例未落盘/未执行前不计为测试通过。
 
-结论：已落实关键 P0/P1/P2 代码改造并分步提交；P3 新增可重复参考与设备测试，但发布验收尚有上述阻塞。后续以本节的真实结果继续执行，不将当前分支标记为“全平台完整官方兼容”。
+结论：关键 P0/P1 及部分 DSL P2 代码已分步提交；P3 提供可重复官方参考、补充包装盒回归与尚未通过的设备测试。Compose P2、DSL List 实际阶段接入及上述能力/平台验收未完成，不能称完整实施或“全平台完整官方兼容”。后续以本节的真实结果继续执行。
