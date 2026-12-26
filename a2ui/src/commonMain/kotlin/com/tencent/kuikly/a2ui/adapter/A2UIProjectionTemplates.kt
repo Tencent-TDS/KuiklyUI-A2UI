@@ -201,7 +201,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                 val itemScope = A2UITemplateSemantics.rootScope(binding.dataPath, index)
                 val rootId = A2UITemplateSemantics.instanceId(binding.templateId, itemScope.indexPath)
                 if (item !is Map<*, *>) {
-                    idToTag[rootId]?.let { tag ->
+                    (idToCheckWrapperTag[rootId] ?: idToTag[rootId])?.let { tag ->
                         messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = tag, parentTag = parentTag))
                         removeInstanceTree(rootId, surfaceId, parentTag, messages)
                     }
@@ -230,7 +230,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                 if (hadOld) {
                     val oldIds = oldInstancesByIndex[index] ?: emptyList()
                     for (oldInstanceId in oldIds) {
-                        val oldInstanceTag = idToTag[oldInstanceId] ?: continue
+                        val oldInstanceTag = idToCheckWrapperTag[oldInstanceId] ?: idToTag[oldInstanceId] ?: continue
                         // Only REMOVE the top-level template root; nested
                         // children are torn down via removeInstanceTree so we
                         // don't double-REMOVE already-detached children.
@@ -294,7 +294,7 @@ internal fun A2UIComponentProjection.expandChildListBindings(
                     val removedIds = oldInstancesByIndex[removedIndex] ?: continue
                     for (removedInstanceId in removedIds) {
                         if (removedInstanceId == "${binding.templateId}__$removedIndex") {
-                            val removedTag = idToTag[removedInstanceId] ?: continue
+                            val removedTag = idToCheckWrapperTag[removedInstanceId] ?: idToTag[removedInstanceId] ?: continue
                             messages.add(
                                 A2UIMessage(
                                     type = A2UIMessageType.REMOVE_COMPONENT,
@@ -430,8 +430,13 @@ internal fun A2UIComponentProjection.instantiateSubtree(
             return messages
         }
 
-        messages.add(
-            A2UIMessage(
+        val wrapped = withEvaluationScope(instanceId, itemData, scopePath) {
+            renderWrappedControl(instanceId, componentType, compDef, props, viewName, parentInstanceTag, indexInSiblings, surfaceId)
+        }
+        if (wrapped != null) {
+            messages.addAll(wrapped)
+        } else {
+            messages.add(A2UIMessage(
                 type = A2UIMessageType.CREATE_COMPONENT,
                 surfaceId = surfaceId,
                 tag = instanceTag,
@@ -439,8 +444,8 @@ internal fun A2UIComponentProjection.instantiateSubtree(
                 parentTag = parentInstanceTag,
                 index = indexInSiblings,
                 props = props
-            )
-        )
+            ))
+        }
 
         // Branch 1: inline ChildList binding — expand the inner template per
         // array item with a deeper scope. This is what enables arbitrary-depth

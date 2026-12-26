@@ -1,7 +1,7 @@
 package com.tencent.kuikly.a2ui.components
 
 object A2UIStyleNormalization {
-    val outerControlKeys = setOf("flex", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft")
+    val outerControlKeys = setOf("flex", "__a2uiWeight", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft")
     private val sides = listOf("Top", "Right", "Bottom", "Left")
 
     fun normalize(styles: Map<String, Any?>): Map<String, Any?> {
@@ -27,6 +27,7 @@ object A2UIStyleNormalization {
         }
         if ("width" in normalized || "maxWidth" in normalized) {
             props.remove("__textAlignPostLayout")
+            props.remove("__textInRowPostLayout")
         }
     }
 }

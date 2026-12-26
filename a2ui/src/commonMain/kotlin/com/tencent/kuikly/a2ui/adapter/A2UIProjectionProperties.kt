@@ -484,37 +484,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
 
         // Apply component-specific default layout props per implementation guide
         when (componentType) {
-            "Row" -> {
-                // Row: horizontal flex container, fills available width
-                // Per guide: Row/Column have ZERO internal padding and ZERO external margins
-                props["flexDirection"] = "row"
-                // Per catalog: default align is "stretch"
-                // Renderer layout fills parent width and measures content height.
-                props["alignSelf"] = "stretch"
-                // Auto-wrap children onto new lines when they don't fit on one line.
-                // The engine has no flex-shrink, so without wrapping a row whose children
-                // exceed its width simply overflows the parent. Wrapping keeps the content
-                // inside the parent's bounds (note: a single child that is itself wider than
-                // the whole row still can't be split by the engine and stays on its own line).
-                props["flexWrap"] = "wrap"
-                // Stack wrapped lines cleanly from the top so they don't overlap on the
-                // cross axis (same fix applied to ChoicePicker's chip row).
-                props["alignContent"] = "flex-start"
-            }
-            "Column" -> {
-                // Column: vertical flex container
-                // Per guide: Row/Column have ZERO internal padding and ZERO external margins
-                props["flexDirection"] = "column"
-                // Per catalog: default align is "stretch" — make it explicit so that the
-                // engine default cannot silently drift away from the protocol contract.
-                // If the source JSON provides an `align`, the mapProp loop later overwrites
-                // this with mapAlign(compMap["align"]).
-                if (compMap["align"] == null) {
-                    props["alignItems"] = "stretch"
-                }
-                // Renderer layout fills parent width and measures content height.
-                props["alignSelf"] = "stretch"
-            }
+            "Row", "Column" -> applyLinearLayoutDefaults(componentType, props)
             "Card" -> {
                 props["flexDirection"] = "column"
                 props["alignSelf"] = "stretch"
@@ -1087,11 +1057,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
             }
         }
 
-        // Handle "weight" property (flex-grow in Row/Column children)
-        val weight = compMap["weight"]
-        if (weight != null) {
-            props["flex"] = weight
-        }
+        applyProjectedWeight(compMap["weight"], childToParentCache[id]?.let { idToOriginalDef[it]?.get("component") }, props)
 
         // Parent-align-aware alignSelf override.
         //
@@ -1183,6 +1149,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
         injectAccessibilityProps(compMap, props)
 
         com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.apply(props, explicitStyles)
+        applyParentAlignment(componentType, childToParentCache[id]?.let { idToOriginalDef[it] }, props)
         finalizeThemeProps(props)
         return props
     }
@@ -1302,11 +1269,7 @@ internal fun A2UIComponentProjection.computeScopedProperties(
             }
         }
 
-        // Handle weight
-        val weight = compMap["weight"]
-        if (weight != null) {
-            props["flex"] = weight
-        }
+        applyProjectedWeight(compMap["weight"], getOriginalParentId(instanceId)?.let { idToOriginalDef[it]?.get("component") }, props)
 
         // Parent-align-aware alignSelf override (template path). See the matching block
         // in buildProps for the rationale and cross-axis mapping. Handles both Column
@@ -1346,30 +1309,13 @@ internal fun A2UIComponentProjection.computeScopedProperties(
         }
 
         com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.apply(props, explicitStyles)
+        applyParentAlignment(componentType, parentDefForAlign, props)
         finalizeThemeProps(props)
         return props
     }
 internal fun A2UIComponentProjection.applyDefaultLayoutProps(componentType: String, props: MutableMap<String, Any?>, instanceId: String) {
         when (componentType) {
-            "Row" -> {
-                props["flexDirection"] = "row"
-                props["alignSelf"] = "stretch"
-                // Mirror buildProps: auto-wrap overflowing children onto new lines.
-                props["flexWrap"] = "wrap"
-                props["alignContent"] = "flex-start"
-            }
-            "Column" -> {
-                props["flexDirection"] = "column"
-                props["alignSelf"] = "stretch"
-                // Per catalog: default align is \"stretch\" — explicit for template path too.
-                // The subsequent mapProp loop in buildPropsWithScope will overwrite this if
-                // the original definition declares `align`.
-                val originalId = getOriginalComponentId(instanceId)
-                val originalHasAlign = idToOriginalDef[originalId]?.containsKey("align") == true
-                if (!originalHasAlign) {
-                    props["alignItems"] = "stretch"
-                }
-            }
+            "Row", "Column" -> applyLinearLayoutDefaults(componentType, props)
             "Icon" -> {
                 // Mirror buildProps("Icon"): leaf component, 24dp width, 8dp margin.
                 // The image-vs-text branch is a global routing decision that never changes

@@ -111,4 +111,49 @@ class A2UIRowColumnLayoutProjectionTest {
         assertFalse("__textAlignPostLayout" in props)
         assertEquals(2, props["flex"])
     }
+
+    @Test
+    fun linearDefaultsAreNoWrapWithoutInventedWeight() {
+        listOf("Row", "Column").forEach { component ->
+            val props = mutableMapOf<String, Any?>()
+            applyLinearLayoutDefaults(component, props)
+            assertEquals("nowrap", props["flexWrap"])
+            assertEquals("stretch", props["alignItems"])
+            assertEquals("flex-start", props["justifyContent"])
+            assertEquals(true, props["__a2uiLinear"])
+            assertFalse("flex" in props)
+        }
+    }
+
+    @Test
+    fun weightsKeepZeroAndDoNotApplyThroughNonLinearWrappers() {
+        listOf("Row", "Column").forEach { parent ->
+            val props = mutableMapOf<String, Any?>()
+            applyProjectedWeight(0, parent, props)
+            assertEquals(0, props["flex"])
+            assertEquals(0, props["__a2uiWeight"])
+        }
+        listOf(null, "Card", "List", "Button").forEach { parent ->
+            val props = mutableMapOf<String, Any?>()
+            applyProjectedWeight(2, parent, props)
+            assertFalse("flex" in props)
+        }
+        val invalid = mutableMapOf<String, Any?>()
+        applyProjectedWeight(-1, "Row", invalid)
+        assertEquals(-1, invalid["__a2uiInvalidWeight"])
+        assertFalse("flex" in invalid)
+    }
+
+    @Test
+    fun explicitCrossSizeAndParentAlignmentWinOverComponentStretchDefaults() {
+        val explicit = mutableMapOf<String, Any?>("height" to 24, "alignSelf" to "stretch")
+        applyParentAlignment("Column", mapOf("component" to "Row"), explicit)
+        assertEquals("auto", explicit["alignSelf"])
+        val start = mutableMapOf<String, Any?>("alignSelf" to "stretch")
+        applyParentAlignment("Column", mapOf("component" to "Row", "align" to "start"), start)
+        assertEquals("auto", start["alignSelf"])
+        val inherited = mutableMapOf<String, Any?>("alignSelf" to "stretch")
+        applyParentAlignment("Column", mapOf("component" to "Row"), inherited)
+        assertEquals("stretch", inherited["alignSelf"])
+    }
 }

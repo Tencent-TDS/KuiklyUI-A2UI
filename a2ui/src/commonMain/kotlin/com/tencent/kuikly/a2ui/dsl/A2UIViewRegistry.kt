@@ -42,7 +42,8 @@ class A2UIViewRegistry {
      * protocol tag for action dispatch.
      */
     fun register(tag: Int, view: DeclarativeBaseView<*, *>) {
-        tagToView[tag] = view
+        val previous = tagToView.put(tag, view)
+        if (previous != null && previous !== view) nativeRefToProtocolTag.remove(previous.nativeRef)
         // nativeRef is the render view tag used by the native layer for click events.
         nativeRefToProtocolTag[view.nativeRef] = tag
     }
@@ -73,7 +74,8 @@ class A2UIViewRegistry {
      * Used for two-way binding registration (event handler needs the tag).
      */
     fun getTag(view: DeclarativeBaseView<*, *>): Int? {
-        return tagToView.entries.firstOrNull { it.value === view }?.key
+        val tag = nativeRefToProtocolTag[view.nativeRef] ?: return null
+        return tag.takeIf { tagToView[it] === view }
     }
 
     /**

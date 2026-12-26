@@ -373,20 +373,18 @@ internal class A2UIComponentProjection(
 
     internal fun liveControlProps(componentId: String, props: Map<String, Any?>): Map<String, Any?> {
         if (componentId !in idToCheckWrapperTag) return props
-        val inner = props.filterKeys { it !in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }.toMutableMap()
-        if (idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") == "CheckBox") {
-            inner["marginRight"] = if ("marginRight" in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                props["marginRight"]
-            } else theme.shape("check_box_label_gap")
-        }
+        val type = idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") as? String ?: "TextField"
+        val inner = wrappedControlInnerProperties(type, props).toMutableMap()
+        if (type == "CheckBox") inner["marginRight"] = theme.shape("check_box_label_gap")
         return inner
     }
 
     internal fun refreshFieldAccessories(componentId: String, props: Map<String, Any?>): List<A2UIMessage> {
         val output = mutableListOf<A2UIMessage>()
         idToCheckWrapperTag[componentId]?.let { wrapperTag ->
-            val outer = props.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
-            if (outer.isNotEmpty()) output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
+            val type = idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") as? String ?: "TextField"
+            val outer = wrappedControlOuterProperties(type, props)
+            output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT,
                 surfaceId = currentSurfaceId, tag = wrapperTag, viewName = "KRView", props = outer))
         }
         val scope = instanceScopePath[componentId].orEmpty()
@@ -405,7 +403,7 @@ internal class A2UIComponentProjection(
     }
 
     private fun requiresLivePlan(componentId: String, componentType: String, definition: Map<String, Any?>): Boolean {
-        if (componentId in instanceScopePath || componentType in setOf("TextField", "CheckBox", "Slider", "DateTimeInput")) return true
+        if (componentId in instanceScopePath || componentId in idToCheckWrapperTag || componentType in setOf("TextField", "CheckBox", "Slider", "DateTimeInput")) return true
         val selected = resolveComponentCatalogId(definition) ?: return false
         return com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry.usesNativeCustomView(selected, componentType) ||
             com.tencent.kuikly.a2ui.extensions.A2UIExtensionRegistry.lookup(selected, componentType) != null

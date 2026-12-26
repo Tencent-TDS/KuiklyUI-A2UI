@@ -8,7 +8,8 @@ internal object A2UIPropertyPatch {
         (updates[RESET_KEYS] as? Collection<*>)?.filterIsInstance<String>()?.toSet().orEmpty()
 
     fun values(properties: Map<String, Any?>): Map<String, Any?> =
-        properties.filterKeys { it != FULL_SNAPSHOT && it != RESET_KEYS }
+        if (FULL_SNAPSHOT !in properties && RESET_KEYS !in properties) properties
+        else properties.filterKeys { it != FULL_SNAPSHOT && it != RESET_KEYS }
 
     fun fromSnapshot(previous: Map<String, Any?>, next: Map<String, Any?>): Map<String, Any?> {
         val values = values(next)

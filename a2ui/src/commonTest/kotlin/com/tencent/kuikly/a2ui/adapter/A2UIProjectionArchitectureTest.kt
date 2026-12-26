@@ -507,19 +507,19 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
-    fun themeInputDimensionsDoNotChangeTheExistingParentAlignmentPolicy() {
+    fun themeInputDimensionsRespectTheDeclaredParentAlignment() {
         val f = Fixture()
         f.model.rememberDefinition("row", mapOf("id" to "row", "component" to "Row", "align" to "start"))
         f.model.replaceBatchParents(mapOf("short" to "row", "long" to "row", "date" to "row", "explicit-date" to "row"))
         val short = f.projection.planProperties("TextField", mapOf("id" to "short", "component" to "TextField")).props
-        assertFalse("alignSelf" in short)
+        assertEquals("auto", short["alignSelf"])
         assertFalse("height" in short)
         val long = f.projection.planProperties("TextField", mapOf("id" to "long", "component" to "TextField", "variant" to "longText")).props
-        assertEquals("stretch", long["alignSelf"])
+        assertEquals("auto", long["alignSelf"])
         val date = f.projection.planProperties("DateTimeInput", mapOf("id" to "date", "component" to "DateTimeInput")).props
-        assertEquals("stretch", date["alignSelf"])
+        assertEquals("auto", date["alignSelf"])
         val explicit = f.projection.planProperties("DateTimeInput", mapOf("id" to "explicit-date", "component" to "DateTimeInput", "styles" to mapOf("height" to 50))).props
-        assertFalse("alignSelf" in explicit)
+        assertEquals("auto", explicit["alignSelf"])
         assertEquals(50, explicit["height"])
     }
 
