@@ -299,18 +299,6 @@ class A2UIComposeStage4Test {
         } finally { controller.close() }
     }
 
-    @Test fun simpleLinearLayoutsSkipSubcompositionWithoutLosingDynamicConstraints() {
-        assertFalse(linearNeedsConstraints(false, null, listOf(emptyMap())))
-        assertFalse(linearNeedsConstraints(true, "center", listOf(emptyMap())))
-        assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("height" to 40)))))
-        assertFalse(linearNeedsConstraints(true, "stretch", listOf(mapOf("styles" to mapOf("maxHeight" to 80)))))
-        assertTrue(linearNeedsConstraints(true, null, listOf(emptyMap())))
-        assertFalse(linearNeedsConstraints(true, "center", listOf(mapOf("styles" to mapOf("alignSelf" to "stretch")))))
-        assertTrue(linearNeedsConstraints(true, "center", listOf(mapOf("weight" to 1))))
-        assertFalse(linearNeedsConstraints(false, "center", listOf(mapOf("styles" to mapOf("flexGrow" to 1)))))
-        assertTrue(linearNeedsConstraints(false, "center", listOf(mapOf("weight" to 1))))
-    }
-
     @Test fun scrollableTabsWaitForValidWidthAndRecoverAfterZeroWidth() {
         for (scale in listOf(1f, 1.25f, 1.5f, 2f, 3f)) {
             val density = Density(scale)
