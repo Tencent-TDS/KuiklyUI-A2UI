@@ -261,8 +261,7 @@ class A2UIApplierReplayTest {
         execution.snapshot(1..3)
     }
 
-    @Test
-    fun textMarkdownAndPostLayoutOperationsMatchLegacyTrace() = compare { execution, recorder ->
+    private fun legacyTextMarkdownScenario(execution: Execution, recorder: Recorder) {
         execution.create(1, "View", props = mapOf("flexDirection" to "row", "width" to 300, "paddingLeft" to 12, "paddingRight" to 8))
         execution.create(2, "Text", 1, mapOf("text" to "A long streaming text", "fontSize" to 16, "__textInRowPostLayout" to "true"))
         execution.create(3, "View", 1, mapOf("width" to 40, "height" to 80))
@@ -276,6 +275,69 @@ class A2UIApplierReplayTest {
         execution.layout()
         assertTrue(recorder.trace.any { it.startsWith("run:") })
         execution.snapshot(1..4)
+    }
+
+    @Test
+    fun legacyTextMarkdownPostLayoutCompatibilityIsDeterministic() {
+        for (embedded in listOf(false, true)) {
+            val first = replay(true, embedded, ::legacyTextMarkdownScenario)
+            val second = replay(true, embedded, ::legacyTextMarkdownScenario)
+            assertEquals(first, second)
+            assertTrue(first.any { it.contains("|opacity|0.0|") })
+        }
+    }
+
+    @Test
+    fun textMarkdownUsesFinalProtocolBudgetAndPreservesLatestContentAndSideEffects() = currentOnly { execution, recorder ->
+        execution.create(1, "View", props = mapOf("flexDirection" to "row", "width" to 300, "paddingLeft" to 12,
+            "paddingRight" to 8, "gap" to 8, "__a2uiLinear" to true, "alignItems" to "flex-start"))
+        execution.create(2, "Text", 1, mapOf("text" to "A long streaming text", "fontSize" to 16,
+            "numberOfLines" to 2, "lineHeight" to 24, "opacity" to 0.4, "minWidth" to 0,
+            "flex" to 1, "__a2uiWeight" to 1, "__textInRowPostLayout" to "true"))
+        execution.create(3, "View", 1, mapOf("width" to 40, "height" to 80))
+        execution.create(4, "Divider", 1, mapOf("width" to 1, "__verticalDividerFollowParent" to true))
+        val text = execution.registry.getView(2) as com.tencent.kuikly.core.views.RichTextView
+        execution.layout()
+        assertEquals(223f, text.flexNode.layoutFrame.width)
+        assertEquals(12f, text.flexNode.layoutFrame.x)
+        assertEquals(2, text.getViewAttr().getProp("numberOfLines"))
+        assertEquals(24f, text.getViewAttr().getProp("lineHeight"))
+        execution.installCallbacks("old")
+        execution.update(2, mapOf("text" to "# Heading\n**bold** [link](https://example.com)", "markdown" to true))
+        execution.installCallbacks("latest")
+        execution.layout()
+        assertTrue(text.getViewAttr().getSpans().isNotEmpty())
+        val link = text.getViewAttr().getSpans().first { it.hasClickEvent() }
+        assertTrue(link.performClickHandler(com.tencent.kuikly.core.base.event.ClickParams(0f, 0f, 0f, 0f)))
+        assertTrue(recorder.trace.any { it == "latest:link:https://example.com" })
+        assertTrue(recorder.trace.none { it == "old:link:https://example.com" })
+        execution.update(2, mapOf("text" to "plain again", "markdown" to false, "__textAlignPostLayout" to "center"))
+        execution.layout()
+        assertTrue(execution.registry.getView(2) === text)
+        assertEquals("plain again", text.getViewAttr().getProp("text"))
+        assertTrue(text.getViewAttr().getSpans().isEmpty())
+        assertEquals(223f, text.flexNode.layoutFrame.width)
+        assertEquals(2, text.getViewAttr().getProp("numberOfLines"))
+        assertEquals(24f, text.getViewAttr().getProp("lineHeight"))
+        val frame = text.flexNode.layoutFrame
+        repeat(3) { execution.layout() }
+        assertEquals(frame, text.flexNode.layoutFrame)
+        assertTrue(recorder.trace.any { it.startsWith("run:") })
+        assertTrue(recorder.viewProps.filter { it.first == text.nativeRef && it.second == "opacity" }
+            .all { (it.third as Number).toFloat() == 0.4f })
+        assertEquals(8f, assertNotNull(execution.registry.getView(3)).flexNode.getMargin(StyleSpace.Type.LEFT))
+        execution.snapshot(1..4)
+    }
+
+    @Test
+    fun nativeTextProbeJsonPreservesNestedSpanValues() {
+        val value = dslShadowJsonValue(mapOf("nested" to listOf(mapOf("size" to 12)),
+            "existing" to com.tencent.kuikly.core.nvi.serialization.json.JSONArray("[1,2]"))) as JSONObject
+        assertEquals(12, value.optJSONArray("nested")!!.optJSONObject(0)!!.optInt("size"))
+        assertEquals(2, value.optJSONArray("existing")!!.length())
+        assertEquals("alpha\nbeta", dslMinContentText("alpha beta"))
+        assertEquals("中\n文", dslMinContentText("中文"))
+        assertEquals("alpha\u00A0beta", dslMinContentText("alpha\u00A0beta"))
     }
 
     @Test
@@ -416,7 +478,7 @@ class A2UIApplierReplayTest {
     }
 
     @Test
-    fun mediaResolutionAndSizingOperationsMatchLegacyTrace() = compare { execution, recorder ->
+    fun mediaResolutionAndSizingUseCurrentVariant() = currentOnly { execution, recorder ->
         execution.create(1, "Image", props = mapOf("src" to "https://example.com/a.png", "__featureAutoSizeMaxWidthDp" to 180, "__featureAutoSizeMaxHeightDp" to 120))
         execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 600).put("imageHeight", 300))
         val image = assertNotNull(execution.registry.getView(1))
@@ -424,7 +486,7 @@ class A2UIApplierReplayTest {
         assertEquals(90f, image.flexNode.styleHeight)
         execution.update(1, mapOf("src" to "https://example.com/b.png", "__featureAutoSizeHeader" to true, "__featureAutoSizeMaxHeightDp" to 80))
         execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 300).put("imageHeight", 600))
-        assertEquals(120f, image.flexNode.styleHeight)
+        assertEquals(80f, image.flexNode.styleHeight)
         execution.create(2, "Video", props = mapOf("src" to "video.mp4", "resizeMode" to "contain", "muted" to true))
         execution.update(2, mapOf("muted" to false))
         execution.create(3, "AudioPlayer", props = mapOf("src" to "audio.mp3", "playControl" to "pause"))
@@ -472,6 +534,184 @@ class A2UIApplierReplayTest {
         val image = assertNotNull(execution.registry.getView(1))
         assertEquals(416f, image.flexNode.styleWidth)
         assertEquals(278f, image.flexNode.styleHeight)
+    }
+
+    @Test
+    fun imageResolutionPreservesEachExplicitAxisAndFitDoesNotResizeTheBox() = currentOnly { execution, _ ->
+        execution.create(9, "View", props = mapOf("width" to 200, "alignItems" to "stretch"))
+        val cases = listOf(
+            Triple(setOf("width", "height"), 120f, 40f),
+            Triple(setOf("width"), 120f, 60f),
+            Triple(setOf("height"), 80f, 40f),
+            Triple(emptySet(), 200f, 100f),
+        )
+        cases.forEachIndexed { index, (keys, width, height) ->
+            val tag = index + 1
+            execution.create(tag, "Image", 9, mapOf("src" to "$tag.png", "width" to if ("width" in keys) 120 else 1,
+                "height" to if ("height" in keys) 40 else 1, "__explicitStyleKeys" to keys,
+                "__featureAutoSizeMaxWidthDp" to 300, "__featureAutoSizeMaxHeightDp" to 400))
+            execution.fire(tag, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 600).put("imageHeight", 300))
+            execution.layout()
+            val image = assertNotNull(execution.registry.getView(tag))
+            assertEquals(width, image.flexNode.styleWidth)
+            assertEquals(height, image.flexNode.styleHeight)
+            val before = image.flexNode.layoutFrame.copy()
+            for (fit in listOf("cover", "contain", "stretch", "none", "scale-down")) {
+                execution.update(tag, mapOf("resizeMode" to fit))
+                execution.layout()
+                assertEquals(before, image.flexNode.layoutFrame)
+            }
+        }
+    }
+
+    @Test
+    fun imageKeepsResolutionRatioWhenParentConstraintsOrThemeCapsChange() = currentOnly { execution, _ ->
+        execution.create(9, "View", props = mapOf("width" to 300, "padding" to 10, "alignItems" to "stretch"))
+        execution.create(1, "Image", 9, mapOf("src" to "same.png", "height" to 1, "margin" to 5,
+            "__explicitStyleKeys" to emptySet<String>(), "__featureAutoSizeMaxWidthDp" to 200, "__featureAutoSizeMaxHeightDp" to 300))
+        execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 1200).put("imageHeight", 600))
+        execution.layout()
+        val image = assertNotNull(execution.registry.getView(1))
+        assertEquals(200f, image.flexNode.styleWidth)
+        assertEquals(100f, image.flexNode.styleHeight)
+        execution.update(9, mapOf("width" to 100))
+        execution.layout()
+        assertEquals(70f, image.flexNode.styleWidth)
+        assertEquals(35f, image.flexNode.styleHeight)
+        execution.update(1, mapOf("__featureAutoSizeMaxWidthDp" to 40))
+        execution.layout()
+        assertEquals(40f, image.flexNode.styleWidth)
+        assertEquals(20f, image.flexNode.styleHeight)
+        val stable = image.flexNode.layoutFrame.copy()
+        repeat(3) { execution.layout(); assertEquals(stable, image.flexNode.layoutFrame) }
+    }
+
+    @Test
+    fun imageUsesConstrainedFixedAxisWithoutOverwritingIt() = currentOnly { execution, _ ->
+        execution.create(1, "Image", props = mapOf("src" to "fixed-width.png", "width" to 120, "height" to 1,
+            "maxWidth" to 80, "__explicitStyleKeys" to setOf("width", "maxWidth"), "__featureAutoSizeMaxHeightDp" to 400))
+        execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 600).put("imageHeight", 300))
+        execution.layout()
+        val image = assertNotNull(execution.registry.getView(1))
+        assertEquals(120f, image.flexNode.styleWidth)
+        assertEquals(80f, image.flexNode.layoutFrame.width)
+        assertEquals(40f, image.flexNode.styleHeight)
+        execution.update(1, mapOf("width" to null, "maxWidth" to null, "__explicitStyleKeys" to emptySet<String>(),
+            "__a2uiResetKeys" to setOf("width", "maxWidth"), "__featureAutoSizeMaxWidthDp" to 150))
+        execution.layout()
+        assertEquals(150f, image.flexNode.styleWidth)
+        assertEquals(75f, image.flexNode.styleHeight)
+    }
+
+    @Test
+    fun oldImageInstanceCannotResizeAReplacementAndInvalidResolutionKeepsOnlyTheSeed() = currentOnly { execution, _ ->
+        val props = mapOf("src" to "one.png", "width" to 1, "height" to 1,
+            "__explicitStyleKeys" to emptySet<String>(), "__featureAutoSizeMaxWidthDp" to 180, "__featureAutoSizeMaxHeightDp" to 120)
+        execution.create(1, "Image", props = props)
+        execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 0).put("imageHeight", 300))
+        val old = assertNotNull(execution.registry.getView(1))
+        assertEquals(1f, old.flexNode.styleHeight)
+        execution.remove(1)
+        execution.create(1, "Image", props = props + ("src" to "two.png"))
+        val replacement = assertNotNull(execution.registry.getView(1))
+        old.onFireEvent(ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 600).put("imageHeight", 300))
+        assertEquals(1f, replacement.flexNode.styleHeight)
+        execution.fire(1, ImageEvent.LOAD_RESOLUTION, JSONObject().put("imageWidth", 600).put("imageHeight", 300))
+        assertEquals(180f, replacement.flexNode.styleWidth)
+        assertEquals(90f, replacement.flexNode.styleHeight)
+    }
+
+    @Test
+    fun listNaturalHeightIsNotCappedByItsWidthAndTracksEmptyContent() = currentOnly { execution, _ ->
+        execution.create(1, "List", props = mapOf("width" to 80, "flexDirection" to "column"))
+        execution.create(2, "View", 1, mapOf("width" to 60, "height" to 220))
+        execution.layout()
+        val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
+        assertEquals(220f, list.flexNode.styleHeight)
+        assertEquals(220f, list.realContainerView().flexNode.layoutFrame.height)
+        execution.update(2, mapOf("height" to 310))
+        execution.layout()
+        assertEquals(310f, list.flexNode.styleHeight)
+        execution.remove(2, 1)
+        execution.layout()
+        assertEquals(0f, list.flexNode.styleHeight)
+    }
+
+    @Test
+    fun listExplicitViewportSurvivesContentChangesAndCanReturnToNaturalHeight() = currentOnly { execution, _ ->
+        execution.create(1, "List", props = mapOf("width" to 80, "height" to 75, "__explicitStyleKeys" to setOf("width", "height")))
+        execution.create(2, "View", 1, mapOf("width" to 60, "height" to 180))
+        execution.layout()
+        val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
+        assertEquals(75f, list.flexNode.styleHeight)
+        assertEquals(180f, list.realContainerView().flexNode.layoutFrame.height)
+        execution.update(2, mapOf("height" to 240))
+        execution.layout()
+        assertEquals(75f, list.flexNode.styleHeight)
+        execution.update(1, mapOf("height" to null, "__a2uiResetKeys" to setOf("height"), "__explicitStyleKeys" to setOf("width")))
+        execution.layout()
+        assertEquals(240f, list.flexNode.styleHeight)
+    }
+
+    @Test
+    fun listMinMaxAndParentViewportConstrainOnlyTheViewport() = currentOnly { execution, _ ->
+        execution.create(9, "View", props = mapOf("width" to 200, "height" to 100, "alignItems" to "stretch"))
+        execution.create(1, "List", 9, mapOf("minHeight" to 30, "maxHeight" to 150))
+        execution.create(2, "View", 1, mapOf("width" to 60, "height" to 220))
+        execution.layout()
+        val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
+        assertEquals(100f, list.flexNode.styleHeight)
+        assertEquals(220f, list.realContainerView().flexNode.layoutFrame.height)
+        execution.update(9, mapOf("height" to 200))
+        execution.layout()
+        assertEquals(150f, list.flexNode.styleHeight)
+        execution.update(2, mapOf("height" to 20))
+        execution.layout()
+        assertEquals(30f, list.flexNode.styleHeight)
+        assertEquals(20f, list.realContainerView().flexNode.layoutFrame.height)
+    }
+
+    @Test
+    fun listDirectionChangesReleaseOldContentConstraintsAndPreserveTheListInstance() = currentOnly { execution, _ ->
+        execution.create(1, "List", props = mapOf("width" to 100, "flexDirection" to "row"))
+        execution.create(2, "View", 1, mapOf("width" to 60, "height" to 20))
+        execution.create(3, "View", 1, mapOf("width" to 70, "height" to 45))
+        execution.layout()
+        val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
+        val content = list.realContainerView()
+        assertEquals(45f, list.flexNode.styleHeight)
+        assertEquals(130f, content.flexNode.layoutFrame.width)
+        execution.update(1, mapOf("flexDirection" to "column"))
+        execution.layout()
+        assertTrue(list === execution.registry.getView(1))
+        assertTrue(content === list.realContainerView())
+        assertEquals(65f, list.flexNode.styleHeight)
+        assertEquals(100f, content.flexNode.styleWidth)
+        execution.update(1, mapOf("flexDirection" to "row-reverse"))
+        execution.layout()
+        assertEquals(45f, list.flexNode.styleHeight)
+        assertTrue(content.flexNode.styleWidth.isNaN())
+        assertEquals(130f, content.flexNode.layoutFrame.width)
+        val stable = list.flexNode.layoutFrame.copy()
+        repeat(3) { execution.layout(); assertEquals(stable, list.flexNode.layoutFrame) }
+    }
+
+    @Test
+    fun listAllocatedZeroWeightViewportIsNotReplacedByContentHeight() = currentOnly { execution, _ ->
+        execution.create(1, "List", props = mapOf("width" to 100, "minHeight" to 30, "__a2uiWeight" to 0))
+        execution.create(2, "View", 1, mapOf("width" to 60, "height" to 180))
+        execution.layout()
+        val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
+        assertEquals(180f, list.flexNode.styleHeight)
+        list.setAllocatedViewportHeight(30f)
+        list.flexNode.styleHeight = 30f
+        execution.layout()
+        assertEquals(30f, list.flexNode.styleHeight)
+        assertEquals(180f, list.realContainerView().flexNode.layoutFrame.height)
+        list.setAllocatedViewportHeight(null)
+        list.flexNode.styleHeight = Float.NaN
+        execution.layout()
+        assertEquals(180f, list.flexNode.styleHeight)
     }
 
     @Test

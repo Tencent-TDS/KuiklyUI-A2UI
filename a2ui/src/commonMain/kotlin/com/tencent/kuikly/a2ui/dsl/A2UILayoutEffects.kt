@@ -116,7 +116,7 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
     private val minContentWidths = mutableMapOf<RichTextView, Float>()
     private var nativeMeasurementsDirty = false
     private val textLayoutSignatures = mutableMapOf<RichTextView, List<Any?>>()
-    private val externalTextCorrections = mutableMapOf<RichTextView, Long>()
+    private val externalTextCorrections = mutableMapOf<RichTextView, List<Any?>>()
     private val pendingTextCorrections = mutableSetOf<RichTextView>()
     private var textCorrectionScheduled = false
     private var componentProps: Map<Int, Map<String, Any?>> = emptyMap()
@@ -456,6 +456,30 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         return signature
     }
 
+    private fun textConstraintSignature(view: RichTextView): List<Any?> {
+        val signature = mutableListOf<Any?>(textInputs[view]?.version, host.surfaceWidth)
+        var node = view.flexNode.parent
+        repeat(64) {
+            val current = node ?: return signature
+            signature.add(current)
+            signature.add(current.styleWidth)
+            signature.add(current.styleHeight)
+            signature.add(current.styleMinWidth)
+            signature.add(current.styleMinHeight)
+            signature.add(current.styleMaxWidth)
+            signature.add(current.styleMaxHeight)
+            signature.add(current.flexDirection)
+            signature.add(current.alignItems)
+            sides(true).plus(sides(false)).forEach { side ->
+                signature.add(current.getPadding(side))
+                signature.add(current.getStyleBorderWithFallback(side, StyleSpace.Type.ALL))
+                signature.add(current.getMargin(side))
+            }
+            node = current.parent
+        }
+        return signature
+    }
+
     private fun recordTextSignatures() {
         textInputs.keys.filter { host.registry.getTag(it) != null }.forEach { textLayoutSignatures[it] = textSignature(it) }
     }
@@ -467,8 +491,30 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
     fun correctText(view: RichTextView, props: Map<String, Any?>, version: Long) {
         val input = textInputs[view] ?: return
         if (input.version != version || input.props != props || host.registry.getTag(view) == null) return
-        if (running || textLayoutSignatures[view] == textSignature(view)) return
-        if (componentProps.isNotEmpty()) performLayout()
+        if (running || textLayoutSignatures[view] == textSignature(view) || componentProps.isEmpty()) return
+        if (externalTextCorrections[view] == textConstraintSignature(view)) {
+            KLog.e("A2UILayoutEffects", "Text correction already attempted for tag=${host.registry.getTag(view)}, version=$version; waiting for changed parent constraints or text input")
+            return
+        }
+        pendingTextCorrections.add(view)
+        if (textCorrectionScheduled) return
+        textCorrectionScheduled = true
+        host.rootContainer.getPager().addNextTickTask {
+            textCorrectionScheduled = false
+            val requests = pendingTextCorrections.toList()
+            pendingTextCorrections.clear()
+            var dirty = false
+            requests.forEach { candidate ->
+                val current = textInputs[candidate]
+                val constraints = textConstraintSignature(candidate)
+                if (current != null && host.registry.getTag(candidate) != null &&
+                    textLayoutSignatures[candidate] != textSignature(candidate) && externalTextCorrections[candidate] != constraints) {
+                    externalTextCorrections[candidate] = constraints
+                    dirty = true
+                }
+            }
+            if (dirty && !running) performLayout()
+        }
     }
 
     fun addTaskWhenLayoutFinish(task: () -> Unit) = host.addTaskWhenLayoutFinish(task)

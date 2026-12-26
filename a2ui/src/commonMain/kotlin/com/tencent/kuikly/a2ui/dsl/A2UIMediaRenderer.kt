@@ -15,10 +15,9 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
-import com.tencent.kuikly.core.base.Size
 import com.tencent.kuikly.core.layout.FlexAlign
-import com.tencent.kuikly.core.layout.FlexDirection
 import com.tencent.kuikly.core.layout.StyleSpace
+import com.tencent.kuikly.core.pager.IPagerLayoutEventObserver
 import com.tencent.kuikly.core.views.ImageView
 import com.tencent.kuikly.core.views.AudioView
 import com.tencent.kuikly.core.views.AudioPlayControl
@@ -30,11 +29,19 @@ import com.tencent.kuikly.a2ui.dsl.A2UIRenderValues.toColor
 
 @Suppress("DEPRECATION")
 internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private val layout: A2UILayoutEffects) {
-    private val imageAutoSizeRegistered = mutableSetOf<Int>()
-    private val imageFixedHeight = mutableMapOf<Int, Boolean>()
+    private class ImageSizingState(val tag: Int, val view: ImageView) {
+        var props: Map<String, Any?> = emptyMap()
+        var version = 0
+        var aspectRatio: Float? = null
+        var observer: IPagerLayoutEventObserver? = null
+    }
+
+    private val imageSizing = mutableMapOf<Int, ImageSizingState>()
+
     fun remove(tag: Int) {
-        imageAutoSizeRegistered.remove(tag)
-        imageFixedHeight.remove(tag)
+        val state = imageSizing.remove(tag) ?: return
+        state.version++
+        state.observer?.let { state.view.getPager().removePagerLayoutEventObserver(it) }
     }
     /**
      * Apply image-specific properties to an ImageView.
@@ -97,270 +104,128 @@ internal class A2UIMediaRenderer(private val registry: A2UIViewRegistry, private
             }
         }
 
-        // Feature-variant auto-size rule (variant=mediumFeature|largeFeature, non-Row parent):
-        //   width  = min(image.intrinsicWidth, MAX_W dp)   — MAX_W is optional
-        //   height = width * (imgH / imgW), clamped to MAX_H dp (excess CROPPED via cover)
-        //
-        // Two behaviors depending on whether the width cap is specified:
-        //   - With `__featureAutoSizeMaxWidthDp` (mediumFeature, cap=300):
-        //       image is clamped to that width and CENTERED on the parent's cross axis
-        //       (alignSelf=CENTER), so when the parent is wider than MAX_W it sits in
-        //       the middle.
-        //   - Without `__featureAutoSizeMaxWidthDp` (largeFeature):
-        //       image renders at its intrinsic width — but still clamped to the parent's
-        //       inner content width (parent.width - parent.paddingH - self.marginH) so
-        //       it never overflows the container. Leading-aligned (alignSelf=AUTO), i.e.
-        //       no centering. Height is still clamped to MAX_H.
-        //
-        // The adapter can't know the intrinsic size at buildProps time, so it emits a
-        // safe placeholder (alignSelf=stretch, height=MAX_H, resize=cover) plus the
-        // marker prop(s):
-        //   `__featureAutoSizeMaxHeightDp=<height cap in dp>` (200 mediumFeature / 400 largeFeature)
-        //   `__featureAutoSizeMaxWidthDp=<width cap in dp>`  (optional; 300 for mediumFeature)
-        // We wire loadResolution once and rewrite the geometry when the real size is known.
-        //
-        // Three sizing modes share this marker set:
-        //   - header (__featureAutoSizeHeader=true): keep alignSelf=stretch, set
-        //     height = min(availableWidth * imgH/imgW, maxHeightDp). Full-width banner.
-        //   - mediumFeature (__featureAutoSizeMaxWidthDp set, no header flag):
-        //     clamp width to min(imgW, cap, availW), center on cross axis (alignSelf=CENTER).
-        //   - largeFeature (no width cap, no header flag):
-        //     width = min(imgW, availW), leading-aligned (alignSelf=AUTO).
-        //
-        // smallFeature reuses the mediumFeature path with cap=100×100.
-        val tag = registry.getTag(view)
-        val explicitStyleKeys = props["__explicitStyleKeys"] as? Set<*> ?: emptySet<Any>()
-        val fixedHeight = "height" in explicitStyleKeys
-        if (tag != null) imageFixedHeight[tag] = fixedHeight
-        if (fixedHeight) return
-        val autoSizeMaxHeight = (props["__featureAutoSizeMaxHeightDp"] as? Number)?.toFloat()
-        if (autoSizeMaxHeight != null && autoSizeMaxHeight > 0f) {
-            val isHeader = props["__featureAutoSizeHeader"] == true
-            // Width cap is optional. Present  -> clamp + center (mediumFeature/smallFeature).
-            //                       Absent   -> no width cap, no centering (largeFeature).
-            val autoSizeMaxWidth =
-                (props["__featureAutoSizeMaxWidthDp"] as? Number)?.toFloat()
-            if (tag != null && !imageAutoSizeRegistered.contains(tag)) {
-                imageAutoSizeRegistered.add(tag)
-                view.event {
-                    loadResolution { params ->
-                        if (imageFixedHeight[tag] == true) return@loadResolution
-                        if (isHeader) {
-                            applyHeaderAutoSize(
-                                view,
-                                params.width,
-                                params.height,
-                                autoSizeMaxHeight
-                            )
-                        } else {
-                            applyFeatureAutoSize(
-                                view,
-                                params.width,
-                                params.height,
-                                autoSizeMaxWidth,
-                                autoSizeMaxHeight
-                            )
-                        }
-                    }
+        configureImageSizing(view, props)
+    }
+
+    private fun configureImageSizing(view: ImageView, props: Map<String, Any?>) {
+        val tag = registry.getTag(view) ?: return
+        val previous = imageSizing[tag]
+        if (previous != null && previous.view !== view) remove(tag)
+        val state = imageSizing.getOrPut(tag) { ImageSizingState(tag, view) }
+        if (state.props["src"] != props["src"]) state.aspectRatio = null
+        state.props = props.toMap()
+        val version = ++state.version
+        if (state.observer == null) {
+            val observer = object : IPagerLayoutEventObserver {
+                override fun onPagerWillCalculateLayoutFinish() {}
+                override fun onPagerCalculateLayoutFinish() {
+                    if (isCurrent(state)) applyImageGeometry(state)
                 }
+                override fun onPagerDidLayout() {}
+            }
+            state.observer = observer
+            view.getPager().addPagerLayoutEventObserver(observer)
+        }
+        view.event {
+            loadResolution { params ->
+                if (!isCurrent(state) || state.version != version || params.width <= 0 || params.height <= 0) return@loadResolution
+                state.aspectRatio = params.height.toFloat() / params.width.toFloat()
+                if (applyImageGeometry(state)) layout.performLayout()
             }
         }
+        applyImageGeometry(state)
     }
 
-    /**
-     * Grow a `variant=header` Image's height from its natural resolution once loaded,
-     * while keeping `alignSelf=stretch` so the banner always fills the parent's
-     * cross-axis width (minus the image's own horizontal margin).
-     *
-     * Rules (in dp):
-     *   - width: unchanged (alignSelf=stretch still fills the parent's available width)
-     *   - height = availableWidth * (imgH / imgW), clamped to [maxHeightDp]
-     *     (the spec recommends 200dp for `header`). If the parent's available width
-     *     can't be resolved (parent not yet laid out), fall back to the max height
-     *     so the banner still becomes visible instead of staying at 0dp.
-     *   - alignSelf stays `stretch` (banner style). We do NOT switch to AUTO/CENTER
-     *     here, that's the mediumFeature/largeFeature behavior.
-     *
-     * This path exists so that the adapter can emit a `height=0` placeholder for
-     * `variant=header` (streaming-friendly: no vertical real estate reserved before
-     * the image resolves) without the layout "jumping" when the image lands \u2014 instead
-     * of using a fixed 200dp placeholder which would reserve space and then look fine,
-     * `height=0` makes the banner invisible until it has real content, and this method
-     * is what grows it to the correct height in a single layout pass.
-     *
-     * @param imageWidth  natural image width  from loadResolution callback (treated as dp)
-     * @param imageHeight natural image height from loadResolution callback (treated as dp)
-     * @param maxHeightDp height cap in dp (typically 200 for `header`)
-     */
-    private fun applyHeaderAutoSize(
-        view: ImageView,
-        imageWidth: Int,
-        imageHeight: Int,
-        maxHeightDp: Float
-    ) {
-        if (imageWidth <= 0 || imageHeight <= 0) return
+    private fun isCurrent(state: ImageSizingState): Boolean =
+        imageSizing[state.tag] === state && registry.getView(state.tag) === state.view && state.view.flexNode.parent != null
 
-        val intrinsicWidthDp = imageWidth.toFloat()
-        val intrinsicHeightDp = imageHeight.toFloat()
-        val aspectRatio = intrinsicHeightDp / intrinsicWidthDp
-
-        // Stretch mode: width is dictated by the parent, so compute the natural height
-        // the image would take at the parent's content width. If unknown, fall back to
-        // the cap so the banner still shows up at a sensible size.
-        val availableWidthDp = computeParentAvailableWidthDp(view)
-        val naturalHeightDp = if (availableWidthDp != null && availableWidthDp > 0f) {
-            availableWidthDp * aspectRatio
-        } else {
-            maxHeightDp
+    private fun applyImageGeometry(state: ImageSizingState): Boolean {
+        val ratio = state.aspectRatio?.takeIf { it.isFinite() && it > 0f } ?: return false
+        val view = state.view
+        val node = view.flexNode
+        val props = state.props
+        val explicitKeys = props["__explicitStyleKeys"] as? Set<*>
+        val automatic = props["__featureAutoSizeMaxHeightDp"] != null
+        val fixedWidth = (explicitKeys?.contains("width") == true || !automatic) && props["width"] != null
+        val fixedHeight = (explicitKeys?.contains("height") == true || !automatic) && props["height"] != null
+        val positionedWidth = props["positionType"] == "absolute" && props["left"] != null && props["right"] != null
+        val positionedHeight = props["positionType"] == "absolute" && props["top"] != null && props["bottom"] != null
+        val preserveWidth = fixedWidth || positionedWidth
+        val preserveHeight = fixedHeight || positionedHeight
+        if (preserveWidth && preserveHeight) return false
+        val availableWidth = computeParentAvailableWidthDp(view)
+        val maxWidth = finiteSize(props["__featureAutoSizeMaxWidthDp"])
+        val maxHeight = finiteSize(props["__featureAutoSizeMaxHeightDp"])
+        val header = props["__featureAutoSizeHeader"] == true && !preserveHeight
+        val resolvedWidth = (finiteSize(node.styleWidth) ?: finiteSize(node.layoutFrame.width))?.let {
+            constrainSize(it, props["minWidth"], props["maxWidth"])
         }
-        val targetHeightDp = kotlin.math.min(naturalHeightDp, maxHeightDp)
-
-        view.attr {
-            alignSelf(FlexAlign.STRETCH)
-            height(targetHeightDp)
+        val resolvedHeight = (finiteSize(node.styleHeight) ?: finiteSize(node.layoutFrame.height))?.let {
+            constrainSize(it, props["minHeight"], props["maxHeight"])
         }
-
-        // Same rationale as applyFeatureAutoSize: without an in-flight animation the
-        // DSL's attr path marks the flex tree dirty but doesn't re-run layout, so the
-        // parent Card keeps its 0-height-derived size. Kick a layout pass so the
-        // banner's new height propagates to the host's reported content height.
-        layout.performLayout()
-    }
-
-    /**
-     * Recompute an Image's geometry from its natural resolution once loaded, for the
-     * `mediumFeature` / `largeFeature` variant sizing spec (see [applyImageProps]).
-     *
-     * Rules (in dp):
-     *   - When [maxWidthDp] is non-null (mediumFeature, cap=300):
-     *       `w = min(imgWidth, maxWidthDp, availableWidth)` — width prefers the image's
-     *       intrinsic width but is capped at the fixed maximum AND the parent's available
-     *       content width, so the image never overflows a narrow container. The image is
-     *       centered on the parent's cross axis (`alignSelf=CENTER`), so when the parent
-     *       container is wider than the computed width, the image sits in the middle
-     *       rather than at the leading edge.
-     *   - When [maxWidthDp] is null (largeFeature):
-     *       `w = min(imgWidth, availableWidth)` — no fixed cap, but clamp to the parent's
-     *       inner content width (parent.layoutFrame.width - parent.paddingH - self.marginH)
-     *       so a wide asset never overflows a padded Card. When the parent isn't laid
-     *       out or the available width can't be resolved, fall back to `imgWidth`. The
-     *       image is leading-aligned (`alignSelf=AUTO`), i.e. no centering.
-     *   - In both cases: `h = w * (imgH / imgW)`; if `h > maxHeightDp`, clamp to
-     *     `maxHeightDp` (the excess is cropped by resize=cover, which is already set
-     *     by the adapter). The cap differs per variant: 200dp for mediumFeature, 400dp
-     *     for largeFeature.
-     *
-     * Note on units: the render layer's `loadResolution` callback reports width/height in
-     * platform-native units (iOS: point count for network images with UIImage.scale=1;
-     * Android: bitmap pixel count). Both platforms treat these values as the image's
-     * "natural size" without applying screen density scaling — we follow the same
-     * convention here and treat the incoming numbers as dp directly, so the width/height
-     * cap comparisons apply consistently against the image's own coordinate space.
-     *
-     * @param imageWidth  natural image width  from loadResolution callback (treated as dp)
-     * @param imageHeight natural image height from loadResolution callback (treated as dp)
-     * @param maxWidthDp  optional width cap in dp; null means no cap and no centering
-     *                    (e.g. 300 for mediumFeature; null for largeFeature)
-     * @param maxHeightDp variant-specific height cap in dp (e.g. 200 for mediumFeature,
-     *                    400 for largeFeature)
-     */
-    private fun applyFeatureAutoSize(
-        view: ImageView,
-        imageWidth: Int,
-        imageHeight: Int,
-        maxWidthDp: Float?,
-        maxHeightDp: Float
-    ) {
-        if (imageWidth <= 0 || imageHeight <= 0) return
-
-        val intrinsicWidthDp = imageWidth.toFloat()
-        val intrinsicHeightDp = imageHeight.toFloat()
-
-        // With a width cap  -> clamp to it (mediumFeature), but also clamp to the
-        //                      parent's available width so the image never overflows
-        //                      a narrow container (e.g. a Column inside a Row with
-        //                      weight=1 on a phone screen may be < 300dp wide).
-        // Without           -> use the image's own width, but clamp to the parent's
-        //                      inner content width minus this image's own horizontal
-        //                      margin (largeFeature). This prevents overflow when the
-        //                      image is naturally wider than the parent's usable area
-        //                      (e.g. a Card with padding=16 wrapping an Image with
-        //                      margin=8 on a 375dp-wide surface: available = 375 - 32
-        //                      - 16 = 327dp, so a 600px-wide asset must shrink to fit).
-        val targetWidthDp = if (maxWidthDp != null) {
-            val cappedWidth = kotlin.math.min(intrinsicWidthDp, maxWidthDp)
-            // Also clamp to parent's available width to prevent overflow in narrow containers
-            val availableWidthDp = computeParentAvailableWidthDp(view)
-            if (availableWidthDp != null && availableWidthDp > 0f) {
-                kotlin.math.min(cappedWidth, availableWidthDp)
-            } else {
-                cappedWidth
-            }
-        } else {
-            val availableWidthDp = computeParentAvailableWidthDp(view)
-            if (availableWidthDp != null && availableWidthDp > 0f) {
-                kotlin.math.min(intrinsicWidthDp, availableWidthDp)
-            } else {
-                intrinsicWidthDp
+        val width = when {
+            preserveWidth -> resolvedWidth
+            preserveHeight -> resolvedHeight?.div(ratio)
+            else -> availableWidth ?: maxWidth ?: maxHeight?.div(ratio)
+        } ?: return false
+        var targetWidth = width
+        if (!preserveWidth) {
+            availableWidth?.let { targetWidth = minOf(targetWidth, it) }
+            if (!header) maxWidth?.let { targetWidth = minOf(targetWidth, it) }
+            targetWidth = constrainSize(targetWidth, props["minWidth"], props["maxWidth"])
+        }
+        var targetHeight = if (preserveHeight) resolvedHeight ?: return false else targetWidth * ratio
+        if (!preserveHeight) {
+            maxHeight?.let { targetHeight = minOf(targetHeight, it) }
+            targetHeight = constrainSize(targetHeight, props["minHeight"], props["maxHeight"])
+        }
+        if (!targetWidth.isFinite() || !targetHeight.isFinite()) return false
+        var changed = false
+        if (!preserveWidth && header && node.styleWidth.isFinite()) {
+            node.styleWidth = Float.NaN
+            changed = true
+        }
+        if (!preserveWidth && !header && node.styleWidth != targetWidth) {
+            node.styleWidth = targetWidth
+            changed = true
+        }
+        if (!preserveHeight && node.styleHeight != targetHeight) {
+            node.styleHeight = targetHeight
+            changed = true
+        }
+        if (!preserveWidth && !preserveHeight && automatic && "alignSelf" !in explicitKeys.orEmpty()) {
+            val alignment = if (header) FlexAlign.STRETCH else if (maxWidth != null) FlexAlign.CENTER else FlexAlign.AUTO
+            if (node.alignSelf != alignment) {
+                view.attr { alignSelf(alignment) }
+                changed = true
             }
         }
-        val aspectRatio = intrinsicHeightDp / intrinsicWidthDp
-        val naturalHeightDp = targetWidthDp * aspectRatio
-        val targetHeightDp = kotlin.math.min(naturalHeightDp, maxHeightDp)
-
-        // Overwrite the placeholder geometry:
-        //   - alignSelf: replace the placeholder's `stretch`.
-        //       CENTER when a width cap is set (mediumFeature) — center on cross axis.
-        //       AUTO   when no cap is set (largeFeature) — leading-aligned, no centering.
-        //   - width/height: lock in the computed dp size (natural size, capped).
-        val targetAlign = if (maxWidthDp != null) FlexAlign.CENTER else FlexAlign.AUTO
-        view.attr {
-            alignSelf(targetAlign)
-            width(targetWidthDp)
-            height(targetHeightDp)
-        }
-
-        // The above `view.attr {}` reaches Attr.width/height, which set flexNode.styleWidth/
-        // Height and mark the node dirty — but the DSL's normal attr path only re-runs the
-        // pager layout pass when an animation is in flight (see Attr.endApplyAttrProperty).
-        // Without an animation, the flex tree stays dirty and ancestors never re-measure,
-        // so the parent (e.g. Card) keeps the placeholder-derived height instead of
-        // shrinking to hug the newly sized image. Explicitly kick a layout pass here so
-        // Card and any wrapping containers re-collapse to the image's real height, and
-        // the pager reports the updated content height back to the native host.
-        layout.performLayout()
+        return changed
     }
 
-    /**
-     * Compute the horizontal space available to [view] inside its parent flex node, in
-     * dp. Used by [applyFeatureAutoSize] (largeFeature branch) to keep the image from
-     * overflowing when its intrinsic width is wider than the parent's usable content
-     * area.
-     *
-     * Formula:
-     *   available = parent.layoutFrame.width
-     *             - parent.padding(LEFT + RIGHT)
-     *             - view.margin(LEFT + RIGHT)
-     *
-     * Returns `null` when the parent is unavailable or hasn't been laid out yet
-     * (layoutFrame.width == 0), so callers can fall back to using the image's own
-     * intrinsic width instead of clamping to 0.
-     *
-     * Note: this reads dp values because loadResolution runs after the initial layout
-     * pass, so the parent's layoutFrame is already populated with the placeholder
-     * geometry. Padding/margin are read from the flex style directly (they don't
-     * depend on layout timing).
-     */
+    private fun finiteSize(value: Any?): Float? = (value as? Number)?.toFloat()?.takeIf { it.isFinite() && it >= 0f }
+
+    private fun constrainSize(size: Float, min: Any?, max: Any?): Float {
+        val lower = finiteSize(min) ?: 0f
+        val upper = finiteSize(max) ?: Float.POSITIVE_INFINITY
+        return maxOf(lower, minOf(size, upper))
+    }
+
     private fun computeParentAvailableWidthDp(view: ImageView): Float? {
         val parentNode = view.flexNode.parent ?: return null
-        val parentWidth = parentNode.layoutFrame.width
-        if (parentWidth <= 0f) return null
-        val parentPaddingH = parentNode.getPadding(StyleSpace.Type.LEFT) +
-            parentNode.getPadding(StyleSpace.Type.RIGHT)
-        val selfMarginH = view.flexNode.getMargin(StyleSpace.Type.LEFT) +
-            view.flexNode.getMargin(StyleSpace.Type.RIGHT)
-        return parentWidth - parentPaddingH - selfMarginH
+        val parentWidth = parentNode.layoutFrame.width.takeIf { it.isFinite() && it > 0f }
+            ?: parentNode.styleWidth.takeIf { it.isFinite() && it >= 0f }
+            ?: parentNode.styleMaxWidth.takeIf { it == 0f } ?: return null
+        val parentPaddingH = finiteSpace(parentNode.getPadding(StyleSpace.Type.LEFT)) +
+            finiteSpace(parentNode.getPadding(StyleSpace.Type.RIGHT)) +
+            finiteSpace(parentNode.getStyleBorderWithFallback(StyleSpace.Type.LEFT, StyleSpace.Type.ALL)) +
+            finiteSpace(parentNode.getStyleBorderWithFallback(StyleSpace.Type.RIGHT, StyleSpace.Type.ALL))
+        val selfMarginH = finiteSpace(view.flexNode.getMargin(StyleSpace.Type.LEFT)) +
+            finiteSpace(view.flexNode.getMargin(StyleSpace.Type.RIGHT))
+        return (parentWidth - parentPaddingH - selfMarginH).coerceAtLeast(0f)
     }
+
+    private fun finiteSpace(value: Float): Float = value.takeIf { it.isFinite() } ?: 0f
 
     /**
      * Apply video-specific properties to a VideoView.
