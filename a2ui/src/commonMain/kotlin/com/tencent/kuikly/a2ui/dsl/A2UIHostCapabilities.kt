@@ -3,7 +3,9 @@ package com.tencent.kuikly.a2ui.dsl
 internal expect val supportsA2UIWebHostProperties: Boolean
 
 internal fun a2uiHostProperties(props: Map<String, Any?>, web: Boolean = supportsA2UIWebHostProperties): Map<String, Any?> =
-    if (web) props else props.filterKeys { it !in A2UI_WEB_HOST_KEYS }
+    com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.values(props).let { values ->
+        if (web) values else values.filterKeys { it !in A2UI_WEB_HOST_KEYS }
+    }
 
 private val A2UI_WEB_HOST_KEYS = setOf("a2uiSvgPath", "a2uiObjectFit", "a2uiImageDescription", "a2uiMediaDescription", "a2uiAlt", "a2uiHidden")
 

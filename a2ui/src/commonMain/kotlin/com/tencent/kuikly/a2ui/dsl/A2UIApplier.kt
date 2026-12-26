@@ -89,8 +89,9 @@ class A2UIApplier(private val host: A2UIHost) {
         val view = runtime.viewForUpdate(tag) ?: return
         layout.restoreGap(view)
         val effective = state.merge(tag, props)
-        state.bind(view, tag, props)
-        state.applying(view) { properties.apply(view, properties.updateProps(view, effective, props), effective) }
+        val application = com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.application(effective, props)
+        state.bind(view, tag, application)
+        state.applying(view) { properties.apply(view, properties.updateProps(view, application, props), application) }
     }
 
     fun removeComponent(tag: Int, parentTag: Int) =

@@ -26,6 +26,18 @@ internal object A2UIRenderValues {
     fun themedColor(value: Any?, props: Map<String, Any?>): Color =
         toColor(if (value is String && !value.startsWith("#") && value.toLongOrNull() == null) theme(props).color(value) else value)
 
+    fun effectiveOpacity(props: Map<String, Any?>): Float {
+        val visible = when (val value = props["visibility"]) {
+            is Boolean -> value
+            is Number -> value.toInt() != 0
+            is String -> value !in setOf("false", "0", "hidden")
+            else -> true
+        }
+        if (!visible) return 0f
+        return toFloat(props["opacity"] ?: if (props["__disabled"] == true) theme(props).shape("button_disabled_opacity") else 1f)
+            .coerceIn(0f, 1f)
+    }
+
     fun gapLines(sizes: List<Float>, available: Float, gap: Float, wrap: Boolean): List<Int> {
         var line = 0
         var occupied = 0f

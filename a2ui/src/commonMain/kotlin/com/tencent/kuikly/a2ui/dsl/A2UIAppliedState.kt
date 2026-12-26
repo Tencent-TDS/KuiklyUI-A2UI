@@ -4,7 +4,8 @@ import com.tencent.kuikly.a2ui.extensions.A2UIExtensionView
 import com.tencent.kuikly.a2ui.views.A2UICustomComponentView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 
-internal fun mergeComponentProps(previous: Map<String, Any?>, updates: Map<String, Any?>): Map<String, Any?> = previous + updates
+internal fun mergeComponentProps(previous: Map<String, Any?>, updates: Map<String, Any?>): Map<String, Any?> =
+    com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.merge(previous, updates)
 
 internal class A2UIAppliedState(private val host: A2UIHost, private val callbacks: A2UIEventCallbacks) {
     private val componentProps = mutableMapOf<Int, Map<String, Any?>>()
@@ -23,7 +24,8 @@ internal class A2UIAppliedState(private val host: A2UIHost, private val callback
             view.onPropertyChanged = { property, value, token -> callbacks.onCustomPropertyChanged?.invoke(tag, property, value, token) }
         }
         if (view !is A2UIExtensionView) return
-        val tokens = (updates["__a2uiBindingTokens"] as? Map<*, *>)?.toMap() ?: return
+        if ("__a2uiBindingTokens" !in updates) return
+        val tokens = (updates["__a2uiBindingTokens"] as? Map<*, *>)?.toMap().orEmpty()
         if (tokens.isEmpty()) return view.bindPropertyWriter(null)
         view.bindPropertyWriter { property, value ->
             withA2UIPageContext(host.hostPagerId) {
