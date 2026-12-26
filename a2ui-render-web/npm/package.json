@@ -19,6 +19,7 @@
     "prepublishOnly": "node scripts/check-publish.mjs",
     "test": "node --test test/*.test.mjs",
     "test:browser": "playwright test",
+    "test:geometry:official": "playwright test --config test/geometry/playwright.config.mjs",
     "demo": "node scripts/sync-demo.mjs && node scripts/serve.mjs"
   },
   "publishConfig": { "access": "restricted", "tag": "alpha" },

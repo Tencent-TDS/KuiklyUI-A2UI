@@ -296,3 +296,60 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 - 三类 Catalog 校验、维护源/发布副本同源检查与客户端非法字段策略仍按 `A2UI_CATALOG_STYLES_SPEC.md` 执行。同一 Catalog ID 的字段收紧需协调客户端/服务端/固定资产产物；AI 生成继续完全省略 styles，不为补布局能力改变生成规则。
 - Golden 与既有主题失败单列复现和处理，不为布局对齐盲目接受全部基线。编译、单元测试、浏览器几何、原生真机和性能分别列状态。
 - 发布前必须完成 P0/P1 必要合同与目标后端验收；未完成的 Core 能力、官方默认差异、List 策略和平台缺口明确列出，不以“已透传属性”或历史日志宣布完整兼容。
+
+## 14. 实施记录与发布门槛（2026-12-26）
+
+本节记录本次代码实施及实际执行结果，优先于第 8/9/12 节的历史状态；**核心布局改造已提交，但全平台几何与发布验收尚未完成**。不把待执行矩阵或参考浏览器单端成功写成完整官方像素兼容。
+
+### 14.1 已提交的代码阶段
+
+| 阶段 | 提交 | 实施内容 |
+| --- | --- | --- |
+| 规划基线 | `64e53be` | 固定官方源码/包基线、精简样式合同和 P0～P3 执行门槛 |
+| P0 快照/reset | `790ccc7` | 新增内部 `A2UIPropertyPatch`；完整重投影与局部 patch 分层；删除键进入 reset 集合，物化/已应用状态不复活旧值；尺寸 auto、margin/padding、定位、绑定 token、visibility/opacity reset |
+| P1 DSL/外盒 | `9609d88` | 普通/模板 Row/Column 统一 nowrap、start/stretch；仅逻辑直接父解释 weight，保留零值来源；复合外盒承接 weight/显式尺寸/定位/margin，内盒保留主题；新增 A2UI 局部有限轴分配、收缩/min-max 冻结、自然与确定约束区分；Text 使用最终宽度，移除隐藏后写死 opacity=1 的旧纠偏 |
+| P1 Compose | `e20966f` | ComposeLinear 全部进入同一 MeasurePolicy；weight 缺省/零/正、零 basis、小数 grow<1、缩放 shrink、min/max 冻结、absolute 排除和 physical relative 定位统一；每个 Measurable 最多一次最终 measure，intrinsic 不可用时明确能力失败；增加实际 MeasurePolicy 回归而非仅纯函数 |
+| P2 动态测量 | `bfca96b` | 图片按显式轴、资源比例与父约束更新，资源版本/实例防过期；保留 viewport 分配，不用 List 宽度倍数封顶自动高度；内容与 viewport 分离、方向更新、边框预算、模板和控件回归；Text 外部纠偏批量 next-tick 并按输入/父约束限制重复尝试 |
+
+本次未改 Catalog Schema、公开 styles 或 AI 生成规则，也未替换整个 Kuikly Core。原生 border 除视觉属性外已同步到 `FlexNode`，内容预算只扣一次，不能再通过加 padding 模拟同一边框。
+
+### 14.2 Core 能力核验与适配边界
+
+核验本次解析的 `com.tencent.kuikly-open:core:2.30.0-2.1.21` sources 归档，不依赖未启用的 sibling source checkout：
+
+| 能力 | 实际核验结果 | A2UI 处理 |
+| --- | --- | --- |
+| nowrap / 默认对齐 | `FlexStyle` 默认 nowrap、alignItems stretch、flex=0；`FlexNode` 消费方向和对齐 | 投影显式设置协议默认，删除字段可恢复 |
+| 单值 flex | `LayoutImpl` 仅对 relative 且 flex>0 的子项按剩余空间/总 flex 分配 | 保留 wire 权重来源，在 A2UI 局部分配后将实际参与项的引擎 flex 置零，避免第二次增长 |
+| shrink / basis | `FlexStyle` 没有独立 shrink/basis，不能靠透传字段获得 CSS 简写语义 | DSL 局部求解，Compose 单一 MeasurePolicy；不新增公开 styles 字段 |
+| border | Core 支持 `setBorder` 与布局边框空间，但 `Attr.border` 只写视觉字符串 | PropertyPipeline 同步布局 border，媒体/文本/List 预算读 fallback |
+| natural Text | 使用后端文字测量和最终分配宽度；DSL min-content 探针支持常见 Latin/CJK 断行 | 探针不是完整 Unicode line-break 实现；缺可靠 native measurement 时保留自然最小值并诊断，不声称所有字体/语言完全等同浏览器 |
+
+保留第 10.2 节 Kuikly 日程自然 Column 与官方默认 width:100% 的显式差异。List 的 Scroller/Lazy 仍是 Kuikly 后端策略，不声称官方默认滚动；Tabs/Modal/Chart/Table 的既有专用视口与组件实现没有被本次完整重写，仍须按第 13 节执行动态几何验收。
+
+### 14.3 本次实际验证
+
+| 验证 | 结果与证据 |
+| --- | --- |
+| DSL 完整 Android 单元回归 | 640 项，638 通过、2 失败；`build/layout-final-junit.log` 与 `a2ui/build/test-results/testDebugUnitTest/`。布局/reset/媒体/List/控件/重放专项通过，完整任务退出码为 1，不能记为全绿 |
+| Compose 完整 Android 单元回归 | 201 项，0 失败；同一最终日志及 `a2ui-compose/build/test-results/testDebugUnitTest/` |
+| Web 源码编译 | `settings.web.gradle.kts` 下 `:a2ui:compileKotlinJs`、`:a2ui-render-web:compileKotlinJs` 通过；修复 common Kotlin 使用 Java-only `putIfAbsent` 的问题 |
+| iOS 源码编译 | `:a2ui:compileKotlinIosSimulatorArm64`、`:a2ui-compose:compileKotlinIosSimulatorArm64` 通过；未执行 iOS 设备/模拟器几何测试 |
+| OHOS 源码编译 | 已尝试，依赖解析失败：当前 open Core/Chart 坐标无匹配 ohos_arm64 variant；另有既有 KSP/KBA 版本警告。未通过源码编译，不改 Maven 渠道或伪造 target 绕过 |
+| 官方 React 真浏览器参考 | `@a2ui/react` / `web_core` 0.16.1、React 18.3.1、Vite 6.4.6、Playwright 1.56.1、Chromium 141.0.7390.37；320/600/960 三档，共 27 项，27 通过。真实 `MessageProcessor` + Basic Catalog + `A2uiSurface`，包含文字有效 span、权重、删除、justify 与官方 Column 全宽/自然主题差异 |
+| 当前 SDK 与官方双端几何 | 未执行；官方报告明确 `official-reference-only`，不得将旧 dist 当作本次 DSL 运行产物 |
+| Android 真机几何 | 新增普通/模板、自然/fixed58/零权重、1:2、更新/reset/透明度、border 矩阵。22061218C / Android 14 已尝试；先暴露测试宿主 Pager ID 与设备休眠问题，修正查询/等待并唤醒后单项仍超时，未通过。结果见 connected JUnit XML、`build/layout-android-device.log` 和 `build/layout-android-single.log`；没有降级断言或将超时标为通过 |
+| Web npm 既有 Node 测试 | 4 项，3 通过、1 失败：未修改的 travel fixture 数量期望 64 与实际 69 不一致；不能将该测试记为全绿 |
+| Git/静态检查 | 每阶段独立 commit；`git diff --check` 通过，编辑文件无新增 IDE 诊断；未 push |
+
+官方参考的可重复入口是 `a2ui-render-web/npm/test/geometry/playwright.config.mjs`，通过 `A2UI_REFERENCE_NODE_MODULES` 指向已有、版本匹配的参考依赖目录，再运行 npm 的 `test:geometry:official`；缺依赖或版本不匹配明确失败，不依赖本机绝对路径。报告写入该 npm 目录的 `build/geometry/official-reference.json` 与 `playwright-report.json`，附包版本、源码指纹、浏览器版本、主题/字体、wire 输入与实际盒矩形。没有把机器生成的大型几何报告或构建缓存提交为源码。
+
+### 14.4 未关闭的验收项
+
+1. **Golden 漂移**：改造前 `77cbfb7` 在临时独立工作树复现 236 条漂移，本次为 247 条；其中新增线性标记、默认对齐/nowrap 和复合包装盒属于本次输出变化，不能把所有当前漂移都说成历史问题。需要逐案例审查后更新，不盲目接受基线。复现日志保留在 `build/layout-prechange-validation.log`，临时工作树已清理。
+2. **主题对比度**：改造前与本次均复现 `button_primary_title/button_primary` light 对比度 2.792658162422104，低于测试门槛 4.5；本次未改主题颜色来掩盖失败。
+3. **设备验收阻塞**：Android instrumentation 的宿主初始化/线程与清理超时需单独定位；当前不能声称新日程真机几何已验证。iOS/OHOS 几何、Compose 真机矩阵及长列表/字体性能矩阵也未完成。
+4. **平台依赖与新产物**：OHOS 需要真实可用的 Core/Chart target 依赖；Web 需要用当前源码构建 SDK 再执行双端几何。不能用跨渠道取包或陈旧 npm 产物代替验证。
+5. **合同边界**：DSL min-content 的 Unicode/可替换元素差异、无 intrinsic 的复合/自定义节点、触摸/无障碍隐藏语义和定位/溢出全矩阵仍需提交逐端证据。第 13 节完整矩阵是发布门槛，不因本次编译与单元测试成功自动勾选。
+
+结论：已落实关键 P0/P1/P2 代码改造并分步提交；P3 新增可重复参考与设备测试，但发布验收尚有上述阻塞。后续以本节的真实结果继续执行，不将当前分支标记为“全平台完整官方兼容”。
