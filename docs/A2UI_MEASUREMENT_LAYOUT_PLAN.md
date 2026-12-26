@@ -15,6 +15,17 @@
 
 官方共享组件测试主要验证 DOM/属性，部分使用 v0.9 fixture；React 1.0 烟测也不证明几何尺寸正确。须补真实浏览器和原生布局断言。
 
+### 1.1 本轮复核基线（2026-12-26）
+
+本轮只补齐实施规划，不修改运行时代码，不重跑历史布局测试。已复核维护源 Catalog、样式规范、上述提交的官方源码以及当前 DSL/Compose 实际入口。官方快照提交以工作区 `ka2ui-harness/contracts/protocol/source.json` 为准；官方本地参考 checkout 为 `/Users/etkm/git_a2ui/a2ui`，不将本机路径作为后续 CI 依赖。
+
+- A2UI **协议 1.0**、npm 包版本、React 框架版本分别记录。目标提交的 `@a2ui/react` / `@a2ui/web_core` 源码包版本为 `0.16.0`，当前 `ka2ui-web/package.json` 及安装的 React 渲染包为 `0.16.1`，不能默认二者逐字或几何等价。
+- React 的 `src/A2uiSurface.tsx` 复用 `web_core` 的 `SurfaceModel`、`NodeResolver` 和响应式订阅；`src/catalog/prepare_catalogs.ts` 保留 Web Component 实现，自定义 React Entry 也通过 adapter 与 `GenericBinder` 接入共享解析。默认 Basic Catalog 的布局并非另一套 React Flex 求解器，而是 universal Web Components + 浏览器 CSS 布局。
+- 后续官方对照先选定固定提交构建或锁定的已发布包，记录 lockfile、Catalog、主题 CSS 和浏览器版本；若采用 `0.16.1`，先复核相关源码差异，不能把 `0.16.0` 源码结论直接当作该包的验证记录。
+- 本文对齐的是组件有效语义和可验证的外盒几何，不要求 Kotlin 复制 DOM/Shadow DOM。第 10～13 节补充决策、代码落点、执行门槛；历史验证仍仅按第 8 节记录。
+
+可复核的固定提交依据：[React Surface 入口](https://github.com/a2ui-project/a2ui/blob/b4f91c26fcf62abc0720c21a65840220941d0a3f/typescript/renderers/react/src/A2uiSurface.tsx)、[共享组件目录](https://github.com/a2ui-project/a2ui/tree/b4f91c26fcf62abc0720c21a65840220941d0a3f/typescript/core/web_core/src/universal/basic_catalog/components)、[Basic Catalog](https://github.com/a2ui-project/a2ui/blob/b4f91c26fcf62abc0720c21a65840220941d0a3f/catalogs/basic/v1/catalog.json)、[1.0 协议说明](https://github.com/a2ui-project/a2ui/blob/b4f91c26fcf62abc0720c21a65840220941d0a3f/specification/v1_0/docs/a2ui_protocol.md)。
+
 ## 2. 有效属性契约
 
 优先级：平台基础默认 < Catalog/主题组件默认 < A2UI 显式属性 < 合法的扩展 `styles`。DSL/native 先按组件过滤样式字段，再解析绑定、订阅依赖并按影响属性归一化合并，不依赖 JSON 键顺序；Compose 默认标准 registry Entry（含 opt-in Audio/Table/Chart）在候选事务中、表达式求值前拒绝未知、已删除或不属于组件的样式键，自定义 catalog 与显式 override 保留宿主合同和校验。本节样式键范围针对标准组件，不强制自定义 Entry 使用同一键表。后续默认布局、顶层 `weight` 映射及父对齐修正不能覆盖最终合法的显式样式。
@@ -33,7 +44,9 @@
 
 当前 Catalog 使用 Common 26、Text 39、Container 31 三类属性，组合与闭合规则见[样式规范](A2UI_CATALOG_STYLES_SPEC.md)。`flex`、`flexGrow`、`flexShrink`、`flexBasis`、`alignSelf` 已从所有公开样式中删除；顶层 `weight` 不读取 `styles.weight`，也不是全部已删除字段的机械替代。同一合法样式内单边 margin/padding 优先全边，全边值覆盖低优先级默认单边。DSL/native 忽略不适用字段且不求值或订阅，Catalog 校验和 Compose 拒绝它们；后端尚未实现的合法能力与非法字段应分别处理。
 
-当前 Catalog 也不允许 `styles.align` / `justify` / `gap` / `flexDirection` / `flexWrap`、百分比字符串尺寸。协议布局使用组件顶层字段，不得未经扩展契约就添加样式字段。
+当前 Catalog 也不允许 `styles.align` / `justify` / `gap` / `flexDirection` / `flexWrap`、百分比字符串尺寸。协议布局使用组件顶层字段，不得未经扩展契约就添加样式字段。顶层 `align` / `justify` 也只用于 Catalog 声明它们的组件；当前 Row/Column/List 没有公开顶层 `gap`，间距来自主题或宿主内部布局参数，不得将实现中的 `properties["gap"]` 自动当作合法 wire 字段。官方组件实现接受 `baseline` 不等于当前 Catalog 的 `align` 枚举允许它，baseline 计算可保留为内部测量能力。
+
+当前三类 `styles` 叶子是静态类型，没有 `Dynamic*` 引用；运行时可递归求值不等于 wire 允许 `styles.width: {"@path": ...}` 或 `styles.color: {"@call": ...}`。本方案“绑定/订阅回归”在 wire 层仅覆盖 Catalog 已声明 Dynamic* 的属性（如 Text.text）；动态样式效果通过同 ID 完整 definition 的合法静态 styles 更新验收。styles 表达式案例仅作为内部兼容/宿主自定义合同或非法输入防副作用测试，不能记为公开契约正例。
 
 ## 3. 测量与盒模型
 
@@ -132,7 +145,7 @@
 
 ## 9. 当前已知缺陷与风险
 
-- 已修复普通与模板 Row 内 Column 自动 flex=1；日程自然/固定时间栏几何已验证。
+- 已修复普通与模板 Row 内 Column 自动 flex=1；日程自然/固定时间栏仅有迁移前几何验证，本轮新 Catalog 的真机回归仍待执行。
 - 首批曾修复 weight 后写的样式优先级；本轮只接受组件顶层 `weight`，已删除样式字段不能覆盖其值。
 - 合法 margin 与六类容器 padding 的四边归一化保持；公开 grow/alignSelf 已删除，内部增长/对齐及 Text 后布局、复合控件的完整语义仍需后续矩阵验证。
 - 布局属性删除尚缺通用 reset。
@@ -140,3 +153,146 @@
 - 默认 Row wrap、额外包装层、官方 Web 默认 CSS 与原生主题存在差异，需独立迁移与验证。
 
 方案仅区分已实施/已验证与后续工作，不将局部修复声明为完整官方像素兼容。
+
+## 10. 官方对齐决策与必须显式保留的差异
+
+### 10.1 缺省、零权重、正权重不能混为一种状态
+
+| 输入/场景 | 官方参考行为与执行约束 |
+| --- | --- |
+| 缺省或删除 `weight` | 基类移除内联 `flex`，由 CSS 默认/主题重新决定；未额外覆盖时是 `0 1 auto`，不是 `flex:1` |
+| `weight:0` | 官方仍写数值 `flex:0`，通常展开为 `0 1 0%`；不增长不等于与缺省的自然 basis 等价，自动最小尺寸仍会影响结果 |
+| 正数 `weight:n` | 官方写数值简写，通常为 `n 1 0%`；并非在内容 basis 上只增加 grow，也不能默认等同于 Compose `Modifier.weight(n)` |
+| 显式主轴尺寸 + `weight` | 两者合法共存；尺寸参与约束/自动最小尺寸，但分配结果依简写 basis 和父约束决定。不能保证有权重项最终始终等于显式尺寸 |
+| 没有权重的固定项 | 不隐式增长；仍须独立确定参考模式的 shrink/最小尺寸，不能将“不增长”写成“任何窄屏下绝不收缩” |
+| 非 Row/Column 直接孩子 | Catalog 说明该权重不适用；按逻辑组件树判定，不因 Card、Button、List 的内部包装盒获得权重资格 |
+
+执行时保留 `Absent` / `ExplicitZero` / `ExplicitPositive` 等来源信息，不能在解析入口全压成数值 0。负值在当前 `Weight` Schema 中没有被 `minimum` 排除，但 CSS 数值 flex 不接受负增长因子；先定义运行时无效值诊断与回退，再对照浏览器测试，不擅自改动现有非样式 Schema，也不将某端 clamp-to-zero 声称为官方结论。
+
+内部参考映射必须覆盖百分比零 basis 在有限但非确定主轴与无界轴上的差别、自动最小尺寸及可替换元素。grow 总和小于 1 时，不得无条件归一化后耗尽全部剩余空间；冻结重分配和负空间收缩必须有独立期望值。上述能力属于内部实现，不重新开放已删除的 flex 样式字段。
+
+### 10.2 Column 自然宽度是明确差异，不是官方默认结论
+
+官方 `Column.ts` 的 host 默认 `width:100%`；这不是默认权重，却会改变 Row 内 Column 的基础宽度、收缩和溢出。仅移除 Kuikly 隐式 `flex=1`，不能据此宣称“官方无权重 Column 必然按文字自然宽度”。
+
+本方案保留既定日程目标：Kuikly Row 内无权重、无显式 width 的时间 Column 按内容及合法 padding/border 测量，不补默认全宽；Column 在父 Column 的交叉轴仍可按 `align:stretch` 填充。这是当前 Kuikly 布局策略与官方 Web 默认 CSS 的显式差异。官方原始默认行为与主题覆盖为自然宽度的对照用例须分别运行，不能只改变官方 CSS 后隐去差异。
+
+若后续要求严格复刻官方默认 Column 全宽，必须单独评审迁移及日程预期，而不是在此次求解器修复中暗改。缺省 `justify:start`、`align:stretch` 与显式相同值应有一致有效语义，删除字段恢复该默认；JSON Schema 的 `default` 是注解，不保证所有 validator/renderer 自动注入，需逐端核验。
+
+### 10.3 一个组件可能有多个盒子，权重必须落到真实参与布局的盒子
+
+- 官方 `Text.ts` 的 host 使用 `display:contents`，并在实际文字 `span` 上再次设置 `flex`。只验证 host.style.flex 不足以证明 Text 权重生效，外盒断言需落到有效 span/内容矩形。
+- Row/Column 是 host 自身 Flex；Card 的 padding/border/margin 在内部 `.a2ui-card`；List 在内部列表和 item 包装上布局。不得假定“组件 ID 对应的 host 就是唯一 border-box”。
+- Kuikly 的复合组件明确业务外盒、内容盒、原生控件盒三层归属：顶层 weight、公共尺寸/外边距/定位归业务外盒；主题控件 padding 留在内部；公共背景/边框/圆角按设计作用到一个确定盒子，避免重复扣减。
+- 无公开 padding 的 Button/TextField/Text 不能通过 renderer 私下接受旧字段。通过合法 Row/Column 包装实现留白时，保留原 ID、事件、绑定和无障碍语义；若组件自身是父 Row/Column 的直接孩子，权重仍留在该组件业务外盒，不随视觉 padding 下移。
+- 每类组件提交盒模型说明及稳定测量目标，官方对照同时记录 host 与实际内容盒，区分 wrapper margin、业务 border-box 和可见图像矩形。
+
+### 10.4 间距、定位、绘制与布局是不同能力
+
+官方 Row/Column gap 来自 CSS 变量，Card 有主题默认 padding/border/margin；List 的垂直/水平 gap、起始缩进和 item 包装也不同。这些是主题默认，不是协议固定像素，也不是可公开的 `styles.gap`。间距统一由父层管理；模拟 gap 时保留用户 margin 原值，更新/重排/过滤未解析项后重新计算，不能将派生 gap 累计写回显式 margin。
+
+| 能力 | 必须补齐的内部合同 |
+| --- | --- |
+| 尺寸与约束 | 区分用户数值、主题默认、父分配、纠偏尺寸；0 是合法显式尺寸。父硬约束最终生效，子内容可溢出；min>max 的冲突政策逐端统一并诊断，不能触发异常或依遍历顺序决定 |
+| border-box | border 宽度影响内容空间，颜色/线型/圆角不应无故改变布局；全边与单边按第 2 节归一化。margin 不折叠；负 margin/padding 的 Schema 与后端接受范围分别核验，不借本次规划收紧 Catalog |
+| relative | top/left/right/bottom 移动绘制位置，不改变普通流占位和兄弟 gap；两边同时给值时固定物理边优先规则，RTL 不把公开 left/right 偷换成 start/end |
+| absolute | 相对于明确的包含块定位；在无显式尺寸且相对两边确定时推导尺寸，有尺寸时按已定义优先级定位；不参与普通流、gap、父自然尺寸或权重分配 |
+| overflow | `visible` / `hidden` 决定溢出绘制/裁剪，不自动等价于 List 滚动，也不能默认改变内容自然尺寸；是否影响自动最小尺寸须按参考模式验证 |
+| transform / shadow / zIndex | 通常不改普通流测量尺寸；保留变换后的绘制、命中与溢出范围。transform translate/pivot 按 Catalog 的自身 frame 比例解释，不误当 dp 或父百分比；不增加全局布局缓存失效 |
+| visibility / opacity | 本 Catalog 的 visibility 是 boolean，false 保留布局占位；内部兼容字符串不代表合法 wire 输入。最终 opacity 由可见性和用户值共同决定，不能靠纠偏写 1 恢复；触摸/无障碍是否屏蔽需另列并验证，不凭透明度推断 |
+
+baseline 可供内部测量、测试与自定义能力使用，但不因此扩大 Row/Column/List 的公开 align 枚举。主题 token 变化按影响域失效：字体、间距、边框宽度重布局，纯颜色通常只重绘。
+
+## 11. 测量、更新与后端适配补充合同
+
+### 11.1 根约束和收敛顺序
+
+根 Surface 明确 viewport、宿主内边距/安全区、尺寸单位和滚动所有者；viewport 有限不代表根高度必须填满。测量至少保留“确定值 / 有限上界 / 无界”与来源，不能把当前 layoutFrame、窗口宽度或临时占位值直接当作长期确定约束。
+
+统一逻辑顺序为：组件有效属性与来源 → 逻辑孩子及真实布局盒 → 基础/自然尺寸 → 主轴分配 → 最终宽度下的内容测量 → 交叉轴/baseline → 定位与绘制。它是跨端合同，不要求 Compose 在同一 measure pass 重复 measure 同一 Measurable；intrinsic、单次最终测量、原生预测与下一帧失效须符合各后端规则。
+
+Text 宽度预算来自该孩子的最终分配，包含兄弟外尺寸、父 padding/border 和 gap 的消耗；不能给 Row 中每段文字都使用完整父宽度作为最终预算。父依赖子自然宽、子又依赖父当前 frame 的环需显式检测。交叉轴先自然测量后 stretch，尊重明确尺寸与 min/max；有限 max 不等于确定 stretch 高度。
+
+后布局纠偏只作为能力受限后端的局部适配：记录所属实例、输入版本、父约束签名和应用来源；同输入幂等，过期回调丢弃，不覆盖显式 width/maxWidth/opacity/visibility。布局协调器批量提交 dirty 祖先，设置收敛/重入保护；不无限注册回调或同步 `performLayout()`。达到上限输出可诊断原因，不通过永久裁剪、隐藏或假零尺寸掩盖问题。
+
+### 11.2 协议 definition 全量替换与内部增量 props 分层
+
+A2UI 1.0 `updateComponents` **对每个列出的 ID 全量替换组件 definition**，未列出的 ID 保留；不是整 Surface 清空，也不是同 ID 字段 patch。官方 `specification/v1_0/docs/a2ui_protocol.md` 明确该规则，`typescript/core/web_core/src/state/component-model.ts` 的 `applyUpdate` 直接替换 properties；Kuikly `runtime/A2UIComponentGraph.kt` 同样使用 `definitions[id] = definition`。省略旧 styles/weight/align 应移除旧 definition 字段，省略 `@metadata` 也会清除旧 metadata；需保留的必填或可选字段必须在新 definition 中重发。
+
+内部投影操作可以是增量 props，但必须由新完整 definition 解析出完整有效快照，再 diff 出更新与 reset 集合；`A2UIAppliedState` 的 `previous + updates` 只属于内部已应用状态，不能使旧 wire 字段复活。不能将所有内部增量操作直接改成 replace，也不能继续仅靠缺键清除后端状态。`updateDataModel` 的数据更新另按原协议处理，不与组件 definition 替换混淆；回归分别断言事实模型、有效属性和实际几何。
+
+reset 需覆盖尺寸/min/max、四边 margin/padding、weight 派生属性、对齐/定位、主题 border、visibility/opacity、文本行数及后布局标记。派生值删除后恢复当前主题/协议默认；无 fallback 才调用引擎的 auto/undefined/reset API，明确 weight 缺省与零值不等价。组件换父、模板重排、相同 ID 重建时同时清除旧父关系、gap 派生、测量缓存和回调。
+
+结构与属性按一次候选更新一致提交，先校验再表达式求值/订阅；Compose 的拒绝策略需保证候选失败不污染已提交布局，DSL 的忽略策略需保证非法字段不产生订阅和 `@call` 副作用。缓存键包含 Surface + 模板实例作用域 + 组件 ID + 输入版本，不能只按共享模板 ID 复用尺寸。
+
+### 11.3 异步资源和复合内容
+
+Image 分别处理两轴都显式、仅宽、仅高、均缺省：用户轴不被加载回调覆盖，未指定轴才按资源比例、variant/主题与最终约束推导；fit 只影响盒内图像。当前 1dp 解码种子是实现细节，不是用户尺寸或完成验收的自然尺寸。图片分辨率的 px 到 dp/pt 换算和资源密度须逐平台确认，不能将所有回调整数统一当 dp 声称跨端一致。
+
+URL/variant/字体/Markdown/输入错误变更均带版本失效；异步返回检查节点仍挂载且输入版本相同。父约束变化即使 URL 不变也要重算自动尺寸。Text 的 Markdown 段落/标题、不可断词、行高/行距/缩进、行数限制和字体缩放均纳入最终宽度测量；字体 token/variant 改变不能只更新绘制。
+
+复合输入与选择控件测量标签、辅助/错误文案及可见内部行；Tabs 根据活动面板更新高度，Modal 内容采用独立 viewport。无法可靠 intrinsic 的 Chart/Table/自定义节点必须声明有限 viewport、默认尺寸或测量回调；明确能力失败，不将零尺寸当成功，也不强迫全部宿主新增公开 styles 字段。
+
+### 11.4 List 内容、viewport 与虚拟化
+
+官方参考 List 是普通内容容器，不声明默认 overflow 滚动；未解析孩子先过滤，不产生 marker、item 或 gap。Kuikly Scroller / Compose Lazy 是后端策略，须明确逻辑列表内容尺寸、宿主 viewport 与滚动轴三个合同。
+
+有界 viewport 可以内部滚动，无界滚动轴不得分配无限 weight；有限交叉轴传播给 item 内容，父 Row/Column 分给 List 的 weight 作用于 List 业务外盒，不传给列表项。避免同轴嵌套滚动或无限测量；新增项、异步图片、方向切换后内容/viewport 均失效，滚动位置按稳定实例身份保留或明确重置。
+
+DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 Lazy”的行为都要独立归类为策略差异，不当作官方要求。优先遵守明确 height/min/max 和宿主约束；是否保留自动封顶需独立决策并验证，不能把宽度倍数硬编码为跨端测量规范。虚拟化不应要求一次测量全部数据来得到精确总自然高度。
+
+## 12. 代码落点、依赖顺序与完成门槛
+
+以下均为本轮只读核对后的待实施任务，不是新增已完成记录。路径相对于 `KuiklyUI-A2UI`；同名 Kotlin 文件按完整目录区分。
+
+| 优先级/模块 | 当前入口与缺口 | 后续完成门槛 |
+| --- | --- | --- |
+| P0 有效属性/来源 | `a2ui/.../components/A2UIStyleNormalization.kt`、`A2UIComponentSpecs.kt`，`adapter/A2UIProjectionProperties.kt`；已有过滤/末尾样式合并，但父布局与回调仍会改派生值 | 三类字段表、来源、缺省/零值一致；不开放 gap/flex/alignSelf；普通/模板结果相同 |
+| P0 更新/reset | `a2ui/.../dsl/A2UIAppliedState.kt` 的 `mergeComponentProps`、`A2UIApplier.kt` 及 `adapter/A2UIProjectionPlan.kt` 仍有属性累加路径 | 完整快照和 reset 集合可表达删除；不破坏消息增量、绑定与自定义宿主合同；换父/重建不残留 |
+| P0 Core 能力门槛 | 以实际解析的 Maven Core 或 source 模式为准，确认 `FlexNode` 与布局引擎是否消费 flex/basis/shrink、边框及 reset | 提供引擎实现证据与几何测试；源码路径配置存在不等于当前启用。当前无可用 sibling Core checkout，完整消费能力仍未确认 |
+| P1 主/交叉轴 | `adapter/A2UIProjectionProperties.kt` 普通/模板 Row 仍默认 wrap；`dsl/A2UILayoutEffects.kt` 模拟 gap | 在已验证的 shrink/测量适配后迁移 nowrap；窄屏不拆栏、不重复 gap；无隐式增长；Column 默认宽度差异按第 10 节保留 |
+| P1 Text 纠偏 | `dsl/A2UITextRenderer.kt` 的 Row 宽度预算仍主要取整个父内容宽，后布局会写 opacity=1；Row 标记与 Column 标记过滤不完全一致 | 使用最终分配预算，尊重显式 width/maxWidth/可见性，清理标记和回调；多 Text/模板/重布局收敛 |
+| P1 Compose 实际路径 | `a2ui-compose/.../A2UIComposeLayout.kt` 走普通 Row/Column、weight 或 Lazy；`A2UIComposeFlex.kt` 有独立求解器与选择条件 | 不能仅以 solveFlex 单测通过验收。当前实际 Flex 构造项的 shrink 为 0、basis 取自然/固定值，`flexGrowth` 会按 justify:stretch 补增长，均需按本方案迁移；所有分支几何一致 |
+| P1 包装盒/控件 | `dsl/A2UIViewFactory.kt`、各 Text/Input/Media renderer、`dsl/A2UIPropertyPipeline.kt`，Compose Style/组件 Entry | 外盒仅应用一次 weight/margin/border；主题 padding 不泄漏为公开能力；隐藏恢复、定位与裁剪一致 |
+| P2 异步媒体 | `dsl/A2UIMediaRenderer.kt` 目前显式 height 防护较完整，但自动图片路径仍可回写 width/height/alignSelf | 四种显式轴组合、资源版本、密度与父约束变化通过；不覆盖用户宽度、不保留种子几何 |
+| P2 List/Tabs/Modal | `views/A2UIScrollerView.kt`、Compose List 与复合组件 | viewport 和内容合同落地；动态结构/活动面板/方向/未解析项通过；无无限测量和同轴滚动死循环 |
+| P3 全组件/诊断 | 共享模型、DSL、Compose、Android/iOS/OHOS/Web 实际渲染链 | 按第 13 节提交各端实际几何与失效记录；未支持能力标记，不用编译或 DOM 烟测替代布局验收 |
+
+上述 `.../` 分别为 `src/commonMain/kotlin/com/tencent/kuikly/a2ui/` 和 `src/commonMain/kotlin/com/tencent/kuikly/a2ui/compose/`，实施时使用实际完整路径定位。
+
+执行顺序：**P0 来源/reset 与引擎能力 → P1 统一分配/盒模型/纠偏 → P2 全组件动态测量 → P3 官方与各端验收**。Row nowrap 不能孤立先切换，否则原先由 wrap 掩盖的溢出会扩大；Compose 不能只更改纯函数、保留另一路默认 weight/justify 行为。
+
+若 Core 不能表达参考模式的必要能力，优先 A2UI 局部适配或经独立评审的 Core 能力补充，不重写整个 Core/大型投影文件；建立明确能力矩阵（已消费 / 仅透传 / 需适配 / 不支持），并保留严格官方默认与 Kuikly 既定差异的验收边界。
+
+## 13. 新增验收矩阵与交付证据
+
+### 13.1 最低新增用例
+
+| 组别 | 必测组合与判定 |
+| --- | --- |
+| 权重 | 缺省→正值→0→删除→重新添加；小数总和<1；多项/min-max 冻结；显式尺寸+权重；非直接父；不得把零与缺省尺寸默认判等 |
+| 约束/Column 差异 | 确定宽/仅 maxWidth/无界；空容器；父硬约束与 min>max；官方 Column 原始 100% 与主题自然宽对照分开；无权重时间栏不得自动均分 |
+| 对齐/间距 | 缺省与显式 start/stretch；删除 align/justify；justify:stretch 不补权重；自然/固定交叉轴；margin+主题 gap+padding+border；RTL 与小数舍入 |
+| Text | 单 Text 与多 Text+固定兄弟；长中文、不可断词、Markdown；显式 width/maxWidth/minWidth:0；字体缩放/行数；隐藏和 opacity:0.4 经后布局仍正确 |
+| 盒模型/定位 | Text display:contents 的实际文字盒；Card/Button/输入框包装盒；relative 不改变流占位；absolute 双边/明确尺寸/删除定位；overflow 与 transform 不误改主轴分配 |
+| 动态/reset | 同 ID 完整 definition 中 styles 省略/空对象/删键、weight/align 省略均清旧字段并恢复默认；未列出的 ID 保留；动态 Text.text 通过数据更新触发测量；内部增量 props 另测 reset；模板重排/重建/换父、主题变化和过期回调 |
+| 媒体 | 无尺寸、仅宽、仅高、双显式；加载成功/失败/换 URL/variant；窄父与密度；异步完成后祖先高度更新，用户轴不被覆盖 |
+| List/复合 | 未解析项无空 item/gap；有界/无界、横纵/方向切换；滚动位置；无硬编码自动 height 覆盖；Tabs 面板、Modal viewport、控件错误行变化 |
+| 字段/生成 | 20 组件严格三类映射、仅六容器 padding、仅 Text 文本字段；非法键无副作用；公开尺寸无百分比；fixed fixture 合法样式与 AI 生成消息完全省略 styles（含空对象）分别验证 |
+| 稳定性/性能 | 重复相同布局无累计 margin 或尺寸漂移；限制纠偏 pass；多层嵌套和长列表不无限测量；纯颜色变化不触发布局，资源/字体几何变化正确传播 |
+
+宽度至少包含窄/中/宽三档；普通树与模板实例都覆盖。几何验收记录 x/y/width/height、内容宽、换行数、gap、滚动 content/viewport，比例断言扣除 padding/border/margin/gap 后计算；日程保留自然时间栏（文字+16）、fixed58、右侧 weight、显式 weight:0 和非法 flexGrow 不覆盖合法权重的独立用例，不能把不同语义合并为一个“零增长”用例。
+
+### 13.2 官方对照的两条轨道
+
+1. **协议共同子集**：官方 Basic Catalog 身份、同一 1.0 消息与明确主题/字体/viewport；保留官方原始默认并记录 Column 全宽、Card/List 包装与默认间距等差异。不得给官方 Basic Catalog 强塞 Kuikly styles，也不靠修改 Catalog ID 绕过校验。
+2. **Kuikly 扩展几何**：使用 Kuikly Catalog 的合法固定 fixture，通过明确的 Web 适配 Entry/测试样式映射比较尺寸、边距与定位；标记这是扩展对照，不声称原始官方 Catalog 原生支持 styles。日程自然宽主题覆盖须归此轨或单独标识，不能掩盖第 10.2 节差异。
+
+使用真实浏览器，等待字体、资源和响应式更新完成；DOM 测试只证明属性/结构，截图只辅助诊断。记录业务布局盒而非一律 host，容差按字体引擎/密度/像素舍入明确设定；不能给大到掩盖均分、换行或错误主轴比例的容差。浏览器之外仍需 DSL 与 Compose 的真实后端几何，各端记录独立，不用 Android 单端成功代替全平台结论。
+
+### 13.3 发布与验收记录
+
+- 记录日期、代码/依赖版本、所用 Catalog 字节源、主题/字体/viewport、后端/设备、用例与实际结果；本轮文档补齐不新增“运行通过”记录。
+- 三类 Catalog 校验、维护源/发布副本同源检查与客户端非法字段策略仍按 `A2UI_CATALOG_STYLES_SPEC.md` 执行。同一 Catalog ID 的字段收紧需协调客户端/服务端/固定资产产物；AI 生成继续完全省略 styles，不为补布局能力改变生成规则。
+- Golden 与既有主题失败单列复现和处理，不为布局对齐盲目接受全部基线。编译、单元测试、浏览器几何、原生真机和性能分别列状态。
+- 发布前必须完成 P0/P1 必要合同与目标后端验收；未完成的 Core 能力、官方默认差异、List 策略和平台缺口明确列出，不以“已透传属性”或历史日志宣布完整兼容。
