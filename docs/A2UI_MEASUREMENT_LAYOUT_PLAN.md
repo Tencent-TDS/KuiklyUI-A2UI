@@ -397,3 +397,22 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 | 跨平台源码 | Compose iOS Simulator Arm64 源码编译通过，未替代 iOS 真机几何验收 |
 
 本轮最终单测日志 `build/layout-compose-final-unit.log`、业务内容设备日志 `build/layout-compose-business-device.log`；全量设备与专项运行会覆盖同目录 connected XML，分别以对应日志记录追溯。第 14.4 节的媒体/Lazy/全 CSS 能力缺口仍保留；本轮仅关闭纯 Compose 页面测量空白与实际路由可见性回归。
+
+### 14.7 Live Invitation Builder 截断与更新闪动修复（2026-12-27）
+
+修复提交 `4789a4e`。目标为 `androidAppForTest` 第 15 张正式示例卡片，维护资产 `src/main/assets/v1_0/a2ui_examples/live-invitation-builder.json` 保持不变，未修改 Catalog 或强塞 minWidth 样式。
+
+根因及处理：
+
+1. **预览超界**：编辑列和预览列均为 weight:1，但自动最小宽度把可以换行的 ChoicePicker 行按所有选项宽度之和计算，连同日期控件自然内容造成两列最小宽总和超过父宽。正式资产回归复现 main.width=375、preview.x=211、preview.width=204，右边界超出约 40dp。可换行行现在按最大项的最小内容宽计算，而不是不可换行的总和；nowrap 项维持原逻辑。日期标签也只使用图标后实际剩余宽度，不以整段 ISO 字符串撑宽控件。
+2. **Z 和对齐**：Z 是 wire ISO 时间的 UTC 标记，不是多余的协议数据；旧日期控件把包括秒/时区的 parsed.time 原样显示。本次显示为 date + HH:mm，保留原始 ISO 的秒、fraction、Z/offset 用于绑定/Picker，既不删 wire 时区也不擅自转换到设备时区。内部行改为水平起始、垂直居中，与同组输入框一致；单行文字在窄列允许合法省略，不再靠水平居中或溢出显示。纯日期展示规则不变。
+3. **闪动**：每次数据更新恢复派生尺寸后，协调器的 natural pass 和后续最多四次分配纠偏都调用宿主 `onLayoutView()`，向 native 发布中间 frame 与内容高度，外部 ScrollView 随之反复 requestLayout。重复相同输入单测捕获高度 1000→900 多次交替。新增 Host `measureLayout` / `commitLayout` 合同；独立 A2UIPager 中间 pass 只计算 Flex，协调器收敛后一次发布最终几何/高度。其他宿主默认实现保持原有行为，不撤回 Kuikly Page/Compose 既有布局修复。
+
+验证证据：
+
+- 新增 `A2UILiveInvitationLayoutTest` 4 项全部通过：初始与 name/date/location 更新的预览边界，图片完成与 320/375/480 三档 viewport，日期 HH:mm 展示/原始 ISO 精度及偏移保留/起始对齐，以及重复布局不报告中间高度。日志 `build/layout-live-invitation-unit.log`。
+- 新增 `A2UILiveInvitationDeviceTest` 在 22061218C / Android 14 的真实 `androidAppForTest` 正式资产通过。验证 Core/native Card 宽度一致、输入后预览标题确为 Autumn Gala、先打开合法 Picker 再回写 ISO 日期、地点切换后预览确为 Location: garden；同时检查编辑后 Card 原生实例不重建及原生宽度不出现中间跳变。日期控件原文不含 Z；原生窄列单行省略是允许的展示策略。日志 `build/layout-live-invitation-device.log`，设备 XML 位于 `androidAppForTest/build/outputs/androidTest-results/connected/`。
+- DSL 全量 656 项，654 通过；仍仅原有 247 条 Golden 漂移和主题对比度两项失败。Compose 全量 207 项全部通过；iOS 共享源码及 Web 共享/renderer JS 编译通过。日志 `build/layout-live-invitation-final.log`、`build/layout-live-invitation-web.log`，未把源码编译记为跨端真机几何。
+- `androidAppForKuiklyPage` 原有 8 项截断真机回归重跑全部通过，日志 `build/layout-live-invitation-kuikly.log`。未改示例输出、吞异常或通过重新创建整个卡片掩盖中间布局。
+
+本节关闭独立 Surface 该正式资产的边界与更新稳定性回归，不等同于第 14.4 节所有平台/媒体/Lazy 能力全部完成。
