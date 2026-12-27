@@ -325,7 +325,8 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
                 minimum(child, horizontal, if (horizontal) measured?.first ?: child.flexNode.layoutFrame.width else measured?.second ?: child.flexNode.layoutFrame.height, naturalSizes) + margin(child.flexNode, horizontal)
             }
             val gap = value(properties[if (horizontal) "columnGap" else "rowGap"] ?: properties["gap"])?.coerceAtLeast(0f) ?: 0f
-            (if (row(view.flexNode) == horizontal) sizes.sum() + gap * (sizes.size - 1).coerceAtLeast(0) else sizes.maxOrNull() ?: 0f) + padding(view.flexNode, horizontal)
+            (if (row(view.flexNode) == horizontal && view.flexNode.flexWrap == FlexWrap.NOWRAP)
+                sizes.sum() + gap * (sizes.size - 1).coerceAtLeast(0) else sizes.maxOrNull() ?: 0f) + padding(view.flexNode, horizontal)
         } else if (horizontal && view is RichTextView) minContentWidth(view, natural) else natural
         val specified = value(properties[if (horizontal) "width" else "height"])
         val maximum = value(properties[if (horizontal) "maxWidth" else "maxHeight"])
@@ -393,6 +394,7 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         }
         running = true
         convergenceLimitReached = false
+        var measured = false
         try {
             pending = false
             clearGaps()
@@ -421,7 +423,7 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
                 changed = changed || beforeGap != gapMargins || pending || nativeMeasurementsDirty
                 pending = false
                 nativeMeasurementsDirty = false
-                if (!changed) { recordTextSignatures(); return }
+                if (!changed) { measured = true; return }
                 measure()
                 views.filter { derived[it]?.containsKey("height") != true }.forEach { view ->
                     val previous = naturalSizes.getValue(view)
@@ -432,8 +434,12 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
                     KLog.e("A2UILayoutEffects", "Layout did not converge after 4 correction passes; tags=${containers.mapNotNull(host.registry::getTag)}, surfaceWidth=${host.surfaceWidth}, pending=$pending")
                 }
             }
-            recordTextSignatures()
-        } finally { running = false; pending = false }
+            measured = true
+        } finally {
+            try {
+                if (measured) { host.commitLayout(); recordTextSignatures() }
+            } finally { running = false; pending = false }
+        }
     }
 
     private fun textSignature(view: RichTextView): List<Any?> {
@@ -533,6 +539,8 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
     private fun performHostLayout() {
         if (inHostPass) { pending = true; return }
         inHostPass = true
-        try { host.performLayoutAndReportHeight() } finally { inHostPass = false }
+        try {
+            if (running) host.measureLayout() else host.performLayoutAndReportHeight()
+        } finally { inHostPass = false }
     }
 }
