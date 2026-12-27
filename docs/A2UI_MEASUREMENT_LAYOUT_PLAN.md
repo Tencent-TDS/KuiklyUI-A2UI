@@ -416,3 +416,14 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 - `androidAppForKuiklyPage` 原有 8 项截断真机回归重跑全部通过，日志 `build/layout-live-invitation-kuikly.log`。未改示例输出、吞异常或通过重新创建整个卡片掩盖中间布局。
 
 本节关闭独立 Surface 该正式资产的边界与更新稳定性回归，不等同于第 14.4 节所有平台/媒体/Lazy 能力全部完成。
+
+### 14.8 MyA2UIView 原生内滚文字越界修复（2026-12-27）
+
+修复提交 `aad9c91`，仅修改 `androidAppForKuiklyPage` 的 `MyA2UIView` 原生绘制及新增设备测试，不改 Core、公开 overflow 合同、页面 Scroller 工厂或第 14.5 节首帧宽度策略。
+
+- **实际根因**：正式 `02_my_view` 目录的 typed-binding 示例中，自定义组件为固定高度的 FrameLayout，内部含原生 ScrollView 和多段文字/编辑控件。设备层级显示 `MyA2UIView.clipChildren=false`、`clipBounds=null`，而外层 `KRRecyclerView` 已有正确的 viewport clipBounds。渲染层关闭 native ViewGroup 子裁剪后，原生内滚文字能够画到组件本地顶部以外；不是父尺寸分配错误，也不是外层 viewport 缺失。首次像素回归在组件上方 23px 区域检测到 5656 个不同像素，外层滚动的固定标题区保护测试通过。
+- **修复**：在该原生组件的 `dispatchDraw` 使用 Canvas save → 本地 scrollX/scrollY + width/height 的 clipRect → super → finally restore，显式保护自有滚动内容边界。不能只在构造时设 clipChildren=true，因为渲染层后续可再关闭它；也不对全部 A2UISurface 强制 hidden，避免裁剪其它组件合法溢出或改变滚动手势。保持原生输入、同源绑定、内滚范围、外层滚动和实际组件尺寸不变。
+- **真机证据**：新增 `A2UIMyViewScrollClippingTest`，22061218C / Android 14。内滚 60/120/180/60/0 多位置与反向回顶时，比较隐藏该组件前后的上方兄弟文字区域像素，越界差异为 0；确认 panel 实际 scrollY、组件宽度不变、原生编辑标题仍存在。外层上滚时比较固定 Page 标题区，滚动内容没有覆盖。两项均通过，不以 frame 在界内代替绘制裁剪验收。
+- **相关回归**：两项滚动像素 + 原有八项首帧边界真机专项共 10 项全部通过，退出码 0，日志 `build/layout-my-view-scroll-targeted.log`。此前扩大到 13 项时，另外两项旧 `A2UICustomDSLScrollTest` 在“List 必须真正溢出”前置断言失败，未进入边界手势验证；不将它们记为通过，也没有修改无关 List fixture 或弱化断言。完整日志 `build/layout-my-view-scroll-final.log` 保留。
+
+修复前/后两项复现日志分别为 `build/layout-my-view-scroll-repro.log`、`build/layout-my-view-scroll-fixed.log`；connected XML 位于 `androidAppForKuiklyPage/build/outputs/androidTest-results/connected/`，后续专项会覆盖先前 XML，应同时保留对应日志。本轮关闭该 App 原生组件内滚绘制越界，不宣称其它平台或所有自定义视图自动获得裁剪语义。
