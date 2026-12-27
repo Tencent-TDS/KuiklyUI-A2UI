@@ -537,6 +537,8 @@ class A2UIDSLBridge(
         ) { message -> reportThemeError(message) }
     }
 
+    internal fun relayout() = inPageContext { if (isInitialized) applier?.performLayout() }
+
     fun setTheme(designTokensJson: String) = inPageContext { setThemeInContext(designTokensJson) }
 
     private fun setThemeInContext(designTokensJson: String) {

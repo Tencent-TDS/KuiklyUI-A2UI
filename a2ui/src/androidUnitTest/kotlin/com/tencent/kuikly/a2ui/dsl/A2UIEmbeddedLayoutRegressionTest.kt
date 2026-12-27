@@ -1,0 +1,166 @@
+package com.tencent.kuikly.a2ui.dsl
+
+import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.dsl.embed.A2UISurfaceDSLView
+import com.tencent.kuikly.a2ui.adapter.A2UIPropertyJson
+import com.tencent.kuikly.core.base.CrossPlatFeature
+import com.tencent.kuikly.core.manager.BridgeManager
+import com.tencent.kuikly.core.manager.KotlinMethod
+import com.tencent.kuikly.core.manager.NativeMethod
+import com.tencent.kuikly.core.manager.PagerManager
+import com.tencent.kuikly.core.nvi.NativeBridge
+import com.tencent.kuikly.core.views.DivView
+import kotlin.math.ceil
+import kotlin.math.min
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@Suppress("DEPRECATION")
+class A2UIEmbeddedLayoutRegressionTest {
+    private class Native : NativeBridge.NativeBridgeDelegate {
+        val shadowProps = mutableMapOf<Int, MutableMap<String, Any?>>()
+        val measuredText = mutableMapOf<Int, String>()
+        override fun callNative(methodId: Int, arg0: Any?, arg1: Any?, arg2: Any?, arg3: Any?, arg4: Any?, arg5: Any?): Any? {
+            if (methodId == NativeMethod.SET_SHADOW_PROP) {
+                shadowProps.getOrPut(arg1 as Int) { mutableMapOf() }[arg2 as String] = arg3
+            }
+            if (methodId == NativeMethod.CALCULATE_RENDER_VIEW_SIZE) {
+                val props = shadowProps[arg1 as Int].orEmpty()
+                val text = props["text"]?.toString().orEmpty()
+                measuredText[arg1] = text
+                val width = (arg2 as Number).toFloat()
+                val natural = text.split('\n').maxOf { it.length * 12f }.coerceAtLeast(12f)
+                val available = if (width >= 0f) width.coerceAtLeast(1f) else natural
+                val lines = text.split('\n').sumOf { ceil(it.length * 12f / available).toInt().coerceAtLeast(1) }
+                return "${min(natural, available)}|${lines * 24f}"
+            }
+            if (methodId == NativeMethod.FIRE_FATAL_EXCEPTION) error("Core fatal: $arg1")
+            return null
+        }
+    }
+
+    private fun withSurface(block: (A2UIPager, A2UISurfaceDSLView, Native) -> Unit) {
+        val id = "embedded-layout-regression"
+        val oldPage = BridgeManager.currentPageId
+        val oldCatch = BridgeManager.catchException
+        val oldFlat = CrossPlatFeature.isIgnoreRenderViewForFlatLayer
+        val oldContext = NativeBridge.isContextThread
+        val native = Native()
+        BridgeManager.init(false)
+        NativeBridge.isContextThread = true
+        CrossPlatFeature.isIgnoreRenderViewForFlatLayer = true
+        BridgeManager.registerNativeBridge(id, NativeBridge().apply { delegate = native })
+        PagerManager.registerPageRouter(id) { A2UIPager() }
+        BridgeManager.currentPageId = id
+        try {
+            PagerManager.createPager(id, id, """{"rootViewWidth":375.0,"rootViewHeight":10000.0,"nativeBuild":2}""")
+            val pager = PagerManager.getPager(id) as A2UIPager
+            val outer = DivView()
+            pager.addChild(outer, { attr { paddingLeft(16f); paddingRight(16f) } })
+            pager.insertDomSubView(outer, 0)
+            val surface = A2UISurfaceDSLView()
+            outer.addChild(surface, {})
+            block(pager, surface, native)
+        } finally {
+            BridgeManager.callKotlinMethod(KotlinMethod.DESTROY_INSTANCE, id)
+            BridgeManager.currentPageId = oldPage
+            BridgeManager.init(oldCatch)
+            CrossPlatFeature.isIgnoreRenderViewForFlatLayer = oldFlat
+            NativeBridge.isContextThread = oldContext
+        }
+    }
+
+    private fun views(surface: A2UISurfaceDSLView): List<com.tencent.kuikly.core.base.DeclarativeBaseView<*, *>> {
+        val result = mutableListOf<com.tencent.kuikly.core.base.DeclarativeBaseView<*, *>>()
+        fun visit(view: com.tencent.kuikly.core.base.DeclarativeBaseView<*, *>) {
+            if (surface.registry.getTag(view) != null) result.add(view)
+            if (view is com.tencent.kuikly.core.base.ViewContainer<*, *>) view.getSubviews().forEach(::visit)
+        }
+        visit(surface)
+        return result
+    }
+
+    private fun load(surface: A2UISurfaceDSLView, components: List<Map<String, Any?>>) {
+        surface.writeStream(A2UIPropertyJson.stringify(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "s", "catalogId" to KUIKLY_BASIC_CATALOG_ID,
+            "components" to components,
+        ))))
+        surface.finishStream()
+        surface.parent!!.insertDomSubView(surface, 0)
+    }
+
+    @Test fun nestedSurfaceUsesContentWidthBeforeAndAfterTheFirstHostFrame() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Card", "child" to "body"),
+            mapOf("id" to "body", "component" to "Column", "children" to listOf("long", "input", "slider", "date")),
+            mapOf("id" to "long", "component" to "Text", "text" to "Long text that needs several lines inside this padded card and must never exceed the right edge."),
+            mapOf("id" to "input", "component" to "TextField", "label" to "Name", "value" to "World"),
+            mapOf("id" to "slider", "component" to "Slider", "label" to "Progress", "min" to 0, "max" to 100, "value" to 45),
+            mapOf("id" to "date", "component" to "DateTimeInput", "label" to "Departure", "value" to "2026-12-24T08:00:00"),
+        ))
+        pager.performLayoutAndReportHeight()
+        assertEquals(343f, surface.flexNode.layoutFrame.width, 0.1f)
+        assertFits(surface)
+        assertTrue(surface.flexNode.styleWidth.isNaN(), "Core-managed surface must not freeze its layout frame into an explicit width")
+        surface.parent!!.attr { paddingLeft(40f); paddingRight(40f) }
+        pager.performLayoutAndReportHeight()
+        assertEquals(295f, surface.flexNode.layoutFrame.width, 0.1f)
+        assertFits(surface)
+        pager.performLayoutAndReportHeight()
+        assertFits(surface)
+    }
+
+    private fun assertFits(surface: A2UISurfaceDSLView) {
+        assertTrue(views(surface).size > 2)
+        for (view in views(surface)) {
+            val tag = surface.registry.getTag(view)
+            if (tag == 0) continue
+            val parent = view.flexNode.parent ?: continue
+            assertTrue(view.flexNode.layoutFrame.x + view.flexNode.layoutFrame.width <= parent.layoutFrame.width + 0.5f,
+                "tag=$tag frame=${view.flexNode.layoutFrame} parent=${parent.layoutFrame}")
+        }
+    }
+
+    private fun assertAssetFits(path: String) = withSurface { pager, surface, _ ->
+        val file = java.io.File("../androidAppForKuiklyPage/src/main/assets/a2ui_components/$path")
+        assertTrue(file.isFile, file.absolutePath)
+        val fixture = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(file.readText()) as Map<*, *>
+        val messages = fixture["messages"] as List<*>
+        messages.forEach { surface.writeStream(A2UIPropertyJson.stringify(it)) }
+        surface.finishStream()
+        surface.parent!!.insertDomSubView(surface, 0)
+        pager.performLayoutAndReportHeight()
+        assertFits(surface)
+    }
+
+    @Test fun longTextAssetFitsOnFirstLayout() = assertAssetFits("text/4_text_body.json")
+    @Test fun basicModalTriggerFitsOnFirstLayout() = assertAssetFits("modal/1_modal_basic.json")
+    @Test fun formModalTriggerFitsOnFirstLayout() = assertAssetFits("modal/2_modal_with_form.json")
+    @Test fun boundTextFieldFitsWithoutUserInput() = assertAssetFits("textfield/5_textfield_value_binding.json")
+    @Test fun boundSliderFitsWithoutUserInput() = assertAssetFits("slider/4_slider_value_binding.json")
+    @Test fun boundDateTimeInputFitsWithoutUserInput() = assertAssetFits("datetimeinput/6_datetimeinput_value_binding.json")
+
+    @Test fun rowKeepsNaturalChineseLabelsAndFinalNativeTextAfterMinimumProbe() = withSurface { pager, surface, native ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Card", "child" to "body"),
+            mapOf("id" to "body", "component" to "Column", "children" to listOf("route", "price")),
+            mapOf("id" to "route", "component" to "Row", "justify" to "spaceBetween", "children" to listOf("from", "arrow", "to")),
+            mapOf("id" to "from", "component" to "Text", "text" to "深圳"),
+            mapOf("id" to "arrow", "component" to "Text", "text" to "→"),
+            mapOf("id" to "to", "component" to "Text", "text" to "北京"),
+            mapOf("id" to "price", "component" to "Row", "children" to listOf("label", "amount")),
+            mapOf("id" to "label", "component" to "Text", "text" to "折后价: ¥"),
+            mapOf("id" to "amount", "component" to "Text", "text" to "139.3"),
+        ))
+        pager.performLayoutAndReportHeight()
+        val labels = views(surface).filterIsInstance<com.tencent.kuikly.core.views.RichTextView>()
+        assertEquals(5, labels.size)
+        for (label in labels) {
+            val text = label.getViewAttr().getProp("text")?.toString().orEmpty()
+            assertEquals(text, native.measuredText[label.nativeRef], "Last native measurement must be the original text, not its min-content probe")
+            assertEquals(24f, label.flexNode.layoutFrame.height, 0.1f, text)
+            assertTrue(label.flexNode.layoutFrame.width >= text.length * 12f - 0.1f, text)
+        }
+    }
+}

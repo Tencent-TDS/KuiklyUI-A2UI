@@ -274,30 +274,23 @@ class A2UISurfaceDSLView
         // our flex node — by then it is safe to add children.
     }
 
-    /**
-     * Called by our enclosing container as part of `insertDomSubView(this, index)`.
-     * At the end of `super.createFlexNode()` the base `ViewContainer` sets its own
-     * private `didCreateFlexNode = true`, meaning it is now safe for us to accept
-     * child insertions via `insertDomSubView`. This is therefore the correct place
-     * to flush any buffered A2UI stream data.
-     */
     override fun createFlexNode() {
         super.createFlexNode()
-        flexNodeReady = true
-
-        // Flush any stream data written before the surface was ready to process it.
-        val bridge = dslBridge
-        if (bridge != null) {
-            pendingStream?.let { buf ->
-                if (buf.isNotEmpty()) bridge.writeStream(buf.toString())
-            }
+        val bridge = dslBridge ?: return
+        getPager().addTaskWhenPagerUpdateLayoutFinish {
+            if (dslBridge !== bridge) return@addTaskWhenPagerUpdateLayoutFinish
+            flexNodeReady = true
+            val buffered = pendingStream?.toString()
+            val finished = pendingFinished
             pendingStream = null
-            if (pendingFinished) {
-                bridge.finishStream()
-                pendingFinished = false
-            }
+            pendingFinished = false
+            if (!buffered.isNullOrEmpty()) bridge.writeStream(buffered)
+            if (finished) bridge.finishStream()
         }
     }
+
+    /** Set by hosts whose frame is owned by an external layout engine, such as Compose. */
+    var externallyManagedLayout: Boolean = false
 
     /**
      * Last width (in dp) pushed down from an external host (e.g. Compose) via
@@ -305,6 +298,7 @@ class A2UISurfaceDSLView
      * flex tree dirty on every no-op frame update.
      */
     private var lastHostWidth: Float = Float.NaN
+    private var widthRefreshScheduled = false
 
     /**
      * When embedded inside Compose (via KNode), the enclosing Compose LayoutNode
@@ -326,9 +320,21 @@ class A2UISurfaceDSLView
     override fun setFrameToRenderView(frame: Frame) {
         super.setFrameToRenderView(frame)
         val w = frame.width
-        val changed = w > 0f && w != lastHostWidth
+        val changed = w.isFinite() && w >= 0f && w != lastHostWidth
+        if (!changed) return
+        lastHostWidth = w
+        if (!externallyManagedLayout) {
+            if (flexNodeReady && !widthRefreshScheduled) {
+                val bridge = dslBridge ?: return
+                widthRefreshScheduled = true
+                getPager().addTaskWhenPagerUpdateLayoutFinish {
+                    widthRefreshScheduled = false
+                    if (dslBridge === bridge) bridge.relayout()
+                }
+            }
+            return
+        }
         if (changed) {
-            lastHostWidth = w
             // Mirror the Compose-assigned width into the flex style so children
             // get a real containing-block width. Keep height NaN so the surface
             // still wraps its content in the vertical axis (Compose already
