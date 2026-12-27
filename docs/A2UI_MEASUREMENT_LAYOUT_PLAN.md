@@ -427,3 +427,14 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 - **相关回归**：两项滚动像素 + 原有八项首帧边界真机专项共 10 项全部通过，退出码 0，日志 `build/layout-my-view-scroll-targeted.log`。此前扩大到 13 项时，另外两项旧 `A2UICustomDSLScrollTest` 在“List 必须真正溢出”前置断言失败，未进入边界手势验证；不将它们记为通过，也没有修改无关 List fixture 或弱化断言。完整日志 `build/layout-my-view-scroll-final.log` 保留。
 
 修复前/后两项复现日志分别为 `build/layout-my-view-scroll-repro.log`、`build/layout-my-view-scroll-fixed.log`；connected XML 位于 `androidAppForKuiklyPage/build/outputs/androidTest-results/connected/`，后续专项会覆盖先前 XML，应同时保留对应日志。本轮关闭该 App 原生组件内滚绘制越界，不宣称其它平台或所有自定义视图自动获得裁剪语义。
+
+### 14.9 NativePage 自定义组件独立裁剪修复（2026-12-27）
+
+修复提交 `a4ec9f5`。`androidAppForNativePage` 有独立的 `CustomComponentDemoActivity.kt` / `MyA2UIView` 实现，第 14.8 节的 KuiklyPage 修改不会自动覆盖它；本轮仅补齐该 App 的原生组件局部绘制裁剪和设备测试。
+
+- **独立复现**：通过正式 `a2ui_custom_components/02_my_view` 入口加载 typed-binding 编辑组件。该页面外层是 Android 原生 ScrollView，而不是 KuiklyPage 的 KRRecyclerView。修复前两项像素测试中，外层滚动固定标题区保护通过，内滚测试失败：组件上方 `Rect(48, 457 - 1032, 480)` 检测到 5656 个差异像素。组件缺少独立绘制裁剪，使内部滚动文字能够越过自身边界；不能以另一 App 的验证替代这里的复现。
+- **局部修复**：在 NativePage 自己的 `MyA2UIView.dispatchDraw` 中增加 Canvas save → 组件本地 scrollX/scrollY + width/height 的 clipRect → super → finally restore。保持原生编辑控件、绑定 token、模型更新、触摸拦截及组件尺寸不变；不更改 Core、全局 Surface 裁剪、父滚动容器或前轮布局宽度策略。
+- **像素回归**：新增 `MyA2UIViewScrollClippingTest` 两项，验证内部滚动不覆盖上方组件、外层页面滚动不覆盖固定标题。内滚覆盖 60/120/180/60/0 多位置和反向回顶，比较正常绘制与临时隐藏目标组件后的上方区域像素，断言越界差异为 0，并确认真实 scrollY、组件宽度不变和原生编辑标题仍存在。比较区域必须非空且在 root 内，隐藏后的 visibility 会恢复，不用几何边界代替实际绘制验收。
+- **真机结果**：22061218C / Android 14 上，两项新增像素测试和既有 `MyA2UIViewBindingTest.nativeInputsWriteFiveTypesAndMirrorModelChanges` 共 3 项全部通过。绑定回归覆盖 String、Number、Boolean、StringList、JSON 双向输入与模型镜像、无效 JSON 和 null 清除。connected XML 明确记录 `tests=3, failures=0, errors=0, skipped=0`，不将专项结果扩大为全平台或全量测试通过。
+
+修复前/后日志分别为 `build/layout-native-my-view-repro.log`、`build/layout-native-my-view-fixed.log`；设备 XML 位于 `androidAppForNativePage/build/outputs/androidTest-results/connected/`。代码与测试、验证文档分别提交，不推送。
