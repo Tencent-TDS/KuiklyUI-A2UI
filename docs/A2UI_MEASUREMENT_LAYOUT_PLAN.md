@@ -370,3 +370,30 @@ DSL 当前“自动高度按列表宽度封顶”、Compose 当前“有界即 L
 - **实际真机验证**：22061218C / Android 14，在 `androidAppForKuiklyPage:connectedDebugAndroidTest` 精确运行 `A2UIEmbeddedClippingTest`，8 项全部通过、退出码 0：卡片深圳/北京横排、Text、Modal、TextField、Slider、DateTimeInput、自定义折后价、自定义 MyA2UIView。检查真实原生子视图的左右边界，不以 DOM/编译代替几何；首次矩阵 7 通过/1 失败暴露多行输入框问题，修复后完整重跑 8/8。
 - 最新全量 DSL 652 项，650 通过，仍仅主题对比度与 247 条 Golden 漂移两项既有失败；Compose 201 项全部通过。日志 `build/layout-embedded-full.log`；Web 共享/renderer JS 编译与 iOS simulator 源码编译通过。IDE Android test 依赖索引有未解析提示，但实际 Android test 编译和真机运行通过，不据此改动测试依赖。
 - 真机 XML 位于 `androidAppForKuiklyPage/build/outputs/androidTest-results/connected/`，9 项单测与跨端构建日志为 `build/layout-embedded-regression.log`、`build/layout-embedded-web.log`、`build/layout-embedded-ios.log`。本次成功是 Kuikly Page 嵌入路径，不将其记成此前独立 `androidAppForTest` Surface、Compose Owner 或全平台矩阵已通过。第 14.4 节其它缺口继续保留。
+
+### 14.6 Compose Page 空白回归修复（2026-12-27）
+
+代码提交 `63e7906`。`androidAppForComposePage` 的九个示例和六个复刻页面是宿主 Composition 内的纯 `A2UIComposeSurface`，没有使用 `A2UISurfaceDSLView`；因此本次不撤回第 14.5 节嵌入修复，也不改路由或改回 DSL。
+
+实际设备复现发现两个叠加问题：
+
+1. `A2UIComposeSurface` 外层 Box 默认不传递宿主 min constraints，`fillMaxWidth` 已分配的确定宽度被根组件看到为仅有限 max。无界高度下，线性 policy 优先尝试 intrinsic；Lazy/BoxWithConstraints 等无 intrinsic 能力的实际组件因“交叉轴非 min=max”检查报 `A2UI Compose cannot determine natural content height; provide explicit dimensions or a bounded viewport`，中断整页布局。
+2. policy 没有直接实现四种 intrinsic，Compose 默认 intrinsic 会以模拟 Measurable 再执行完整 policy；多层 Column/Card/Text 反复触发 basis/auto-min/cross 的 native intrinsic。仅放宽有限交叉轴检查不足以修好空白；设备 Context 线程栈显示仍在 `TextStringRichNode.minIntrinsicHeight/maxIntrinsicWidth` 与 policy 嵌套求值中，10 秒仍没有产生“单步”按钮。不得把纯协议成功或控制栏存在当内容正常。
+
+修复合同：
+
+- Surface Box 显式 `propagateMinConstraints=true`，仅传播宿主真实分配，不将所有有限 max 伪装为确定尺寸。
+- 无界主轴、明确交叉轴的非绝对普通流直接执行一次最终 measure，复用 Placeable 尺寸，不重复 auto-min 探针；没有 intrinsic 但有实际有限 viewport 的合法分支可回退到同一单次测量。仍需主轴重分配/绝对定位或双轴不确定的节点保留能力检查，不返回假零、不吞异常。
+- Row/Column policy 显式实现四种 intrinsic，直接处理 gap/margin/min/max/权重与 absolute 排除；无界交叉 intrinsic 直接求子尺寸最大值，不调用完整 measure policy。24 层 Column 的四种查询总共只询问叶子 4 次，避免递归完整求解增长。
+
+实际验证：
+
+| 验证 | 本轮结果 |
+| --- | --- |
+| Compose 全量单元回归 | 207 项，0 失败；新增有限宽无界高、明确宽度零 intrinsic/单次 measure、自然宽不强填及 24 层 intrinsic 测试 |
+| 实际九个示例业务内容 | 22061218C / Android 14，精确运行业务内容/重建、八页触摸更新/重建、天气页三个 instrumentation 用例，3/3 通过。八页逐个验证真实业务节点非零宽高并重建后仍可见；天气页验证 15° 与数据更新，不是仅判定控制栏 |
+| Compose App 全部设备矩阵 | 18 项，16 通过、2 失败，日志 `build/layout-compose-final-device.log`。六个复刻页面包括 Table/Chart 已通过；残留为 accessibility `ACTION_CLICK` 激活“单步”失败、外部音频播放等待 Pause 失败，均不是页面内容空白证据，未降低断言或修改音频策略使矩阵全绿 |
+| Kuikly Page 回归 | 本轮重跑 8 项首帧截断真机矩阵全部通过，日志 `build/layout-compose-kuikly-regression.log` |
+| 跨平台源码 | Compose iOS Simulator Arm64 源码编译通过，未替代 iOS 真机几何验收 |
+
+本轮最终单测日志 `build/layout-compose-final-unit.log`、业务内容设备日志 `build/layout-compose-business-device.log`；全量设备与专项运行会覆盖同目录 connected XML，分别以对应日志记录追溯。第 14.4 节的媒体/Lazy/全 CSS 能力缺口仍保留；本轮仅关闭纯 Compose 页面测量空白与实际路由可见性回归。
