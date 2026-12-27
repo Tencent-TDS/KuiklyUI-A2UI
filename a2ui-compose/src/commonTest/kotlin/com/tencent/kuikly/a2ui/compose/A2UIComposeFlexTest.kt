@@ -215,10 +215,11 @@ class A2UIComposeFlexTest {
         val minimumWidth: Int = naturalWidth, val intrinsic: Boolean = true, val wraps: Boolean = false) : Measurable {
         override val parentData: Any? = null
         var measures = 0
+        var intrinsicQueries = 0
         var finalConstraints: Constraints? = null
         var placed: IntOffset? = null
         var size: IntSize? = null
-        private fun supported(value: Int): Int { check(intrinsic) { "No intrinsic support" }; return value }
+        private fun supported(value: Int): Int { intrinsicQueries++; check(intrinsic) { "No intrinsic support" }; return value }
         private fun height(width: Int): Int = if (wraps) ceil(naturalWidth.toDouble() / width.coerceAtLeast(1)).toInt() * naturalHeight else naturalHeight
         override fun minIntrinsicWidth(height: Int): Int = supported(minimumWidth)
         override fun maxIntrinsicWidth(height: Int): Int = supported(naturalWidth)
@@ -482,6 +483,33 @@ class A2UIComposeFlexTest {
     @Test fun actualPolicyNonIntrinsicVerticalFallbackKeepsWidthAndHeightOnTheirAxes() {
         val child = Child(30, 12, intrinsic = false)
         val result = measure(listOf(child), listOf(props(null, "width" to 30)), Constraints(maxWidth = 80), horizontal = false)
+        assertEquals(30, result.width)
+        assertEquals(12, result.height)
+        assertEquals(IntSize(30, 12), child.size)
+    }
+
+    @Test fun actualPolicyUnboundedColumnMeasuresNonIntrinsicContentWithFiniteStretchWidthOnce() {
+        val child = Child(240, 12, intrinsic = false, wraps = true)
+        val result = measure(listOf(child), listOf(props()), Constraints(maxWidth = 80), horizontal = false)
+        assertEquals(80, result.width)
+        assertEquals(36, result.height)
+        assertEquals(IntSize(80, 36), child.size)
+        assertEquals(1, child.measures)
+    }
+
+    @Test fun actualPolicyHostAssignedWidthMeasuresUnboundedContentWithoutAnyIntrinsicQuery() {
+        val child = Child(240, 12, intrinsic = false, wraps = true)
+        val result = measure(listOf(child), listOf(props()), Constraints(minWidth = 80, maxWidth = 80), horizontal = false)
+        assertEquals(80, result.width)
+        assertEquals(36, result.height)
+        assertEquals(IntSize(80, 36), child.size)
+        assertEquals(0, child.intrinsicQueries)
+        assertEquals(1, child.measures)
+    }
+
+    @Test fun actualPolicyUnboundedColumnRetainsIntrinsicNaturalWidthWithoutFallback() {
+        val child = Child(30, 12)
+        val result = measure(listOf(child), listOf(props()), Constraints(maxWidth = 80), horizontal = false)
         assertEquals(30, result.width)
         assertEquals(12, result.height)
         assertEquals(IntSize(30, 12), child.size)

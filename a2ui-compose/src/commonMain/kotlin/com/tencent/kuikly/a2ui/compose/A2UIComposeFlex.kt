@@ -9,6 +9,10 @@ import com.tencent.kuikly.compose.ui.layout.FirstBaseline
 import com.tencent.kuikly.compose.ui.layout.AlignmentLine
 import com.tencent.kuikly.compose.ui.layout.Layout
 import com.tencent.kuikly.compose.ui.layout.Measurable
+import com.tencent.kuikly.compose.ui.layout.IntrinsicMeasurable
+import com.tencent.kuikly.compose.ui.layout.IntrinsicMeasureScope
+import com.tencent.kuikly.compose.ui.layout.MeasureScope
+import com.tencent.kuikly.compose.ui.layout.MeasureResult
 import com.tencent.kuikly.compose.ui.layout.MeasurePolicy
 import com.tencent.kuikly.compose.ui.layout.layout
 import com.tencent.kuikly.compose.ui.unit.Constraints
@@ -176,7 +180,8 @@ internal fun ComposeFlex(
 }
 
 internal fun linearMeasurePolicy(properties: Map<String, Any?>, childProperties: List<Map<String, Any?>>,
-    horizontal: Boolean, gapValue: Float = 0f, applyWeight: Boolean = true): MeasurePolicy = MeasurePolicy { measurables, constraints ->
+    horizontal: Boolean, gapValue: Float = 0f, applyWeight: Boolean = true): MeasurePolicy {
+    val measurePolicy = MeasurePolicy { measurables, constraints ->
         require(measurables.size == childProperties.size)
         val mainBound = if (horizontal) constraints.maxWidth else constraints.maxHeight
         val crossBound = if (horizontal) constraints.maxHeight else constraints.maxWidth
@@ -203,28 +208,36 @@ internal fun linearMeasurePolicy(properties: Map<String, Any?>, childProperties:
                 styles["positionType"] == "absolute")
         }
         val placeables = arrayOfNulls<com.tencent.kuikly.compose.ui.layout.Placeable>(children.size)
-        fun naturalSize(index: Int, onMain: Boolean, cross: Int, resolvedMain: Int? = null): Int {
-            placeables[index]?.let { return if (onMain) it.width else it.height }
-            return try { measurables[index].natural(onMain, cross) } catch (error: IllegalStateException) {
-                val child = children[index]
-                val stretch = child.align == "stretch" && child.cross.fixed == null
-                val knownCross = child.cross.fixed != null || (boundedCross && crossMin == crossBound)
-                if (!naturalMeasureAllowed(child.absolute, child.grow, if (boundedMain) 1f else 0f, stretch, knownCross,
-                        resolvedMain = resolvedMain != null)) throw error
-                val fixedMain = resolvedMain ?: child.main.fixed?.let { (px(it) + child.mainMargin).roundToInt() }
-                val fixedCross = child.cross.fixed?.let { (px(it) + child.crossMargin).roundToInt() }
-                    ?: if (stretch && knownCross) crossBound else null
-                fun lower(value: Float, margin: Int) = (px(value).roundToInt() + margin).coerceAtLeast(0)
-                fun upper(value: Float, margin: Int, bound: Int) = if (value.isFinite())
-                    (px(value).roundToInt() + margin).coerceIn(0, bound) else bound
-                val maxMain = fixedMain ?: upper(child.main.max, child.mainMargin, mainBound)
-                val maxCross = (fixedCross ?: crossBound).coerceIn(0, upper(child.cross.max, child.crossMargin, crossBound))
-                val measured = measurables[index].measure(axisConstraints(horizontal,
-                    fixedMain ?: lower(child.main.min, child.mainMargin).coerceAtMost(maxMain), maxMain,
-                    fixedCross?.coerceAtMost(maxCross) ?: lower(child.cross.min, child.crossMargin).coerceAtMost(maxCross), maxCross))
-                placeables[index] = measured
-                if (onMain) measured.width else measured.height
+        fun measureNatural(index: Int, resolvedMain: Int?) {
+            val child = children[index]
+            val stretch = child.align == "stretch" && child.cross.fixed == null
+            val fixedMain = resolvedMain ?: child.main.fixed?.let { (px(it) + child.mainMargin).roundToInt() }
+            val fixedCross = child.cross.fixed?.let { (px(it) + child.crossMargin).roundToInt() }
+                ?: if (stretch && boundedCross) crossBound else null
+            fun lower(value: Float, margin: Int) = (px(value).roundToInt() + margin).coerceAtLeast(0)
+            fun upper(value: Float, margin: Int, bound: Int) = if (value.isFinite())
+                (px(value).roundToInt() + margin).coerceIn(0, bound) else bound
+            val maxMain = fixedMain ?: upper(child.main.max, child.mainMargin, mainBound)
+            val maxCross = (fixedCross ?: crossBound).coerceIn(0, upper(child.cross.max, child.crossMargin, crossBound))
+            placeables[index] = measurables[index].measure(axisConstraints(horizontal,
+                fixedMain ?: lower(child.main.min, child.mainMargin).coerceAtMost(maxMain), maxMain,
+                fixedCross?.coerceAtMost(maxCross) ?: lower(child.cross.min, child.crossMargin).coerceAtMost(maxCross), maxCross))
+        }
+        fun naturalSize(index: Int, widthAxis: Boolean, cross: Int, resolvedMain: Int? = null): Int {
+            placeables[index]?.let { return if (widthAxis) it.width else it.height }
+            val child = children[index]
+            val stretch = child.align == "stretch" && child.cross.fixed == null
+            val definiteCross = child.cross.fixed != null || boundedCross && crossMin == crossBound
+            if (!boundedMain && naturalMeasureAllowed(child.absolute, child.grow, 0f, stretch, definiteCross)) {
+                measureNatural(index, resolvedMain)
+            } else {
+                try { return measurables[index].natural(widthAxis, cross) } catch (error: IllegalStateException) {
+                    if (!naturalMeasureAllowed(child.absolute, child.grow, if (boundedMain) 1f else 0f, stretch,
+                            child.cross.fixed != null || boundedCross, resolvedMain != null)) throw error
+                    measureNatural(index, resolvedMain)
+                }
             }
+            return placeables[index]!!.let { if (widthAxis) it.width else it.height }
         }
         val definiteMain = boundedMain && mainMin == mainBound
         val items = children.mapIndexed { index, child ->
@@ -240,7 +253,8 @@ internal fun linearMeasurePolicy(properties: Map<String, Any?>, childProperties:
             val minimum = if (explicitMin || child.absolute || child.styles["overflow"] == "hidden") {
                 (px(child.main.min) + child.mainMargin).coerceAtLeast(0f)
             } else {
-                val intrinsic = try {
+                val cached = placeables[index]?.takeIf { !boundedMain }?.let { if (horizontal) it.width else it.height }
+                val intrinsic = cached ?: try {
                     if (horizontal) measurables[index].minIntrinsicWidth(intrinsicCross) else measurables[index].minIntrinsicHeight(intrinsicCross)
                 } catch (_: IllegalStateException) { null }
                 val content = intrinsic?.takeIf { it >= 0 && it != Constraints.Infinity }?.toFloat()
@@ -360,6 +374,69 @@ internal fun linearMeasurePolicy(properties: Map<String, Any?>, childProperties:
                 placeable.place(x.roundToInt(), y.roundToInt())
             }
         }
+    }
+    return object : MeasurePolicy {
+        override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult =
+            with(measurePolicy) { measure(measurables, constraints) }
+        override fun IntrinsicMeasureScope.minIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+            linearIntrinsicSize(measurables, childProperties, horizontal, true, height, true, gapValue, applyWeight)
+        override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<IntrinsicMeasurable>, height: Int): Int =
+            linearIntrinsicSize(measurables, childProperties, horizontal, true, height, false, gapValue, applyWeight)
+        override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+            linearIntrinsicSize(measurables, childProperties, horizontal, false, width, true, gapValue, applyWeight)
+        override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
+            linearIntrinsicSize(measurables, childProperties, horizontal, false, width, false, gapValue, applyWeight)
+    }
+}
+
+private fun IntrinsicMeasureScope.linearIntrinsicSize(measurables: List<IntrinsicMeasurable>,
+    childProperties: List<Map<String, Any?>>, horizontal: Boolean, width: Boolean, available: Int,
+    minimum: Boolean, gapValue: Float, applyWeight: Boolean): Int {
+    require(measurables.size == childProperties.size)
+    val flow = measurables.indices.filter { !absoluteChild(childProperties[it]) }
+    val gap = gapValue.coerceAtLeast(0f).dp.roundToPx()
+    val styles = childProperties.map { A2UIComponentSpecs.styles("Column", it) }
+    fun margin(index: Int, widthAxis: Boolean): Int {
+        val all = number(styles[index]["margin"]) ?: 0f
+        val first = if (widthAxis) "marginLeft" else "marginTop"
+        val second = if (widthAxis) "marginRight" else "marginBottom"
+        return (number(styles[index][first]) ?: all).dp.roundToPx() + (number(styles[index][second]) ?: all).dp.roundToPx()
+    }
+    fun query(index: Int, widthAxis: Boolean, cross: Int, min: Boolean): Int {
+        val axis = axisSize(styles[index], if (widthAxis) "Width" else "Height")
+        val value = axis.fixed?.dp?.roundToPx() ?: if (widthAxis) {
+            if (min) measurables[index].minIntrinsicWidth(cross) else measurables[index].maxIntrinsicWidth(cross)
+        } else {
+            if (min) measurables[index].minIntrinsicHeight(cross) else measurables[index].maxIntrinsicHeight(cross)
+        }
+        val limit = if (axis.max.isFinite()) axis.max.dp.roundToPx() else Constraints.Infinity
+        return requireNaturalSize(value, widthAxis).coerceIn(axis.min.dp.roundToPx().coerceAtLeast(0), limit)
+    }
+    if (width == horizontal) {
+        val total = flow.sumOf { index -> query(index, width, available, minimum).toLong() + margin(index, width) } +
+            gap.toLong() * (flow.size - 1).coerceAtLeast(0)
+        return total.coerceIn(0L, (Constraints.Infinity - 1).toLong()).toInt()
+    }
+    if (available == Constraints.Infinity) {
+        return flow.maxOfOrNull { index -> query(index, width, available, minimum) + margin(index, width) }?.coerceAtLeast(0) ?: 0
+    }
+    val items = flow.map { index ->
+        val axis = axisSize(styles[index], if (horizontal) "Width" else "Height")
+        val outerMargin = margin(index, horizontal)
+        val weighted = applyWeight && composeWeight(childProperties[index]) is A2UIComposeWeight.Present && available != Constraints.Infinity
+        val basis = if (weighted) outerMargin.toFloat() else query(index, horizontal, Constraints.Infinity, false) + outerMargin.toFloat()
+        val min = if ("min${if (horizontal) "Width" else "Height"}" in styles[index] || styles[index]["overflow"] == "hidden")
+            axis.min.dp.toPx() + outerMargin else query(index, horizontal, Constraints.Infinity, true) + outerMargin.toFloat()
+        val max = if (axis.max.isFinite()) axis.max.dp.toPx() + outerMargin else Float.POSITIVE_INFINITY
+        A2UIFlexItem(basis, min.coerceAtMost(max).coerceAtLeast(0f), max,
+            if (applyWeight) layoutWeight(childProperties[index], available != Constraints.Infinity) else 0f,
+            if (available != Constraints.Infinity) 1f else 0f, (basis - outerMargin).coerceAtLeast(0f))
+    }
+    val sizes = solveFlex(items, available.toFloat().takeIf { available != Constraints.Infinity }, gap.toFloat())
+    return flow.mapIndexed { slot, index ->
+        val main = (sizes[slot].roundToInt() - margin(index, horizontal)).coerceAtLeast(0)
+        query(index, width, main, minimum) + margin(index, width)
+    }.maxOrNull()?.coerceAtLeast(0) ?: 0
 }
 
 internal fun relativeChildModifier(properties: Map<String, Any?>, @Suppress("UNUSED_PARAMETER") horizontal: Boolean): Modifier {
