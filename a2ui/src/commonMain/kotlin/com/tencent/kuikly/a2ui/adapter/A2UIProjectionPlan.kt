@@ -141,10 +141,11 @@ internal fun A2UIComponentProjection.commitProperties(plan: A2UIProjectionPlan):
     choicePickerResolvedSelections.putAll(plan.choiceSelections)
     val previouslyBoundTags = plan.customBindings.keys.filterTo(mutableSetOf()) { customBindings.tokens(it).isNotEmpty() }
     plan.customBindings.forEach { (tag, registration) -> customBindings.replace(tag, registration.instanceId, registration.specs) }
-    val tag = plan.customBindings.keys.singleOrNull() ?: return plan.props
+    val props = plan.props + (com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.FULL_SNAPSHOT to true)
+    val tag = plan.customBindings.keys.singleOrNull() ?: return props
     val tokens = customBindings.tokens(tag)
-    return if (tokens.isEmpty() && tag !in previouslyBoundTags) plan.props
-        else plan.props + mapOf("__a2uiBindingTokens" to tokens)
+    return if (tokens.isEmpty() && tag !in previouslyBoundTags) props
+        else props + mapOf("__a2uiBindingTokens" to tokens)
 }
 
 internal fun A2UIComponentProjection.planDefinition(id: String, definition: Map<String, Any?>) {
@@ -183,6 +184,7 @@ internal class A2UIMaterializationState {
 
     fun contains(tag: Int): Boolean = parents.containsKey(tag)
     fun parentOf(tag: Int): Int? = parents[tag]
+    fun propertiesOf(tag: Int): Map<String, Any?> = rendered[tag]?.props.orEmpty()
     fun snapshot(): List<A2UIMessage> = rendered.values.toList()
     fun reset() { parents.clear(); rendered.clear() }
     fun checkpoint(): () -> Unit {
@@ -198,7 +200,7 @@ internal class A2UIMaterializationState {
                     rendered[message.tag] = message
                 }
                 A2UIMessageType.UPDATE_COMPONENT -> rendered[message.tag]?.let { previous ->
-                    rendered[message.tag] = previous.copy(props = previous.props.orEmpty() + message.props.orEmpty())
+                    rendered[message.tag] = previous.copy(props = com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.merge(previous.props.orEmpty(), message.props.orEmpty()))
                 }
                 A2UIMessageType.REMOVE_COMPONENT -> {
                     val removed = mutableSetOf(message.tag)
@@ -398,14 +400,22 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
 
 internal fun A2UIComponentProjection.commitBatch(batch: A2UIProjectionBatch): List<A2UIMessage> {
     val renewedTokens = releaseDetachedInstances(batch.messages)
+    val patch = com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch
     val messages = batch.messages.map { message ->
-        if (message.type == A2UIMessageType.CREATE_COMPONENT || message.type == A2UIMessageType.UPDATE_COMPONENT) {
-            val props = message.props.orEmpty() + mapOf("__theme" to theme, "__themeRevision" to theme.revision)
+        val prepared = if (message.type == A2UIMessageType.CREATE_COMPONENT || message.type == A2UIMessageType.UPDATE_COMPONENT) {
+            val themed = message.props.orEmpty() + mapOf("__theme" to theme, "__themeRevision" to theme.revision)
             val tokens = renewedTokens[message.tag]
-            message.copy(props = if (tokens == null) props else props + mapOf("__a2uiBindingTokens" to tokens))
+            val props = if (tokens == null) themed else themed + mapOf("__a2uiBindingTokens" to tokens)
+            val previous = materialization.propertiesOf(message.tag)
+            message.copy(props = when {
+                message.type == A2UIMessageType.CREATE_COMPONENT -> patch.values(props)
+                props[patch.FULL_SNAPSHOT] == true -> patch.fromSnapshot(previous, props)
+                else -> props
+            })
         } else message
+        materialization.commit(A2UIProjectionBatch(listOf(prepared)))
+        prepared
     }
-    materialization.commit(A2UIProjectionBatch(messages))
     val ids = idToTag.filterValues { materialization.contains(it) }
     val rendered = materialization.snapshot().associateBy { it.tag }
     for ((id, tag) in ids) {

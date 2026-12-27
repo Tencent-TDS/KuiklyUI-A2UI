@@ -17,6 +17,7 @@ package com.tencent.kuikly.a2ui.views
 
 import com.tencent.kuikly.core.layout.FlexDirection
 import com.tencent.kuikly.core.layout.FlexLayout
+import com.tencent.kuikly.core.layout.StyleSpace
 import com.tencent.kuikly.core.layout.undefined
 import com.tencent.kuikly.core.pager.IPagerLayoutEventObserver
 import com.tencent.kuikly.core.views.ScrollerAttr
@@ -46,8 +47,21 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
     override fun viewName(): String =
         if (getPager().pageData.isAndroid) "A2UIListScrollView" else super.viewName()
 
-    private var didInitContentViewConstraint = false
+    private var contentDirection: FlexDirection? = null
+    private var measuredContent: Any? = null
+    private var automaticHeight: Float? = null
+    private var allocatedViewportHeight: Float? = null
+    private var viewportProps: Map<String, Any?>? = null
     private var requestedScrollEnabled: Boolean? = null
+
+    internal fun setAllocatedViewportHeight(height: Float?) {
+        allocatedViewportHeight = height?.takeIf { it.isFinite() && it >= 0f }
+        if (allocatedViewportHeight != null) automaticHeight = null
+    }
+
+    internal fun updateViewportConstraints(props: Map<String, Any?>) {
+        viewportProps = props.toMap()
+    }
 
     internal fun setRequestedScrollEnabled(enable: Boolean) {
         requestedScrollEnabled = enable
@@ -127,74 +141,74 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
     private fun isHorizontal(view: ScrollerView<*, *>): Boolean =
         view.flexNode.flexDirection == FlexDirection.ROW || view.flexNode.flexDirection == FlexDirection.ROW_REVERSE
 
-    /**
-     * Remove contentView's cross-axis absolute-position pin exactly once.
-     * initScrollerContentComponentIfNeed() sets:
-     *   - Horizontal: absolutePosition(top=0, left=0, bottom=0) → bottom pins height to parent
-     *   - Vertical:   absolutePosition(top=0, left=0, right=0)  → right pins width to parent
-     * Since ScrollerView has no intrinsic size in content-driven layouts, this causes
-     * contentView's cross-axis to collapse to 0. By removing the cross-axis pin,
-     * contentView's cross-axis dimension is determined by its children.
-     */
     private fun ensureContentViewConstraintInited() {
-        if (didInitContentViewConstraint) return
         val cv = contentView ?: return
-        didInitContentViewConstraint = true
-
-        val isHorizontal = flexNode.flexDirection == FlexDirection.ROW
-                || flexNode.flexDirection == FlexDirection.ROW_REVERSE
-        if (isHorizontal) {
-            cv.flexNode.setStylePosition(FlexLayout.PositionType.POSITION_BOTTOM, Float.undefined)
-        } else {
-            cv.flexNode.setStylePosition(FlexLayout.PositionType.POSITION_RIGHT, Float.undefined)
-        }
+        val direction = flexNode.flexDirection
+        if (contentDirection == direction && measuredContent === cv) return
+        contentDirection = direction
+        measuredContent = cv
+        cv.flexNode.setStylePosition(FlexLayout.PositionType.POSITION_BOTTOM, Float.undefined)
+        cv.flexNode.setStylePosition(FlexLayout.PositionType.POSITION_RIGHT, Float.undefined)
+        cv.flexNode.styleWidth = Float.undefined
+        cv.flexNode.styleHeight = Float.undefined
+        cv.flexNode.flexDirection = direction
     }
 
-    /**
-     * After contentView layout completes, set ScrollerView's cross-axis dimension
-     * to match contentView's actual size. This makes the ScrollerView participate
-     * correctly in the parent's layout calculation.
-     *
-     * For horizontal scroll (flexDirection=ROW):
-     *   - Cross axis = height → set ScrollerView.styleHeight = contentView.layoutHeight
-     *   - Main axis = width → left unconstrained (contentView grows freely)
-     *
-     * For vertical scroll (flexDirection=COLUMN):
-     *   - Cross axis = width → contentView width is content-driven; we backfill
-     *     contentView's styleWidth to match ScrollerView.layoutFrame.width so that
-     *     align=center/end work against the full List width.
-     *   - Main axis = height → set ScrollerView.styleHeight = contentView.layoutHeight
-     *     (capped at 2 * listWidth to keep it a reasonable viewport size)
-     */
     private fun backfillCrossAxisSize() {
         val cv = contentView ?: return
-        val contentFrame = cv.flexNode.layoutFrame
-        val contentHeight = contentFrame.height
-        if (contentHeight <= 0f) return
-
-        val isHorizontal = flexNode.flexDirection == FlexDirection.ROW
-                || flexNode.flexDirection == FlexDirection.ROW_REVERSE
-
-        var targetHeight = contentHeight
-
-        if (!isHorizontal) {
-            val listWidth = flexNode.layoutFrame.width
-            if (listWidth > 0f) {
-                val maxHeight = listWidth * 1.0f
-                if (targetHeight > maxHeight) {
-                    targetHeight = maxHeight
-                }
-                // Backfill contentView.styleWidth so alignment computes against the full List width.
-                if (cv.flexNode.styleWidth != listWidth) {
-                    cv.flexNode.styleWidth = listWidth
-                }
-            }
+        val horizontal = isHorizontal(this)
+        val width = flexNode.layoutFrame.width
+        if (!horizontal && width.isFinite() && width >= 0f) {
+            val innerWidth = (width - padding(StyleSpace.Type.LEFT, StyleSpace.Type.RIGHT)).coerceAtLeast(0f)
+            if (cv.flexNode.styleWidth != innerWidth) cv.flexNode.styleWidth = innerWidth
         }
+        val contentHeight = cv.flexNode.layoutFrame.height
+        if (!contentHeight.isFinite() || contentHeight < 0f) return
+        val props = viewportProps
+        val explicitKeys = props?.get("__explicitStyleKeys") as? Set<*>
+        val explicitHeight = if (props != null) (explicitKeys?.contains("height") ?: true) && props["height"] != null
+            else flexNode.styleHeight.isFinite() && flexNode.styleHeight != automaticHeight
+        if (explicitHeight || allocatedViewportHeight != null) {
+            automaticHeight = null
+            return
+        }
+        val parentBudget = parentViewportHeight()
+        val allocated = (props?.get("flex") as? Number)?.toFloat()?.let { it.isFinite() && it > 0f } == true &&
+            flexNode.parent?.flexDirection in setOf(FlexDirection.COLUMN, FlexDirection.COLUMN_REVERSE) && parentBudget != null
+        if (allocated) {
+            if (automaticHeight != null && flexNode.styleHeight == automaticHeight) flexNode.styleHeight = Float.undefined
+            automaticHeight = null
+            return
+        }
+        val naturalHeight = contentHeight + padding(StyleSpace.Type.TOP, StyleSpace.Type.BOTTOM)
+        val lower = flexNode.styleMinHeight.takeIf { it.isFinite() && it >= 0f } ?: 0f
+        val upper = flexNode.styleMaxHeight.takeIf { it.isFinite() && it >= 0f } ?: Float.POSITIVE_INFINITY
+        val targetHeight = maxOf(lower, minOf(naturalHeight, upper, parentBudget ?: Float.POSITIVE_INFINITY))
+        if (flexNode.styleHeight != targetHeight) flexNode.styleHeight = targetHeight
+        automaticHeight = targetHeight
+    }
 
-        if (flexNode.styleHeight != targetHeight) {
-            flexNode.styleHeight = targetHeight
+    private fun parentViewportHeight(): Float? {
+        var node = flexNode.parent ?: return null
+        var inset = finiteSpace(flexNode.getMargin(StyleSpace.Type.TOP)) + finiteSpace(flexNode.getMargin(StyleSpace.Type.BOTTOM))
+        while (true) {
+            inset += finiteSpace(node.getPadding(StyleSpace.Type.TOP)) + finiteSpace(node.getPadding(StyleSpace.Type.BOTTOM)) +
+                finiteSpace(node.getStyleBorderWithFallback(StyleSpace.Type.TOP, StyleSpace.Type.ALL)) +
+                finiteSpace(node.getStyleBorderWithFallback(StyleSpace.Type.BOTTOM, StyleSpace.Type.ALL))
+            val height = node.styleHeight.takeIf { it.isFinite() && it >= 0f }
+                ?: node.styleMaxHeight.takeIf { it.isFinite() && it >= 0f }
+            if (height != null) return (height - inset).coerceAtLeast(0f)
+            inset += finiteSpace(node.getMargin(StyleSpace.Type.TOP)) + finiteSpace(node.getMargin(StyleSpace.Type.BOTTOM))
+            node = node.parent ?: return null
         }
     }
+
+    private fun padding(first: StyleSpace.Type, second: StyleSpace.Type): Float =
+        finiteSpace(flexNode.getPadding(first)) + finiteSpace(flexNode.getPadding(second)) +
+            finiteSpace(flexNode.getStyleBorderWithFallback(first, StyleSpace.Type.ALL)) +
+            finiteSpace(flexNode.getStyleBorderWithFallback(second, StyleSpace.Type.ALL))
+
+    private fun finiteSpace(value: Float): Float = value.takeIf { it.isFinite() } ?: 0f
 
     // Note: no override of addChild any more. Constraint init and backfill are both
     // done inside onPagerCalculateLayoutFinish, so we don't care about the ordering

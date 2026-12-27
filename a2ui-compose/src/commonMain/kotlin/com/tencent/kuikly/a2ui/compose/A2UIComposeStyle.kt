@@ -1,5 +1,6 @@
 package com.tencent.kuikly.a2ui.compose
 
+import com.tencent.kuikly.a2ui.components.A2UIBorderStyles
 import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.runtime.A2UISemanticNode
 import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
@@ -7,10 +8,15 @@ import com.tencent.kuikly.compose.foundation.background
 import com.tencent.kuikly.compose.foundation.border
 import com.tencent.kuikly.compose.foundation.layout.fillMaxHeight
 import com.tencent.kuikly.compose.foundation.layout.fillMaxWidth
-import com.tencent.kuikly.compose.foundation.layout.height
-import com.tencent.kuikly.compose.foundation.layout.padding
+import com.tencent.kuikly.compose.foundation.layout.absolutePadding
 import com.tencent.kuikly.compose.foundation.layout.sizeIn
-import com.tencent.kuikly.compose.foundation.layout.width
+import com.tencent.kuikly.compose.ui.layout.LayoutModifier
+import com.tencent.kuikly.compose.ui.layout.IntrinsicMeasurable
+import com.tencent.kuikly.compose.ui.layout.IntrinsicMeasureScope
+import com.tencent.kuikly.compose.ui.layout.Measurable
+import com.tencent.kuikly.compose.ui.layout.MeasureScope
+import com.tencent.kuikly.compose.ui.layout.MeasureResult
+import com.tencent.kuikly.compose.ui.unit.Constraints
 import com.tencent.kuikly.compose.foundation.shape.RoundedCornerShape
 import com.tencent.kuikly.compose.ui.Modifier
 import com.tencent.kuikly.compose.ui.draw.alpha
@@ -72,7 +78,7 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
             val bottom = marginBottom.dp.roundToPx()
             val placeable = measurable.measure(constraints.offset(-left - right, -top - bottom))
             layout(constraints.constrainWidth((placeable.width + left + right).coerceAtLeast(0)),
-                constraints.constrainHeight((placeable.height + top + bottom).coerceAtLeast(0))) { placeable.placeRelative(left, top) }
+                constraints.constrainHeight((placeable.height + top + bottom).coerceAtLeast(0))) { placeable.place(left, top) }
         }
     }
     number(styles["zIndex"])?.let { modifier = modifier.zIndex(it) }
@@ -82,9 +88,8 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
     }
     if (styles["width"] == "100%") modifier = modifier.fillMaxWidth()
-    else width.fixed?.let { modifier = modifier.width(it.dp) }
     if (styles["height"] == "100%") modifier = modifier.fillMaxHeight()
-    else height.fixed?.let { modifier = modifier.height(it.dp) }
+    if (width.fixed != null || height.fixed != null) modifier = modifier.then(A2UIComposePreferredSize(width.fixed, height.fixed))
     A2UIComposeTransforms.parse(styles["transform"])?.let { transform ->
         modifier = modifier.graphicsLayer {
             rotationZ = transform.rotate % 360f
@@ -120,24 +125,27 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         }
         modifier = modifier.background(brush, shape)
     }
-    val border = number(styles["borderWidth"]) ?: if (node.component == "Card") theme.shape("card_border_width") else 0f
-    if (border > 0) {
-        val borderColor = color(styles["borderColor"] as? String ?: "card_border", theme)
-        modifier = when (styles["borderStyle"] ?: "solid") {
-            "solid" -> modifier.border(border.dp, borderColor, shape)
-            "dotted" -> modifier.patternBorder(border, borderColor, radius, true, reportDiagnostic)
-            "dashed" -> modifier.patternBorder(border, borderColor, radius, false, reportDiagnostic)
+    val border = A2UIBorderStyles.parse(styles["border"]) ?: if (node.component == "Card")
+        A2UIBorderStyles.parse(mapOf("width" to theme.shape("card_border_width"), "style" to "solid", "color" to "card_border")) else null
+    if (border != null && border.width > 0.0) {
+        val borderWidth = border.width.toFloat()
+        val borderColor = color(border.color, theme)
+        modifier = when (border.style) {
+            "solid" -> modifier.border(borderWidth.dp, borderColor, shape)
+            "dotted" -> modifier.patternBorder(borderWidth, borderColor, radius, true, reportDiagnostic)
+            "dashed" -> modifier.patternBorder(borderWidth, borderColor, radius, false, reportDiagnostic)
             else -> modifier
         }
     }
     number(styles["opacity"])?.let { modifier = modifier.alpha(it.coerceIn(0f, 1f)) }
     val padding = number(styles["padding"]) ?: if (node.component == "Card") theme.shape("card_padding") else 0f
-    val paddingLeft = (number(styles["paddingLeft"]) ?: padding).coerceAtLeast(0f)
-    val paddingTop = (number(styles["paddingTop"]) ?: padding).coerceAtLeast(0f)
-    val paddingRight = (number(styles["paddingRight"]) ?: padding).coerceAtLeast(0f)
-    val paddingBottom = (number(styles["paddingBottom"]) ?: padding).coerceAtLeast(0f)
+    val borderInset = border?.width?.toFloat()?.coerceAtLeast(0f) ?: 0f
+    val paddingLeft = (number(styles["paddingLeft"]) ?: padding).coerceAtLeast(0f) + borderInset
+    val paddingTop = (number(styles["paddingTop"]) ?: padding).coerceAtLeast(0f) + borderInset
+    val paddingRight = (number(styles["paddingRight"]) ?: padding).coerceAtLeast(0f) + borderInset
+    val paddingBottom = (number(styles["paddingBottom"]) ?: padding).coerceAtLeast(0f) + borderInset
     if (paddingLeft > 0f || paddingTop > 0f || paddingRight > 0f || paddingBottom > 0f) {
-        modifier = modifier.padding(start = paddingLeft.dp, top = paddingTop.dp, end = paddingRight.dp, bottom = paddingBottom.dp)
+        modifier = modifier.absolutePadding(left = paddingLeft.dp, top = paddingTop.dp, right = paddingRight.dp, bottom = paddingBottom.dp)
     }
     if (styles["overflow"] == "hidden") modifier = modifier.clipToBounds()
     if (hidden(node.properties)) modifier = modifier.alpha(0f)
@@ -147,6 +155,25 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         if (node.accessibility["hidden"] == true || hidden(node.properties)) invisibleToUser()
     }
     return modifier
+}
+
+internal data class A2UIComposePreferredSize(val width: Float?, val height: Float?) : LayoutModifier {
+    override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
+        val fixedWidth = width?.dp?.roundToPx()?.coerceIn(constraints.minWidth, constraints.maxWidth)
+        val fixedHeight = height?.dp?.roundToPx()?.coerceIn(constraints.minHeight, constraints.maxHeight)
+        val child = measurable.measure(Constraints(fixedWidth ?: constraints.minWidth, fixedWidth ?: constraints.maxWidth,
+            fixedHeight ?: constraints.minHeight, fixedHeight ?: constraints.maxHeight))
+        return layout(child.width, child.height) { child.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int =
+        measurable.minIntrinsicWidth(height)
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int =
+        measurable.minIntrinsicHeight(width)
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(measurable: IntrinsicMeasurable, height: Int): Int =
+        width?.dp?.roundToPx() ?: measurable.maxIntrinsicWidth(height)
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(measurable: IntrinsicMeasurable, width: Int): Int =
+        height?.dp?.roundToPx() ?: measurable.maxIntrinsicHeight(width)
 }
 
 internal data class A2UIComposePatternPlan(val contour: A2UIComposeBorderContour?, val diagnostic: String?)
@@ -262,19 +289,17 @@ internal object A2UIComposeTransforms {
             if (styles["boxShadow"] != null) {
                 add("Compose boxShadow is not implemented: the backend has no working blur effect matching offset, radius and outer/inner fill")
             }
-            val borderStyle = styles["borderStyle"]
-            if (borderStyle != null && borderStyle !in setOf("solid", "dotted", "dashed")) {
-                add("Compose borderStyle '$borderStyle' is not implemented; supported values are solid, dotted and dashed")
+            styles["border"]?.let { raw ->
+                val border = requireNotNull(A2UIBorderStyles.parse(raw)) { "Invalid Compose border" }
+                if (border.style == "dotted" || border.style == "dashed")
+                    validatePatternBorder(styles, border.width.toFloat(), border.style == "dotted")
             }
-            if (borderStyle == "dotted" || borderStyle == "dashed") validatePatternBorder(styles, borderStyle == "dotted")
         }
     }
 
-    private fun validatePatternBorder(styles: Map<String, Any?>, dotted: Boolean) {
-        val rawWidth = styles["borderWidth"] ?: return
-        val borderWidth = finiteNumber(rawWidth, "borderWidth")
-        require(borderWidth == 0f || borderWidth >= 0.01f) {
-            "Compose patterned borderWidth must be zero or at least 0.01 dp for safe geometry"
+    private fun validatePatternBorder(styles: Map<String, Any?>, borderWidth: Float, dotted: Boolean) {
+        require(borderWidth.isFinite() && (borderWidth == 0f || borderWidth >= 0.01f)) {
+            "Compose patterned border width must be zero or at least 0.01 dp for safe geometry"
         }
         if (borderWidth == 0f) return
         val width = axisSize(styles, "Width").fixed ?: return

@@ -350,6 +350,86 @@ class A2UIThemeIntegrationTest {
         assertEquals(data, adapter.getDataModelSnapshot())
     }
 
+    private fun assertBorder(message: A2UIMessage, width: Float, style: String, color: String) {
+        val parts = message.props?.get("border").toString().trim().split(Regex("\\s+"))
+        assertEquals(3, parts.size)
+        assertEquals(width, parts[0].toFloat())
+        assertEquals(style, parts[1])
+        assertEquals(A2UIColorSupport.hexToKuiklyColor(color), parts[2])
+        for (key in listOf("borderWidth", "borderColor", "borderStyle")) assertFalse(key in message.props.orEmpty())
+    }
+
+    @Test
+    fun borderFormatsRefreshOrdinaryAndScopedTemplatesWithoutIllegalStyleSideEffects() {
+        for (template in listOf(false, true)) {
+            for (structured in listOf(false, true)) {
+                A2UITheme.setColorMode("light")
+                val adapter = adapter().apply { onProtocolError = { error(it.toString()) } }
+                adapter.setTheme("""{"colors":{"business_border":{"light":"#123456","dark":"#654321"}}}""")
+                val border = if (structured) mapOf("width" to 2, "style" to "dashed",
+                    "color" to mapOf("@path" to if (template) "ink" else "/ink"))
+                    else "2 dashed business_border"
+                val initial = create(adapter, listOfNotNull(
+                    if (template) mapOf("id" to "root", "component" to "List", "children" to mapOf("componentId" to "bordered", "path" to "/items")) else null,
+                    mapOf("id" to if (template) "bordered" else "root", "component" to "Text",
+                        "text" to if (template) mapOf("@path" to "title") else "Bordered",
+                        "styles" to mapOf("border" to border, "borderColor" to "not_a_theme_color",
+                            "borderWidth" to mapOf("@path" to "/ignored"), "borderStyle" to "not_a_border_style")),
+                ), mapOf("items" to listOf(mapOf("title" to "Bordered", "ink" to "business_border")),
+                    "ink" to "business_border", "ignored" to 7))
+                val text = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Bordered" }
+                assertBorder(text, 2f, "dashed", "#123456")
+                assertFalse(adapter.updateDataModelValue("/ignored", 20).any { it.tag == text.tag })
+                val data = adapter.getDataModelSnapshot()
+                A2UITheme.setColorMode("dark")
+                val refreshed = adapter.refreshTheme()
+                assertTrue(refreshed.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+                assertBorder(refreshed.single { it.tag == text.tag }, 2f, "dashed", "#654321")
+                assertEquals(data, adapter.getDataModelSnapshot())
+            }
+        }
+    }
+
+    @Test
+    fun borderDefinitionUpdatesSwitchFormatsAndExplicitlyRemoveBorderWithoutRecreation() {
+        A2UITheme.setColorMode("light")
+        val adapter = adapter().apply { onProtocolError = { error(it.toString()) } }
+        adapter.setTheme("""{"colors":{"business_border":{"light":"#123456","dark":"#654321"}}}""")
+        fun definition(border: Any) = mapOf("id" to "root", "component" to "Text", "text" to "Bordered",
+            "styles" to mapOf("border" to border))
+        val initial = create(adapter, listOf(definition("2 dashed business_border")))
+        val text = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT }
+        val changed = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "theme-surface", "components" to listOf(definition(mapOf("width" to 3, "style" to "dotted", "color" to "business_border"))),
+        )))
+        assertTrue(changed.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertBorder(changed.single { it.tag == text.tag }, 3f, "dotted", "#123456")
+        val cleared = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "theme-surface", "components" to listOf(definition(mapOf("width" to 0, "style" to "solid", "color" to "transparent"))),
+        )))
+        assertTrue(cleared.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertBorder(cleared.single { it.tag == text.tag }, 0f, "solid", "#00000000")
+        A2UITheme.setColorMode("dark")
+        val refreshed = adapter.refreshTheme()
+        assertTrue(refreshed.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+        assertBorder(refreshed.single { it.tag == text.tag }, 0f, "solid", "#00000000")
+    }
+
+    @Test
+    fun chartExtensionUsesUnifiedBorderFormatsAcrossThemeRefresh() {
+        for (border in listOf("2 solid business_border", mapOf("width" to 2, "style" to "solid", "color" to "business_border"))) {
+            A2UITheme.setColorMode("light")
+            val adapter = adapter().apply { onProtocolError = { error(it.toString()) } }
+            adapter.setTheme("""{"colors":{"business_border":{"light":"#123456","dark":"#654321"}}}""")
+            val initial = create(adapter, listOf(mapOf("id" to "root", "component" to "Chart", "type" to "bar",
+                "chartData" to emptyList<Any?>(), "styles" to mapOf("border" to border))))
+            val chart = initial.single { it.type == A2UIMessageType.CREATE_COMPONENT }
+            assertBorder(chart, 2f, "solid", "#123456")
+            A2UITheme.setColorMode("dark")
+            assertBorder(adapter.refreshTheme().single { it.tag == chart.tag }, 2f, "solid", "#654321")
+        }
+    }
+
     @Test
     fun cardShadowUsesSnakeCaseOffsetsAndCurrentColorModeOpacityWithoutRecreation() {
         A2UITheme.setColorMode("light")

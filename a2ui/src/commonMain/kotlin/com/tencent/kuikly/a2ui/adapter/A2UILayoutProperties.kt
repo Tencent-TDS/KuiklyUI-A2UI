@@ -1,0 +1,63 @@
+package com.tencent.kuikly.a2ui.adapter
+
+internal fun applyLinearLayoutDefaults(componentType: String, props: MutableMap<String, Any?>) {
+    props["__a2uiLinear"] = true
+    props["flexDirection"] = if (componentType == "Row") "row" else "column"
+    props["alignSelf"] = "stretch"
+    props["alignItems"] = "stretch"
+    props["justifyContent"] = "flex-start"
+    props["flexWrap"] = "nowrap"
+    props["alignContent"] = "flex-start"
+}
+
+internal fun applyProjectedWeight(weight: Any?, parentType: Any?, props: MutableMap<String, Any?>) {
+    if (weight == null || parentType !in setOf("Row", "Column")) return
+    val numeric = (weight as? Number)?.toFloat()
+    if (numeric == null || !numeric.isFinite() || numeric < 0f) {
+        props["__a2uiInvalidWeight"] = weight
+        return
+    }
+    props["flex"] = weight
+    props["__a2uiWeight"] = weight
+}
+
+private val wrappedOuterKeys = setOf("flex", "__a2uiWeight", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft",
+    "positionType", "top", "left", "bottom", "right", "alignSelf")
+private val wrappedSizeKeys = setOf("width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight")
+
+internal fun wrappedControlOuterProperties(componentType: String, props: Map<String, Any?>): Map<String, Any?> {
+    val explicit = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().toSet()
+    val outer = props.filterKeys { it in wrappedOuterKeys || it in wrappedSizeKeys && it in explicit }.toMutableMap()
+    outer["flexDirection"] = if (componentType == "CheckBox") "row" else "column"
+    outer["alignItems"] = if (componentType == "CheckBox") "center" else "stretch"
+    outer["flexWrap"] = "nowrap"
+    if ("alignSelf" !in outer) outer["alignSelf"] = "stretch"
+    outer["__explicitStyleKeys"] = explicit.filter { it in outer }
+    props[com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.FULL_SNAPSHOT]?.let {
+        outer[com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.FULL_SNAPSHOT] = it
+    }
+    return outer
+}
+
+internal fun wrappedControlInnerProperties(componentType: String, props: Map<String, Any?>): Map<String, Any?> {
+    val outer = wrappedControlOuterProperties(componentType, props)
+    val moved = wrappedOuterKeys + wrappedSizeKeys.filter { it in outer }
+    val inner = props.filterKeys { it !in moved && it != "__checkError" }.toMutableMap()
+    inner["alignSelf"] = "stretch"
+    inner["__explicitStyleKeys"] = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().filter { it !in moved }
+    return inner
+}
+
+internal fun applyParentAlignment(componentType: String, parent: Map<String, Any?>?, props: MutableMap<String, Any?>) {
+    val type = parent?.get("component")
+    if (type !in setOf("Row", "Column")) return
+    val align = parent?.get("align") as? String ?: "stretch"
+    val axis = if (type == "Row") "height" else "width"
+    if (props[axis] != null || align != "stretch") {
+        if (componentType == "Text" && type == "Column" && props["width"] == null && props["maxWidth"] == null) {
+            props["__textAlignPostLayout"] = align
+        } else {
+            props["alignSelf"] = "auto"
+        }
+    }
+}

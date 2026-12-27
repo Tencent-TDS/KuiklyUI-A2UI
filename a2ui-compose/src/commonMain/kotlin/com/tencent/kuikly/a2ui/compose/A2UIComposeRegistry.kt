@@ -10,6 +10,7 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
         val writableProperties: Map<String, String>,
         val validate: (Map<String, Any?>, com.tencent.kuikly.a2ui.theme.A2UIThemeResolver) -> List<String>,
         val content: @Composable (A2UIComposeComponentScope) -> Unit,
+        internal val validateKeys: ((Map<String, Any?>) -> Unit)? = null,
     )
 
     internal fun entry(catalogId: String, component: String): Entry =
@@ -40,6 +41,19 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
             entries[catalogId to component] = Entry(writableProperties.toMap(), validate, content)
         }
 
+        internal fun registerStandard(
+            catalogId: String,
+            component: String,
+            writableProperties: Map<String, String> = emptyMap(),
+            validate: (Map<String, Any?>, com.tencent.kuikly.a2ui.theme.A2UIThemeResolver) -> List<String>,
+            content: @Composable (A2UIComposeComponentScope) -> Unit,
+        ): Builder = apply {
+            register(catalogId, component, writableProperties, validate, content)
+            val entry = entries.getValue(catalogId to component)
+            entries[catalogId to component] = Entry(entry.writableProperties, entry.validate, entry.content,
+                { properties -> A2UIComposeContracts.styleKeys(component, properties) })
+        }
+
         fun override(
             catalogId: String,
             component: String,
@@ -67,17 +81,17 @@ class A2UIComposeRegistry private constructor(internal val entries: Map<Pair<Str
                         "Slider" -> mapOf("value" to "number")
                         else -> A2UIComposeExtendedComponents.writableProperties(component)
                     }
-                    register(catalogId, component, writable, { props, theme -> A2UIComposeContracts.standard(component, props, theme) }) { scope -> A2UIComposeStandardComponents.Render(scope) }
+                    registerStandard(catalogId, component, writable, { props, theme -> A2UIComposeContracts.standard(component, props, theme) }) { scope -> A2UIComposeStandardComponents.Render(scope) }
                 }
             }
         }
 
         fun tableComponent(): Builder = apply {
-            register(KUIKLY_BASIC_CATALOG_ID, "Table", validate = A2UIComposeContracts::table) { ComposeTable(it) }
+            registerStandard(KUIKLY_BASIC_CATALOG_ID, "Table", validate = A2UIComposeContracts::table) { ComposeTable(it) }
         }
 
         fun chartComponent(): Builder = apply {
-            register(KUIKLY_BASIC_CATALOG_ID, "Chart", validate = A2UIComposeContracts::chart) { ComposeChart(it) }
+            registerStandard(KUIKLY_BASIC_CATALOG_ID, "Chart", validate = A2UIComposeContracts::chart) { ComposeChart(it) }
         }
 
         fun build(): A2UIComposeRegistry = A2UIComposeRegistry(entries.toMap())

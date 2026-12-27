@@ -84,6 +84,96 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
+    fun illegalStyleFieldsAreFilteredBeforeTokenAndBindingResolution() {
+        val f = Fixture()
+        val illegalKeys = listOf("flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf", "borderWidth", "borderColor", "borderStyle", "padding", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft")
+        for ((index, key) in illegalKeys.withIndex()) {
+            val id = "ignored-$index"
+            val path = "ignored/$index"
+            f.model.write(path, "not_a_theme_color", A2UIUpdateOrigin.WIRE)
+            f.projection.idToTag[id] = index + 1
+            for (value in listOf("not_a_theme_color", mapOf("@path" to "/$path"))) {
+                val definition = mapOf("id" to id, "component" to "Text", "text" to "Unchanged", "styles" to mapOf(key to value))
+                val plan = f.projection.planProperties("Text", definition)
+                assertFalse(key in plan.props, key)
+                assertFalse(key in (plan.props["__explicitStyleKeys"] as? Collection<*>).orEmpty(), key)
+                assertTrue(plan.pathDependencies.values.all { it.isEmpty() }, key)
+                f.projection.commitProperties(plan)
+                assertTrue(f.reactive.pathDependents(path).isEmpty(), key)
+            }
+        }
+    }
+
+    @Test
+    fun ignoredStyleCallsAndColorBindingsStayInertAcrossOrdinaryTemplateAndThemeUpdates() {
+        val catalogId = "test:ignored-styles"
+        val name = "ignoredStyleGrowth"
+        val catalogs = A2UICatalogTestFixtures.withFunctions(catalogId, mapOf(name to "number"))
+        A2UICatalogTestFixtures.bindLocal(catalogId, name, "number|sync")
+        try {
+            for (template in listOf(false, true)) {
+                for (borderColor in listOf("not_a_theme_color", mapOf("@path" to "/ignoredInk"))) {
+                    var calls = 0
+                    val adapter = A2UIProtocolAdapter(catalogs).apply {
+                        strictV10 = true
+                        onProtocolError = { error(it.toString()) }
+                        customFunctionInvoker = { _, _, _ -> calls++; 9 }
+                    }
+                    adapter.setTheme("""{"colors":{"business_ink":{"light":"#123456","dark":"#123456"}}}""")
+                    val definitions = listOfNotNull(
+                        if (template) mapOf("id" to "root", "component" to "List", "children" to mapOf("componentId" to "row", "path" to "/items")) else null,
+                        mapOf("id" to if (template) "row" else "root", "component" to "Row", "children" to listOf("text")),
+                        mapOf("id" to "text", "component" to "Text", "weight" to 1,
+                            "text" to if (template) mapOf("@path" to "title") else "Retained",
+                            "styles" to mapOf("color" to "business_ink", "borderColor" to borderColor,
+                                "flexGrow" to mapOf("@call" to name, "catalogId" to catalogId,
+                                    "args" to mapOf("value" to mapOf("@path" to "/ignoredGrowth"))))),
+                    )
+                    val created = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                        "surfaceId" to "ignored", "catalogId" to catalogId, "components" to definitions,
+                        "dataModel" to mapOf("items" to listOf(mapOf("title" to "Retained")), "ignoredInk" to "not_a_theme_color", "ignoredGrowth" to 3),
+                    )))
+                    val text = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Retained" }
+                    assertEquals(1, text.props?.get("flex"))
+                    assertFalse("flexGrow" in text.props.orEmpty())
+                    assertFalse("borderColor" in text.props.orEmpty())
+                    assertEquals(0, calls)
+                    for ((path, value) in listOf("/ignoredInk" to "still_not_a_theme_color", "/ignoredGrowth" to 7)) {
+                        assertFalse(adapter.updateDataModelValue(path, value).any { it.tag == text.tag }, "$template/$path")
+                        assertEquals(0, calls)
+                    }
+                    adapter.setTheme("""{"colors":{"business_ink":{"light":"#654321","dark":"#654321"}}}""")
+                    val refreshed = adapter.refreshTheme()
+                    assertTrue(refreshed.all { it.type == A2UIMessageType.UPDATE_COMPONENT })
+                    val props = refreshed.single { it.tag == text.tag }.props.orEmpty()
+                    assertEquals(A2UIColorSupport.hexToKuiklyColor("#654321"), props["color"])
+                    assertFalse("borderColor" in props)
+                    assertFalse("flexGrow" in props)
+                    assertEquals(1, (text.props.orEmpty() + props)["flex"])
+                    assertEquals(0, calls)
+                    assertFalse(adapter.updateDataModelValue("/ignoredGrowth", 11).any { it.tag == text.tag })
+                    assertEquals(0, calls)
+                }
+            }
+        } finally {
+            A2UICustomFunctionRegistry.unregister(name, catalogId)
+        }
+    }
+
+    @Test
+    fun ignoredLeafPaddingCannotOverrideInternalControlThemePadding() {
+        val f = Fixture()
+        val paddingKeys = listOf("padding", "paddingTop", "paddingRight", "paddingBottom", "paddingLeft")
+        for (type in listOf("Text", "Image", "Icon", "Button", "Slider", "TextField", "DateTimeInput", "CheckBox", "ChoicePicker", "Chart", "Table", "Video", "AudioPlayer")) {
+            val baseline = f.projection.planProperties(type, mapOf("id" to type, "component" to type)).props
+            val styled = f.projection.planProperties(type, mapOf("id" to type, "component" to type,
+                "styles" to paddingKeys.associateWith { 99 })).props
+            for (key in paddingKeys) assertEquals(baseline[key], styled[key], "$type/$key")
+            assertFalse((styled["__explicitStyleKeys"] as? Collection<*>).orEmpty().any { it in paddingKeys }, type)
+        }
+    }
+
+    @Test
     fun propertyPlanningDoesNotCommitFactsActionsOrSubscriptions() {
         val f = Fixture()
         f.model.write("name", "Alice", A2UIUpdateOrigin.WIRE)
@@ -417,19 +507,19 @@ class A2UIProjectionArchitectureTest {
     }
 
     @Test
-    fun themeInputDimensionsDoNotChangeTheExistingParentAlignmentPolicy() {
+    fun themeInputDimensionsRespectTheDeclaredParentAlignment() {
         val f = Fixture()
         f.model.rememberDefinition("row", mapOf("id" to "row", "component" to "Row", "align" to "start"))
         f.model.replaceBatchParents(mapOf("short" to "row", "long" to "row", "date" to "row", "explicit-date" to "row"))
         val short = f.projection.planProperties("TextField", mapOf("id" to "short", "component" to "TextField")).props
-        assertFalse("alignSelf" in short)
+        assertEquals("auto", short["alignSelf"])
         assertFalse("height" in short)
         val long = f.projection.planProperties("TextField", mapOf("id" to "long", "component" to "TextField", "variant" to "longText")).props
-        assertEquals("stretch", long["alignSelf"])
+        assertEquals("auto", long["alignSelf"])
         val date = f.projection.planProperties("DateTimeInput", mapOf("id" to "date", "component" to "DateTimeInput")).props
-        assertEquals("stretch", date["alignSelf"])
+        assertEquals("auto", date["alignSelf"])
         val explicit = f.projection.planProperties("DateTimeInput", mapOf("id" to "explicit-date", "component" to "DateTimeInput", "styles" to mapOf("height" to 50))).props
-        assertFalse("alignSelf" in explicit)
+        assertEquals("auto", explicit["alignSelf"])
         assertEquals(50, explicit["height"])
     }
 

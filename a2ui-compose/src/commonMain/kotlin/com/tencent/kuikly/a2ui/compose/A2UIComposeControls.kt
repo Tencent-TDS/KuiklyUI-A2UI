@@ -23,15 +23,14 @@ internal fun buttonTokens(variant: Any?): Pair<String, String> = when (variant) 
 internal fun composeButtonStyles(properties: Map<String, Any?>, theme: A2UIThemeResolver): Map<String, Any?> {
     val variant = properties["variant"] ?: "default"
     val explicit = A2UIComponentSpecs.styles("Button", properties)
-    val allPadding = number(explicit["padding"])
     return mapOf("backgroundColor" to buttonTokens(variant).first,
         "borderRadius" to theme.shape("button_corner_radius"),
-        "borderWidth" to if (variant == "default") theme.shape("button_border_width") else 0f,
-        "borderColor" to "button_gray_border",
-        "paddingLeft" to (allPadding ?: theme.shape("button_padding_horizontal")),
-        "paddingRight" to (allPadding ?: theme.shape("button_padding_horizontal")),
-        "paddingTop" to (allPadding ?: theme.shape("button_padding_vertical")),
-        "paddingBottom" to (allPadding ?: theme.shape("button_padding_vertical"))) + explicit
+        "border" to mapOf("width" to if (variant == "default") theme.shape("button_border_width") else 0f,
+            "style" to "solid", "color" to "button_gray_border"),
+        "paddingLeft" to theme.shape("button_padding_horizontal"),
+        "paddingRight" to theme.shape("button_padding_horizontal"),
+        "paddingTop" to theme.shape("button_padding_vertical"),
+        "paddingBottom" to theme.shape("button_padding_vertical")) + explicit
 }
 
 @Composable

@@ -7,6 +7,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.tencent.kuikly.a2ui.adapter.A2UIProtocolAdapter
+import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
 import com.tencent.kuikly.a2ui.dsl.A2UIHost
 import com.tencent.kuikly.a2ui.parser.SimpleJsonParser
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
@@ -34,9 +35,9 @@ class A2UIAgendaLayoutTest {
     fun explicitTimeWidthDoesNotGrow() = assertAgenda(58, false)
 
     @Test
-    fun styleZeroGrowthOverridesExplicitWeightInRealLayout() = assertAgenda(58, true)
+    fun explicitZeroWeightKeepsTimeColumnFixedInRealLayout() = assertAgenda(58, true)
 
-    private fun assertAgenda(width: Int?, overrideGrowth: Boolean) {
+    private fun assertAgenda(width: Int?, explicitZeroWeight: Boolean) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val envelope = JSONObject(context.assets.open("v1_0/a2ui_pages/agenda.json").bufferedReader().use { it.readText() })
@@ -47,10 +48,12 @@ class A2UIAgendaLayoutTest {
             if (component.getString("id") == "time_cell") {
                 val styles = component.getJSONObject("styles")
                 styles.remove("width")
+                styles.put("paddingLeft", 8)
+                styles.put("paddingRight", 8)
                 width?.let { styles.put("width", it) }
-                if (overrideGrowth) {
-                    component.put("weight", 1)
-                    styles.put("flexGrow", 0)
+                if (explicitZeroWeight) {
+                    styles.put("minWidth", requireNotNull(width))
+                    component.put("weight", 0)
                 }
             }
         }
@@ -94,7 +97,8 @@ class A2UIAgendaLayoutTest {
                 val failure = AtomicReference<Throwable?>()
                 surface.runOnContextThread {
                     try {
-                        val pager = PagerManager.getPager(surface.instanceId) as? A2UIHost
+                        val hostPagerId = A2UIBridgeManager.getHostPagerIdForDsl(surface.instanceId) ?: surface.instanceId
+                        val pager = PagerManager.getPager(hostPagerId) as? A2UIHost
                         if (pager != null) snapshot.set(tags.mapNotNull { tag ->
                             val row = pager.registry.getView(tag.row) ?: return@mapNotNull null
                             val time = pager.registry.getView(tag.time) ?: return@mapNotNull null

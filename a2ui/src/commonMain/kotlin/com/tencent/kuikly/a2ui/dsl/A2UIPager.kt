@@ -347,8 +347,15 @@ internal class A2UIPager : Pager(), A2UIHost {
      * This also fulfills [A2UIHost.performLayoutAndReportHeight].
      */
     override fun performLayoutAndReportHeight() {
-        // Trigger Kuikly Core's standard layout calculation
-        // This will: calculate FlexNode layout → set frames on native views
+        onLayoutView()
+    }
+
+    override fun measureLayout() {
+        flexNode.calculateLayout(null)
+    }
+
+    override fun commitLayout() {
+        flexNode.markDirty()
         onLayoutView()
     }
 

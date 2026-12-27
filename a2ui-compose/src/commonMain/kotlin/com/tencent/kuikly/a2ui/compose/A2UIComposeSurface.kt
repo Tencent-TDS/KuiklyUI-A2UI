@@ -16,7 +16,7 @@ val LocalA2UITheme = staticCompositionLocalOf<A2UIThemeResolver> { error("No A2U
 fun A2UIComposeSurface(controller: A2UIComposeController, modifier: Modifier = Modifier) {
     val root = controller.rootId.value
     CompositionLocalProvider(LocalA2UITheme provides controller.runtime.theme) {
-        Box(modifier) { if (root != null) RenderNode(controller, root) }
+        Box(modifier, propagateMinConstraints = true) { if (root != null) RenderNode(controller, root) }
     }
 }
 

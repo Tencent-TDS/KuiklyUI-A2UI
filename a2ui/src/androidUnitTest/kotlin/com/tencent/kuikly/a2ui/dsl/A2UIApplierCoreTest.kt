@@ -621,6 +621,26 @@ class A2UIApplierCoreTest {
     }
 
     @Test
+    fun explicitResetRestoresAutoDimensionsAndDefaultLayoutOnTheSameView() = withPager { pager, applier, _ ->
+        val previous = mapOf("width" to 120, "height" to 40, "minWidth" to 30, "maxWidth" to 200,
+            "flex" to 2, "marginLeft" to 5, "paddingRight" to 8, "alignSelf" to "center", "left" to 10)
+        applier.createComponent(1, "KRView", 0, 0, previous)
+        val view = assertNotNull(pager.registry.getView(1))
+        applier.updateComponent(1, "KRView", com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch.fromSnapshot(previous, emptyMap()))
+        assertSame(view, pager.registry.getView(1))
+        assertTrue(view.flexNode.styleWidth.isNaN())
+        assertTrue(view.flexNode.styleHeight.isNaN())
+        assertTrue(view.flexNode.styleMinWidth.isNaN())
+        assertTrue(view.flexNode.styleMaxWidth.isNaN())
+        assertEquals(0f, view.flexNode.flex)
+        assertEquals(0f, view.flexNode.getMargin(StyleSpace.Type.LEFT))
+        assertEquals(0f, view.flexNode.getPadding(StyleSpace.Type.RIGHT))
+        assertEquals(com.tencent.kuikly.core.layout.FlexAlign.AUTO, view.flexNode.alignSelf)
+        applier.updateComponent(1, "KRView", mapOf("backgroundColor" to "#FF0000"))
+        assertTrue(view.flexNode.styleWidth.isNaN())
+    }
+
+    @Test
     fun gapLinePlanningIncludesOnlyInterItemSpacing() {
         assertEquals(listOf(0, 0, 0), A2UIRenderValues.gapLines(listOf(20f, 20f, 20f), 100f, 8f, true))
         assertEquals(listOf(0, 0, 1), A2UIRenderValues.gapLines(listOf(40f, 40f, 40f), 100f, 8f, true))
@@ -817,6 +837,28 @@ class A2UIApplierCoreTest {
         assertEquals(1, inner.getViewAttr().getProp("scrollEnabled"))
         applier.updateComponent(2, "List", mapOf("scrollEnable" to false))
         content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(height = 160f)
+        inner.updateScrollParticipation()
+        assertEquals(0, inner.getViewAttr().getProp("scrollEnabled"))
+    }
+
+    @Test
+    fun reverseAxisListsReevaluateParticipationAtTheOverflowBoundary() = withPager { pager, applier, _ ->
+        pager.pageData.init(JSONObject("""{"rootViewWidth":375,"rootViewHeight":10000,"platform":"android","nativeBuild":2}"""))
+        applier.createComponent(1, "List", 0, 0, mapOf("width" to 200, "height" to 100, "flexDirection" to "row-reverse"))
+        applier.createComponent(2, "List", 1, 0, mapOf("width" to 60, "height" to 60, "flexDirection" to "row"))
+        applier.createComponent(3, "View", 2, 0, mapOf("width" to 60, "height" to 20))
+        val inner = pager.registry.getView(2) as A2UIScrollerView
+        inner.flexNode.layoutFrame = inner.flexNode.layoutFrame.copy(width = 60f, height = 60f)
+        val content = assertNotNull(inner.contentView)
+        for ((width, enabled) in listOf(60f to 0, 60.5f to 0, 61f to 1, 59f to 0)) {
+            content.flexNode.layoutFrame = content.flexNode.layoutFrame.copy(width = width, height = 20f)
+            inner.updateScrollParticipation()
+            assertEquals(enabled, inner.getViewAttr().getProp("scrollEnabled"))
+        }
+        applier.updateComponent(2, "List", mapOf("flexDirection" to "column-reverse"))
+        inner.updateScrollParticipation()
+        assertEquals(1, inner.getViewAttr().getProp("scrollEnabled"))
+        applier.updateComponent(2, "List", mapOf("scrollEnable" to false))
         inner.updateScrollParticipation()
         assertEquals(0, inner.getViewAttr().getProp("scrollEnabled"))
     }

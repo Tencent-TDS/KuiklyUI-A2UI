@@ -92,4 +92,8 @@ interface A2UIHost {
      * Kuikly Core Flex engine re-lays out automatically when child attrs change.
      */
     fun performLayoutAndReportHeight()
+
+    fun measureLayout() = performLayoutAndReportHeight()
+
+    fun commitLayout() {}
 }

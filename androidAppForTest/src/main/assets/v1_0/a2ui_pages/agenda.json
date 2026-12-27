@@ -13,8 +13,7 @@
             "component": "Card",
             "id": "root",
             "styles": {
-              "backgroundColor": "bg_primary",
-              "borderColor": "card_border"
+              "backgroundColor": "bg_primary"
             }
           },
           {
@@ -72,7 +71,6 @@
               "backgroundColor": "choice_selected_bg",
               "borderRadius": 6,
               "color": "choice_selected_title",
-              "flexShrink": 0,
               "fontWeight": "semibold"
             },
             "text": {"@path": "/agenda/summary"},
@@ -115,7 +113,6 @@
             "styles": {
               "backgroundColor": "table_stripe_bg",
               "borderRadius": 6,
-              "flexShrink": 0,
               "minHeight": 32
             }
           },

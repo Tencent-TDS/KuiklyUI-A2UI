@@ -46,6 +46,86 @@ import com.tencent.kuikly.a2ui.rpc.A2UIRpcResponse
 import com.tencent.kuikly.a2ui.runtime.A2UIComponentGraph
 import com.tencent.kuikly.a2ui.runtime.A2UIComponentGraphBuilder
 
+internal fun wrappedControlLabelSpec(componentType: String, definition: Map<String, Any?>): Any? =
+    when (componentType) {
+        "TextField", "DateTimeInput", "Slider", "CheckBox" -> definition["label"]
+        "AudioPlayer" -> definition["description"]
+        else -> null
+    }
+
+internal fun A2UIComponentProjection.wrappedControlStructure(
+    componentType: String,
+    definition: Map<String, Any?>,
+): Pair<Boolean, Boolean> {
+    val labelSpec = wrappedControlLabelSpec(componentType, definition)
+    val hasLabel = if (componentType == "CheckBox") labelSpec != null else when (labelSpec) {
+        null -> false
+        is String -> labelSpec.isNotEmpty()
+        else -> true
+    }
+    val hasChecks = componentType in setOf("TextField", "Button") &&
+        (readChecksKey(definition) != null || definition["validationRegexp"] != null)
+    return hasLabel to hasChecks
+}
+
+internal fun A2UIComponentProjection.renderWrappedControl(
+    componentId: String,
+    componentType: String,
+    definition: Map<String, Any?>,
+    props: Map<String, Any?>,
+    viewName: String,
+    parentTag: Int,
+    index: Int,
+    surfaceId: String,
+): List<A2UIMessage>? {
+    val (hasLabel, hasChecks) = wrappedControlStructure(componentType, definition)
+    if (!hasLabel && !hasChecks) return null
+    val tag = idToTag.getValue(componentId)
+    val checkbox = componentType == "CheckBox"
+    val wrapperTag = nextTag++
+    idToCheckWrapperTag[componentId] = wrapperTag
+    tagToComponentName[wrapperTag] = if (checkbox) "Row" else "Column"
+    val messages = mutableListOf(A2UIMessage(
+        type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId, tag = wrapperTag,
+        viewName = "KRView", parentTag = parentTag, index = index,
+        props = wrappedControlOuterProperties(componentType, props)
+    ))
+    val labelSpec = wrappedControlLabelSpec(componentType, definition)
+    val label = if (hasLabel) resolveLabelString(labelSpec, componentId) else ""
+    var childIndex = 0
+    fun addLabel() {
+        val labelTag = nextTag++
+        idToFieldLabelTag[componentId] = labelTag
+        idToFieldLabelSpec[componentId] = labelSpec
+        tagToComponentName[labelTag] = "Text"
+        messages.add(A2UIMessage(
+            type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId, tag = labelTag,
+            viewName = "KRRichTextView", parentTag = wrapperTag, index = childIndex++,
+            props = if (checkbox) textThemeProps("Body") + mapOf("text" to label, "flex" to 1)
+                else fieldLabelThemeProps(label)
+        ))
+    }
+    if (hasLabel && !checkbox) addLabel()
+    val innerProps = wrappedControlInnerProperties(componentType, props).toMutableMap()
+    if (checkbox) innerProps["marginRight"] = theme.shape("check_box_label_gap")
+    messages.add(A2UIMessage(
+        type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId, tag = tag,
+        viewName = viewName, parentTag = wrapperTag, index = childIndex++, props = innerProps
+    ))
+    if (hasLabel && checkbox) addLabel()
+    if (hasChecks) {
+        val errorTag = nextTag++
+        idToCheckErrorTag[componentId] = errorTag
+        tagToComponentName[errorTag] = "Text"
+        messages.add(A2UIMessage(
+            type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId, tag = errorTag,
+            viewName = "KRRichTextView", parentTag = wrapperTag, index = childIndex,
+            props = errorThemeProps() + checkErrorTextProps(props["__checkError"] as? String)
+        ))
+    }
+    return messages
+}
+
 internal fun A2UIComponentProjection.isReachableFromRoot(componentId: String): Boolean {
     val seen = mutableSetOf<String>()
     var id: String? = componentId
@@ -111,9 +191,10 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             val newParent = graph.parents[id]
             val oldIndex = oldParent?.let { parent -> idToOriginalDef[parent]?.let { getChildrenIds(it).indexOf(id) } } ?: 0
             val moved = oldParent != newParent || oldIndex != (graph.childOrder[id] ?: 0)
+            val componentType = definition["component"] as? String ?: continue
             val replaced = oldDefinition["component"] != definition["component"] || componentCatalogIds[id] != graph.catalogIds[id] ||
-                (definition["component"] == "Tabs" && oldDefinition["tabs"] != definition["tabs"]) ||
-                (definition["component"] == "CheckBox" && (oldDefinition["label"] != null) != (definition["label"] != null))
+                (componentType == "Tabs" && oldDefinition["tabs"] != definition["tabs"]) ||
+                wrappedControlStructure(componentType, oldDefinition) != wrappedControlStructure(componentType, definition)
             if (!moved && !replaced && id in graph.reachableIds) continue
             val outerTag = idToCheckWrapperTag[id] ?: tag
             if (oldDefinition["component"] != definition["component"]) releaseInstance(id, tag)
@@ -140,6 +221,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             idToCheckWrapperTag.remove(id)
             idToCheckErrorTag.remove(id)
             idToFieldLabelTag.remove(id)
+            idToFieldLabelSpec.remove(id)
             tabsContentWrapperTags.remove(id)
             tabsHeaderTags.remove(id)
             childListBindings[id]?.apply {
@@ -173,14 +255,14 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             if (inline != null && inline.first == binding.dataPath && inline.second == binding.templateId) continue
             for (instances in binding.lastInstancesByIndex.values) {
                 val rootId = instances.firstOrNull() ?: continue
-                val rootTag = idToTag[rootId] ?: continue
+                val rootTag = idToCheckWrapperTag[rootId] ?: idToTag[rootId] ?: continue
                 if (materialization.contains(rootTag) && rootId !in recreatedIds) {
                     messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = rootTag))
                 }
             }
             for (instanceId in binding.generatedInstanceIds) {
                 val tag = idToTag.remove(instanceId)
-                if (tag != null) tagToComponentName.remove(tag)
+                if (tag != null) releaseInstance(instanceId, tag)
                 instanceScopePath.remove(instanceId)
             }
             childListBindings.remove(parentId)
@@ -448,111 +530,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
             }
 
             if (id in newIds) {
-                // A TextField/DateTimeInput renders its `label` as a persistent Text
-                // ABOVE the input (per the A2UI reference renderer), and TextField/Button
-                // checks render an error/hint Text BELOW. Either case wraps the component
-                // in a Column: [label?] [input/button] [error?].
-                val labelSpec: Any? = when (componentType) {
-                    "TextField", "DateTimeInput", "Slider" -> compMap["label"]
-                    // AudioPlayer renders its `description` as a persistent title above the player.
-                    "AudioPlayer" -> compMap["description"]
-                    else -> null
-                }
-                // Decide based on spec PRESENCE, not its resolved value: a data-bound label
-                // (e.g. {"path": "/episodeTitle"}) often resolves to "" at build time because
-                // the updateDataModel message arrives AFTER updateComponents. We still build
-                // the wrapper now and refresh the label text once the data arrives.
-                val hasLabel = when (labelSpec) {
-                    null -> false
-                    is String -> labelSpec.isNotEmpty()
-                    else -> true
-                }
-                val fieldLabel = if (hasLabel) resolveLabelString(labelSpec, id) else ""
-                val hasChecks = (readChecksKey(compMap) != null || compMap["validationRegexp"] != null) &&
-                    (componentType == "TextField" || componentType == "Button")
-                val needsWrapper = hasChecks || hasLabel
-                if (needsWrapper) {
-                    // Create wrapper Column
-                    val wrapperTag = nextTag++
-                    idToCheckWrapperTag[id] = wrapperTag
-                    tagToComponentName[wrapperTag] = "Column"
-
-                    // Extract props that belong on the wrapper rather than the input.
-                    val mutableProps = props.toMutableMap()
-                    val errorMessage = mutableProps.remove("__checkError") as? String
-                    val outerProps = mutableProps.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
-                    outerProps.keys.forEach(mutableProps::remove)
-
-                    // 1. Wrapper Column in place of the component
-                    val wrapperProps = mutableMapOf<String, Any?>(
-                        "alignSelf" to "stretch",
-                        "flexDirection" to "column"
-                    )
-                    wrapperProps.putAll(outerProps)
-                    messages.add(A2UIMessage(
-                        type = A2UIMessageType.CREATE_COMPONENT,
-                        surfaceId = surfaceId,
-                        tag = wrapperTag,
-                        viewName = "KRView",
-                        parentTag = parentTag,
-                        index = index,
-                        props = wrapperProps
-                    ))
-
-                    var childIndex = 0
-
-                    // 2. Label/title Text above the input/player (TextField/DateTimeInput
-                    //    `label`, AudioPlayer `description`). Created whenever a label spec
-                    //    exists; its text may be empty now and is refreshed once the bound
-                    //    data arrives (see handleUpdateDataModel + idToFieldLabelTag).
-                    if (hasLabel) {
-                        val labelTag = nextTag++
-                        tagToComponentName[labelTag] = "Text"
-                        idToFieldLabelTag[id] = labelTag
-                        idToFieldLabelSpec[id] = labelSpec
-                        messages.add(A2UIMessage(
-                            type = A2UIMessageType.CREATE_COMPONENT,
-                            surfaceId = surfaceId,
-                            tag = labelTag,
-                            viewName = "KRRichTextView",
-                            parentTag = wrapperTag,
-                            index = childIndex++,
-                            props = fieldLabelThemeProps(fieldLabel)
-                        ))
-                    }
-
-                    // 3. The component (input / button) itself
-                    messages.add(A2UIMessage(
-                        type = A2UIMessageType.CREATE_COMPONENT,
-                        surfaceId = surfaceId,
-                        tag = tag,
-                        viewName = viewName,
-                        parentTag = wrapperTag,
-                        index = childIndex++,
-                        props = mutableProps
-                    ))
-
-                    // 4. Error/hint Text below the component (only when there are checks)
-                    if (hasChecks) {
-                        val errorTag = nextTag++
-                        idToCheckErrorTag[id] = errorTag
-                        tagToComponentName[errorTag] = "Text"
-                        val errorProps = (errorThemeProps() + mapOf("text" to (errorMessage ?: ""))).toMutableMap()
-                        // Hide if no error
-                        if (errorMessage == null) {
-                            errorProps["height"] = 0f
-                            errorProps["opacity"] = 0f
-                        }
-                        messages.add(A2UIMessage(
-                            type = A2UIMessageType.CREATE_COMPONENT,
-                            surfaceId = surfaceId,
-                            tag = errorTag,
-                            viewName = "KRRichTextView",
-                            parentTag = wrapperTag,
-                            index = childIndex++,
-                            props = errorProps
-                        ))
-                    }
+                val wrapped = renderWrappedControl(id, componentType, compMap, props, viewName, parentTag, index, surfaceId)
+                if (wrapped != null) {
+                    messages.addAll(wrapped)
                 } else if (componentType == "ChoicePicker") {
                     // ChoicePicker: expand into a container with chip or checkbox sub-components
                     val mutableProps = props.toMutableMap()
@@ -878,64 +858,6 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                         ))
                     }
                     tabsContentWrapperTags[id] = contentWrapperTags
-                } else if (componentType == "CheckBox" && compMap["label"] != null) {
-                    // Per A2UI spec: CheckBox renders a native checkbox alongside a text
-                    // label. Wrap the box + label in a Row so the label is visible. The
-                    // checkbox keeps tag = idToTag[id] so click + two-way data binding work.
-                    val labelText = resolveLabelString(compMap["label"], id)
-                    val mutableProps = props.toMutableMap()
-                    // Move the outer margin to the Row; keep the box itself tight.
-                    val outerProps = mutableProps.filterKeys { it in com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.outerControlKeys }
-                    outerProps.keys.forEach(mutableProps::remove)
-
-                    // 1. Row wrapper in place of the checkbox
-                    val rowTag = nextTag++
-                    idToCheckWrapperTag[id] = rowTag
-                    tagToComponentName[rowTag] = "Row"
-                    val rowProps = mutableMapOf<String, Any?>(
-                        "flexDirection" to "row",
-                        "alignItems" to "center",
-                        "alignSelf" to "stretch"
-                    )
-                    rowProps.putAll(outerProps)
-                    messages.add(A2UIMessage(
-                        type = A2UIMessageType.CREATE_COMPONENT,
-                        surfaceId = surfaceId,
-                        tag = rowTag,
-                        viewName = "KRView",
-                        parentTag = parentTag,
-                        index = index,
-                        props = rowProps
-                    ))
-
-                    // 2. The checkbox itself (index 0)
-                    mutableProps["marginRight"] = if ("marginRight" in ((props["__explicitStyleKeys"] as? Collection<*>) ?: emptyList<Any?>())) {
-                        props["marginRight"]
-                    } else theme.shape("check_box_label_gap")
-                    messages.add(A2UIMessage(
-                        type = A2UIMessageType.CREATE_COMPONENT,
-                        surfaceId = surfaceId,
-                        tag = tag,
-                        viewName = viewName,
-                        parentTag = rowTag,
-                        index = 0,
-                        props = mutableProps
-                    ))
-
-                    // 3. The label text (index 1)
-                    val labelTag = nextTag++
-                    idToFieldLabelTag[id] = labelTag
-                    idToFieldLabelSpec[id] = compMap["label"]
-                    tagToComponentName[labelTag] = "Text"
-                    messages.add(A2UIMessage(
-                        type = A2UIMessageType.CREATE_COMPONENT,
-                        surfaceId = surfaceId,
-                        tag = labelTag,
-                        viewName = "KRRichTextView",
-                        parentTag = rowTag,
-                        index = 1,
-                        props = textThemeProps("Body") + mapOf("text" to labelText, "flex" to 1)
-                    ))
                 } else {
                     // Normal component: generate CREATE_COMPONENT
                     messages.add(A2UIMessage(
@@ -949,7 +871,7 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     ))
                 }
             } else {
-                if (componentType == "CheckBox" && id in idToFieldLabelTag) idToFieldLabelSpec[id] = compMap["label"]
+                if (id in idToFieldLabelTag) idToFieldLabelSpec[id] = wrappedControlLabelSpec(componentType, compMap)
                 // Generate UPDATE_COMPONENT to update props
                 messages.add(A2UIMessage(
                     type = A2UIMessageType.UPDATE_COMPONENT,
@@ -958,9 +880,9 @@ internal fun A2UIComponentProjection.handleUpdateComponents(
                     viewName = viewName,
                     parentTag = parentTag,
                     index = index,
-                    props = if (componentType == "CheckBox") liveControlProps(id, props) else props
+                    props = liveControlProps(id, props)
                 ))
-                if (componentType == "CheckBox") messages.addAll(refreshFieldAccessories(id, props))
+                messages.addAll(refreshFieldAccessories(id, props))
             }
 
             // Track current children for this component

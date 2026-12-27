@@ -60,12 +60,12 @@ def component_leaf(definition: dict) -> dict:
     return result
 
 
-def close_style_objects(node) -> None:
+def close_style_objects(node, *, close_root: bool = True) -> None:
     if isinstance(node, list):
         for item in node:
             close_style_objects(item)
     elif isinstance(node, dict):
-        if node.get("type") == "object" and "properties" in node:
+        if close_root and node.get("type") == "object" and "properties" in node:
             node.setdefault("additionalProperties", False)
         for item in node.values():
             close_style_objects(item)
@@ -160,27 +160,34 @@ def build_catalog(basic: dict, extension: dict, filename: str) -> dict:
     catalog["protocolVersion"] = "1.0"
     if styled:
         catalog["instructions"] = basic["instructions"].replace(basic["catalogId"], catalog["catalogId"])
-        catalog["description"] = "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with only optional Kuikly styles and merged closed text-style leaves."
+        catalog["description"] = "Materialized official A2UI 1.0 basic catalog preserving all 18 component property schemas with optional KuiklyCommonStyles, KuiklyTextStyles and KuiklyContainerStyles. Text and container styles compose the common definition without duplicating properties; component styles reject unknown fields."
         common = copy.deepcopy(extension["$defs"]["KuiklyCommonStyles"])
         common["properties"]["border"] = token_border()
-        text = copy.deepcopy(extension["$defs"]["KuiklyTextStyles"])
+        common.pop("additionalProperties", None)
+        common.pop("unevaluatedProperties", None)
         gradient = common["properties"]["backgroundLinearGradient"]
         for branch in gradient.get("oneOf", [gradient]):
             if branch.get("type") == "object":
                 directions = branch["properties"]["direction"]["enum"]
                 if "to-bottom-right" not in directions:
                     directions.append("to-bottom-right")
-        text.pop("allOf", None)
-        text_specific = {key: value for key, value in text["properties"].items()
-                         if key not in common["properties"]}
-        text["properties"] = {**copy.deepcopy(common["properties"]), **text_specific}
-        text["additionalProperties"] = False
-        close_style_objects(common)
-        close_style_objects(text)
-        catalog["$defs"].update(KuiklyCommonStyles=common, KuiklyTextStyles=text)
+        styles = {"KuiklyCommonStyles": common}
+        for name in ("KuiklyContainerStyles", "KuiklyTextStyles"):
+            definition = copy.deepcopy(extension["$defs"][name])
+            definition.pop("additionalProperties", None)
+            definition["unevaluatedProperties"] = False
+            styles[name] = definition
+        for definition in styles.values():
+            close_style_objects(definition, close_root=False)
+        catalog["$defs"].update(styles)
+        containers = {"Row", "Column", "Card", "List", "Tabs", "Modal"}
         for name, definition in catalog["components"].items():
-            style = "KuiklyTextStyles" if name == "Text" else "KuiklyCommonStyles"
-            definition.setdefault("properties", {})["styles"] = {"$ref": f"#/$defs/{style}"}
+            style = ("KuiklyTextStyles" if name == "Text" else
+                     "KuiklyContainerStyles" if name in containers else "KuiklyCommonStyles")
+            reference = {"$ref": f"#/$defs/{style}"}
+            if style == "KuiklyCommonStyles":
+                reference["unevaluatedProperties"] = False
+            definition.setdefault("properties", {})["styles"] = reference
         chart = read_json(ROOT.parent / "ka2ui-harness/contracts/catalogs/kuikly-chart-definition.json")
         catalog["components"].update(copy.deepcopy(chart["components"]))
         catalog["$defs"].update(copy.deepcopy(chart["$defs"]))

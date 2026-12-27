@@ -270,6 +270,7 @@ private fun A2UISurfaceComposable(
         factory = { A2UISurfaceDSLView() },
         modifier = modifier,
         viewInit = {
+            externallyManagedLayout = true
             surfaceHolder.value = this
             onContentSizeChanged = {
                 // Cheap remeasure trigger: bump a state read by the

@@ -6,10 +6,8 @@ import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 object A2UIComponentSpecs {
     private val commonStyles = setOf(
         "width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight",
-        "flex", "flexGrow", "flexShrink", "flexBasis", "alignSelf",
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
-        "padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight",
-        "backgroundColor", "backgroundLinearGradient", "borderRadius", "borderWidth", "borderColor", "borderStyle",
+        "backgroundColor", "backgroundLinearGradient", "borderRadius", "border",
         "opacity", "visibility", "overflow", "zIndex", "boxShadow", "transform", "positionType", "top", "left", "bottom", "right",
     )
     private val textStyles = setOf(
@@ -17,8 +15,12 @@ object A2UIComponentSpecs {
         "lineHeight", "lineSpacing", "letterSpacing", "numberOfLines", "firstLineHeadIndent", "textShadow",
     )
 
+    private val containerStyles = setOf("padding", "paddingTop", "paddingBottom", "paddingLeft", "paddingRight")
+    private val styledContainers = setOf("Row", "Column", "Card", "List", "Tabs", "Modal")
+
     fun acceptsStyle(component: String, key: String): Boolean =
-        key in commonStyles || component == "Text" && key in textStyles || component == "MyA2UIView" && key == "color"
+        key in commonStyles || component in styledContainers && key in containerStyles ||
+            component == "Text" && key in textStyles || component == "MyA2UIView" && key == "color"
 
     fun styles(component: String, properties: Map<String, Any?>): Map<String, Any?> =
         A2UIStyleNormalization.normalize((properties["styles"] as? Map<*, *>).orEmpty().entries.mapNotNull { (key, value) ->

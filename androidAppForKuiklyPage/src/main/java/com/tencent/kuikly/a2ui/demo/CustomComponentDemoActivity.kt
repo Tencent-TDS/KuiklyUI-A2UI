@@ -502,6 +502,16 @@ class MyA2UIView(context: Context) : FrameLayout(context), IKuiklyRenderViewExpo
         applyModel { refresh("mode") }
     }
 
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        val checkpoint = canvas.save()
+        try {
+            canvas.clipRect(scrollX, scrollY, scrollX + width, scrollY + height)
+            super.dispatchDraw(canvas)
+        } finally {
+            canvas.restoreToCount(checkpoint)
+        }
+    }
+
     override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean {
         if (mode != "display") {
             var ancestor = parent

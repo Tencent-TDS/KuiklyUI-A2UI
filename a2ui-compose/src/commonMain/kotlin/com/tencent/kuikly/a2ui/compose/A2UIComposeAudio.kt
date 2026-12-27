@@ -99,7 +99,7 @@ internal fun audioUrl(raw: Any?): String? {
 
 /** Opt-in: does not imply a platform ships a default engine, nor add native View dependencies. */
 fun A2UIComposeRegistry.Builder.audioComponent(factory: () -> A2UIComposeAudioBackend): A2UIComposeRegistry.Builder = apply {
-    for (catalog in listOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID)) register(catalog, "AudioPlayer", validate = { props, theme ->
+    for (catalog in listOf(OFFICIAL_BASIC_CATALOG_ID, KUIKLY_BASIC_CATALOG_ID)) registerStandard(catalog, "AudioPlayer", validate = { props, theme ->
         val diagnostics = A2UIComposeContracts.standard("AudioPlayer", props, theme)
         if (audioUrl(props["url"]) == null) diagnostics + "AudioPlayer is waiting for a URL" else diagnostics
     }) { ComposeAudio(it, factory) }

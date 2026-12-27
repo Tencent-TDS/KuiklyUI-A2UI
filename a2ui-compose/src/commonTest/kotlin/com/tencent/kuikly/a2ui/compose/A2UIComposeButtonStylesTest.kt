@@ -5,21 +5,29 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class A2UIComposeButtonStylesTest {
-    @Test fun explicitProtocolAppearanceOverridesDefaultsExactlyOnce() {
+    @Test fun explicitProtocolAppearanceOverridesDefaultsWithoutLosingThemePadding() {
+        val theme = A2UIThemeResolver()
         val styles = composeButtonStyles(mapOf("styles" to mapOf("backgroundColor" to "bg_primary", "borderRadius" to 8,
-            "paddingLeft" to 14, "paddingRight" to 14, "paddingTop" to 4, "paddingBottom" to 4, "marginRight" to 8)), A2UIThemeResolver())
+            "border" to "2 dashed card_border", "marginRight" to 8)), theme)
         assertEquals("bg_primary", styles["backgroundColor"])
-        assertEquals(14, styles["paddingLeft"])
-        assertEquals(4, styles["paddingTop"])
+        assertEquals("2 dashed card_border", styles["border"])
+        assertEquals(theme.shape("button_padding_horizontal"), styles["paddingLeft"])
+        assertEquals(theme.shape("button_padding_vertical"), styles["paddingTop"])
         assertEquals(8, styles["marginRight"])
         assertEquals(8, styles["borderRadius"])
     }
 
-    @Test fun allPaddingAndZeroPaddingDoNotAcquireMaterialMinimums() {
-        for (padding in listOf(0, 4, 12)) {
-            val styles = composeButtonStyles(mapOf("variant" to "primary", "styles" to mapOf("padding" to padding)), A2UIThemeResolver())
-            assertEquals(0f, styles["borderWidth"])
-            for (side in listOf("Left", "Right", "Top", "Bottom")) assertEquals(padding.toFloat(), number(styles["padding$side"]))
+    @Test fun themePaddingSurvivesForEveryVariantAndCannotBeOverriddenExternally() {
+        val theme = A2UIThemeResolver()
+        for (variant in listOf("default", "primary", "borderless")) {
+            val styles = composeButtonStyles(mapOf("variant" to variant, "styles" to mapOf("padding" to 0,
+                "paddingLeft" to 99, "paddingRight" to 99, "paddingTop" to 99, "paddingBottom" to 99)), theme)
+            val border = com.tencent.kuikly.a2ui.components.A2UIBorderStyles.parse(styles["border"])!!
+            assertEquals(if (variant == "default") theme.shape("button_border_width").toDouble() else 0.0, border.width)
+            assertEquals("solid", border.style)
+            assertEquals("button_gray_border", border.color)
+            for (side in listOf("Left", "Right")) assertEquals(theme.shape("button_padding_horizontal"), styles["padding$side"])
+            for (side in listOf("Top", "Bottom")) assertEquals(theme.shape("button_padding_vertical"), styles["padding$side"])
             assertEquals(null, styles["minHeight"])
         }
     }

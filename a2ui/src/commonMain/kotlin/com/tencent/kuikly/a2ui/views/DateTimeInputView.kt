@@ -24,6 +24,7 @@ import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.base.VirtualView
 import com.tencent.kuikly.core.base.event.Event
 import com.tencent.kuikly.core.layout.FlexAlign
+import com.tencent.kuikly.core.layout.FlexJustifyContent
 import com.tencent.kuikly.core.reactive.handler.observable
 import com.tencent.kuikly.core.views.Text
 import com.tencent.kuikly.core.views.View
@@ -205,7 +206,7 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
             val monthName = MONTH_NAMES[selectedMonth - 1]
             parts.add("$monthName $selectedDay, $selectedYear")
         }
-        if (attr.enableTime && parsed.time != null) parts.add(parsed.time)
+        if (attr.enableTime && parsed.time != null) parts.add(parsed.time.substring(0, 5))
         return parts.joinToString(" ")
     }
 
@@ -215,7 +216,8 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
             // Display area: formatted text with border
             View {
                 attr {
-                    allCenter()
+                    alignItems(FlexAlign.CENTER)
+                    justifyContent(FlexJustifyContent.FLEX_START)
                     flexDirectionRow()
                     height(ctx.shape("height", "text_field_min_height"))
                     alignSelf(FlexAlign.STRETCH)
@@ -246,6 +248,8 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                         "fontWeight" with A2UIRenderValues.fontWeight(ctx.typography("fontWeight"))
                         letterSpacing(A2UIRenderValues.toFloat(ctx.typography("letterSpacing")))
                         color(if (ctx.hasValue) ctx.color("color", "text_primary") else ctx.color("placeholderColor", "text_tertiary"))
+                        flex(1f)
+                        "numberOfLines" with 1
                         text(ctx.formatDisplay())
                     }
                 }

@@ -37,7 +37,9 @@ class A2UIComposeDeviceTest {
             find(label)?.let { return it }
             SystemClock.sleep(100)
         }
-        error("Missing device node '$label': ${automation.rootInActiveWindow?.let { nodes(it).map { node -> node.contentDescription ?: node.text } }}")
+        val contextStacks = Thread.getAllStackTraces().filterKeys { it.name.contains("Context") }
+            .entries.joinToString("\n") { (thread, stack) -> "${thread.name}:\n${stack.take(40).joinToString("\n")}" }
+        error("Missing device node '$label': ${automation.rootInActiveWindow?.let { nodes(it).map { node -> node.contentDescription ?: node.text } }}\n$contextStacks")
     }
 
     private fun click(label: String) {
@@ -46,6 +48,7 @@ class A2UIComposeDeviceTest {
     }
 
     private fun open(page: String): Activity {
+        android.util.Log.i("A2UIComposeDeviceTest", "Opening $page")
         val activity = instrumentation.startActivitySync(Intent(instrumentation.targetContext, ComposePageDemoActivity::class.java)
             .putExtra(ComposePageDemoActivity.PAGE_EXTRA, page).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         await("单步")
@@ -82,6 +85,34 @@ class A2UIComposeDeviceTest {
                 touch("重建")
                 assertTrue(find("单步") != null)
                 capture("$page-touch-recreated")
+            } finally {
+                instrumentation.runOnMainSync { activity.finish() }
+                instrumentation.waitForIdleSync()
+            }
+        }
+    }
+
+    @Test
+    fun everyPureComposeRouteRendersBusinessContentBeforeAndAfterRebuild() {
+        val labels = linkedMapOf(
+            "A2UIComposeComponents" to "Kuikly Compose A2UI",
+            "A2UIComposeCards" to "深圳",
+            "A2UIComposeBinding" to "输入与回写",
+            "A2UIComposeCustom" to "业务折叠容器",
+            "A2UIComposeList" to "模板行 0",
+            "A2UIComposeTheme" to "主题面板一",
+            "A2UIComposeProtocol" to "协议错误 / RPC 见下方日志",
+            "A2UIComposeCoexistence" to "使用宿主 Composition，未嵌入 DSL Surface",
+        )
+        for ((page, label) in labels) {
+            val activity = open(page)
+            try {
+                val bounds = Rect()
+                await(label).getBoundsInScreen(bounds)
+                assertTrue("$page has empty renderer content: $bounds", bounds.width() > 0 && bounds.height() > 0)
+                touch("重建")
+                await(label).getBoundsInScreen(bounds)
+                assertTrue("$page rebuilt empty content: $bounds", bounds.width() > 0 && bounds.height() > 0)
             } finally {
                 instrumentation.runOnMainSync { activity.finish() }
                 instrumentation.waitForIdleSync()
