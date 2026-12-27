@@ -21,7 +21,7 @@ import com.tencent.kuikly.core.views.CheckBoxView
 import com.tencent.kuikly.core.views.DivView
 import com.tencent.kuikly.core.views.ImageView
 import com.tencent.kuikly.core.views.InputView
-import com.tencent.kuikly.core.views.TextAreaView
+import com.tencent.kuikly.a2ui.views.A2UITextAreaView
 import com.tencent.kuikly.a2ui.views.createA2UIModalView
 import com.tencent.kuikly.core.views.RichTextView
 import com.tencent.kuikly.core.views.AudioView
@@ -61,7 +61,7 @@ internal object A2UIViewFactory {
             "KRVideoView", "Video" -> VideoView()
             "KRAudioView", "AudioPlayer" -> AudioView()
             "KRTextFieldView", "TextField" -> InputView()
-            "KRTextAreaView" -> TextAreaView()
+            "KRTextAreaView" -> A2UITextAreaView()
             "KRSliderView", "Slider" -> A2UISliderView()
             "KRCheckBoxView", "CheckBox" -> CheckBoxView()
             "KRDateTimeInputView", "DateTimeInput" -> DateTimeInputView()

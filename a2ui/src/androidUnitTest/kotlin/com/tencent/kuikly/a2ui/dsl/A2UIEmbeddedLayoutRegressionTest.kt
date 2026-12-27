@@ -138,6 +138,7 @@ class A2UIEmbeddedLayoutRegressionTest {
     @Test fun basicModalTriggerFitsOnFirstLayout() = assertAssetFits("modal/1_modal_basic.json")
     @Test fun formModalTriggerFitsOnFirstLayout() = assertAssetFits("modal/2_modal_with_form.json")
     @Test fun boundTextFieldFitsWithoutUserInput() = assertAssetFits("textfield/5_textfield_value_binding.json")
+    @Test fun multilineTextFieldDirectlyInsideCardFitsOnFirstLayout() = assertAssetFits("textfield/2_textfield_variant_longText.json")
     @Test fun boundSliderFitsWithoutUserInput() = assertAssetFits("slider/4_slider_value_binding.json")
     @Test fun boundDateTimeInputFitsWithoutUserInput() = assertAssetFits("datetimeinput/6_datetimeinput_value_binding.json")
 
