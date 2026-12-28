@@ -33,8 +33,8 @@ import com.tencent.kuikly.core.render.android.export.KuiklyRenderCallback
  *   `KuiklyBaseView`): The host page's render core has no receiver for
  *   methodId=103/106/107, so the KMP core additionally routes those
  *   requests through `callModuleMethod("A2UIBridgeModule", …)`. This
- *   module is installed on the host page's delegate by
- *   [A2UIKuiklyBaseViewSupport.wrap].
+ *   module is resolved through the global [A2UIRenderExtension] registered
+ *   by [A2UIAndroidNativeMethodHandler.install].
  *
  * Wire format
  * -----------

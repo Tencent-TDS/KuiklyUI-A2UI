@@ -53,6 +53,8 @@ android {
 
         }
     }
+
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
@@ -63,4 +65,8 @@ dependencies {
     compileOnly("androidx.recyclerview:recyclerview:1.2.1")
     // AndroidX
     implementation("androidx.appcompat:appcompat:1.4.2")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.11.1")
+    testImplementation(project(":a2ui"))
+    testImplementation(KuiklyDep.coreRenderAndroid(project))
 }

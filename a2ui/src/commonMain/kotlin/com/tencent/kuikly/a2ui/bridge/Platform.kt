@@ -25,7 +25,7 @@ package com.tencent.kuikly.a2ui.bridge
  * `KuiklyRenderLayerHandler`.
  *
  * Resolved per source set:
- * - `androidMain`     → `true`  (A2UIBridgeModule registered via A2UIKuiklyBaseViewSupport)
+ * - `androidMain`     → `true`  (A2UIBridgeModule resolved via A2UIRenderExtension)
  * - `ohosArm64Main`   → `true`  (A2UIBridgeModule registered via A2UIKuiklyRenderViewSupport)
  * - `iosMain`         → `true`  (A2UIBridgeModule picked up via NSClassFromString, see A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting)
  */

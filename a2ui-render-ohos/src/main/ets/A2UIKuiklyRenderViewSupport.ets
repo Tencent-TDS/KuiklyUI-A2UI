@@ -85,16 +85,11 @@ import {
  *
  * ### Cross-platform naming
  *
- * The name and the `wrap(delegate?)` signature are intentionally aligned
- * with:
- *   - Android — `A2UIKuiklyBaseViewSupport.wrap(delegate)` in
- *     `a2ui-render-android`
- *   - iOS     — `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()`
- *     in `a2ui-render-ios`
- *
- * so business code reads similarly across platforms. The Android variant
- * hooks `registerExternalRenderView`; iOS just populates the KMP-side
- * `A2UICustomViewRegistry`. On ohos, the natural hook is the delegate's
+ * Android registers a global render extension once through
+ * `A2UIAndroidNativeMethodHandler.install(application)` without changing
+ * business containers or delegates. iOS uses
+ * `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()` to prepare
+ * the KMP-side registry. On ohos, the natural hook is the delegate's
  * `getCustomRenderViewCreatorRegisterMap()` (which is what the underlying
  * `KRNativeRender` calls once per page bootstrap) plus a "controller-ready"
  * replay to seed the KMP core.

@@ -536,7 +536,7 @@ sealed class A2UIValue {
 - 硬门：`if (!isModuleBasedPlatform) return null`（Android / OHOS / iOS 均返回 `true` 并走 Module 通道；JVM 返回 `false`，零成本短路）；
 - iOS 二次保险：在硬门之后再做一次 `isA2UIBridgeModuleAvailable()`——基于 `objc_lookUpClass("A2UIBridgeModule")` 预检。只有类真正链接进进程时才继续调用，彻底回避 Kuikly iOS 侧 `KuiklyRenderLayerHandler` 在找不到 Module 时触发的 `NSAssert(NO, "创建Module失败 …")`（该 ObjC `NSException` 跨 K/N 边界不可被 Kotlin `try/catch` 捕获，会直接 abort 进程）；
 - 平台落点：
-  - Android：`A2UIBridgeModule.kt`，由 `A2UIKuiklyBaseViewSupport.wrap(delegate)` 的 `moduleExport("A2UIBridgeModule")` 挂到宿主 Kuikly 页；
+  - Android：`A2UIBridgeModule.kt`，在 `Application.onCreate()` 调用一次公开的 `A2UIAndroidNativeMethodHandler.install(this)` 后，内部 `A2UIRenderExtension` 自动注册到 SDK 的 `KuiklyRenderExtensionRegistry`，为 `A2UIBridgeModule` 和 A2UI 专属组件提供全局 factory 兜底。页面本地 factory 优先，标准组件与业务 delegate 不被覆盖，容器仍用原样的 `KuiklyBaseView(this)` / `KuiklyBaseView(this, delegate)` 和 `onAttach()`，不做页面包装。此 Android 实现要求含新 registry/factory API 的 SDK 和配套 A2UI renderer；发布版本尚未确认，当前以包含该 API 的 SDK 源码为准。纯 Compose 不依赖该 renderer，也不因 Compose Surface 安装它；
   - OHOS：ArkTS 侧 `A2UIBridgeModule`，由 `A2UIKuiklyRenderViewSupport.getCustomRenderModuleCreatorRegisterMap` 挂到宿主 Kuikly 页；
   - iOS：ObjC 侧 `A2UIBridgeModule.m`，继承 `KRBaseModule`，由 Kuikly `KuiklyRenderLayerHandler` 的 `NSClassFromString("A2UIBridgeModule")` 自动发现；pod 侧用 `OTHER_LDFLAGS=-ObjC` + `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()` 中的 `NSClassFromString(...)` 触点双重保活，防止 dead-stripping。
 - 覆盖的方法：`showDateTimePicker` / `executeFunctionCall` / `invokeCustomFunction`（三端对称的 payload 格式）、以及 iOS/OHOS 侧为跨平台 API 对齐而提供的 no-op `contentHeightChanged` / `actionCallback` / `debugLog`；

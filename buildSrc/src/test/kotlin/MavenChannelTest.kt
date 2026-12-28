@@ -154,14 +154,29 @@ class MavenChannelTest {
         }
     }
 
-    @Test fun sourceModeStillReturnsLocalProjects() {
-        val project = project("kuikly.useSource" to "true", "a2ui.useSource" to "true")
-        val core = ProjectBuilder.builder().withName("core").withParent(project).build()
-        val a2ui = ProjectBuilder.builder().withName("a2ui").withParent(project).build()
-        val compose = ProjectBuilder.builder().withName("a2ui-compose").withParent(project).build()
-        assertEquals(core, KuiklyDep.core(project))
-        assertEquals(a2ui, A2uiDep.a2ui(project))
-        assertEquals(compose, A2uiDep.a2uiCompose(project))
+    @Test fun sourceModeUsesCompositeCoordinatesAndKeepsA2uiProjectsLocal() {
+        listOf("open" to "com.tencent.kuikly-open", "internal" to "com.tencent.kuikly").forEach { (channel, group) ->
+            val project = project(
+                "kuikly.maven.channel" to channel, "kuikly.useSource" to "true", "a2ui.useSource" to "true",
+                "kuikly.artifactVersion" to "2.30.0-2.1.21-SNAPSHOT"
+            )
+            val modules = mapOf(
+                "core" to KuiklyDep.core(project), "core-annotations" to KuiklyDep.coreAnnotations(project),
+                "core-ksp" to KuiklyDep.coreKsp(project), "compose" to KuiklyDep.compose(project),
+                "core-render-android" to KuiklyDep.coreRenderAndroid(project)
+            )
+            assertTrue(KuiklyDep.useSource(project))
+            assertTrue(project.subprojects.none { it.name in modules.keys })
+            modules.forEach { (name, dependency) ->
+                assertEquals("$group:$name:2.30.0-2.1.21-SNAPSHOT", dependency)
+            }
+            val a2ui = ProjectBuilder.builder().withName("a2ui").withParent(project).build()
+            val compose = ProjectBuilder.builder().withName("a2ui-compose").withParent(project).build()
+            val renderer = ProjectBuilder.builder().withName("a2ui-render-android").withParent(project).build()
+            assertEquals(a2ui, A2uiDep.a2ui(project))
+            assertEquals(compose, A2uiDep.a2uiCompose(project))
+            assertEquals(renderer, A2uiDep.a2uiRenderAndroid(project))
+        }
     }
 
     @Test fun upstreamVersionFormattingPreservesSnapshotTail() {

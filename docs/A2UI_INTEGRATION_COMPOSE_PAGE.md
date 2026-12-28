@@ -187,7 +187,9 @@ dependencies {
 }
 ```
 
-业务模块负责 A2UI/Compose 依赖和页面代码。App 开启 `android.useAndroidX=true`；图片、字体等 Kuikly 平台 adapter 按宿主能力安装。**不要为了纯 Compose Surface 安装旧 `A2UIAndroidNativeMethodHandler` 或 `A2UIKuiklyBaseViewSupport.wrap()`**；原有 Native/DSL 页面才需要对应桥接。
+业务模块负责 A2UI/Compose 依赖和页面代码。App 开启 `android.useAndroidX=true`；图片、字体等 Kuikly 平台 adapter 按宿主能力安装。**纯 Compose Surface 不依赖 `a2ui-render-android`，不要为它调用 `A2UIAndroidNativeMethodHandler.install()` 或注册 Android A2UI 全局扩展**；容器直接沿用 `KuiklyBaseView(this)`，已有业务 delegate 也保持原样。
+
+若同一 App 另有旧 DSL 嵌入页，仅为该路径在 `Application.onCreate()` 调用一次 `A2UIAndroidNativeMethodHandler.install(this)`；它自动向 `KuiklyRenderExtensionRegistry` 注册内部 `A2UIRenderExtension`，页面本地 factory 优先、全局扩展兜底，无须改页面容器。这种混合接入需要包含新 registry/factory API 的 SDK 和配套 A2UI renderer；SDK 发布版本尚未确认，当前使用包含该 API 的源码，不把现有版本占位符视为扩展 API 的支持承诺。纯 Compose 接入不因此增加该版本前提。
 
 ### 2. 挂载与卸载
 

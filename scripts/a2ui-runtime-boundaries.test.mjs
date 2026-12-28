@@ -204,7 +204,13 @@ test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', ()
   const manifest = read('androidAppForBothPages/src/main/AndroidManifest.xml');
   assert.match(manifest, /android:name="\.ComposePageCardActivity" android:exported="false"/);
   const host = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/ComposePageCardActivity.kt');
-  assert.match(host, /KuiklyBaseView\(this, A2UIKuiklyBaseViewSupport\.wrap\(\)\)/);
+  assert.match(host, /KuiklyBaseView\(this\)/);
+  assert.doesNotMatch(host, /A2UIKuiklyBaseViewSupport|\.wrap\(/);
+  const dslHost = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/KuiklyPageCardActivity.kt');
+  assert.match(dslHost, /KuiklyBaseView\(this\)/);
+  assert.doesNotMatch(dslHost, /A2UIKuiklyBaseViewSupport|\.wrap\(/);
+  assert.match(code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIDemoApplication.kt'),
+    /A2UIAndroidNativeMethodHandler\.install\(this\)/);
   assert.match(host, /pageName = "A2UIComposeCoexistence"/);
   assert.match(host, /if \(!destroyed\)/);
   assert.match(host, /renderView\?\.onDetach\(\)/);

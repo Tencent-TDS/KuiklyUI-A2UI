@@ -64,7 +64,13 @@ test('old app no longer owns Compose routes or instrumentation while retaining D
   assert.ok(!existsSync(resolve(root, `${old}/src/androidTest/java/com/tencent/kuikly/a2ui/demo/A2UIComposeDeviceTest.kt`)));
   assert.doesNotMatch(read(`${old}${java}A2UIDemoActivity.kt`), /ComposePageDemoActivity|COMPOSE_PAGES/);
   assert.doesNotMatch(read(`${old}/src/main/AndroidManifest.xml`), /ComposePageDemoActivity/);
-  assert.match(read(`${old}${java}A2UISurfaceDSLDemoActivity.kt`), /A2UIKuiklyBaseViewSupport/);
+  for (const name of ['A2UISurfaceDSLDemoActivity', 'A2UIComponentTestActivity', 'CustomIconDemoActivity', 'A2UIRpcDemoActivity']) {
+    const host = read(`${old}${java}${name}.kt`);
+    assert.match(host, /KuiklyBaseView\(this\)/, name);
+    assert.doesNotMatch(host, /A2UIKuiklyBaseViewSupport|\.wrap\(/, name);
+    assert.match(host, /view\.onAttach\(/, name);
+  }
+  assert.match(read(`${old}${java}A2UIDemoApplication.kt`), /A2UIAndroidNativeMethodHandler\.install\(this\)/);
 });
 
 test('migrated Compose demos are collected behind exactly one home entry and one launcher', () => {
@@ -96,7 +102,7 @@ test('all original non-Compose Activity shells retain visual styling parameters 
 test('new app cannot register native A2UI views or navigate to a legacy DSL pager', () => {
   for (const file of kotlinFiles(`${app}/src/main`)) {
     const code = read(file).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-    assert.doesNotMatch(code, /com\.tencent\.kuikly\.a2ui\.render\.android|A2UIKuiklyBaseViewSupport|MakeKuiklyComposeNode|A2UISurfaceDSLView/, file);
+    assert.doesNotMatch(code, /com\.tencent\.kuikly\.a2ui\.render\.android|A2UIKuiklyBaseViewSupport|A2UIAndroidNativeMethodHandler|A2UIRenderExtension|KuiklyRenderExtensionRegistry|MakeKuiklyComposeNode|A2UISurfaceDSLView/, file);
   }
   const mappings = read(`${app}${java}ComposePageRoutes.kt`);
   for (const name of ['SurfaceDemo', 'CaseList', 'ChartDemo', 'TableDemo', 'RpcDemo', 'CustomDSL']) {

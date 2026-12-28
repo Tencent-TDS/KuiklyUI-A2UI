@@ -1,16 +1,19 @@
 package com.tencent.kuikly.a2ui.demo
 
 import android.app.Activity
+import android.app.Application
 import android.content.Intent
-import android.content.Context
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidCustomViewRegistry
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
-import com.tencent.kuikly.core.render.android.IKuiklyRenderExport
-import com.tencent.kuikly.core.render.android.expand.KuiklyRenderViewBaseDelegatorDelegate
-import com.tencent.kuikly.core.render.android.export.IKuiklyRenderViewExport
+import com.tencent.kuikly.a2ui.render.android.A2UIAndroidNativeMethodHandler
+import com.tencent.kuikly.a2ui.render.android.A2UIBridgeModule
+import com.tencent.kuikly.core.render.android.IKuiklyRenderContext
+import com.tencent.kuikly.core.render.android.KuiklyRenderExport
+import com.tencent.kuikly.core.render.android.exception.KuiklyRenderViewExportException
+import com.tencent.kuikly.core.render.android.export.KuiklyRenderBaseModule
 import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertSame
 import android.graphics.Rect
 import android.os.SystemClock
@@ -32,57 +35,74 @@ class A2UICustomDSLScrollTest {
 
     @Test
     fun a2uiRegistrationDoesNotReplaceHostListOrScrollerCreators() {
-        val creators = linkedMapOf<String, (Context) -> IKuiklyRenderViewExport>()
-        val registrations = mutableListOf<String>()
-        val export = Proxy.newProxyInstance(IKuiklyRenderExport::class.java.classLoader,
-            arrayOf(IKuiklyRenderExport::class.java)) { proxy, method, arguments ->
-            when (method.name) {
-                "hashCode" -> System.identityHashCode(proxy)
-                "equals" -> proxy === arguments?.get(0)
-                "toString" -> "A2UIRegistrationTestExport"
-                "renderViewExport" -> {
-                    val name = arguments!![0] as String
-                    @Suppress("UNCHECKED_CAST")
-                    val creator = arguments[1] as (Context) -> IKuiklyRenderViewExport
-                    registrations.add(name)
-                    creators[name] = creator
-                    null
+        instrumentation.runOnMainSync {
+            val context = instrumentation.targetContext.applicationContext as Application
+            A2UIAndroidNativeMethodHandler.install(context)
+            val renderContext = Proxy.newProxyInstance(
+                IKuiklyRenderContext::class.java.classLoader,
+                arrayOf(IKuiklyRenderContext::class.java)
+            ) { _, method, _ ->
+                when (method.name) {
+                    "getContext" -> context
+                    else -> null
                 }
-                "moduleExport" -> null
-                else -> error("Unexpected export call: ${method.name}")
+            } as IKuiklyRenderContext
+            val export = KuiklyRenderExport(renderContext)
+            val list = KRRecyclerView(context)
+            val scroller = KRRecyclerView(context)
+            export.renderViewExport(KRRecyclerView.VIEW_NAME, { list }, null)
+            export.renderViewExport(KRRecyclerView.VIEW_NAME_SCROLL_VIEW, { scroller }, null)
+            assertSame(list, export.createRenderView(KRRecyclerView.VIEW_NAME, context))
+            assertSame(scroller, export.createRenderView(KRRecyclerView.VIEW_NAME_SCROLL_VIEW, context))
+
+            val dedicated = export.createRenderView("A2UIListScrollView", context)
+            assertEquals("A2UIScrollRenderView", dedicated.javaClass.simpleName)
+            assertTrue(dedicated.view() is KRRecyclerView)
+            assertNotSame(dedicated, export.createRenderView("A2UIListScrollView", context))
+            assertEquals("A2UINestedScrollHostView",
+                export.createRenderView("A2UINestedScrollHost", context).javaClass.simpleName)
+            val firstModule = export.createModule("A2UIBridgeModule")
+            val secondModule = export.createModule("A2UIBridgeModule")
+            assertTrue(firstModule is A2UIBridgeModule)
+            assertTrue(secondModule is A2UIBridgeModule)
+            assertNotSame(firstModule, secondModule)
+            val localModule = KuiklyRenderBaseModule()
+            export.moduleExport("A2UIBridgeModule") { localModule }
+            assertSame(localModule, export.createModule("A2UIBridgeModule"))
+
+            for (reserved in listOf("A2UIListScrollView", "A2UINestedScrollHost")) {
+                val installedType = export.createRenderView(reserved, context).javaClass
+                A2UIAndroidCustomViewRegistry.register(reserved, { list })
+                assertFalse(A2UIAndroidCustomViewRegistry.isRegistered(reserved))
+                assertEquals(installedType, export.createRenderView(reserved, context).javaClass)
             }
-        } as IKuiklyRenderExport
-        val listCreator: (Context) -> IKuiklyRenderViewExport = { KRRecyclerView(it) }
-        val scrollerCreator: (Context) -> IKuiklyRenderViewExport = { KRRecyclerView(it) }
-        val delegate = object : KuiklyRenderViewBaseDelegatorDelegate {
-            override fun registerExternalRenderView(kuiklyRenderExport: IKuiklyRenderExport) {
-                kuiklyRenderExport.renderViewExport(KRRecyclerView.VIEW_NAME, listCreator)
-                kuiklyRenderExport.renderViewExport(KRRecyclerView.VIEW_NAME_SCROLL_VIEW, scrollerCreator)
+
+            val customName = "A2UIRegistrationDeviceTestView"
+            val localExport = KuiklyRenderExport(renderContext)
+            val localCustom = KRRecyclerView(context)
+            localExport.renderViewExport(customName, { localCustom }, null)
+            A2UIAndroidCustomViewRegistry.unregister(customName)
+            try {
+                assertTrue(runCatching { export.createRenderView(customName, context) }.exceptionOrNull()
+                    is KuiklyRenderViewExportException)
+                val firstCustom = KRRecyclerView(context)
+                A2UIAndroidCustomViewRegistry.register(customName, { firstCustom })
+                assertSame(firstCustom, export.createRenderView(customName, context))
+                assertSame(localCustom, localExport.createRenderView(customName, context))
+                val updatedCustom = KRRecyclerView(context)
+                A2UIAndroidCustomViewRegistry.register(customName, { updatedCustom })
+                assertSame(updatedCustom, export.createRenderView(customName, context))
+                assertSame(localCustom, localExport.createRenderView(customName, context))
+                A2UIAndroidCustomViewRegistry.unregister(customName)
+                assertFalse(A2UIAndroidCustomViewRegistry.isRegistered(customName))
+                assertTrue(runCatching { export.createRenderView(customName, context) }.exceptionOrNull()
+                    is KuiklyRenderViewExportException)
+                assertSame(localCustom, localExport.createRenderView(customName, context))
+                assertSame(list, export.createRenderView(KRRecyclerView.VIEW_NAME, context))
+                assertSame(scroller, export.createRenderView(KRRecyclerView.VIEW_NAME_SCROLL_VIEW, context))
+            } finally {
+                A2UIAndroidCustomViewRegistry.unregister(customName)
             }
-        }
-        try {
-            A2UIKuiklyBaseViewSupport.wrap(delegate).registerExternalRenderView(export)
-            assertSame(listCreator, creators[KRRecyclerView.VIEW_NAME])
-            assertSame(scrollerCreator, creators[KRRecyclerView.VIEW_NAME_SCROLL_VIEW])
-            assertEquals(1, registrations.count { it == KRRecyclerView.VIEW_NAME })
-            assertEquals(1, registrations.count { it == KRRecyclerView.VIEW_NAME_SCROLL_VIEW })
-            assertEquals(1, registrations.count { it == "A2UIListScrollView" })
-            assertEquals(1, registrations.count { it == "A2UINestedScrollHost" })
-            instrumentation.runOnMainSync {
-                val dedicated = creators.getValue("A2UIListScrollView")(instrumentation.targetContext)
-                assertEquals("A2UIScrollRenderView", dedicated.javaClass.simpleName)
-                assertTrue(dedicated.view() is KRRecyclerView)
-                assertEquals(KRRecyclerView::class.java, listCreator(instrumentation.targetContext).javaClass)
-                assertEquals(KRRecyclerView::class.java, scrollerCreator(instrumentation.targetContext).javaClass)
-                for (reserved in listOf("A2UIListScrollView", "A2UINestedScrollHost")) {
-                    val installed = creators.getValue(reserved)
-                    A2UIAndroidCustomViewRegistry.register(reserved, listCreator)
-                    assertFalse(A2UIAndroidCustomViewRegistry.isRegistered(reserved))
-                    assertSame(installed, creators[reserved])
-                }
-            }
-        } finally {
-            A2UIAndroidCustomViewRegistry.detachExport(export)
         }
     }
 

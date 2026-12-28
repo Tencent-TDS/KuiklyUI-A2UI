@@ -81,16 +81,16 @@ object A2UIBridgeManager {
     /**
      * Route a call to the host-page-installed `A2UIBridgeModule`.
      *
-     * The `A2UIBridgeModule` is a standard Kuikly module that A2UI render
-     * pods register against the enclosing Kuikly page's delegate so the KMP
-     * core can dispatch A2UI-specific requests (showDateTimePicker,
+     * The `A2UIBridgeModule` is a standard Kuikly module resolved by the
+     * enclosing Kuikly page's render layer so the KMP core can dispatch
+     * A2UI-specific requests (showDateTimePicker,
      * executeFunctionCall, invokeCustomFunction, contentHeightChanged,
      * actionCallback, openUrl, …) through the standard
      * `BridgeManager.callModuleMethod` bus instead of inventing a parallel
      * methodId extension point.
      *
      * All three target platforms participate in this channel:
-     *   * Android: installed via `A2UIKuiklyBaseViewSupport.wrap`.
+     *   * Android: resolved through the global `A2UIRenderExtension`.
      *   * OHOS:    installed via `A2UIKuiklyRenderViewSupport
      *                            .getCustomRenderModuleCreatorRegisterMap`.
      *   * iOS:     resolved by `KuiklyRenderLayerHandler` via

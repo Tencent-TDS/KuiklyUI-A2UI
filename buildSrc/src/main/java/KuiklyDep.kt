@@ -28,11 +28,11 @@ import org.gradle.api.Project
  *   4. `<root>/gradle.properties` → key `kuikly.useSource`
  *   5. Default: `false` (artifact mode)
  *
- *  - `true`  → consume `:core` / `:core-annotations` / `:core-ksp` /
- *              `:core-render-android` / `:compose` as source-linked
- *              Gradle sub-projects (requires `kuikly.projectDir`).
- *  - `false` → consume them as published Maven artifacts under
- *              `com.tencent.kuikly-open:<module>:<coord-version>`.
+ *  - `true`  → consume Kuikly module coordinates through the source
+ *              composite build (requires `kuikly.projectDir`). The external
+ *              checkout retains its own settings, buildSrc and build mode.
+ *  - `false` → consume the same coordinates as published Maven artifacts.
+ *              The group follows `kuikly.maven.channel` in both modes.
  *
  * ─────────────────────────────────────────────────────────────────────────
  *  Kuikly artifact version — `kuikly.version`
@@ -65,11 +65,10 @@ import org.gradle.api.Project
  * ─────────────────────────────────────────────────────────────────────────
  *  Why this exists
  * ─────────────────────────────────────────────────────────────────────────
- * Each consumer (settings script, module `build.*.gradle.kts`) picks the
- * right form via [core] / [coreAnnotations] / [coreKsp] /
- * [coreRenderAndroid] / [compose], which return either `project(":xxx")`
- * (source mode) or a Maven coordinate string (artifact mode). This keeps
- * every call-site a one-liner, with no inline `if (useSource)` branches.
+ * Module build scripts use [core] / [coreAnnotations] / [coreKsp] /
+ * [coreRenderAndroid] / [compose] to declare the same Maven coordinates.
+ * Settings include the source composite only when [useSource] is enabled,
+ * so callers need no inline mode branches.
  */
 object KuiklyDep {
 
@@ -143,10 +142,8 @@ object KuiklyDep {
 
     // ── Dependency notation helpers ─────────────────────────────────────
     //
-    // Each returns `Any` so that Gradle's `DependencyHandler.add(...)` /
-    // `api(...)` / `implementation(...)` dispatch to the right overload:
-    //   - ProjectDependency (source mode)
-    //   - String coordinate (artifact mode)
+    // Both modes use module coordinates; source mode is substituted by the
+    // included Kuikly build, keeping its buildSrc separate from A2UI.
 
     fun core(project: Project): Any = resolve(project, "core")
     fun coreAnnotations(project: Project): Any = resolve(project, "core-annotations")
@@ -155,11 +152,7 @@ object KuiklyDep {
     fun compose(project: Project): Any = resolve(project, "compose")
 
     private fun resolve(project: Project, moduleName: String): Any {
-        return if (useSource(project)) {
-            project.project(":$moduleName")
-        } else {
-            "${MavenConfig.kuiklyGroup(project)}:$moduleName:${kuiklyCoordinateVersion(project)}"
-        }
+        return "${MavenConfig.kuiklyGroup(project)}:$moduleName:${kuiklyCoordinateVersion(project)}"
     }
 
     // ── Internal: unified property/env/local/gradle lookup ──────────────

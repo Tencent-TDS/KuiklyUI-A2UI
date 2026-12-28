@@ -27,7 +27,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.tencent.kuikly.a2ui.adapter.A2UIIconRegistry
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -158,7 +157,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
             ))
         }
 
-        val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+        val view = KuiklyBaseView(this)
         container.addView(
             view,
             FrameLayout.LayoutParams(

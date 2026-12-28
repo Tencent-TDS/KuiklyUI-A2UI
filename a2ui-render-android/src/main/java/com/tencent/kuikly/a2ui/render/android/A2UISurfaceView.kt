@@ -421,9 +421,8 @@ class A2UISurfaceView @JvmOverloads constructor(
          * used in Kuikly DSL can be reused here without modification.
          *
          * The handler table itself lives in [A2UIAndroidCustomViewRegistry] so
-         * that the embedded-mode host (`A2UISurfaceDSLView` +
-         * [A2UIKuiklyBaseViewSupport]) shares the exact same registration
-         * table.
+         * that the embedded-mode [A2UIRenderExtension] shares the exact same
+         * registration table without changing the Kuikly host delegate.
          *
          * @param viewName The view name as it appears in the A2UI protocol
          *                 (e.g. "KRMyCustomView"). Must match the viewName

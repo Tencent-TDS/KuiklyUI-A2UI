@@ -9,8 +9,9 @@
  */
 
 // ─────────────────────────────────────────────────────────────────────────
-// kuikly-path.settings.gradle.kts — resolve `kuikly.projectDir` for
-// settings scripts.
+// kuikly-path.settings.gradle.kts — resolve `kuikly.projectDir` and include
+// its isolated composite build. The external checkout's active settings
+// must select the same Kotlin/platform build mode as the A2UI consumer.
 //
 // **Contract**: after `apply(from = …)`, the following `extra`
 // properties are set on `Settings`:
@@ -63,55 +64,24 @@ settings.extra["kuiklyProjectDir"] = resolvedKuiklyDir
 
 println("[A2UI] kuikly.projectDir → $resolvedKuiklyDir")
 
-// ─────────────────────────────────────────────────────────────────────────
-// Anti-pollution guard for source-linked Kuikly sub-projects.
-//
-// A2UI standalone `settings.gradle.kts` includes several Kuikly modules
-// (`:core`, `:core-annotations`, `:compose`, …) by pointing `projectDir`
-// at the external KuiklyUI checkout. Those upstream `build.*.gradle.kts`
-// scripts apply the `org.jetbrains.kotlin.native.cocoapods` plugin, which
-// registers `podspec` / `syncFramework…` / `podInstall…` tasks. When any
-// of those tasks run in *this* rootProject context, the plugin rewrites
-// the upstream `.podspec` files with a `$REPO_ROOT/../../KuiklyUI-A2UI…`
-// path — silently corrupting the KuiklyUI checkout for its own iOS
-// tooling.
-//
-// The Kuikly CocoaPods pipeline is **not** used by anything inside A2UI
-// (A2UI ships its own `:a2ui` / `:demo` podspecs locally), so it is safe
-// to disable those tasks whenever the owning project physically lives
-// under the resolved Kuikly checkout directory.
-//
-// Guard is a no-op for A2UI-owned modules (their `projectDir` is under
-// `settings.rootDir`, not under `resolvedKuiklyDir`).
-// ─────────────────────────────────────────────────────────────────────────
-gradle.beforeProject {
-    val underKuikly = projectDir.canonicalFile.startsWith(resolvedKuiklyDir)
-    if (!underKuikly) return@beforeProject
-    afterEvaluate {
-        val disabled = tasks.matching { t ->
-            val n = t.name
-            n == "podspec" ||
-                n == "podspecCleanUp" ||
-                n == "generateDummyFramework" ||
-                n.startsWith("podInstall") ||
-                n.startsWith("podPublish") ||
-                n.startsWith("podImport") ||
-                n.startsWith("podSetupBuild") ||
-                n.startsWith("podBuild") ||
-                n.startsWith("syncFramework") ||
-                n.startsWith("syncPodFramework")
-        }
-        disabled.configureEach {
-            enabled = false
-            // Fail-fast if someone still tries to run it explicitly.
-            doFirst {
-                throw GradleException(
-                    "[A2UI] CocoaPods task '${this@configureEach.path}' is disabled " +
-                        "because it belongs to a source-linked Kuikly module " +
-                        "($projectDir). Run Kuikly-side pod tasks from the KuiklyUI " +
-                        "checkout root, not from the A2UI standalone project."
-                )
-            }
+val channelKey = "kuikly.maven.channel"
+val sourceChannel = (
+    settings.startParameter.projectProperties[channelKey]?.takeIf { it.isNotBlank() }
+        ?: System.getenv("KUIKLY_MAVEN_CHANNEL")?.takeIf { it.isNotBlank() }
+        ?: readProperty(java.io.File(settings.rootDir, "local.properties"), channelKey)
+        ?: providers.gradleProperty(channelKey).orNull?.takeIf { it.isNotBlank() }
+        ?: "open"
+    ).trim()
+require(sourceChannel == "open" || sourceChannel == "internal") {
+    "kuikly.maven.channel must be 'open' or 'internal', got '$sourceChannel'"
+}
+val kuiklyGroup = if (sourceChannel == "internal") "com.tencent.kuikly" else "com.tencent.kuikly-open"
+
+settings.includeBuild(resolvedKuiklyDir) {
+    name = "kuikly-source"
+    dependencySubstitution {
+        listOf("core", "core-annotations", "core-ksp", "core-render-android", "compose").forEach { moduleName ->
+            substitute(module("$kuiklyGroup:$moduleName")).using(project(":$moduleName"))
         }
     }
 }

@@ -74,7 +74,9 @@ DSL 接入的业务代码 = **Kuikly DSL Kotlin 页面**，因此业务方需要
 
 ### 1. 依赖
 
-**产物模式（下游业务接入推荐）**：
+**Android SDK 前提**：`core-render-android` 必须包含 `KuiklyRenderExtensionRegistry` 及页面本地 factory 优先、全局扩展兜底的创建 API。该扩展 API 尚未对应已确认的发布版本，不能直接把上表的 `2.30.0` 当作支持版本；当前请使用包含该 API 的 SDK 源码，待正式发布后再填写经验证的 `${kuiklyVersion}`。A2UI Android renderer 也须使用配套的全局扩展实现。
+
+**产物模式（下游业务接入推荐，SDK 满足上述前提后）**：
 
 ```kotlin
 // 业务 KMP 模块（`:mybiz`）——承载 @Page Pager
@@ -112,6 +114,8 @@ dependencies {
 
 ### 2. Application 初始化
 
+在 `Application.onCreate()` 调用一次公开的 `A2UIAndroidNativeMethodHandler.install(this)`；已有调用无须改变。它会自动将内部 `A2UIRenderExtension` 注册到 SDK 全局 `KuiklyRenderExtensionRegistry`，为 A2UI 专属组件、动态自定义组件和 `A2UIBridgeModule` 提供 factory 兜底，并安装原有 native method handler。页面本地 factory 始终优先，不覆盖标准 Kuikly 组件或业务 delegate。纯 Compose Surface 不需要这项安装。
+
 ```kotlin
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidNativeMethodHandler
 import com.tencent.kuikly.core.render.android.adapter.KuiklyRenderAdapterManager
@@ -124,12 +128,6 @@ class MyApplication : Application() {
         KuiklyRenderAdapterManager.krVideoViewAdapter = MyVideoAdapter()
         KuiklyRenderAdapterManager.krAudioViewAdapter = MyAudioAdapter()
 
-        // Kuikly 页面里的 A2UI 组件如需：
-        //   - 弹 DateTimePicker（DateTimeInput）
-        //   - 执行 functionCall action
-        //   - 调用用户注册的 sync 自定义函数
-        // 必须调用 install()，把 Android 特定的 native method handler 挂进
-        // KMP 的桥接层。仅 Kuikly 页宿主需要，Native 页宿主不需要。
         A2UIAndroidNativeMethodHandler.install(this)
     }
 }
@@ -137,8 +135,9 @@ class MyApplication : Application() {
 
 ### 3. Activity 中加载 Kuikly 页面
 
+容器保持原样：使用标准 `KuiklyBaseView(this)`；如果已有业务 delegate，继续传 `KuiklyBaseView(this, delegate)`，无需包装或额外继承。`onAttach()` 与生命周期转发不变，Application 的一次安装负责 A2UI 全局扩展兜底。iOS/OHOS 的 prepare/wrap 仍按下文原有方案接入。
+
 ```kotlin
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 class MyKuiklyPageActivity : AppCompatActivity() {
@@ -151,9 +150,7 @@ class MyKuiklyPageActivity : AppCompatActivity() {
         setContentView(container)
 
         container.post {
-            // 关键：把 A2UIKuiklyBaseViewSupport.wrap() 作为 delegate 传入，
-            // 让 KuiklyBaseView 认识 A2UISurface 这个自定义 DSL 组件。
-            val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+            val view = KuiklyBaseView(this)
             container.addView(view, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT

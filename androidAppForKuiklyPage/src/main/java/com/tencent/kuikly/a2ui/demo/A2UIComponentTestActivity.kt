@@ -28,7 +28,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 import org.json.JSONArray
 import org.json.JSONObject
@@ -189,7 +188,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             casesArr.put(caseObj)
         }
 
-        val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+        val view = KuiklyBaseView(this)
         container.addView(
             view,
             FrameLayout.LayoutParams(

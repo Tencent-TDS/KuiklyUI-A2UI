@@ -25,7 +25,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 /**
@@ -85,10 +84,7 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
         // first onLayout pass. Using displayMetrics is a safe upper bound
         // (the delegator honours real frame dimensions once available).
         container.post {
-            // Wrap with A2UIKuiklyBaseViewSupport so any A2UI-registered
-            // custom render view (e.g. from A2UICustomViewDemo) is installed
-            // onto this Kuikly page's IKuiklyRenderExport too.
-            val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+            val view = KuiklyBaseView(this)
             container.addView(
                 view,
                 FrameLayout.LayoutParams(

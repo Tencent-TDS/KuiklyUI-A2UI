@@ -91,7 +91,9 @@ dependencies {
 
 ### Application 初始化
 
-Both 模式**必须**把 Kuikly Adapter + `A2UIAndroidNativeMethodHandler.install()` 都装上：
+Android 的 `core-render-android` 必须包含 `KuiklyRenderExtensionRegistry` 和新的 factory 创建 API，A2UI renderer 须使用对应全局扩展实现。该 SDK API 尚未对应已确认的发布版本，不能直接使用上表的 `2.30.0` 作为支持版本；当前使用包含该 API 的 SDK 源码，正式发布后再填写经验证的版本。
+
+Both 模式**必须**安装 Kuikly Adapter，并在 `Application.onCreate()` 中调用一次 `A2UIAndroidNativeMethodHandler.install(this)`。已有调用即可：它自动注册内部 `A2UIRenderExtension`，提供 A2UI 专属组件和 `A2UIBridgeModule` 的全局兜底 factory；页面本地 factory 仍优先，不覆盖业务 delegate 或标准组件工厂。纯 Compose 页本身不需要该安装，Both App 的安装是为已有 DSL 页服务：
 
 ```kotlin
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidNativeMethodHandler
@@ -117,7 +119,7 @@ class MyApplication : Application() {
 
 ### Activity 侧
 
-两类页面的 Activity 代码与单独接入完全一致，直接沿用即可。
+两类页面的 Activity 代码与单独接入完全一致，直接沿用即可。Android Kuikly 页保持标准 `KuiklyBaseView(this)`，已有业务 delegate 则继续传 `KuiklyBaseView(this, delegate)`；`onAttach()` 和生命周期转发不变，不包装容器。A2UI 专属组件/Module 由 Application 一次安装的全局扩展兜底。纯 Compose 页也使用原样容器，不因该页面增加安装。iOS/OHOS 的 prepare/wrap 接入保持原有方案。
 
 ---
 
@@ -302,7 +304,7 @@ Both 模式下要注意：**如果只在 Native 页宿主里注册了 alert / ev
 | 2 | iOS | 忘记 `A2UISurfaceView.frameworkName = "A2UIDemo"` | AppDelegate 首行设置，早于任何 A2UI 入口 |
 | 3 | iOS | Native 页先访问后再进 Kuikly 页，`PagerNotFoundException` | Kuikly 页 VC 的 `viewDidLoad` 里调用 `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(pageName:frameworkName:)` 两参重载 |
 | 4 | Android | Kuikly 页里的 A2UI 弹不出 DatePicker、functionCall 不响应 | Application 里 `A2UIAndroidNativeMethodHandler.install(this)` |
-| 5 | Android | Kuikly 页宿主 Activity 无法识别 `A2UISurface` 组件 | `KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())` |
+| 5 | Android | Kuikly 页无法创建 A2UI 专属组件或 Module | 确认 SDK 包含新 `KuiklyRenderExtensionRegistry` / factory API，并在 Application 调用一次 `A2UIAndroidNativeMethodHandler.install(this)`；容器保持 `KuiklyBaseView(this)` 或原 delegate |
 | 6 | OHOS | Kuikly 页 A2UI 自定义函数不生效 | `napi_init.cpp` 暴露对应 NAPI 方法 + Kuikly 页 delegate 用 `A2UIKuiklyRenderViewSupport.wrap()` + `onControllerReadyReplay` |
 | 7 | 三端 | 图片 / 视频 / 音频不显示 | Application/Ability 里注册对应 Adapter |
 | 8 | 三端 | 单次 `writeStream()` 传多条 envelope | 拆包，每次只传一个 JSON 对象 |

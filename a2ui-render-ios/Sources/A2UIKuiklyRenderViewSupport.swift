@@ -26,17 +26,13 @@ import OpenKuiklyIOSRender
 // this render pod stays framework-agnostic (see file-top comment there).
 
 /// Utilities for enabling A2UI in a Kuikly page host on iOS
-/// (`KuiklyRenderViewController` / `KuiklyBaseView`), aligned with
-/// Android's `A2UIKuiklyBaseViewSupport`.
+/// (`KuiklyRenderViewController` / `KuiklyBaseView`).
 ///
 /// ### Why this exists
 ///
-/// On Android, the Kuikly render pipeline discovers custom render views
-/// through a per-page `IKuiklyRenderExport` map, so A2UI has to *inject*
-/// its globally-registered custom render views into that map — hence
-/// `A2UIKuiklyBaseViewSupport.wrap(delegate)`, which hooks
-/// `registerExternalRenderView(export)` and calls
-/// `A2UIAndroidCustomViewRegistry.attachExport(export)`.
+/// Android uses a global Kuikly render extension registered once through
+/// `A2UIAndroidNativeMethodHandler.install(application)`. Page-local factories
+/// take precedence, and business containers and delegates remain unchanged.
 ///
 /// **iOS is different**: `KuiklyRenderLayerHandler` resolves render views
 /// via `NSClassFromString(viewName)` (see `core-render-ios/Handler/
@@ -100,10 +96,8 @@ public final class A2UIKuiklyRenderViewSupport: NSObject {
     /// Threading: safe to call from any thread. Internally serialises
     /// listener installation with an `NSLock`.
     ///
-    /// This is the iOS moral equivalent of Android's
-    /// `A2UIKuiklyBaseViewSupport.wrap(delegate)` — the naming and the
-    /// "call once before your first Kuikly page mounts" contract are
-    /// intentional so business code reads similarly across platforms.
+    /// Like Android's application-level A2UI installation, prepare this
+    /// process-global state before the first Kuikly page mounts.
     @objc
     public static func prepareForKuiklyPageHosting() {
         prepareLock.lock()
