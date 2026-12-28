@@ -66,7 +66,7 @@ DSL 接入的业务代码 = **Kuikly DSL Kotlin 页面**，因此业务方需要
 :compose                  ─┘    - 里面的 A2UISurface { }
 ```
 
-宿主 App 侧只负责通过 `KuiklyBaseView.onAttach(pageName=…)`（Android）/ `KuiklyRenderViewControllerBaseDelegator`（iOS）/ `Kuikly({...})`（OHOS）加载页面。
+宿主 App 侧只负责通过原有 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`（Android）/ `KuiklyRenderViewControllerBaseDelegator`（iOS）/ `Kuikly({...})`（OHOS）加载页面。Android 不要求把业务原 delegator 换成 `KuiklyBaseView`；后者仅是可选便捷封装。
 
 ---
 
@@ -135,45 +135,43 @@ class MyApplication : Application() {
 
 ### 3. Activity 中加载 Kuikly 页面
 
-容器保持原样：使用标准 `KuiklyBaseView(this)`；如果已有业务 delegate，继续传 `KuiklyBaseView(this, delegate)`，无需包装或额外继承。`onAttach()` 与生命周期转发不变，Application 的一次安装负责 A2UI 全局扩展兜底。iOS/OHOS 的 prepare/wrap 仍按下文原有方案接入。
+**业务原图 1 不需要改成图 2。** 已有 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)` 的加载链直接保留，不更换业务 delegator，不包装原 delegate。`KuiklyBaseView` 只是 SDK 对 delegator 的可选便捷封装，不是 A2UI 必须使用的容器，也不需要给它新增 `onBackPressed()` 方法。
+
+下面引用本仓库 demo 的 [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt)，展示四参数入口与生命周期；它是**示例业务封装，不是 A2UI SDK API**。下游可复用自己的 handler，无须强制新增另一套 A2UI handler；已有业务 delegate 可原样注入示例 handler。
 
 ```kotlin
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
+import android.os.Bundle
+import android.widget.FrameLayout
+import androidx.appcompat.app.AppCompatActivity
+import com.tencent.kuikly.a2ui.demo.ContextCodeHandler
 
 class MyKuiklyPageActivity : AppCompatActivity() {
-
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val container = FrameLayout(this)
         setContentView(container)
-
-        container.post {
-            val view = KuiklyBaseView(this)
-            container.addView(view, FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            ))
-            view.onAttach(
-                contextCode = "",
-                pageName = "MyBizPage",              // @Page 注解值
-                pageData = emptyMap(),
-                size = Size(container.width, container.height),
-                assetsPath = null
-            )
-            renderView = view
-        }
+        contextCodeHandler.openPage(container, "", "MyBizPage", emptyMap())
     }
 
-    override fun onResume() { super.onResume(); renderView?.onResume() }
-    override fun onPause() { super.onPause(); renderView?.onPause() }
+    override fun onResume() { super.onResume(); contextCodeHandler.onResume() }
+    override fun onPause() { contextCodeHandler.onPause(); super.onPause() }
     override fun onDestroy() {
-        renderView?.onDetach(); renderView = null
+        contextCodeHandler.onDetach()
         super.onDestroy()
+    }
+
+    override fun onBackPressed() {
+        if (contextCodeHandler.onBackPressed()) return
+        super.onBackPressed()
     }
 }
 ```
+
+示例 Android JVM 页面把 `moduleName` 实际作为 `contextCode` 传入，故这里使用 `""`，不能误填 iOS 的 framework 名。业务原有 contextCode 加载方式保持不变。demo handler 内部等待容器**宽高均大于 0**，向 SDK `onAttach()` 传入有效 `Size`，并在 `onDetach()` 时取消未完成的布局等待，避免销毁后挂载；挂载前的 `onResume()` / `onPause()` 也转发给原 SDK delegator，挂载后继续转发生命周期。**单个 demo handler 只允许一次 `openPage()`，重复调用拒绝；换页使用新实例。** 这是 demo 封装的生命周期约束，不要求业务照抄，自己的 handler 仍保留原换页逻辑。`onBackPressed()` 返回 `true` 表示页面消费，返回 `false` 则继续原宿主返回逻辑。
+
+上述宿主加载链与 A2UI 工厂接入相互独立：Application 的一次 `install(this)` 和 SDK 全局 registry/factory 兜底仍必须保留，不因使用业务 delegator 而省略。iOS/OHOS 的 prepare/wrap 仍按下文原有方案接入。
 
 ### 4. Kuikly Pager 里嵌入 `A2UISurface { }`
 

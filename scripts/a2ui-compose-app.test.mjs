@@ -31,6 +31,18 @@ test('current guides and release entry points include the independent Compose pa
   assert.match(read('publish/publish_common.sh'), /all\) set -- ":a2ui:\$PUBLISH_TASK" ":a2ui-compose:\$PUBLISH_TASK" ":a2ui-render-android:\$PUBLISH_TASK"/);
 });
 
+test('DSL integration guides preserve the business delegator independently of global factories', () => {
+  for (const guide of ['A2UI_INTEGRATION_KUIKLY_PAGE', 'A2UI_INTEGRATION_BOTH_PAGES',
+    'A2UI_INTEGRATION_COMPOSE_PAGE', 'A2UI_CUSTOM_COMPONENT_GUIDE', 'A2UI_KUIKLY_IMPLEMENTATION_DESIGN']) {
+    const source = read(`docs/${guide}.md`);
+    for (const contract of ['contextCodeHandler.openPage(container, moduleName, pageName, pageData)',
+      'KuiklyRenderViewBaseDelegator.onAttach', '可选便捷封装', 'A2UIAndroidNativeMethodHandler.install(this)']) {
+      assert.ok(source.includes(contract), `${guide}: missing ${contract}`);
+    }
+    assert.match(source, /原图 1 不需要改成图 2/, guide);
+  }
+});
+
 const app = 'androidAppForComposePage';
 const old = 'androidAppForKuiklyPage';
 const java = '/src/main/java/com/tencent/kuikly/a2ui/demo/';
@@ -66,11 +78,28 @@ test('old app no longer owns Compose routes or instrumentation while retaining D
   assert.doesNotMatch(read(`${old}/src/main/AndroidManifest.xml`), /ComposePageDemoActivity/);
   for (const name of ['A2UISurfaceDSLDemoActivity', 'A2UIComponentTestActivity', 'CustomIconDemoActivity', 'A2UIRpcDemoActivity']) {
     const host = read(`${old}${java}${name}.kt`);
-    assert.match(host, /KuiklyBaseView\(this\)/, name);
-    assert.doesNotMatch(host, /A2UIKuiklyBaseViewSupport|\.wrap\(/, name);
-    assert.match(host, /view\.onAttach\(/, name);
+    assert.match(host, /ContextCodeHandler\(\)/, name);
+    assert.match(host, /contextCodeHandler\.openPage\(\s*container = container,\s*moduleName = "",[\s\S]*?\bpageName = [^\n]+,\s*pageData =/, name);
+    for (const callback of ['onResume', 'onPause', 'onDetach', 'onBackPressed']) {
+      assert.match(host, new RegExp(`contextCodeHandler\\.${callback}\\(\\)`), `${name}: ${callback}`);
+    }
+    assert.match(host, /override fun onBackPressed\(\)\s*\{\s*if\s*\(!contextCodeHandler\.onBackPressed\(\)\)\s*super\.onBackPressed\(\)\s*\}/, name);
+    assert.doesNotMatch(host, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(/, name);
   }
   assert.match(read(`${old}${java}A2UIDemoApplication.kt`), /A2UIAndroidNativeMethodHandler\.install\(this\)/);
+});
+
+test('legacy DSL handler injects the original delegate and waits for a cancellable positive size', () => {
+  const handler = read(`${old}${java}ContextCodeHandler.kt`)
+    .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  assert.match(handler, /delegate: KuiklyRenderViewBaseDelegatorDelegate/);
+  assert.match(handler, /KuiklyRenderViewBaseDelegator\(delegate\)/);
+  assert.match(handler, /if \(!closed && !attached && container\.width > 0 && container\.height > 0\)/);
+  assert.match(handler, /kuiklyRenderViewDelegator\.onAttach\(\s*container, moduleName, pageName, data, Size\(container\.width, container\.height\)\s*\)/);
+  assert.match(handler, /container\.addOnLayoutChangeListener\(layoutListener\)/);
+  assert.match(handler, /fun onDetach\(\)\s*\{\s*if \(closed\) return\s*closed = true\s*cancelLayoutListener\(\)/);
+  assert.match(handler, /containerView\?\.removeOnLayoutChangeListener\(it\)/);
+  assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|com\.tencent\.kuikly\.a2ui\.render/);
 });
 
 test('migrated Compose demos are collected behind exactly one home entry and one launcher', () => {

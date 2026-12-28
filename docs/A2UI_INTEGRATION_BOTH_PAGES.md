@@ -119,7 +119,11 @@ class MyApplication : Application() {
 
 ### Activity 侧
 
-两类页面的 Activity 代码与单独接入完全一致，直接沿用即可。Android Kuikly 页保持标准 `KuiklyBaseView(this)`，已有业务 delegate 则继续传 `KuiklyBaseView(this, delegate)`；`onAttach()` 和生命周期转发不变，不包装容器。A2UI 专属组件/Module 由 Application 一次安装的全局扩展兜底。纯 Compose 页也使用原样容器，不因该页面增加安装。iOS/OHOS 的 prepare/wrap 接入保持原有方案。
+两类页面的 Activity 代码与单独接入完全一致，直接沿用即可。**业务原图 1 不需要改成图 2**：Android Kuikly DSL 页保留 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`，不更换业务 delegator，不包装原 delegate。`KuiklyBaseView` 只是可选便捷封装，不是 A2UI 的必需容器，也不新增它的 `onBackPressed()` 方法。
+
+实际示例见 [`KuiklyPageCardActivity.kt`](../androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/KuiklyPageCardActivity.kt) 与 [`ContextCodeHandler.kt`](../androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt)；后者只是 demo 业务封装，可复用自己的 handler，而不是强制新增 A2UI handler。Android JVM 的四参数入口用 `moduleName = ""` 作为实际 contextCode；业务保持原有 contextCode 加载方式。demo handler 等待正宽高并传 `Size`，`onDetach()` 时取消布局等待；单实例只允许一次 `openPage()`，重复调用拒绝，换页应使用新实例，业务原 handler 的换页逻辑不要求照抄；Activity 转发 `onResume()` / `onPause()` / `onDetach()`，返回时 `onBackPressed()` 的 `true` 消费、`false` 继续原宿主逻辑。完整生命周期片段见 [Kuikly Page Android 接入](A2UI_INTEGRATION_KUIKLY_PAGE.md#3-activity-中加载-kuikly-页面)。
+
+A2UI 专属组件/Module 仍必须由 Application 的一次 `install(this)` 和 SDK 全局扩展兜底提供，它们与业务 delegator 独立。纯 Compose 页仍使用原来的 `KuiklyBaseView` 宿主，不因该页面增加安装。iOS/OHOS 的 prepare/wrap 接入保持原有方案。
 
 ---
 

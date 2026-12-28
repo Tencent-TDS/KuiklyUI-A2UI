@@ -42,7 +42,7 @@ dependencies {
     // (A2UISurfaceDemoPager for the "card scene", A2UIJsonHostPager for the
     // component / custom-function / custom-component / custom-icon details).
     // Consumed via
-    // KuiklyBaseView.onAttach(pageName=...).
+    // ContextCodeHandler.openPage(container, contextCode, pageName, pageData).
     implementation(project(":demo"))
     // Kuikly render engine — required to host the DSL page inside a native
     // Android Activity (provides KuiklyBaseView / KuiklyRenderView).

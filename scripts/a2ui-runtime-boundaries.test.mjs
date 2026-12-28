@@ -207,14 +207,48 @@ test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', ()
   assert.match(host, /KuiklyBaseView\(this\)/);
   assert.doesNotMatch(host, /A2UIKuiklyBaseViewSupport|\.wrap\(/);
   const dslHost = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/KuiklyPageCardActivity.kt');
-  assert.match(dslHost, /KuiklyBaseView\(this\)/);
-  assert.doesNotMatch(dslHost, /A2UIKuiklyBaseViewSupport|\.wrap\(/);
+  assert.match(dslHost, /ContextCodeHandler\(\)/);
+  assert.match(dslHost, /contextCodeHandler\.openPage\(\s*container = container,\s*moduleName = "",[\s\S]*?\bpageName = [^\n]+,\s*pageData =/);
+  for (const callback of ['onResume', 'onPause', 'onDetach', 'onBackPressed']) {
+    assert.match(dslHost, new RegExp(`contextCodeHandler\\.${callback}\\(\\)`), callback);
+  }
+  assert.match(dslHost, /override fun onBackPressed\(\)\s*\{\s*if\s*\(!contextCodeHandler\.onBackPressed\(\)\)\s*super\.onBackPressed\(\)\s*\}/);
+  assert.doesNotMatch(dslHost, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(/);
   assert.match(code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIDemoApplication.kt'),
     /A2UIAndroidNativeMethodHandler\.install\(this\)/);
   assert.match(host, /pageName = "A2UIComposeCoexistence"/);
   assert.match(host, /if \(!destroyed\)/);
   assert.match(host, /renderView\?\.onDetach\(\)/);
   assert.doesNotMatch(host, /MakeKuiklyComposeNode|A2UISurfaceDSLView|androidx\.compose/);
+});
+
+test('两份 DSL 业务 handler 保留原 delegate、SDK 生命周期与可取消布局等待', () => {
+  const handlers = ['androidAppForKuiklyPage', 'androidAppForBothPages'].map((app) =>
+    code(`${app}/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt`));
+  assert.equal(handlers[0].replace(/\s+/g, ' ').trim(), handlers[1].replace(/\s+/g, ' ').trim(),
+    '两份 demo handler 必须保持相同语义');
+  for (const handler of handlers) {
+    assert.match(handler, /delegate: KuiklyRenderViewBaseDelegatorDelegate/);
+    assert.match(handler, /KuiklyRenderViewBaseDelegator\(delegate\)/);
+    assert.match(handler, /fun openPage\(container: ViewGroup, moduleName: String, pageName: String, pageData: Map<String, Any>\)/);
+    assert.match(handler, /check\(!closed\)/);
+    assert.match(handler, /check\(!opened\)/);
+    assert.match(handler, /val data = pageData\.toMap\(\)/);
+    assert.match(handler, /if \(!closed && !attached && container\.width > 0 && container\.height > 0\)\s*\{\s*cancelLayoutListener\(\)/);
+    assert.match(handler, /kuiklyRenderViewDelegator\.onAttach\(\s*container, moduleName, pageName, data, Size\(container\.width, container\.height\)\s*\)/);
+    assert.match(handler, /View\.OnLayoutChangeListener \{[^\n]*attachWhenMeasured\(\)/);
+    assert.match(handler, /container\.addOnLayoutChangeListener\(layoutListener\)\s*attachWhenMeasured\(\)/);
+    for (const callback of ['onResume', 'onPause']) {
+      assert.ok(handler.includes(`if (!closed) kuiklyRenderViewDelegator.${callback}()`), callback);
+    }
+    assert.match(handler, /fun onBackPressed\(\): Boolean = !closed && attached && kuiklyRenderViewDelegator\.onBackPressed\(\)/);
+    assert.match(handler, /fun onDetach\(\)\s*\{\s*if \(closed\) return\s*closed = true\s*cancelLayoutListener\(\)/);
+    assert.match(handler, /if \(attached\) kuiklyRenderViewDelegator\.onDetach\(\)/);
+    assert.match(handler, /renderView\?\.let \{ \(it\.parent as\? ViewGroup\)\?\.removeView\(it\) \}/);
+    assert.match(handler, /renderView = null\s*containerView = null\s*attached = false/);
+    assert.match(handler, /fun cancelLayoutListener\(\)\s*\{\s*layoutListener\?\.let \{ containerView\?\.removeOnLayoutChangeListener\(it\) \}\s*layoutListener = null/);
+    assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|com\.tencent\.kuikly\.a2ui\.render/);
+  }
 });
 
 test('Applier 仅协调职责模块，属性阶段与状态所有权不退化', () => {

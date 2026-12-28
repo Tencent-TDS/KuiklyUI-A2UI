@@ -18,14 +18,12 @@ package com.tencent.kuikly.a2ui.demo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
-import android.util.Size
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 /**
  * A2UISurfaceDSLDemoActivity — showcases the *DSL / Compose embedding* path:
@@ -42,16 +40,12 @@ import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
  * section in `a2ui/README.md` for details.
  *
  * ### Wiring
- * The KuiklyBaseView + `onAttach(pageName=…)` combo below is intentionally
- * minimal (compare with the fuller lifecycle plumbing in
- * `androidApp/KuiklyPageView.kt`). If you later need onResume/onPause forwarding
- * — e.g. to pause videos while the Activity is backgrounded — swap to the same
- * lifecycle pattern used by the top-level Kuikly demo.
+ * [ContextCodeHandler] opens the page through KuiklyRenderViewBaseDelegator
+ * after the container has a positive size, and forwards lifecycle and back events.
  */
 class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
 
-    /** The single KuiklyBaseView hosting the DSL page. */
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -79,47 +73,35 @@ class A2UISurfaceDSLDemoActivity : AppCompatActivity() {
         root.addView(container)
         setContentView(root)
 
-        // Post-attach so `container` has been measured — we pass an explicit
-        // Size so the KuiklyRenderView delegator doesn't have to wait for its
-        // first onLayout pass. Using displayMetrics is a safe upper bound
-        // (the delegator honours real frame dimensions once available).
-        container.post {
-            val view = KuiklyBaseView(this)
-            container.addView(
-                view,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                )
-            )
-            renderView = view
-            view.onAttach(
-                contextCode = "",
-                // Must match the value on `@Page("A2UISurfaceDemo")` declared
-                // in :demo/…/A2UISurfaceDemoPager.kt. KSP registers this
-                // string into the generated PagerRoute at compile time.
-                pageName = intent.getStringExtra("a2uiPageName") ?: PAGE_NAME,
-                pageData = emptyMap(),
-                size = Size(container.width, container.height),
-                assetsPath = null
-            )
-        }
+        contextCodeHandler.openPage(
+            container = container,
+            moduleName = "",
+            // Must match the value on `@Page("A2UISurfaceDemo")` declared
+            // in :demo/…/A2UISurfaceDemoPager.kt. KSP registers this
+            // string into the generated PagerRoute at compile time.
+            pageName = intent.getStringExtra("a2uiPageName") ?: PAGE_NAME,
+            pageData = emptyMap()
+        )
     }
 
     override fun onResume() {
         super.onResume()
-        renderView?.onResume()
+        contextCodeHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        renderView?.onPause()
+        contextCodeHandler.onPause()
     }
 
     override fun onDestroy() {
-        renderView?.onDetach()
-        renderView = null
+        contextCodeHandler.onDetach()
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!contextCodeHandler.onBackPressed()) super.onBackPressed()
     }
 
     // ─────────────────────────────────────────────────────────────────────

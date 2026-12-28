@@ -19,7 +19,6 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.Log
-import android.util.Size
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -28,7 +27,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -37,7 +35,7 @@ import org.json.JSONObject
  *
  * Reads all `<caseName>.json` files under `assets/<rootDir>/<componentDir>/`
  * and forwards them to the KMP page `A2UICaseList` (see
- * `:demo/…/A2UICaseListPager`) via `KuiklyBaseView.onAttach`. The Kuikly
+ * `:demo/…/A2UICaseListPager`) via KuiklyRenderViewBaseDelegator. The Kuikly
  * page then renders every case as a stand-alone A2UISurface, giving us the
  * "many-cards-per-screen" UX with a single KMP page instance.
  *
@@ -61,7 +59,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         private const val PAGE_NAME = "A2UICaseList"
     }
 
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
     private lateinit var componentDir: String
     private lateinit var componentName: String
     private lateinit var rootDir: String
@@ -118,7 +116,7 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         header.addView(headerRow)
 
         val headerSubtitle = TextView(this).apply {
-            text = "宿主：Kuikly Page（KuiklyBaseView + @Page A2UICaseList）\n资源：$rootDir/$componentDir/"
+            text = "宿主：Kuikly Page（Delegator + @Page A2UICaseList）\n资源：$rootDir/$componentDir/"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor("#DDDDFF"))
             setPadding(0, dp(4), 0, 0)
@@ -138,17 +136,15 @@ class A2UIComponentTestActivity : AppCompatActivity() {
         }
         rootLayout.addView(container)
 
-        container.post {
-            attachKuiklyPage(container)
-        }
+        attachKuiklyPage(container)
 
         return rootLayout
     }
 
     /**
      * Aggregate every JSON test case under the target assets directory into a
-     * single `cases` JSON array string, then attach a KuiklyBaseView bound to
-     * the `A2UICaseList` KMP page and forward the array via `pageData`.
+     * single `cases` JSON array string, then open the `A2UICaseList` KMP page
+     * through KuiklyRenderViewBaseDelegator and forward the array via `pageData`.
      */
     private fun attachKuiklyPage(container: ViewGroup) {
         val dirPath = "$rootDir/$componentDir"
@@ -188,40 +184,34 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             casesArr.put(caseObj)
         }
 
-        val view = KuiklyBaseView(this)
-        container.addView(
-            view,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-        renderView = view
-        view.onAttach(
-            contextCode = "",
+        contextCodeHandler.openPage(
+            container = container,
+            moduleName = "",
             pageName = PAGE_NAME,
             pageData = mapOf(
                 "title" to "$componentName $titleSuffix",
                 "cases" to casesArr.toString()
-            ),
-            size = Size(container.width, container.height),
-            assetsPath = null
+            )
         )
     }
 
     override fun onResume() {
         super.onResume()
-        renderView?.onResume()
+        contextCodeHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        renderView?.onPause()
+        contextCodeHandler.onPause()
     }
 
     override fun onDestroy() {
-        renderView?.onDetach()
-        renderView = null
+        contextCodeHandler.onDetach()
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!contextCodeHandler.onBackPressed()) super.onBackPressed()
     }
 }

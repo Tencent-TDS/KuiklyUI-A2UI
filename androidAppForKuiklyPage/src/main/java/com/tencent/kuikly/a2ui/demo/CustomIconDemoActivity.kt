@@ -18,7 +18,6 @@ package com.tencent.kuikly.a2ui.demo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
-import android.util.Size
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
@@ -27,7 +26,6 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.tencent.kuikly.a2ui.adapter.A2UIIconRegistry
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -70,7 +68,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
         )
     }
 
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -139,7 +137,7 @@ class CustomIconDemoActivity : AppCompatActivity() {
         }
         rootLayout.addView(container)
 
-        container.post { attachKuiklyPage(container) }
+        attachKuiklyPage(container)
         return rootLayout
     }
 
@@ -157,24 +155,14 @@ class CustomIconDemoActivity : AppCompatActivity() {
             ))
         }
 
-        val view = KuiklyBaseView(this)
-        container.addView(
-            view,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-        )
-        renderView = view
-        view.onAttach(
-            contextCode = "",
+        contextCodeHandler.openPage(
+            container = container,
+            moduleName = "",
             pageName = PAGE_NAME,
             pageData = mapOf(
                 "title" to "自定义 Icon 图片",
                 "cases" to casesArr.toString()
-            ),
-            size = Size(container.width, container.height),
-            assetsPath = null
+            )
         )
     }
 
@@ -244,21 +232,25 @@ class CustomIconDemoActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        renderView?.onResume()
+        contextCodeHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        renderView?.onPause()
+        contextCodeHandler.onPause()
     }
 
     override fun onDestroy() {
-        renderView?.onDetach()
-        renderView = null
+        contextCodeHandler.onDetach()
         // Undo the registration so the rest of the app keeps rendering the
         // built-in unicode/emoji glyphs for Icon components. This mirrors the
         // register/unregister pattern used by CustomFunctionDemoActivity.
         REGISTERED_ICONS.keys.forEach { A2UIIconRegistry.unregisterIcon(it) }
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!contextCodeHandler.onBackPressed()) super.onBackPressed()
     }
 }
