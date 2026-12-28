@@ -11,8 +11,7 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
 
     override func setUp() {
         super.setUp()
-        A2UISurfaceView.frameworkName = "A2UIDemo"
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()
+        A2UIIOSRuntime.install()
         creationCount = 0
         pageLoaded = false
     }
@@ -97,6 +96,80 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
             XCTAssertTrue(descendants(of: root).contains { $0.isKind(of: businessClass) })
             closePage()
         }
+    }
+
+    func testRepeatedInstallationPreservesCatalogRegistration() throws {
+        try registerBusinessView()
+        A2UIIOSRuntime.install()
+        A2UIIOSRuntime.install()
+        try mount(messages: fixtureMessages())
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testCatalogRegistrationChangesApplyToSubsequentContexts() throws {
+        let messages = try fixtureMessages()
+        try registerBusinessView()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        closePage()
+
+        A2UISurfaceView.unregisterCatalogRenderView(catalogId: catalogID, componentType: "MyA2UIView")
+        let registeredCreationCount = creationCount
+        A2UIIOSRuntime.install()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.hasText("Component 'MyA2UIView' has no implementation in 'demo_custom_catalog_v1_0.json'") }
+        XCTAssertEqual(creationCount, registeredCreationCount)
+        closePage()
+
+        try registerBusinessView()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > registeredCreationCount && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testNativeCoreInitializationDoesNotRequireBusinessPagePreheat() throws {
+        try registerBusinessView()
+        let nativeSurface = A2UISurfaceView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        defer {
+            nativeSurface.destroy()
+            closePage()
+        }
+        nativeSurface.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}", frameworkName: "A2UIDemo")
+        let coreReady = expectation(description: "Native core initialization completed on Context queue")
+        A2UIRenderHelper.perform(onContextQueue: {
+            DispatchQueue.main.async {
+                coreReady.fulfill()
+            }
+        })
+        wait(for: [coreReady], timeout: 15)
+
+        try mount(messages: fixtureMessages())
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testBusinessPageOpensAfterNativeSurfaceInitializesKotlin() throws {
+        try registerBusinessView()
+        let messages = try fixtureMessages()
+        let nativeSurface = A2UISurfaceView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        defer { nativeSurface.destroy() }
+        nativeSurface.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}", frameworkName: "A2UIDemo")
+        for message in messages {
+            let data = try JSONSerialization.data(withJSONObject: message)
+            nativeSurface.writeStream(try XCTUnwrap(String(data: data, encoding: .utf8)))
+        }
+        nativeSurface.finishStream()
+        waitUntil {
+            self.creationCount > 0 && self.descendants(of: nativeSurface).compactMap { $0 as? UILabel }.contains {
+                ($0.text ?? "").contains("Hello from MyA2UIView!")
+            }
+        }
+
+        let nativeCreationCount = creationCount
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > nativeCreationCount && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
     }
 
     func testUnregisteredCatalogReportsVisibleErrorWithoutCreatingBusinessView() throws {

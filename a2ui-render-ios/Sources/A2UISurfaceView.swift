@@ -21,6 +21,13 @@ import OpenKuiklyIOSRender
 #endif
 import ObjectiveC.runtime
 
+internal struct A2UIRegistrationSnapshot {
+    var viewNames: Set<String>
+    var functions: [String: (name: String, spec: String)]
+    var icons: [String: String]
+    var catalogBindings: [String: String]
+}
+
 // MARK: - Shadow protocols for A2UI Kotlin bridge
 //
 // These local `@objc` protocols mirror the ObjC surface of two
@@ -472,11 +479,10 @@ public class A2UISurfaceView: UIView {
     /// but any downstream repackaging is fine as long as the name matches the
     /// actual framework binary linked into the app.
     ///
-    /// **Set this once, early**, before any `A2UISurfaceView.initSurface()`
-    /// call and before any `registerIcon` / register-custom-view call, since
-    /// those static entry points also resolve Kotlin classes via this name.
-    /// AppDelegate.`application(_:didFinishLaunchingWithOptions:)` is a good
-    /// place.
+    /// This is the default framework for Native-page `initSurface()` calls.
+    /// Static registrations only update native caches and do not require it.
+    /// Kuikly-page DSL hosting derives its framework from the SDK's current
+    /// context code; it must not change this default to switch between pages.
     ///
     /// Leaving this `nil` still works if Kotlin/Native's `@ObjCName` fully
     /// stripped the framework prefix from the exposed class names in your
@@ -652,24 +658,8 @@ public class A2UISurfaceView: UIView {
         globalHandlers[key] = handler
         globalDescriptors[key] = spec
         handlersLock.unlock()
-        // 1) Push the descriptor to the KMP-side process-global registry so
-        //    that the Kuikly-page embedded mode (`A2UISurfaceDSLView`, which
-        //    has no per-surface `A2UICoreEntry`) can also see the function.
-        //    Mirrors how [registerA2UIIcon] talks to `A2UIIconRegistryBridge`.
-        //    Safe & idempotent alongside the per-surface broadcast below —
-        //    both writes target the same KMP `A2UICustomFunctionRegistry`
-        //    JVM-singleton object.
-        //
-        //    Evaluation-time invocation of custom functions in Kuikly-page
-        //    embedded mode no longer needs a Swift-side delegate: it flows
-        //    through the standard Kuikly Module channel (`A2UIBridgeModule`
-        //    → `A2UIBridgeModuleHelper.invokeCustomFunctionWithName:argsJson:spec:`
-        //    → `A2UISurfaceView.invokeCustomFunctionLocallyStatic`).
-        A2UICustomFunctionRegistryBridge.shared?.register(name: name, spec: spec)
-        // 2) Broadcast to every currently-live standalone `A2UISurfaceView`
-        //    so their per-instance `A2UICoreEntry` learns the new descriptor
-        //    without waiting for its own init cycle (Native-page mode path).
         broadcastRegister(name: name, spec: spec)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     @objc(registerCatalogFunctionImplementation:name:returnType:invokeMode:allowedCallers:requiresUserActivation:handler:)
@@ -716,22 +706,22 @@ public class A2UISurfaceView: UIView {
         globalHandlers[key] = handler
         globalDescriptors[key] = spec
         handlersLock.unlock()
-        A2UICustomFunctionRegistryBridge.shared?.register(name: name, spec: spec)
         broadcastRegister(name: name, spec: spec)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     @objc(unregisterCatalogFunction:catalogId:)
     public static func unregisterCatalogFunction(name: String, catalogId: String) {
         guard !name.isEmpty, !catalogId.isEmpty,
-              let data = try? JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "name": name]),
+              let data = try? JSONSerialization.data(withJSONObject: ["catalogId": catalogId, "name": name], options: [.sortedKeys]),
               let payload = String(data: data, encoding: .utf8) else { return }
         let key = FunctionKey(catalogId: catalogId, name: name)
         handlersLock.lock()
         globalHandlers.removeValue(forKey: key)
         globalDescriptors.removeValue(forKey: key)
         handlersLock.unlock()
-        A2UICustomFunctionRegistryBridge.shared?.unregister(name: payload)
         broadcastUnregister(name: payload)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     /// Reverse of `registerCustomFunction`. Safe to call for names that
@@ -744,10 +734,8 @@ public class A2UISurfaceView: UIView {
         globalHandlers.removeValue(forKey: key)
         globalDescriptors.removeValue(forKey: key)
         handlersLock.unlock()
-        // Mirror the two-way write in [registerCustomFunction] so both
-        // hosting modes stay in sync when a function is dropped.
-        A2UICustomFunctionRegistryBridge.shared?.unregister(name: name)
         broadcastUnregister(name: name)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     private static func broadcastRegister(name: String, spec: String) {
@@ -889,6 +877,9 @@ public class A2UISurfaceView: UIView {
     /// Must stay in sync with `A2UIIconRegistry.FALLBACK_KEY` on the Kotlin side.
     @objc public static let iconFallbackKey: String = "_fallback"
 
+    private static var iconUris: [String: String] = [:]
+    private static let iconUrisLock = NSLock()
+
     /// Register a batch of business-supplied Icon images **globally**. Once
     /// at least one icon has been registered, EVERY A2UI Icon component
     /// (including those whose `name` is data-bound at runtime) is rendered
@@ -908,10 +899,9 @@ public class A2UISurfaceView: UIView {
     ///                    camelCase (`arrowUpward`) or snake_case
     ///                    (`arrow_upward`); both are accepted.
     ///
-    /// - Note: The A2UIIconRegistry Kotlin object is a process-global
-    ///   singleton exported by the A2UICore framework, so registrations
-    ///   survive across A2UISurfaceView lifecycles — future surfaces
-    ///   automatically inherit them without any per-surface replay.
+    /// - Note: Registrations are cached natively across surface lifecycles.
+    ///   A2UIIOSRuntime replays them into each ready Kotlin framework on the
+    ///   Kuikly Context Queue, including registrations made before hosting.
     @objc(registerA2UIIcons:)
     public static func registerA2UIIcons(_ icons: [String: String]) {
         for (name, uri) in icons {
@@ -930,7 +920,10 @@ public class A2UISurfaceView: UIView {
     @objc(registerA2UIIcon:uri:)
     public static func registerA2UIIcon(name: String, uri: String) {
         guard !name.isEmpty, !uri.isEmpty else { return }
-        A2UIIconRegistryBridge.shared?.registerIcon(name: name, uri: uri)
+        iconUrisLock.lock()
+        iconUris[name] = uri
+        iconUrisLock.unlock()
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     /// Reverse of [registerA2UIIcon]. Safe to call for names that were never
@@ -938,7 +931,10 @@ public class A2UISurfaceView: UIView {
     @objc(unregisterA2UIIcon:)
     public static func unregisterA2UIIcon(name: String) {
         guard !name.isEmpty else { return }
-        A2UIIconRegistryBridge.shared?.unregisterIcon(name: name)
+        iconUrisLock.lock()
+        iconUris.removeValue(forKey: name)
+        iconUrisLock.unlock()
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     // MARK: - Custom Render View Registration (Global)
@@ -1047,18 +1043,9 @@ public class A2UISurfaceView: UIView {
             customViewMeasurers.removeValue(forKey: viewName)
         }
         viewCreatorsLock.unlock()
-        // Also register with the ObjC layer so KuiklyRenderLayerHandler can find it
         A2UIRenderHelper.registerCustomViewCreator({ creator() }, forViewName: viewName)
-        // Push the viewName to the KMP-side process-global custom-view
-        // registry immediately so the DSL applier (used by the Kuikly-page
-        // embedded mode `A2UISurfaceDSLView`) can distinguish this from
-        // an unknown viewName. Mirrors the register path used by
-        // [registerA2UIIcon] and [registerCustomFunction] — no host-side
-        // `prepareForKuiklyPageHosting()` call is required for this to work.
-        A2UICustomViewRegistryBridge.shared?.register(viewName: viewName)
-        // Notify every currently-live surface view so its Kotlin core learns
-        // about the new viewName without waiting for its own init cycle.
         broadcastRegisterCustomView(viewName: viewName)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     /// Unregister a previously registered custom render view.
@@ -1071,9 +1058,8 @@ public class A2UISurfaceView: UIView {
         customViewMeasurers.removeValue(forKey: viewName)
         viewCreatorsLock.unlock()
         A2UIRenderHelper.unregisterCustomViewCreator(forViewName: viewName)
-        // Mirror the immediate KMP-side write in [registerCustomRenderView].
-        A2UICustomViewRegistryBridge.shared?.unregister(viewName: viewName)
         broadcastUnregisterCustomView(viewName: viewName)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     private static var catalogViewBindings: [FunctionKey: String] = [:]
@@ -1099,8 +1085,8 @@ public class A2UISurfaceView: UIView {
         viewCreatorsLock.lock()
         catalogViewBindings[FunctionKey(catalogId: catalogId, name: componentType)] = binding
         viewCreatorsLock.unlock()
-        A2UICatalogRegistryBridge.shared?.registerView(bindingJson: binding)
         broadcastCatalogEvent(method: KotlinMethod.registerCatalogView, payload: binding)
+        A2UIIOSRuntime.registrationsChanged()
         return viewName
     }
 
@@ -1110,8 +1096,8 @@ public class A2UISurfaceView: UIView {
         viewCreatorsLock.unlock()
         guard let binding = binding else { return }
         unregisterCustomRenderView(viewName: catalogRenderViewName(catalogId: catalogId, componentType: componentType))
-        A2UICatalogRegistryBridge.shared?.unregisterView(bindingJson: binding)
         broadcastCatalogEvent(method: KotlinMethod.unregisterCatalogView, payload: binding)
+        A2UIIOSRuntime.registrationsChanged()
     }
 
     public static func unregisterCatalogFunctions(catalogId: String) {
@@ -1156,77 +1142,46 @@ public class A2UISurfaceView: UIView {
         return names
     }
 
-    /// Internal API used by `A2UIKuiklyRenderViewSupport` to seed the KMP-side
-    /// custom-view registry when a host app boots up A2UI **only** through the
-    /// Kuikly-page integration path (no `A2UISurfaceView` instantiated). Not part
-    /// of the public API surface — hosting apps should call
-    /// `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()` instead.
-    internal static func snapshotRegisteredCustomViewNames() -> [String] {
-        return snapshotCustomViewNames()
-    }
+    internal static func registrationSnapshot() -> A2UIRegistrationSnapshot {
+        viewCreatorsLock.lock()
+        let viewNames = Set(customViewCreators.keys)
+        let bindings = catalogViewBindings
+        viewCreatorsLock.unlock()
 
-    // MARK: - Custom-view registry change listeners
+        handlersLock.lock()
+        let descriptors = globalDescriptors
+        handlersLock.unlock()
 
-    /// Type of a per-viewName change callback used by
-    /// `addCustomViewRegistryChangeListener`.
-    internal typealias CustomViewChangeCallback = (String) -> Void
+        iconUrisLock.lock()
+        let icons = iconUris
+        iconUrisLock.unlock()
 
-    /// A pair of register/unregister callbacks. We box them in a class so the
-    /// listener array can hold them by reference (removing a listener would
-    /// require identity comparison; today we never remove).
-    private final class CustomViewChangeListener {
-        let onRegister: CustomViewChangeCallback
-        let onUnregister: CustomViewChangeCallback
-        init(onRegister: @escaping CustomViewChangeCallback,
-             onUnregister: @escaping CustomViewChangeCallback) {
-            self.onRegister = onRegister
-            self.onUnregister = onUnregister
+        var functions: [String: (name: String, spec: String)] = [:]
+        for (key, spec) in descriptors {
+            let identity: String
+            if let catalogId = key.catalogId {
+                let data = try! JSONSerialization.data(
+                    withJSONObject: ["catalogId": catalogId, "name": key.name], options: [.sortedKeys])
+                identity = String(data: data, encoding: .utf8)!
+            } else {
+                identity = key.name
+            }
+            functions[identity] = (name: key.name, spec: spec)
         }
-    }
 
-    private static var customViewChangeListeners: [CustomViewChangeListener] = []
-    private static let customViewChangeListenersLock = NSLock()
-
-    /// Install a listener that receives every future
-    /// `registerCustomRenderView` / `unregisterCustomRenderView` event on
-    /// this class. Used by `A2UIKuiklyRenderViewSupport` to fan-out
-    /// changes to the KMP-side `A2UICustomViewRegistry`. Not part of the
-    /// public SDK surface — hosting apps should use
-    /// `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()`.
-    internal static func addCustomViewRegistryChangeListener(
-        onRegister: @escaping CustomViewChangeCallback,
-        onUnregister: @escaping CustomViewChangeCallback
-    ) {
-        customViewChangeListenersLock.lock()
-        customViewChangeListeners.append(
-            CustomViewChangeListener(onRegister: onRegister, onUnregister: onUnregister)
-        )
-        customViewChangeListenersLock.unlock()
-    }
-
-    private static func notifyListenersOfRegister(viewName: String) {
-        customViewChangeListenersLock.lock()
-        let listeners = customViewChangeListeners
-        customViewChangeListenersLock.unlock()
-        for l in listeners {
-            l.onRegister(viewName)
+        var catalogBindings: [String: String] = [:]
+        for (key, binding) in bindings {
+            guard let catalogId = key.catalogId else { continue }
+            let data = try! JSONSerialization.data(
+                withJSONObject: ["catalogId": catalogId, "componentType": key.name], options: [.sortedKeys])
+            catalogBindings[String(data: data, encoding: .utf8)!] = binding
         }
-    }
-
-    private static func notifyListenersOfUnregister(viewName: String) {
-        customViewChangeListenersLock.lock()
-        let listeners = customViewChangeListeners
-        customViewChangeListenersLock.unlock()
-        for l in listeners {
-            l.onUnregister(viewName)
-        }
+        return A2UIRegistrationSnapshot(viewNames: viewNames, functions: functions,
+            icons: icons, catalogBindings: catalogBindings)
     }
 
     /// Broadcast a `registerCustomRenderView` to every currently-live surface's
-    /// Kotlin core (so already-initialised surfaces learn about the new viewName),
-    /// and additionally notify listeners installed via
-    /// `addCustomViewRegistryChangeListener` (used by the Kuikly-page hosting
-    /// support to keep the KMP-side registry in sync).
+    /// Kotlin core so already-initialised Native surfaces learn the viewName.
     private static func broadcastRegisterCustomView(viewName: String) {
         liveSurfacesLock.lock()
         let surfaces = liveSurfaces.allObjects
@@ -1234,7 +1189,6 @@ public class A2UISurfaceView: UIView {
         for s in surfaces {
             s.dispatchRegisterCustomView(viewName: viewName)
         }
-        notifyListenersOfRegister(viewName: viewName)
     }
 
     /// Companion to `broadcastRegisterCustomView`.
@@ -1245,7 +1199,6 @@ public class A2UISurfaceView: UIView {
         for s in surfaces {
             s.dispatchUnregisterCustomView(viewName: viewName)
         }
-        notifyListenersOfUnregister(viewName: viewName)
     }
 
     // MARK: - Properties
@@ -1493,6 +1446,7 @@ public class A2UISurfaceView: UIView {
     ///     or `"A2UIDemo"`. See the doc comment on `frameworkName` for the
     ///     recommended one-time initialization pattern.
     public func initSurface(configJson: String? = nil, frameworkName: String? = nil) {
+        A2UIIOSRuntime.install()
         guard !isInitialized else { return }
         isInitialized = true
 
@@ -1522,11 +1476,11 @@ public class A2UISurfaceView: UIView {
         // subsequent callKotlinMethod call, which is a lousy failure mode —
         // assert loudly instead so integrators notice the missing A2UI
         // Kotlin framework early.
-        let effectiveFrameworkName = frameworkName ?? Self.frameworkName
+        let resolvedFrameworkName = frameworkName ?? Self.frameworkName
         let entryObjCName = "A2UICoreEntry"
         let candidateNames = A2UIFrameworkClassResolver.candidateNames(
             objCName: entryObjCName,
-            frameworkName: effectiveFrameworkName
+            frameworkName: resolvedFrameworkName
         )
         var resolvedEntry: A2UICoreEntryProtocol?
         var resolvedName: String?
@@ -1554,7 +1508,7 @@ public class A2UISurfaceView: UIView {
                 "A2UISurfaceView: cannot resolve Kotlin class `\(entryObjCName)` at runtime. " +
                 "Tried candidates: \(candidateNames.joined(separator: ", ")). " +
                 "Make sure the host app links an A2UI Kotlin/Native framework and " +
-                "that `A2UISurfaceView.frameworkName` (currently \(effectiveFrameworkName.map { "\"\($0)\"" } ?? "nil")) " +
+                "that `A2UISurfaceView.frameworkName` (currently \(resolvedFrameworkName.map { "\"\($0)\"" } ?? "nil")) " +
                 "matches the framework's binary name (e.g. \"A2UICore\" for pod 'a2ui', " +
                 "\"A2UIDemo\" for pod 'a2ui_demo'). A2UI rendering will not function."
             )
@@ -1603,6 +1557,7 @@ public class A2UISurfaceView: UIView {
                 arg1: effectiveConfig,
                 arg2: nil
             )
+            A2UIIOSRuntime.contextReady(frameworkName: resolvedFrameworkName)
             for (method, payload) in initialThemeCommands {
                 self.coreEntry?.callKotlinMethod(methodId: Int32(method), arg0: self.instanceId, arg1: payload, arg2: nil)
             }

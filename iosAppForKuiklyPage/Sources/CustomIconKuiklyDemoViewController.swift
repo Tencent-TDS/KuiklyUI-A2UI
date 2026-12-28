@@ -61,16 +61,6 @@ final class CustomIconKuiklyDemoViewController: UIViewController {
         // Icon layout in A2UICaseList resolves against them.
         A2UISurfaceView.registerA2UIIcons(Self.REGISTERED_ICONS)
 
-        // KMP-registry fan-out + @Page warm-up for A2UICaseList in one
-        // call. The icon registration above goes through the KMP bridge
-        // and may flip `BridgeManager.isDidInit()` to `true`; the
-        // two-argument overload makes sure Kuikly's generated entry
-        // still runs `triggerRegisterPages()` so `createPager` succeeds.
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
-            frameworkName: Self.frameworkName
-        )
-
         title = "自定义 Icon 图片"
         view.backgroundColor = UIColor(red: 245/255.0, green: 245/255.0, blue: 245/255.0, alpha: 1.0)
 

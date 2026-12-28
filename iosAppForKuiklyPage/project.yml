@@ -60,10 +60,14 @@ targets:
     platform: iOS
     sources:
       - path: Tests
+      - path: ../a2ui-render-ios/Tests/A2UICustomRenderViewTests.m
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
         CLANG_ENABLE_MODULES: YES
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - '"$(BUILT_PRODUCTS_DIR)/OpenKuiklyA2UIIOSRender/Swift Compatibility Header"'
     dependencies:
       - target: A2UIDemoApp
 

@@ -106,9 +106,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 // MARK: - Custom Render View Support
 
-/// Register a custom view creator block for a given viewName.
-/// When createRenderView is called with this viewName, the creator block
-/// will be used instead of NSClassFromString.
+/// Store a custom view creator block for a given viewName in the native cache.
+/// This does not register ObjC classes or install a render factory.
+/// A2UIIOSRuntime installs the SDK's global factory for Surface registrations.
 /// @param viewName The view name as it appears in the A2UI protocol
 /// @param creator A block that returns a new UIView conforming to KuiklyRenderViewExportProtocol
 + (void)registerCustomViewCreator:(UIView * _Nonnull (^)(void))creator

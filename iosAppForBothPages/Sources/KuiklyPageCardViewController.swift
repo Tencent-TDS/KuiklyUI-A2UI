@@ -26,8 +26,7 @@ import OpenKuiklyA2UIIOSRender
 /// obvious that A2UI is neutral to its hosting mode.
 ///
 /// Wiring: identical to `iosAppForKuiklyPage/A2UISurfaceDSLDemoViewController`
-/// — see that file's KDoc for the framework-name / `A2UIKuiklyRenderView-
-/// Support.prepareForKuiklyPageHosting(pageName:frameworkName:)` rationale.
+/// — application-level installation leaves the Kuikly delegator unchanged.
 final class KuiklyPageCardViewController: UIViewController {
 
     private let pageName: String
@@ -52,16 +51,6 @@ final class KuiklyPageCardViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        // Both Pages app is where the Native-vs-Kuikly race actually bites
-        // (see A2UIKuiklyRenderViewSupport KDoc). Call the two-argument
-        // overload so that `createPager("A2UISurfaceDemo")` can never fail
-        // just because `NativePageCardViewController` already warmed up
-        // the A2UI DSL bridge.
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: pageName,
-            frameworkName: "A2UIDemo"
-        )
-
         title = pageTitle
         view.backgroundColor = UIColor(red: 245/255.0, green: 245/255.0, blue: 245/255.0, alpha: 1.0)
 

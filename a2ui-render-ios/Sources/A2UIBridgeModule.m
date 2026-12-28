@@ -26,26 +26,6 @@
  */
 @implementation A2UIBridgeModule
 
-/*
- * Prevent dead-stripping even when the host app forgets `-ObjC` /
- * `-force_load OpenA2UIIOSRender`. `+load` is called by the ObjC runtime
- * at image load time if-and-only-if the class is linked into the image,
- * which with CocoaPods static libs always happens as long as *any* symbol
- * in this translation unit is referenced — and the compiler cannot strip
- * a class whose `+load` is referenced by the runtime itself.
- *
- * We additionally bump `objc_getClass("A2UIBridgeModule")` through the
- * KMP-side `isA2UIBridgeModuleAvailable()` pre-check at
- * `A2UIBridgeManager.dispatchToA2UIBridgeModule` time, so even if `+load`
- * never fires for some unusual packaging reason, the KMP side degrades
- * to a no-op instead of trapping on `NSAssert` inside
- * `KuiklyRenderLayerHandler`.
- */
-+ (void)load {
-    // Reference the class once so the symbol table keeps it.
-    (void)[A2UIBridgeModule class];
-}
-
 #pragma mark - KuiklyRenderModuleExportProtocol
 
 /*

@@ -12,6 +12,8 @@
 
 三入口共用协议与组件规格，Compose 和 Kuikly View 分别布局。DSL/native 不强制依赖 Compose，不把旧 Surface 包装为新 renderer。Chart/Table 共用模型和算法不意味着共用旧 View 子树。
 
+iOS 纯 Compose 不引入 `OpenKuiklyA2UIIOSRender`，不调用 `A2UIIOSRuntime.install()`。同时使用 Native/DSL 页的应用才在 AppDelegate 配置 Kuikly adapters 后、自定义注册前调用一次该无参数 API；安装仅注册 native 扩展与缓存，不接受 `pageName` / `frameworkName`，也不预热页面。业务继续使用原 `KuiklyRenderViewControllerBaseDelegator`、`fetchContextCode` 和生命周期；配套 SDK 自动注册页面、在 Context 启动前同步 native 注册项。`A2UISurfaceView.frameworkName` 只用于 standalone Surface 的核心入口解析。新安装 API / SDK 未发布时使用匹配源码或已验证产物，不能假定现有版本含此能力。OHOS 仍沿用原 wrap/replay，Android 业务 ContextCodeHandler 原链不受此 iOS 迁移影响。
+
 ## 版本和平台
 
 - 模块版本统一由 `A2uiVersion` 计算；group/repository 统一由 `kuikly.maven.channel` 选择。

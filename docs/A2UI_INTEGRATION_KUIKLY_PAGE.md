@@ -171,7 +171,7 @@ class MyKuiklyPageActivity : AppCompatActivity() {
 
 示例 Android JVM 页面把 `moduleName` 实际作为 `contextCode` 传入，故这里使用 `""`，不能误填 iOS 的 framework 名。业务原有 contextCode 加载方式保持不变。demo handler 内部等待容器**宽高均大于 0**，向 SDK `onAttach()` 传入有效 `Size`，并在 `onDetach()` 时取消未完成的布局等待，避免销毁后挂载；挂载前的 `onResume()` / `onPause()` 也转发给原 SDK delegator，挂载后继续转发生命周期。**单个 demo handler 只允许一次 `openPage()`，重复调用拒绝；换页使用新实例。** 这是 demo 封装的生命周期约束，不要求业务照抄，自己的 handler 仍保留原换页逻辑。`onBackPressed()` 返回 `true` 表示页面消费，返回 `false` 则继续原宿主返回逻辑。
 
-上述宿主加载链与 A2UI 工厂接入相互独立：Application 的一次 `install(this)` 和 SDK 全局 registry/factory 兜底仍必须保留，不因使用业务 delegator 而省略。iOS/OHOS 的 prepare/wrap 仍按下文原有方案接入。
+上述宿主加载链与 A2UI 工厂接入相互独立：Application 的一次 `install(this)` 和 SDK 全局 registry/factory 兜底仍必须保留，不因使用业务 delegator 而省略。iOS 按下文在 AppDelegate 调用一次无参数 `A2UIIOSRuntime.install()`，OHOS 保持原 wrap/replay 方案。
 
 ### 4. Kuikly Pager 里嵌入 `A2UISurface { }`
 
@@ -277,7 +277,15 @@ target 'MyApp' do
 end
 ```
 
-### 2. AppDelegate 初始化
+本地源码联调时，上游 Kuikly podspec 与 A2UI podspec 都通过 `KUIKLY_VERSION` 读取版本。若上游默认版本与 A2UI 依赖不一致，使用同一个已配置版本执行 `KUIKLY_VERSION=<匹配版本> pod install --no-repo-update`；这是源码依赖解析标签，不表示新能力已经发布。
+
+### 3. AppDelegate 初始化
+
+在应用启动时，完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次 `A2UIIOSRuntime.install()`。这是无参数、幂等的 native-only 注册与缓存安装入口；不传 `pageName` / `frameworkName`，不解析业务 framework，不预热页面。仅同时使用 standalone `A2UISurfaceView` 时才配置其 `frameworkName`；Kuikly Page 的 framework / contextCode 仍由原 `fetchContextCode` 返回。
+
+配套 SDK 自动完成页面注册，并在每个 Context 启动前同步 A2UI native 注册；即使此前 Native Surface 或自定义注册已初始化 KMP，业务 Page 仍沿原入口打开。VC 不新增 prepare，不更换业务 delegate / `KuiklyRenderViewControllerBaseDelegator`，不改变原生命周期。
+
+**发布边界**：新安装 API 和 SDK 能力未发布时使用匹配源码或已验证产物；前文既有 Pod 版本不能视为已包含新 API，不推测新版本号。纯 Compose 应用不引入 A2UI renderer、不调用此安装；OHOS 仍用原 wrap/replay。
 
 ```swift
 import UIKit
@@ -289,10 +297,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // 用 pod 'a2ui_demo' 时，K/N framework 名字是业务 KMP 模块生成的
-        // framework，比如 `A2UIDemo`。渲染 pod 会用它来反射解析
-        // `A2UICoreEntry`，因此必须在任何 A2UI 静态入口之前设置。
-        A2UISurfaceView.frameworkName = "A2UIDemo"
+        A2UIIOSRuntime.install()
 
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = MyKuiklyPageViewController()
@@ -318,24 +323,6 @@ final class MyKuiklyPageViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        // 关键：一次完成两件事 ——
-        //  (1) 让 A2UI 侧 customRenderView / customFunction / iconRegistry 的
-        //      注册项同步到 KMP-side 的 A2UICustomViewRegistry；
-        //  (2) 强制跑一次 Kuikly 的 triggerRegisterPages()，把 @Page 注册到
-        //      PagerManager —— 不受 BridgeManager.isDidInit() guard 限制。
-        //
-        // 为什么 (2) 必须做：任何提前走到的 A2UI 路径
-        // （A2UISurfaceView.registerCustomFunction / registerCustomRenderView /
-        //  registerA2UIIcons，或 Both 模式下的 Native A2UISurfaceView）都可能
-        // 通过 A2UIDSLBridge.initialize() 把 BridgeManager.isDidInit() 翻成
-        // true 而不调 triggerRegisterPages()，之后 KSP 生成的
-        // KuiklyCoreEntry.callKotlinMethod 会跳过页面注册，createPager 就会
-        // 抛 PagerNotFoundException。两参重载幂等，多次调用安全。
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
-            frameworkName: "A2UIDemo"
-        )
 
         setupContainer()
 
@@ -378,7 +365,7 @@ final class MyKuiklyPageViewController: UIViewController {
 }
 
 extension MyKuiklyPageViewController: KuiklyRenderViewControllerBaseDelegatorDelegate {
-    // 告诉 Kuikly 到哪个 framework 找 @Page 页面（与 frameworkName 一致）
+    // 保留业务原有 framework / contextCode 加载方式，不属于安装参数。
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
         callback("A2UIDemo", nil)

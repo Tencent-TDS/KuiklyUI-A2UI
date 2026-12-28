@@ -241,7 +241,7 @@ class A2UISurfaceDSLView
         // standard Kuikly Module channel (`A2UIBridgeModule` resolved by
         // the host render layer — see A2UIRenderExtension on Android,
         // A2UIKuiklyRenderViewSupport on OHOS, and
-        // A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting on iOS).
+        // A2UIIOSRuntime.install on iOS).
         // Passing `nativeBridge = null` tells A2UIDSLBridge to use the
         // Module channel exclusively.
         val bridge = A2UIDSLBridge(

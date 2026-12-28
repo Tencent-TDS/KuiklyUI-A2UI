@@ -254,6 +254,10 @@ end
 
 使用上面的业务 Pod 时，指定业务 framework 名；若改用独立 `pod 'a2ui'`，framework 名为默认的 `A2UICore`，可省略赋值。渲染层通过该名称查找核心入口，不能仅链接 renderer Pod。
 
+在 AppDelegate 完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次 `A2UIIOSRuntime.install()`。该公开 API 无参数、幂等，仅安装 native 扩展与缓存，不接受 `pageName` / `frameworkName`，也不预热业务 Page；`frameworkName` 赋值只服务 standalone `A2UISurfaceView`。Surface 仍按原 `initSurface` / `writeStream` / `destroy` 链工作。若同 App 还有 DSL Page，保留业务 `fetchContextCode`、原 `KuiklyRenderViewControllerBaseDelegator` 与生命周期，SDK 自动完成页面注册及每个 Context 启动前的 native 注册同步。
+
+**发布边界**：新安装 API 和配套 SDK 能力未发布时，使用匹配源码或已验证产物；上述既有版本表和 Pod 版本不表示已包含新 API，也不推测新版本号。纯 Compose 不添加 A2UI renderer Pod、不调用此安装入口；OHOS 仍沿用原接入方式。
+
 ```swift
 import UIKit
 import OpenKuiklyA2UIIOSRender
@@ -267,6 +271,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
         A2UISurfaceView.frameworkName = "MyBizFramework"
+        A2UIIOSRuntime.install()
 
         window = UIWindow(frame: UIScreen.main.bounds)
         window?.rootViewController = ViewController()

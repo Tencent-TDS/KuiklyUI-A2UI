@@ -23,12 +23,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        // Tell the render pod which Kotlin/Native framework hosts the A2UI
-        // Kotlin code so it can resolve `A2UICoreEntry` at runtime. Must be
-        // set BEFORE any A2UI static entry point that touches the Kotlin
-        // bridge (e.g. `A2UIDemoIconRegistration.register()` below).
-        // This target links `pod 'a2ui_demo'`, whose framework binary is A2UIDemo.
-        A2UISurfaceView.frameworkName = "A2UIDemo"
+        // DSL pages resolve their framework through the original fetchContextCode callback.
+        // Installation and static registrations only update native factories/caches,
+        // do not start KMP, and require no A2UI framework configuration.
+        A2UIIOSRuntime.install()
         CustomComponentDemoViewController.install()
         CustomFunctionDemoViewController.install()
 

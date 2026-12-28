@@ -27,7 +27,7 @@ package com.tencent.kuikly.a2ui.bridge
  * Resolved per source set:
  * - `androidMain`     → `true`  (A2UIBridgeModule resolved via A2UIRenderExtension)
  * - `ohosArm64Main`   → `true`  (A2UIBridgeModule registered via A2UIKuiklyRenderViewSupport)
- * - `iosMain`         → `true`  (A2UIBridgeModule picked up via NSClassFromString, see A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting)
+ * - `iosMain`         → `true`  (A2UIBridgeModule linked by A2UIIOSRuntime.install; existing class resolution remains first)
  */
 internal expect val isModuleBasedPlatform: Boolean
 

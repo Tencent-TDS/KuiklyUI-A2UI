@@ -95,8 +95,8 @@ object A2UIBridgeManager {
      *                            .getCustomRenderModuleCreatorRegisterMap`.
      *   * iOS:     resolved by `KuiklyRenderLayerHandler` via
      *              `NSClassFromString("A2UIBridgeModule")` — the render pod
-     *              ships the class and keeps it alive with `-ObjC` /
-     *              `-force_load`.
+     *              ships the class and directly references it through the
+     *              global extension installed by `A2UIIOSRuntime`.
      *
      * iOS carries a sharp edge that drives the two-layer gate below:
      * if `A2UIBridgeModule` is somehow NOT linked into the process (host

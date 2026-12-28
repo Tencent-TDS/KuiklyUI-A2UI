@@ -242,7 +242,9 @@ open iosAppForComposePage/A2UIComposeApp.xcworkspace
 
 ### 2. UIViewController 挂载
 
-沿用 `KuiklyRenderViewControllerBaseDelegator`，不是原生 `A2UISurfaceView`：
+沿用 `KuiklyRenderViewControllerBaseDelegator`，不是原生 `A2UISurfaceView`。**纯 Compose 应用不添加 `OpenKuiklyA2UIIOSRender`，也不调用 `A2UIIOSRuntime.install()`**；同一应用还含 Native/DSL 页时，仅为这些页在 AppDelegate 配置 Kuikly adapters 后、自定义注册前安装一次。这是无参数安装入口，不接受 `pageName` / `frameworkName` 且不预热页面；保留业务 `fetchContextCode`、原 delegator 和生命周期，由配套 SDK 自动注册页面并在 Context 启动前同步 native 注册项。新安装 API 与 SDK 能力尚未发布时使用匹配源码，不把下文既有 Pod 版本视为已包含新 API。
+
+纯 Compose 宿主示例：
 
 ```swift
 import UIKit

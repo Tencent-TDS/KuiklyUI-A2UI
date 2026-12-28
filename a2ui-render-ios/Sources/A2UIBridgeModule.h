@@ -31,9 +31,8 @@ NS_ASSUME_NONNULL_BEGIN
  * host Kuikly page). The KMP side (`A2UIDSLBridge` /
  * `A2UIBridgeManager`) routes those requests through
  * `BridgeManager.callModuleMethod("A2UIBridgeModule", method, params, …)`
- * on all three target platforms, and this class is what
- * `KuiklyRenderLayerHandler.p_moduleHandlerWithModuleName:` instantiates
- * through `NSClassFromString("A2UIBridgeModule")`.
+ * on all three target platforms. `A2UIIOSRuntime` installs a global module
+ * factory that constructs this class before Kuikly's normal class lookup.
  *
  * Standalone (Native-page) `A2UISurfaceView` instances continue to handle
  * methodId=103/106/107 directly in their own `callNative(…)` switch — this

@@ -104,7 +104,7 @@ Android 的 A2UI List 使用专属渲染名 `A2UIListScrollView`。KuiklyPage �
 
 Android 在 `Application.onCreate()` 调用一次公开的 `A2UIAndroidNativeMethodHandler.install(this)` 即自动注册内部 `A2UIRenderExtension` 到 `KuiklyRenderExtensionRegistry`；install 和 SDK 全局 fallback 仍必须保留，且与业务 delegator 独立。**业务原图 1 不需要改成图 2**：页面保留 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`，不更换业务 delegator、不包装原 delegate。`KuiklyBaseView` 只是可选便捷封装，不是 A2UI 必须，也不新增它的 `onBackPressed()` 方法。demo 的 [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt) 只是可参考的业务封装，下游可复用自己的 handler；Android JVM 的 moduleName 实际作为 contextCode 使用 `""`，保留业务原加载方式。demo handler 等待正宽高并传 `Size`，`onDetach()` 时取消等待；单实例只允许一次 `openPage()`，换页使用新实例，业务原 handler 的换页逻辑保持原样；Activity 转发生命周期，返回 `true` 消费、`false` 继续原宿主逻辑，见 [Kuikly Page 生命周期示例](A2UI_INTEGRATION_KUIKLY_PAGE.md#3-activity-中加载-kuikly-页面)。需要包含新 registry/factory API 的 SDK 和配套 A2UI renderer；发布版本尚未确认，当前使用包含该 API 的 SDK 源码，不把现有版本视为支持承诺。动态注册/注销的自定义名称在后续创建时直接查询 registry，页面本地 factory 优先；纯 Compose 不依赖此 Android renderer，也不安装它。
 
-平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。iOS/OHOS 的 prepare/wrap 保持原有方案。编译和设备验收以当前实际验证报告为准。
+平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。iOS 在 AppDelegate 配置 Kuikly adapters 后、自定义注册前调用一次无参数 `A2UIIOSRuntime.install()`，保留原 `fetchContextCode`、delegator 与生命周期，不在 VC prepare 或预热页面；OHOS 的 wrap/replay 保持原有方案。编译和设备验收以当前实际验证报告为准。
 
 ## JSON 消息示例
 
@@ -201,6 +201,8 @@ A2UISurfaceView.registerCatalogRenderView(
 
 ### iOS
 
+应用先安装一次 `A2UIIOSRuntime.install()`；下面的注册 / 注销只更新 native 缓存，由 SDK 在 Context 启动前同步到 KMP，并向已就绪 Context 同步动态变化。不传 pageName / frameworkName，不初始化核心或预热业务 Page。新 API / 配套 SDK 尚未发布时使用匹配源码，不把既有版本视为支持承诺；纯 Compose 不引入 A2UI native renderer 或安装它。
+
 下列示例假定业务已实现符合当前 Kuikly RenderView 接口的 `A2UIWebView`：
 
 ```swift
@@ -215,6 +217,10 @@ A2UISurfaceView.registerCatalogRenderView(
 ```
 
 注销使用 `unregisterCatalogRenderView(catalogId:componentType:)`。measurer 输入输出为逻辑 pt，在 Kuikly Context Queue 执行，不直接访问 UIKit，不执行网络或文件 I/O。
+
+**iOS 工厂稳定契约由调用方保证**：同名组件的 View / Shadow 存活期间及其创建过程中，不得注销或替换所选工厂，也不得改变解析优先级（包括增删同名本地类或本地工厂，以及调整全局 provider 注册顺序）。SDK 保留本地优先、全局 fallback，不跨 tag 缓存工厂来源，也不提供存活实例的热替换保护；View retag 不改变各 tag 的独立 Shadow 生命周期。全局工厂创建的 View 即使 retag，也不会进入本地类复用池。
+
+需先结束受影响组件的全部 View / Shadow 生命周期，再变更注册；此后创建可使用新工厂。native 注册元数据仍会同步到 KMP 和已就绪 Context，支持动态注册 / 注销；这不意味着可以在旧组件存活或创建期间切换实现，其他仍使用同名能力的 surface 也须遵守上述稳定契约。
 
 ### HarmonyOS
 
