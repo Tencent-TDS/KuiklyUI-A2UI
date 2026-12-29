@@ -125,7 +125,7 @@ extension A2UISurfaceDSLDemoViewController: KuiklyRenderViewControllerBaseDelega
     /// `:demo/build.2.1.21.gradle.kts`.
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback("A2UIDemo", nil)
+        A2UIIOSRuntime.prepare(frameworkName: "A2UIDemo") { callback("A2UIDemo", nil) }
     }
 
     func createLoadingView() -> UIView {

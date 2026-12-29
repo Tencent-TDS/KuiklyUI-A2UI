@@ -11,7 +11,6 @@ import OpenKuiklyIOSRender
 public final class A2UIIOSRuntime: NSObject {
     private static let installationLock = NSLock()
     private static var installed = false
-    private static let extensionProvider = A2UIIOSRenderExtension()
     private static let contextsLock = NSLock()
     private static var readyFrameworks = Set<String>()
     private static var applied: [String: A2UIRegistrationSnapshot] = [:]
@@ -22,13 +21,23 @@ public final class A2UIIOSRuntime: NSObject {
         return installed
     }
 
-    /// Registers native factories only; does not initialize a Kotlin entry or preheat pages.
+    /// Keeps exported native classes linked; does not initialize a Kotlin entry or preheat pages.
     @objc public static func install() {
         installationLock.lock()
         defer { installationLock.unlock() }
         guard !installed else { return }
-        KuiklyRenderExtensionRegistry.register(extensionProvider)
+        _ = A2UIBridgeModule.self
+        _ = A2UICustomRenderView.self
         installed = true
+    }
+
+    /// Call from the host's existing context-code callback before returning its framework.
+    @objc public static func prepare(frameworkName: String, completion: @escaping () -> Void) {
+        install()
+        A2UIRenderHelper.perform(onContextQueue: {
+            contextReady(frameworkName: frameworkName)
+            completion()
+        })
     }
 
     internal static func registrationsChanged() {
@@ -90,30 +99,5 @@ public final class A2UIIOSRuntime: NSObject {
         for (name, uri) in next.icons { icons.registerIcon(name: name, uri: uri) }
         for (_, binding) in next.catalogBindings { catalogs.registerView(bindingJson: binding) }
         applied[frameworkName] = next
-    }
-}
-
-private final class A2UIIOSRenderExtension: NSObject, KuiklyRenderExtension {
-    var extensionId: String { "com.tencent.kuikly.a2ui" }
-
-    func viewFactory(forName name: String) -> KuiklyRenderViewFactory? {
-        guard let creator = A2UISurfaceView.lookupViewCreator(viewName: name) else { return nil }
-        return KuiklyRenderViewFactory(viewCreator: {
-            guard let view = creator() as? (UIView & KuiklyRenderViewExportProtocol) else {
-                preconditionFailure("A2UI custom view must implement KuiklyRenderViewExportProtocol: \(name)")
-            }
-            return view
-        }, shadowCreator: nil)
-    }
-
-    func moduleFactory(forName name: String) -> KuiklyRenderModuleCreator? {
-        guard name == "A2UIBridgeModule" else { return nil }
-        return { A2UIBridgeModule() }
-    }
-
-    func prepareContext(code: Any, contextParam: KuiklyContextParam, instanceId: String) {
-        guard let frameworkName = code as? String,
-              contextParam.contextMode.modeId == KuiklyContextMode_Framework else { return }
-        A2UIIOSRuntime.contextReady(frameworkName: frameworkName)
     }
 }

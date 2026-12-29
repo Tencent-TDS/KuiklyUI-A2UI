@@ -263,7 +263,7 @@ extension CustomIconKuiklyDemoViewController: KuiklyRenderViewControllerBaseDele
 
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback(Self.frameworkName, nil)
+        A2UIIOSRuntime.prepare(frameworkName: Self.frameworkName) { callback(Self.frameworkName, nil) }
     }
 
     func createLoadingView() -> UIView {

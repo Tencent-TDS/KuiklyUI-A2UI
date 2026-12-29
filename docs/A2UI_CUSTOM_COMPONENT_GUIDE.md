@@ -98,13 +98,13 @@
 7. 点击“删除 / 重建表面”，发送标准 `deleteSurface` 并以同 ID 重建，检查旧实例 writer/action 无效。注册保留为单例，不在仍有 surface 使用时注销。
 8. 模板区域保留标准纵向 `List`，不是 `Column`。分别从列表区域与页面其他区域起手，验证内外层到顶、到底、反向拖动和惯性滚动；外层到顶后仍应能滚动内层内容。
 
-A2UI List 默认 `scrollWithParent = true`、双方向 `SELF_FIRST`，`nestedScroll` 使用类型化接口输出 JSON。Android 同向嵌套时，如果内层内容不超出视口，SDK 在布局后暂停其滚动拦截，避免无滚动范围的 List 只回弹却吞掉父级手势；内容变长后自动恢复独立滚动。独立 List、不同方向的嵌套、iOS 以及显式禁用的滚动不被该逻辑覆盖；`scrollWithParent = false` 保留内层自身处理。真实 List、模板绑定、布局尺寸和回弹配置均保留，不引入进程级滚动开关。这些是 SDK 渲染行为，不是新增 A2UI 1.0 字段。Android 嵌入表面还使用局部 `A2UINestedScrollHostView`，处理 Card 内真实溢出的 List：内层正常独立滚动，到边界后把剩余距离交给同向父级，避免第三方回弹分支先吞掉手势。宿主按 `SELF_FIRST` / `PARENT_FIRST` / `SELF_ONLY` 配置消费实际位移，边界接管后保留松手惯性；由 Android 嵌入路径的全局 `A2UIRenderExtension` 提供专属名称 factory 兜底，不覆盖页面本地 factory，也不修改第三方库或进程级滚动开关。原生 surface 和其他平台宿主保持原实现。双层均到边界时仍由原列表处理新手势的回弹，不能据此宣称所有回弹组合保持完全相同。Android 设备测试从 Card 内真正溢出的 List 区域起手，覆盖慢拖和惯性到底后反向交接外层、内层回顶及外层返回顶部；内容增减与平台边界另由单元测试覆盖。不据此宣称所有嵌套滚动组合均已验收。
+A2UI List 默认 `scrollWithParent = true`、双方向 `SELF_FIRST`，`nestedScroll` 使用类型化接口输出 JSON。Android 同向嵌套时，如果内层内容不超出视口，SDK 在布局后暂停其滚动拦截，避免无滚动范围的 List 只回弹却吞掉父级手势；内容变长后自动恢复独立滚动。独立 List、不同方向的嵌套、iOS 以及显式禁用的滚动不被该逻辑覆盖；`scrollWithParent = false` 保留内层自身处理。真实 List、模板绑定、布局尺寸和回弹配置均保留，不引入进程级滚动开关。这些是 SDK 渲染行为，不是新增 A2UI 1.0 字段。Android 嵌入表面还使用局部 `A2UINestedScrollHostView`，处理 Card 内真实溢出的 List：内层正常独立滚动，到边界后把剩余距离交给同向父级，避免第三方回弹分支先吞掉手势。宿主按 `SELF_FIRST` / `PARENT_FIRST` / `SELF_ONLY` 配置消费实际位移，边界接管后保留松手惯性；由业务原 `registerExternalRenderView(export)` 回调调用 `A2UIRenderRegistration.register(export)` 注册专属名称工厂，不覆盖标准组件工厂，也不修改第三方库或进程级滚动开关。原生 surface 和其他平台宿主保持原实现。双层均到边界时仍由原列表处理新手势的回弹，不能据此宣称所有回弹组合保持完全相同。Android 设备测试从 Card 内真正溢出的 List 区域起手，覆盖慢拖和惯性到底后反向交接外层、内层回顶及外层返回顶部；内容增减与平台边界另由单元测试覆盖。不据此宣称所有嵌套滚动组合均已验收。
 
 Android 的 A2UI List 使用专属渲染名 `A2UIListScrollView`。KuiklyPage 只为该名称安装滚动属性包装器，不再覆盖标准 `KRListView` / `KRScrollView` 工厂；宿主 delegate 预先注册的标准滚动实现保持原样，外层普通 Kuikly Scroller 仍可参与联动。独立原生 Surface 也注册该专属名称，但直接创建原有 `KRRecyclerView`，不安装嵌入宿主或改变原生滚动策略。iOS/OHOS 仍输出原渲染名，A2UI JSON 的 `List` 定义不变。`A2UIListScrollView` 与 `A2UINestedScrollHost` 属于 SDK 保留名，业务 DSL 和原生自定义组件注册会拒绝占用；业务 delegate 不应自行注册这些名称。注册隔离不等于任意多层嵌套已验收，仍须分别验证多指、异轴、三层及惯性交接场景。
 
-Android 在 `Application.onCreate()` 调用一次公开的 `A2UIAndroidNativeMethodHandler.install(this)` 即自动注册内部 `A2UIRenderExtension` 到 `KuiklyRenderExtensionRegistry`；install 和 SDK 全局 fallback 仍必须保留，且与业务 delegator 独立。**业务原图 1 不需要改成图 2**：页面保留 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`，不更换业务 delegator、不包装原 delegate。`KuiklyBaseView` 只是可选便捷封装，不是 A2UI 必须，也不新增它的 `onBackPressed()` 方法。demo 的 [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt) 只是可参考的业务封装，下游可复用自己的 handler；Android JVM 的 moduleName 实际作为 contextCode 使用 `""`，保留业务原加载方式。demo handler 等待正宽高并传 `Size`，`onDetach()` 时取消等待；单实例只允许一次 `openPage()`，换页使用新实例，业务原 handler 的换页逻辑保持原样；Activity 转发生命周期，返回 `true` 消费、`false` 继续原宿主逻辑，见 [Kuikly Page 生命周期示例](A2UI_INTEGRATION_KUIKLY_PAGE.md#3-activity-中加载-kuikly-页面)。需要包含新 registry/factory API 的 SDK 和配套 A2UI renderer；发布版本尚未确认，当前使用包含该 API 的 SDK 源码，不把现有版本视为支持承诺。动态注册/注销的自定义名称在后续创建时直接查询 registry，页面本地 factory 优先；纯 Compose 不依赖此 Android renderer，也不安装它。
+Android 在 `Application.onCreate()` 调用 `A2UIAndroidNativeMethodHandler.install(this)` 安装 native method handler；工厂注册另在业务原 `registerExternalRenderView(export)` 回调调用 `A2UIRenderRegistration.register(export)`，走 Kuikly 原 `renderViewExport/moduleExport`。自定义注册应早于该回调与组件创建，名称全局唯一、工厂稳定由业务保证，不支持同名热替换。页面保留 `contextCodeHandler.openPage(...)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`，不更换或包装业务 delegator/delegate。`KuiklyBaseView` 是可选封装，不是 A2UI 必须，也不新增它的 `onBackPressed()`。demo [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt) 是参考业务封装，Android JVM contextCode 使用 `""`；等待有效 `Size`、detach 取消等待、单实例一次 `openPage()`，下游可保留自己的加载与换页逻辑。Activity 转发原生命周期，返回 `true` 消费、`false` 继续宿主逻辑，见 [Kuikly Page 生命周期示例](A2UI_INTEGRATION_KUIKLY_PAGE.md#3-activity-中加载-kuikly-页面)。不要求新增 Kuikly 全局扩展 API；纯 Compose 不依赖此 renderer。
 
-平台入口分别为 Android 的既有 `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS 的 `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`，以及 OHOS 的既有 `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。iOS 在 AppDelegate 配置 Kuikly adapters 后、自定义注册前调用一次无参数 `A2UIIOSRuntime.install()`，保留原 `fetchContextCode`、delegator 与生命周期，不在 VC prepare 或预热页面；OHOS 在 Ability `onCreate` 完成 adapters 后、自定义注册前调用一次无参数 `A2UIOhosRuntime.install()`，保留普通业务 NativeManager 的 `loadNative` → `Napi.initKuikly()`、原 delegate、标准 callback 和业务 cleanup，不 wrap、回放或页面 bind。SDK 的 native load-ready 同步缓存、自动生命周期清理；native 优先、ArkTS 页面本地 factory 优先，稳定专属名称的上层 factory 读取实时注册项，保证后续注册/注销可见。generic API / 扩展 bootstrap 由 library 与 KSP generic provider 自动注册，应用不手写 17 类专属 NAPI 或 `RootA2UI*`。须升级匹配 SDK / `core-ksp`、重新生成并重新链接唯一业务 `libshared.so`，不新增 `libA2UI.so` 或复制 KMP singleton；新 API 未发布时不猜版号。Native Surface 内部 manager 由 library 处理；纯 Compose 不引入旧 renderer，也不调用该安装入口。编译和设备验收以当前实际验证报告为准。
+平台入口仍为 Android `A2UISurfaceDSLDemoActivity`（`a2uiPageName = "A2UICustomDSL"`）、iOS `A2UISurfaceDSLDemoViewController(pageName: "A2UICustomDSL")`、OHOS `KuiklyPageCardDemoPage`（`params.pageName = "A2UICustomDSL"`）。iOS 在 AppDelegate 可调用 `A2UIIOSRuntime.install()` 保持 native 类引用；在原 `fetchContextCode` callback 中显式调用 `A2UIIOSRuntime.prepare(frameworkName:completion:)`，完成后再回传原 framework / contextCode，不预热页面。View / Module 优先按 Objective-C 导出类名原创建；闭包自定义组件由固定 `A2UICustomRenderView` 适配。OHOS `install()` 只配置 runtime，业务原 delegate 在原 map 上调用 `registerViews/registerModules`，原 `loadNative` 成功后显式 `onNativeLoadReady()` 同步协议缓存，保留原 manager、标准 callback 与 cleanup，不包装或替换。工厂与 A2UI 协议名单/catalog/RPC/页面路由注册分离，不能以懒创建 Module 替代创建前初始化。OHOS 通用 native API / KSP provider 的实际缺口仍需解决；业务 Native/KSP ABI 必须匹配并重新生成、链接唯一 `libshared.so`，不新增 `libA2UI.so` 或复制 KMP singleton，不以这些入口声称缺口已验证。纯 Compose 不引入旧 renderer 或调用该安装入口；编译和设备验收以实际报告为准。
 
 ## JSON 消息示例
 
@@ -197,11 +197,11 @@ A2UISurfaceView.registerCatalogRenderView(
 )
 ```
 
-注销使用 `unregisterCatalogRenderView(catalogId, componentType)`。measurer 输入输出为逻辑 dp，不能再次乘 `displayMetrics.density`；native render handler 自行进行 dp→px 转换。
+KuiklyPage 的业务原 `registerExternalRenderView(export)` 还需调用 `A2UIRenderRegistration.register(export)`；上述 catalog 注册不能替代原 View / Module export。creator 注册早于该 callback，名称全局唯一、工厂稳定由业务保证。注销使用 `unregisterCatalogRenderView(catalogId, componentType)`，需先结束使用该名称的实例。measurer 输入输出为逻辑 dp，不能再次乘 `displayMetrics.density`；native render handler 自行进行 dp→px 转换。
 
 ### iOS
 
-应用先安装一次 `A2UIIOSRuntime.install()`；下面的注册 / 注销只更新 native 缓存，由 SDK 在 Context 启动前同步到 KMP，并向已就绪 Context 同步动态变化。不传 pageName / frameworkName，不初始化核心或预热业务 Page。新 API / 配套 SDK 尚未发布时使用匹配源码，不把既有版本视为支持承诺；纯 Compose 不引入 A2UI native renderer 或安装它。
+`A2UIIOSRuntime.install()` 仅保持 native 类引用，不安装全局工厂。KuiklyPage 在原 `fetchContextCode` callback 中调用 `A2UIIOSRuntime.prepare(frameworkName:completion:)`，完成后回传原 framework / contextCode，确保创建前同步 native 注册缓存；standalone Surface 沿自身初始化链同步。优先以匹配的 Objective-C 导出类名通过 Kuikly 原通道创建 View / Module；确需下面的闭包构造时由 SDK 固定 `A2UICustomRenderView` 适配组件承接测量、Shadow、属性、事件和复用，不包装业务宿主。纯 Compose 不引入此 renderer 或安装它；版本与产物能力以实际验证为准。
 
 下列示例假定业务已实现符合当前 Kuikly RenderView 接口的 `A2UIWebView`：
 
@@ -218,9 +218,9 @@ A2UISurfaceView.registerCatalogRenderView(
 
 注销使用 `unregisterCatalogRenderView(catalogId:componentType:)`。measurer 输入输出为逻辑 pt，在 Kuikly Context Queue 执行，不直接访问 UIKit，不执行网络或文件 I/O。
 
-**iOS 工厂稳定契约由调用方保证**：同名组件的 View / Shadow 存活期间及其创建过程中，不得注销或替换所选工厂，也不得改变解析优先级（包括增删同名本地类或本地工厂，以及调整全局 provider 注册顺序）。SDK 保留本地优先、全局 fallback，不跨 tag 缓存工厂来源，也不提供存活实例的热替换保护；View retag 不改变各 tag 的独立 Shadow 生命周期。全局工厂创建的 View 即使 retag，也不会进入本地类复用池。
+**名称全局唯一、工厂稳定由调用方保证**：Objective-C 导出类名必须与原渲染名称匹配且唯一；闭包注册的业务名称和 creator 在相关 View / Shadow 创建和存活期间保持不变，不支持同名热替换。固定适配组件遵循 Kuikly 原协议，转发属性、原生方法/事件及复用清理；内在测量由既有 `A2UIBridgeModule.calculateCustomViewSize` 处理，不依赖新增 SDK 全局工厂或跨 tag 工厂来源缓存。
 
-需先结束受影响组件的全部 View / Shadow 生命周期，再变更注册；此后创建可使用新工厂。native 注册元数据仍会同步到 KMP 和已就绪 Context，支持动态注册 / 注销；这不意味着可以在旧组件存活或创建期间切换实现，其他仍使用同名能力的 surface 也须遵守上述稳定契约。
+结束使用该能力的全部 View / Shadow 生命周期后才可注销。协议名单与 catalog 元数据同步不是工厂热替换机制；其他仍使用同名能力的 surface 也须遵守稳定契约。
 
 ### HarmonyOS
 
@@ -238,7 +238,7 @@ registerA2UICatalogRenderView(
 );
 ```
 
-使用 SDK 当前导出的精确 catalog 接口。输入输出为逻辑 vp，不自行乘 density/scale。自定义组件 intrinsic size 使用标准 Module 通道，不需要业务增加跨 `.so` C++ Shadow 注册。
+上述精确 catalog 注册更新协议能力缓存，不能替代工厂注册。业务原 delegate 在原 View / Module map 上分别调用 `A2UIOhosRuntime.registerViews(views)` / `registerModules(modules)`；原 NativeManager 的 `loadNative` 成功后显式 `A2UIOhosRuntime.onNativeLoadReady()`，失败不得继续创建 A2UI 组件。注册早于 map 导出，名称全局唯一、工厂稳定由业务保证；不包装 manager/delegate，也不处理同名替换或 ArkTS/C++ 同步恢复。输入输出为逻辑 vp，不自行乘 density/scale。intrinsic size 设计走标准 Module 通道，但 OHOS 通用协议实现仍有缺口；不能以此示例声称当前已接通，也不另造跨 `.so` C++ Shadow 注册绕过缺口。
 
 ## 尺寸与生命周期
 

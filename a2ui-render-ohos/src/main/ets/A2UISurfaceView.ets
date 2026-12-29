@@ -1841,17 +1841,19 @@ class A2UIViewDelegate extends IKuiklyViewDelegate {
   }
 
   getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
-    return new Map<string, KRRenderViewExportCreator>();
+    return A2UIOhosRuntime.registerViews(new Map<string, KRRenderViewExportCreator>());
   }
 
   getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
-    return new Map<string, KRRenderModuleExportCreator>();
+    return A2UIOhosRuntime.registerModules(new Map<string, KRRenderModuleExportCreator>());
   }
 }
 
 class NativeSurfaceLoader extends KuiklyNativeManager {
   loadNative(): number {
-    return Napi.initKuikly();
+    const result: number = Napi.initKuikly();
+    A2UIOhosRuntime.onNativeLoadReady();
+    return result;
   }
 }
 

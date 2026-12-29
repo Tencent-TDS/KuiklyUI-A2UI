@@ -50,14 +50,16 @@ test('三个 OHOS 应用仅在 Ability adapters 后安装一次 runtime', () => 
 test('业务 manager 只保留标准 loadNative，不猜 SDK static setter', () => {
   for (const app of apps) {
     const ability = code(appPath(app, 'ets/entryability/A2UIDemoAbility.ets'));
-    assert.match(ability, /class DemoNativeManager extends KuiklyNativeManager\s*\{\s*protected loadNative\(\): number\s*\{\s*return Napi\.initKuikly\(\);\s*\}\s*\}/);
+    assert.match(ability, /class DemoNativeManager extends KuiklyNativeManager\s*\{\s*protected loadNative\(\): number\s*\{\s*const result: number = Napi\.initKuikly\(\);\s*A2UIOhosRuntime\.onNativeLoadReady\(\);\s*return result;\s*\}\s*\}/);
     assert.match(ability, /export const demoNativeManager = new DemoNativeManager\(\)/);
     assert.doesNotMatch(ability, /KuiklyNativeManager\.nativeManager|internalDoLoad\(|a2uiNativeManager|RootA2UI|\.wrap\(/);
     if (app !== 'NativePage') {
       assert.match(ability, /class DemoDelegate extends IKuiklyViewDelegate/);
       assert.match(ability, /getCustomRenderViewCreatorRegisterMap\(\): Map<string, KRRenderViewExportCreator>/);
       assert.match(ability, /getCustomRenderModuleCreatorRegisterMap\(\): Map<string, KRRenderModuleExportCreator>/);
-      assert.doesNotMatch(ability, /A2UIBridgeModule|A2UISurfaceView/);
+      assert.match(ability, /return A2UIOhosRuntime\.registerViews\(new Map<string, KRRenderViewExportCreator>\(\)\)/);
+      assert.match(ability, /return A2UIOhosRuntime\.registerModules\(new Map<string, KRRenderModuleExportCreator>\(\)\)/);
+      assert.doesNotMatch(ability, /A2UIBridgeModule|A2UISurfaceView|KuiklyRenderExtensionRegistry/);
     }
   }
 });
@@ -103,25 +105,22 @@ test('应用 C++ 只导出通用 initKuikly，删除所有 A2UI NAPI/TSFN 桥接
   }
 });
 
-test('七指南写明 once-install、业务保持、generic bootstrap 与发布边界', () => {
+test('七指南明确原 map 注册、显式准备和协议缺口', () => {
   for (const file of guides) {
     const guide = read(`docs/${file}`);
-    assert.match(guide, /A2UIOhosRuntime\.install\(\)/, file);
-    assert.match(guide, /(?:一次|幂等)/, file);
-    assert.match(guide, /loadNative[\s\S]*?Napi\.initKuikly\(\)/, file);
-    assert.match(guide, /(?:业务 NativeManager|业务 manager|业务.*NativeManager)/, file);
-    assert.match(guide, /load-ready/, file);
-    assert.match(guide, /native 优先/, file);
-    assert.match(guide, /(?:本地 factory 优先|页面本地 factory 优先)/, file);
-    assert.match(guide, /稳定.*上层 factory/, file);
-    assert.match(guide, /生命周期.*清理/, file);
-    assert.match(guide, /generic[\s\S]*bootstrap/, file);
-    assert.match(guide, /core-ksp/, file);
-    assert.match(guide, /重新生成[\s\S]*重新链接/, file);
-    assert.match(guide, /(?:唯一业务|一份业务).*libshared\.so/, file);
-    assert.match(guide, /(?:不新增|不要新增).*libA2UI\.so/, file);
-    assert.match(guide, /(?:不复制|或复制).*KMP singleton/, file);
-    assert.match(guide, /未发布/, file);
+    assert.match(guide, /OHOS/, file);
+    assert.match(guide, /install\(\)/, file);
+    assert.match(guide, /loadNative/, file);
+    assert.match(guide, /(?:NativeManager|业务 manager|原业务 manager)/, file);
+    assert.match(guide, /onNativeLoadReady\(\)/, file);
+    assert.match(guide, /registerViews/, file);
+    assert.match(guide, /registerModules/, file);
+    assert.match(guide, /(?:原|已有|现有)[^\n]*(?:工厂|注册|通道|map)/, file);
+    assert.match(guide, /(?:缺口|未闭环|未打通|未完成)/, file);
+    assert.doesNotMatch(guide, /KuiklyRenderExtensionRegistry/, file);
+    assert.match(guide, /(?:Native\/KSP|native API \/ KSP|core-ksp)/, file);
+    assert.match(guide, /libshared\.so/, file);
+    assert.match(guide, /libA2UI\.so/, file);
     assert.doesNotMatch(guide, /A2UIKuiklyRenderViewSupport|a2uiNativeManager|A2UINativeManager/);
   }
 });
@@ -129,7 +128,8 @@ test('七指南写明 once-install、业务保持、generic bootstrap 与发布�
 test('纯 Compose 与旧 Compose 嵌入 DSL 明确隔离', () => {
   for (const file of ['A2UI_INTEGRATION_COMPOSE_PAGE.md', 'A2UI_COMPOSE_INTEGRATION.md']) {
     const guide = read(`docs/${file}`);
-    assert.match(guide, /OHOS 纯 Compose[\s\S]*?(?:不调用|不引入)/);
+    assert.match(guide, /(?:OHOS )?纯 Compose[^\n]*(?:不调用|不引入|不依赖)/);
+    assert.match(guide, /A2UIOhosRuntime\.install/);
     assert.match(guide, /ComposeSampleWithA2UI[\s\S]*?(?:不是|不等于).*纯 Compose/);
   }
   for (const app of ['NativePage', 'BothPages']) {

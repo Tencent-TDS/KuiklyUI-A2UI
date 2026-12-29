@@ -74,7 +74,7 @@ DSL 接入的业务代码 = **Kuikly DSL Kotlin 页面**，因此业务方需要
 
 ### 1. 依赖
 
-**Android SDK 前提**：`core-render-android` 必须包含 `KuiklyRenderExtensionRegistry` 及页面本地 factory 优先、全局扩展兜底的创建 API。该扩展 API 尚未对应已确认的发布版本，不能直接把上表的 `2.30.0` 当作支持版本；当前请使用包含该 API 的 SDK 源码，待正式发布后再填写经验证的 `${kuiklyVersion}`。A2UI Android renderer 也须使用配套的全局扩展实现。
+**Android SDK 前提**：使用匹配的 Kuikly Core、`core-render-android` 与 A2UI renderer；工厂走原 `IKuiklyRenderExport.renderViewExport/moduleExport`，不要求新增全局扩展 API。业务原 export callback 调用 `A2UIRenderRegistration.register(export)`，见下文。版本表仅为配置示例，实际兼容性以已验证产物为准。
 
 **产物模式（下游业务接入推荐，SDK 满足上述前提后）**：
 
@@ -114,7 +114,18 @@ dependencies {
 
 ### 2. Application 初始化
 
-在 `Application.onCreate()` 调用一次公开的 `A2UIAndroidNativeMethodHandler.install(this)`；已有调用无须改变。它会自动将内部 `A2UIRenderExtension` 注册到 SDK 全局 `KuiklyRenderExtensionRegistry`，为 A2UI 专属组件、动态自定义组件和 `A2UIBridgeModule` 提供 factory 兜底，并安装原有 native method handler。页面本地 factory 始终优先，不覆盖标准 Kuikly 组件或业务 delegate。纯 Compose Surface 不需要这项安装。
+在 `Application.onCreate()` 调用 `A2UIAndroidNativeMethodHandler.install(this)` 安装 native method handler；它不注册 View / Module 工厂。工厂另在业务原 `registerExternalRenderView(export)` 回调调用 `A2UIRenderRegistration.register(export)`，保留原 delegate，其已有业务注册也在同一回调执行。自定义组件注册早于 export callback 与创建，名称全局唯一、工厂稳定由业务保证，不支持同名热替换。纯 Compose Surface 不需要这项安装。
+
+```kotlin
+import com.tencent.kuikly.a2ui.render.android.A2UIRenderRegistration
+import com.tencent.kuikly.core.render.android.IKuiklyRenderExport
+
+override fun registerExternalRenderView(kuiklyRenderExport: IKuiklyRenderExport) {
+    A2UIRenderRegistration.register(kuiklyRenderExport)
+}
+```
+
+将该方法加到业务已有 delegate，不新建包装 delegate；原业务 View / Module 注册保留。
 
 ```kotlin
 import com.tencent.kuikly.a2ui.render.android.A2UIAndroidNativeMethodHandler
@@ -137,7 +148,7 @@ class MyApplication : Application() {
 
 **业务原图 1 不需要改成图 2。** 已有 `contextCodeHandler.openPage(container, moduleName, pageName, pageData)` → `KuiklyRenderViewBaseDelegator.onAttach(...)` 的加载链直接保留，不更换业务 delegator，不包装原 delegate。`KuiklyBaseView` 只是 SDK 对 delegator 的可选便捷封装，不是 A2UI 必须使用的容器，也不需要给它新增 `onBackPressed()` 方法。
 
-下面引用本仓库 demo 的 [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt)，展示四参数入口与生命周期；它是**示例业务封装，不是 A2UI SDK API**。下游可复用自己的 handler，无须强制新增另一套 A2UI handler；已有业务 delegate 可原样注入示例 handler。
+下面引用本仓库 demo 的 [`ContextCodeHandler.kt`](../androidAppForKuiklyPage/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt)，展示四参数入口与生命周期；它是**示例业务封装，不是 A2UI SDK API**。下游可复用自己的 handler，无须新增另一套 A2UI handler；已有 delegate 保留并在原 export callback 显式调用 `A2UIRenderRegistration.register(export)` 后注入，不包装或替换。
 
 ```kotlin
 import android.os.Bundle
@@ -171,7 +182,7 @@ class MyKuiklyPageActivity : AppCompatActivity() {
 
 示例 Android JVM 页面把 `moduleName` 实际作为 `contextCode` 传入，故这里使用 `""`，不能误填 iOS 的 framework 名。业务原有 contextCode 加载方式保持不变。demo handler 内部等待容器**宽高均大于 0**，向 SDK `onAttach()` 传入有效 `Size`，并在 `onDetach()` 时取消未完成的布局等待，避免销毁后挂载；挂载前的 `onResume()` / `onPause()` 也转发给原 SDK delegator，挂载后继续转发生命周期。**单个 demo handler 只允许一次 `openPage()`，重复调用拒绝；换页使用新实例。** 这是 demo 封装的生命周期约束，不要求业务照抄，自己的 handler 仍保留原换页逻辑。`onBackPressed()` 返回 `true` 表示页面消费，返回 `false` 则继续原宿主返回逻辑。
 
-上述宿主加载链与 A2UI 工厂接入相互独立：Application 的一次 `install(this)` 和 SDK 全局 registry/factory 兜底仍必须保留，不因使用业务 delegator 而省略。iOS 按下文在 AppDelegate 调用一次无参数 `A2UIIOSRuntime.install()`，OHOS 保持原 wrap/replay 方案。
+宿主加载链不变；工厂在业务原 export callback 调用 `A2UIRenderRegistration.register(export)`，Application `install(this)` 仅负责 native method handler。demo 默认 delegate 已提供原 export 调用，下游注入已有 delegate 时须显式调用，不能认为任意 delegate 原样注入就会自动注册。iOS 按下文原 context callback 显式 prepare；OHOS 走原 map 注册及成功 load-ready，不包装宿主。
 
 ### 4. Kuikly Pager 里嵌入 `A2UISurface { }`
 
@@ -281,11 +292,11 @@ end
 
 ### 3. AppDelegate 初始化
 
-在应用启动时，完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次 `A2UIIOSRuntime.install()`。这是无参数、幂等的 native-only 注册与缓存安装入口；不传 `pageName` / `frameworkName`，不解析业务 framework，不预热页面。仅同时使用 standalone `A2UISurfaceView` 时才配置其 `frameworkName`；Kuikly Page 的 framework / contextCode 仍由原 `fetchContextCode` 返回。
+AppDelegate 可调用无参数、幂等 `A2UIIOSRuntime.install()` 保持 native 类引用，不安装全局工厂或预热页面。View / Module 优先按 Objective-C 导出类名经 Kuikly 原通道创建，名称与类名匹配且确保链接。需要闭包构造的自定义组件使用 SDK 固定 `A2UICustomRenderView` 适配，处理测量/Shadow、属性、事件和复用，不包装业务宿主。standalone `A2UISurfaceView` 才配置其 `frameworkName`。
 
-配套 SDK 自动完成页面注册，并在每个 Context 启动前同步 A2UI native 注册；即使此前 Native Surface 或自定义注册已初始化 KMP，业务 Page 仍沿原入口打开。VC 不新增 prepare，不更换业务 delegate / `KuiklyRenderViewControllerBaseDelegator`，不改变原生命周期。
+在原 `fetchContextCode` callback 显式调用 `A2UIIOSRuntime.prepare(frameworkName:completion:)`，完成 native 注册缓存同步后才回传原 framework / contextCode；不更换原 delegate/delegator，不改生命周期，不用预热或懒创建 Module 替代创建前初始化。Native-first 后页面仍须可注册；KSP 页面注册与全局 BridgeManager 初始化解耦是独立缺陷修复，不是自动 prepare 要求。
 
-**发布边界**：新安装 API 和 SDK 能力未发布时使用匹配源码或已验证产物；前文既有 Pod 版本不能视为已包含新 API，不推测新版本号。纯 Compose 应用不引入 A2UI renderer、不调用此安装；OHOS 仍用原 wrap/replay。
+**发布边界**：使用匹配源码或已验证产物，不把示例 Pod 版本当能力承诺、不猜新版号。纯 Compose 应用不引入此 renderer 或安装；OHOS 按原 map 注册及成功 load-ready 接入。
 
 ```swift
 import UIKit
@@ -368,7 +379,9 @@ extension MyKuiklyPageViewController: KuiklyRenderViewControllerBaseDelegatorDel
     // 保留业务原有 framework / contextCode 加载方式，不属于安装参数。
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback("A2UIDemo", nil)
+        A2UIIOSRuntime.prepare(frameworkName: "A2UIDemo") {
+            callback("A2UIDemo", nil)
+        }
     }
     func createLoadingView() -> UIView { UIView() }
     func createErrorView() -> UIView   { UIView() }
@@ -381,22 +394,23 @@ extension MyKuiklyPageViewController: KuiklyRenderViewControllerBaseDelegatorDel
 
 ### 1. 依赖与应用级安装
 
-依赖配置和 KMP 产物构建与 Native 页一致（见 [A2UI_INTEGRATION_NATIVE_PAGE.md](A2UI_INTEGRATION_NATIVE_PAGE.md#harmonyos-ohos-接入)）。在 Ability 的 `onCreate` 完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次无参数 `A2UIOhosRuntime.install()`。安装幂等，只安装 native 扩展与缓存，不加载或预热业务 Page，不接受 `pageName` 或业务 framework 配置。
+依赖配置和 KMP 产物构建见 [Native Page](A2UI_INTEGRATION_NATIVE_PAGE.md#harmonyos-ohos-接入)。Ability 的 `A2UIOhosRuntime.install()` 只保存 runtime 配置，不安装全局工厂或预热 Page。业务原 delegate 的 View / Module map 调用 `registerViews/registerModules`，自定义注册早于 map 导出；名称全局唯一、工厂稳定由业务保证，不处理同名替换或 ArkTS/C++ 同步恢复。
 
-普通业务 manager 保留 Kuikly 标准 `loadNative` → `Napi.initKuikly()` 链；SDK 没有静态 `nativeManager` setter，按原方式在 `Kuikly` 参数中传入实例：
+原 NativeManager 保留 `loadNative` → `Napi.initKuikly()` 链，正常返回后显式调用 `A2UIOhosRuntime.onNativeLoadReady()`；初始化异常或后续能力/注册快照校验失败时，不得宣布 ready 或继续创建 A2UI 组件。当前原 SDK 的 `SetCallKotlin` 保存回调后固定返回 `0`，该整数不是成功/失败状态，不能用非零或正数判断成功。`onNativeLoadReady()` 只有在能力校验和协议快照同步均通过后才标记准备完成，不应捕获其异常后继续创建。SDK 没有静态 `nativeManager` setter，仍在原 `Kuikly` 参数中传入实例：
+
+在业务现有 `loadNative` 中，`Napi.initKuikly()` 正常返回后、返回原 SDK 整数之前增加以下调用；保留业务已有的错误处理，不为该返回值添加猜测的成功码判断：
+
+```typescript
+A2UIOhosRuntime.onNativeLoadReady();
+```
+
+Ability 只保存 runtime 配置；下面的 `BusinessNativeManager` 路径指向业务**已有** manager 模块，自行替换为实际路径，不为 A2UI 另造 manager：
 
 ```typescript
 import { UIAbility } from '@kit.AbilityKit';
-import { KuiklyNativeManager, KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
 import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
-import Napi from 'libkuikly_entry.so';
-
-class BusinessNativeManager extends KuiklyNativeManager {
-  protected loadNative(): number {
-    return Napi.initKuikly();
-  }
-}
-export const businessNativeManager = new BusinessNativeManager();
+export { businessNativeManager } from '../runtime/BusinessNativeManager';
 
 export default class MyAbility extends UIAbility {
   onCreate(): void {
@@ -409,21 +423,22 @@ export default class MyAbility extends UIAbility {
 
 ### 2. 保持普通 Kuikly 页宿主
 
-保留原 `pageName`、`pageData`、业务 delegate 和业务 NativeManager；不要替换为 A2UI 专属 manager，也不要 wrap、回放或页面 bind。没有自定义工厂时使用实现 SDK 抽象方法的普通子类，不能实例化抽象 `IKuiklyViewDelegate`：
+保留原 `pageName/pageData`、delegate 和 NativeManager，不包装或替换，不做回放或页面 bind。业务已有 map 内容先保留，再调用 A2UI 的 `registerViews/registerModules`；以下仅展示空业务 map 的最小调用。即使没有业务自定义组件，也须注册 `A2UIBridgeModule`，不能实例化抽象 `IKuiklyViewDelegate`：
 
 ```typescript
 import {
   IKuiklyViewDelegate, KRNativeRenderController, KRRenderModuleExportCreator,
   KRRenderViewExportCreator, Kuikly
 } from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
 import { businessNativeManager } from '../entryability/MyAbility';
 
 class BusinessDelegate extends IKuiklyViewDelegate {
   getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
-    return new Map<string, KRRenderViewExportCreator>();
+    return A2UIOhosRuntime.registerViews(new Map<string, KRRenderViewExportCreator>());
   }
   getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
-    return new Map<string, KRRenderModuleExportCreator>();
+    return A2UIOhosRuntime.registerModules(new Map<string, KRRenderModuleExportCreator>());
   }
 }
 
@@ -457,13 +472,13 @@ struct MyKuiklyPage {
 }
 ```
 
-`onControllerReadyCallback` 是 SDK 标准 callback，不能为了迁移删除；这里只保留返回键所需控制器引用，原页面其他业务 callback 和 `aboutToDisappear` 清理仍按原样保留。SDK 的 native 优先分发、ArkTS 页面本地 factory 优先于全局 fallback；稳定 A2UI 专属名称的上层 factory 读取实时注册表，保证后续注册/注销可见，不覆盖标准组件和业务自定义实现。native load-ready 同步缓存，生命周期自动清理内部路由，不要求应用页面 binding。
+`onControllerReadyCallback` 是 SDK 原标准 callback，返回键引用、其他业务 callback 与 `aboutToDisappear` cleanup 原样保留。工厂走原 map，load-ready 只显式同步 A2UI 协议名单、catalog/函数/Icon 缓存，与页面路由分离；不新增全局工厂或自动 prepare/生命周期通道，不需要页面 bind，也不能以懒创建 Module 替代创建前初始化。
 
 ### 3. 通用 NAPI 与升级边界
 
-`napi_init.cpp` 仅保留通用 `initKuikly`，调用 `libshared_symbols()->kotlin.root.initKuikly()`，原 `napi_module` 注册和 CMake 导出保持不变；应用不再手写 17 类 A2UI NAPI exports 或 TSFN 桥接。generic native API 与扩展 bootstrap 由 A2UI library 和 SDK 的 KSP generic provider 自动注册，不手写 `RootA2UI*`。
+`napi_init.cpp` 保留通用 `initKuikly`、原 `napi_module` 注册/CMake exports，不另造 A2UI 专属 NAPI、TSFN 或 `RootA2UI*` 绕过通用协议缺口。OHOS generic native API / KSP provider bootstrap 与 intrinsic-size 的实际实现仍需核对，接口存在不代表当前已接通或验证。
 
-升级必须同时匹配 Kuikly SDK / `core-ksp`，重新生成 provider、更新生成的 `libshared_api.h` 并重新链接唯一业务 `libshared.so`；不要新增独立 `libA2UI.so` 或复制 KMP singleton。新安装 API / SDK 未发布时使用匹配源码或已验证产物，不能把既有版本表视为支持承诺，也不猜新版本号。纯 Compose 不引入旧 renderer 或安装入口；旧 `ComposeSampleWithA2UI` 是 Compose 嵌入 DSL 路径，仍按本页普通宿主链工作。
+Native/KSP ABI 匹配为独立约束：Kuikly SDK、`core-ksp`、provider、`libshared_api.h` 和业务 `.so` 保持一致，重新生成并链接唯一 `libshared.so`；不新增 `libA2UI.so` 或复制 singleton。版本能力以实际验证为准，不猜新版号。纯 Compose 不引入旧 renderer 或安装；旧 `ComposeSampleWithA2UI` 为 Compose 嵌入 DSL，继续使用原宿主链。
 
 ---
 

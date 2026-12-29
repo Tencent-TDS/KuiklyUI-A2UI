@@ -247,7 +247,8 @@ test('两份 DSL 业务 handler 保留原 delegate、SDK 生命周期与可取�
     assert.match(handler, /renderView\?\.let \{ \(it\.parent as\? ViewGroup\)\?\.removeView\(it\) \}/);
     assert.match(handler, /renderView = null\s*containerView = null\s*attached = false/);
     assert.match(handler, /fun cancelLayoutListener\(\)\s*\{\s*layoutListener\?\.let \{ containerView\?\.removeOnLayoutChangeListener\(it\) \}\s*layoutListener = null/);
-    assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|com\.tencent\.kuikly\.a2ui\.render/);
+    assert.match(handler, /override fun registerExternalRenderView\(kuiklyRenderExport: (?:com\.tencent\.kuikly\.core\.render\.android\.)?IKuiklyRenderExport\)\s*\{\s*(?:com\.tencent\.kuikly\.a2ui\.render\.android\.)?A2UIRenderRegistration\.register\(kuiklyRenderExport\)/);
+    assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|KuiklyRenderExtensionRegistry/);
   }
 });
 
@@ -282,8 +283,8 @@ test('iOS BothPages 第三入口复用现framework并保留旧默认页', () => 
   assert.match(list, /pageName: "A2UIComposeCoexistence"/);
   const host = code('iosAppForBothPages/Sources/KuiklyPageCardViewController.swift');
   assert.match(host, /init\(pageName: String = "A2UISurfaceDemo"/);
-  assert.doesNotMatch(host, /prepareForKuiklyPageHosting|A2UIIOSRuntime|isPageExist/);
-  assert.match(host, /callback\("A2UIDemo", nil\)/);
+  assert.doesNotMatch(host, /prepareForKuiklyPageHosting|isPageExist|KuiklyRenderExtensionRegistry/);
+  assert.match(host, /A2UIIOSRuntime\.prepare\(frameworkName: "A2UIDemo"\)\s*\{\s*callback\("A2UIDemo", nil\)/);
   assert.match(host, /KuiklyRenderViewControllerBaseDelegator\([\s\S]*pageName: pageName/);
 });
 
@@ -370,11 +371,15 @@ test('iOS hosting 测试保持真实 fixture/callback 并覆盖重复安装、ca
 test('指南明确 iOS/OHOS 应用级安装、原链保持与新API发布边界', () => {
   for (const name of ['NATIVE_PAGE', 'KUIKLY_PAGE', 'BOTH_PAGES', 'COMPOSE_PAGE']) {
     const guide = read(`docs/A2UI_INTEGRATION_${name}.md`);
-    assert.match(guide, /A2UIIOSRuntime\.install\(\)/, name);
-    assert.match(guide, /(?:无参数|不接受)/, name);
-    assert.match(guide, /(?:未发布|尚未发布)/, name);
+    if (name === 'COMPOSE_PAGE') {
+      assert.match(guide, /纯 Compose[^\n]*(?:不依赖|不引入|不调用)/, name);
+    } else {
+      assert.match(guide, /A2UIIOSRuntime\.install\(\)/, name);
+      assert.match(guide, /(?:无参数|不接受)/, name);
+    }
+    assert.match(guide, /(?:A2UIIOSRuntime\.)?prepare\(frameworkName:/, name);
     assert.match(guide, /fetchContextCode/, name);
-    assert.match(guide, /Context.*(?:启动前|同步)/, name);
+    assert.doesNotMatch(guide, /KuiklyRenderExtensionRegistry/, name);
     const ios = guide.match(/## iOS (?:接入|平台)([\s\S]*?)(?=\n## |$)/)?.[1];
     assert.ok(ios, name);
     assert.doesNotMatch(ios, /prepareForKuiklyPageHosting/);
@@ -383,14 +388,14 @@ test('指南明确 iOS/OHOS 应用级安装、原链保持与新API发布边界'
   for (const file of ['A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md', 'A2UI_CUSTOM_COMPONENT_GUIDE.md']) {
     const guide = read(`docs/${file}`);
     assert.match(guide, /A2UIIOSRuntime\.install\(\)/);
-    assert.match(guide, /Context 启动前同步/);
+    assert.match(guide, /A2UIIOSRuntime\.prepare/);
     assert.doesNotMatch(guide, /prepareForKuiklyPageHosting|iOS\/OHOS 的 prepare|A2UIKuiklyRenderViewSupport\.swift/);
   }
   assert.doesNotMatch(read('docs/A2UI_INTEGRATION_KUIKLY_PAGE.md'), /iOS\/OHOS 的 prepare/);
   const compose = read('docs/A2UI_COMPOSE_INTEGRATION.md');
-  assert.match(compose, /iOS 纯 Compose 不引入[^\n]*不调用 `A2UIIOSRuntime\.install\(\)`/);
-  assert.match(compose, /无参数 API[\s\S]*?Context 启动前同步 native 注册项/);
-  assert.match(compose, /未发布/);
+  assert.match(compose, /纯 Compose[^\n]*不引入[^\n]*不调用[^\n]*A2UIIOSRuntime/);
+  assert.match(compose, /prepare\(frameworkName:/);
+  assert.match(compose, /(?:缺口|未闭环|未打通|未完成)/);
   for (const name of ['KUIKLY_PAGE', 'BOTH_PAGES']) {
     const ohos = read(`docs/A2UI_INTEGRATION_${name}.md`).split('## HarmonyOS (OHOS)')[1];
     assert.match(ohos, /A2UIOhosRuntime\.install\(\)/);

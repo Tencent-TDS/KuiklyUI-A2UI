@@ -16,6 +16,7 @@
 package com.tencent.kuikly.a2ui.views
 
 import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
+import com.tencent.kuikly.a2ui.bridge.nativeA2UICustomViewName
 import com.tencent.kuikly.core.layout.FlexNode
 import com.tencent.kuikly.core.layout.MeasureFunction
 import com.tencent.kuikly.core.layout.MeasureOutput
@@ -91,7 +92,7 @@ internal class A2UICustomComponentView(private val customViewName: String) : Div
     private var lastAppliedWidth: Float = -1f
     private var lastAppliedHeight: Float = -1f
 
-    override fun viewName(): String = customViewName
+    override fun viewName(): String = nativeA2UICustomViewName(customViewName)
 
     override fun isRenderView(): Boolean = true
 
@@ -103,6 +104,7 @@ internal class A2UICustomComponentView(private val customViewName: String) : Div
     }
 
     override fun createRenderView() {
+        if (viewName() != customViewName) attr.setProp("_a2uiViewName", customViewName)
         super.createRenderView()
         // Register ourselves into the process-wide table so platform-side
         // code (ArkTS/iOS/Android A2UIBridgeModule hosts) can locate this

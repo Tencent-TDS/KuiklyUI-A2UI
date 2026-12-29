@@ -9,7 +9,11 @@ import com.tencent.kuikly.core.render.android.expand.KuiklyRenderViewBaseDelegat
 
 /** Demo business host; A2UI installation is independent of this delegator. */
 class ContextCodeHandler(
-    delegate: KuiklyRenderViewBaseDelegatorDelegate = object : KuiklyRenderViewBaseDelegatorDelegate {}
+    delegate: KuiklyRenderViewBaseDelegatorDelegate = object : KuiklyRenderViewBaseDelegatorDelegate {
+        override fun registerExternalRenderView(kuiklyRenderExport: com.tencent.kuikly.core.render.android.IKuiklyRenderExport) {
+            com.tencent.kuikly.a2ui.render.android.A2UIRenderRegistration.register(kuiklyRenderExport)
+        }
+    }
 ) {
     val kuiklyRenderViewDelegator = KuiklyRenderViewBaseDelegator(delegate)
 

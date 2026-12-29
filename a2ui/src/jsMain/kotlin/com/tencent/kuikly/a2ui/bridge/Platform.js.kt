@@ -6,6 +6,8 @@ internal actual val isModuleBasedPlatform: Boolean = true
 
 internal actual fun isA2UIBridgeModuleAvailable(): Boolean = true
 
+internal actual fun nativeA2UICustomViewName(viewName: String): String = viewName
+
 private val themeTasks = mutableMapOf<String, MutableMap<() -> Unit, Int>>()
 
 internal actual fun scheduleA2UIThemeTask(pagerId: String, task: () -> Unit) {

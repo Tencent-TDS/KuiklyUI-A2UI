@@ -10,6 +10,8 @@ import kotlinx.cinterop.toKString
 
 internal actual val isModuleBasedPlatform: Boolean = true
 
+internal actual fun nativeA2UICustomViewName(viewName: String): String = viewName
+
 // OHOS resolves A2UIBridgeModule through its ArkTS module registry map
 // returned by A2UIKuiklyRenderViewSupport.getCustomRenderModuleCreatorRegisterMap.
 // Missing registrations surface as a Kotlin exception the Module dispatcher

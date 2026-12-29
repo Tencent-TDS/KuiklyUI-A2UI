@@ -14,14 +14,17 @@ import platform.objc.objc_lookUpClass
  * ObjC `NSException` through `NSAssert` when the class is missing) is
  * mitigated at three layers:
  *   1. Pod packaging retains ObjC module implementations with `-ObjC`.
- *   2. `A2UIIOSRuntime.install()` registers a global extension whose
- *      module creator directly references `A2UIBridgeModule`, without
- *      preheating pages or resolving Kotlin entries at app boot.
+ *   2. `A2UIIOSRuntime.install()` retains the ObjC module class; Kuikly
+ *      resolves it through its original Class/Module protocol.
  *   3. [isA2UIBridgeModuleAvailable] runs a `objc_lookUpClass` pre-check
  *      so if the class really is missing we degrade to a no-op instead
  *      of trapping on NSAssert.
  */
 internal actual val isModuleBasedPlatform: Boolean = true
+
+@OptIn(ExperimentalForeignApi::class)
+internal actual fun nativeA2UICustomViewName(viewName: String): String =
+    if (objc_lookUpClass(viewName) != null) viewName else "A2UICustomRenderView"
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual fun isA2UIBridgeModuleAvailable(): Boolean {

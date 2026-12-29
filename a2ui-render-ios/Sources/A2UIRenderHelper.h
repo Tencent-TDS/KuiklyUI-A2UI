@@ -108,7 +108,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Store a custom view creator block for a given viewName in the native cache.
 /// This does not register ObjC classes or install a render factory.
-/// A2UIIOSRuntime installs the SDK's global factory for Surface registrations.
+/// Class names use Kuikly's original constructor; aliases use A2UICustomRenderView.
 /// @param viewName The view name as it appears in the A2UI protocol
 /// @param creator A block that returns a new UIView conforming to KuiklyRenderViewExportProtocol
 + (void)registerCustomViewCreator:(UIView * _Nonnull (^)(void))creator
@@ -116,6 +116,8 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// Unregister a previously registered custom view creator.
 + (void)unregisterCustomViewCreatorForViewName:(NSString *)viewName;
++ (UIView * _Nullable)createCustomViewForName:(NSString *)viewName;
++ (UIView * _Nullable)createExportedViewForClassName:(NSString *)className;
 
 // MARK: - KRMemoryCacheModule Support
 

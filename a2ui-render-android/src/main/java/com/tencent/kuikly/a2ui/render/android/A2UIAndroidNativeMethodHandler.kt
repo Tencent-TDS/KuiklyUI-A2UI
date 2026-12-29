@@ -29,7 +29,6 @@ import android.util.Log
 import android.widget.Toast
 import com.tencent.kuikly.a2ui.bridge.A2UIBridgeManager
 import com.tencent.kuikly.a2ui.bridge.A2UIKotlinMethod
-import com.tencent.kuikly.core.render.android.KuiklyRenderExtensionRegistry
 import com.tencent.kuikly.core.render.android.scheduler.KuiklyRenderCoreContextScheduler
 import java.lang.ref.WeakReference
 
@@ -60,8 +59,8 @@ private const val PROCESS_GLOBAL_INSTANCE_ID = "__a2ui_process_global__"
  *    The host page's render core has no receiver for A2UI-specific methodIds,
  *    so the KMP core instead routes those requests through
  *    `BridgeManager.callModuleMethod("A2UIBridgeModule", …)`. The
- *    [A2UIBridgeModule] endpoint is resolved through [A2UIRenderExtension]
- *    without changing the host page's delegate, and reuses these utilities.
+ *    [A2UIBridgeModule] is registered by [A2UIRenderRegistration] in the host's
+ *    original export callback and reuses these utilities.
  *
  * Install once during application startup so Activity tracking (for picker
  * dialog contexts) and custom-function/view KMP bridges are wired up:
@@ -115,7 +114,6 @@ object A2UIAndroidNativeMethodHandler {
     @Synchronized
     fun install(application: Application) {
         if (installed) return
-        KuiklyRenderExtensionRegistry.register(A2UIRenderExtension)
         installationGeneration++
         installed = true
         try {
@@ -271,7 +269,6 @@ object A2UIAndroidNativeMethodHandler {
         try {
             (appContextRef?.get() as? Application)?.unregisterActivityLifecycleCallbacks(activityLifecycleCallbacks)
         } finally {
-            KuiklyRenderExtensionRegistry.unregister(A2UIRenderExtension)
             if (customFunctionListenerInstalled) {
                 customFunctionListenerInstalled = false
                 A2UIAndroidCustomFunctionRegistry.removeChangeListener(customFunctionRegistryListener)

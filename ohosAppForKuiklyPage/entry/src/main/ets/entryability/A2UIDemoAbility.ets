@@ -29,7 +29,9 @@ const TAG = 'A2UIDemoAbility';
 
 class DemoNativeManager extends KuiklyNativeManager {
   protected loadNative(): number {
-    return Napi.initKuikly();
+    const result: number = Napi.initKuikly();
+    A2UIOhosRuntime.onNativeLoadReady();
+    return result;
   }
 }
 
@@ -37,11 +39,11 @@ export const demoNativeManager = new DemoNativeManager();
 
 export class DemoDelegate extends IKuiklyViewDelegate {
   getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
-    return new Map<string, KRRenderViewExportCreator>();
+    return A2UIOhosRuntime.registerViews(new Map<string, KRRenderViewExportCreator>());
   }
 
   getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
-    return new Map<string, KRRenderModuleExportCreator>();
+    return A2UIOhosRuntime.registerModules(new Map<string, KRRenderModuleExportCreator>());
   }
 }
 

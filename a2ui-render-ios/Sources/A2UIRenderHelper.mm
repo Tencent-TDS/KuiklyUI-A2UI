@@ -136,6 +136,19 @@ static NSLock *_customViewCreatorsLock = nil;
     [_customViewCreatorsLock unlock];
 }
 
++ (UIView *)createCustomViewForName:(NSString *)viewName {
+    [_customViewCreatorsLock lock];
+    UIView * (^creator)(void) = _customViewCreators[viewName];
+    [_customViewCreatorsLock unlock];
+    return creator ? creator() : nil;
+}
+
++ (UIView *)createExportedViewForClassName:(NSString *)className {
+    Class cls = NSClassFromString(className);
+    NSAssert([cls isSubclassOfClass:[UIView class]] && [cls conformsToProtocol:@protocol(KuiklyRenderViewExportProtocol)], @"A2UI exported View must implement KuiklyRenderViewExportProtocol");
+    return [[cls alloc] init];
+}
+
 #pragma mark - Shadow Support Check
 
 + (BOOL)viewSupportsShadow:(NSString *)viewName {

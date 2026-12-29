@@ -1027,7 +1027,23 @@ public class A2UISurfaceView: UIView {
         registerCustomRenderView(viewName: viewName, creator: creator, measurer: nil)
     }
 
-    /// Register a custom render view **globally** with an optional measurer.
+    @discardableResult
+    public static func registerExportedRenderView(
+        viewClass: UIView.Type,
+        measurer: A2UICustomViewMeasurer? = nil
+    ) -> String {
+        let name = NSStringFromClass(viewClass)
+        registerCustomRenderView(viewName: name, creator: {
+            guard let view = A2UIRenderHelper.createExportedView(forClassName: name) else {
+                preconditionFailure("A2UI exported class could not be created: \(name)")
+            }
+            return view
+        }, measurer: measurer)
+        return name
+    }
+
+    /// Class names use Kuikly's original constructor; non-class aliases use A2UICustomRenderView.
+    /// Use an alias when a custom constructor is required.
     /// Swift-only overload (ObjC callers use the two-arg selector above).
     public static func registerCustomRenderView(
         viewName: String,

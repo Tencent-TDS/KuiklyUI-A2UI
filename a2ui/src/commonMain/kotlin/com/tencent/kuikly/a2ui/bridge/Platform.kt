@@ -45,6 +45,8 @@ internal expect val isModuleBasedPlatform: Boolean
  */
 internal expect fun isA2UIBridgeModuleAvailable(): Boolean
 
+internal expect fun nativeA2UICustomViewName(viewName: String): String
+
 internal expect fun scheduleA2UIThemeTask(pagerId: String, task: () -> Unit)
 internal expect fun cancelA2UIThemeTask(pagerId: String, task: () -> Unit)
 internal expect fun subscribeA2UIPlatformTheme(pagerId: String, subscriptionId: String, onError: (String) -> Unit): (() -> Unit)?

@@ -114,7 +114,7 @@ extension KuiklyPageCardViewController: KuiklyRenderViewControllerBaseDelegatorD
 
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback("A2UIDemo", nil)
+        A2UIIOSRuntime.prepare(frameworkName: "A2UIDemo") { callback("A2UIDemo", nil) }
     }
 
     func createLoadingView() -> UIView {

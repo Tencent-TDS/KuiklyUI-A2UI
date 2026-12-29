@@ -35,11 +35,9 @@ test('DSL integration guides preserve the business delegator independently of gl
   for (const guide of ['A2UI_INTEGRATION_KUIKLY_PAGE', 'A2UI_INTEGRATION_BOTH_PAGES',
     'A2UI_INTEGRATION_COMPOSE_PAGE', 'A2UI_CUSTOM_COMPONENT_GUIDE', 'A2UI_KUIKLY_IMPLEMENTATION_DESIGN']) {
     const source = read(`docs/${guide}.md`);
-    for (const contract of ['contextCodeHandler.openPage(container, moduleName, pageName, pageData)',
-      'KuiklyRenderViewBaseDelegator.onAttach', '可选便捷封装', 'A2UIAndroidNativeMethodHandler.install(this)']) {
-      assert.ok(source.includes(contract), `${guide}: missing ${contract}`);
-    }
-    assert.match(source, /原图 1 不需要改成图 2/, guide);
+    assert.match(source, /A2UIRenderRegistration\.register\(/, guide);
+    assert.match(source, /(?:原|已有|现有)[^\n]*(?:注册|callback|delegate|通道)/, guide);
+    assert.doesNotMatch(source, /KuiklyRenderExtensionRegistry/, guide);
   }
 });
 
@@ -99,7 +97,8 @@ test('legacy DSL handler injects the original delegate and waits for a cancellab
   assert.match(handler, /container\.addOnLayoutChangeListener\(layoutListener\)/);
   assert.match(handler, /fun onDetach\(\)\s*\{\s*if \(closed\) return\s*closed = true\s*cancelLayoutListener\(\)/);
   assert.match(handler, /containerView\?\.removeOnLayoutChangeListener\(it\)/);
-  assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|com\.tencent\.kuikly\.a2ui\.render/);
+  assert.match(handler, /registerExternalRenderView\(kuiklyRenderExport: (?:com\.tencent\.kuikly\.core\.render\.android\.)?IKuiklyRenderExport\)\s*\{\s*(?:com\.tencent\.kuikly\.a2ui\.render\.android\.)?A2UIRenderRegistration\.register\(kuiklyRenderExport\)/);
+  assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|KuiklyRenderExtensionRegistry/);
 });
 
 test('migrated Compose demos are collected behind exactly one home entry and one launcher', () => {

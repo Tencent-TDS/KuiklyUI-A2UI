@@ -3,20 +3,13 @@
  * Licensed under the License of KuiklyUI.
  */
 
-import {
-  IKuiklyRenderExtension,
-  KuiklyRenderExtensionRegistry,
-  KRNativeRenderController,
-  KRNativeManager,
-  KRRenderViewExportCreator
-} from '@kuikly-open/render';
+import { KRRenderViewExportCreator, KRRenderModuleExportCreator } from '@kuikly-open/render';
 import {
   snapshotA2UICustomViewCreators,
   snapshotA2UICustomFunctionDescriptors,
   snapshotA2UIIconRegistry,
   snapshotA2UICatalogViewBindings,
-  createA2UIBridgeModule,
-  disposeA2UIInstanceCallbacks
+  createA2UIBridgeModule
 } from './A2UISurfaceView';
 import { a2uiNativeTransport } from './A2UINativeTransport';
 
@@ -25,7 +18,6 @@ export interface A2UIOhosRuntimeOptions {
   onRpcEnvelope?: (instanceId: string, envelopeJson: string) => void;
 }
 
-/** Application-wide factories and registrations; never loads the business KMP library. */
 export class A2UIOhosRuntime {
   private static installed: boolean = false;
   private static registrationsReady: boolean = false;
@@ -37,38 +29,22 @@ export class A2UIOhosRuntime {
     if (A2UIOhosRuntime.installed) return;
     A2UIOhosRuntime.options = options ?? {};
     A2UIOhosRuntime.installed = true;
-    const extension = new A2UIRenderExtension();
-    a2uiNativeTransport.onRegistrationsChanged = (removedViewName?: string): void =>
-      A2UIOhosRuntime.registrationsChanged(removedViewName);
-    try {
-      KRNativeManager.getInstance().registerExtensionModuleCreator('A2UIBridgeModule', () => createA2UIBridgeModule());
-      A2UIOhosRuntime.registrationsChanged();
-      KuiklyRenderExtensionRegistry.register(extension);
-    } catch (error) {
-      KuiklyRenderExtensionRegistry.unregister(extension);
-      A2UIOhosRuntime.installed = false;
-      A2UIOhosRuntime.registrationsReady = false;
-      a2uiNativeTransport.onRegistrationsChanged = undefined;
-      const manager = KRNativeManager.getInstance();
-      snapshotA2UICustomViewCreators().forEach((_creator: KRRenderViewExportCreator, name: string): void => {
-        manager.unregisterExtensionViewCreator(name);
-      });
-      manager.unregisterExtensionModuleCreator('A2UIBridgeModule');
-      throw new Error(`${error}`);
-    }
   }
 
-  static registrationsChanged(removedViewName?: string): void {
-    if (!A2UIOhosRuntime.installed) return;
-    const manager = KRNativeManager.getInstance();
-    if (removedViewName !== undefined) manager.unregisterExtensionViewCreator(removedViewName);
+  static registerViews(views: Map<string, KRRenderViewExportCreator>): Map<string, KRRenderViewExportCreator> {
     snapshotA2UICustomViewCreators().forEach((creator: KRRenderViewExportCreator, name: string): void => {
-      if (name !== removedViewName) manager.registerExtensionViewCreator(name, creator);
+      views.set(name, creator);
     });
+    return views;
+  }
+
+  static registerModules(modules: Map<string, KRRenderModuleExportCreator>): Map<string, KRRenderModuleExportCreator> {
+    modules.set('A2UIBridgeModule', () => createA2UIBridgeModule());
+    return modules;
   }
 
   static onNativeLoadReady(): void {
-    A2UIOhosRuntime.registrationsReady = false;
+    if (A2UIOhosRuntime.registrationsReady) return;
     a2uiNativeTransport.onNativeLoadReady();
     snapshotA2UICustomFunctionDescriptors().forEach((spec: string, key: string): void => {
       const name = (JSON.parse(key) as string[])[1];
@@ -105,21 +81,5 @@ export class A2UIOhosRuntime {
     } else {
       console.warn(`[A2UI] Unhandled RPC envelope: instanceId=${instanceId} envelope=${envelopeJson}`);
     }
-  }
-}
-
-class A2UIRenderExtension implements IKuiklyRenderExtension {
-  readonly extensionId: string = 'com.tencent.kuikly.a2ui';
-
-  onNativeLoadReady(): void {
-    A2UIOhosRuntime.onNativeLoadReady();
-  }
-
-  onInstanceBeforeCreate(_controller: KRNativeRenderController): void {
-    A2UIOhosRuntime.requireRegistrationsReady();
-  }
-
-  onInstanceDestroy(instanceId: string): void {
-    disposeA2UIInstanceCallbacks(instanceId);
   }
 }

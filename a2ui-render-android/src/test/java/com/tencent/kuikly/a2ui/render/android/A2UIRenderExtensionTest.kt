@@ -2,11 +2,12 @@ package com.tencent.kuikly.a2ui.render.android
 
 import android.app.Application
 import android.content.Context
-import com.tencent.kuikly.core.render.android.KuiklyRenderExtensionRegistry
+import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
+import com.tencent.kuikly.core.render.android.IKuiklyRenderExport
 import com.tencent.kuikly.core.render.android.KuiklyRenderView
 import com.tencent.kuikly.core.render.android.expand.component.KRView
+import com.tencent.kuikly.core.render.android.exception.KuiklyRenderModuleExportException
 import com.tencent.kuikly.core.render.android.exception.KuiklyRenderViewExportException
-import com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry
 import com.tencent.kuikly.core.render.android.scheduler.KuiklyRenderCoreContextScheduler
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -34,57 +35,92 @@ class A2UIRenderExtensionTest {
 
     @Before
     fun setUp() {
-        KuiklyRenderExtensionRegistry.register(A2UIRenderExtension)
+        A2UIAndroidNativeMethodHandler.uninstall()
+        A2UIAndroidCustomViewRegistry.unregister(CUSTOM_VIEW)
+        onContext { A2UICustomViewRegistry.unregister(CUSTOM_VIEW) }
     }
 
     @After
     fun tearDown() {
+        application.failRegister = false
+        application.failUnregister = false
         A2UIAndroidNativeMethodHandler.uninstall()
-        KuiklyRenderExtensionRegistry.unregister(A2UIRenderExtension)
         A2UIAndroidCustomViewRegistry.unregister(CUSTOM_VIEW)
+        onContext { A2UICustomViewRegistry.unregister(CUSTOM_VIEW) }
     }
 
     @Test
-    fun standardRenderViewResolvesA2UIWithoutHostDelegate() {
-        val export = KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
+    fun explicitRegistrationCreatesA2UIViewsAndFreshModulesWithoutInstall() {
+        val export = newExport()
+        assertA2UIFactoriesMissing(export)
+        A2UIRenderRegistration.register(export)
         assertTrue(export.createRenderView(A2UINestedScrollHostView.VIEW_NAME, application) is A2UINestedScrollHostView)
         assertTrue(export.createRenderView(A2UIScrollRenderView.VIEW_NAME, application) is A2UIScrollRenderView)
         assertTrue(export.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
         assertNotSame(export.createModule(A2UIBridgeModule.MODULE_NAME), export.createModule(A2UIBridgeModule.MODULE_NAME))
+        assertEquals(0, application.callbackRegistrations)
     }
 
     @Test
-    fun pageLocalFactoriesAreNeverReplaced() {
-        val export = KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
+    fun registrationOnlyAffectsTheSuppliedPageExport() {
+        val first = newExport()
+        val second = newExport()
+        A2UIRenderRegistration.register(first)
+        assertTrue(first.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
+        assertA2UIFactoriesMissing(second)
+        A2UIRenderRegistration.register(second)
+        assertTrue(second.createRenderView(A2UINestedScrollHostView.VIEW_NAME, application) is A2UINestedScrollHostView)
+        assertNotSame(first.createModule(A2UIBridgeModule.MODULE_NAME), second.createModule(A2UIBridgeModule.MODULE_NAME))
+    }
+
+    @Test
+    fun registrationPreservesDistinctHostViewAndModuleFactories() {
+        val export = newExport()
         val localView = KRView(application)
         val localModule = A2UIBridgeModule()
         export.renderViewExport("KRListView", { localView })
         export.renderViewExport("KRScrollView", { localView })
-        export.renderViewExport(CUSTOM_VIEW, { localView })
-        export.moduleExport(A2UIBridgeModule.MODULE_NAME) { localModule }
+        export.renderViewExport(HOST_VIEW, { localView })
+        export.moduleExport(HOST_MODULE) { localModule }
         A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
+        A2UIRenderRegistration.register(export)
         assertSame(localView, export.createRenderView("KRListView", application))
         assertSame(localView, export.createRenderView("KRScrollView", application))
-        assertSame(localView, export.createRenderView(CUSTOM_VIEW, application))
-        assertSame(localModule, export.createModule(A2UIBridgeModule.MODULE_NAME))
-        assertNull(A2UIRenderExtension.renderViewFactory("KRListView"))
-        assertNull(A2UIRenderExtension.renderViewFactory("KRScrollView"))
+        assertSame(localView, export.createRenderView(HOST_VIEW, application))
+        assertSame(localModule, export.createModule(HOST_MODULE))
+        assertTrue(export.createRenderView(CUSTOM_VIEW, application) is CustomView)
+        assertTrue(export.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
     }
 
     @Test
-    fun dynamicRegistrationsReachExistingExportsAndUnregisterDoesNotDestroyViews() {
-        val first = KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
-        val second = KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
-        assertNull(A2UIRenderExtension.renderViewFactory(CUSTOM_VIEW))
+    fun customNamesRequireRegistrationInEachHostExport() {
+        val first = newExport()
+        val second = newExport()
+        A2UIRenderRegistration.register(first)
         A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
-        val existing = first.createRenderView(CUSTOM_VIEW, application) as CustomView
-        assertTrue(second.createRenderView(CUSTOM_VIEW, application) is CustomView)
-        A2UIAndroidCustomViewRegistry.unregister(CUSTOM_VIEW)
-        assertNull(A2UIRenderExtension.renderViewFactory(CUSTOM_VIEW))
         assertThrows(KuiklyRenderViewExportException::class.java) { first.createRenderView(CUSTOM_VIEW, application) }
-        assertFalse(existing.destroyed)
+        A2UIRenderRegistration.register(first)
+        val firstView = first.createRenderView(CUSTOM_VIEW, application)
+        assertTrue(firstView is CustomView)
+        assertSame(application, (firstView as CustomView).context)
+        assertThrows(KuiklyRenderViewExportException::class.java) { second.createRenderView(CUSTOM_VIEW, application) }
+        A2UIRenderRegistration.register(second)
+        val secondView = second.createRenderView(CUSTOM_VIEW, application)
+        assertTrue(secondView is CustomView)
+        assertNotSame(firstView, secondView)
+    }
+
+    @Test
+    fun unregisterDisablesRegisteredImplementationWithoutDestroyingExistingView() {
+        val export = newExport()
         A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
-        assertTrue(first.createRenderView(CUSTOM_VIEW, application) is CustomView)
+        A2UIRenderRegistration.register(export)
+        val existing = export.createRenderView(CUSTOM_VIEW, application) as CustomView
+        A2UIAndroidCustomViewRegistry.unregister(CUSTOM_VIEW)
+        assertFalse(A2UIAndroidCustomViewRegistry.isRegistered(CUSTOM_VIEW))
+        assertNull(A2UIAndroidCustomViewRegistry.get(CUSTOM_VIEW))
+        assertEquals(KRView::class.java, export.createRenderView(CUSTOM_VIEW, application).javaClass)
+        assertFalse(existing.destroyed)
     }
 
     @Test
@@ -96,18 +132,24 @@ class A2UIRenderExtensionTest {
     }
 
     @Test
-    fun applicationInstallIsIdempotentAndUninstallRemovesExtensionAndCallbacks() {
-        KuiklyRenderExtensionRegistry.unregister(A2UIRenderExtension)
+    fun applicationInstallIsIdempotentAndIndependentOfExportRegistration() {
+        val registered = newExport()
+        A2UIRenderRegistration.register(registered)
+        A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
         A2UIAndroidNativeMethodHandler.install(application)
         A2UIAndroidNativeMethodHandler.install(application)
         assertEquals(1, application.callbackRegistrations)
-        assertTrue(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME) != null)
+        onContext { assertTrue(A2UICustomViewRegistry.isRegistered(CUSTOM_VIEW)) }
+        assertA2UIFactoriesMissing(newExport())
+        assertThrows(KuiklyRenderViewExportException::class.java) { registered.createRenderView(CUSTOM_VIEW, application) }
+        A2UIAndroidNativeMethodHandler.uninstall()
         A2UIAndroidNativeMethodHandler.uninstall()
         assertEquals(1, application.callbackUnregistrations)
-        assertNull(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME))
+        assertTrue(registered.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
+        assertTrue(registered.createRenderView(A2UINestedScrollHostView.VIEW_NAME, application) is A2UINestedScrollHostView)
         A2UIAndroidNativeMethodHandler.install(application)
         assertEquals(2, application.callbackRegistrations)
-        assertTrue(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME) != null)
+        assertA2UIFactoriesMissing(newExport())
     }
 
     @Test
@@ -133,18 +175,30 @@ class A2UIRenderExtensionTest {
     }
 
     @Test
-    fun callbackCleanupFailureDoesNotLeaveGlobalExtensionInstalled() {
+    fun callbackCleanupFailureStillRemovesRegistryListenersAndAllowsReinstall() {
+        val export = newExport()
+        A2UIRenderRegistration.register(export)
         A2UIAndroidNativeMethodHandler.install(application)
         application.failUnregister = true
-        assertThrows(IllegalStateException::class.java) { A2UIAndroidNativeMethodHandler.uninstall() }
-        assertNull(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME))
+        val failure = assertThrows(IllegalStateException::class.java) { A2UIAndroidNativeMethodHandler.uninstall() }
+        assertEquals("unregister failed", failure.message)
+        assertEquals(1, application.callbackUnregistrations)
+        A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
+        onContext { assertFalse(A2UICustomViewRegistry.isRegistered(CUSTOM_VIEW)) }
+        A2UIAndroidNativeMethodHandler.uninstall()
+        assertEquals(1, application.callbackUnregistrations)
+        assertTrue(export.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
         application.failUnregister = false
         A2UIAndroidNativeMethodHandler.install(application)
-        assertTrue(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME) != null)
+        assertEquals(2, application.callbackRegistrations)
+        onContext { assertTrue(A2UICustomViewRegistry.isRegistered(CUSTOM_VIEW)) }
+        assertA2UIFactoriesMissing(newExport())
     }
 
     @Test
-    fun failedInstallationPreservesItsErrorAndCleansUpExtension() {
+    fun failedInstallationPreservesItsErrorAndCleansUpIndependentInstallState() {
+        val export = newExport()
+        A2UIRenderRegistration.register(export)
         application.failRegister = true
         application.failUnregister = true
         val failure = assertThrows(IllegalStateException::class.java) {
@@ -152,21 +206,50 @@ class A2UIRenderExtensionTest {
         }
         assertEquals("register failed", failure.message)
         assertEquals("unregister failed", failure.suppressed.single().message)
-        assertNull(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME))
+        assertEquals(1, application.callbackRegistrations)
+        assertEquals(1, application.callbackUnregistrations)
+        A2UIAndroidNativeMethodHandler.uninstall()
+        assertEquals(1, application.callbackUnregistrations)
+        assertTrue(export.createModule(A2UIBridgeModule.MODULE_NAME) is A2UIBridgeModule)
+        assertA2UIFactoriesMissing(newExport())
+        A2UIAndroidCustomViewRegistry.register(CUSTOM_VIEW, { CustomView(it) })
+        onContext { assertFalse(A2UICustomViewRegistry.isRegistered(CUSTOM_VIEW)) }
         application.failRegister = false
         application.failUnregister = false
         A2UIAndroidNativeMethodHandler.install(application)
-        assertTrue(KuiklyRenderExtensionRegistry.moduleFactory(A2UIBridgeModule.MODULE_NAME) != null)
+        assertEquals(2, application.callbackRegistrations)
+        onContext { assertTrue(A2UICustomViewRegistry.isRegistered(CUSTOM_VIEW)) }
+        assertA2UIFactoriesMissing(newExport())
     }
 
     @Test
-    fun localFactoryErrorsAreNotHiddenByTheGlobalExtension() {
-        val export = KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
+    fun registrationDoesNotHideDistinctHostFactoryErrors() {
+        val export = newExport()
         val failure = IllegalStateException("host factory failed")
-        export.moduleExport(A2UIBridgeModule.MODULE_NAME) { throw failure }
+        export.renderViewExport(HOST_VIEW, { throw failure })
+        export.moduleExport(HOST_MODULE) { throw failure }
+        A2UIRenderRegistration.register(export)
         assertSame(failure, assertThrows(IllegalStateException::class.java) {
-            export.createModule(A2UIBridgeModule.MODULE_NAME)
+            export.createRenderView(HOST_VIEW, application)
         })
+        assertSame(failure, assertThrows(IllegalStateException::class.java) {
+            export.createModule(HOST_MODULE)
+        })
+    }
+
+    private fun newExport(): IKuiklyRenderExport =
+        KuiklyRenderView(application, enablePreloadClass = false).kuiklyRenderExport
+
+    private fun assertA2UIFactoriesMissing(export: IKuiklyRenderExport) {
+        assertThrows(KuiklyRenderViewExportException::class.java) {
+            export.createRenderView(A2UINestedScrollHostView.VIEW_NAME, application)
+        }
+        assertThrows(KuiklyRenderViewExportException::class.java) {
+            export.createRenderView(A2UIScrollRenderView.VIEW_NAME, application)
+        }
+        assertThrows(KuiklyRenderModuleExportException::class.java) {
+            export.createModule(A2UIBridgeModule.MODULE_NAME)
+        }
     }
 
     private fun onContext(task: () -> Unit) {
@@ -195,6 +278,8 @@ class A2UIRenderExtensionTest {
 
     companion object {
         private const val CUSTOM_VIEW = "A2UIExtensionTestView"
+        private const val HOST_VIEW = "RegistrationTestHostView"
+        private const val HOST_MODULE = "RegistrationTestHostModule"
     }
 }
 

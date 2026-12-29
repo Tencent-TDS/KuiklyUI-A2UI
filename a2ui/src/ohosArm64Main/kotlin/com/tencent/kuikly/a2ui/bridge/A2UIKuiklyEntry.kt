@@ -130,7 +130,7 @@ private fun callNative(
  * 2. Registers the "a2ui" page route pointing to A2UIOhosPager
  * 3. Registers the callKotlin callback with the C++ render core
  *
- * @return The handler ID from com_tencent_kuikly_SetCallKotlin
+ * @return The SDK return value from com_tencent_kuikly_SetCallKotlin, not an initialization status
  */
 @OptIn(ExperimentalForeignApi::class, ExperimentalNativeApi::class)
 @CName("initKuikly")

@@ -59,7 +59,7 @@ export class A2UINativeTransport {
     if (!render.hasNativeExtension(A2UINativeTransport.EXTENSION_ID)) {
       throw new Error('[A2UI] Business KMP library did not register com.tencent.kuikly.a2ui');
     }
-    const response = render.invokeNativeExtension(A2UINativeTransport.EXTENSION_ID, 'capabilities', '{}');
+    const response: string | null = render.invokeNativeExtension(A2UINativeTransport.EXTENSION_ID, 'capabilities', '{}');
     if (response === null) throw new Error('[A2UI] Native extension capabilities are unavailable');
     const capabilities = JSON.parse(response) as NativeCapabilities;
     const methods: string[] = [
@@ -87,7 +87,7 @@ export class A2UINativeTransport {
 
   private invoke(method: string, args: NativeArguments): boolean {
     this.requireNativeReady();
-    const response = render.invokeNativeExtension(A2UINativeTransport.EXTENSION_ID, method, JSON.stringify(args));
+    const response: string | null = render.invokeNativeExtension(A2UINativeTransport.EXTENSION_ID, method, JSON.stringify(args));
     if (response === null) throw new Error(`[A2UI] Native extension method '${method}' returned no result`);
     const result = JSON.parse(response) as boolean;
     if (typeof result !== 'boolean') throw new Error(`[A2UI] Native extension method '${method}' returned an invalid result`);
@@ -148,7 +148,7 @@ export class A2UINativeTransport {
   setRendererFunctionHandlerInKmp(instanceId: string, onCall: (requestJson: string) => void): boolean {
     this.requireNativeReady();
     this.removeRendererFunctionHandlerInKmp(instanceId);
-    const token = render.invokeNativeExtensionAsync(instanceId, A2UINativeTransport.EXTENSION_ID,
+    const token: number = render.invokeNativeExtensionAsync(instanceId, A2UINativeTransport.EXTENSION_ID,
       'a2uiSetRendererFunctionHandler', JSON.stringify({ instanceId: instanceId }), onCall);
     if (token === 0) return false;
     this.rendererHandlerTokens.set(instanceId, token);

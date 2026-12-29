@@ -29,7 +29,9 @@ const TAG = 'A2UIDemoAbility';
 
 class DemoNativeManager extends KuiklyNativeManager {
   protected loadNative(): number {
-    return Napi.initKuikly();
+    const result: number = Napi.initKuikly();
+    A2UIOhosRuntime.onNativeLoadReady();
+    return result;
   }
 }
 

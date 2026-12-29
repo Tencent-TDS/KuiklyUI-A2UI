@@ -29,9 +29,8 @@ import java.util.concurrent.ConcurrentHashMap
  *  - [A2UISurfaceView] — the standalone native-page host. It registers its own
  *    per-surface [IKuiklyRenderExport] on init, replays existing entries, and
  *    listens for future changes.
- *  - [A2UIRenderExtension] — resolves custom factories through Kuikly's
- *    process-global extension registry without modifying host delegates or
- *    copying factories into individual page exports.
+ *  - [A2UIRenderRegistration] — copies factories into the host's original
+ *    custom export registration channel.
  *  - [A2UIAndroidNativeMethodHandler] — bridges register / unregister events
  *    into the KMP-side [com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry] so
  *    that the DSL applier can distinguish custom components in both modes.
