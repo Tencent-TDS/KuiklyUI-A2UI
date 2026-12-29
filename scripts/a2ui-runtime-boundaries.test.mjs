@@ -367,7 +367,7 @@ test('iOS hosting 测试保持真实 fixture/callback 并覆盖重复安装、ca
   }
 });
 
-test('五指南明确 iOS 应用级安装、原链保持与新API发布边界，OHOS仍wrap/replay', () => {
+test('指南明确 iOS/OHOS 应用级安装、原链保持与新API发布边界', () => {
   for (const name of ['NATIVE_PAGE', 'KUIKLY_PAGE', 'BOTH_PAGES', 'COMPOSE_PAGE']) {
     const guide = read(`docs/A2UI_INTEGRATION_${name}.md`);
     assert.match(guide, /A2UIIOSRuntime\.install\(\)/, name);
@@ -393,8 +393,10 @@ test('五指南明确 iOS 应用级安装、原链保持与新API发布边界，
   assert.match(compose, /未发布/);
   for (const name of ['KUIKLY_PAGE', 'BOTH_PAGES']) {
     const ohos = read(`docs/A2UI_INTEGRATION_${name}.md`).split('## HarmonyOS (OHOS)')[1];
-    assert.match(ohos, /A2UIKuiklyRenderViewSupport\.wrap\(\)/);
-    assert.match(ohos, /A2UIKuiklyRenderViewSupport\.onControllerReadyReplay/);
+    assert.match(ohos, /A2UIOhosRuntime\.install\(\)/);
+    assert.match(ohos, /(?:普通业务|业务).*?(?:NativeManager|manager)/);
+    assert.match(ohos, /onControllerReadyCallback/);
+    assert.doesNotMatch(ohos, /A2UIKuiklyRenderViewSupport|a2uiNativeManager/);
   }
 });
 

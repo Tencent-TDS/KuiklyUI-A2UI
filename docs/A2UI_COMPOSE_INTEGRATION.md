@@ -12,7 +12,7 @@
 
 三入口共用协议与组件规格，Compose 和 Kuikly View 分别布局。DSL/native 不强制依赖 Compose，不把旧 Surface 包装为新 renderer。Chart/Table 共用模型和算法不意味着共用旧 View 子树。
 
-iOS 纯 Compose 不引入 `OpenKuiklyA2UIIOSRender`，不调用 `A2UIIOSRuntime.install()`。同时使用 Native/DSL 页的应用才在 AppDelegate 配置 Kuikly adapters 后、自定义注册前调用一次该无参数 API；安装仅注册 native 扩展与缓存，不接受 `pageName` / `frameworkName`，也不预热页面。业务继续使用原 `KuiklyRenderViewControllerBaseDelegator`、`fetchContextCode` 和生命周期；配套 SDK 自动注册页面、在 Context 启动前同步 native 注册项。`A2UISurfaceView.frameworkName` 只用于 standalone Surface 的核心入口解析。新安装 API / SDK 未发布时使用匹配源码或已验证产物，不能假定现有版本含此能力。OHOS 仍沿用原 wrap/replay，Android 业务 ContextCodeHandler 原链不受此 iOS 迁移影响。
+iOS 纯 Compose 不引入 `OpenKuiklyA2UIIOSRender`，不调用 `A2UIIOSRuntime.install()`。同时使用 Native/DSL 页的应用才在 AppDelegate 配置 Kuikly adapters 后、自定义注册前调用一次该无参数 API；安装仅注册 native 扩展与缓存，不接受 `pageName` / `frameworkName`，也不预热页面。业务继续使用原 `KuiklyRenderViewControllerBaseDelegator`、`fetchContextCode` 和生命周期；配套 SDK 自动注册页面、在 Context 启动前同步 native 注册项。`A2UISurfaceView.frameworkName` 只用于 standalone Surface 的核心入口解析。新安装 API / SDK 未发布时使用匹配源码或已验证产物，不能假定现有版本含此能力。OHOS 同时使用 Native/DSL 时，在 Ability `onCreate` 完成 adapters 后、自定义注册前调用一次无参数 `A2UIOhosRuntime.install()`；OHOS 纯 Compose 不调用该入口、不引入旧 renderer。保留普通业务 NativeManager 的 `loadNative` → `Napi.initKuikly()`、原 delegate 和标准 callback，不 wrap、回放或页面 bind；旧 `ComposeSampleWithA2UI` 仍是 Compose 嵌入 DSL，不是纯 Compose。SDK 的 native load-ready 同步缓存并自动生命周期清理，native 优先、ArkTS 页面本地 factory 优先于全局 fallback，稳定专属名称的上层 factory 保证后续注册变化可见。generic API / 扩展 bootstrap 由 library 与 KSP generic provider 自动注册，应用不手写 17 类专属 NAPI 或 `RootA2UI*`；须升级匹配 SDK / `core-ksp`，重新生成并重新链接唯一业务 `libshared.so`，不新增 `libA2UI.so` 或复制 KMP singleton；新 API 未发布时不推测版号。Android 业务 ContextCodeHandler 原链不受此迁移影响。
 
 ## 版本和平台
 

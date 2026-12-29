@@ -379,74 +379,91 @@ extension MyKuiklyPageViewController: KuiklyRenderViewControllerBaseDelegatorDel
 
 ## HarmonyOS (OHOS) 接入
 
-### 1. 依赖 & Ability 初始化
+### 1. 依赖与应用级安装
 
-依赖配置和 KMP 产物构建与 Native 页一致（见 [A2UI_INTEGRATION_NATIVE_PAGE.md](A2UI_INTEGRATION_NATIVE_PAGE.md#harmonyos-ohos-接入)）。Ability 里注册 Video / Audio Adapter：
+依赖配置和 KMP 产物构建与 Native 页一致（见 [A2UI_INTEGRATION_NATIVE_PAGE.md](A2UI_INTEGRATION_NATIVE_PAGE.md#harmonyos-ohos-接入)）。在 Ability 的 `onCreate` 完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次无参数 `A2UIOhosRuntime.install()`。安装幂等，只安装 native 扩展与缓存，不加载或预热业务 Page，不接受 `pageName` 或业务 framework 配置。
+
+普通业务 manager 保留 Kuikly 标准 `loadNative` → `Napi.initKuikly()` 链；SDK 没有静态 `nativeManager` setter，按原方式在 `Kuikly` 参数中传入实例：
 
 ```typescript
-import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { UIAbility } from '@kit.AbilityKit';
+import { KuiklyNativeManager, KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
+import Napi from 'libkuikly_entry.so';
+
+class BusinessNativeManager extends KuiklyNativeManager {
+  protected loadNative(): number {
+    return Napi.initKuikly();
+  }
+}
+export const businessNativeManager = new BusinessNativeManager();
 
 export default class MyAbility extends UIAbility {
-  onCreate() {
+  onCreate(): void {
     KuiklyRenderAdapterManager.krVideoViewAdapter = new MyVideoAdapter();
     KuiklyRenderAdapterManager.krAudioViewAdapter = new MyAudioAdapter();
+    A2UIOhosRuntime.install();
   }
 }
 ```
 
-### 2. Kuikly 页宿主
+### 2. 保持普通 Kuikly 页宿主
+
+保留原 `pageName`、`pageData`、业务 delegate 和业务 NativeManager；不要替换为 A2UI 专属 manager，也不要 wrap、回放或页面 bind。没有自定义工厂时使用实现 SDK 抽象方法的普通子类，不能实例化抽象 `IKuiklyViewDelegate`：
 
 ```typescript
-import { KRNativeRenderController, Kuikly } from '@kuikly-open/render';
 import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager
-} from '@kuikly-a2ui-open/render';
+  IKuiklyViewDelegate, KRNativeRenderController, KRRenderModuleExportCreator,
+  KRRenderViewExportCreator, Kuikly
+} from '@kuikly-open/render';
+import { businessNativeManager } from '../entryability/MyAbility';
+
+class BusinessDelegate extends IKuiklyViewDelegate {
+  getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
+    return new Map<string, KRRenderViewExportCreator>();
+  }
+  getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
+    return new Map<string, KRRenderModuleExportCreator>();
+  }
+}
 
 @Entry
 @Component
 struct MyKuiklyPage {
-  @State ready: boolean = true;
   private controller: KRNativeRenderController | null = null;
-
-  /**
-   * 关键：把 A2UIKuiklyRenderViewSupport 的 delegate 挂到 Kuikly，
-   * 让宿主 Kuikly Pager 认识 A2UISurface 自定义组件 + A2UIBridgeModule。
-   */
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new BusinessDelegate();
 
   onBackPress(): boolean | void {
     return this.controller?.onBackPress() === true;
   }
 
+  aboutToDisappear(): void {
+    this.controller = null;
+  }
+
   build() {
-    Stack() {
-      if (this.ready) {
-        Kuikly({
-          pageName: 'MyBizPage',
-          pageData: {},
-          delegate: this.delegate,
-          nativeManager: a2uiNativeManager,           // 关键：A2UI 专属 native manager
-          onControllerReadyCallback: (ctrl) => {
-            this.controller = ctrl;
-            // 关键：把 prepareForKuiklyPageHosting() 期间收集的注册项
-            //        回放到刚创建的 pager 上。
-            A2UIKuiklyRenderViewSupport.onControllerReadyReplay(ctrl);
-          }
-        })
+    Kuikly({
+      pageName: 'MyBizPage',
+      pageData: {},
+      delegate: this.delegate,
+      nativeManager: businessNativeManager,
+      onControllerReadyCallback: (controller: KRNativeRenderController): void => {
+        this.controller = controller;
       }
-    }
+    })
     .width('100%')
     .height('100%')
   }
 }
 ```
 
-### 3. C++ 层与 `napi_init.cpp`
+`onControllerReadyCallback` 是 SDK 标准 callback，不能为了迁移删除；这里只保留返回键所需控制器引用，原页面其他业务 callback 和 `aboutToDisappear` 清理仍按原样保留。SDK 的 native 优先分发、ArkTS 页面本地 factory 优先于全局 fallback；稳定 A2UI 专属名称的上层 factory 读取实时注册表，保证后续注册/注销可见，不覆盖标准组件和业务自定义实现。native load-ready 同步缓存，生命周期自动清理内部路由，不要求应用页面 binding。
 
-与 Native 页一致（详见 [A2UI_INTEGRATION_NATIVE_PAGE.md](A2UI_INTEGRATION_NATIVE_PAGE.md#4-c-层-napi_initcpp)）。
+### 3. 通用 NAPI 与升级边界
 
-如果需要 Kuikly 页里的 A2UI 支持自定义函数 / 组件 / Icon 注册，`napi_init.cpp` 需要额外暴露 `a2uiRegisterCustomFunction / a2uiRegisterCustomView / a2uiRegisterIcon / a2uiNotifyPickerResult` 等 NAPI 方法。参考实现：[`ohosAppForBothPages/entry/src/main/cpp/napi_init.cpp`](../ohosAppForBothPages/entry/src/main/cpp/napi_init.cpp)。
+`napi_init.cpp` 仅保留通用 `initKuikly`，调用 `libshared_symbols()->kotlin.root.initKuikly()`，原 `napi_module` 注册和 CMake 导出保持不变；应用不再手写 17 类 A2UI NAPI exports 或 TSFN 桥接。generic native API 与扩展 bootstrap 由 A2UI library 和 SDK 的 KSP generic provider 自动注册，不手写 `RootA2UI*`。
+
+升级必须同时匹配 Kuikly SDK / `core-ksp`，重新生成 provider、更新生成的 `libshared_api.h` 并重新链接唯一业务 `libshared.so`；不要新增独立 `libA2UI.so` 或复制 KMP singleton。新安装 API / SDK 未发布时使用匹配源码或已验证产物，不能把既有版本表视为支持承诺，也不猜新版本号。纯 Compose 不引入旧 renderer 或安装入口；旧 `ComposeSampleWithA2UI` 是 Compose 嵌入 DSL 路径，仍按本页普通宿主链工作。
 
 ---
 

@@ -16,7 +16,9 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { KuiklyNativeManager, KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
+import Napi from 'libkuikly_entry.so';
 import { A2UIVideoViewAdapter } from '../a2ui/adapters/A2UIVideoViewAdapter';
 import { A2UIAudioViewAdapter } from '../a2ui/adapters/A2UIAudioViewAdapter';
 import { registerA2UIIcons, A2UI_ICON_FALLBACK_KEY } from '@kuikly-a2ui-open/render';
@@ -25,11 +27,17 @@ import { installCustomFunctionDemo } from '../pages/CustomFunctionDemoPage';
 
 const TAG = 'A2UIDemoAbility';
 
+class DemoNativeManager extends KuiklyNativeManager {
+  protected loadNative(): number {
+    return Napi.initKuikly();
+  }
+}
+
+export const demoNativeManager = new DemoNativeManager();
+
 export default class A2UIDemoAbility extends UIAbility {
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, TAG, 'Ability onCreate');
-    installCustomComponentDemo();
-    installCustomFunctionDemo();
 
     // Register the video adapter so A2UI's "Video" component (KRVideoView) can
     // render an actual native video panel. Mirrors Android A2UIDemoApplication
@@ -44,6 +52,9 @@ export default class A2UIDemoAbility extends UIAbility {
     if (KuiklyRenderAdapterManager.krAudioViewAdapter == null) {
       KuiklyRenderAdapterManager.krAudioViewAdapter = new A2UIAudioViewAdapter();
     }
+    A2UIOhosRuntime.install();
+    installCustomComponentDemo();
+    installCustomFunctionDemo();
 
     // Register business-supplied Icon images. Once at least one icon is
     // registered here, EVERY A2UI Icon component (including those whose name

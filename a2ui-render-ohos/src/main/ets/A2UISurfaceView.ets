@@ -24,9 +24,11 @@ import {
   KRAny,
   KuiklyRenderCallback,
   KuiklyRenderBaseView,
-  ViewsRegisterEntry
+  KuiklyNativeManager
 } from '@kuikly-open/render';
-import { a2uiNativeManager } from './A2UINativeManager';
+import { a2uiNativeTransport } from './A2UINativeTransport';
+import { A2UIOhosRuntime } from './A2UIOhosRuntime';
+import Napi from 'libkuikly_entry.so';
 import { A2UIThemeStore } from './A2UIThemeStore';
 import { promptAction, display, ComponentContent } from '@kit.ArkUI';
 import { UIContext } from '@ohos.arkui.UIContext';
@@ -111,10 +113,6 @@ const a2uiCustomFunctionDescriptors = new Map<string, string>();
 
 function customFunctionKey(name: string, catalogId: string = ''): string {
   return JSON.stringify([catalogId, name]);
-}
-
-function customFunctionName(key: string): string {
-  return (JSON.parse(key) as string[])[1];
 }
 
 // region Custom Render View Registration
@@ -248,7 +246,6 @@ export function registerA2UICustomRenderView(
     return;
   }
   a2uiCustomViewCreators.set(viewName, creator);
-  ViewsRegisterEntry.registerViewCreator(viewName, (): KuiklyRenderBaseView => createRegisteredA2UIView(viewName));
   if (measurer) {
     a2uiCustomViewMeasurers.set(viewName, measurer);
   } else {
@@ -258,7 +255,7 @@ export function registerA2UICustomRenderView(
   // hosts (whose business Pagers don't override onReceivePagerEvent) also
   // see the registration. Idempotent w.r.t. native-mode which registers
   // via `dispatchRegisterCustomView` below.
-  a2uiNativeManager.registerA2UICustomViewInKmp(viewName);
+  a2uiNativeTransport.registerA2UICustomViewInKmp(viewName);
   // Broadcast to already-live surfaces so their Kotlin cores learn about it
   // immediately (also handled by replay on future surfaces via ready-hook).
   for (const c of a2uiLiveControllers) {
@@ -276,7 +273,7 @@ export function unregisterA2UICustomRenderView(viewName: string): void {
   }
   a2uiCustomViewCreators.delete(viewName);
   a2uiCustomViewMeasurers.delete(viewName);
-  a2uiNativeManager.unregisterA2UICustomViewInKmp(viewName);
+  a2uiNativeTransport.unregisterA2UICustomViewInKmp(viewName);
   for (const c of a2uiLiveControllers) {
     c.dispatchUnregisterCustomView(viewName);
   }
@@ -321,7 +318,7 @@ export function notifyA2UICustomViewSizeChanged(
   if (pagerId.length === 0 || nativeRef <= 0) {
     return;
   }
-  a2uiNativeManager.notifyCustomViewResizeInKmp(pagerId, nativeRef, width, height);
+  a2uiNativeTransport.notifyCustomViewResizeInKmp(pagerId, nativeRef, width, height);
 }
 
 export const A2UI_BINDING_TOKENS_PROP: string = '__a2uiBindingTokens';
@@ -344,7 +341,7 @@ export function notifyA2UICustomPropertyChanged(
   valueJson: string,
   token: string
 ): boolean {
-  return a2uiNativeManager.notifyCustomPropertyChangedInKmp(
+  return a2uiNativeTransport.notifyCustomPropertyChangedInKmp(
     view.getInstanceId(), view.getViewTag(), property, valueJson, token
   );
 }
@@ -387,7 +384,7 @@ export function registerA2UICustomFunction(
   // Native mode also registers via `dispatchRegisterCustomFunction` below
   // (through A2UIPager.onReceivePagerEvent); the KMP register call is
   // idempotent so double-write is safe.
-  a2uiNativeManager.registerA2UICustomFunctionInKmp(name, spec);
+  a2uiNativeTransport.registerA2UICustomFunctionInKmp(name, spec);
   for (const c of a2uiLiveControllers) {
     c.dispatchRegisterCustomFunction(name, spec);
   }
@@ -443,7 +440,7 @@ export function registerA2UICatalogFunction(
   if (handler !== null) a2uiCustomFunctionHandlers.set(key, handler);
   else a2uiCustomFunctionHandlers.delete(key);
   a2uiCustomFunctionDescriptors.set(key, spec);
-  a2uiNativeManager.registerA2UICustomFunctionInKmp(name, spec);
+  a2uiNativeTransport.registerA2UICustomFunctionInKmp(name, spec);
   for (const controller of a2uiLiveControllers) {
     controller.dispatchRegisterCustomFunction(name, spec);
   }
@@ -458,7 +455,7 @@ export function unregisterA2UICustomFunction(name: string): void {
   }
   a2uiCustomFunctionHandlers.delete(customFunctionKey(name));
   a2uiCustomFunctionDescriptors.delete(customFunctionKey(name));
-  a2uiNativeManager.unregisterA2UICustomFunctionInKmp(name);
+  a2uiNativeTransport.unregisterA2UICustomFunctionInKmp(name);
   for (const c of a2uiLiveControllers) {
     c.dispatchUnregisterCustomFunction(name);
   }
@@ -497,7 +494,7 @@ export function registerA2UICatalogRenderView(
   const binding = JSON.stringify({ catalogId: catalogId, componentType: componentType, viewName: viewName,
     writableProperties: writableProperties });
   a2uiCatalogViewBindings.set(customFunctionKey(componentType, catalogId), binding);
-  a2uiNativeManager.registerCatalogViewInKmp(binding);
+  a2uiNativeTransport.registerCatalogViewInKmp(binding);
   for (const controller of a2uiLiveControllers) controller.dispatchCatalogEvent(A2UIEvent.REGISTER_CATALOG_VIEW, binding);
   return viewName;
 }
@@ -508,7 +505,7 @@ export function unregisterA2UICatalogRenderView(catalogId: string, componentType
   if (!binding) return;
   a2uiCatalogViewBindings.delete(key);
   unregisterA2UICustomRenderView(catalogA2UIRenderViewName(catalogId, componentType));
-  a2uiNativeManager.unregisterCatalogViewInKmp(binding);
+  a2uiNativeTransport.unregisterCatalogViewInKmp(binding);
   for (const controller of a2uiLiveControllers) controller.dispatchCatalogEvent(A2UIEvent.UNREGISTER_CATALOG_VIEW, binding);
 }
 
@@ -575,7 +572,7 @@ export function registerA2UIIcon(name: string, uri: string): void {
     return;
   }
   a2uiIconRegistry.set(name, uri);
-  a2uiNativeManager.registerA2UIIconInKmp(name, uri);
+  a2uiNativeTransport.registerA2UIIconInKmp(name, uri);
   for (const c of a2uiLiveControllers) {
     c.dispatchRegisterIcon(name, uri);
   }
@@ -590,7 +587,7 @@ export function unregisterA2UIIcon(name: string): void {
     return;
   }
   a2uiIconRegistry.delete(name);
-  a2uiNativeManager.unregisterA2UIIconInKmp(name);
+  a2uiNativeTransport.unregisterA2UIIconInKmp(name);
   for (const c of a2uiLiveControllers) {
     c.dispatchUnregisterIcon(name);
   }
@@ -714,23 +711,10 @@ export interface A2UISurfaceViewListener {
   onOpenUrl?: (url: string) => void;
 }
 
-// region Snapshots exposed to A2UIKuiklyRenderViewSupport
-//
-// The Kuikly-page hosting bridge (see A2UIKuiklyRenderViewSupport.ets) needs
-// to read back everything registered via the top-level `registerA2UI…` APIs
-// so it can (a) contribute the correct custom-view creator map to the host
-// Kuikly page's IKuiklyViewDelegate and (b) replay custom-function / custom-
-// view / icon registrations into the KMP layer via a fresh
-// `KRNativeRenderController` — the same replay `onRenderControllerReady`
-// does for a native `A2UISurfaceView`. These helpers are intentionally kept
-// out of the module's public Index.ets exports; they are `export`ed only
-// because ArkTS forbids cross-file access to file-scope `const`s.
+// region Internal runtime registration snapshots
 
 /**
- * Snapshot every currently-registered custom render view creator.
- * The bridge merges this into the host Kuikly page's
- * `getCustomRenderViewCreatorRegisterMap()` so that any A2UISurface embedded
- * inside a business Pager can resolve its custom viewNames.
+ * Snapshot custom View factories for application-wide SDK registration.
  */
 export function snapshotA2UICustomViewCreators(): Map<string, KRRenderViewExportCreator> {
   const creators = new Map<string, KRRenderViewExportCreator>();
@@ -760,7 +744,7 @@ export function unregisterA2UICatalogFunction(name: string, catalogId: string): 
   a2uiCustomFunctionHandlers.delete(key);
   a2uiCustomFunctionDescriptors.delete(key);
   const payload = JSON.stringify({ catalogId: catalogId, name: name });
-  a2uiNativeManager.unregisterA2UICustomFunctionInKmp(payload);
+  a2uiNativeTransport.unregisterA2UICustomFunctionInKmp(payload);
   for (const controller of a2uiLiveControllers) {
     controller.dispatchUnregisterCustomFunction(payload);
   }
@@ -774,11 +758,12 @@ export function snapshotA2UIIconRegistry(): Map<string, string> {
   return new Map(a2uiIconRegistry);
 }
 
+export function snapshotA2UICatalogViewBindings(): Map<string, string> {
+  return new Map(a2uiCatalogViewBindings);
+}
+
 /**
- * Local invocation entry for a registered custom function. Exported so the
- * Kuikly-page-side A2UIBridgeModule (bundled with the host page delegate by
- * A2UIKuiklyRenderViewSupport) can dispatch `invokeCustomFunction` calls
- * exactly like the native-mode module does.
+ * Local invocation entry for a registered custom function, shared by both hosting modes.
  *
  * Signature and semantics are 1:1 with the file-scope `invokeCustomFunctionLocally`.
  */
@@ -820,7 +805,7 @@ interface A2UIPickerConfig {
    * Present ONLY when the picker request comes from a Kuikly-page hosted
    * A2UISurface (embedded mode). Callers use this to echo the picker
    * result back into the correct KMP DSL bridge via
-   * `a2uiNativeManager.notifyPickerResultInKmp(...)`.
+   * `a2uiNativeTransport.notifyPickerResultInKmp(...)`.
    */
   dslInstanceId: string;
 }
@@ -1080,6 +1065,16 @@ export function unregisterA2UIActionCallback(instanceId: string): void {
   }
 }
 
+export function disposeA2UIInstanceCallbacks(instanceId: string): void {
+  if (instanceId.length === 0) return;
+  a2uiHeightCallbackRegistry.delete(instanceId);
+  a2uiActionCallbackRegistry.delete(instanceId);
+  a2uiPickerCallbackRegistry.delete(instanceId);
+  a2uiRpcOutboundCallbackRegistry.delete(instanceId);
+  A2UIThemeStore.unsubscribeInstance(instanceId);
+  a2uiNativeTransport.removeRendererFunctionHandlerInKmp(instanceId);
+}
+
 // endregion
 
 /**
@@ -1151,6 +1146,10 @@ class A2UIEvent {
  * })
  * ```
  */
+interface A2UISurfacePageData {
+  a2uiConfig: string;
+}
+
 @Component
 export struct A2UISurfaceView {
   @Prop configJson: string = '{}';
@@ -1170,7 +1169,7 @@ export struct A2UISurfaceView {
   aboutToAppear(): void {
     // Create the controller and delegate
     this.controller = new A2UISurfaceViewController(this.listener);
-    this.delegate = new A2UIViewDelegate(this.controller!);
+    this.delegate = new A2UIViewDelegate();
     this.showKuikly = true;
   }
 
@@ -1190,13 +1189,19 @@ export struct A2UISurfaceView {
     this.delegate = null;
   }
 
+  private createPageData(): KRRecord {
+    const pageData: KRRecord = {};
+    pageData['a2uiConfig'] = this.configJson;
+    return pageData;
+  }
+
   build() {
     Column() {
       if (this.showKuikly && this.delegate) {
         Kuikly({
           pageName: 'a2ui',
-          pageData: { a2uiConfig: this.configJson },
-          nativeManager: a2uiNativeManager,
+          pageData: this.createPageData(),
+          nativeManager: nativeSurfaceLoader,
           delegate: this.delegate,
           onControllerReadyCallback: (renderController: KRNativeRenderController) => {
             if (this.controller) {
@@ -1439,23 +1444,13 @@ export class A2UISurfaceViewController {
    *
    * ### Return value
    *
-   * Returns `true` if the handler was accepted (either flushed right
-   * away to the NAPI shim, or buffered to flush on `onRenderControllerReady`).
-   * Returns `false` if the running `libkuikly_entry.so` is too old to
-   * expose the `a2uiSetRendererFunctionHandler` NAPI export — in that
-   * case the handler is NOT buffered and the host should surface a
-   * version-mismatch error.
+   * Returns `true` when buffered before controller readiness or accepted by
+   * the SDK native extension. Runtime native-ready validation throws for
+   * missing SDK/KMP extension support.
    */
   setRendererFunctionHandler(
     handler: ((requestJson: string) => void) | null
   ): boolean {
-    // Probe the NAPI export up-front so we can give the host a reliable
-    // yes/no even when the controller is still booting. The probe is
-    // routed through [a2uiNativeManager] so this file does not need
-    // to import `libkuikly_entry.so` directly.
-    if (!a2uiNativeManager.isRendererFunctionHandlerSupportedInKmp()) {
-      return false;
-    }
     this.rendererFunctionHandler = handler;
     const id = this.getInstanceId();
     if (id.length === 0) {
@@ -1463,12 +1458,9 @@ export class A2UISurfaceViewController {
       // KMP side in `onRenderControllerReady` below.
       return true;
     }
-    if (handler !== null) {
-      a2uiNativeManager.setRendererFunctionHandlerInKmp(id, handler);
-    } else {
-      a2uiNativeManager.removeRendererFunctionHandlerInKmp(id);
-    }
-    return true;
+    return handler !== null
+      ? a2uiNativeTransport.setRendererFunctionHandlerInKmp(id, handler)
+      : a2uiNativeTransport.removeRendererFunctionHandlerInKmp(id);
   }
 
   /**
@@ -1484,15 +1476,14 @@ export class A2UISurfaceViewController {
    * `surfaceId` / `requestId` should come from the `requestJson` passed
    * to the inbound handler installed via [setRendererFunctionHandler].
    *
-   * Returns `true` on success; `false` if the controller is not ready or
-   * the NAPI export is missing (old `libkuikly_entry.so`).
+   * Returns the native extension result, or `false` before controller readiness.
    */
   respondToRpc(surfaceId: string, requestId: string, resultJson: string): boolean {
     const id = this.getInstanceId();
     if (id.length === 0) {
       return false;
     }
-    return a2uiNativeManager.respondToRpcInKmp(id, surfaceId, requestId, resultJson);
+    return a2uiNativeTransport.respondToRpcInKmp(id, surfaceId, requestId, resultJson);
   }
 
   /**
@@ -1511,7 +1502,7 @@ export class A2UISurfaceViewController {
     if (id.length === 0) {
       return false;
     }
-    return a2uiNativeManager.failRpcInKmp(id, surfaceId, requestId, code, message, detailsJson);
+    return a2uiNativeTransport.failRpcInKmp(id, surfaceId, requestId, code, message, detailsJson);
   }
 
   /**
@@ -1528,9 +1519,8 @@ export class A2UISurfaceViewController {
    * string yields an agent-wire envelope with no `surfaceId` field,
    * which some agent implementations accept.
    *
-   * Returns the minted requestId on success, or `null` if the controller
-   * is not ready, no outbound sink has been registered yet (no transport),
-   * or the NAPI export is missing.
+   * Returns whether the native transport accepted the invocation.
+   * The minted request id is delivered asynchronously through onAccepted.
    */
   invokeAgentFunction(
     surfaceId: string,
@@ -1538,14 +1528,13 @@ export class A2UISurfaceViewController {
     argsJson: string,
     timeoutMs: number,
     onComplete: (responseJson: string) => void,
-    catalogId: string | null = null
-  ): string | null {
+    catalogId: string | null = null,
+    onAccepted?: (requestId: string) => void
+  ): boolean {
     const id = this.getInstanceId();
-    if (id.length === 0) {
-      return null;
-    }
-    return a2uiNativeManager.invokeAgentFunctionInKmp(
-      id, surfaceId, name, argsJson, timeoutMs, onComplete, catalogId
+    if (id.length === 0) return false;
+    return a2uiNativeTransport.invokeAgentFunctionInKmp(
+      id, surfaceId, name, argsJson, timeoutMs, onComplete, catalogId, onAccepted
     );
   }
 
@@ -1565,13 +1554,6 @@ export class A2UISurfaceViewController {
     if (this.lastKnownWidth > 0) {
       this.sendSurfaceSize();
     }
-
-    a2uiCatalogViewBindings.forEach((binding: string) => {
-      this.sendEvent(A2UIEvent.REGISTER_CATALOG_VIEW, binding);
-    });
-    a2uiCustomFunctionDescriptors.forEach((spec: string, key: string) => {
-      this.sendEvent(A2UIEvent.REGISTER_CUSTOM_FUNCTION, `${customFunctionName(key)}\n${spec}`);
-    });
 
     const initialThemeCommands = this.pendingThemeCommands;
     this.pendingThemeCommands = [];
@@ -1595,21 +1577,6 @@ export class A2UISurfaceViewController {
       }
     }
 
-    // Replay every globally-registered custom render view name so this fresh
-    // instance's Kotlin core also learns about them (mirrors the function
-    // replay above). See A2UICustomViewRegistry for how these names are used
-    // by A2UIApplier.createDSLView to route unknown viewNames.
-    a2uiCustomViewCreators.forEach((_creator: KRRenderViewExportCreator, viewName: string) => {
-      this.sendEvent(A2UIEvent.REGISTER_CUSTOM_VIEW, viewName);
-    });
-
-    // Replay every globally-registered custom Icon image so this fresh
-    // instance's Kotlin core (A2UIIconRegistry) can route Icon components to
-    // KRImageView with the correct URI. Payload format: "name\nuri".
-    a2uiIconRegistry.forEach((uri: string, name: string) => {
-      this.sendEvent(A2UIEvent.REGISTER_ICON, `${name}\n${uri}`);
-    });
-
     // If the host called `setRpcEnvelopeOutboundHandler(…)` before the
     // controller was ready, flush the pending handler into the registry
     // now that we finally have a real `instanceId`.
@@ -1624,7 +1591,7 @@ export class A2UISurfaceViewController {
     // This also handles controller recreation — the handler reference
     // is re-applied automatically.
     if (this.rendererFunctionHandler !== null && resolvedId.length > 0) {
-      a2uiNativeManager.setRendererFunctionHandlerInKmp(
+      a2uiNativeTransport.setRendererFunctionHandlerInKmp(
         resolvedId, this.rendererFunctionHandler
       );
     }
@@ -1812,15 +1779,7 @@ export class A2UISurfaceViewController {
     // Clear the outbound RPC sink first so a late envelope from the
     // core's teardown path doesn't fire into a nil host.
     const id = this.getInstanceId();
-    if (id.length > 0) {
-      a2uiRpcOutboundCallbackRegistry.delete(id);
-      // Mirror the outbound-clear above: detach the inbound handler
-      // from the KMP side so the napi shim can release its reverse
-      // threadsafe-function.
-      if (this.rendererFunctionHandler !== null) {
-        a2uiNativeManager.removeRendererFunctionHandlerInKmp(id);
-      }
-    }
+    if (id.length > 0) disposeA2UIInstanceCallbacks(id);
     this.rpcOutboundHandler = null;
     this.rendererFunctionHandler = null;
     this.renderController = null;
@@ -1877,33 +1836,26 @@ export class A2UISurfaceViewController {
  * It registers A2UI-specific custom views and modules.
  */
 class A2UIViewDelegate extends IKuiklyViewDelegate {
-  private controller: A2UISurfaceViewController;
-
-  constructor(controller: A2UISurfaceViewController) {
-    super();
-    this.controller = controller;
-  }
-
   getPageName(): string {
     return 'a2ui';
   }
 
   getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
-    // Return all globally-registered custom render views.
-    // Standard Kuikly views (KRView, KRImageView, KRRichTextView, etc.) are
-    // registered by the C++ layer automatically; only custom views need to be
-    // registered here via registerA2UICustomRenderView().
-    return snapshotA2UICustomViewCreators();
+    return new Map<string, KRRenderViewExportCreator>();
   }
 
   getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
-    const moduleMap = new Map<string, KRRenderModuleExportCreator>();
-    moduleMap.set('A2UIBridgeModule', (): A2UIBridgeModule => {
-      return new A2UIBridgeModule();
-    });
-    return moduleMap;
+    return new Map<string, KRRenderModuleExportCreator>();
   }
 }
+
+class NativeSurfaceLoader extends KuiklyNativeManager {
+  loadNative(): number {
+    return Napi.initKuikly();
+  }
+}
+
+const nativeSurfaceLoader = new NativeSurfaceLoader();
 
 /**
  * A2UIBridgeModule - Receives callbacks from Kotlin A2UI layer via callModuleMethod.
@@ -1965,6 +1917,8 @@ class A2UIBridgeModule extends KuiklyRenderBaseModule {
         const actionCallback = a2uiActionCallbackRegistry.get(this.instanceId);
         if (actionCallback) {
           actionCallback(tag, actionJson);
+        } else {
+          A2UIOhosRuntime.dispatchAction(this.instanceId, tag, actionJson);
         }
       }
     } else if (method === 'showDateTimePicker') {
@@ -1993,7 +1947,7 @@ class A2UIBridgeModule extends KuiklyRenderBaseModule {
         const config = parseA2UIPickerConfig(configJson);
         if (config !== null && config.dslInstanceId.length > 0) {
           showA2UIDateTimePickerFromConfig(config, (tag: number, isoString: string): void => {
-            a2uiNativeManager.notifyPickerResultInKmp(config.dslInstanceId, tag, isoString);
+            a2uiNativeTransport.notifyPickerResultInKmp(config.dslInstanceId, tag, isoString);
           });
         }
       }
@@ -2070,11 +2024,7 @@ class A2UIBridgeModule extends KuiklyRenderBaseModule {
           console.error(`[A2UIBridgeModule] rpcEnvelope outbound handler threw: ${e}`);
         }
       } else {
-        console.warn(
-          `[A2UIBridgeModule] Dropping outbound RPC envelope for instanceId='${this.instanceId}': ` +
-            `no rpcEnvelopeOutboundHandler is installed. Call ` +
-            `A2UISurfaceViewController.setRpcEnvelopeOutboundHandler(…) to wire the agent transport.`
-        );
+        A2UIOhosRuntime.dispatchRpcEnvelope(this.instanceId, envelopeJson);
       }
     } else if (method === 'debugLog') {
       // Debug log from Kotlin layer (println doesn't output to hilog on OHOS)
@@ -2137,5 +2087,7 @@ class A2UIBridgeModule extends KuiklyRenderBaseModule {
   onDestroy(): void {
     this.themeSubscriptions.forEach((key: string): void => { A2UIThemeStore.unsubscribe(key); });
     this.themeSubscriptions.clear();
+    disposeA2UIInstanceCallbacks(this.instanceId);
+    super.onDestroy();
   }
 }

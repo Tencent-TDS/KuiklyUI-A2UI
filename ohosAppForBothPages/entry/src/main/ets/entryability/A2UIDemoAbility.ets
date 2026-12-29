@@ -16,11 +16,34 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import {
+  IKuiklyViewDelegate, KRRenderModuleExportCreator, KRRenderViewExportCreator,
+  KuiklyNativeManager, KuiklyRenderAdapterManager
+} from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
+import Napi from 'libkuikly_entry.so';
 import { A2UIVideoViewAdapter } from '../a2ui/adapters/A2UIVideoViewAdapter';
 import { A2UIAudioViewAdapter } from '../a2ui/adapters/A2UIAudioViewAdapter';
 
 const TAG = 'A2UIDemoAbility';
+
+class DemoNativeManager extends KuiklyNativeManager {
+  protected loadNative(): number {
+    return Napi.initKuikly();
+  }
+}
+
+export const demoNativeManager = new DemoNativeManager();
+
+export class DemoDelegate extends IKuiklyViewDelegate {
+  getCustomRenderViewCreatorRegisterMap(): Map<string, KRRenderViewExportCreator> {
+    return new Map<string, KRRenderViewExportCreator>();
+  }
+
+  getCustomRenderModuleCreatorRegisterMap(): Map<string, KRRenderModuleExportCreator> {
+    return new Map<string, KRRenderModuleExportCreator>();
+  }
+}
 
 /**
  * Ability for `ohosAppForKuiklyPage`.
@@ -40,6 +63,7 @@ export default class A2UIDemoAbility extends UIAbility {
     if (KuiklyRenderAdapterManager.krAudioViewAdapter == null) {
       KuiklyRenderAdapterManager.krAudioViewAdapter = new A2UIAudioViewAdapter();
     }
+    A2UIOhosRuntime.install();
   }
 
   onDestroy(): void {

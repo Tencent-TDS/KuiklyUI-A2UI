@@ -73,9 +73,5 @@ export { registerA2UIIcons, registerA2UIIcon, unregisterA2UIIcon, A2UI_ICON_FALL
 export { setA2UICustomFunctionErrorHandler } from './A2UISurfaceView';
 export type { A2UICustomFunctionHandler, A2UICustomFunctionErrorHandler } from './A2UISurfaceView';
 export type { A2UICustomViewMeasurer, A2UICustomViewSize } from './A2UISurfaceView';
-export {
-  A2UIKuiklyRenderViewSupport,
-  bindA2UIKuiklyPageController,
-  unbindA2UIKuiklyPageController
-} from './A2UIKuiklyRenderViewSupport';
-export { a2uiNativeManager } from './A2UINativeManager';
+export { A2UIOhosRuntime } from './A2UIOhosRuntime';
+export type { A2UIOhosRuntimeOptions } from './A2UIOhosRuntime';

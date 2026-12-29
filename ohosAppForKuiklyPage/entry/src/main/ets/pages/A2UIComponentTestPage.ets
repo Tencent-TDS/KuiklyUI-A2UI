@@ -15,10 +15,7 @@
 
 import { router } from '@kit.ArkUI';
 import { KRNativeRenderController, KRRecord, Kuikly } from '@kuikly-open/render';
-import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager
-} from '@kuikly-a2ui-open/render';
+import { DemoDelegate, demoNativeManager } from '../entryability/A2UIDemoAbility';
 import { A2UIDemoAssetUtil, TestCaseData } from '../a2ui/A2UIDemoAssetUtil';
 
 /**
@@ -56,7 +53,7 @@ struct A2UIComponentTestPage {
   @State pageData: KRRecord = {};
 
   private controller: KRNativeRenderController | null = null;
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new DemoDelegate();
   private resMgr = getContext(this).resourceManager;
 
   aboutToAppear(): void {
@@ -184,10 +181,9 @@ struct A2UIComponentTestPage {
             pageName: 'A2UICaseList',
             pageData: this.pageData,
             delegate: this.delegate,
-            nativeManager: a2uiNativeManager,
+            nativeManager: demoNativeManager,
             onControllerReadyCallback: (controller: KRNativeRenderController): void => {
               this.controller = controller;
-              A2UIKuiklyRenderViewSupport.onControllerReadyReplay(controller);
             }
           })
         }

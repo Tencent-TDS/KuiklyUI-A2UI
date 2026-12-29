@@ -346,6 +346,8 @@ Pager 销毁时取消业务网络/timer，再 `close()`。单 controller 对应�
 
 `a2ui-compose/build.2.0.ohos.gradle.kts` 配置 `ohosArm64`，依赖共享 `a2ui` 和 Kuikly Compose；该工具链没有 Compose Android target。本仓库尚无 `ohosAppForComposePage`，OHOS 特殊 Kotlin/compiler、平台扩展与设备运行需要单独验收，不能照搬 Android/iOS 成功结果。
 
+OHOS 纯 Compose 不引入旧 renderer，也不调用 `A2UIOhosRuntime.install()`。同时包含 Native/DSL 的应用才在 Ability `onCreate` 完成 adapters 后、自定义注册前调用一次该无参数幂等入口；它只安装 native 扩展与缓存，不预热业务 Page。普通业务 NativeManager 保留 `loadNative` → `Napi.initKuikly()`，页面保留原 `pageName` / `pageData` / delegate、标准 callback 和 cleanup，不 wrap、回放或页面 bind。SDK 的 native load-ready 同步缓存并自动生命周期清理；native 优先、ArkTS 页面本地 factory 优先，稳定专属名称的上层 factory 读取实时注册项保证后续变化可见。generic API / 扩展 bootstrap 由 library 和 KSP generic provider 自动注册，不手写 17 类专属 NAPI 或 `RootA2UI*`；须升级匹配 SDK / `core-ksp`，重新生成并重新链接唯一业务 `libshared.so`，不新增 `libA2UI.so` 或复制 KMP singleton；新 API 未发布时不猜版号。现有 `KuiklyPageComposeDemoPage` / `ComposeSampleWithA2UI` 是 Compose 嵌入 DSL 页面，不是本页纯 Compose 入口，保留原页面但不用包装。
+
 本模块没有 JS/Web Compose target，不进入 Web npm SDK；Web 沿用现有 renderer。Native/iOS Pod/OHPM 专用发布流程不因新增 KMP 模块而增加虚构 Compose Pod 或 npm 包。
 
 ## 发布与验收

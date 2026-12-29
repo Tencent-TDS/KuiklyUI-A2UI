@@ -237,14 +237,18 @@ Kuikly 页继续用原 `KuiklyRenderViewControllerBaseDelegator(pageName:pageDat
 
 ### Ability 初始化
 
+在 Ability `onCreate` 完成 adapters 后、自定义注册前调用一次无参数 `A2UIOhosRuntime.install()`，两类页面共用。安装幂等，不加载或预热业务 Page；Native Surface 内部 manager 由 library 处理，应用原业务 manager 不变。
+
 ```typescript
 import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
 
 export default class MyAbility extends UIAbility {
   onCreate() {
     // 视频 / 音频 Adapter（两类页面共用）
     KuiklyRenderAdapterManager.krVideoViewAdapter = new MyVideoAdapter();
     KuiklyRenderAdapterManager.krAudioViewAdapter = new MyAudioAdapter();
+    A2UIOhosRuntime.install();
   }
 }
 ```
@@ -256,13 +260,14 @@ export default class MyAbility extends UIAbility {
 两类页面 ArkTS 代码与单独接入完全一致：
 
 - **Native 页**：直接用 `A2UISurfaceView({ ... onReady })` 或便捷组件 `A2UISurface({ messages, finished })`。示例：[`NativeCardDemoPage.ets`](../ohosAppForBothPages/entry/src/main/ets/pages/NativeCardDemoPage.ets)
-- **Kuikly 页**：用 `Kuikly({ delegate: A2UIKuiklyRenderViewSupport.wrap(), nativeManager: a2uiNativeManager, onControllerReadyCallback })`，callback 里必须调用 `A2UIKuiklyRenderViewSupport.onControllerReadyReplay(ctrl)` 回放注册项。示例：[`KuiklyPageCardDemoPage.ets`](../ohosAppForBothPages/entry/src/main/ets/pages/KuiklyPageCardDemoPage.ets)
+- **Kuikly 页**：保持 `Kuikly({ pageName, pageData, delegate: businessDelegate, nativeManager: businessNativeManager, onControllerReadyCallback })`；普通业务 manager 的 `loadNative` 调用 `Napi.initKuikly()`。原 delegate 不包装，标准 callback 保留控制器引用和返回键逻辑，`aboutToDisappear` 保留业务 cleanup，无回放或页面 bind。空业务 delegate 必须是实现抽象 map 方法的 `IKuiklyViewDelegate` 子类。示例：[`KuiklyPageCardDemoPage.ets`](../ohosAppForBothPages/entry/src/main/ets/pages/KuiklyPageCardDemoPage.ets)
 
 ### OHOS 特有说明
 
 - OHOS 上 A2UI 的 Native 页和 Kuikly 页共享同一份 `libshared.so` 和 `A2UIDemoAbility`，**不存在** iOS 那种 framework 名字选择问题
-- OHOS 上没有 iOS Both 模式的 `PagerNotFoundException` 陷阱：`Kuikly({...})` 组件启动流程中一定会走完 `triggerRegisterPages()`，不受 A2UI Native 页是否先启动影响
-- 如果需要 Kuikly 页里的 A2UI 支持自定义函数 / 组件 / Icon 注册，`napi_init.cpp` 需要暴露 `a2uiRegisterCustomFunction / a2uiRegisterCustomView / a2uiRegisterIcon / a2uiNotifyPickerResult` 等 NAPI 方法。参考实现：[`ohosAppForBothPages/entry/src/main/cpp/napi_init.cpp`](../ohosAppForBothPages/entry/src/main/cpp/napi_init.cpp)
+- 配套 SDK 在 native load-ready 同步缓存并独立完成 KSP generic provider bootstrap，不要求 Native-first 后再预热业务 Page；native 优先、ArkTS 页面本地 factory 优先于全局 fallback。稳定专属名称的上层 factory 读取实时注册表，保证后续注册/注销可见；生命周期自动清理内部路由。
+- 应用 `napi_init.cpp` 仅保留通用 `libshared_symbols()->kotlin.root.initKuikly()`、原 `napi_module` 注册与 CMake exports，不手写 17 类 A2UI 专属 NAPI 或 TSFN。generic API / 扩展 bootstrap 由 library 和 SDK KSP generic provider 自动注册，不手写 `RootA2UI*`。
+- 匹配升级 SDK / `core-ksp` 后重新生成 provider 与 `libshared_api.h`，重新链接唯一业务 `libshared.so`；不新增独立 `libA2UI.so`、不复制 KMP singleton。新 API 未发布时使用匹配源码或已验证产物，不把既有版本当支持承诺、不猜新版号。纯 Compose 不引入旧 renderer 或安装入口，旧 Compose 嵌入 DSL 保留原页面路径。
 
 ---
 
@@ -291,6 +296,6 @@ Both 模式下要注意：**如果只在 Native 页宿主里注册了 alert / ev
 | 3 | iOS | Native 页先访问后再进 Kuikly 页，`PagerNotFoundException` | 使用独立页面注册 guard 的配套 SDK，AppDelegate 安装一次 `A2UIIOSRuntime.install()`；保留原 delegator / `fetchContextCode`，无需 VC prepare 或预热 |
 | 4 | Android | Kuikly 页里的 A2UI 弹不出 DatePicker、functionCall 不响应 | Application 里 `A2UIAndroidNativeMethodHandler.install(this)` |
 | 5 | Android | Kuikly 页无法创建 A2UI 专属组件或 Module | 确认 SDK 包含新 `KuiklyRenderExtensionRegistry` / factory API，并在 Application 调用一次 `A2UIAndroidNativeMethodHandler.install(this)`；容器保持 `KuiklyBaseView(this)` 或原 delegate |
-| 6 | OHOS | Kuikly 页 A2UI 自定义函数不生效 | `napi_init.cpp` 暴露对应 NAPI 方法 + Kuikly 页 delegate 用 `A2UIKuiklyRenderViewSupport.wrap()` + `onControllerReadyReplay` |
+| 6 | OHOS | Kuikly 页 A2UI 自定义函数不生效 | Ability 调用一次 `A2UIOhosRuntime.install()`；匹配升级 SDK / core-ksp、重新生成 provider 并重新链接；普通业务 manager/delegate 保持不变 |
 | 7 | 三端 | 图片 / 视频 / 音频不显示 | Application/Ability 里注册对应 Adapter |
 | 8 | 三端 | 单次 `writeStream()` 传多条 envelope | 拆包，每次只传一个 JSON 对象 |

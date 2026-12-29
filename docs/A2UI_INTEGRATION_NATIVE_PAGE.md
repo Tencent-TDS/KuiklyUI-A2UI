@@ -256,7 +256,7 @@ end
 
 在 AppDelegate 完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次 `A2UIIOSRuntime.install()`。该公开 API 无参数、幂等，仅安装 native 扩展与缓存，不接受 `pageName` / `frameworkName`，也不预热业务 Page；`frameworkName` 赋值只服务 standalone `A2UISurfaceView`。Surface 仍按原 `initSurface` / `writeStream` / `destroy` 链工作。若同 App 还有 DSL Page，保留业务 `fetchContextCode`、原 `KuiklyRenderViewControllerBaseDelegator` 与生命周期，SDK 自动完成页面注册及每个 Context 启动前的 native 注册同步。
 
-**发布边界**：新安装 API 和配套 SDK 能力未发布时，使用匹配源码或已验证产物；上述既有版本表和 Pod 版本不表示已包含新 API，也不推测新版本号。纯 Compose 不添加 A2UI renderer Pod、不调用此安装入口；OHOS 仍沿用原接入方式。
+**发布边界**：新安装 API 和配套 SDK 能力未发布时，使用匹配源码或已验证产物；上述既有版本表和 Pod 版本不表示已包含新 API，也不推测新版本号。纯 Compose 不添加 A2UI renderer Pod、不调用此安装入口；OHOS 使用下文应用级 `A2UIOhosRuntime.install()`，普通业务加载链保持不变。
 
 ```swift
 import UIKit
@@ -404,9 +404,14 @@ A2UI 核心 KMP 代码在 OHOS 上以 `libshared.so` 形式集成，需要手动
 
 ### 3. Ability 初始化
 
+Ability 的 `onCreate` 完成 Kuikly adapters 配置后、自定义组件 / 函数 / Icon 注册前调用一次无参数 `A2UIOhosRuntime.install()`。该入口幂等，只安装 native 扩展和缓存，不预热业务 Page。Native `A2UISurfaceView` 的内部 manager 由 library 处理，应用不需要更换业务 NativeManager；若同 App 有 DSL Page，继续普通业务 `loadNative` → `Napi.initKuikly()` 与 `Kuikly({ pageName, pageData, delegate, nativeManager })` 原链，不做 wrap、回放或页面 bind。
+
+SDK 在 native load-ready 同步缓存，native 优先处理已有分支；ArkTS 页面本地 factory 优先于全局 fallback。稳定专属名称的上层 factory 读取实时注册项，保证后续注册/注销可见；生命周期自动清理内部路由，原页面业务 cleanup 保留。
+
 ```typescript
 import { UIAbility } from '@kit.AbilityKit';
 import { KuiklyRenderAdapterManager } from '@kuikly-open/render';
+import { A2UIOhosRuntime } from '@kuikly-a2ui-open/render';
 
 export default class MyAbility extends UIAbility {
   onCreate() {
@@ -417,6 +422,7 @@ export default class MyAbility extends UIAbility {
     if (KuiklyRenderAdapterManager.krAudioViewAdapter == null) {
       KuiklyRenderAdapterManager.krAudioViewAdapter = new MyAudioAdapter();
     }
+    A2UIOhosRuntime.install();
   }
   // ...
 }
@@ -430,14 +436,16 @@ export default class MyAbility extends UIAbility {
 
 static napi_value InitKuikly(napi_env env, napi_callback_info info) {
     auto api = libshared_symbols();
-    int handler = api->kotlin.root.initKuikly_();
+    int handler = api->kotlin.root.initKuikly();
     napi_value result;
     napi_create_int32(env, handler, &result);
     return result;
 }
 ```
 
-> 自定义组件通过 ArkTS 侧的 `registerA2UICustomRenderView(...)` 注册即可（见 [A2UI_CUSTOM_COMPONENT_GUIDE.md](A2UI_CUSTOM_COMPONENT_GUIDE.md)），`napi_init.cpp` 不再需要注册 Shadow。Kuikly 会为未显式注册 C++ Shadow 的 viewName 使用内置默认 Shadow 兜底，彻底避免 `libkuikly.so` 与 `libkuikly_entry.so` 之间的 C++ ABI 耦合问题。
+> 自定义组件通过 ArkTS 侧的 `registerA2UICustomRenderView(...)` 注册（见 [A2UI_CUSTOM_COMPONENT_GUIDE.md](A2UI_CUSTOM_COMPONENT_GUIDE.md)）。应用 `napi_init.cpp` 仅保留通用 `initKuikly`、原 `napi_module` 注册与 CMake exports，不手写 17 类 A2UI 专属 NAPI、TSFN 或 Shadow 桥接。generic native API / 扩展 bootstrap 由 A2UI library 和 SDK 的 KSP generic provider 自动注册，不手写 `RootA2UI*`。
+
+**升级边界**：匹配升级 Kuikly SDK / `core-ksp`，重新生成 provider 与 `libshared_api.h`，重新链接唯一业务 `libshared.so`；不要新增独立 `libA2UI.so` 或复制 KMP singleton。新 API / SDK 未发布时使用匹配源码或已验证产物，既有版本表不表示包含新 API，不猜新版号。纯 Compose 不引入旧 renderer，也不调用该安装入口；旧 Compose 嵌入 DSL 不等于纯 Compose。
 
 ### 5. ArkTS 页面使用
 

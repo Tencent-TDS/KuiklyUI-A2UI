@@ -15,10 +15,7 @@
 
 import { router } from '@kit.ArkUI';
 import { KRNativeRenderController, Kuikly } from '@kuikly-open/render';
-import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager
-} from '@kuikly-a2ui-open/render';
+import { DemoDelegate, demoNativeManager } from '../entryability/A2UIDemoAbility';
 
 /**
  * KuiklyPageComposeDemoPage — Compose-hosted A2UI integration path.
@@ -39,7 +36,7 @@ struct KuiklyPageComposeDemoPage {
   @State ready: boolean = true;
   private controller: KRNativeRenderController | null = null;
 
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new DemoDelegate();
 
   onBackPress(): boolean | void {
     const consumed = this.controller?.onBackPress();
@@ -84,10 +81,9 @@ struct KuiklyPageComposeDemoPage {
             pageName: 'ComposeSampleWithA2UI',
             pageData: {},
             delegate: this.delegate,
-            nativeManager: a2uiNativeManager,
+            nativeManager: demoNativeManager,
             onControllerReadyCallback: (controller: KRNativeRenderController): void => {
               this.controller = controller;
-              A2UIKuiklyRenderViewSupport.onControllerReadyReplay(controller);
             }
           })
         }
