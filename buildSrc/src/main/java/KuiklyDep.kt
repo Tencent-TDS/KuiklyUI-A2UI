@@ -77,8 +77,8 @@ object KuiklyDep {
 
     private const val KEY_KUIKLY_VERSION = "kuikly.version"
     private const val ENV_KUIKLY_VERSION = "KUIKLY_VERSION"
-    private const val DEFAULT_KUIKLY_VERSION = "2.30.0"
-    private const val DEFAULT_INTERNAL_KUIKLY_VERSION = "2.30.0-beta"
+    private const val DEFAULT_KUIKLY_VERSION = "2.31.0"
+    private const val DEFAULT_INTERNAL_KUIKLY_VERSION = "2.31.0-beta"
 
     private const val SNAPSHOT_SUFFIX = "-SNAPSHOT"
     private const val OHOS_KOTLIN_MARKER = "KBA-010"

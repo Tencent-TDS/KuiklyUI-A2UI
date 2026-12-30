@@ -50,8 +50,8 @@ A2UIComposeSurface：直接进入宿主 Composition
 | --- | --- | --- |
 | Kotlin / Compose compiler plugin | `2.1.21` | 使用匹配的 compiler，不以其它源码 checkout 推导 API |
 | A2UI Maven 版本 | `1.0.0-2.1.21` | `a2ui`、`a2ui-compose` 和 Android renderer 统一由 `A2uiVersion` 计算 |
-| Kuikly Maven 版本 | `2.30.0-2.1.21` | 由 `KuiklyDep` 计算，可被统一配置覆盖 |
-| iOS Kuikly render Pod | `2.30.0` | CocoaPods 版本不带 Kotlin 后缀 |
+| Kuikly Maven 版本 | `2.31.0-2.1.21` | 由 `KuiklyDep` 计算，可被统一配置覆盖 |
+| iOS Kuikly render Pod | `2.31.0` | CocoaPods 版本不带 Kotlin 后缀 |
 | Android SDK / iOS | SDK minSdk 21 / iOS 15.0 | Android 示例 App minSdk 为 24，不等于 SDK 最低版本 |
 | JDK | `17` | Java 字节码目标 1.8 不等于构建 JDK 8 |
 
@@ -227,7 +227,7 @@ platform :ios, '15.0'
 target 'MyComposeApp' do
   use_modular_headers!
   pod 'mybiz', :path => '../mybiz'
-  pod 'OpenKuiklyIOSRender', '2.30.0'
+  pod 'OpenKuiklyIOSRender', '2.31.0'
 end
 ```
 

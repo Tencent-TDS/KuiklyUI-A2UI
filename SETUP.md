@@ -142,27 +142,23 @@ App-side artifact-mode testing.
 
 ## 3. Configure the upstream Kuikly version — artifact mode
 
-Under artifact mode, A2UI resolves Kuikly modules as
-`com.tencent.kuikly-open:<module>:<coord-version>`. The coordinate
-version is composed by combining `kuikly.version` with the current
-Kotlin toolchain, following the convention Kuikly Core publishes with
-(see [`KuiklyDep.kuiklyCoordinateVersion`](buildSrc/src/main/java/KuiklyDep.kt)):
+`kuikly.maven.channel=open/internal` selects `com.tencent.kuikly-open` /
+`com.tencent.kuikly`. Maven downloads and A2UI publications share the channel URL:
+`https://mirrors.tencent.com/repository/maven/kuikly-open/` for open,
+`https://mirrors.tencent.com/repository/maven/kuikly/` for internal. Web is open-only.
 
-- `kuikly.version=2.30.0` + Kotlin `2.1.21` → `2.30.0-2.1.21`
-- `kuikly.version=2.30.0-SNAPSHOT` + Kotlin `2.1.21` → `2.30.0-2.1.21-SNAPSHOT`
-- `kuikly.version=2.30.0-SNAPSHOT` + Kotlin `2.0.21-KBA-010` → `2.30.0-2.0.21-ohos-SNAPSHOT`
+[`KuiklyDep.kuiklyCoordinateVersion`](buildSrc/src/main/java/KuiklyDep.kt) combines
+the **base version** `kuikly.version` / `KUIKLY_VERSION` with the Kotlin toolchain.
+For example, open `2.31.0` with Kotlin `2.1.21` becomes `2.31.0-2.1.21`, while
+internal `2.31.0-beta` becomes `2.31.0-beta-2.1.21`. Use `kuikly.artifactVersion` /
+`KUIKLY_ARTIFACT_VERSION` for an exact Maven version; do not put the Kotlin suffix
+in the base version. Non-Web builds preserve explicit `-SNAPSHOT` tails and insert
+the toolchain before them; Web only accepts fixed releases.
 
-The value is used **verbatim** — any `-SNAPSHOT` tail must be spelled
-out explicitly. The resolver only inserts the Kotlin toolchain segment
-(and rewrites the `KBA-010` suffix to `ohos` for HarmonyOS builds).
-
-Resolution order of `kuikly.version`:
-
-1. `-Pkuikly.version=…`
-2. `KUIKLY_VERSION` env (shared with Kuikly Core — co-building both
-   repos only needs this single env var)
-3. `local.properties` → `kuikly.version`
-4. `gradle.properties` → `kuikly.version` (default: `2.30.0`)
+Gradle precedence is `-P` → environment → `local.properties` → project properties
+(including `gradle.properties`) → channel-specific code default. Shell / Ruby
+start at environment and do not support Gradle `-P`. Explicit base versions
+also override the internal default; inspect local and CI overrides before upgrading.
 
 > The upstream Kuikly artifact must already be published to a Maven repo
 > that your build can resolve. For local co-development without
@@ -170,48 +166,84 @@ Resolution order of `kuikly.version`:
 
 ### 3.1 Upgrade Kuikly version — one-shot checklist
 
-`kuikly.version` in `gradle.properties` is the **single source of truth
-shared across all three platforms** at build time:
+The defaults are channel-specific; `gradle.properties` currently has no active
+`kuikly.version` entry and is **not the only version source**. See the
+[full upgrade checklist](SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单).
 
-- Android / KMP (`KuiklyDep.kt`), iOS CocoaPods
-  (`scripts/lib/kuikly_cocoapods.rb`), and HarmonyOS build scripts
-  (`scripts/lib/kuikly-mode.sh`) all follow the same resolution order
-  (`-P` → env → `local.properties` → `gradle.properties`) and fall back
-  to `gradle.properties` as the final step.
+| Dependency | open | internal |
+|---|---|---|
+| Base version | `2.31.0` | `2.31.0-beta` |
+| Kotlin `2.1.21` Maven Core / annotations / KSP / Android render / Compose | `2.31.0-2.1.21` | `2.31.0-beta-2.1.21` |
+| Web Core / h5 / base, including JS variants | `2.31.0-2.1.21` | Not supported |
+| iOS renderer Pod | `OpenKuiklyIOSRender`: `2.31.0` | `KuiklyIOSRender`: `2.31.0-beta`; verify private Specs availability |
+| OHOS renderer HAR | `@kuikly-open/render`: `2.31.0` | `@kuikly/render`: use the actual private registry release, not a Maven-derived version |
+| OHOS Maven with `2.0.21-KBA-010` | `2.31.0-2.0.21-ohos` | `2.31.0-beta-2.0.21-mini-009` |
 
-However, a few places hold **frozen literal version strings** that are
-not auto-synced from `gradle.properties` and must be edited by hand when
-rolling the Kuikly dependency forward. The following checklist covers
-everything:
+OHOS Maven mappings do not prove publication or binary compatibility. Internal HAR
+releases may have a separate `fix*-beta` sequence. Pods and HARs have no Kotlin suffix.
+Do not change the Kotlin/KSP toolchain, Chart `1.4.3`, A2UI `1.0.0`, or npm package
+version merely to match the upstream version.
 
-| # | File | Required? | Why |
-|---|---|---|---|
-| 1 | [`gradle.properties`](gradle.properties) → `kuikly.version=` | **Required** | The real source consulted by all three platforms at build time. |
-| 2 | [`a2ui-render-ohos/oh-package.json5`](a2ui-render-ohos/oh-package.json5) → `"@kuikly-open/render": "<ver>"` | **Required (artifact mode)** | Written literally in artifact-mode steady state. `scripts/apply-ohos-mode.sh` only rewrites it on **mode switch**, not on version bump. |
-| 3 | [`ohosAppForKuiklyPage/entry/oh-package.json5`](ohosAppForKuiklyPage/entry/oh-package.json5) → same field | **Required (artifact mode)** | Same as above. |
-| 4 | [`ohosAppForNativePage/entry/oh-package.json5`](ohosAppForNativePage/entry/oh-package.json5) → same field | **Required (artifact mode)** | Same as above. |
-| 5 | [`ohosAppForBothPages/entry/oh-package.json5`](ohosAppForBothPages/entry/oh-package.json5) → same field | **Required (artifact mode)** | Same as above. |
-| 6 | [`ohosAppForTest/entry/oh-package.json5`](ohosAppForTest/entry/oh-package.json5) → same field | **Required (artifact mode)** | Same as above. |
-| 7 | [`OpenKuiklyA2UIIOSRender.podspec`](OpenKuiklyA2UIIOSRender.podspec) → `_kuikly_version` fallback (`'<ver>'`) | **Required before `pod trunk push`** | Anchors the `spec.dependency 'OpenKuiklyIOSRender', <ver>` carried by this pod when downstreams `pod install` it from CocoaPods trunk. |
-| 8 | [`buildSrc/src/main/java/KuiklyDep.kt`](buildSrc/src/main/java/KuiklyDep.kt) → `DEFAULT_KUIKLY_VERSION` | Optional | Code-side final fallback; only hit when `gradle.properties` has no `kuikly.version` key. |
-| 9 | [`scripts/lib/kuikly-mode.sh`](scripts/lib/kuikly-mode.sh) → `raw="<ver>"` fallback | Optional | Shell-side final fallback; same semantics as #8. |
-| 10 | [`scripts/lib/kuikly_cocoapods.rb`](scripts/lib/kuikly_cocoapods.rb) → `DEFAULT_KUIKLY_VERSION` | Optional | Ruby-side final fallback for iOS Podfile; same semantics as #8. |
-| 11 | `README.md` / `README-zh_CN.md` / `SETUP.md` / `SETUP-zh_CN.md` / `INTRODUCING_A2UI.md` / `publish/README.md` version snippets | Optional | Prose/examples only — does not affect the build. |
+Update all of the following when upgrading:
 
-> **OHOS gotcha**: #2–#6 are the subtlest trap — in artifact-mode steady
-> state the five `oh-package.json5` files already contain a hard-coded
-> `"@kuikly-open/render": "<old-version>"` and are **not** touched by
-> any build-time version resolver. If you bump `gradle.properties` and
-> forget them, Android/KMP and iOS will pick up the new version while
-> HarmonyOS silently stays on the old one. The cheapest cross-check is
-> `grep -rn 'kuikly-open/render' .` after the bump.
->
-> A quick workaround if you prefer not to hand-edit: with
-> `kuikly.useSource=false` in `local.properties`, run
-> `bash scripts/link-kuikly.sh` once in source mode and once back in
-> artifact mode — the second run rewrites the five `oh-package.json5`
-> files from the current `kuikly.version`. This is overkill for a plain
-> version bump; hand-editing is usually simpler.
+- `buildSrc/src/main/java/KuiklyDep.kt`: **both** default base versions;
+  `buildSrc/src/test/kotlin/{MavenChannelTest,KuiklyWebDepTest}.kt`: defaults and
+  fixtures, keeping version-drift negative cases different from the baseline.
+- `scripts/lib/kuikly-mode.sh` and `scripts/lib/kuikly_cocoapods.rb`: open fallbacks.
+  Remove stale local / CI `kuikly.version` and `kuikly.artifactVersion` overrides.
+  Do not pin a global open base version over the internal default.
+- `OpenKuiklyA2UIIOSRender.podspec` **and** `KuiklyA2UIIOSRender.podspec`:
+  channel-specific renderer fallbacks. These only read `KUIKLY_VERSION` or their
+  own fallback, not properties files.
+- `a2ui-render-ohos/oh-package.json5` and the four
+  `ohosAppFor{KuiklyPage,NativePage,BothPages,Test}/entry/oh-package.json5` files:
+  upstream renderer package and exact HAR version.
+- `a2ui/build.2.1.21.gradle.kts` and `a2ui/build.2.0.ohos.gradle.kts`: declare
+  Core and annotations through `KuiklyDep` so older Chart transitive dependencies
+  do not leave annotations on an old version.
+- Current setup, internal and Web documentation; preserve historical validation records.
+
+For open OHOS, `scripts/apply-ohos-mode.sh` synchronizes manifests **on every run**;
+no source-mode round trip is necessary:
+
+```bash
+KUIKLY_USE_SOURCE=false A2UI_USE_SOURCE=true KUIKLY_VERSION=2.31.0 \
+  bash scripts/apply-ohos-mode.sh
+(cd a2ui-render-ohos && ohpm install)
+for app in ohosAppForKuiklyPage ohosAppForNativePage ohosAppForBothPages ohosAppForTest; do
+  (cd "$app" && ohpm install)
+done
+```
+
+The script only handles open package keys. Internal upgrades must first align
+package names, imports and scripts as described in [README_Internal.md](README_Internal.md#43-ohos-demo).
+If the HAR version differs from the base version, pin the actual HAR release and
+avoid overwriting it with the script. Regenerate OHPM locks and inspect native type
+paths / CMake references; never hand-edit integrity or resolved URLs.
+Use the existing OHOS build scripts with the matching toolchain and JDK 17 when
+new KMP shared libraries are needed; these scripts do not publish HARs.
+
+Update renderer Pods in all five iOS apps, including ComposePage. For open, run
+`KUIKLY_VERSION=2.31.0 pod update OpenKuiklyIOSRender --repo-update` inside each
+app; include `OpenKuiklyA2UIIOSRender` for the four apps using it when the lock
+contains the old transitive dependency. For internal, configure the private Specs,
+Pod names and imports first, then update the corresponding Pods with
+`KUIKLY_VERSION=2.31.0-beta`. Regenerate locks through CocoaPods and build the
+`.xcworkspace`; do not edit checksums by hand.
+
+Validate `:a2ui:validateOpenDependencies` / `:a2ui:validateInternalDependencies`
+with the matching channel and base version, `kuikly.useSource=false` and
+`a2ui.useSource=true`. Rebuild Web using `KUIKLY_VERSION=2.31.0 npm run build`
+in `a2ui-render-web/npm`, then run `npm test` and `npm run prepack`.
+The manifest, runtime and SRI must be generated by the build. `npm test` currently
+has one pre-existing `travel fixture` assertion failure unrelated to the Kuikly
+upgrade (69 components vs 64 expected); do not use it to judge this upgrade and
+reconcile that fixture / test baseline separately. The `2.31.0` source
+tag contains Canvas DPR support (PR #1850); verify `?card=chart-doughnut` at DPR
+1/2/3, including backing-store dimensions, context scale, resize and hit testing.
+Reinstall downstream packages after packing; choose an unused npm version for a
+new immutable release. See [publishing](publish/README.md) for explicit local or
+remote tasks; missing remote credentials must not silently fall back to local.
 
 ## 4. Configure the Kuikly checkout path — source mode
 
@@ -266,12 +298,12 @@ semantic version. Pure Compose does not consume this render Pod.
 
 | Mode | `OpenKuiklyIOSRender` declaration in `iosAppFor*/Podfile` |
 |---|---|
-| Artifact (default, `kuikly.useSource=false`) | `pod 'OpenKuiklyIOSRender', '2.30.0'` (from CocoaPods trunk) |
+| Artifact (default, `kuikly.useSource=false`) | `pod 'OpenKuiklyIOSRender', '2.31.0'` (from CocoaPods trunk) |
 | Source (`kuikly.useSource=true`) | `pod 'OpenKuiklyIOSRender', :path => <kuikly.projectDir>` (local Kuikly checkout, for co-debugging) |
 
 Resolution of the version follows the exact same order as Gradle-side
 `kuikly.version` (env / `local.properties` / `gradle.properties` /
-default `2.30.0`), see
+default `2.31.0`), see
 [`scripts/lib/kuikly_cocoapods.rb`](scripts/lib/kuikly_cocoapods.rb).
 `OpenKuiklyIOSRender` is a pure ObjC/C++ pod and ships to the trunk
 with plain SemVer tags (no Kotlin suffix), so the Podfile-side logic
@@ -285,7 +317,7 @@ from the CocoaPods trunk instead:
 pod 'a2ui', '~> 1.0.0'
 pod 'OpenKuiklyA2UIIOSRender', '~> 1.0.0'
 # OpenKuiklyIOSRender is pulled in transitively via
-# OpenKuiklyA2UIIOSRender's spec.dependency (pinned to Kuikly 2.30.0 in
+# OpenKuiklyA2UIIOSRender's spec.dependency (pinned to Kuikly 2.31.0 in
 # OpenKuiklyA2UIIOSRender.podspec).
 ```
 
@@ -310,12 +342,12 @@ invokes [`scripts/apply-ohos-mode.sh`](scripts/apply-ohos-mode.sh)):
 
 | Mode | `@kuikly-open/render` in `a2ui-render-ohos/oh-package.json5` | `@kuikly-open/render` in `ohosAppFor*/entry/oh-package.json5` | `modules` array in `ohosAppFor*/build-profile.json5` | On-disk layout |
 |---|---|---|---|---|
-| Artifact (default, `kuikly.useSource=false`) | `"@kuikly-open/render": "2.30.0"` (pulled from the ohpm registry) | Same (version matches) | Just `entry` + `a2ui_render`, no `render` block | No `.kuikly-external`, no `core-render-ohos/` |
+| Artifact (default, `kuikly.useSource=false`) | `"@kuikly-open/render": "2.31.0"` (pulled from the ohpm registry) | Same (version matches) | Just `entry` + `a2ui_render`, no `render` block | No `.kuikly-external`, no `core-render-ohos/` |
 | Source (`kuikly.useSource=true`) | `"@kuikly-open/render": "file:../core-render-ohos"` | `"@kuikly-open/render": "file:../../core-render-ohos"` | Adds `{"name":"render", "srcPath":"../core-render-ohos", …}` block | `.kuikly-external` symlinks to `kuikly.projectDir`; `core-render-ohos/` is an rsync mirror of `kuikly.projectDir/core-render-ohos` (git-ignored) |
 
 > The version resolution follows the exact same order as Gradle- /
 > CocoaPods-side `kuikly.version` (env / `local.properties` /
-> `gradle.properties` / default `2.30.0`), and any `-SNAPSHOT` tail is
+> `gradle.properties` / default `2.31.0`), and any `-SNAPSHOT` tail is
 > stripped — the ohpm registry, like the CocoaPods trunk, only hosts
 > released versions.
 
@@ -383,7 +415,7 @@ different** version schemes:
 | README / display usage | `${semantic}` | `1.0.0` | `A2uiVersion.getSemantic()` |
 
 The Kotlin suffix in Maven coordinates follows the Kuikly Core convention
-(`com.tencent.kuikly-open:core:2.30.0-2.1.21-SNAPSHOT`) — KMP `.klib` and
+(`com.tencent.kuikly-open:core:2.31.0-2.1.21-SNAPSHOT`) — KMP `.klib` and
 metadata binaries are not binary-compatible across Kotlin compiler
 versions, so each supported toolchain must publish under its own
 coordinate.
@@ -429,7 +461,7 @@ version can be overridden on the fly via env vars:
 A2UI_VERSION=1.0.0 bash publish/2.1.21_publish.sh
 
 # Override which Kuikly coordinate A2UI depends on
-KUIKLY_VERSION=2.30.0 bash publish/2.1.21_publish.sh
+KUIKLY_VERSION=2.31.0 bash publish/2.1.21_publish.sh
 ```
 
 But the recommended release path is to edit `DEFAULT_A2UI_SEMANTIC` in

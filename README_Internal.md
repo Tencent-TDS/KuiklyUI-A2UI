@@ -10,8 +10,8 @@
 | --- | --- | --- |
 | Kuikly Maven group | `com.tencent.kuikly-open` | `com.tencent.kuikly` |
 | A2UI Maven group | `com.tencent.kuikly-a2ui-open` | `com.tencent.kuikly-a2ui` |
-| Kuikly 基础版本默认值 | `2.30.0` | `2.30.0-beta` |
-| Kotlin 2.1.21 下的默认 Core 版本 | `2.30.0-2.1.21` | `2.30.0-beta-2.1.21` |
+| Kuikly 基础版本默认值 | `2.31.0` | `2.31.0-beta` |
+| Kotlin 2.1.21 下的默认 Core 版本 | `2.31.0-2.1.21` | `2.31.0-beta-2.1.21` |
 | Kotlin 2.1.21 下的默认 A2UI 版本 | `1.0.0-2.1.21` | `1.0.0-2.1.21`，group 不同 |
 | KuiklyChart Maven 坐标 | `com.tencent.kuiklybase:KuiklyChart` | 坐标相同，必须使用基于 internal Core 构建的产物 |
 | Maven 下载与发布地址 | `https://mirrors.tencent.com/repository/maven/kuikly-open/` | `https://mirrors.tencent.com/repository/maven/kuikly/` |
@@ -45,7 +45,7 @@ Gradle 通道和依赖配置的优先级为：
 
 只接受小写 `open` 和 `internal`。发布脚本还会显式传递通道参数：普通发布入口未设置 `KUIKLY_MAVEN_CHANNEL` 时默认 open，`*_internal_publish.sh` 固定为 internal。
 
-> 默认 open 指 Gradle 的通道默认值。当前部分 OHOS manifest 已改为 internal，而其他 demo 仍有 open 包名，不能认为所有平台配置会随默认值自动保持一致。
+> 默认 open 指 Gradle 的通道默认值。当前有效 OHOS manifest 与 iOS Podfile 均使用 open 包名，切换 Gradle channel 不会自动切换平台包。升级时同步两个渠道的默认值、iOS Pod 和 OHOS HAR，见 [完整升级清单](SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 
 ## 3. 使用 internal：依赖配置
 
@@ -87,7 +87,7 @@ open / internal 两渠道均通过每项目一个渠道仓库和一份 `exclusiv
 例如主线 internal 的默认版本可显式写为：
 
 ```properties
-kuikly.version=2.30.0-beta
+kuikly.version=2.31.0-beta
 a2ui.version=1.0.0
 kuiklyChart.version=1.4.3-2.1.21
 ```
@@ -114,9 +114,9 @@ KuiklyChart 在两个 `a2ui/build.*.gradle.kts` 中声明，而不是直接在 `
 
 | 通道 / 工具链环境变量 | Kuikly 完整版本 | Chart 默认完整版本 | A2UI 完整版本 |
 | --- | --- | --- | --- |
-| open / `2.0.21-KBA-010` | `2.30.0-2.0.21-ohos` | `1.4.3-2.0.21-KBA-010` | `1.0.0-2.0.21-ohos` |
-| internal / `2.0.21-KBA-010` | `2.30.0-beta-2.0.21-mini-009` | `1.4.3-2.0.21-mini-009` | `1.0.0-2.0.21-ohos` |
-| internal / `2.0.21-mini-009` | `2.30.0-beta-2.0.21-mini-009` | `1.4.3-2.0.21-mini-009` | `1.0.0-2.0.21-mini-009` |
+| open / `2.0.21-KBA-010` | `2.31.0-2.0.21-ohos` | `1.4.3-2.0.21-KBA-010` | `1.0.0-2.0.21-ohos` |
+| internal / `2.0.21-KBA-010` | `2.31.0-beta-2.0.21-mini-009` | `1.4.3-2.0.21-mini-009` | `1.0.0-2.0.21-ohos` |
+| internal / `2.0.21-mini-009` | `2.31.0-beta-2.0.21-mini-009` | `1.4.3-2.0.21-mini-009` | `1.0.0-2.0.21-mini-009` |
 
 `2.0.21-mini-009` 也被内网 Kuikly 工程用于实际 Kotlin 插件版本，不能仅因产物映射就认定该插件版本错误。选择 `KBA-010` 还是 `mini-009` 应与内部工具链、已发布依赖及宿主兼容要求一致；字符串映射本身不是二进制兼容性保证。尤其注意两个工具链值下的 A2UI 发布版本不同。
 
@@ -185,7 +185,7 @@ KUIKLY_AGP_VERSION="7.4.2" KUIKLY_KOTLIN_VERSION="2.0.21-mini-009" \
 
 1. 仅修改所用 demo 实际依赖的 render Pod 名称，保留需要的本地 `a2ui` 或 `a2ui_demo` KMP Pod。纯 Compose App 只使用业务 Pod + Kuikly renderer，不为切换 internal 新增 A2UI renderer Pod。
 2. 使用本仓库 A2UI render 时，内部 Pod 为 `pod 'KuiklyA2UIIOSRender', :path => '../'`，对应根目录 `KuiklyA2UIIOSRender.podspec`；内部 Kuikly render 可使用含该 Pod 的 checkout，或实际的内部 Specs 源及发布版本。
-3. 显式配置 `KUIKLY_VERSION` 为内部 Pod 基础版本（例如当前 internal podspec 默认的 `2.30.0-beta`）。Ruby helper 不会随 Gradle channel 自动改默认版本；CocoaPods 版本不要填写 Maven 的 Kotlin 后缀。
+3. 显式配置 `KUIKLY_VERSION` 为内部 Pod 基础版本（例如当前 internal podspec 默认的 `2.31.0-beta`）。Ruby helper 不会随 Gradle channel 自动改默认版本；CocoaPods 版本不要填写 Maven 的 Kotlin 后缀。
 4. 修改 demo Swift 源码及 `iosShared/Sources` 的 Open 模块 import，改为对应内部模块，或增加 `canImport` 条件分支。A2UI render 中已有兼容分支的文件无需重复改写。
 5. 在 macOS 上重新执行 `pod install` 并通过 `.xcworkspace` 构建；使用私有 Pod 时先配置真实 Specs 源。若有版本锁定冲突，再按需更新对应 Pod。
 
@@ -203,8 +203,8 @@ OHPM 包名不受 Maven channel 控制，需同时修改 manifest 与 ArkTS impo
 操作步骤：
 
 1. 检查 `a2ui-render-ohos/oh-package.json5` 和所用 `ohosAppFor*/entry/oh-package.json5`，统一内部包键及已发布版本，或保留正确的本地 `file:` 路径。
-2. A2UI render 本地依赖可使用 `"@kuikly-a2ui/render": "file:../../a2ui-render-ohos"`（相对于 entry）。内部 Kuikly render 当前部分文件使用 `2.30.0-fix2-beta`，以实际内部 HAR 版本为准，不要照搬 Maven 完整版本。
-3. 修改页面、Ability、音视频 adapter 等 `.ets` 文件中的上述 open 包 import。当前 `ohosAppForTest` 的 manifest 已部分切换 internal，但仍有 open A2UI import；其他三个 demo 也需逐一检查。
+2. A2UI render 本地依赖可使用 `"@kuikly-a2ui/render": "file:../../a2ui-render-ohos"`（相对于 entry）。外网 Kuikly HAR 当前为 `2.31.0`；内部 HAR 必须从内部 registry / 发布记录取得准确版本（可能有独立 `fix*-beta` 序列），不能把 Maven 的 `2.31.0-beta-2.1.21` 或推测的 `2.31.0-beta` 直接用于 OHPM。
+3. 修改页面、Ability、音视频 adapter 等 `.ets` 文件中的上述 open 包 import。当前五份有效 manifest 仍使用 open renderer，四个 demo 均需检查，不要把旧 internal 注释当成已完成切换。
 4. 调整或替代 `scripts/apply-ohos-mode.sh` 中的包名处理，使其识别 internal 包键；`scripts/link-kuikly.sh` 和 OHOS 构建入口会调用该脚本。只改 manifest，而让脚本继续操作 open 键，并不是完整切换。
 5. 检查 `build-profile.json5` 的本地模块路径与 source / artifact 模式一致，重新安装 OHPM 依赖并构建。CMake 的 `find_package(render)` / `render::kuikly` 不需要因 npm 风格包名前缀变化而机械替换。
 

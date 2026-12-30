@@ -37,8 +37,8 @@
 | 变量 | Android / KMP Maven 坐标 | iOS CocoaPods / OHOS ohpm | 说明 |
 |------|--------------------------|---------------------------|------|
 | `${a2uiVersion}` | `1.0.0-2.1.21` | `1.0.0` | 本仓库发布的 A2UI 产物版本。Android 走 `${semantic}-${kotlinVersion}`；iOS/OHOS 走纯 SemVer |
-| `${kuiklyVersion}` | `2.30.0-2.1.21` | `2.30.0` | 底层 Kuikly 产物版本。规则同上 |
-| HarmonyOS 的 Android/KMP Maven 坐标 | `1.0.0-2.0.21-ohos` / `2.30.0-2.0.21-ohos` | 同上 | 仅走 HarmonyOS 2.0 兼容构建时才需要（Kotlin `2.0.21-KBA-010`）|
+| `${kuiklyVersion}` | `2.31.0-2.1.21` | `2.31.0` | 底层 Kuikly 产物版本。规则同上 |
+| HarmonyOS 的 Android/KMP Maven 坐标 | `1.0.0-2.0.21-ohos` / `2.31.0-2.0.21-ohos` | 同上 | 仅走 HarmonyOS 2.0 兼容构建时才需要（Kotlin `2.0.21-KBA-010`）|
 
 > **源码模式**：如果你是**在本仓库内调试**（即用 `./gradlew :androidAppForNativePage:installDebug` 跑本仓示例工程），下方 Android 代码块里的坐标写法只是展示——仓库示例实际使用的是 `project(":a2ui")` 风格的工程依赖，由 `A2uiDep` / `KuiklyDep` 两个 helper 根据 `a2ui.useSource` / `kuikly.useSource` 两个开关自动切换；本仓默认 `a2ui.useSource=true`、`kuikly.useSource=false`。详见 [`SETUP-zh_CN.md`](../SETUP-zh_CN.md)。
 
@@ -53,7 +53,7 @@
 ```kotlin
 // build.gradle.kts（业务模块）
 val a2uiVersion   = "1.0.0-2.1.21"    // A2UI 产物版本（本仓发布）
-val kuiklyVersion = "2.30.0-2.1.21"   // Kuikly 底层产物版本
+val kuiklyVersion = "2.31.0-2.1.21"   // Kuikly 底层产物版本
 
 dependencies {
     // A2UI 核心（KMP）
@@ -214,10 +214,10 @@ target 'MyApp' do
   use_modular_headers!
 
   pod 'mybiz', :path => '../mybiz'
-  pod 'OpenKuiklyIOSRender', '2.30.0'
+  pod 'OpenKuiklyIOSRender', '2.31.0'
 
   # A2UI 原生渲染层（CocoaPods Trunk 产物）
-  # 其 podspec 已 `spec.dependency 'OpenKuiklyIOSRender', '2.30.0'`，
+  # 其 podspec 已 `spec.dependency 'OpenKuiklyIOSRender', '2.31.0'`，
   # 因此 Kuikly 版本会自动带出，无须额外指定
   pod 'OpenKuiklyA2UIIOSRender', '1.0.0'
 end
@@ -366,7 +366,7 @@ A2UISurfaceView.registerCustomFunction(
 ```json5
 {
   "dependencies": {
-    "@kuikly-open/render": "2.30.0",         // Kuikly 原生渲染层（ohpm 产物）
+    "@kuikly-open/render": "2.31.0",         // Kuikly 原生渲染层（ohpm 产物）
     "@kuikly-a2ui-open/render": "1.0.0"      // A2UI 原生渲染层（ohpm 产物）
   }
 }

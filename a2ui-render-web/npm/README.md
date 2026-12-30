@@ -6,9 +6,9 @@
 
 在本目录运行 `npm ci`、`npm run build` 即可。macOS 构建脚本选择 JDK 17；其他系统请预先配置兼容的 `JAVA_HOME`。使用 Gradle Wrapper，首次构建需要下载外网 Maven、Kotlin/JS 和 webpack 依赖。
 
-仅构建外网版本：npm入口明确选择 `kuikly.maven.channel=open`、`kuikly.useSource=false`；不提供内网 Web 产物。Core 和 renderer 共用 `KuiklyDep.kuiklyCoordinateVersion` 的版本配置，默认 `2.30.0-2.1.21`。`kuikly.version`/`kuikly.artifactVersion` 及既有环境变量仍按工程原有优先级解析；不接受动态版本、SNAPSHOT 或不同 Kotlin ABI。
+仅构建外网版本：npm入口明确选择 `kuikly.maven.channel=open`、`kuikly.useSource=false`；不提供内网 Web 产物。Core 和 renderer 共用 `KuiklyDep.kuiklyCoordinateVersion` 的版本配置，默认 `2.31.0-2.1.21`。`kuikly.version`/`kuikly.artifactVersion` 及既有环境变量仍按工程原有优先级解析；不接受动态版本、SNAPSHOT 或不同 Kotlin ABI。
 
-实际依赖：`com.tencent.kuikly-open:core:2.30.0-2.1.21`、`com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21`；Gradle选择对应JS variant，h5-js传递依赖同版本base-js。下载仓固定为 `https://mirrors.tencent.com/repository/maven-tencent/`，本轮已核实POM和JS元数据。Maven Central当前该renderer目录只列到2.4.0，不能仅用Central解析目标版本。独立Web构建不使用mavenLocal。
+实际依赖：`com.tencent.kuikly-open:core:2.31.0-2.1.21`、`com.tencent.kuikly-open.core-render-web:h5:2.31.0-2.1.21`；Gradle选择对应JS variant，h5-js传递依赖同版本base-js。下载仓与其他外网 Maven 依赖共用 `https://mirrors.tencent.com/repository/maven/kuikly-open/`，独立Web构建不使用mavenLocal。Core annotations 也通过 `KuiklyDep` 显式对齐，防止 Chart 的旧传递依赖造成版本漂移。`2.31.0` 包含 Canvas DPR 修复；升级须重建 runtime / manifest / SRI，并验证高 DPI 图表、resize 和点击选择，见 [升级清单](../../../SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 
 参考目录 `/Users/etkm/git_kuikly/KuiklyUI1008/core-render-web` 仅供分析，不参与编译或打包，不需要锁定其commit、提交或清理其修改。旧 `A2UI_WEB_RENDERER_DIR`、`A2UI_WEB_RENDERER_COORDINATE` 和对应Gradle属性已删除支持；残留配置会明确报错。manifest记录外网channel、实际版本坐标、renderer下载仓与依赖图，不再记录参考Git状态。
 

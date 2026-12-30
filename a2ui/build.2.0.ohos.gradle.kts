@@ -65,6 +65,7 @@ kotlin {
             dependencies {
                 implementation("com.tencent.kuiklybase:KuiklyChart:${KuiklyChartDep.version(project)}")
                 api(KuiklyDep.core(project))
+                api(KuiklyDep.coreAnnotations(project))
             }
         }
 

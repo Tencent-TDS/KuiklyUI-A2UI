@@ -116,8 +116,8 @@ class MavenChannelTest {
     }
 
     @Test fun defaultKuiklyBaseVersionIsChannelSpecific() {
-        assertEquals("2.30.0", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "open")))
-        assertEquals("2.30.0-beta", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "internal")))
+        assertEquals("2.31.0", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "open")))
+        assertEquals("2.31.0-beta", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "internal")))
     }
 
     @Test fun internalBetaVersionCanStillBeOverridden() {

@@ -16,7 +16,7 @@ class KuiklyWebDepTest {
         project.gradle.startParameter.projectProperties = mapOf(
             "kuikly.maven.channel" to "open",
             "kuikly.useSource" to "false",
-            "kuikly.artifactVersion" to "2.30.0-2.1.21",
+            "kuikly.artifactVersion" to "2.31.0-2.1.21",
             *properties,
         )
         return project
@@ -32,7 +32,7 @@ class KuiklyWebDepTest {
         listOf(false, true).forEach { webFirst ->
             val repository = temporary.newFolder()
             val project = project()
-            val version = "2.30.0-2.1.21"
+            val version = "2.31.0-2.1.21"
             val modules = listOf(
                 MavenConfig.GROUP to "core",
                 MavenConfig.GROUP to "core-js",
@@ -74,18 +74,18 @@ class KuiklyWebDepTest {
             .forEach { (group, module) ->
                 val repository = temporary.newFolder()
                 val project = project()
-                writePom(repository, group, module, "2.31.0-2.1.21")
+                writePom(repository, group, module, "2.32.0-2.1.21")
                 MavenRepositories.configureDependencies(project, repository.toURI().toString())
                 KuiklyWebDep.configureDependencies(project)
                 val configuration = project.configurations.create("releaseCompileClasspath")
                 configuration.resolutionStrategy.eachDependency {
-                    if (requested.group == group && requested.name == module) useVersion("2.31.0-2.1.21")
+                    if (requested.group == group && requested.name == module) useVersion("2.32.0-2.1.21")
                 }
-                project.dependencies.add(configuration.name, "$group:$module:2.30.0-2.1.21")
+                project.dependencies.add(configuration.name, "$group:$module:2.31.0-2.1.21")
                 val failure = assertThrows(Exception::class.java) { configuration.incoming.resolutionResult.allComponents }
                 assertTrue(generateSequence<Throwable>(failure) { it.cause }.any {
                     it.message?.contains("Web SDK Kuikly dependency version drift") == true &&
-                        it.message?.contains("expected 2.30.0-2.1.21") == true
+                        it.message?.contains("expected 2.31.0-2.1.21") == true
                 })
             }
     }
@@ -93,9 +93,9 @@ class KuiklyWebDepTest {
     @Test fun rendererUsesConfiguredCoreVersion() {
         val project = project()
         KuiklyWebDep.validateConfiguration(project)
-        assertEquals("com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21", KuiklyWebDep.renderer(project))
-        assertEquals("com.tencent.kuikly-open.core-render-web:h5:2.31.0-2.1.21",
-            KuiklyWebDep.renderer(project("kuikly.artifactVersion" to "2.31.0-2.1.21")))
+        assertEquals("com.tencent.kuikly-open.core-render-web:h5:2.31.0-2.1.21", KuiklyWebDep.renderer(project))
+        assertEquals("com.tencent.kuikly-open.core-render-web:h5:2.32.0-2.1.21",
+            KuiklyWebDep.renderer(project("kuikly.artifactVersion" to "2.32.0-2.1.21")))
     }
 
     @Test fun rejectsInternalChannelAndSourceMode() {
@@ -114,7 +114,7 @@ class KuiklyWebDepTest {
     }
 
     @Test fun rejectsNonReleaseVersionsAndDifferentKotlinAbi() {
-        for (version in listOf("2.30.0-2.1.21-SNAPSHOT", "2.+", "latest.release", "2.30.0-2.0.21")) {
+        for (version in listOf("2.31.0-2.1.21-SNAPSHOT", "2.+", "latest.release", "2.31.0-2.0.21")) {
             assertThrows(IllegalArgumentException::class.java) {
                 KuiklyWebDep.validateConfiguration(project("kuikly.artifactVersion" to version))
             }
