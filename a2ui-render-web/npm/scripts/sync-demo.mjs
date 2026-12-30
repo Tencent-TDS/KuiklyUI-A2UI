@@ -13,6 +13,7 @@ const selected = [
   ['chat-message', '聊天消息', '消息列表模板、头像与时间格式化'],
   ['travel-plan', '重庆三日游', '旅行封面、三日标签、横向景点列表与地图导航', 'a2ui_pages'],
   ['team-building-vote', '团建目的地投票', '单选投票、规则查看、实时票数和占比分布（本地演示）', 'a2ui_pages'],
+  ['todo-task', '待办任务', '浅色与深色主题、完成状态、截止日期与保存事件（本地演示）', 'a2ui_pages'],
 ];
 const examples = selected.map(([id, label, summary, directory = 'a2ui_examples']) => {
   const fixture = JSON.parse(readFileSync(resolve(source, directory, id + '.json'), 'utf8'));
