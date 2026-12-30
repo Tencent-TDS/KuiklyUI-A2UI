@@ -39,9 +39,10 @@ internal class A2UIScrollRenderView private constructor(
             return if (delta > 0) pair.first else pair.second
         }
 
+        fun create(context: Context): IKuiklyRenderViewExport = A2UIScrollRenderView(KRRecyclerView(context))
+
         fun install(export: IKuiklyRenderExport) {
-            val creator: (Context) -> IKuiklyRenderViewExport = { A2UIScrollRenderView(KRRecyclerView(it)) }
-            export.renderViewExport(VIEW_NAME, creator)
+            export.renderViewExport(VIEW_NAME, ::create)
         }
     }
 }

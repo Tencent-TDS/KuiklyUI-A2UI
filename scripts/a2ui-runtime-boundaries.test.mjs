@@ -204,11 +204,52 @@ test('BothPages 三入口导航沿用 Kuikly 宿主并释放自己的资源', ()
   const manifest = read('androidAppForBothPages/src/main/AndroidManifest.xml');
   assert.match(manifest, /android:name="\.ComposePageCardActivity" android:exported="false"/);
   const host = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/ComposePageCardActivity.kt');
-  assert.match(host, /KuiklyBaseView\(this, A2UIKuiklyBaseViewSupport\.wrap\(\)\)/);
+  assert.match(host, /KuiklyBaseView\(this\)/);
+  assert.doesNotMatch(host, /A2UIKuiklyBaseViewSupport|\.wrap\(/);
+  const dslHost = code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/KuiklyPageCardActivity.kt');
+  assert.match(dslHost, /ContextCodeHandler\(\)/);
+  assert.match(dslHost, /contextCodeHandler\.openPage\(\s*container = container,\s*moduleName = "",[\s\S]*?\bpageName = [^\n]+,\s*pageData =/);
+  for (const callback of ['onResume', 'onPause', 'onDetach', 'onBackPressed']) {
+    assert.match(dslHost, new RegExp(`contextCodeHandler\\.${callback}\\(\\)`), callback);
+  }
+  assert.match(dslHost, /override fun onBackPressed\(\)\s*\{\s*if\s*\(!contextCodeHandler\.onBackPressed\(\)\)\s*super\.onBackPressed\(\)\s*\}/);
+  assert.doesNotMatch(dslHost, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(/);
+  assert.match(code('androidAppForBothPages/src/main/java/com/tencent/kuikly/a2ui/demo/A2UIDemoApplication.kt'),
+    /A2UIAndroidNativeMethodHandler\.install\(this\)/);
   assert.match(host, /pageName = "A2UIComposeCoexistence"/);
   assert.match(host, /if \(!destroyed\)/);
   assert.match(host, /renderView\?\.onDetach\(\)/);
   assert.doesNotMatch(host, /MakeKuiklyComposeNode|A2UISurfaceDSLView|androidx\.compose/);
+});
+
+test('两份 DSL 业务 handler 保留原 delegate、SDK 生命周期与可取消布局等待', () => {
+  const handlers = ['androidAppForKuiklyPage', 'androidAppForBothPages'].map((app) =>
+    code(`${app}/src/main/java/com/tencent/kuikly/a2ui/demo/ContextCodeHandler.kt`));
+  assert.equal(handlers[0].replace(/\s+/g, ' ').trim(), handlers[1].replace(/\s+/g, ' ').trim(),
+    '两份 demo handler 必须保持相同语义');
+  for (const handler of handlers) {
+    assert.match(handler, /delegate: KuiklyRenderViewBaseDelegatorDelegate/);
+    assert.match(handler, /KuiklyRenderViewBaseDelegator\(delegate\)/);
+    assert.match(handler, /fun openPage\(container: ViewGroup, moduleName: String, pageName: String, pageData: Map<String, Any>\)/);
+    assert.match(handler, /check\(!closed\)/);
+    assert.match(handler, /check\(!opened\)/);
+    assert.match(handler, /val data = pageData\.toMap\(\)/);
+    assert.match(handler, /if \(!closed && !attached && container\.width > 0 && container\.height > 0\)\s*\{\s*cancelLayoutListener\(\)/);
+    assert.match(handler, /kuiklyRenderViewDelegator\.onAttach\(\s*container, moduleName, pageName, data, Size\(container\.width, container\.height\)\s*\)/);
+    assert.match(handler, /View\.OnLayoutChangeListener \{[^\n]*attachWhenMeasured\(\)/);
+    assert.match(handler, /container\.addOnLayoutChangeListener\(layoutListener\)\s*attachWhenMeasured\(\)/);
+    for (const callback of ['onResume', 'onPause']) {
+      assert.ok(handler.includes(`if (!closed) kuiklyRenderViewDelegator.${callback}()`), callback);
+    }
+    assert.match(handler, /fun onBackPressed\(\): Boolean = !closed && attached && kuiklyRenderViewDelegator\.onBackPressed\(\)/);
+    assert.match(handler, /fun onDetach\(\)\s*\{\s*if \(closed\) return\s*closed = true\s*cancelLayoutListener\(\)/);
+    assert.match(handler, /if \(attached\) kuiklyRenderViewDelegator\.onDetach\(\)/);
+    assert.match(handler, /renderView\?\.let \{ \(it\.parent as\? ViewGroup\)\?\.removeView\(it\) \}/);
+    assert.match(handler, /renderView = null\s*containerView = null\s*attached = false/);
+    assert.match(handler, /fun cancelLayoutListener\(\)\s*\{\s*layoutListener\?\.let \{ containerView\?\.removeOnLayoutChangeListener\(it\) \}\s*layoutListener = null/);
+    assert.match(handler, /override fun registerExternalRenderView\(kuiklyRenderExport: (?:com\.tencent\.kuikly\.core\.render\.android\.)?IKuiklyRenderExport\)\s*\{\s*(?:com\.tencent\.kuikly\.a2ui\.render\.android\.)?A2UIRenderRegistration\.register\(kuiklyRenderExport\)/);
+    assert.doesNotMatch(handler, /KuiklyBaseView|A2UIKuiklyBaseViewSupport|\.wrap\(|KuiklyRenderExtensionRegistry/);
+  }
 });
 
 test('Applier 仅协调职责模块，属性阶段与状态所有权不退化', () => {
@@ -242,8 +283,8 @@ test('iOS BothPages 第三入口复用现framework并保留旧默认页', () => 
   assert.match(list, /pageName: "A2UIComposeCoexistence"/);
   const host = code('iosAppForBothPages/Sources/KuiklyPageCardViewController.swift');
   assert.match(host, /init\(pageName: String = "A2UISurfaceDemo"/);
-  assert.match(host, /prepareForKuiklyPageHosting\([\s\S]*pageName: pageName/);
-  assert.match(host, /frameworkName: "A2UIDemo"/);
+  assert.doesNotMatch(host, /prepareForKuiklyPageHosting|isPageExist|KuiklyRenderExtensionRegistry/);
+  assert.match(host, /A2UIIOSRuntime\.prepare\(frameworkName: "A2UIDemo"\)\s*\{\s*callback\("A2UIDemo", nil\)/);
   assert.match(host, /KuiklyRenderViewControllerBaseDelegator\([\s\S]*pageName: pageName/);
 });
 
@@ -263,6 +304,104 @@ test('Compose 组件与平台音频引擎不回退到 native View 或旧 DSL ren
     const text = fs.readFileSync(file, 'utf8');
     assert.doesNotMatch(text, /^\s*import\s+(?:android\.(?:view|widget)|com\.tencent\.kuikly\.core\.view|com\.tencent\.kuikly\.a2ui\.(?:dsl|views|bridge))\b/gm, path.relative(root, file));
     assert.doesNotMatch(text, /\b(?:AndroidView|PlayerView|DeclarativeBaseView|A2UISurfaceDSLView|A2UIApplier)\b/, path.relative(root, file));
+  }
+});
+
+test('iOS Native/DSL 示例在 AppDelegate 安装一次且不增加重复 Kotlin framework', () => {
+  for (const app of ['iosAppForKuiklyPage', 'iosAppForBothPages']) {
+    const delegate = code(`${app}/Sources/AppDelegate.swift`);
+    assert.equal([...delegate.matchAll(/A2UIIOSRuntime\.install\(\)/g)].length, 1, app);
+    assert.match(delegate, /A2UIIOSRuntime\.install\(\)\s+CustomComponentDemoViewController\.install\(\)\s+CustomFunctionDemoViewController\.install\(\)/);
+    if (app === 'iosAppForBothPages') {
+      assert.match(delegate, /A2UISurfaceView\.frameworkName = "A2UIDemo"\s+A2UIIOSRuntime\.install\(\)/);
+    } else {
+      assert.doesNotMatch(delegate, /A2UISurfaceView\.frameworkName/);
+    }
+    assert.doesNotMatch(delegate, /A2UIIOSRuntime\.install\([^)]*[^)\s][^)]*\)/);
+    const pods = read(`${app}/Podfile`).replace(/^\s*#.*$/gm, '');
+    assert.equal([...pods.matchAll(/^\s*pod\s+['"]a2ui_demo['"]/gm)].length, 1, app);
+    assert.doesNotMatch(pods, /pod\s+['"](?:a2ui|A2UICore|A2UIRuntime)['"]/);
+    for (const file of fs.readdirSync(path.join(root, app, 'Sources')).filter(file => file.endsWith('.swift') && file !== 'AppDelegate.swift')) {
+      assert.doesNotMatch(read(`${app}/Sources/${file}`), /prepareForKuiklyPageHosting|A2UIIOSRuntime\.install/, `${app}/${file}`);
+    }
+  }
+});
+
+test('四个 iOS DSL VC 保留原 delegator、framework callback 与完整生命周期', () => {
+  const hosts = [
+    'iosAppForKuiklyPage/Sources/A2UISurfaceDSLDemoViewController.swift',
+    'iosAppForKuiklyPage/Sources/A2UIComponentTestKuiklyPageViewController.swift',
+    'iosAppForKuiklyPage/Sources/CustomIconKuiklyDemoViewController.swift',
+    'iosAppForBothPages/Sources/KuiklyPageCardViewController.swift',
+  ];
+  for (const file of hosts) {
+    const host = code(file);
+    assert.match(host, /private var delegator: KuiklyRenderViewControllerBaseDelegator\?/);
+    assert.match(host, /let d = KuiklyRenderViewControllerBaseDelegator\(\s*pageName: (?:Self\.)?pageName,\s*pageData:/);
+    assert.match(host, /d\.delegate = self\s+delegator = d\s+d\.viewDidLoad\(with: container\)/);
+    assert.match(host, /func fetchContextCode\(withPageName pageName: String,[\s\S]*?callback\((?:"A2UIDemo"|Self\.frameworkName), nil\)/);
+    if (host.includes('Self.frameworkName')) assert.match(host, /private static let frameworkName = "A2UIDemo"/);
+    for (const lifecycle of ['viewDidLayoutSubviews', 'viewWillAppear', 'viewDidAppear', 'viewWillDisappear', 'viewDidDisappear']) {
+      assert.match(host, new RegExp(`override func ${lifecycle}\\([^)]*\\)\\s*\\{\\s*super\\.${lifecycle}\\([^)]*\\)\\s*delegator\\?\\.${lifecycle}\\(\\)`), `${file}: ${lifecycle}`);
+    }
+    assert.doesNotMatch(read(file), /prepareForKuiklyPageHosting|isPageExist|triggerRegisterPages|A2UIIOSRuntime\.install/);
+  }
+});
+
+test('iOS hosting 测试保持真实 fixture/callback 并覆盖重复安装、catalog动态变化和Native先初始化', () => {
+  const tests = code('iosAppForKuiklyPage/Tests/A2UICatalogHostingTests.swift');
+  assert.match(tests, /override func setUp\(\)[\s\S]*?A2UIIOSRuntime\.install\(\)/);
+  assert.doesNotMatch(tests, /prepareForKuiklyPageHosting|isPageExist|A2UISurfaceView\.frameworkName\s*=/);
+  assert.equal([...tests.matchAll(/nativeSurface\.initSurface\([^\n]*frameworkName: "A2UIDemo"\)/g)].length, 2);
+  assert.match(tests, /Bundle\.main\.url\(forResource: "1_my_view", withExtension: "json", subdirectory: "a2ui_custom_components\/02_my_view"\)/);
+  assert.match(tests, /func onPageLoadComplete\([^)]*\)\s*\{\s*XCTAssertTrue\(isSucceed\)\s*XCTAssertNil\(error\)\s*pageLoaded = isSucceed/);
+  assert.match(tests, /func testRepeatedInstallationPreservesCatalogRegistration\(\)[\s\S]*?registerBusinessView\(\)\s+A2UIIOSRuntime\.install\(\)\s+A2UIIOSRuntime\.install\(\)/);
+  assert.match(tests, /func testCatalogRegistrationChangesApplyToSubsequentContexts\(\)[\s\S]*?unregisterCatalogRenderView[\s\S]*?XCTAssertEqual\(creationCount, registeredCreationCount\)[\s\S]*?registerBusinessView\(\)/);
+  assert.match(tests, /func testBusinessPageOpensAfterNativeSurfaceInitializesKotlin\(\)[\s\S]*?nativeSurface\.initSurface\([\s\S]*?nativeSurface\.writeStream\([\s\S]*?nativeSurface\.finishStream\(\)[\s\S]*?try mount\(messages: messages\)/);
+  const nativeFirst = tests.slice(tests.indexOf('func testNativeCoreInitializationDoesNotRequireBusinessPagePreheat()'), tests.indexOf('func testBusinessPageOpensAfterNativeSurfaceInitializesKotlin()'));
+  assert.match(nativeFirst, /nativeSurface\.initSurface\([\s\S]*?A2UIRenderHelper\.perform\(onContextQueue:[\s\S]*?DispatchQueue\.main\.async\s*\{\s*coreReady\.fulfill\(\)[\s\S]*?wait\(for: \[coreReady\], timeout: 15\)[\s\S]*?try mount\(messages: fixtureMessages\(\)\)/);
+  assert.match(nativeFirst, /defer\s*\{\s*nativeSurface\.destroy\(\)\s*closePage\(\)/);
+  assert.match(nativeFirst, /waitUntil \{ self\.pageLoaded && self\.creationCount > 0 && self\.hasText/);
+  assert.doesNotMatch(nativeFirst, /isPageExist|prepare|DispatchQueue\.main\.sync|\.writeStream|\.finishStream/);
+  for (const name of ['testCatalogBridgeIsExportedWithRequiredSelectors', 'testRegisteredFixtureRendersBusinessViewAndReopens', 'testUnregisteredCatalogReportsVisibleErrorWithoutCreatingBusinessView', 'testUnknownSurfaceCatalogReportsVisibleErrorWithoutCrashing']) {
+    assert.ok(tests.includes(`func ${name}(`), name);
+  }
+});
+
+test('指南明确 iOS/OHOS 应用级安装、原链保持与新API发布边界', () => {
+  for (const name of ['NATIVE_PAGE', 'KUIKLY_PAGE', 'BOTH_PAGES', 'COMPOSE_PAGE']) {
+    const guide = read(`docs/A2UI_INTEGRATION_${name}.md`);
+    if (name === 'COMPOSE_PAGE') {
+      assert.match(guide, /纯 Compose[^\n]*(?:不依赖|不引入|不调用)/, name);
+    } else {
+      assert.match(guide, /A2UIIOSRuntime\.install\(\)/, name);
+      assert.match(guide, /(?:无参数|不接受)/, name);
+    }
+    assert.match(guide, /(?:A2UIIOSRuntime\.)?prepare\(frameworkName:/, name);
+    assert.match(guide, /fetchContextCode/, name);
+    assert.doesNotMatch(guide, /KuiklyRenderExtensionRegistry/, name);
+    const ios = guide.match(/## iOS (?:接入|平台)([\s\S]*?)(?=\n## |$)/)?.[1];
+    assert.ok(ios, name);
+    assert.doesNotMatch(ios, /prepareForKuiklyPageHosting/);
+  }
+  assert.doesNotMatch(read('docs/A2UI_INTEGRATION_BOTH_PAGES.md'), /prepareForKuiklyPageHosting/);
+  for (const file of ['A2UI_KUIKLY_IMPLEMENTATION_DESIGN.md', 'A2UI_CUSTOM_COMPONENT_GUIDE.md']) {
+    const guide = read(`docs/${file}`);
+    assert.match(guide, /A2UIIOSRuntime\.install\(\)/);
+    assert.match(guide, /A2UIIOSRuntime\.prepare/);
+    assert.doesNotMatch(guide, /prepareForKuiklyPageHosting|iOS\/OHOS 的 prepare|A2UIKuiklyRenderViewSupport\.swift/);
+  }
+  assert.doesNotMatch(read('docs/A2UI_INTEGRATION_KUIKLY_PAGE.md'), /iOS\/OHOS 的 prepare/);
+  const compose = read('docs/A2UI_COMPOSE_INTEGRATION.md');
+  assert.match(compose, /纯 Compose[^\n]*不引入[^\n]*不调用[^\n]*A2UIIOSRuntime/);
+  assert.match(compose, /prepare\(frameworkName:/);
+  assert.match(compose, /(?:缺口|未闭环|未打通|未完成)/);
+  for (const name of ['KUIKLY_PAGE', 'BOTH_PAGES']) {
+    const ohos = read(`docs/A2UI_INTEGRATION_${name}.md`).split('## HarmonyOS (OHOS)')[1];
+    assert.match(ohos, /A2UIOhosRuntime\.install\(\)/);
+    assert.match(ohos, /(?:普通业务|业务).*?(?:NativeManager|manager)/);
+    assert.match(ohos, /onControllerReadyCallback/);
+    assert.doesNotMatch(ohos, /A2UIKuiklyRenderViewSupport|a2uiNativeManager/);
   }
 });
 

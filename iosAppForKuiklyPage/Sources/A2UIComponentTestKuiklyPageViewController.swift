@@ -75,17 +75,6 @@ final class A2UIComponentTestKuiklyPageViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
-        // Ensure A2UI custom render view / function / icon registrations
-        // reach the KMP-side registry consumed by A2UICaseList's
-        // A2UISurface { … } children, *and* force-run the @Page registry
-        // warm-up so `createPager("A2UICaseList")` cannot race against an
-        // earlier `BridgeManager.init(true)` triggered by any A2UI code
-        // path on this process (see A2UIKuiklyRenderViewSupport KDoc).
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting(
-            pageName: Self.pageName,
-            frameworkName: Self.frameworkName
-        )
-
         title = "\(componentName) \(titleSuffix)"
         view.backgroundColor = UIColor(red: 245/255.0, green: 245/255.0, blue: 245/255.0, alpha: 1.0)
 
@@ -241,7 +230,7 @@ extension A2UIComponentTestKuiklyPageViewController: KuiklyRenderViewControllerB
     /// the full explanation of why we hand back `A2UIDemo` here.
     func fetchContextCode(withPageName pageName: String,
                           resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback(Self.frameworkName, nil)
+        A2UIIOSRuntime.prepare(frameworkName: Self.frameworkName) { callback(Self.frameworkName, nil) }
     }
 
     func createLoadingView() -> UIView {

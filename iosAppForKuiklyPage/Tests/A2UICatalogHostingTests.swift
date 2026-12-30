@@ -11,8 +11,7 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
 
     override func setUp() {
         super.setUp()
-        A2UISurfaceView.frameworkName = "A2UIDemo"
-        A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()
+        A2UIIOSRuntime.install()
         creationCount = 0
         pageLoaded = false
     }
@@ -32,9 +31,15 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
 
     private func registerBusinessView() throws {
         let businessClass = try XCTUnwrap(NSClassFromString("MyA2UIView") as? UIView.Type)
+        XCTAssertEqual(NSStringFromClass(businessClass), "MyA2UIView")
         A2UISurfaceView.registerCatalogRenderView(catalogId: catalogID, componentType: "MyA2UIView", creator: { [weak self] in
             self?.creationCount += 1
-            return businessClass.init(frame: .zero)
+            guard let view = A2UIRenderHelper.createExportedView(forClassName: "MyA2UIView") else {
+                preconditionFailure("Exported business class could not be created")
+            }
+            return view
+        }, measurer: { width, _ in
+            A2UISurfaceView.A2UICustomViewSize(width: width, height: 200)
         })
     }
 
@@ -65,6 +70,20 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
         view.subviews.flatMap { [$0] + descendants(of: $0) }
     }
 
+    private func assertCatalogAdapter(in root: UIView) throws -> UIView {
+        let businessClass: AnyClass = try XCTUnwrap(NSClassFromString("MyA2UIView"))
+        let adapterClass: AnyClass = try XCTUnwrap(NSClassFromString("A2UICustomRenderView"))
+        let businessView = try XCTUnwrap(descendants(of: root).first { $0.isKind(of: businessClass) })
+        let adapter = try XCTUnwrap(businessView.superview)
+        XCTAssertTrue(adapter.isKind(of: adapterClass))
+        adapter.setNeedsLayout()
+        adapter.layoutIfNeeded()
+        XCTAssertEqual(businessView.frame, adapter.bounds)
+        XCTAssertGreaterThan(businessView.bounds.width, 0)
+        XCTAssertGreaterThan(businessView.bounds.height, 0)
+        return businessView
+    }
+
     private func hasText(_ text: String) -> Bool {
         guard let container else { return false }
         return descendants(of: container).compactMap { $0 as? UILabel }.contains {
@@ -85,18 +104,109 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
         XCTAssertTrue(bridgeClass.instancesRespond(to: NSSelectorFromString("unregisterCatalogViewJson:")))
     }
 
+    func testExportedRegistrationReturnsTheRealObjectiveCClassName() throws {
+        let businessClass = try XCTUnwrap(NSClassFromString("MyA2UIView") as? UIView.Type)
+        let name = A2UISurfaceView.registerExportedRenderView(viewClass: businessClass)
+        defer { A2UISurfaceView.unregisterCustomRenderView(viewName: name) }
+        XCTAssertEqual(name, "MyA2UIView")
+        let first = try XCTUnwrap(A2UIRenderHelper.createExportedView(forClassName: name))
+        let second = try XCTUnwrap(A2UIRenderHelper.createExportedView(forClassName: name))
+        XCTAssertEqual(NSStringFromClass(type(of: first)), name)
+        XCTAssertEqual(NSStringFromClass(type(of: second)), name)
+        XCTAssertFalse(first === second)
+    }
+
     func testRegisteredFixtureRendersBusinessViewAndReopens() throws {
         try registerBusinessView()
         let messages = try fixtureMessages()
+        var previousBusinessView: UIView?
         for pass in 0..<2 {
             try mount(messages: messages)
             waitUntil { self.pageLoaded && self.creationCount > pass && self.hasText("Hello from MyA2UIView!") }
             XCTAssertFalse(hasText("A2UI error:"))
-            let businessClass: AnyClass = try XCTUnwrap(NSClassFromString("MyA2UIView"))
             let root = try XCTUnwrap(container)
-            XCTAssertTrue(descendants(of: root).contains { $0.isKind(of: businessClass) })
+            let businessView = try assertCatalogAdapter(in: root)
+            XCTAssertFalse(businessView === previousBusinessView)
+            previousBusinessView = businessView
             closePage()
         }
+    }
+
+    func testRepeatedInstallationPreservesCatalogRegistration() throws {
+        try registerBusinessView()
+        A2UIIOSRuntime.install()
+        A2UIIOSRuntime.install()
+        try mount(messages: fixtureMessages())
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testCatalogRegistrationChangesApplyToSubsequentContexts() throws {
+        let messages = try fixtureMessages()
+        try registerBusinessView()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        closePage()
+
+        A2UISurfaceView.unregisterCatalogRenderView(catalogId: catalogID, componentType: "MyA2UIView")
+        let registeredCreationCount = creationCount
+        A2UIIOSRuntime.install()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.hasText("Component 'MyA2UIView' has no implementation in 'demo_custom_catalog_v1_0.json'") }
+        XCTAssertEqual(creationCount, registeredCreationCount)
+        closePage()
+
+        try registerBusinessView()
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > registeredCreationCount && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testNativeCoreInitializationDoesNotRequireBusinessPagePreheat() throws {
+        try registerBusinessView()
+        let nativeSurface = A2UISurfaceView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        defer {
+            nativeSurface.destroy()
+            closePage()
+        }
+        nativeSurface.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}", frameworkName: "A2UIDemo")
+        let coreReady = expectation(description: "Native core initialization completed on Context queue")
+        A2UIRenderHelper.perform(onContextQueue: {
+            DispatchQueue.main.async {
+                coreReady.fulfill()
+            }
+        })
+        wait(for: [coreReady], timeout: 15)
+
+        try mount(messages: fixtureMessages())
+        waitUntil { self.pageLoaded && self.creationCount > 0 && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+    }
+
+    func testBusinessPageOpensAfterNativeSurfaceInitializesKotlin() throws {
+        try registerBusinessView()
+        let messages = try fixtureMessages()
+        let nativeSurface = A2UISurfaceView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        defer { nativeSurface.destroy() }
+        nativeSurface.initSurface(configJson: "{\"protocolVersion\":\"1.0\",\"strictV10\":true}", frameworkName: "A2UIDemo")
+        for message in messages {
+            let data = try JSONSerialization.data(withJSONObject: message)
+            nativeSurface.writeStream(try XCTUnwrap(String(data: data, encoding: .utf8)))
+        }
+        nativeSurface.finishStream()
+        waitUntil {
+            self.creationCount > 0 && self.descendants(of: nativeSurface).compactMap { $0 as? UILabel }.contains {
+                ($0.text ?? "").contains("Hello from MyA2UIView!")
+            }
+        }
+
+        let nativeBusinessView = try assertCatalogAdapter(in: nativeSurface)
+        let nativeCreationCount = creationCount
+        try mount(messages: messages)
+        waitUntil { self.pageLoaded && self.creationCount > nativeCreationCount && self.hasText("Hello from MyA2UIView!") }
+        XCTAssertFalse(hasText("A2UI error:"))
+        let pageBusinessView = try assertCatalogAdapter(in: XCTUnwrap(container))
+        XCTAssertFalse(pageBusinessView === nativeBusinessView)
     }
 
     func testUnregisteredCatalogReportsVisibleErrorWithoutCreatingBusinessView() throws {
@@ -121,7 +231,9 @@ final class A2UICatalogHostingTests: XCTestCase, KuiklyRenderViewControllerBaseD
     }
 
     func fetchContextCode(withPageName pageName: String, resultCallback callback: @escaping KuiklyContextCodeCallback) {
-        callback("A2UIDemo", nil)
+        A2UIIOSRuntime.prepare(frameworkName: "A2UIDemo") {
+            callback("A2UIDemo", nil)
+        }
     }
 
     func onPageLoadComplete(_ isSucceed: Bool, error: Error?, mode: KuiklyContextMode) {

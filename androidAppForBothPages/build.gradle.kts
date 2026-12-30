@@ -39,7 +39,7 @@ dependencies {
     implementation(A2uiDep.a2uiRenderAndroid(project))
     // KMP business module holding the @Page-annotated DSL example pages
     // (e.g. A2UISurfaceDemoPager). Consumed at runtime by
-    // A2UISurfaceDSLDemoActivity via KuiklyBaseView.onAttach(pageName=...).
+    // KuiklyPageCardActivity via ContextCodeHandler.openPage(...).
     implementation(project(":demo"))
     // Kuikly render engine — required to host the DSL page inside a native
     // Android Activity (provides KuiklyBaseView / KuiklyRenderView).

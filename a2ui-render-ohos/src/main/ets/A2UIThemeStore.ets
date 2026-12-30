@@ -47,6 +47,14 @@ export class A2UIThemeStore {
 
   static unsubscribe(key: string): void { A2UIThemeStore.subscribers.delete(key); }
 
+  static unsubscribeInstance(instanceId: string): void {
+    const prefix = `${instanceId}:`;
+    const keys = Array.from(A2UIThemeStore.subscribers.keys());
+    for (const key of keys) {
+      if (key.startsWith(prefix)) A2UIThemeStore.subscribers.delete(key);
+    }
+  }
+
   private static publish(): void {
     A2UIThemeStore.subscribers.forEach((callback: KuiklyRenderCallback): void => {
       A2UIThemeStore.notify(callback);

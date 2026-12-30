@@ -17,10 +17,7 @@ import { router } from '@kit.ArkUI';
 import { window } from '@kit.ArkUI';
 import { common } from '@kit.AbilityKit';
 import { KRNativeRenderController, Kuikly } from '@kuikly-open/render';
-import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager
-} from '@kuikly-a2ui-open/render';
+import { DemoDelegate, demoNativeManager } from '../entryability/A2UIDemoAbility';
 
 /**
  * KuiklyPageCardDemoPage — Kuikly Page single-card sample.
@@ -31,12 +28,7 @@ import {
  * drops an `A2UISurface { ... }` DSL block that renders one A2UI v1.0
  * weather card — same card body used by the Native path so users can
  * eyeball parity between the two integration modes.
- *
- * The `Kuikly({...})` component is given `a2uiNativeManager` (so the
- * embedded A2UI DSL runs its own KMP bridge routing) and the delegate
- * produced by `A2UIKuiklyRenderViewSupport.wrap()` (which layers the
- * globally-registered A2UI custom render views and the `A2UIBridgeModule`
- * on top of an empty base delegate).
+
  */
 @Entry
 @Component
@@ -45,8 +37,7 @@ struct KuiklyPageCardDemoPage {
   @State statusBarHeightVp: number = 0;
   private controller: KRNativeRenderController | null = null;
 
-  /** Wrap a fresh empty delegate; `wrap()` handles A2UI-specific plumbing. */
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new DemoDelegate();
 
   aboutToAppear(): void {
     this.resolveStatusBarHeight();
@@ -116,10 +107,9 @@ struct KuiklyPageCardDemoPage {
             pageName: 'A2UISurfaceDemo',
             pageData: {},
             delegate: this.delegate,
-            nativeManager: a2uiNativeManager,
+            nativeManager: demoNativeManager,
             onControllerReadyCallback: (controller: KRNativeRenderController): void => {
               this.controller = controller;
-              A2UIKuiklyRenderViewSupport.onControllerReadyReplay(controller);
             }
           })
         }

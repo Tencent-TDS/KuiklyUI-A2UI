@@ -59,9 +59,8 @@ private const val PROCESS_GLOBAL_INSTANCE_ID = "__a2ui_process_global__"
  *    The host page's render core has no receiver for A2UI-specific methodIds,
  *    so the KMP core instead routes those requests through
  *    `BridgeManager.callModuleMethod("A2UIBridgeModule", …)`. The
- *    [A2UIBridgeModule] endpoint is installed on the host page's delegate by
- *    [A2UIKuiklyBaseViewSupport.wrap] and reuses the same shared utilities
- *    exposed by this class.
+ *    [A2UIBridgeModule] is registered by [A2UIRenderRegistration] in the host's
+ *    original export callback and reuses these utilities.
  *
  * Install once during application startup so Activity tracking (for picker
  * dialog contexts) and custom-function/view KMP bridges are wired up:
@@ -87,67 +86,49 @@ object A2UIAndroidNativeMethodHandler {
     @Volatile
     private var installed = false
 
+    private val activityLifecycleCallbacks = object : Application.ActivityLifecycleCallbacks {
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+        override fun onActivityStarted(activity: Activity) {}
+        override fun onActivityResumed(activity: Activity) {
+            topActivityRef = WeakReference(activity)
+        }
+        override fun onActivityPaused(activity: Activity) {
+            if (topActivityRef?.get() === activity) topActivityRef = null
+        }
+        override fun onActivityStopped(activity: Activity) {}
+        override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+        override fun onActivityDestroyed(activity: Activity) {
+            if (topActivityRef?.get() === activity) topActivityRef = null
+        }
+    }
+
+    @Volatile
+    private var installationGeneration = 0L
+
     /**
-     * Wire up Activity tracking (for picker dialog contexts) and the KMP-
-     * side bridges for A2UI custom-function / custom-view registries.
-     * Idempotent; safe to call from every app's `Application.onCreate`.
-     *
-     * In Kuikly-page-embedded mode, the actual A2UI-specific methodIds are
-     * delivered through [A2UIBridgeModule] on the host page; this call does
-     * NOT install that module (that happens via [A2UIKuiklyBaseViewSupport.wrap]
-     * per Kuikly page). It only installs the once-per-process state.
+     * Register global A2UI factories and install Activity tracking / KMP bridges.
+     * Call after configuring Kuikly adapters, before opening any A2UI DSL page.
+     * Existing Kuikly containers and delegates remain unchanged.
      */
     @JvmStatic
+    @Synchronized
     fun install(application: Application) {
         if (installed) return
+        installationGeneration++
         installed = true
-        appContextRef = WeakReference(application)
-        application.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
-            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
-            override fun onActivityStarted(activity: Activity) {}
-            override fun onActivityResumed(activity: Activity) {
-                topActivityRef = WeakReference(activity)
+        try {
+            appContextRef = WeakReference(application)
+            application.registerActivityLifecycleCallbacks(activityLifecycleCallbacks)
+            installCustomFunctionRegistryBridge()
+            installCustomViewRegistryBridge()
+        } catch (error: Throwable) {
+            try {
+                uninstall()
+            } catch (cleanupError: Throwable) {
+                error.addSuppressed(cleanupError)
             }
-            override fun onActivityPaused(activity: Activity) {
-                if (topActivityRef?.get() === activity) topActivityRef = null
-            }
-            override fun onActivityStopped(activity: Activity) {}
-            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
-            override fun onActivityDestroyed(activity: Activity) {
-                if (topActivityRef?.get() === activity) topActivityRef = null
-            }
-        })
-
-        // Bridge every custom-function registration into the KMP-side
-        // A2UICustomFunctionRegistry so evaluation-time lookups
-        // (A2UIProtocolAdapter.evaluateCustomFunctionAsString /
-        // evaluateCustomFunctionAsBoolean) can see them in the embedded mode
-        // (A2UISurfaceDSLView).
-        //
-        // In native-page mode (standalone A2UISurfaceView) the surface's own
-        // KotlinCoreEntry replays the registry snapshot during its INIT and a
-        // separate ChangeListener fan-outs subsequent updates to every live
-        // surface — see A2UISurfaceView.ensureCustomFunctionListenerInstalled.
-        //
-        // Embedded mode has no such per-surface KotlinCoreEntry (A2UI reuses
-        // the host page's), so we register a second, process-global listener
-        // here that routes register/unregister directly to A2UIBridgeManager.
-        // The KMP `A2UICustomFunctionRegistry` is a JVM-singleton `object`, so
-        // even if both listeners fire (native page + embedded page both alive
-        // in the same app), the resulting registrations are idempotent.
-        installCustomFunctionRegistryBridge()
-
-        // Bridge every custom-view registration into the KMP-side
-        // A2UICustomViewRegistry so A2UIApplier.createDSLView can distinguish
-        // user-supplied custom components (A2UICustomComponentView) from
-        // unknown/malformed viewNames (DivView fallback) in embedded mode.
-        //
-        // The native factory itself is installed into the host page's
-        // IKuiklyRenderExport by [A2UIKuiklyBaseViewSupport.wrap]; this
-        // bridge is only responsible for forwarding the viewName metadata
-        // to KMP so the DSL applier sees the same set of custom components
-        // as the native page mode.
-        installCustomViewRegistryBridge()
+            throw error
+        }
     }
 
     /**
@@ -160,16 +141,10 @@ object A2UIAndroidNativeMethodHandler {
     private fun installCustomFunctionRegistryBridge() {
         if (customFunctionListenerInstalled) return
         customFunctionListenerInstalled = true
-        // 1) Replay existing entries so a function registered *before*
-        //    A2UIAndroidNativeMethodHandler.install() still reaches the KMP
-        //    registry. This mirrors the replay loop in
-        //    A2UISurfaceView.registerNativeBridge.
-        val snapshot: List<Pair<String, String>> = A2UIAndroidCustomFunctionRegistry.snapshot()
-        for ((name, spec) in snapshot) {
+        A2UIAndroidCustomFunctionRegistry.addChangeListener(customFunctionRegistryListener)
+        for ((name, spec) in A2UIAndroidCustomFunctionRegistry.snapshot()) {
             forwardRegister(name, spec)
         }
-        // 2) Forward future changes.
-        A2UIAndroidCustomFunctionRegistry.addChangeListener(customFunctionRegistryListener)
     }
 
     @Volatile
@@ -221,6 +196,10 @@ object A2UIAndroidNativeMethodHandler {
     @Volatile
     private var customViewListenerInstalled: Boolean = false
 
+    private val bridgedViewNames = java.util.Collections.newSetFromMap(
+        java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    )
+
     private val customViewRegistryListener =
         object : A2UIAndroidCustomViewRegistry.ChangeListener {
             override fun onRegister(
@@ -245,13 +224,10 @@ object A2UIAndroidNativeMethodHandler {
     private fun installCustomViewRegistryBridge() {
         if (customViewListenerInstalled) return
         customViewListenerInstalled = true
-        // 1) Replay existing entries so a view registered *before*
-        //    A2UIAndroidNativeMethodHandler.install() still reaches KMP.
-        for ((viewName, _) in A2UIAndroidCustomViewRegistry.snapshot()) {
-            forwardViewRegister(viewName)
-        }
-        // 2) Forward future changes.
         A2UIAndroidCustomViewRegistry.addChangeListener(customViewRegistryListener)
+        for (viewName in bridgedViewNames.toSet() + A2UIAndroidCustomViewRegistry.viewNames()) {
+            forwardViewState(viewName)
+        }
     }
 
     /**
@@ -261,25 +237,21 @@ object A2UIAndroidNativeMethodHandler {
      * instanceId. Scheduled onto the Kuikly Context Thread to satisfy the
      * "KMP-side mutations only from the Kuikly Context Thread" rule.
      */
-    private fun forwardViewRegister(viewName: String) {
-        KuiklyRenderCoreContextScheduler.scheduleTask {
-            A2UIBridgeManager.callKotlinMethod(
-                A2UIKotlinMethod.REGISTER_CUSTOM_VIEW,
-                PROCESS_GLOBAL_INSTANCE_ID,
-                viewName,
-                null
-            )
-        }
-    }
+    private fun forwardViewRegister(viewName: String) = forwardViewState(viewName)
 
-    private fun forwardViewUnregister(viewName: String) {
+    private fun forwardViewUnregister(viewName: String) = forwardViewState(viewName)
+
+    private fun forwardViewState(viewName: String) {
+        bridgedViewNames.add(viewName)
+        val generation = installationGeneration
         KuiklyRenderCoreContextScheduler.scheduleTask {
-            A2UIBridgeManager.callKotlinMethod(
-                A2UIKotlinMethod.UNREGISTER_CUSTOM_VIEW,
-                PROCESS_GLOBAL_INSTANCE_ID,
-                viewName,
-                null
-            )
+            if (!installed || generation != installationGeneration) return@scheduleTask
+            val method = if (A2UIAndroidCustomViewRegistry.isRegistered(viewName)) {
+                A2UIKotlinMethod.REGISTER_CUSTOM_VIEW
+            } else {
+                A2UIKotlinMethod.UNREGISTER_CUSTOM_VIEW
+            }
+            A2UIBridgeManager.callKotlinMethod(method, PROCESS_GLOBAL_INSTANCE_ID, viewName, null)
         }
     }
 
@@ -289,19 +261,25 @@ object A2UIAndroidNativeMethodHandler {
      * Reverse of [install]. Typically only useful in tests.
      */
     @JvmStatic
+    @Synchronized
     fun uninstall() {
         if (!installed) return
         installed = false
-        if (customFunctionListenerInstalled) {
-            customFunctionListenerInstalled = false
-            A2UIAndroidCustomFunctionRegistry.removeChangeListener(customFunctionRegistryListener)
+        installationGeneration++
+        try {
+            (appContextRef?.get() as? Application)?.unregisterActivityLifecycleCallbacks(activityLifecycleCallbacks)
+        } finally {
+            if (customFunctionListenerInstalled) {
+                customFunctionListenerInstalled = false
+                A2UIAndroidCustomFunctionRegistry.removeChangeListener(customFunctionRegistryListener)
+            }
+            if (customViewListenerInstalled) {
+                customViewListenerInstalled = false
+                A2UIAndroidCustomViewRegistry.removeChangeListener(customViewRegistryListener)
+            }
+            topActivityRef = null
+            appContextRef = null
         }
-        if (customViewListenerInstalled) {
-            customViewListenerInstalled = false
-            A2UIAndroidCustomViewRegistry.removeChangeListener(customViewRegistryListener)
-        }
-        topActivityRef = null
-        appContextRef = null
     }
 
     // region Shared utilities — reused by both A2UISurfaceView (native-page mode) and

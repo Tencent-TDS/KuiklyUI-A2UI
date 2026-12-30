@@ -82,7 +82,7 @@ class CustomComponentDemoViewController: UIViewController, UITableViewDataSource
     static func install() {
         A2UISurfaceView.registerCustomRenderView(viewName: "A2UIWeb", creator: { A2UIWebView() },
             measurer: { width, _ in A2UISurfaceView.A2UICustomViewSize(width: width, height: 240) })
-        A2UISurfaceView.registerCustomRenderView(viewName: "MyA2UIView", creator: { MyA2UIView() },
+        A2UISurfaceView.registerExportedRenderView(viewClass: MyA2UIView.self,
             measurer: { width, _ in A2UISurfaceView.A2UICustomViewSize(width: width, height: 200) })
         // 1. A2UIWeb: A WKWebView component with "source" property.
         //    Measurer reports intrinsic size: width = parent cross-axis

@@ -20,7 +20,6 @@ import android.util.SizeF
 import com.tencent.kuikly.core.render.android.IKuiklyRenderExport
 import com.tencent.kuikly.core.render.android.export.IKuiklyRenderViewExport
 import java.util.Collections
-import java.util.WeakHashMap
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -30,12 +29,8 @@ import java.util.concurrent.ConcurrentHashMap
  *  - [A2UISurfaceView] — the standalone native-page host. It registers its own
  *    per-surface [IKuiklyRenderExport] on init, replays existing entries, and
  *    listens for future changes.
- *  - [A2UIKuiklyBaseViewSupport] — the Kuikly-embedded-page host. It wraps
- *    the user-supplied `KuiklyRenderViewBaseDelegatorDelegate` and, when the
- *    core framework calls back with `registerExternalRenderView(export)`,
- *    installs every currently-registered entry onto that export **and** keeps
- *    a weak reference to the export so subsequent register / unregister events
- *    fan-out to it automatically.
+ *  - [A2UIRenderRegistration] — copies factories into the host's original
+ *    custom export registration channel.
  *  - [A2UIAndroidNativeMethodHandler] — bridges register / unregister events
  *    into the KMP-side [com.tencent.kuikly.a2ui.dsl.A2UICustomViewRegistry] so
  *    that the DSL applier can distinguish custom components in both modes.
@@ -45,9 +40,9 @@ import java.util.concurrent.ConcurrentHashMap
  * Registration is process-global and idempotent; every host sees the same
  * table so an app only needs to register a custom view once during startup.
  *
- * Threading: this object is fully synchronised via `ConcurrentHashMap` /
- * `Collections.synchronizedSet`. Callers do not need to hold any external
- * lock, and change listeners may fire on the caller's thread.
+ * Native factory lookups use `ConcurrentHashMap`; change listeners run on
+ * the caller's thread. KMP metadata updates are scheduled on the Kuikly
+ * Context Thread, so register components before opening the DSL page.
  */
 object A2UIAndroidCustomViewRegistry {
 
@@ -97,14 +92,6 @@ object A2UIAndroidCustomViewRegistry {
 
     /** viewName → entry. */
     private val entries: MutableMap<String, Entry> = ConcurrentHashMap()
-
-    /**
-     * Live [IKuiklyRenderExport]s the wrap-delegate has seen. Weak so we don't
-     * hold Kuikly page instances alive. Set-of-map-keys pattern (à la
-     * `Collections.newSetFromMap`) so removal semantics match a regular Set.
-     */
-    private val attachedExports: MutableSet<IKuiklyRenderExport> =
-        Collections.newSetFromMap(WeakHashMap<IKuiklyRenderExport, Boolean>())
 
     /**
      * Listener notified when the process-global registry changes. Used by
@@ -198,15 +185,6 @@ object A2UIAndroidCustomViewRegistry {
         }
         val entry = Entry(creator, measurer)
         entries[viewName] = entry
-        // Fan-out to every already-attached host [IKuiklyRenderExport]. Doing
-        // this here (rather than only inside ChangeListener) means an
-        // A2UIKuiklyBaseViewSupport host that has *already* completed
-        // registerExternalRenderView still sees the new viewName without
-        // requiring its own listener.
-        val exportSnapshot = synchronized(attachedExports) { attachedExports.toList() }
-        for (export in exportSnapshot) {
-            installEntry(export, viewName, entry)
-        }
         val listenerSnapshot = synchronized(listeners) { listeners.toList() }
         for (l in listenerSnapshot) l.onRegister(viewName, entry)
     }
@@ -245,48 +223,8 @@ object A2UIAndroidCustomViewRegistry {
 
     // endregion
 
-    // region attached-exports (used by A2UIKuiklyBaseViewSupport)
-
-    /**
-     * Attach a host [IKuiklyRenderExport] to this registry so that:
-     *   1. every entry currently in the table is installed on it immediately;
-     *   2. any subsequent [register] call also fans out to it.
-     *
-     * Called by [A2UIKuiklyBaseViewSupport] from the wrap-delegate's
-     * `registerExternalRenderView(export)` hook, i.e. once per Kuikly page
-     * initialisation, before the KMP core issues any `createRenderView(name, …)`.
-     *
-     * Idempotent — attaching the same export twice is a no-op.
-     */
-    fun attachExport(export: IKuiklyRenderExport) {
-        val added = synchronized(attachedExports) { attachedExports.add(export) }
-        if (!added) return
-        // Replay every existing entry onto the freshly-attached export.
-        for ((name, entry) in snapshot()) {
-            installEntry(export, name, entry)
-        }
-    }
-
-    /**
-     * Reverse of [attachExport]. Not strictly required — the WeakHashMap
-     * cleans up on GC — but exposed for tests / explicit teardown.
-     */
-    fun detachExport(export: IKuiklyRenderExport) {
-        synchronized(attachedExports) { attachedExports.remove(export) }
-    }
-
-    // endregion
-
     fun createRegisteredView(viewName: String, context: Context): IKuiklyRenderViewExport =
         entries[viewName]?.creator?.invoke(context)
             ?: com.tencent.kuikly.core.render.android.expand.component.KRView(context)
 
-    private fun installEntry(export: IKuiklyRenderExport, name: String, entry: Entry) {
-        // IKuiklyRenderExport is a plain map wrapper: put is safe to call at
-        // any time and lookups by createRenderView are per-request.
-        // Duplicated puts simply replace the previous factory. We no longer
-        // forward any shadow creator — intrinsic size now flows through the
-        // measurer / Module channel instead.
-        export.renderViewExport(name, { context -> createRegisteredView(name, context) }, null)
-    }
 }

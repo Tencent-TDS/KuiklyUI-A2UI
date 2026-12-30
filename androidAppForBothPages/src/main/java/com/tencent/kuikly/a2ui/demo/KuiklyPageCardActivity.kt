@@ -18,7 +18,6 @@ package com.tencent.kuikly.a2ui.demo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
-import android.util.Size
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.ViewGroup
@@ -26,13 +25,11 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 /**
  * Kuikly Page single-card sample.
  *
- * Boots a `KuiklyBaseView` bound to the `A2UISurfaceDemo` Kuikly Page
+ * Opens the `A2UISurfaceDemo` Kuikly Page through KuiklyRenderViewBaseDelegator
  * (`:demo/pages/A2UISurfaceDemoPager`) so users can see the
  * Kuikly-hosted A2UI card scene running against the same base module the
  * dedicated KuiklyPage app uses.
@@ -43,7 +40,7 @@ class KuiklyPageCardActivity : AppCompatActivity() {
         private const val PAGE_NAME = "A2UISurfaceDemo"
     }
 
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +73,7 @@ class KuiklyPageCardActivity : AppCompatActivity() {
         })
         header.addView(headerRow)
         header.addView(TextView(this).apply {
-            text = "宿主：Kuikly Page（KuiklyBaseView + @Page A2UISurfaceDemo）"
+            text = "宿主：Kuikly Page（Delegator + @Page A2UISurfaceDemo）"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
             setTextColor(Color.parseColor("#DDDDFF"))
             setPadding(0, dp(4), 0, 0)
@@ -91,40 +88,32 @@ class KuiklyPageCardActivity : AppCompatActivity() {
             )
         }
         root.addView(container)
-        container.post {
-            val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
-            container.addView(
-                view,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                )
-            )
-            renderView = view
-            view.onAttach(
-                contextCode = "",
-                pageName = PAGE_NAME,
-                pageData = emptyMap<String, Any>(),
-                size = Size(container.width, container.height),
-                assetsPath = null
-            )
-        }
+        contextCodeHandler.openPage(
+            container = container,
+            moduleName = "",
+            pageName = PAGE_NAME,
+            pageData = emptyMap<String, Any>()
+        )
         setContentView(root)
     }
 
     override fun onResume() {
         super.onResume()
-        renderView?.onResume()
+        contextCodeHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        renderView?.onPause()
+        contextCodeHandler.onPause()
     }
 
     override fun onDestroy() {
-        renderView?.onDetach()
-        renderView = null
+        contextCodeHandler.onDetach()
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!contextCodeHandler.onBackPressed()) super.onBackPressed()
     }
 }

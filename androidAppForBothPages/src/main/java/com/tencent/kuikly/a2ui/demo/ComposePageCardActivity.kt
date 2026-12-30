@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.util.Size
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
 import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 class ComposePageCardActivity : AppCompatActivity() {
@@ -17,7 +16,7 @@ class ComposePageCardActivity : AppCompatActivity() {
         setContentView(container)
         container.post {
             if (!destroyed) {
-                val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
+                val view = KuiklyBaseView(this)
                 renderView = view
                 container.addView(view, FrameLayout.LayoutParams(-1, -1))
                 view.onAttach(contextCode = "", pageName = "A2UIComposeCoexistence", pageData = emptyMap<String, Any>(),

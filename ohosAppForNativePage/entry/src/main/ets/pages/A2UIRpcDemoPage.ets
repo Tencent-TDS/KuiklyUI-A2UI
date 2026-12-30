@@ -73,8 +73,7 @@ interface AgentFunctionResponseEnvelope {
  *
  *  1. Tapping "Fetch user from agent" calls
  *     [A2UISurfaceViewController.invokeAgentFunction], which routes
- *     through `a2uiNativeManager.invokeAgentFunctionInKmp` → the
- *     `a2uiInvokeAgentFunction` NAPI export → the Kotlin core's
+ *     through the SDK generic native-extension API → the Kotlin core's
  *     `A2UIBridgeManager.invokeAgentFunctionJson(…)`.
  *  2. The core mints a `callAgentFunction` envelope and sends it out
  *     through `A2UINativeMethod.SEND_RPC_ENVELOPE (methodId=108)`. On
@@ -426,14 +425,8 @@ struct A2UIRpcDemoPage {
                 this.onOutboundEnvelope(envelopeJson);
               });
 
-              // Register the inbound callRendererFunction handler via
-              // the render-pod facade. Internally this routes through
-              // `a2uiNativeManager.setRendererFunctionHandlerInKmp`
-              // → the `a2uiSetRendererFunctionHandler` NAPI export,
-              // which wraps our JS callback in a reverse
-              // napi_threadsafe_function. The Kotlin dispatcher can
-              // then fire us from any thread and we always receive
-              // the call on the ArkTS main thread.
+              // Register the inbound handler through the controller's
+              // SDK generic native-extension facade.
               const ok = ctrl.setRendererFunctionHandler(
                 (requestJson: string): void => {
                   this.onInboundRendererFunction(requestJson);

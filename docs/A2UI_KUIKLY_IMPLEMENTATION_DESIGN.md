@@ -104,7 +104,7 @@ a2ui/
 │       └── markdown/        # 内建 Markdown Parser
 ├── a2ui-render-android/     # Android 平台壳（A2UISurfaceView.kt）
 ├── a2ui-render-ios/         # iOS 平台壳（A2UISurfaceView.swift + A2UIRenderHelper.mm）
-├── a2ui-render-ohos/        # HarmonyOS 平台壳（A2UISurfaceView.ets + ArkTS Manager）
+├── a2ui-render-ohos/        # HarmonyOS 平台壳（A2UISurfaceView.ets + A2UIOhosRuntime）
 ├── catalogs/                # 协议 catalog
 ├── demo/                    # 业务 KMP 示例模块（@Page 页面样例）
 ├── androidAppForNativePage / iosAppForNativePage / ohosAppForNativePage      # Native 页接入示例
@@ -177,7 +177,7 @@ flowchart LR
 | ⑥ 双向绑定与数据同步 | `A2UIValue` 类型安全值、`sendDataModel` 双向同步、模板 scope 相对路径、依赖追踪 |
 | ⑦ Kuikly `styles` 扩展 | catalog 定义 Common / Text / Container 三类样式；`A2UIComponentMapper.expandStyles(...)` 按组件过滤后展开 |
 | ⑧ Kuikly 页嵌入 | `A2UISurface { }` DSL 组件 + `A2UISurfaceDSLView`，与宿主 Pager 共享同一颗 Flex 树 |
-| ⑨ HarmonyOS 平台壳 | `a2ui-render-ohos` 模块 + ArkTS `A2UINativeManager` + Option-A 双 libshared.so 构建脚本 |
+| ⑨ HarmonyOS 平台壳 | `a2ui-render-ohos` + `A2UIOhosRuntime` 应用级安装 + SDK generic provider；每个应用只链接一份业务 `libshared.so` |
 | ⑩ 三大对外扩展 | `A2UICustomFunctionRegistry` / `A2UICustomViewRegistry` / `A2UIIconRegistry` 一等 API |
 | ⑪ Action 协议收敛 | 移除自定义 `showAlert`；`action.functionCall` 仅保留 `openUrl` + 用户 VOID 自定义函数（非保留名 warn） |
 | ⑫ 12 个示例 App | `androidAppFor* / iosAppFor* / ohosAppFor*` × 4 种接入形态，Test App 覆盖 36 个 1.0 官方示例 |
@@ -536,9 +536,9 @@ sealed class A2UIValue {
 - 硬门：`if (!isModuleBasedPlatform) return null`（Android / OHOS / iOS 均返回 `true` 并走 Module 通道；JVM 返回 `false`，零成本短路）；
 - iOS 二次保险：在硬门之后再做一次 `isA2UIBridgeModuleAvailable()`——基于 `objc_lookUpClass("A2UIBridgeModule")` 预检。只有类真正链接进进程时才继续调用，彻底回避 Kuikly iOS 侧 `KuiklyRenderLayerHandler` 在找不到 Module 时触发的 `NSAssert(NO, "创建Module失败 …")`（该 ObjC `NSException` 跨 K/N 边界不可被 Kotlin `try/catch` 捕获，会直接 abort 进程）；
 - 平台落点：
-  - Android：`A2UIBridgeModule.kt`，由 `A2UIKuiklyBaseViewSupport.wrap(delegate)` 的 `moduleExport("A2UIBridgeModule")` 挂到宿主 Kuikly 页；
-  - OHOS：ArkTS 侧 `A2UIBridgeModule`，由 `A2UIKuiklyRenderViewSupport.getCustomRenderModuleCreatorRegisterMap` 挂到宿主 Kuikly 页；
-  - iOS：ObjC 侧 `A2UIBridgeModule.m`，继承 `KRBaseModule`，由 Kuikly `KuiklyRenderLayerHandler` 的 `NSClassFromString("A2UIBridgeModule")` 自动发现；pod 侧用 `OTHER_LDFLAGS=-ObjC` + `A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting()` 中的 `NSClassFromString(...)` 触点双重保活，防止 dead-stripping。
+  - Android：业务原 `registerExternalRenderView(export)` 回调调用 `A2UIRenderRegistration.register(export)`，通过 Kuikly 原 `renderViewExport/moduleExport` 注册 A2UI 专属组件、自定义组件和 `A2UIBridgeModule`。`Application.onCreate()` 的 `A2UIAndroidNativeMethodHandler.install(this)` 仅安装 native method handler，不能替代工厂注册。保留 `contextCodeHandler.openPage(...)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`、原 delegate 和生命周期；不更换或包装宿主。demo `ContextCodeHandler` 为示例封装，Android JVM contextCode 使用 `""`，等待有效 `Size` 后加载、detach 取消等待，单实例一次 openPage；下游可保留自己的加载与换页逻辑。详见 [Kuikly Page Android 接入](A2UI_INTEGRATION_KUIKLY_PAGE.md#3-activity-中加载-kuikly-页面)。工厂名全局唯一、实现稳定由业务保证，不新增 Kuikly 全局扩展 API；纯 Compose 不引入该 renderer；
+  - OHOS：`A2UIOhosRuntime.install()` 只保存运行配置。在业务原 delegate 的 `getCustomRenderViewCreatorRegisterMap()` / `getCustomRenderModuleCreatorRegisterMap()` 中，对原 map 调用 `registerViews` / `registerModules`；在原 NativeManager 的 `loadNative` 成功加载业务库后显式调用 `onNativeLoadReady()` 同步协议注册缓存。保留原 manager、delegate、标准 callback 与 cleanup，不包装或替换；名称唯一、工厂稳定由业务保证，不处理同名替换或 ArkTS/C++ 同步恢复；
+  - iOS：优先使用 Objective-C 导出类名经 Kuikly 原创建通道解析 View / Module，名称与类名匹配并确保类已链接。需要闭包构造的自定义组件由 A2UI 内部固定 `A2UICustomRenderView` 适配，处理测量、Shadow、属性、事件和复用；不新增全局工厂。AppDelegate 可调用无参数 `A2UIIOSRuntime.install()` 保持 native 类引用；原 `fetchContextCode` callback 中显式 `A2UIIOSRuntime.prepare(frameworkName:completion:)`，完成后才回传原 framework / contextCode，同步必须发生在组件和 Module 创建前。原 delegator 与生命周期保持；KSP 页面注册与全局 BridgeManager 初始化解耦是独立缺陷修复，不用预热页面或懒创建 Module 替代。
 - 覆盖的方法：`showDateTimePicker` / `executeFunctionCall` / `invokeCustomFunction`（三端对称的 payload 格式）、以及 iOS/OHOS 侧为跨平台 API 对齐而提供的 no-op `contentHeightChanged` / `actionCallback` / `debugLog`；
 - 防御：包裹 `try/catch(Throwable)`，宿主尚未注册 `A2UIBridgeModule` 或 payload 格式异常时打印一条日志、不影响主流程；
 - iOS picker 结果回传：由于 Module 的同步返回值不足以承载异步选择结果，iOS 侧另有一条 `A2UIPickerResultBridge`（KMP → Swift 的 ObjC 单例 bridge），`A2UIBridgeModuleHelper.showPickerWithConfigJson:` 弹完 picker 后通过它调 `A2UIBridgeManager.callKotlinMethod(PICKER_RESULT, …)` 把结果回写到 KMP。Android/OHOS 用各自 Native-side 等价回调。
@@ -592,13 +592,15 @@ sealed class A2UIValue {
 
 ##### 5.6.2 iOS
 
-[`a2ui-render-ios/Sources/A2UISurfaceView.swift`](../a2ui-render-ios/Sources/A2UISurfaceView.swift) + [`A2UIRenderHelper.mm`](../a2ui-render-ios/Sources/A2UIRenderHelper.mm) + [`A2UIKuiklyRenderViewSupport.swift`](../a2ui-render-ios/Sources/A2UIKuiklyRenderViewSupport.swift) 三者协同：Swift 层做 UIView 生命周期与业务 API；ObjC++ Helper 承接与 `A2UICore.framework`（K/N 产物）的桥接（`KuiklyRenderLayerHandler` + `A2UICoreEntry`）；`RenderViewSupport` 负责注册标准 KR 组件。
+[`a2ui-render-ios/Sources/A2UISurfaceView.swift`](../a2ui-render-ios/Sources/A2UISurfaceView.swift) + [`A2UIRenderHelper.mm`](../a2ui-render-ios/Sources/A2UIRenderHelper.mm) + [`A2UIIOSRuntime.swift`](../a2ui-render-ios/Sources/A2UIIOSRuntime.swift) 协同：Surface 保留原 `initSurface` / `writeStream` / `destroy` 链，Helper 承接 K/N 调度，`install()` 仅保持 native 类引用，不安装全局工厂。`A2UISurfaceView.frameworkName` 用于 standalone 核心入口；Kuikly 页在原 `fetchContextCode` 内调用 `prepare(frameworkName:completion:)`，完成协议缓存同步后回传业务 framework。View / Module 按 Objective-C 导出类名原创建；闭包组件使用固定适配组件而非业务容器包装。两条路径共用一份业务 Kotlin framework，不额外链接重复核心。页面注册与 BridgeManager 初始化解耦是独立 KSP 修复；pure Compose 不引入此 renderer 或安装入口，版本与产物以实际验证为准。
 
 ##### 5.6.3 HarmonyOS
 
-[`a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets`](../a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets) + [`A2UINativeManager.ets`](../a2ui-render-ohos/src/main/ets/A2UINativeManager.ets) + [`A2UIKuiklyRenderViewSupport.ets`](../a2ui-render-ohos/src/main/ets/A2UIKuiklyRenderViewSupport.ets)：ArkTS Component 语法定义 `A2UISurfaceView`；`A2UINativeManager` 提供与 KMP 产物 `libshared.so` 的 NAPI 桥接；`RenderViewSupport` 负责标准 KR 组件在 ArkTS 侧的注册。
+[`a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets`](../a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets) + `A2UIOhosRuntime`：`install()` 幂等保存 runtime 配置，不安装全局工厂或预热业务 Page。业务原 delegate 的 View / Module map 分别调用 `registerViews/registerModules`，自定义注册早于 map 导出。原 NativeManager 的 `loadNative` 成功加载业务库后显式调用 `onNativeLoadReady()`，失败不得宣布 ready；保留原 manager、delegate、标准 callback 和 cleanup，不包装或替换。Native Surface 的内部加载仍由 library 处理。
 
-宿主 App 还需要在 ArkTS 侧提供 `A2UIBridgeModule`（详见 §5.5「HarmonyOS 平台的补丁通道」），用于接收 `OPEN_URL` / `EXECUTE_FUNCTION_CALL` / `INVOKE_CUSTOM_FUNCTION` 等 A2UI 自有 methodId 的 Module Method 复制流。
+A2UI 协议名单、catalog、函数与 Icon 缓存通过显式 load-ready 同步，与工厂和页面路由注册分离；不要求 SDK 新增自动 prepare/生命周期通道。名称全局唯一、工厂稳定由业务保证，不处理同名替换或 ArkTS/C++ 同步恢复。当前原 OHOS SDK 未提供 `hasNativeExtension/invokeNativeExtension`，而 A2UI transport 仍引用这些通用调用，故 `onNativeLoadReady()` 所需的协议缓存同步尚未闭环；这不是新增全局 RenderView / Module 工厂 API 的前提。通用 native API、generic provider bootstrap 与 intrinsic-size 通道的缺口仍需匹配实现；应用不以另造 A2UI 专属 NAPI、TSFN 或 `RootA2UI*` 绕过缺口，也不能用懒创建 Module 替代创建前初始化。
+
+Native/KSP ABI 匹配是独立约束：Kuikly SDK、`core-ksp`、provider、`libshared_api.h` 和 `.so` 需一致并重新生成、链接唯一业务 `libshared.so`，不新增独立 `libA2UI.so` 或复制 KMP singleton。上述约束不证明当前 OHOS 已编译或验收；不推测新版号。纯 Compose 不引入旧 renderer 或安装入口，旧 Compose 嵌入 DSL 保留原页面。
 
 Build 方面，鸿蒙侧提供两份 Option-A 构建脚本（在项目根目录执行）：
 
@@ -901,8 +903,8 @@ KuiklyUI-A2UI 工程基于 Kuikly DSL 的实现哲学是 **"协议适配尽可�
 | 三大扩展 Registry | [A2UICustomViewRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/dsl/A2UICustomViewRegistry.kt) / [A2UICustomFunction.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/function/A2UICustomFunction.kt) / [A2UIIconRegistry.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/adapter/A2UIIconRegistry.kt) | — / — / — |
 | 自有视图 | [DateTimeInputView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/DateTimeInputView.kt) / [A2UICustomComponentView.kt](../a2ui/src/commonMain/kotlin/com/tencent/kuikly/a2ui/views/A2UICustomComponentView.kt) | 292 / — |
 | Android 平台壳 | [A2UISurfaceView.kt](../a2ui-render-android/src/main/java/com/tencent/kuikly/a2ui/render/android/A2UISurfaceView.kt) | 1297 |
-| iOS 平台壳 | [A2UISurfaceView.swift](../a2ui-render-ios/Sources/A2UISurfaceView.swift) / [A2UIRenderHelper.mm](../a2ui-render-ios/Sources/A2UIRenderHelper.mm) / [A2UIKuiklyRenderViewSupport.swift](../a2ui-render-ios/Sources/A2UIKuiklyRenderViewSupport.swift) | — / — / — |
-| HarmonyOS 平台壳 | [A2UISurfaceView.ets](../a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets) / [A2UINativeManager.ets](../a2ui-render-ohos/src/main/ets/A2UINativeManager.ets) / [A2UIKuiklyRenderViewSupport.ets](../a2ui-render-ohos/src/main/ets/A2UIKuiklyRenderViewSupport.ets) | — / — / — |
+| iOS 平台壳 | [A2UISurfaceView.swift](../a2ui-render-ios/Sources/A2UISurfaceView.swift) / [A2UIRenderHelper.mm](../a2ui-render-ios/Sources/A2UIRenderHelper.mm) / [A2UIIOSRuntime.swift](../a2ui-render-ios/Sources/A2UIIOSRuntime.swift) | — / — / — |
+| HarmonyOS 平台壳 | [A2UISurfaceView.ets](../a2ui-render-ohos/src/main/ets/A2UISurfaceView.ets) / `A2UIOhosRuntime` / SDK generic provider | — / — / — |
 | OHOS 构建脚本 | [`a2ui/2.0_a2ui_ohos_build.sh`](../2.0_a2ui_ohos_build.sh)（Debug）/ [`a2ui/2.0_a2ui_ohos_build_release.sh`](../2.0_a2ui_ohos_build_release.sh)（Release） | — |
 | 协议 catalog | [kuikly_a2ui_catalog_v1_0.json](../catalogs/kuikly_a2ui_catalog_v1_0.json) | — |
 | 文档 | [README.md](../README.md) / [INTRODUCING_A2UI.md](../INTRODUCING_A2UI.md) | 412 / — |

@@ -25,9 +25,9 @@ package com.tencent.kuikly.a2ui.bridge
  * `KuiklyRenderLayerHandler`.
  *
  * Resolved per source set:
- * - `androidMain`     → `true`  (A2UIBridgeModule registered via A2UIKuiklyBaseViewSupport)
+ * - `androidMain`     → `true`  (A2UIBridgeModule resolved via A2UIRenderExtension)
  * - `ohosArm64Main`   → `true`  (A2UIBridgeModule registered via A2UIKuiklyRenderViewSupport)
- * - `iosMain`         → `true`  (A2UIBridgeModule picked up via NSClassFromString, see A2UIKuiklyRenderViewSupport.prepareForKuiklyPageHosting)
+ * - `iosMain`         → `true`  (A2UIBridgeModule linked by A2UIIOSRuntime.install; existing class resolution remains first)
  */
 internal expect val isModuleBasedPlatform: Boolean
 
@@ -44,6 +44,8 @@ internal expect val isModuleBasedPlatform: Boolean
  * matters.
  */
 internal expect fun isA2UIBridgeModuleAvailable(): Boolean
+
+internal expect fun nativeA2UICustomViewName(viewName: String): String
 
 internal expect fun scheduleA2UIThemeTask(pagerId: String, task: () -> Unit)
 internal expect fun cancelA2UIThemeTask(pagerId: String, task: () -> Unit)

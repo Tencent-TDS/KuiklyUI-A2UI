@@ -187,7 +187,9 @@ dependencies {
 }
 ```
 
-业务模块负责 A2UI/Compose 依赖和页面代码。App 开启 `android.useAndroidX=true`；图片、字体等 Kuikly 平台 adapter 按宿主能力安装。**不要为了纯 Compose Surface 安装旧 `A2UIAndroidNativeMethodHandler` 或 `A2UIKuiklyBaseViewSupport.wrap()`**；原有 Native/DSL 页面才需要对应桥接。
+业务模块负责 A2UI/Compose 依赖和页面代码。App 开启 `android.useAndroidX=true`；图片、字体等 Kuikly 平台 adapter 按宿主能力安装。**纯 Compose Surface 不依赖 `a2ui-render-android`，不调用 `A2UIAndroidNativeMethodHandler.install()` 或原生 `A2UIRenderRegistration.register(export)`**；容器直接沿用 `KuiklyBaseView(this)`，已有业务 delegate 也保持原样。
+
+同 App 若另有旧 DSL 嵌入页，仅为该路径调用 `A2UIAndroidNativeMethodHandler.install(this)` 安装 native method handler，并在业务原 `registerExternalRenderView(export)` callback 调用 `A2UIRenderRegistration.register(export)` 注册 View / Module 工厂。注册早于 callback 与创建，名称全局唯一、工厂稳定由业务保证，不支持同名热替换，不新增 Kuikly 全局扩展 API。保留自己的 `contextCodeHandler.openPage(...)` → `KuiklyRenderViewBaseDelegator.onAttach(...)`、原 delegate 与生命周期，不包装或替换；`KuiklyBaseView` 为可选封装，DSL 不新增它的 `onBackPressed()`。示例与完整 callback 见 [Kuikly Page 指南](A2UI_INTEGRATION_KUIKLY_PAGE.md#2-application-初始化)；Android JVM contextCode 使用 `""`，业务可保留原加载/换页方式。纯 Compose 不因混合 App 增加旧 renderer 或该注册要求，下文原 `KuiklyBaseView` 挂载不变；依赖兼容性以实际验证为准。
 
 ### 2. 挂载与卸载
 
@@ -240,7 +242,9 @@ open iosAppForComposePage/A2UIComposeApp.xcworkspace
 
 ### 2. UIViewController 挂载
 
-沿用 `KuiklyRenderViewControllerBaseDelegator`，不是原生 `A2UISurfaceView`：
+沿用 `KuiklyRenderViewControllerBaseDelegator`，不是原生 `A2UISurfaceView`。**纯 Compose 不添加 `OpenKuiklyA2UIIOSRender`，不调用 `A2UIIOSRuntime.install/prepare()`**。同 App 若含 Native/DSL 页，仅为这些路径使用 renderer：`install()` 仅保持 native 类引用；View / Module 优先按匹配的 Objective-C 导出类名原创建，闭包组件用固定 `A2UICustomRenderView` 适配，处理测量/Shadow、属性、事件和复用。在原 `fetchContextCode` callback 显式 `prepare(frameworkName:completion:)`，完成后回传原 framework / contextCode，不更换原 delegate/delegator、不改生命周期或预热 Page。KSP 页面注册与全局 BridgeManager 初始化解耦为独立修复，不能以懒创建 Module 替代创建前初始化；不猜新版号或将旧 Pod 示例当支持承诺。
+
+纯 Compose 宿主示例：
 
 ```swift
 import UIKit
@@ -341,6 +345,8 @@ Pager 销毁时取消业务网络/timer，再 `close()`。单 controller 对应�
 ## HarmonyOS 与 Web 边界
 
 `a2ui-compose/build.2.0.ohos.gradle.kts` 配置 `ohosArm64`，依赖共享 `a2ui` 和 Kuikly Compose；该工具链没有 Compose Android target。本仓库尚无 `ohosAppForComposePage`，OHOS 特殊 Kotlin/compiler、平台扩展与设备运行需要单独验收，不能照搬 Android/iOS 成功结果。
+
+OHOS 纯 Compose 不引入旧 renderer，也不调用 `A2UIOhosRuntime.install()`。混合 Native/DSL App 的 `install()` 只配置 runtime，业务原 View / Module map 分别调用 `registerViews/registerModules`，原 `loadNative` 成功加载业务库后显式 `onNativeLoadReady()` 同步协议缓存，失败不得继续创建组件。保留原 `pageName/pageData`、delegate、NativeManager、标准 callback 和 cleanup，不包装或替换，不新增 SDK 自动 prepare/生命周期通道。名称全局唯一、工厂稳定由业务保证，不处理同名替换或 ArkTS/C++ 同步恢复。通用 native API / KSP generic provider 仍有实际缺口，不另造专属 NAPI 或 `RootA2UI*` 绕过；Native/KSP ABI 匹配为独立约束，重新生成并链接唯一 `libshared.so`，不新增 `libA2UI.so` 或复制 singleton，不能据此声称已验证。现有 `KuiklyPageComposeDemoPage` / `ComposeSampleWithA2UI` 是 Compose 嵌入 DSL，不是本页纯 Compose 入口；保留原页面，不猜版号。
 
 本模块没有 JS/Web Compose target，不进入 Web npm SDK；Web 沿用现有 renderer。Native/iOS Pod/OHPM 专用发布流程不因新增 KMP 模块而增加虚构 Compose Pod 或 npm 包。
 

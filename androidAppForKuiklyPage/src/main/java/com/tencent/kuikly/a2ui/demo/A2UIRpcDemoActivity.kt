@@ -18,15 +18,12 @@ package com.tencent.kuikly.a2ui.demo
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
-import android.util.Size
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.tencent.kuikly.a2ui.render.android.A2UIKuiklyBaseViewSupport
-import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
 
 /**
  * A2UIRpcDemoActivity — hosts the v1.0 bidirectional-RPC demo page (see
@@ -37,13 +34,13 @@ import com.tencent.kuikly.core.render.android.expand.KuiklyBaseView
  *  - an outbound-RPC trigger (`callAgentFunction("fetchUser", ...)` →
  *    mock agent reply → `agentFunctionResponse` → `onComplete`).
  *
- * This Activity only performs the usual Kuikly-page plumbing (KuiklyBaseView
- * + onAttach). No Activity-side RPC wiring is required because the demo
- * uses `A2UIBridgeManager`'s common APIs directly from the page.
+ * This Activity only performs the usual Kuikly-page plumbing through
+ * KuiklyRenderViewBaseDelegator. No Activity-side RPC wiring is required because
+ * the demo uses `A2UIBridgeManager`'s common APIs directly from the page.
  */
 class A2UIRpcDemoActivity : AppCompatActivity() {
 
-    private var renderView: KuiklyBaseView? = null
+    private val contextCodeHandler = ContextCodeHandler()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,40 +66,32 @@ class A2UIRpcDemoActivity : AppCompatActivity() {
         root.addView(container)
         setContentView(root)
 
-        container.post {
-            val view = KuiklyBaseView(this, A2UIKuiklyBaseViewSupport.wrap())
-            container.addView(
-                view,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                )
-            )
-            renderView = view
-            view.onAttach(
-                contextCode = "",
-                pageName = PAGE_NAME,
-                pageData = emptyMap(),
-                size = Size(container.width, container.height),
-                assetsPath = null
-            )
-        }
+        contextCodeHandler.openPage(
+            container = container,
+            moduleName = "",
+            pageName = PAGE_NAME,
+            pageData = emptyMap()
+        )
     }
 
     override fun onResume() {
         super.onResume()
-        renderView?.onResume()
+        contextCodeHandler.onResume()
     }
 
     override fun onPause() {
         super.onPause()
-        renderView?.onPause()
+        contextCodeHandler.onPause()
     }
 
     override fun onDestroy() {
-        renderView?.onDetach()
-        renderView = null
+        contextCodeHandler.onDetach()
         super.onDestroy()
+    }
+
+    @Suppress("DEPRECATION")
+    override fun onBackPressed() {
+        if (!contextCodeHandler.onBackPressed()) super.onBackPressed()
     }
 
     private fun buildTitleBar(): FrameLayout {

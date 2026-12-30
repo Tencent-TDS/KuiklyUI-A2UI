@@ -17,7 +17,8 @@ test('Compose iOS app has a standalone target with unified pods and preserved re
   }
   assert.match(pods, /require_relative '\.\.\/scripts\/lib\/kuikly_cocoapods'/);
   assert.match(pods, /pod 'a2ui_demo', :path => '\.\.\/demo'/);
-  assert.doesNotMatch(pods, /OpenKuiklyA2UIIOSRender|A2UIRuntime/);
+  assert.doesNotMatch(pods, /OpenKuiklyA2UIIOSRender|A2UIRuntime|A2UIIOSRuntime|pod\s+['"](?:a2ui|A2UICore)['"]/);
+  assert.equal([...pods.matchAll(/^\s*pod\s+['"]a2ui_demo['"]/gm)].length, 1);
 });
 
 test('Every iOS route resolves to a real ComposeContainer implementation, never the old Compose bridge', () => {
@@ -39,7 +40,7 @@ test('Every iOS route resolves to a real ComposeContainer implementation, never 
 test('All iOS A2UI content hosts pass through the Compose whitelist and have no legacy renderer dependency', () => {
   for (const source of sources) {
     const code = read(`iosAppForComposePage/Sources/${source}`);
-    assert.doesNotMatch(code, /OpenKuiklyA2UIIOSRender|A2UISurfaceView|A2UIKuiklyRenderViewSupport|KRImageView|Kuikly Page|KuiklyPage/);
+    assert.doesNotMatch(code, /OpenKuiklyA2UIIOSRender|A2UISurfaceView|A2UIKuiklyRenderViewSupport|A2UIIOSRuntime|KRImageView|Kuikly Page|KuiklyPage/);
     if (code.includes('KuiklyRenderViewControllerBaseDelegator(')) {
       assert.match(code, /ComposePageRoutes\.resolve/);
       assert.match(code, /A2UIComposeRenderViewSupport\.prepare/);

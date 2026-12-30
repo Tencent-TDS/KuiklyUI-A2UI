@@ -15,9 +15,8 @@
 
 import { router } from '@kit.ArkUI';
 import { KRNativeRenderController, KRRecord, Kuikly } from '@kuikly-open/render';
+import { DemoDelegate, demoNativeManager } from '../entryability/A2UIDemoAbility';
 import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager,
   registerA2UIIcons,
   unregisterA2UIIcon,
   A2UI_ICON_FALLBACK_KEY
@@ -61,7 +60,7 @@ struct KuiklyPageCustomIconDemoPage {
   @State pageData: KRRecord = {};
 
   private controller: KRNativeRenderController | null = null;
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new DemoDelegate();
 
   aboutToAppear(): void {
     // 1. Register our PNGs before the Kuikly page mounts so the very
@@ -216,10 +215,9 @@ struct KuiklyPageCustomIconDemoPage {
             pageName: 'A2UICaseList',
             pageData: this.pageData,
             delegate: this.delegate,
-            nativeManager: a2uiNativeManager,
+            nativeManager: demoNativeManager,
             onControllerReadyCallback: (controller: KRNativeRenderController): void => {
               this.controller = controller;
-              A2UIKuiklyRenderViewSupport.onControllerReadyReplay(controller);
             }
           })
         }

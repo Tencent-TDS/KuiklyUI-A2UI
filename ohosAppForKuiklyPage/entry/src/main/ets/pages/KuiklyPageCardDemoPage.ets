@@ -15,10 +15,7 @@
 
 import { router } from '@kit.ArkUI';
 import { KRNativeRenderController, Kuikly } from '@kuikly-open/render';
-import {
-  A2UIKuiklyRenderViewSupport,
-  a2uiNativeManager
-} from '@kuikly-a2ui-open/render';
+import { DemoDelegate, demoNativeManager } from '../entryability/A2UIDemoAbility';
 
 /**
  * KuiklyPageCardDemoPage — the DSL / Compose-embedding integration path.
@@ -28,15 +25,7 @@ import {
  * (a hand-written Pager on the KMP side declared as
  * `@Page("A2UISurfaceDemo")` in :demo) whose Flex tree drops an
  * `A2UISurface { ... }` DSL block directly among its siblings.
- *
- * The `Kuikly({...})` component is given the `a2uiNativeManager` (so the
- * embedded A2UI DSL runs its own KMP bridge routing) and a delegate
- * produced by `A2UIKuiklyRenderViewSupport.wrap()`. `wrap()` layers the
- * globally-registered A2UI custom render views and the `A2UIBridgeModule`
- * on top of the caller's own delegate — see
- * `a2ui-render-ohos/A2UIKuiklyRenderViewSupport.ets` for the full
- * contract, including the KMP-registration replay done in
- * `onControllerReadyCallback`.
+
  */
 @Entry
 @Component
@@ -52,8 +41,7 @@ struct KuiklyPageCardDemoPage {
     }
   }
 
-  /** Wrap a fresh empty delegate; `wrap()` handles A2UI-specific plumbing. */
-  private delegate = A2UIKuiklyRenderViewSupport.wrap();
+  private delegate = new DemoDelegate();
 
   onBackPress(): boolean | void {
     // Forward hardware back to the Kuikly Pager first; if it doesn't
@@ -96,14 +84,9 @@ struct KuiklyPageCardDemoPage {
             pageName: this.pageName,
             pageData: {},
             delegate: this.delegate,
-            nativeManager: a2uiNativeManager,
+            nativeManager: demoNativeManager,
             onControllerReadyCallback: (controller: KRNativeRenderController): void => {
               this.controller = controller;
-              // Seed this fresh KMP core with every globally-registered
-              // A2UI custom function / custom view / icon so DSL surfaces
-              // inside this Pager see the same registrations that legacy
-              // native surfaces would.
-              A2UIKuiklyRenderViewSupport.onControllerReadyReplay(controller);
             }
           })
         }

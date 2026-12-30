@@ -86,28 +86,6 @@ if (useKuiklySource) {
     // -P / env / local.properties / gradle.properties (first non-blank wins).
     // Populates `settings.extra["kuiklyProjectDir"]` as a canonical java.io.File.
     apply(from = "gradle/kuikly-path.settings.gradle.kts")
-    val kuiklyDir: java.io.File = settings.extra["kuiklyProjectDir"] as java.io.File
-
-    // ── External Kuikly modules (source-linked, from `kuikly.projectDir`) ────
-    include(":core-annotations")
-    project(":core-annotations").projectDir = java.io.File(kuiklyDir, "core-annotations")
-    project(":core-annotations").buildFileName = buildFileName
-
-    include(":core-ksp")
-    project(":core-ksp").projectDir = java.io.File(kuiklyDir, "core-ksp")
-    project(":core-ksp").buildFileName = buildFileName
-
-    include(":core")
-    project(":core").projectDir = java.io.File(kuiklyDir, "core")
-    project(":core").buildFileName = buildFileName
-
-    include(":core-render-android")
-    project(":core-render-android").projectDir = java.io.File(kuiklyDir, "core-render-android")
-    project(":core-render-android").buildFileName = buildFileName
-
-    include(":compose")
-    project(":compose").projectDir = java.io.File(kuiklyDir, "compose")
-    project(":compose").buildFileName = buildFileName
 }
 
 // ── A2UI-owned modules (this repo, top-level paths) ──────────────────────

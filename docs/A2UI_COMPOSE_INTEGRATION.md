@@ -12,6 +12,10 @@
 
 三入口共用协议与组件规格，Compose 和 Kuikly View 分别布局。DSL/native 不强制依赖 Compose，不把旧 Surface 包装为新 renderer。Chart/Table 共用模型和算法不意味着共用旧 View 子树。
 
+纯 Compose 不引入旧平台 renderer，也不调用 `A2UIAndroidNativeMethodHandler.install()`、`A2UIIOSRuntime.install/prepare()` 或 `A2UIOhosRuntime.install()`。同 App 若含 Native/DSL 页，仅为这些路径接入：Android `install(this)` 只安装 native method handler，业务原 `registerExternalRenderView(export)` 调用 `A2UIRenderRegistration.register(export)`；iOS 优先按 Objective-C 导出类名原创建，闭包组件使用固定 `A2UICustomRenderView` 适配，原 `fetchContextCode` callback 显式 `prepare(frameworkName:completion:)` 后回传原 framework / contextCode，`install()` 仅保持类引用；OHOS 原 View / Module map 分别调用 `registerViews/registerModules`，原 `loadNative` 成功加载业务库后显式 `onNativeLoadReady()`，`install()` 只配置 runtime。三端保留原容器、delegator/delegate、NativeManager、标准 callback 与 cleanup，不包装或替换，不新增全局工厂或自动 prepare/生命周期通道；名称全局唯一、工厂稳定由业务保证，不处理同名替换或 ArkTS/C++ 同步恢复。
+
+协议名单、catalog/RPC/页面路由与工厂注册分离，不能以懒创建 Module 替代创建前初始化。iOS KSP 页面注册与全局 BridgeManager 初始化解耦是独立必要修复；standalone `A2UISurfaceView.frameworkName` 只解析核心入口。OHOS 通用 native API / KSP provider 仍有实际缺口，不以 library 接口声称自动接通，也不另造专属 NAPI 或 `RootA2UI*` 绕过；Native/KSP ABI 匹配仍需独立检查，重新生成并链接唯一 `libshared.so`，不新增 `libA2UI.so` 或复制 singleton。旧 `ComposeSampleWithA2UI` 是 Compose 嵌入 DSL，不是纯 Compose。版本和平台能力以实际验证为准，不推测新版本号。
+
 ## 版本和平台
 
 - 模块版本统一由 `A2uiVersion` 计算；group/repository 统一由 `kuikly.maven.channel` 选择。
