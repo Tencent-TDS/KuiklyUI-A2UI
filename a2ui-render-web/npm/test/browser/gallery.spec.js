@@ -55,6 +55,31 @@ test('switches cards, edits JSON, restores, records action and resizes', async (
   await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
 });
 
+for (const theme of ['light', 'dark']) {
+  test(`todo date icon stays vertically centered in ${theme} theme`, async ({ page }) => {
+    await page.goto('/?card=todo-task');
+    const host = page.locator('#card-host');
+    const icon = host.locator('p').filter({ hasText: /^▦$/ });
+    await expect(icon).toBeVisible();
+    await page.locator('#theme').selectOption(theme);
+    await expect(page.locator('#card-summary')).toHaveCSS('font-size', '13px');
+    await expect(page.locator('#card-summary')).toHaveCSS('line-height', '21.45px');
+    for (const width of ['360', '440', '600']) {
+      await page.locator('#width').selectOption(width);
+      await expect(host.locator('.kuikly-a2ui-root')).toHaveCSS('width', `${width}px`);
+      await expect.poll(() => icon.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return parseFloat(style.lineHeight) - parseFloat(style.fontSize);
+      })).toBe(0);
+      await expect.poll(() => icon.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        const parent = node.parentElement.getBoundingClientRect();
+        return Math.abs(rect.y + rect.height / 2 - parent.y - parent.height / 2);
+      })).toBeLessThan(1);
+    }
+  });
+}
+
 async function savedTask(page) {
   await page.locator('#card-host').getByText('保存待办', { exact: true }).click();
   await expect(page.locator('#events')).toContainText('save_task');

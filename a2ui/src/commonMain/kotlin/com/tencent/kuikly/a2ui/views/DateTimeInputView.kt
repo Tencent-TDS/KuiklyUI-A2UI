@@ -234,7 +234,9 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                 }
                 Text {
                     attr {
-                        fontSize(ctx.shape("iconSize", "text_field_accessory_size"))
+                        val iconSize = ctx.shape("iconSize", "text_field_accessory_size")
+                        fontSize(iconSize)
+                        lineHeight(iconSize)
                         color(ctx.color("iconColor", "text_secondary"))
                         text(ctx.visualProps["iconGlyph"]?.toString() ?: "▦")
                         marginRight(ctx.shape("iconSpacing", "text_field_accessory_spacing"))
