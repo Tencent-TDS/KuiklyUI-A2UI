@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const cards = [
   ['coffee-order', 'Sunrise Coffee', 'Add to cart'],
@@ -27,6 +28,32 @@ for (const [id, text, bottom] of cards) {
     expect(errors).toEqual([]);
   });
 }
+
+test('opens the Android agenda from the card list and renders its bound rows', async ({ page }) => {
+  const fixture = JSON.parse(readFileSync(new URL(
+    '../../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/agenda.json', import.meta.url,
+  ), 'utf8'));
+  const { dateLabel, summary, items } = fixture.messages[0].createSurface.dataModel.agenda;
+  await page.goto('/');
+  await page.getByRole('navigation', { name: '卡片示例' }).getByRole('button', { name: /今日日程/ }).click();
+  await expect(page).toHaveURL(/\?card=agenda$/);
+  await page.reload();
+  const host = page.locator('#card-host');
+  await expect(host.getByText('今日日程', { exact: true })).toBeVisible();
+  expect(JSON.parse(await page.locator('#json').inputValue())).toEqual(fixture.messages);
+
+  await page.locator('#width').selectOption('360');
+  await page.locator('#theme').selectOption('dark');
+  await expect(host.locator('.kuikly-a2ui-root')).toHaveCSS('width', '360px');
+  await expect(page.locator('#stage')).toHaveClass(/dark/);
+  for (const text of [dateLabel, summary, ...items.flatMap(item => [item.time, item.title, item.location])]) {
+    await expect(host.getByText(text, { exact: true })).toBeVisible();
+  }
+  const frame = await host.boundingBox();
+  const last = await host.getByText(items.at(-1).location, { exact: true }).boundingBox();
+  expect(last.y + last.height).toBeLessThanOrEqual(frame.y + frame.height + 2);
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
 
 for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1024, 650], ['narrow', 390, 600]]) {
   test(`scrolls the card list independently on ${layout} and selects the last example`, async ({ page }) => {
