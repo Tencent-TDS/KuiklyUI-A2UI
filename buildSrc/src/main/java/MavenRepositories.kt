@@ -24,7 +24,12 @@ object MavenRepositories {
                 includeGroup(MavenConfig.kuiklyGroup(project))
                 includeGroup(MavenConfig.a2uiGroup(project))
                 includeModuleByRegex("com\\.tencent\\.kuiklybase", "KuiklyChart(?:-.*)?")
-                if (!internal) includeGroup(MavenConfig.GROUP_WEB)
+                if (internal) {
+                    includeVersionByRegex("org\\.jetbrains\\.compose(?:\\..*)?", ".*", ".*-kuikly.*")
+                    includeVersionByRegex("androidx\\.collection", ".*", ".*-kuikly.*")
+                } else {
+                    includeGroup(MavenConfig.GROUP_WEB)
+                }
             }
         }
         project.configurations.configureEach {
