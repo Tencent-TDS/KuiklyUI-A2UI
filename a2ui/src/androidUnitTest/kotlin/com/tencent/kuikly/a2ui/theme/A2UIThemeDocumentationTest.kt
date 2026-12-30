@@ -58,28 +58,39 @@ class A2UIThemeDocumentationTest {
 
     @Test
     fun chartSeriesAndLabelsMeetContrastInBothModes() {
-        val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
+        val demoThemes = File("../androidAppForKuiklyPage/src/main/assets/v1_0/theme_config")
+        for ((name, json) in mapOf(
+            "SDK default" to A2UIThemeDefaults.JSON,
+            "tokens1.json" to demoThemes.resolve("tokens1.json").readText(),
+            "tokens2.json" to demoThemes.resolve("tokens2.json").readText(),
+        )) {
+            assertChartContrast(name, json)
+        }
+    }
+
+    private fun assertChartContrast(name: String, json: String) {
+        val theme = A2UIThemeJson.parse(json)
         val colors = theme["colors"] as Map<*, *>
         val typography = theme["typography"] as Map<*, *>
         val legendToken = (typography["chart_legend"] as Map<*, *>)["color"] as String
+        val titleToken = (typography["chart_title"] as Map<*, *>)["color"] as String
         fun hex(token: String, mode: String) = (colors[token] as Map<*, *>)[mode] as String
         for (mode in listOf("light", "dark")) {
-            val palette = (1..10).map { hex("chart_series_$it", mode) }
-            assertEquals(10, palette.toSet().size)
-            fun assertContrast(first: String, second: String, minimum: Double) {
-                val a = luminance(first)
-                val b = luminance(second)
+            val series = (1..10).map { "chart_series_$it" } + "chart_series_others"
+            assertEquals(series.size, series.map { hex(it, mode) }.toSet().size, "$name/$mode: duplicate series colors")
+            fun assertContrast(first: String, second: String, minimum: Double, firstMode: String = mode) {
+                val a = luminance(hex(first, firstMode))
+                val b = luminance(if (second.startsWith("#")) second else hex(second, mode))
                 val contrast = (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
-                assertTrue(contrast >= minimum, "$mode: $first/$second contrast is $contrast; required $minimum")
+                assertTrue(contrast >= minimum, "$name/$mode: $first/$second contrast is $contrast; required $minimum")
             }
-            val background = hex("bg_primary", mode)
-            val label = hex("chart_label", mode)
-            assertContrast(label, background, 4.5)
-            assertContrast(hex(legendToken, mode), background, 4.5)
-            assertContrast(hex(legendToken, "light"), "#F5F6FA", 4.5)
-            for (series in palette + hex("chart_series_others", mode)) {
-                assertContrast(series, background, 3.0)
-                assertContrast(label, series, 4.5)
+            assertContrast("chart_label", "bg_primary", 4.5)
+            assertContrast(titleToken, "bg_primary", 4.5)
+            assertContrast(legendToken, "bg_primary", 4.5)
+            assertContrast(legendToken, "#F5F6FA", 4.5, firstMode = "light")
+            for (token in series) {
+                assertContrast(token, "bg_primary", 3.0)
+                assertContrast("chart_label", token, 4.5)
             }
         }
     }
