@@ -10,6 +10,7 @@
     "button_primary_title": {"dark":"#2B1B12","light":"#FFFCF7"},
     "card_border": {"dark":"#513B30","light":"#E7D3BF"},
     "card_shadow": {"dark":"#100A07","light":"#70452C"},
+    "chart_label": {"dark":"#D8BCA9","light":"#765747"},
     "chart_series_1": {"dark":"#F3AD83","light":"#A84320"},
     "chart_series_10": {"dark":"#CBBE82","light":"#75682C"},
     "chart_series_2": {"dark":"#EBC270","light":"#96600F"},

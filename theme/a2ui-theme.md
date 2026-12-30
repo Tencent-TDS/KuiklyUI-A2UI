@@ -6,7 +6,7 @@
 
 ## 1. 方案与配置约定
 
-采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 52 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。
+采用“全局完整默认主题 + surface 稀疏增量主题 + 全局日夜模式 + 渲染时颜色 token 解析”。`theme/tokens.json` 与 SDK 的 `A2UIThemeDefaults.JSON` 一致，包含 53 个颜色、16 个排版角色和 105 个 shape 字段。主题字段仅用于客户端配置，不由服务端 A2UI JSON 定义；固定卡片只允许在组件 `styles` 内引用 token，AI 生成卡片不使用、不生成 `styles`（包括空对象）。
 
 默认设计以清凉蓝为主：日间使用明亮的冷白背景和清晰蓝色强调，夜间使用深蓝背景、浅蓝强调及分层文字色，不做机械反色。图表提供舒适、明亮的 10 色独立配色，第 11 项起统一使用 `others`，避免无限扩展颜色。排版强化标题层级和正文可读性，组件采用更小圆角及适量内边距，整体紧凑但不拥挤；Card 保留内容留白，嵌套布局不重复叠加间距。
 
@@ -17,7 +17,7 @@
 - `shape` 保存尺寸、内外边距、圆角、线宽、透明度等，以及 `tabs_style`。全部 shape 字段按单词边界使用 snake_case，例如 `check_box_size`、`card_shadow_offset_x`；原生渲染属性仍使用驼峰命名。
 - 所有尺寸使用 Kuikly 逻辑单位；行高是绝对值，不是倍数。字重为 100～900，步长 100。透明度为 0～1；0 是有效覆盖值。
 - 颜色名称使用开放的 snake_case 标识符，匹配 `^[a-z][a-z0-9_]*$`，不能使用固定枚举，因为 surface 可新增自有 token。
-- 默认主题全量替换，必须提供全部 SDK 内置叶子字段；使用 `theme/tokens.json` 作为完整配置起点。
+- 使用 `theme/tokens.json` 作为全量默认主题配置的起点。已有全量主题若未声明 `chart_label`，沿用各模式的 `text_secondary`；显式声明时日夜值都必须提供。
 - surface 主题逐叶子增量更新；多次调用累计已设置字段，未传字段不变。`null` 删除相应覆盖及其子字段，恢复继承。`clearTheme()` 清除全部 surface 覆盖。
 - 已有颜色 token 可以仅覆盖一个模式；新增自有颜色 token 必须在有效配置中同时拥有 `light`、`dark`。
 - surface 可以新增自有字段，自定义组件通过 resolver 的 `value(path)` 读取；未知字段不会自动映射成原生属性。
@@ -92,6 +92,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `button_primary_title` | 主按钮标题色 | 主按钮文字、复选框勾选标记 |
 | `card_border` | 卡片边框色 | Card outline |
 | `card_shadow` | 卡片阴影基础颜色 | 与卡片当前模式阴影透明度共同计算 |
+| `chart_label` | 图表数据文字色 | 百分比、环图中心文字和坐标刻度；默认也是图例排版的文字 token |
 | `chart_series_1` | 图表第 1 项颜色 | 客户端按切片／系列顺序分配 |
 | `chart_series_10` | 图表第 10 项颜色 | 最后一个独立颜色，第 11 项起使用 others |
 | `chart_series_2` | 图表第 2 项颜色 | 客户端按切片／系列顺序分配 |
@@ -131,11 +132,11 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 | `tabs_unselected_title` | 未选中 Tab 标题色 | Tabs 两种样式 |
 | `text_link` | 链接文字色 | Markdown 链接 |
 | `text_primary` | 主要文字色 | 正文、标题、输入值、表单 label 等 |
-| `text_secondary` | 次要文字色 | 辅助文字、图标、图表图例等 |
+| `text_secondary` | 次要文字色 | 辅助文字、图标等 |
 | `text_tertiary` | 第三级弱化文字色 | 输入 placeholder 等 |
 | `transparent` | 完全透明色 | 无背景、清除边框／阴影等 |
 
-图表第 1～10 项使用蓝、青、绿、紫及暖色区分系列；日间使用较深色，夜间使用适合深蓝背景的较浅色，保证与当前背景的对比度。第 11 项及以后共享 `chart_series_others`，不循环取色。多类别图表不可仅靠颜色区分，应同时使用类别名称、图例、数据标签，并按图表能力辅以点形或线型；编号配色顺序不受字段字典排序影响。
+默认分类色参考 [IBM Carbon 数据可视化色板](https://carbondesignsystem.com/data-visualization/color-palettes/#categorical-palettes)，以紫、蓝、青区分前三项，并针对 Kuikly 的日夜表面调整明度。默认实色系列相对 `bg_primary` 至少为 3:1，`chart_label` 相对各系列实色至少为 4.5:1（含 `chart_series_others`）。DSL / Native / Web 的交互图例由 KuiklyChart 绘制为浅色胶囊，所以图例使用排版角色所指定颜色的日间值；Compose 的透明图例使用当前模式值。第 11 项及以后共享 `chart_series_others`，不循环取色。自定义主题应一起检查系列色、文字和宿主背景的对比度。多类别图表不能仅靠颜色区分，还应使用类别名称、图例及数据标签。
 
 ## 5. 全部 typography token 中文说明
 
@@ -158,7 +159,7 @@ HarmonyOS 的全局 API 在 ArkTS 全局 store 中只暂存一份默认 JSON 和
 |---|---|---|---|
 | `body` | 正文 | 16 / 26 / 400 | `text_primary` |
 | `caption` | 说明／注释 | 12 / 18 / 400 | `text_secondary` |
-| `chart_legend` | 图表图例 | 12 / 18 / 400 | `text_secondary` |
+| `chart_legend` | 图表图例 | 12 / 18 / 500 | `chart_label` |
 | `chart_title` | 图表标题 | 16 / 24 / 600 | `text_primary` |
 | `code` | Markdown 代码样式 | 12 / 19.5 / 400 | `markdown_code_text` |
 | `field_hint` | 表单校验提示 | 12 / 18 / 400 | `function_red` |
