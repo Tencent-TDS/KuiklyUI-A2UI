@@ -96,6 +96,8 @@ internal fun A2UIComponentProjection.planProperties(
                         props["__disabled"] = disabled
                         props["touchEnable"] = if (disabled) 0 else 1
                         props["opacity"] = buttonOpacity(definition, disabled, instanceId)
+                    } else if (!customExtension) {
+                        applyValidationDecoration(props, errorMessage)
                     }
                 }
             }
