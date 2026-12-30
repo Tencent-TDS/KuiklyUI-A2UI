@@ -18,7 +18,7 @@ Pod::Spec.new do |spec|
   spec.source_files     = 'a2ui-render-ios/Sources/**/*.{h,m,mm,swift}'
   spec.public_header_files = 'a2ui-render-ios/Sources/**/*.h'
 
-  _kuikly_version = (ENV['KUIKLY_VERSION'] || '2.30.0-beta').sub(/-SNAPSHOT\z/, '')
+  _kuikly_version = (ENV['KUIKLY_VERSION'] || '2.31.0-beta').sub(/-SNAPSHOT\z/, '')
   spec.dependency 'KuiklyIOSRender', _kuikly_version
 
   spec.pod_target_xcconfig = {

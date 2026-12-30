@@ -46,14 +46,21 @@ class MavenChannelTest {
         MavenConfig.GROUP_WEB to "base-js"
     )
 
+    private val customOhosModules = listOf(
+        Triple("org.jetbrains.compose.runtime", "runtime", "1.7.3-kuikly3"),
+        Triple("org.jetbrains.compose.runtime", "runtime-ohosarm64", "1.7.3-kuikly3"),
+        Triple("androidx.collection", "collection", "1.4.0-kuikly1"),
+        Triple("androidx.collection", "collection-ohosarm64", "1.4.0-kuikly1")
+    )
+
     private fun writePom(repository: java.io.File, group: String, module: String, version: String = "1.0") {
         val pom = repository.resolve("${group.replace('.', '/')}/$module/$version/$module-$version.pom")
         pom.parentFile.mkdirs()
         pom.writeText("<project><modelVersion>4.0.0</modelVersion><groupId>$group</groupId><artifactId>$module</artifactId><version>$version</version></project>")
     }
 
-    private fun writeJar(repository: java.io.File, group: String, module: String, origin: String) {
-        val artifact = repository.resolve("${group.replace('.', '/')}/$module/1.0/$module-1.0.jar")
+    private fun writeJar(repository: java.io.File, group: String, module: String, origin: String, version: String = "1.0") {
+        val artifact = repository.resolve("${group.replace('.', '/')}/$module/$version/$module-$version.jar")
         artifact.parentFile.mkdirs()
         java.util.jar.JarOutputStream(artifact.outputStream()).use { jar ->
             jar.putNextEntry(java.util.jar.JarEntry("origin.txt"))
@@ -109,8 +116,8 @@ class MavenChannelTest {
     }
 
     @Test fun defaultKuiklyBaseVersionIsChannelSpecific() {
-        assertEquals("2.30.0", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "open")))
-        assertEquals("2.30.0-beta", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "internal")))
+        assertEquals("2.31.0", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "open")))
+        assertEquals("2.31.0-beta", KuiklyDep.kuiklyBaseVersion(project("kuikly.maven.channel" to "internal")))
     }
 
     @Test fun internalBetaVersionCanStillBeOverridden() {
@@ -369,6 +376,100 @@ class MavenChannelTest {
                 ordinary.map { (group, module) -> "ordinary:$group:$module" }
             assertEquals(expected.size, origins.size)
             assertEquals(expected.toSet(), origins.toSet())
+        }
+    }
+
+    @Test fun internalCustomOhosModulesResolveFromSelectedRepository() {
+        val selected = temporary.newFolder()
+        val fallback = temporary.newFolder()
+        val project = project("kuikly.maven.channel" to "internal")
+        customOhosModules.forEach { (group, module, version) ->
+            writePom(selected, group, module, version)
+            writeJar(selected, group, module, "selected:$group:$module:$version", version)
+            writePom(fallback, group, module, version)
+            writeJar(fallback, group, module, "fallback:$group:$module:$version", version)
+        }
+        project.repositories.maven { setUrl(fallback.toURI()) }
+        MavenRepositories.configureDependencies(project, selected.toURI().toString())
+        val configuration = project.configurations.create("releaseCompileClasspath")
+        customOhosModules.forEach { (group, module, version) ->
+            project.dependencies.add(configuration.name, "$group:$module:$version")
+        }
+        val origins = configuration.resolve().map { artifact ->
+            java.util.jar.JarFile(artifact).use { jar ->
+                jar.getInputStream(jar.getJarEntry("origin.txt")).bufferedReader().use { it.readText() }
+            }
+        }
+        assertEquals(customOhosModules.size, origins.size)
+        assertEquals(customOhosModules.map { (group, module, version) -> "selected:$group:$module:$version" }.toSet(), origins.toSet())
+    }
+
+    @Test fun internalCustomOhosModulesNeverFallBack() {
+        val selected = temporary.newFolder()
+        val fallback = temporary.newFolder()
+        val project = project("kuikly.maven.channel" to "internal")
+        customOhosModules.forEach { (group, module, version) -> writePom(fallback, group, module, version) }
+        project.repositories.maven { setUrl(fallback.toURI()) }
+        MavenRepositories.configureDependencies(project, selected.toURI().toString())
+        project.repositories.maven { setUrl(fallback.toURI()) }
+        val configuration = project.configurations.create("ohosMainResolvableDependenciesMetadata")
+        customOhosModules.forEach { (group, module, version) ->
+            project.dependencies.add(configuration.name, "$group:$module:$version")
+        }
+        val failures = configuration.incoming.resolutionResult.allDependencies.filterIsInstance<UnresolvedDependencyResult>()
+        assertEquals(customOhosModules.size, failures.size)
+        assertEquals(customOhosModules.map { (group, module, version) -> "$group:$module:$version" }.toSet(),
+            failures.map { it.requested.displayName }.toSet())
+    }
+
+    @Test fun openCustomOhosModulesKeepExistingRepositoryRouting() {
+        val fallback = temporary.newFolder()
+        val project = project("kuikly.maven.channel" to "open")
+        customOhosModules.forEach { (group, module, version) -> writePom(fallback, group, module, version) }
+        project.repositories.maven { setUrl(fallback.toURI()) }
+        MavenRepositories.configureDependencies(project, temporary.newFolder().toURI().toString())
+        val configuration = project.configurations.create("commonMainResolvableDependenciesMetadata")
+        customOhosModules.forEach { (group, module, version) ->
+            project.dependencies.add(configuration.name, "$group:$module:$version")
+        }
+        val dependencies = configuration.incoming.resolutionResult.allDependencies
+        assertEquals(customOhosModules.size, dependencies.size)
+        assertFalse(dependencies.any { it is UnresolvedDependencyResult })
+    }
+
+    @Test fun officialComposeAndUnrelatedToolchainModulesRemainInOrdinaryRepositories() {
+        listOf("open", "internal").forEach { channel ->
+            val selected = temporary.newFolder()
+            val fallback = temporary.newFolder()
+            val project = project("kuikly.maven.channel" to channel)
+            val ordinary = listOf(
+                Triple("org.jetbrains.compose.runtime", "runtime", "1.7.3"),
+                Triple("org.jetbrains.compose.runtime", "runtime-iosarm64", "1.7.3"),
+                Triple("androidx.collection", "collection", "1.4.0"),
+                Triple("androidx.collection", "collection-jvm", "1.4.0"),
+                Triple("org.jetbrains.composeextra", "runtime", "1.7.3-kuikly3"),
+                Triple("androidx.collectionextra", "collection", "1.4.0-kuikly1"),
+                Triple("org.jetbrains.kotlin", "kotlin-stdlib-common", "2.0.21-mini-009"),
+                Triple("org.jetbrains.kotlinx", "atomicfu", "0.24.2-kn"),
+                Triple("org.jetbrains.kotlinx", "kotlinx-coroutines-core", "2.0.21.1-kn")
+            )
+            ordinary.forEach { (group, module, version) ->
+                writePom(fallback, group, module, version)
+                writeJar(fallback, group, module, "ordinary:$group:$module:$version", version)
+            }
+            project.repositories.maven { setUrl(fallback.toURI()) }
+            MavenRepositories.configureDependencies(project, selected.toURI().toString())
+            val configuration = project.configurations.create("releaseCompileClasspath")
+            ordinary.forEach { (group, module, version) ->
+                project.dependencies.add(configuration.name, "$group:$module:$version")
+            }
+            val origins = configuration.resolve().map { artifact ->
+                java.util.jar.JarFile(artifact).use { jar ->
+                    jar.getInputStream(jar.getJarEntry("origin.txt")).bufferedReader().use { it.readText() }
+                }
+            }
+            assertEquals(channel, ordinary.size, origins.size)
+            assertEquals(ordinary.map { (group, module, version) -> "ordinary:$group:$module:$version" }.toSet(), origins.toSet())
         }
     }
 

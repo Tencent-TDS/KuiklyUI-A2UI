@@ -71,7 +71,7 @@ Android / iOS / HarmonyOS 三端 Demo 已内置：
 
 iPhone 和 HarmonyOS 手机请按如下步骤本地编译 Demo 体验。
 
-**先决条件**：**无需**本地 clone KuiklyUI 源码。Android / iOS / HarmonyOS 三端默认都从已发布的 **Maven / CocoaPods trunk / ohpm registry** 消费 Kuikly（默认 `kuikly.version=2.30.0`）。只有和 KuiklyUI 本地源码联调时才需要开启源码模式，详见 [`SETUP-zh_CN.md`](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/SETUP-zh_CN.md)。
+**先决条件**：**无需**本地 clone KuiklyUI 源码。Android / iOS / HarmonyOS 三端默认都从已发布的 **Maven / CocoaPods trunk / ohpm registry** 消费 Kuikly（默认 `kuikly.version=2.31.0`）。只有和 KuiklyUI 本地源码联调时才需要开启源码模式，详见 [`SETUP-zh_CN.md`](https://github.com/Tencent-TDS/KuiklyUI-A2UI/blob/main/SETUP-zh_CN.md)。
 
 ```bash
 # iOS
@@ -98,7 +98,7 @@ cd iosAppForNativePage && bash setup.sh && open A2UIDemoApp.xcworkspace
 ```kotlin
 // build.gradle.kts（业务模块）
 val a2uiVersion   = "1.0.0-2.1.21"    // A2UI 产物版本（本仓发布）
-val kuiklyVersion = "2.30.0-2.1.21"   // Kuikly 底层产物版本
+val kuiklyVersion = "2.31.0-2.1.21"   // Kuikly 底层产物版本
 
 dependencies {
     // A2UI 核心（KMP）

@@ -281,6 +281,8 @@
     ],
     "v1_0/a2ui_pages": [
       "agenda.json",
+      "team-building-vote.json",
+      "todo-task.json",
       "travel-plan.json"
     ],
     "v1_0/a2ui_theme_examples": [],

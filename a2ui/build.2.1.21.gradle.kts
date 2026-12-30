@@ -63,6 +63,7 @@ kotlin {
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
                 implementation("com.tencent.kuiklybase:KuiklyChart:${KuiklyChartDep.version(project)}")
                 api(KuiklyDep.core(project))
+                api(KuiklyDep.coreAnnotations(project))
             }
         }
         val commonTest by getting {

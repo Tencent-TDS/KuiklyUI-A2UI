@@ -1,9 +1,13 @@
 import { mount } from '/dist/index.js';
+import { createTeamBuildingVoteDemo } from './team-building-vote.js';
+import { createDateTimePicker } from './date-time-picker.js';
 
 const el = (id) => document.getElementById(id);
 const events = [];
 let surface;
 let selected;
+let voteDemo;
+let dateTimePicker;
 let failures = 0;
 let desiredHeight = 620;
 let heightFrame;
@@ -57,7 +61,18 @@ function renderJson() {
   failures = 0;
   status(`已提交 ${messages.length} 条消息，等待 Kuikly 布局…`);
   try {
+    dateTimePicker?.cancel();
     surface.reset();
+    voteDemo = createTeamBuildingVoteDemo(messages,
+      (message) => {
+        log('voteUpdate', message);
+        surface.applyMessages([message]);
+      },
+      (message, rules = false) => {
+        log('vote', message);
+        status(message);
+        if (rules) window.alert(message);
+      });
     surface.applyMessages(messages);
     surface.finishStream();
   } catch (error) { log('error', error.message); }
@@ -115,8 +130,14 @@ try {
   surface = await mount(el('card-host'), {
     autoResize: false,
     onReady: () => log('ready', 'Kuikly Web renderer'),
-    onAction: (event) => log('action', event),
-    onDataModelChanged: (event) => log('dataModelChanged', event),
+    onAction: (event) => {
+      log('action', event);
+      try { voteDemo?.handleAction(event); } catch (error) { log('error', error.message); }
+    },
+    onDataModelChanged: (event) => {
+      log('dataModelChanged', event);
+      voteDemo?.syncDataModel(event.snapshot);
+    },
     onOpenUrl: (url) => {
       try {
         const target = new URL(url);
@@ -125,9 +146,17 @@ try {
         window.open(target.href, '_blank', 'noopener,noreferrer');
       } catch (error) { log('error', error.message); }
     },
+    onHostRequest: (method, payload) => {
+      if (method !== 'showDateTimePicker') throw new Error(`Unsupported host request: ${method}`);
+      const request = JSON.parse(payload);
+      log('hostRequest', { method, ...request });
+      dateTimePicker.show(request);
+      return null;
+    },
     onError: (error) => log('error', error.message),
     onContentHeightChanged: fitHeight,
   });
+  dateTimePicker = createDateTimePicker(surface, el('card-host'));
   for (const button of el('examples').querySelectorAll('button')) button.disabled = false;
   el('render').disabled = false;
   el('restore').disabled = false;
@@ -164,5 +193,6 @@ el('clear-events').onclick = () => {
 window.addEventListener('pagehide', () => {
   cancelAnimationFrame(heightFrame);
   stopWatching?.();
+  dateTimePicker?.destroy();
   surface?.destroy();
 });

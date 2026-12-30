@@ -1,0 +1,238 @@
+{
+  "name": "年度团建目的地投票",
+  "description": "A2UI 1.0 团建投票：单选、提交校验、实时柱状图和占比环形图。票数为本地演示数据，重新打开恢复初始状态。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "annual_teambuild_2026",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json",
+        "sendDataModel": true,
+        "components": [
+          {
+            "child": "main",
+            "component": "Card",
+            "id": "root",
+            "styles": { "backgroundColor": "bg_primary", "padding": 16 }
+          },
+          {
+            "align": "stretch",
+            "children": ["headerRow", "desc", "statsRow", "sep1", "question", "votePicker", "actionRow", "sep2", "resultHeaderRow", "tabs", "note"],
+            "component": "Column",
+            "id": "main"
+          },
+          {
+            "align": "center",
+            "children": ["title", "statusTag"],
+            "component": "Row",
+            "id": "headerRow",
+            "justify": "spaceBetween"
+          },
+          {
+            "component": "Text",
+            "id": "title",
+            "weight": 1,
+            "styles": { "color": "text_primary", "fontSize": 17, "fontWeight": "600", "lineHeight": 24, "margin": 0, "minWidth": 0 },
+            "text": { "@path": "/title" },
+            "variant": "body"
+          },
+          {
+            "component": "Text",
+            "id": "statusTag",
+            "styles": { "color": "function_green", "fontSize": 12, "fontWeight": "600", "lineHeight": 22, "margin": 0 },
+            "text": { "@path": "/status" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "desc",
+            "styles": { "color": "text_secondary", "fontSize": 14, "lineHeight": 20, "margin": 0, "marginTop": 8 },
+            "text": { "@path": "/description" },
+            "variant": "body"
+          },
+          {
+            "align": "center",
+            "children": ["participantsBlock", "timeBlock"],
+            "component": "Row",
+            "id": "statsRow",
+            "justify": "spaceBetween",
+            "styles": { "marginTop": 12 }
+          },
+          { "align": "start", "children": ["participantsValue", "participantsLabel"], "component": "Column", "id": "participantsBlock" },
+          {
+            "component": "Text",
+            "id": "participantsValue",
+            "styles": { "color": "text_primary", "fontSize": 20, "fontWeight": "700", "lineHeight": 28, "margin": 0 },
+            "text": { "@path": "/participants" },
+            "variant": "body"
+          },
+          {
+            "component": "Text",
+            "id": "participantsLabel",
+            "styles": { "color": "text_secondary", "lineHeight": 18, "margin": 0, "marginTop": 4 },
+            "text": { "@path": "/participantsLabel" },
+            "variant": "caption"
+          },
+          { "align": "end", "children": ["timeValue", "timeLabel"], "component": "Column", "id": "timeBlock" },
+          {
+            "component": "Text",
+            "id": "timeValue",
+            "styles": { "color": "brand_primary", "fontSize": 20, "fontWeight": "700", "lineHeight": 28, "margin": 0 },
+            "text": { "@path": "/timeLeft" },
+            "variant": "body"
+          },
+          {
+            "component": "Text",
+            "id": "timeLabel",
+            "styles": { "color": "text_secondary", "lineHeight": 18, "margin": 0, "marginTop": 4 },
+            "text": { "@path": "/timeLeftLabel" },
+            "variant": "caption"
+          },
+          { "axis": "horizontal", "component": "Divider", "id": "sep1", "styles": { "marginBottom": 12, "marginTop": 12 } },
+          {
+            "component": "Text",
+            "id": "question",
+            "styles": { "color": "text_primary", "fontSize": 15, "fontWeight": "600", "lineHeight": 22, "margin": 0 },
+            "text": { "@path": "/question" },
+            "variant": "body"
+          },
+          {
+            "@checks": [{ "condition": { "@call": "length", "args": { "min": 1, "value": { "@path": "/selectedOptions" } } }, "message": "请先选择一个选项再提交" }],
+            "component": "ChoicePicker",
+            "displayStyle": "checkbox",
+            "id": "votePicker",
+            "label": { "@path": "/pickerHint" },
+            "options": [
+              { "label": "云南大理 · 苍山洱海", "value": "dali" },
+              { "label": "海南三亚 · 阳光海岛", "value": "sanya" },
+              { "label": "四川成都 · 烟火美食", "value": "chengdu" },
+              { "label": "浙江莫干山 · 山野民宿", "value": "moganshan" }
+            ],
+            "styles": { "marginTop": 8 },
+            "value": { "@path": "/selectedOptions" },
+            "variant": "mutuallyExclusive"
+          },
+          {
+            "align": "center",
+            "children": ["submitBtn", "rulesBtn"],
+            "component": "Row",
+            "id": "actionRow",
+            "justify": "spaceBetween",
+            "styles": { "marginTop": 12 }
+          },
+          {
+            "action": { "event": { "context": { "pollId": "annual_teambuild_2026" }, "name": "submit_vote" } },
+            "child": "submitBtnText",
+            "component": "Button",
+            "id": "submitBtn",
+            "weight": 1,
+            "styles": { "backgroundColor": "function_green", "minWidth": 0, "margin": 0, "marginRight": 8 },
+            "variant": "primary"
+          },
+          {
+            "component": "Text",
+            "id": "submitBtnText",
+            "styles": { "color": "button_primary_title", "lineHeight": 22, "margin": 0 },
+            "text": { "@path": "/submitLabel" },
+            "variant": "body"
+          },
+          {
+            "action": { "event": { "context": { "pollId": "annual_teambuild_2026" }, "name": "view_vote_rules" } },
+            "child": "rulesBtnText",
+            "component": "Button",
+            "id": "rulesBtn",
+            "styles": { "margin": 0 },
+            "variant": "borderless"
+          },
+          {
+            "component": "Text",
+            "id": "rulesBtnText",
+            "styles": { "color": "function_green", "fontSize": 12, "lineHeight": 18, "margin": 0 },
+            "text": { "@path": "/rulesLabel" },
+            "variant": "body"
+          },
+          { "axis": "horizontal", "component": "Divider", "id": "sep2", "styles": { "marginBottom": 12, "marginTop": 16 } },
+          { "align": "center", "children": ["resultTitle", "totalVotesText"], "component": "Row", "id": "resultHeaderRow", "justify": "spaceBetween" },
+          {
+            "component": "Text",
+            "id": "resultTitle",
+            "weight": 1,
+            "styles": { "color": "text_primary", "fontSize": 15, "fontWeight": "600", "lineHeight": 22, "margin": 0, "minWidth": 0 },
+            "text": { "@path": "/resultTitle" },
+            "variant": "body"
+          },
+          {
+            "component": "Text",
+            "id": "totalVotesText",
+            "styles": { "color": "text_secondary", "lineHeight": 18, "margin": 0 },
+            "text": { "@path": "/totalVotesText" },
+            "variant": "caption"
+          },
+          {
+            "component": "Tabs",
+            "id": "tabs",
+            "styles": { "marginTop": 8 },
+            "tabs": [{ "child": "chartTab", "title": "实时票数" }, { "child": "donutTab", "title": "占比分布" }]
+          },
+          { "align": "stretch", "children": ["barChart"], "component": "Column", "id": "chartTab" },
+          {
+            "chartData": { "@path": "/results" },
+            "component": "Chart",
+            "id": "barChart",
+            "options": { "showGrid": true, "showLegend": false, "showXAxis": true, "showYAxis": true },
+            "styles": { "marginTop": 8, "height": 240 },
+            "type": "bar"
+          },
+          { "align": "stretch", "children": ["donutChart"], "component": "Column", "id": "donutTab" },
+          {
+            "chartData": { "@path": "/slices" },
+            "component": "Chart",
+            "id": "donutChart",
+            "options": { "ringWidth": 18, "showLegend": true },
+            "styles": { "marginTop": 8, "height": 240 },
+            "type": "doughnut"
+          },
+          {
+            "component": "Text",
+            "id": "note",
+            "styles": { "color": "text_tertiary", "lineHeight": 18, "margin": 0, "marginTop": 8 },
+            "text": { "@path": "/note" },
+            "variant": "caption"
+          }
+        ],
+        "dataModel": {
+          "description": "选出你最想去的团建目的地，每人限投 1 票，得票最高者将成为本次团建行程安排。",
+          "note": "投票全程匿名，截止后将自动公布最终结果并同步至活动群。",
+          "participants": "128",
+          "participantsLabel": "已参与投票",
+          "pickerHint": "单选 · 每人限投 1 票",
+          "question": "2026 年度团建，你最想去哪里？",
+          "resultTitle": "实时投票结果",
+          "results": [{
+            "name": "得票数",
+            "points": [
+              { "label": "云南大理", "x": 1, "y": 46 },
+              { "label": "海南三亚", "x": 2, "y": 38 },
+              { "label": "四川成都", "x": 3, "y": 27 },
+              { "label": "浙江莫干山", "x": 4, "y": 17 }
+            ]
+          }],
+          "rulesLabel": "投票规则",
+          "selectedOptions": ["dali"],
+          "slices": [
+            { "label": "云南大理", "value": 46 },
+            { "label": "海南三亚", "value": 38 },
+            { "label": "四川成都", "value": 27 },
+            { "label": "浙江莫干山", "value": 17 }
+          ],
+          "status": "进行中",
+          "submitLabel": "提交投票",
+          "timeLeft": "2 天 3 小时",
+          "timeLeftLabel": "距投票截止",
+          "title": "年度团建目的地投票",
+          "totalVotesText": "共 128 票 · 刚刚更新"
+        }
+      }
+    }
+  ]
+}

@@ -47,8 +47,8 @@
 | 变量 | Android / KMP Maven 坐标 | iOS CocoaPods / OHOS ohpm | 说明 |
 |------|--------------------------|---------------------------|------|
 | `${a2uiVersion}` | `1.0.0-2.1.21` | `1.0.0` | 本仓库发布的 A2UI 产物版本 |
-| `${kuiklyVersion}` | `2.30.0-2.1.21` | `2.30.0` | 底层 Kuikly 产物版本 |
-| HarmonyOS 的 Android/KMP Maven 坐标 | `1.0.0-2.0.21-ohos` / `2.30.0-2.0.21-ohos` | 同上 | 仅 HarmonyOS 2.0 兼容构建时需要 |
+| `${kuiklyVersion}` | `2.31.0-2.1.21` | `2.31.0` | 底层 Kuikly 产物版本 |
+| HarmonyOS 的 Android/KMP Maven 坐标 | `1.0.0-2.0.21-ohos` / `2.31.0-2.0.21-ohos` | 同上 | 仅 HarmonyOS 2.0 兼容构建时需要 |
 
 > **源码模式**：本仓例工程使用 `project(":a2ui")` 风格的工程依赖，由 `A2uiDep` / `KuiklyDep` 根据 `a2ui.useSource` / `kuikly.useSource` 开关自动切换，详见 [`SETUP-zh_CN.md`](../SETUP-zh_CN.md)。
 
@@ -266,7 +266,7 @@ target 'MyApp' do
   pod 'a2ui_demo', :path => '<path-to-biz-kmp-module>'
 
   # Kuikly / A2UI 原生渲染层（CocoaPods Trunk 产物）
-  pod 'OpenKuiklyIOSRender', '2.30.0'
+  pod 'OpenKuiklyIOSRender', '2.31.0'
   pod 'OpenKuiklyA2UIIOSRender', '1.0.0'
 
   # ⚠️ 不要再单独引 `pod 'a2ui'`——K/N 静态 framework 会产生

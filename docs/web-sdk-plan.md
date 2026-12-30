@@ -12,9 +12,9 @@
 
 本节取代12月18日记录中的源码构建和commit锁定建议。Web仅支持open；Kuikly、Chart、A2UI与Web的Maven下载和A2UI发布统一按 `kuikly.maven.channel` 选择地址，见 [Maven渠道统一方案](MAVEN_CHANNEL_UNIFICATION.md)。
 
-- Core：`com.tencent.kuikly-open:core:2.30.0-2.1.21`。
-- Web renderer：`com.tencent.kuikly-open.core-render-web:h5:2.30.0-2.1.21`；Gradle解析h5-js，传递依赖同版本base-js。
-- Core与renderer使用同一个 `KuiklyDep.kuiklyCoordinateVersion` 配置来源，默认 `2.30.0-2.1.21`。不单独配置renderer版本，禁止动态版本/SNAPSHOT/不同Kotlin ABI，并检查实际解析图中版本漂移。
+- Core：`com.tencent.kuikly-open:core:2.31.0-2.1.21`。
+- Web renderer：`com.tencent.kuikly-open.core-render-web:h5:2.31.0-2.1.21`；Gradle解析h5-js，传递依赖同版本base-js。2026-12-30 升级到包含 Canvas DPR 修复的 2.31，历史验收记录不代表新版已验收。
+- Core与renderer使用同一个 `KuiklyDep.kuiklyCoordinateVersion` 配置来源，默认 `2.31.0-2.1.21`，annotations 同步显式对齐。不单独配置renderer版本，禁止动态版本/SNAPSHOT/不同Kotlin ABI，并检查实际解析图中版本漂移。完整流程见 [升级清单](../SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 - Maven下载与A2UI发布仓：open固定为 `https://mirrors.tencent.com/repository/maven/kuikly-open/`；internal固定为 `https://mirrors.tencent.com/repository/maven/kuikly/`，但Web不支持internal。地址由 `MavenConfig.getRepoUrl(project)` 统一获取，不配置独立Web/Chart或Release/Snapshot URL；实际镜像产物与上传权限由流水线验收。
 - 独立Web构建禁用mavenLocal，Core/Chart/A2UI/renderer仅从统一open渠道仓解析；仓库隔离和跨渠道检查由 `MavenRepositories` 提供，`KuiklyWebDep` 不再配置仓库。npm入口明确使用open与artifact模式，Web模块拒绝internal或源码模式，不生成内网Web产物。
 - 移除upstream源码包装和settings引用，废弃 `A2UI_WEB_RENDERER_DIR`、`A2UI_WEB_RENDERER_COORDINATE` 及对应Gradle属性。残留配置明确报错，不回退到参考源码。
@@ -126,7 +126,7 @@ iOS/OHOS本轮未执行构建。四端视觉一致性、完整Catalog、Chart/Ta
 
 ### 当前构建和使用
 
-在 `a2ui-render-web/npm` 执行 `npm ci`、`npm run build`；不配置参考目录。默认外网版本为 `2.30.0-2.1.21`，升级由现有Core版本配置统一驱动，实际制品必须已发布。
+在 `a2ui-render-web/npm` 执行 `npm ci`、`npm run build`；不配置参考目录。默认外网版本为 `2.31.0-2.1.21`，升级由现有Core版本配置统一驱动，实际制品必须已发布。完整升级步骤见 [升级清单](../SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 
 `npm run demo` 启动示例（127.0.0.1:4178），`npm run test:browser` 执行Chromium验收，`npm pack` 生成业务可安装的本地包。首次测试可用 `npx playwright install chromium` 安装浏览器。普通Web业务从tgz安装后使用 `mount` 门面；发布动作独立执行，需显式registry与实验版确认。
 

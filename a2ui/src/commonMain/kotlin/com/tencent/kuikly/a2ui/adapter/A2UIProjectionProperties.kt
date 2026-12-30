@@ -190,6 +190,35 @@ internal fun A2UIComponentProjection.themeColorWithOpacity(token: String, opacit
 internal fun A2UIComponentProjection.themeBorder(token: String, width: Float = 1f): String =
     "$width solid ${hexToKuiklyColor(theme.color(token))}"
 
+internal fun A2UIComponentProjection.applyValidationDecoration(props: MutableMap<String, Any?>, errorMessage: String?) {
+    props["__checkError"] = errorMessage
+    props["border"] = if (errorMessage != null) themeBorder("function_red") else props["border"]
+}
+
+internal fun A2UIComponentProjection.resolveValidationBorder(
+    componentType: String,
+    definition: Map<String, Any?>,
+    componentId: String,
+    errorMessage: String?,
+): Any? {
+    if (errorMessage != null) return themeBorder("function_red")
+    val props = mutableMapOf<String, Any?>()
+    applyThemeDefaults(componentType, props, definition, componentId)
+    for ((key, value) in definition) {
+        if (key == "styles" && value is Map<*, *>) {
+            val borderStyles = value.filterKeys { it == "border" || it == "backgroundLinearGradient" }
+            props.putAll(expandThemeStyles(componentType, borderStyles, componentId))
+            clearThemeDefaultsIfGradient(props, value, definition)
+        } else if (key == "border" || key == "backgroundLinearGradient") {
+            A2UIComponentMapper.mapProp(componentType, key, value)?.let { (name, expression) ->
+                props[name] = resolveThemeProperty(name, expression, componentId)
+            }
+        }
+    }
+    finalizeThemeProps(props)
+    return props["border"]
+}
+
 internal fun A2UIComponentProjection.clearThemeDefaultsIfGradient(props: MutableMap<String, Any?>, source: Map<*, *>, definition: Map<String, Any?> = emptyMap()) {
     if (props["backgroundLinearGradient"] == null) return
     props["backgroundColor"] = null
@@ -1012,13 +1041,7 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
                 props["touchEnable"] = if (disabled) 0 else 1
                 props["__checkError"] = errorMessage
             } else {
-                // TextField/CheckBox: store error for wrapper error text component
-                // (handled by buildComponentTree which creates a separate error text view)
                 props["__checkError"] = errorMessage
-                // Set border color based on check result
-                if (errorMessage != null) {
-                    props["border"] = themeBorder("function_red")
-                }
             }
         }
 
@@ -1151,6 +1174,9 @@ internal fun A2UIComponentProjection.computeProperties(componentType: String, co
         com.tencent.kuikly.a2ui.components.A2UIStyleNormalization.apply(props, explicitStyles)
         applyParentAlignment(componentType, childToParentCache[id]?.let { idToOriginalDef[it] }, props)
         finalizeThemeProps(props)
+        if (componentType != "Button" && "__checkError" in props) {
+            applyValidationDecoration(props, props["__checkError"] as? String)
+        }
         return props
     }
 

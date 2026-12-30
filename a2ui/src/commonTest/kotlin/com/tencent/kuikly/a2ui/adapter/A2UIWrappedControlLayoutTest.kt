@@ -68,7 +68,15 @@ class A2UIWrappedControlLayoutTest {
         assertFalse(control.props!!.keys.any { it in sizes && it != "marginRight" })
         if (control.viewName == "KRCheckBoxView") {
             assertEquals(adapter.theme.shape("check_box_label_gap"), control.props!!["marginRight"])
-        } else assertFalse(control.props!!.containsKey("marginRight"))
+            assertEquals("center", control.props!!["alignSelf"])
+            assertEquals("row", outer.props!!["flexDirection"])
+            assertEquals("center", outer.props!!["alignItems"])
+        } else {
+            assertFalse(control.props!!.containsKey("marginRight"))
+            assertEquals("stretch", control.props!!["alignSelf"])
+            assertEquals("column", outer.props!!["flexDirection"])
+            assertEquals("stretch", outer.props!!["alignItems"])
+        }
         return outer
     }
 
@@ -104,7 +112,13 @@ class A2UIWrappedControlLayoutTest {
                 changed.single { it.tag == wrapper.tag }.props!!), props)
             assertFalse(state.keys.any { it in outerKeys })
         }
-        for (input in inputs) assertFalse(removed.single { it.tag == input.tag }.props!!.containsKey("flex"))
+        for (input in inputs) {
+            val props = removed.single { it.tag == input.tag }.props!!
+            assertFalse(props.containsKey("flex"))
+            val state = A2UIPropertyPatch.merge(A2UIPropertyPatch.merge(input.props!!,
+                changed.single { it.tag == input.tag }.props!!), props)
+            assertEquals(if (input.viewName == "KRCheckBoxView") "center" else "stretch", state["alignSelf"])
+        }
     }
 
     @Test fun templateWeightedWrappersMatchOrdinaryAndClearDimensionsOnRebuild() {
@@ -128,9 +142,35 @@ class A2UIWrappedControlLayoutTest {
             val outer = rebuilt.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.tag == input.parentTag }
             assertFalse(outer.props!!.keys.any { it in outerKeys })
             assertFalse(input.props!!.containsKey("flex"))
+            assertEquals(if (input.viewName == "KRCheckBoxView") "center" else "stretch", input.props!!["alignSelf"])
             if (input.viewName == "KRCheckBoxView") assertTrue((input.props!!["width"] as Number).toFloat() > 0f)
         }
         assertEquals(2, controls(rebuilt).size)
+    }
+
+    @Test fun onlyCheckboxInnerAlignmentChangesAndOuterConstraintsStayIntact() {
+        val props = mapOf("width" to 16f, "height" to 16f, "minHeight" to 44f,
+            "margin" to 0f, "alignSelf" to "flex-end", "flex" to 2,
+            "__a2uiWeight" to 2, "__explicitStyleKeys" to listOf("minHeight", "margin"))
+        val outer = wrappedControlOuterProperties("CheckBox", props)
+        val inner = wrappedControlInnerProperties("CheckBox", props)
+        assertEquals("flex-end", outer["alignSelf"])
+        assertEquals("center", outer["alignItems"])
+        assertEquals(44f, outer["minHeight"])
+        assertEquals(0f, outer["margin"])
+        assertEquals(2, outer["flex"])
+        assertEquals(2, outer["__a2uiWeight"])
+        assertEquals("center", inner["alignSelf"])
+        assertEquals(16f, inner["width"])
+        assertEquals(16f, inner["height"])
+        assertFalse(inner.containsKey("minHeight"))
+        assertFalse(inner.containsKey("flex"))
+        for (type in listOf("TextField", "DateTimeInput", "Slider", "AudioPlayer", "Button")) {
+            assertEquals("stretch", wrappedControlInnerProperties(type, props)["alignSelf"], type)
+            val controlOuter = wrappedControlOuterProperties(type, props)
+            assertEquals("column", controlOuter["flexDirection"], type)
+            assertEquals("stretch", controlOuter["alignItems"], type)
+        }
     }
 
     @Test fun directTemplateCheckboxRemovalTargetsItsOuterRoot() {

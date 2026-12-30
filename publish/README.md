@@ -98,14 +98,14 @@ KUIKLY_KOTLIN_VERSION=2.0.21-mini-009 bash publish/2.0_ohos_internal_publish.sh 
 # 主线完整发布：缺任一平台或仅传子集都会失败
 python3 publish/verify_compose_artifacts.py \
   --repository .codebuddy/maven-compose --channel open \
-  --version 1.0.0-2.1.21 --kuikly-version 2.30.0-2.1.21 \
+  --version 1.0.0-2.1.21 --kuikly-version 2.31.0-2.1.21 \
   --matrix mainline --modules a2ui-compose a2ui-compose-android \
   a2ui-compose-iosarm64 a2ui-compose-iosx64 a2ui-compose-iossimulatorarm64
 
 # OHOS 完整发布：使用本次特殊工具链实际计算出的版本
 python3 publish/verify_compose_artifacts.py \
   --repository .codebuddy/maven-compose-ohos --channel open \
-  --version 1.0.0-2.0.21-ohos --kuikly-version 2.30.0-2.0.21-ohos \
+  --version 1.0.0-2.0.21-ohos --kuikly-version 2.31.0-2.0.21-ohos \
   --matrix ohos --modules a2ui-compose a2ui-compose-ohosarm64
 ```
 
@@ -150,7 +150,7 @@ pod trunk push a2ui.podspec --allow-warnings
 1. **依赖 KuiklyUI**：默认走 **产物模式**（`kuikly.useSource=false`），从 Maven 仓读取 `com.tencent.kuikly-open:core` 等坐标，无需 Kuikly 源码；需要和 Kuikly 一起源码调试时，参见 [`../SETUP-zh_CN.md`](../SETUP-zh_CN.md) 开启源码模式（`kuikly.useSource=true` + `kuikly.projectDir`）。
 2. **JDK 17**：主线使用 Gradle 7.6.3，OHOS 兼容配置临时切换到 Gradle 8.0；本地或 CI runner 使用 JDK 17。JVM 字节码目标 1.8 不等于构建工具可使用 JDK 8。
 3. **Kotlin / AGP 工具链**：`2.1.21_publish.sh` 使用 Kotlin 2.1.21，`2.0_ohos_publish.sh` 默认 Kotlin `2.0.21-KBA-010`，OHOS 入口可通过 `KUIKLY_KOTLIN_VERSION` 指定兼容的内部工具链。AGP 统一为 7.4.2。OHOS 按需先运行两个 `add_ohos_*_repositories.sh` 补充普通 `tencentvideo` / `tmm-snapshot` 工具链仓库；脚本幂等，不写业务仓库 URL 或渠道分支，详见 [`../README_Internal.md`](../README_Internal.md)。
-4. **Kuikly 产物版本**：由 `kuikly.version` 决定（默认 `2.30.0`，拼上 Kotlin 后缀形如 `2.30.0-2.1.21`）。可通过 `-Pkuikly.version=` / `KUIKLY_VERSION` env / `local.properties` 覆盖，详见下文。
+4. **Kuikly 产物版本**：基础版本默认由 `KuiklyDep` 按渠道选择（open `2.31.0`、internal `2.31.0-beta`），拼上 Kotlin 后缀后形如 `2.31.0-2.1.21` / `2.31.0-beta-2.1.21`。可通过 `-Pkuikly.version=` / `KUIKLY_VERSION` env / `local.properties` 覆盖，详见下文和[完整升级清单](../SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 
 > 发布脚本强制 `KUIKLY_USE_SOURCE=false`：发布态必须用 Maven 坐标依赖已发布的 Kuikly 产物，这样 POM 中记录的也是坐标而非 `project(":core")` 引用。源码调试使用相应构建 / 测试任务；本地发布显式使用 `publishToMavenLocal`，同样不能绕过依赖校验。internal 专用入口固定 internal 通道，默认远程任务为 `publishAllPublicationsToMavenRepository`。
 
@@ -178,20 +178,22 @@ A2UI_VERSION=1.0.0 bash publish/2.0_ohos_publish.sh
 
 ## 上游 Kuikly 产物版本（`kuikly.version`）
 
-A2UI 产物依赖的上游 Kuikly 坐标版本由 [`gradle.properties`](../gradle.properties) 中的 `kuikly.version` 决定（默认 `2.30.0`），实际拼接规则对齐 Kuikly Core 发布 core/compose/ksp 时所用的坐标约定（见 [`KuiklyDep.kuiklyCoordinateVersion`](../buildSrc/src/main/java/KuiklyDep.kt)）：
+A2UI 的上游 Kuikly 默认基础版本由 [`KuiklyDep`](../buildSrc/src/main/java/KuiklyDep.kt) 按渠道选择：open `2.31.0`、internal `2.31.0-beta`，可通过 `kuikly.version` / `KUIKLY_VERSION` 覆盖。升级时必须同步双渠道默认值、Pod 和 HAR，见 [完整升级清单](../SETUP-zh_CN.md#31-升级-kuikly-版本一次改完清单)。
 
-- **值被原样使用**：是否带 `-SNAPSHOT` 必须自己写明（不再自动追加）
-- 在正确位置拼上当前 Kotlin 版本：`2.30.0` × Kotlin 2.1.21 → `com.tencent.kuikly-open:core:2.30.0-2.1.21`；`2.30.0-SNAPSHOT` × Kotlin 2.1.21 → `com.tencent.kuikly-open:core:2.30.0-2.1.21-SNAPSHOT`
-- Kotlin 为 `2.0.21-KBA-010` 时自动把 `KBA-010` 替换为 `ohos`
+- **基础版本被原样使用**：是否带 `-SNAPSHOT` 必须自己写明；已知完整版本使用 `kuikly.artifactVersion` / `KUIKLY_ARTIFACT_VERSION`，不要重复拼接。
+- Kotlin `2.1.21`：open `2.31.0-2.1.21`，internal `2.31.0-beta-2.1.21`。
+- OHOS Kotlin `2.0.21-KBA-010`：open `2.31.0-2.0.21-ohos`，internal `2.31.0-beta-2.0.21-mini-009`；需确认产物和工具链兼容，不由字符串映射保证。
+- iOS renderer：open `OpenKuiklyIOSRender 2.31.0`，internal `KuiklyIOSRender 2.31.0-beta`（需实际 Specs 支持）；OHOS open HAR `@kuikly-open/render 2.31.0`，internal HAR 版本从内部 registry 独立确认，不能套用 Maven beta 号。
 
 覆盖优先级（高 → 低）：
 
 ```bash
 # 1) Gradle -P
-./gradlew ... -Pkuikly.version=2.30.0
+./gradlew ... -Pkuikly.version=2.31.0
 
 # 2) env
-KUIKLY_VERSION=2.30.0 bash publish/2.1.21_publish.sh
+KUIKLY_VERSION=2.31.0 bash publish/2.1.21_publish.sh
+KUIKLY_VERSION=2.31.0-beta bash publish/2.1.21_internal_publish.sh
 
 # 3) local.properties / gradle.properties
 ```

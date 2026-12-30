@@ -128,69 +128,100 @@ A2UI 的 Native 入口类必须打进 Kotlin/Native 链接产物（iOS 的
 
 ## 3. 产物模式下配置上游 Kuikly 版本
 
-产物模式下，A2UI 把 Kuikly 模块解析成
-`com.tencent.kuikly-open:<module>:<coord-version>`。坐标版本由
-`kuikly.version` 和当前 Kotlin 工具链拼接而成，规则与 Kuikly Core
-发布 core/compose/ksp 时所用的坐标约定一致（见
-[`KuiklyDep.kuiklyCoordinateVersion`](buildSrc/src/main/java/KuiklyDep.kt)）：
+产物模式下，`kuikly.maven.channel=open/internal` 分别选择
+`com.tencent.kuikly-open` / `com.tencent.kuikly`。Kuikly、Chart、A2UI 的 Maven
+下载和 A2UI 发布共用渠道地址：open 为 `https://mirrors.tencent.com/repository/maven/kuikly-open/`，
+internal 为 `https://mirrors.tencent.com/repository/maven/kuikly/`。Web 仅支持 open。
 
-- `kuikly.version=2.30.0` × Kotlin `2.1.21` → `2.30.0-2.1.21`
-- `kuikly.version=2.30.0-SNAPSHOT` × Kotlin `2.1.21` → `2.30.0-2.1.21-SNAPSHOT`
-- `kuikly.version=2.30.0-SNAPSHOT` × Kotlin `2.0.21-KBA-010` → `2.30.0-2.0.21-ohos-SNAPSHOT`
+`kuikly.version` / `KUIKLY_VERSION` 是**基础版本**；
+[`KuiklyDep.kuiklyCoordinateVersion`](buildSrc/src/main/java/KuiklyDep.kt) 自动拼接 Kotlin 后缀。
+完整 Maven 版本用 `kuikly.artifactVersion` / `KUIKLY_ARTIFACT_VERSION` 原样覆盖，
+不要把 `2.31.0-2.1.21` 填进基础版本，否则会重复拼接。
 
-> 该值**原样使用**——是否带 `-SNAPSHOT` 必须自己写明。解析器只会插入
-Kotlin 工具链段（HarmonyOS 构建时会把 `KBA-010` 后缀替换为 `ohos`）。
+Gradle 解析顺序为 `-P` → 环境变量 → `local.properties` → 项目属性（包括
+`gradle.properties`）→ 代码默认值。Shell / Ruby 没有 `-P`，从环境变量开始解析。
+显式基础版本会覆盖渠道默认值；升级及切换渠道前，检查本机与 CI 是否还固定旧版本。
+非 Web 构建可显式使用 `-SNAPSHOT`，工具链段插入其前；Web 只接受固定 release。
 
-`kuikly.version` 解析顺序：
-
-1. `-Pkuikly.version=…`
-2. `KUIKLY_VERSION` 环境变量（和 Kuikly Core 共用同一个 env，联编两个
-   仓库时只需要这一个环境变量）
-3. `local.properties` → `kuikly.version`
-4. `gradle.properties` → `kuikly.version`（默认 `2.30.0`）
-
-> 要求上游 Kuikly 产物已发布到你的构建可以解析的 Maven 仓。本地未发布
-> 的 Kuikly 联调请改用源码模式（见第 4 节）。
 ### 3.1 升级 Kuikly 版本：一次改完清单
 
-`gradle.properties` 中的 `kuikly.version` 是**三端在构建期共享的唯一版本
-真源**：
+**本次版本矩阵（Kuikly 2.31）：**
 
-- Android / KMP（`KuiklyDep.kt`）、iOS CocoaPods
-  （`scripts/lib/kuikly_cocoapods.rb`）、HarmonyOS 构建脚本
-  （`scripts/lib/kuikly-mode.sh`）走的是同一套解析顺序
-  （`-P` → env → `local.properties` → `gradle.properties`），最后都回落
-  到 `gradle.properties`。
+| 依赖 | open | internal |
+|---|---|---|
+| Kuikly 基础版本 | `2.31.0` | `2.31.0-beta` |
+| Kotlin `2.1.21` Maven Core / annotations / KSP / Android render / Compose | `2.31.0-2.1.21` | `2.31.0-beta-2.1.21` |
+| Web Core / h5 / base（含 JS variant） | `2.31.0-2.1.21` | 不支持 |
+| iOS renderer Pod | `OpenKuiklyIOSRender`：`2.31.0` | `KuiklyIOSRender`：`2.31.0-beta`，需确认内部 Specs 已发布 |
+| OHOS renderer HAR | `@kuikly-open/render`：`2.31.0`（已发布） | `@kuikly/render`：以内部 OHPM 实际发布的 HAR 版本为准，不能推导为 Maven beta 号 |
+| OHOS Maven，工具链 `2.0.21-KBA-010` | `2.31.0-2.0.21-ohos` | `2.31.0-beta-2.0.21-mini-009` |
+| OHOS Maven，工具链 `2.0.21-mini-009` | 非默认工具链 | `2.31.0-beta-2.0.21-mini-009` |
 
-但仓库中仍有若干处**写死的字面量版本字符串**，**不会**随 `gradle.properties`
-自动同步，升级 Kuikly 版本时必须手工同步。完整清单：
+OHOS 表中 Maven 版本是**解析规则**，不等于已发布或二进制兼容保证。
+内网 HAR 可能有独立 `fix*-beta` 序列，必须从内部 registry / 发布记录确认准确版本；
+外网 registry 不提供 `@kuikly/render`，不要凭旧注释猜版本。
+Pod / HAR 不带 Kotlin 后缀。此次不升级 Kotlin/KSP 工具链、Chart `1.4.3`、A2UI `1.0.0` 或 Web npm 自身版本。
 
-| # | 文件 | 必/选 | 说明 |
-|---|---|---|---|
-| 1 | [`gradle.properties`](gradle.properties) → `kuikly.version=` | **必** | 三端构建期真正查的那一处。 |
-| 2 | [`a2ui-render-ohos/oh-package.json5`](a2ui-render-ohos/oh-package.json5) → `"@kuikly-open/render": "<ver>"` | **必（产物模式）** | 产物模式稳态下是写死的字面值。`scripts/apply-ohos-mode.sh` 只在**模式切换**那一刻改写，不会在升级版本号时主动同步。 |
-| 3 | [`ohosAppForKuiklyPage/entry/oh-package.json5`](ohosAppForKuiklyPage/entry/oh-package.json5) 同字段 | **必（产物模式）** | 同上。 |
-| 4 | [`ohosAppForNativePage/entry/oh-package.json5`](ohosAppForNativePage/entry/oh-package.json5) 同字段 | **必（产物模式）** | 同上。 |
-| 5 | [`ohosAppForBothPages/entry/oh-package.json5`](ohosAppForBothPages/entry/oh-package.json5) 同字段 | **必（产物模式）** | 同上。 |
-| 6 | [`ohosAppForTest/entry/oh-package.json5`](ohosAppForTest/entry/oh-package.json5) 同字段 | **必（产物模式）** | 同上。 |
-| 7 | [`OpenKuiklyA2UIIOSRender.podspec`](OpenKuiklyA2UIIOSRender.podspec) → `_kuikly_version` fallback（`'<ver>'`） | **发布 pod 前必改** | 它决定下游从 CocoaPods trunk `pod install` 本 pod 时，`spec.dependency 'OpenKuiklyIOSRender', <ver>` 传递依赖带出的 Kuikly 版本。 |
-| 8 | [`buildSrc/src/main/java/KuiklyDep.kt`](buildSrc/src/main/java/KuiklyDep.kt) → `DEFAULT_KUIKLY_VERSION` | 可选 | 代码侧最终兜底；仅当 `gradle.properties` 完全没有 `kuikly.version` 键时才会命中。 |
-| 9 | [`scripts/lib/kuikly-mode.sh`](scripts/lib/kuikly-mode.sh) → `raw="<ver>"` fallback | 可选 | Shell 侧最终兜底，语义同 #8。 |
-| 10 | [`scripts/lib/kuikly_cocoapods.rb`](scripts/lib/kuikly_cocoapods.rb) → `DEFAULT_KUIKLY_VERSION` | 可选 | iOS Podfile Ruby 侧最终兜底，语义同 #8。 |
-| 11 | `README.md` / `README-zh_CN.md` / `SETUP.md` / `SETUP-zh_CN.md` / `INTRODUCING_A2UI.md` / `publish/README.md` 中的版本号示例 | 可选 | 仅示例文本，不影响构建。 |
+`gradle.properties` 当前没有启用 `kuikly.version` 键，**不是唯一版本真源**。
+升级默认依赖需要同步以下配置：
 
-> **OHOS 坑点**：#2–#6 是最隐蔽的——产物模式稳态下这 5 份
-> `oh-package.json5` 中已经写死 `"@kuikly-open/render": "<旧版本>"`，构建
-> 期**没有任何**版本解析器会去回写它。如果只改了 `gradle.properties`
-> 而漏改这 5 处，Android/KMP 与 iOS 会消费新版本，而 HarmonyOS 仍然
-> 悄悄停留在旧版本。最便宜的交叉验证：升级后执行
-> `grep -rn 'kuikly-open/render' .`。
->
-> 如果你不想手工改，可以这样绕开：在 `local.properties` 中保持
-> `kuikly.useSource=false`，先切到源码模式跑一次
-> `bash scripts/link-kuikly.sh`，再切回产物模式跑一次——第二次回切时
-> 脚本会按当前 `kuikly.version` 重新回灌这 5 份 `oh-package.json5`。
-> 对于纯版本升级来说这个办法略重，手工改通常更快。
+| 文件 / 配置 | 必须同步的内容 |
+|---|---|
+| [`KuiklyDep.kt`](buildSrc/src/main/java/KuiklyDep.kt) | `DEFAULT_KUIKLY_VERSION` 和 `DEFAULT_INTERNAL_KUIKLY_VERSION`；保留双渠道独立默认值，不写一个全局 open 基础版本覆盖 internal |
+| [`gradle.properties`](gradle.properties)、本机 `local.properties`、CI 环境 | 更新示例；移除或更新旧基础版本和完整版本覆盖项；本机文件及凭据不提交 |
+| [`kuikly-mode.sh`](scripts/lib/kuikly-mode.sh)、[`kuikly_cocoapods.rb`](scripts/lib/kuikly_cocoapods.rb) | 同步 open fallback；现有 helper 不会自动切换 internal 平台包名，internal 显式传对应版本 |
+| [`OpenKuiklyA2UIIOSRender.podspec`](OpenKuiklyA2UIIOSRender.podspec) | open `_kuikly_version` fallback；决定下游传递依赖 |
+| [`KuiklyA2UIIOSRender.podspec`](KuiklyA2UIIOSRender.podspec) | internal `_kuikly_version` fallback；不能漏改。两份 podspec 只读 `KUIKLY_VERSION` 或自身默认值，不读 properties |
+| [`a2ui-render-ohos/oh-package.json5`](a2ui-render-ohos/oh-package.json5) | 上游 renderer 包键与 HAR 版本 |
+| `ohosAppFor{KuiklyPage,NativePage,BothPages,Test}/entry/oh-package.json5` | 四份入口的 renderer 与 A2UI 依赖；总计五份上游 HAR 清单 |
+| [`a2ui/build.2.1.21.gradle.kts`](a2ui/build.2.1.21.gradle.kts) 与 `a2ui/build.2.0.ohos.gradle.kts` | Core 和 annotations 都显式通过 `KuiklyDep` 对齐，避免 Chart 旧传递依赖留下旧 annotations |
+| `buildSrc/src/test/kotlin/{MavenChannelTest,KuiklyWebDepTest}.kt` | 默认值和 Web 基准版本；版本漂移负例必须保持不同版本 |
+| 当前 SETUP / Internal / Web 使用文档 | 同步现行配置与入口；不要把历史验证记录改写成新版本已通过 |
+
+**OHOS：** `scripts/apply-ohos-mode.sh` 每次执行都会同步 open 的五份清单，
+不是仅在切换模式时才执行，不需要先切源码再切回来。纯 open 版本升级可在根目录运行：
+
+```bash
+KUIKLY_USE_SOURCE=false A2UI_USE_SOURCE=true KUIKLY_VERSION=2.31.0 \
+  bash scripts/apply-ohos-mode.sh
+(cd a2ui-render-ohos && ohpm install)
+for app in ohosAppForKuiklyPage ohosAppForNativePage ohosAppForBothPages ohosAppForTest; do
+  (cd "$app" && ohpm install)
+done
+```
+
+该脚本当前**只处理 open 包键**。internal 必须先对齐 HAR 包名、版本、ArkTS import 和脚本，
+见 [Internal 平台切换](README_Internal.md#43-ohos-demo)；只切 Maven channel 不够。
+若实际 HAR 版本不同于基础版本，直接填写正确 HAR 版本，并避免脚本用基础版本覆盖。
+检查生成的 `oh-package-lock.json5`、`oh_modules` 原生类型路径、CMake 引用；不要手改 integrity / resolved URL。
+需要新 KMP `.so` 时再运行 `2.0_a2ui_ohos_build.sh` / `2.0_a2ui_ohos_build_release.sh`，
+使用对应 OHOS 工具链及 JDK 17；这不是发布 HAR 的命令。
+
+**iOS：** 五个 `iosAppFor{KuiklyPage,NativePage,BothPages,Test,ComposePage}` 都需重新解析 Pod。
+open 使用 `KUIKLY_VERSION=2.31.0 pod update OpenKuiklyIOSRender --repo-update`；
+含 A2UI renderer 的四个 App 若锁有旧传递依赖，还需同时更新 `OpenKuiklyA2UIIOSRender`。
+internal 先按 [Internal iOS 切换](README_Internal.md#42-ios-demo) 配置真实 Specs 和模块名，
+再用 `KUIKLY_VERSION=2.31.0-beta` 更新 `KuiklyIOSRender` / `KuiklyA2UIIOSRender`。
+保留 KMP Pod，通过工具生成 `Podfile.lock`，不手改 checksum；使用 `.xcworkspace` 构建。
+
+**验证与交付：** 在根目录执行各渠道依赖校验，再重建 Web：
+
+```bash
+./gradlew :a2ui:validateOpenDependencies -Pkuikly.maven.channel=open \
+  -Pkuikly.version=2.31.0 -Pkuikly.useSource=false -Pa2ui.useSource=true
+./gradlew :a2ui:validateInternalDependencies -Pkuikly.maven.channel=internal \
+  -Pkuikly.version=2.31.0-beta -Pkuikly.useSource=false -Pa2ui.useSource=true
+(cd a2ui-render-web/npm && KUIKLY_VERSION=2.31.0 npm run build && npm test && npm run prepack)
+```
+
+Web 的 `dist/manifest.json`、runtime 和 SRI 必须由构建生成，不手改版本冒充升级。
+`npm test` 目前有一项与 Kuikly 升级无关的既有 `travel fixture` 断言失败（实际 69 / 期望 64），
+不要用该结果判断本次升级是否成功；应单独核对该测试与 fixture 的基线。
+`2.31.0` 源码 tag 包含 Canvas DPR 修复（PR #1850），应在 DPR 1/2/3 下验证
+`?card=chart-doughnut`：位图尺寸为 CSS 尺寸乘 DPR，绘图上下文缩放正确，resize 和点击选择不回退。
+打包后更新下游安装；若发布新 npm 制品，另选未发布的 npm 版本。
+Maven / Pod / HAR 发布流程见 [发布指南](publish/README.md)，本地验证用 `publishToMavenLocal`，
+远程发布需显式任务和凭据，不自动降级。
 
 ## 4. 源码模式下配置 KuiklyUI 本地仓路径
 
@@ -242,11 +273,11 @@ Gradle `syncFramework` 生成选中的单一 framework。这是示例的本地�
 
 | 模式 | `iosAppFor*/Podfile` 中 `OpenKuiklyIOSRender` 的声明 |
 |---|---|
-| 产物模式（默认，`kuikly.useSource=false`） | `pod 'OpenKuiklyIOSRender', '2.30.0'`（从 CocoaPods trunk 拉已发布版本） |
+| 产物模式（默认，`kuikly.useSource=false`） | `pod 'OpenKuiklyIOSRender', '2.31.0'`（从 CocoaPods trunk 拉已发布版本） |
 | 源码模式（`kuikly.useSource=true`） | `pod 'OpenKuiklyIOSRender', :path => <kuikly.projectDir>`（本地源码，用于与 Kuikly 一起联调） |
 
 版本号解析顺序与 Gradle 侧 `kuikly.version` 完全一致（env /
-`local.properties` / `gradle.properties` / 默认 `2.30.0`，详见
+`local.properties` / `gradle.properties` / 默认 `2.31.0`，详见
 [`scripts/lib/kuikly_cocoapods.rb`](scripts/lib/kuikly_cocoapods.rb)）。
 `OpenKuiklyIOSRender` 作为纯 ObjC/C++ Pod，trunk 上的 tag 使用纯
 SemVer（无 Kotlin 后缀），所以 Podfile 侧只取 `kuikly.version` 的
@@ -258,7 +289,7 @@ SemVer 段，有 `-SNAPSHOT` 后缀会被剥去。
 pod 'a2ui', '~> 1.0.0'
 pod 'OpenKuiklyA2UIIOSRender', '~> 1.0.0'
 # OpenKuiklyIOSRender 通过 OpenKuiklyA2UIIOSRender 的 spec.dependency 自动引入
-# （版本号已在 OpenKuiklyA2UIIOSRender.podspec 中锚定为 Kuikly 2.30.0）
+# （版本号已在 OpenKuiklyA2UIIOSRender.podspec 中锚定为 Kuikly 2.31.0）
 ```
 
 **纯 Compose 下游 App**：业务 KMP 模块消费 `a2ui-compose`（传递 `a2ui` 与 Kuikly Compose），链接为一个业务 framework，iOS App 使用业务 Pod + `OpenKuiklyIOSRender`。没有单独的 Compose Pod，也无需旧 `OpenKuiklyA2UIIOSRender`；见 [Compose Page 接入指南](docs/A2UI_INTEGRATION_COMPOSE_PAGE.md)。
@@ -278,11 +309,11 @@ pod 有意不发布到 trunk。
 
 | 模式 | `a2ui-render-ohos/oh-package.json5` 中 `@kuikly-open/render` 的声明 | `ohosAppFor*/entry/oh-package.json5` 中 `@kuikly-open/render` 的声明 | `ohosAppFor*/build-profile.json5` 的 `modules` 数组 | 本地文件系统 |
 |---|---|---|---|---|
-| 产物模式（默认，`kuikly.useSource=false`） | `"@kuikly-open/render": "2.30.0"`（从 ohpm registry 拉已发布版本） | 同左（版本一致） | 仅 `entry` + `a2ui_render`，无 `render` 模块块 | 无 `.kuikly-external`，无 `core-render-ohos/` |
+| 产物模式（默认，`kuikly.useSource=false`） | `"@kuikly-open/render": "2.31.0"`（从 ohpm registry 拉已发布版本） | 同左（版本一致） | 仅 `entry` + `a2ui_render`，无 `render` 模块块 | 无 `.kuikly-external`，无 `core-render-ohos/` |
 | 源码模式（`kuikly.useSource=true`） | `"@kuikly-open/render": "file:../core-render-ohos"` | `"@kuikly-open/render": "file:../../core-render-ohos"` | 额外包含 `{"name":"render", "srcPath":"../core-render-ohos", …}` 模块块 | `.kuikly-external` 软链指向 `kuikly.projectDir`；`core-render-ohos/` 是 `kuikly.projectDir/core-render-ohos` 的 rsync 本地镜像（git-ignored） |
 
 > 版本号解析顺序与 Gradle / CocoaPods 侧 `kuikly.version` 完全一致
-> （env / `local.properties` / `gradle.properties` / 默认 `2.30.0`，
+> （env / `local.properties` / `gradle.properties` / 默认 `2.31.0`，
 > 任何 `-SNAPSHOT` 后缀会被剥去——ohpm registry 和 CocoaPods trunk 一样
 > 只收录正式发布版）。
 
@@ -342,7 +373,7 @@ bash scripts/link-kuikly.sh
 | README / 展示用途 | `${semantic}` | `1.0.0` | `A2uiVersion.getSemantic()` |
 
 Maven 坐标中的 Kotlin 后缀遵循 Kuikly Core 约定
-（`com.tencent.kuikly-open:core:2.30.0-2.1.21-SNAPSHOT`）—— KMP `.klib`
+（`com.tencent.kuikly-open:core:2.31.0-2.1.21-SNAPSHOT`）—— KMP `.klib`
 与 metadata 二进制在不同 Kotlin 编译器版本间并不兼容，因此每个支持
 的 toolchain 都需要独立坐标发布。
 
@@ -385,7 +416,7 @@ A2UI 语义版本和 Kuikly 坐标版本可通过环境变量临时覆盖：
 A2UI_VERSION=1.0.0 bash publish/2.1.21_publish.sh
 
 # 覆盖 A2UI 依赖的 Kuikly 坐标版本
-KUIKLY_VERSION=2.30.0 bash publish/2.1.21_publish.sh
+KUIKLY_VERSION=2.31.0 bash publish/2.1.21_publish.sh
 ```
 
 但发版主路径仍推荐直接修改 `A2uiVersion.kt` 中的

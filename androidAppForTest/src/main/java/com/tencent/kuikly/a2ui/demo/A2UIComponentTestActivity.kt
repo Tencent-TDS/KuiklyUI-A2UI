@@ -267,6 +267,9 @@ class A2UIComponentTestActivity : AppCompatActivity() {
             cardContainer.addView(surfaceView)
             container.addView(cardContainer)
 
+            val voteDemo = if (assetPath == "v1_0/a2ui_pages/team-building-vote.json") {
+                TeamBuildingVoteDemo(envelopes.getJSONObject(0).getJSONObject("createSurface"))
+            } else null
             surfaceView.init(A2UIDemoAssetVersion.config(rootDir))
             surfaceView.setListener(object : A2UISurfaceViewListener {
                 override fun onError(message: String) {
@@ -275,10 +278,17 @@ class A2UIComponentTestActivity : AppCompatActivity() {
                 }
                 override fun onAction(surfaceId: String, tag: Int, action: String, params: String?) {
                     Log.d(TAG, "[$name] Action: surfaceId=$surfaceId, tag=$tag, action=$action, params=$params")
-                    showActionDialog(name, action, params)
+                    val handled = voteDemo?.handleAction(surfaceId, action,
+                        publish = { surfaceView.writeStream(it.toString()) },
+                        notify = { message ->
+                            androidx.appcompat.app.AlertDialog.Builder(this@A2UIComponentTestActivity)
+                                .setTitle(name).setMessage(message).setPositiveButton("确定", null).show()
+                        }) ?: false
+                    if (!handled) showActionDialog(name, action, params)
                 }
                 override fun onDataModelChanged(dataModelJson: String, changedKey: String) {
                     Log.d(TAG, "[$name] DataModel changed: key=$changedKey")
+                    voteDemo?.syncDataModel(dataModelJson)
                 }
                 override fun onOpenUrl(url: String) {
                     Log.d(TAG, "[$name] Open URL: $url")

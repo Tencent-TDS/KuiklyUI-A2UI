@@ -7,6 +7,8 @@ const cards = [
   ['product-card', 'Wireless Headphones Pro', 'Add to Cart'],
   ['chat-message', 'Mike Chen', 'Sarah Kim'],
   ['travel-plan', '重庆三日游玩规划', '解放碑'],
+  ['team-building-vote', '年度团建目的地投票', '投票全程匿名，截止后将自动公布最终结果并同步至活动群。'],
+  ['todo-task', '检查模板的浅色与深色效果', '保存待办'],
 ];
 
 for (const [id, text, bottom] of cards) {
@@ -51,4 +53,202 @@ test('switches cards, edits JSON, restores, records action and resizes', async (
   await expect(host).toContainText('Welcome back');
   await page.locator('#restore').click();
   await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
+
+for (const theme of ['light', 'dark']) {
+  test(`todo date icon stays vertically centered in ${theme} theme`, async ({ page }) => {
+    await page.goto('/?card=todo-task');
+    const host = page.locator('#card-host');
+    const icon = host.locator('p').filter({ hasText: /^▦$/ });
+    await expect(icon).toBeVisible();
+    await page.locator('#theme').selectOption(theme);
+    await expect(page.locator('#card-summary')).toHaveCSS('font-size', '13px');
+    await expect(page.locator('#card-summary')).toHaveCSS('line-height', '21.45px');
+    for (const width of ['360', '440', '600']) {
+      await page.locator('#width').selectOption(width);
+      await expect(host.locator('.kuikly-a2ui-root')).toHaveCSS('width', `${width}px`);
+      await expect.poll(() => icon.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return parseFloat(style.lineHeight) - parseFloat(style.fontSize);
+      })).toBe(0);
+      await expect.poll(() => icon.evaluate((node) => {
+        const rect = node.getBoundingClientRect();
+        const parent = node.parentElement.getBoundingClientRect();
+        return Math.abs(rect.y + rect.height / 2 - parent.y - parent.height / 2);
+      })).toBeLessThan(1);
+    }
+  });
+}
+
+async function savedTask(page) {
+  await page.locator('#card-host').getByText('保存待办', { exact: true }).click();
+  await expect(page.locator('#events')).toContainText('save_task');
+  const events = JSON.parse(await page.locator('#events').textContent());
+  return events.filter((event) => event.type === 'action').map((event) => event.value.action.action).filter((action) => action?.name === 'save_task').at(-1);
+}
+
+test('todo edits checkbox and date, submits latest context and restores defaults', async ({ page }) => {
+  await page.goto('/?card=todo-task');
+  const host = page.locator('#card-host');
+  await expect(host).toContainText('检查模板的浅色与深色效果');
+  expect((await savedTask(page)).context).toEqual({ completed: false, dueDate: '2026-12-18', id: 'task-demo-01' });
+  await host.getByText('标记为已完成', { exact: true }).locator('..').locator(':scope > div').click();
+  await host.getByText('Dec 18, 2026', { exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '截止日期' });
+  await expect(dialog).toHaveAttribute('aria-modal', 'false');
+  await expect(dialog.getByRole('group', { name: '日历' })).toBeVisible();
+  await expect(dialog.locator('input[type="date"]')).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: '2026-12-18', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await dialog.getByRole('button', { name: '2026-12-20', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(host).toContainText('Dec 20, 2026');
+  await page.locator('#clear-events').click();
+  expect((await savedTask(page)).context).toEqual({ completed: true, dueDate: '2026-12-20', id: 'task-demo-01' });
+  await page.locator('#theme').selectOption('dark');
+  await expect(host).toContainText('保存待办');
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+  await page.locator('#restore').click();
+  await expect(host).toContainText('Dec 18, 2026');
+  await page.locator('#clear-events').click();
+  expect((await savedTask(page)).context).toEqual({ completed: false, dueDate: '2026-12-18', id: 'task-demo-01' });
+});
+
+test('todo date picker cancels without mutation, clears and closes on reset', async ({ page }) => {
+  await page.goto('/?card=todo-task');
+  const host = page.locator('#card-host');
+  await host.getByText('Dec 18, 2026', { exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: '截止日期' });
+  await dialog.getByRole('button', { name: '下个月', exact: true }).click();
+  await expect(dialog.locator('.picker-month strong')).toHaveText('2027年1月');
+  await dialog.getByRole('button', { name: '取消', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(host).toContainText('Dec 18, 2026');
+  await host.getByText('Dec 18, 2026', { exact: true }).click();
+  await dialog.getByRole('button', { name: '清除', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.locator('#clear-events').click();
+  expect((await savedTask(page)).context.dueDate).toBe('');
+  await page.locator('#restore').click();
+  await host.getByText('Dec 18, 2026', { exact: true }).click();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await host.getByText('Dec 18, 2026', { exact: true }).click();
+  await page.locator('#restore').click();
+  await expect(dialog).toHaveCount(0);
+  await expect(host).toContainText('Dec 18, 2026');
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
+
+async function dateAnchor(page, text = 'Dec 18, 2026') {
+  return page.locator('#card-host').getByText(text, { exact: true }).evaluate((node) => {
+    while (node && !parseFloat(getComputedStyle(node).borderTopWidth)) node = node.parentElement;
+    const rect = node.getBoundingClientRect();
+    return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+  });
+}
+
+async function editTodo(page, edit) {
+  const editor = page.locator('#json');
+  const messages = JSON.parse(await editor.inputValue());
+  edit(messages[1].updateComponents.components, messages[2].updateDataModel.value);
+  await editor.fill(JSON.stringify(messages));
+  await page.locator('#render').click();
+}
+
+test('todo calendar anchors below the field, tracks scrolling and closes outside', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.goto('/?card=todo-task');
+  await page.addStyleTag({ content: 'body { min-height: 1800px; }' });
+  await page.locator('#card-host').getByText('Dec 18, 2026', { exact: true }).click();
+  const calendar = page.getByRole('dialog', { name: '截止日期' });
+  await expect(calendar).toHaveAttribute('data-placement', 'bottom');
+  const anchor = await dateAnchor(page);
+  const rect = await calendar.boundingBox();
+  expect(Math.abs(rect.x - anchor.x)).toBeLessThan(2);
+  expect(Math.abs(rect.y - anchor.y - anchor.height - 6)).toBeLessThan(2);
+  await page.evaluate(() => window.scrollBy(0, 50));
+  await expect.poll(async () => {
+    const current = await dateAnchor(page);
+    return Math.abs((await calendar.boundingBox()).y - current.y - current.height - 6);
+  }).toBeLessThan(2);
+  await page.locator('#card-title').click();
+  await expect(calendar).toHaveCount(0);
+  expect((await savedTask(page)).context.dueDate).toBe('2026-12-18');
+});
+
+test('todo calendar flips above when there is no space below', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 650 });
+  await page.goto('/?card=todo-task');
+  await page.locator('#card-host').getByText('Dec 18, 2026', { exact: true }).click();
+  const calendar = page.getByRole('dialog', { name: '截止日期' });
+  await expect(calendar).toHaveAttribute('data-placement', 'top');
+  const anchor = await dateAnchor(page);
+  const rect = await calendar.boundingBox();
+  expect(Math.abs(rect.x - anchor.x)).toBeLessThan(2);
+  expect(Math.abs(rect.y + rect.height + 6 - anchor.y)).toBeLessThan(2);
+  await calendar.getByRole('button', { name: '2026-12-20', exact: true }).click();
+  await expect(page.locator('#card-host')).toContainText('Dec 20, 2026');
+});
+
+test('todo calendar supports limits, keyboard selection and dark theme', async ({ page }) => {
+  await page.goto('/?card=todo-task');
+  await expect(page.locator('#card-host')).toContainText('Dec 18, 2026');
+  await editTodo(page, (components) => Object.assign(components.find((component) => component.id === 'due'), { min: '2026-12-15', max: '2026-12-20' }));
+  await page.locator('#theme').selectOption('dark');
+  await page.locator('#card-host').getByText('Dec 18, 2026', { exact: true }).click();
+  const calendar = page.getByRole('dialog', { name: '截止日期' });
+  await expect(calendar).toHaveAttribute('data-color-mode', 'dark');
+  await expect(calendar.getByRole('button', { name: '2026-12-14', exact: true })).toBeDisabled();
+  await expect(calendar.getByRole('button', { name: '2026-12-21', exact: true })).toBeDisabled();
+  await expect(calendar.getByRole('button', { name: '上个月', exact: true })).toBeDisabled();
+  await expect(calendar.getByRole('button', { name: '2026-12-18', exact: true })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(calendar.getByRole('button', { name: '2026-12-19', exact: true })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(calendar).toHaveCount(0);
+  expect((await savedTask(page)).context.dueDate).toBe('2026-12-19');
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
+
+test('todo calendar anchors to each field and survives resize and card switching', async ({ page }) => {
+  await page.goto('/?card=todo-task');
+  await expect(page.locator('#card-host')).toContainText('Dec 18, 2026');
+  await editTodo(page, (components, model) => {
+    const due = components.find((component) => component.id === 'due');
+    components.push({ ...due, id: 'second_due', label: '第二日期', value: { '@path': '/task/secondDueDate' } });
+    components.find((component) => component.id === 'controls').children.push('second_due');
+    model.task.secondDueDate = '2027-01-08';
+  });
+  await page.locator('#card-host').getByText('Jan 8, 2027', { exact: true }).click();
+  const calendar = page.getByRole('dialog', { name: '第二日期' });
+  await expect(calendar).toBeVisible();
+  const anchor = await dateAnchor(page, 'Jan 8, 2027');
+  expect(Math.abs((await calendar.boundingBox()).x - anchor.x)).toBeLessThan(2);
+  await page.setViewportSize({ width: 900, height: 900 });
+  await expect(calendar).toBeVisible();
+  await calendar.getByRole('button', { name: '2027-01-10', exact: true }).click();
+  await expect(page.locator('#card-host')).toContainText('Jan 10, 2027');
+  await page.locator('#card-host').getByText('Dec 18, 2026', { exact: true }).click();
+  await page.locator('#examples button[data-id="login-form"]').click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('#card-host')).toContainText('Welcome back');
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
+
+test('todo calendar retains combined date and time input without a nested date picker', async ({ page }) => {
+  await page.goto('/?card=todo-task');
+  await expect(page.locator('#card-host')).toContainText('Dec 18, 2026');
+  await editTodo(page, (components, model) => {
+    components.find((component) => component.id === 'due').enableTime = true;
+    model.task.dueDate = '2026-12-18T10:00:00Z';
+  });
+  await page.locator('#card-host').getByText(/Dec 18, 2026/, { exact: false }).click();
+  const calendar = page.getByRole('dialog', { name: '截止日期' });
+  await calendar.getByRole('button', { name: '2026-12-20', exact: true }).click();
+  await expect(calendar).toBeVisible();
+  await calendar.getByLabel('时间值', { exact: true }).fill('10:30');
+  await calendar.getByRole('button', { name: '确认', exact: true }).click();
+  await expect(calendar).toHaveCount(0);
+  const expected = await page.evaluate(() => new Date('2026-12-20T10:30').toISOString());
+  expect((await savedTask(page)).context.dueDate).toBe(expected);
 });

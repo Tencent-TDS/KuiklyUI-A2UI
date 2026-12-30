@@ -142,6 +142,69 @@ class A2UIEmbeddedLayoutRegressionTest {
     @Test fun boundSliderFitsWithoutUserInput() = assertAssetFits("slider/4_slider_value_binding.json")
     @Test fun boundDateTimeInputFitsWithoutUserInput() = assertAssetFits("datetimeinput/6_datetimeinput_value_binding.json")
 
+    private fun assertCheckboxCentered(surface: A2UISurfaceDSLView) {
+        val rendered = views(surface)
+        val checkbox = rendered.filterIsInstance<com.tencent.kuikly.core.views.CheckBoxView>().single()
+        val parent = checkbox.flexNode.parent!!
+        val label = rendered.filterIsInstance<com.tencent.kuikly.core.views.RichTextView>().single {
+            it.flexNode.parent === parent
+        }
+        val boxFrame = checkbox.flexNode.layoutFrame
+        val labelFrame = label.flexNode.layoutFrame
+        assertEquals(16f, boxFrame.width, 0.1f)
+        assertEquals(16f, boxFrame.height, 0.1f)
+        assertEquals(parent.layoutFrame.height / 2f, boxFrame.y + boxFrame.height / 2f, 0.1f)
+        assertEquals(labelFrame.y + labelFrame.height / 2f, boxFrame.y + boxFrame.height / 2f, 0.1f)
+    }
+
+    @Test fun todoTaskCheckboxCentersWithItsOriginalStyles() = withSurface { pager, surface, _ ->
+        val file = java.io.File("../androidAppForTest/src/main/assets/v1_0/a2ui_pages/todo-task.json")
+        assertTrue(file.isFile, file.absolutePath)
+        val fixture = com.tencent.kuikly.a2ui.parser.SimpleJsonParser.parse(file.readText()) as Map<*, *>
+        (fixture["messages"] as List<*>).forEach { surface.writeStream(A2UIPropertyJson.stringify(it)) }
+        surface.finishStream()
+        surface.parent!!.insertDomSubView(surface, 0)
+        pager.performLayoutAndReportHeight()
+        assertCheckboxCentered(surface)
+    }
+
+    @Test fun nestedCheckboxStaysCenteredAfterStyleAndLabelUpdates() = withSurface { pager, surface, _ ->
+        fun control(styled: Boolean, label: String, checked: Boolean) = buildMap<String, Any?> {
+            put("id", "check")
+            put("component", "CheckBox")
+            put("label", label)
+            put("value", checked)
+            put("weight", 1)
+            if (styled) put("styles", mapOf("margin" to 0, "minHeight" to 44))
+        }
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Row", "children" to listOf("column")),
+            mapOf("id" to "column", "component" to "Column", "weight" to 1, "children" to listOf("row")),
+            mapOf("id" to "row", "component" to "Row", "children" to listOf("check")),
+            control(true, "标记为已完成", false),
+        ))
+        pager.performLayoutAndReportHeight()
+        assertCheckboxCentered(surface)
+        for (align in listOf("start", "center", "end", "stretch")) {
+            for ((styled, label, checked) in listOf(
+                Triple(false, "标记为已完成", true),
+                Triple(true, "第一行\n第二行", false),
+                Triple(true, "", true),
+            )) {
+                surface.writeStream(A2UIPropertyJson.stringify(mapOf("version" to "1.0", "updateComponents" to mapOf(
+                    "surfaceId" to "s", "components" to listOf(
+                        mapOf("id" to "row", "component" to "Row", "align" to align, "children" to listOf("check")),
+                        control(styled, label, checked),
+                    ),
+                ))))
+                surface.finishStream()
+                pager.performLayoutAndReportHeight()
+                assertCheckboxCentered(surface)
+                assertFits(surface)
+            }
+        }
+    }
+
     @Test fun rowKeepsNaturalChineseLabelsAndFinalNativeTextAfterMinimumProbe() = withSurface { pager, surface, native ->
         load(surface, listOf(
             mapOf("id" to "root", "component" to "Card", "child" to "body"),
