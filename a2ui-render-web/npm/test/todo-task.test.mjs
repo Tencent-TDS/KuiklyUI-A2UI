@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { pickerInputType, pickerInputValue, pickerResultValue } from '../demo/date-time-picker.js';
+import { calendarDays, pickerPosition, pickerInputType, pickerInputValue, pickerResultValue } from '../demo/date-time-picker.js';
 
 const fixture = JSON.parse(readFileSync(new URL('../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/todo-task.json', import.meta.url), 'utf8'));
 const [create, update, data] = fixture.messages;
@@ -97,4 +97,22 @@ test('date picker preserves unchanged ISO timestamps and converts local changes 
   assert.equal(pickerResultValue('2026-12-20T10:30', request), new Date('2026-12-20T10:30').toISOString());
   assert.equal(pickerInputType({ enableDate: false, enableTime: true }), 'time');
   assert.equal(pickerInputValue('2026-12-18T10:15:00Z', 'time'), '10:15:00');
+});
+
+test('calendar uses Monday-first weeks and includes leap days and year boundaries', () => {
+  const december = calendarDays('2026-12');
+  assert.equal(december.length, 42);
+  assert.equal(december[0], '2026-11-30');
+  assert.equal(december.at(-1), '2027-01-10');
+  assert.equal(new Set(december).size, 42);
+  assert.ok(calendarDays('2024-02').includes('2024-02-29'));
+  assert.ok(!calendarDays('2026-02').includes('2026-02-29'));
+});
+
+test('calendar anchors below, flips above and clamps to viewport edges', () => {
+  const size = { width: 304, height: 326 };
+  assert.deepEqual(pickerPosition({ left: 100, top: 200, bottom: 240 }, size, { width: 1280, height: 900 }), { left: 100, top: 246, placement: 'bottom' });
+  assert.deepEqual(pickerPosition({ left: 100, top: 500, bottom: 540 }, size, { width: 1280, height: 650 }), { left: 100, top: 168, placement: 'top' });
+  assert.equal(pickerPosition({ left: 1100, top: 200, bottom: 240 }, size, { width: 1280, height: 900 }).left, 968);
+  assert.equal(pickerPosition({ left: -20, top: 200, bottom: 240 }, size, { width: 1280, height: 900 }).left, 8);
 });

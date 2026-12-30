@@ -156,7 +156,7 @@ try {
     onError: (error) => log('error', error.message),
     onContentHeightChanged: fitHeight,
   });
-  dateTimePicker = createDateTimePicker(surface);
+  dateTimePicker = createDateTimePicker(surface, el('card-host'));
   for (const button of el('examples').querySelectorAll('button')) button.disabled = false;
   el('render').disabled = false;
   el('restore').disabled = false;
@@ -193,6 +193,6 @@ el('clear-events').onclick = () => {
 window.addEventListener('pagehide', () => {
   cancelAnimationFrame(heightFrame);
   stopWatching?.();
-  dateTimePicker?.cancel();
+  dateTimePicker?.destroy();
   surface?.destroy();
 });
