@@ -58,7 +58,13 @@ object A2UIComposeReplicaPayloads {
             val path = when (type) { "pie", "doughnut" -> "/slices"; "radar" -> "/radar"; else -> "/series" }
             """{"id":"$type","component":"Chart","type":"$type","title":"$type","chartData":{"@path":"$path"},"styles":{"height":260,"marginBottom":16},"options":{"animation":{"enabled":$animationEnabled,"mode":"auto","durationMs":800,"easing":"easeOut","animateDataChange":true}},"action":{"event":{"name":"chartSelected","context":{"chartType":"$type"}}}}"""
         }
-        return """{"version":"1.0","updateComponents":{"surfaceId":"charts","components":[{"id":"root","component":"Column","align":"stretch","children":[$children]},$charts]}}"""
+        return """
+            {"version":"1.0","updateComponents":{"surfaceId":"charts","components":[
+              {"id":"root","component":"Card","child":"chart-column"},
+              {"id":"chart-column","component":"Column","align":"stretch","children":[$children]},
+              $charts
+            ]}}
+        """.trimIndent()
     }
 
     fun chartUpdate(revision: Int): List<String> {
