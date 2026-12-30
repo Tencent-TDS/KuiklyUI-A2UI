@@ -1,9 +1,11 @@
 import { mount } from '/dist/index.js';
+import { createTeamBuildingVoteDemo } from './team-building-vote.js';
 
 const el = (id) => document.getElementById(id);
 const events = [];
 let surface;
 let selected;
+let voteDemo;
 let failures = 0;
 let desiredHeight = 620;
 let heightFrame;
@@ -58,6 +60,16 @@ function renderJson() {
   status(`已提交 ${messages.length} 条消息，等待 Kuikly 布局…`);
   try {
     surface.reset();
+    voteDemo = createTeamBuildingVoteDemo(messages,
+      (message) => {
+        log('voteUpdate', message);
+        surface.applyMessages([message]);
+      },
+      (message, rules = false) => {
+        log('vote', message);
+        status(message);
+        if (rules) window.alert(message);
+      });
     surface.applyMessages(messages);
     surface.finishStream();
   } catch (error) { log('error', error.message); }
@@ -115,8 +127,14 @@ try {
   surface = await mount(el('card-host'), {
     autoResize: false,
     onReady: () => log('ready', 'Kuikly Web renderer'),
-    onAction: (event) => log('action', event),
-    onDataModelChanged: (event) => log('dataModelChanged', event),
+    onAction: (event) => {
+      log('action', event);
+      try { voteDemo?.handleAction(event); } catch (error) { log('error', error.message); }
+    },
+    onDataModelChanged: (event) => {
+      log('dataModelChanged', event);
+      voteDemo?.syncDataModel(event.snapshot);
+    },
     onOpenUrl: (url) => {
       try {
         const target = new URL(url);

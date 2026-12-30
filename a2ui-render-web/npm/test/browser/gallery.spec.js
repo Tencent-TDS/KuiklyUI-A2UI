@@ -7,6 +7,7 @@ const cards = [
   ['product-card', 'Wireless Headphones Pro', 'Add to Cart'],
   ['chat-message', 'Mike Chen', 'Sarah Kim'],
   ['travel-plan', '重庆三日游玩规划', '解放碑'],
+  ['team-building-vote', '年度团建目的地投票', '投票全程匿名，截止后将自动公布最终结果并同步至活动群。'],
 ];
 
 for (const [id, text, bottom] of cards) {

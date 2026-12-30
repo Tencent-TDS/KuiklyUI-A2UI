@@ -45,6 +45,7 @@ dependencies {
     // Video playback for the A2UI "Video" component (KRVideoView adapter)
     implementation("com.google.android.exoplayer:exoplayer:2.16.1")
     testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test:core:1.5.0")
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.ext:junit:1.1.5")
