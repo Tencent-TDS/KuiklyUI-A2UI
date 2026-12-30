@@ -43,7 +43,7 @@ internal fun wrappedControlInnerProperties(componentType: String, props: Map<Str
     val outer = wrappedControlOuterProperties(componentType, props)
     val moved = wrappedOuterKeys + wrappedSizeKeys.filter { it in outer }
     val inner = props.filterKeys { it !in moved && it != "__checkError" }.toMutableMap()
-    inner["alignSelf"] = "stretch"
+    inner["alignSelf"] = if (componentType == "CheckBox") "center" else "stretch"
     inner["__explicitStyleKeys"] = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().filter { it !in moved }
     return inner
 }
