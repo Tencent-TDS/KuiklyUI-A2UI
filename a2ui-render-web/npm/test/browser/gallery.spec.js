@@ -28,6 +28,45 @@ for (const [id, text, bottom] of cards) {
   });
 }
 
+for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1024, 650], ['narrow', 390, 600]]) {
+  test(`scrolls the card list independently on ${layout} and selects the last example`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const list = page.getByRole('navigation', { name: '卡片示例' });
+    const heading = page.getByRole('heading', { name: '卡片示例' });
+    const lastCard = list.getByRole('button').last();
+    await expect(lastCard).toBeEnabled();
+    await expect(page.locator('.library')).toBeInViewport({ ratio: 0.99 });
+    await expect(lastCard).not.toBeInViewport();
+
+    await list.hover();
+    await page.mouse.wheel(0, 4000);
+    await expect(lastCard).toBeInViewport({ ratio: 0.99 });
+    await expect(heading).toBeInViewport();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+
+    await lastCard.click();
+    await expect(lastCard).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#card-host')).toContainText('雷达图交互检查');
+    await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+  });
+}
+
+test('the card library does not overlap the inspector below it in two columns', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 650 });
+  await page.goto('/');
+  await expect(page.locator('#card-host')).toContainText('Sunrise Coffee');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+  await expect(page.getByRole('heading', { name: '协议与交互' })).toBeInViewport();
+  const library = await page.locator('.library').boundingBox();
+  const inspector = await page.locator('.inspector').boundingBox();
+  expect(library.y + library.height).toBeLessThanOrEqual(inspector.y);
+  const editor = page.getByRole('textbox', { name: 'A2UI JSON' });
+  await editor.click();
+  await expect(editor).toBeFocused();
+});
+
 test('switches cards, edits JSON, restores, records action and resizes', async ({ page }) => {
   await page.goto('/');
   const host = page.locator('#card-host');
