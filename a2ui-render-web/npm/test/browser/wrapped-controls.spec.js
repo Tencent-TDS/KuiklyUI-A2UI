@@ -83,3 +83,36 @@ test('CheckBox row dimensions stay independent of the checkbox square during a l
   }
   expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
 });
+
+test('ChoicePicker sizes each option without sizing its label or filter input', async ({ page }) => {
+  const host = await mountControlFixture(page, [
+    { id: 'root', component: 'Column', children: ['picker'] },
+    { id: 'picker', component: 'ChoicePicker', label: 'Choose an option', filterable: true, value: ['a'],
+      options: [{ label: 'Alpha option', value: 'a' }, { label: 'Beta option', value: 'b' }],
+      styles: { width: 160, height: 54, minHeight: 52 } },
+  ]);
+  const title = host.getByText('Choose an option', { exact: true });
+  const outer = title.locator('..');
+  const search = outer.locator('input');
+  const alpha = outer.getByText('Alpha option', { exact: true }).locator('..');
+  const beta = outer.getByText('Beta option', { exact: true }).locator('..');
+  await expect(title).not.toHaveCSS('height', '54px');
+  await expect(search).toHaveCSS('height', '40px');
+  for (const option of [alpha, beta]) {
+    await expect(option).toHaveCSS('width', '160px');
+    await expect(option).toHaveCSS('height', '54px');
+  }
+  const naturalHeight = (await outer.boundingBox()).height;
+  expect(naturalHeight).toBeGreaterThan(108);
+
+  await search.fill('Alpha');
+  await expect(beta).toHaveCSS('height', '0px');
+  await expect(search).toHaveCSS('height', '40px');
+  await page.evaluate(() => window.controlSurface.setTheme({ shape: { button_corner_radius: 13 } }));
+  await expect(beta).toHaveCSS('height', '0px');
+  await expect(alpha).toHaveCSS('height', '54px');
+  await search.clear();
+  await expect(beta).toHaveCSS('height', '54px');
+  await expect(beta).toHaveCSS('width', '160px');
+  expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
+});

@@ -181,6 +181,7 @@ internal object A2UIComposeExtendedComponents {
         val bound = "value" in scope.node.writableTokens
         val selected = if (bound) initial else local.value
         val variant = props["variant"] as? String ?: "mutuallyExclusive"
+        val optionModifier = controlSizeModifier("ChoicePicker", props)
         Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             (props["label"] as? String)?.let { Text(it) }
             if (props["filterable"] == true) TextField(query.value, { query.value = it },
@@ -194,12 +195,12 @@ internal object A2UIComposeExtendedComponents {
                     Unit
                 }
                 if (props["displayStyle"] == "chips") Button(
-                    onClick = change, enabled = enabled, shape = RoundedCornerShape(20.dp),
+                    onClick = change, modifier = optionModifier, enabled = enabled, shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = color(if (option.value in selected) "button_primary" else "input_bg", scope.theme),
                         contentColor = color(if (option.value in selected) "button_primary_title" else "text_primary", scope.theme)),
                 ) { Text(option.label) }
-                else Row(verticalAlignment = Alignment.CenterVertically) {
+                else Row(optionModifier, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = option.value in selected, onCheckedChange = { change() }, enabled = enabled)
                     Text(option.label)
                 }

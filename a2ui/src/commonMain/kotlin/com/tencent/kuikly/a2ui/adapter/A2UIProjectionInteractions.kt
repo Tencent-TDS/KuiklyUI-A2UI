@@ -121,12 +121,21 @@ internal fun A2UIComponentProjection.getCheckboxIcon(isSelected: Boolean, varian
      * Filter ChoicePicker options by search text. Shows/hides options by setting height.
      * Returns update messages to apply.
      */
-internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: String, filterText: String): List<A2UIMessage> {
+internal fun A2UIComponentProjection.filterChoicePickerOptions(
+    componentId: String,
+    filterText: String,
+    optionSizes: Map<String, Any?>? = null,
+): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val chipTags = choicePickerChipTags[componentId] ?: return messages
         val chipLabels = choicePickerChipLabels[componentId] ?: return messages
         choicePickerFilters[componentId] = filterText
         val displayStyle = choicePickerDisplayStyles[componentId] ?: "checkbox"
+        @Suppress("UNCHECKED_CAST")
+        val sizes = optionSizes ?: (idToTag[componentId]?.let(materialization::propertiesOf)
+            ?.get("__choiceOptionSizes") as? Map<String, Any?>).orEmpty()
+        val widthKeys = listOf("width", "minWidth", "maxWidth")
+        val collapseChipWidth = displayStyle != "checkbox" && widthKeys.any { it in sizes }
         val lowerFilter = filterText.lowercase()
 
         for (i in chipTags.indices) {
@@ -169,6 +178,14 @@ internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: Stri
                     "overflow" to "hidden"
                 )
             }
+            if (collapseChipWidth) {
+                for (key in widthKeys) props[key] = if (visible) sizes[key] ?: Float.NaN else 0f
+                val padding = if (visible) theme.shape("choice_chip_padding_horizontal") else 0f
+                props["paddingLeft"] = padding
+                props["paddingRight"] = padding
+            }
+            if (visible) props.putAll(sizes)
+            else if ("minHeight" in sizes) props["minHeight"] = 0f
             props["visibility"] = visible
             props["touchEnable"] = if (visible) 1 else 0
             props["__accessibilityHidden"] = !visible

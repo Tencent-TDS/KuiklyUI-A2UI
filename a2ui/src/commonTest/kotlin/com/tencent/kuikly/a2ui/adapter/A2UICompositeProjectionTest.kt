@@ -2,6 +2,7 @@ package com.tencent.kuikly.a2ui.adapter
 
 import com.tencent.kuikly.a2ui.capability.A2UICapabilityRegistry
 import com.tencent.kuikly.a2ui.capability.OFFICIAL_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.dsl.supportsA2UIWebHostProperties
 import com.tencent.kuikly.a2ui.function.A2UICustomFunctionRegistry
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
@@ -122,6 +123,53 @@ class A2UICompositeProjectionTest {
         val hidden = changed.last { it.tag == beta }.props.orEmpty()
         assertEquals(false, hidden["visibility"])
         assertEquals(0, hidden["touchEnable"])
+    }
+
+    @Test fun pickerSizesOnlyOptionsAndRestoresTheirDimensionsAfterFiltering() {
+        val sizes = mapOf("width" to 160, "height" to 54, "minWidth" to 130, "maxWidth" to 180,
+            "minHeight" to 52, "maxHeight" to 60)
+        val keys = A2UIComponentSpecs.sizeStyleKeys
+        for (display in listOf("checkbox", "chips")) for (withAccessories in listOf(false, true)) {
+            val f = Fixture()
+            val definition = picker(listOf("a"), listOf(option("a", "Alpha"), option("b", "Beta")),
+                if (withAccessories) "Choose" else null) + mapOf(
+                "displayStyle" to display, "filterable" to withAccessories, "styles" to sizes,
+            )
+            f.components(column("picker"), definition)
+            val p = f.projection
+            fun assertOptionsHaveSizes() {
+                for (tag in p.choicePickerChipTags.getValue("picker")) {
+                    val props = p.materialization.propertiesOf(tag)
+                    for ((key, size) in sizes) assertEquals(size.toFloat(), (props[key] as Number).toFloat(), "$display $key")
+                }
+            }
+            assertOptionsHaveSizes()
+            val outer = p.idToTag.getValue("picker")
+            val group = p.materialization.parentOf(p.choicePickerChipTags.getValue("picker").first())!!
+            for (tag in listOf(outer, group) + listOfNotNull(p.idToFieldLabelTag["picker"])) {
+                assertTrue(p.materialization.propertiesOf(tag).keys.none { it in keys })
+            }
+            val themeOuter = p.refreshTheme().single { it.tag == outer }.props.orEmpty()
+            assertTrue(themeOuter.keys.none { it in keys })
+            if (withAccessories) {
+                val search = p.materialization.propertiesOf(p.choicePickerFilterInputTag.getValue("picker"))
+                assertFalse("width" in search)
+                assertFalse((search["height"] as? Number)?.toFloat() == 54f)
+                f.controller.filterChoicePickerOptions("picker", "Alpha")
+                val beta = p.choicePickerChipTags.getValue("picker")[1]
+                val hidden = p.materialization.propertiesOf(beta)
+                assertEquals(0f, hidden["height"])
+                assertEquals(0f, hidden["minHeight"])
+                f.controller.filterChoicePickerOptions("picker", "")
+                assertOptionsHaveSizes()
+                f.components(definition - "styles")
+                f.controller.filterChoicePickerOptions("picker", "Alpha")
+                f.controller.filterChoicePickerOptions("picker", "")
+                val newBeta = p.materialization.propertiesOf(p.choicePickerChipTags.getValue("picker")[1])
+                assertFalse((newBeta["height"] as? Number)?.toFloat() == 54f)
+                assertFalse((newBeta["minHeight"] as? Number)?.toFloat() == 52f)
+            }
+        }
     }
 
     @Test fun pickerThemeUsesCommittedSelectionAndDiscardedPlansCannotInvalidateIt() {

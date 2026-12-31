@@ -62,7 +62,7 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
 
 // Compose renders Button directly; its modifier already belongs to the interactive box.
 internal fun hasSeparateControlSize(component: String): Boolean =
-    component != "Button" && A2UIComponentSpecs.sizesApplyToInnerControl(component)
+    component == "ChoicePicker" || component != "Button" && A2UIComponentSpecs.sizesApplyToInnerControl(component)
 
 internal fun withoutControlSize(styles: Map<String, Any?>): Map<String, Any?> =
     styles.filterKeys { it !in A2UIComponentSpecs.sizeStyleKeys }
