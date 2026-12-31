@@ -52,8 +52,8 @@ SDK runtime 按 URL 共享、懒加载；同页只支持一套 Kuikly runtime。
 - 最新默认表头和行高均40，显式headerHeight44和客户端主题覆盖不变；已重建/打包/安装，公共JVM452项451过仅既有Golden失败，业务236单测/162浏览器组件通过。SDK省略options测试已精确更新40/40/120，但本轮50项Playwright重跑被旧输出清理门槛阻断，未把恢复前结果当作恢复后通过；详见既有方案。
 - `npx playwright install chromium`：首次安装测试浏览器。
 - `npm run test:browser`：alpha.4 的原 20 项真实 Chromium 测试通过，覆盖可选 `@checks.message`、结构化校验消息优先与错误恢复，并保留完整卡片、JSON 编辑、切换、Action、双实例生命周期与双向 RPC；新增可控 WAV 音频和浏览器录制 WebM 的实际播放/解码、媒体源更新、错误反馈、reset/destroy 资源释放，以及日期 token 连续请求/取消/重置/销毁隔离。业务侧另用 harness 的 100 份正式组件语料及 37 项内容/交互测试验收 Basic18，不用 SDK 原测试数量冒充组件覆盖率。
-- `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品和聊天消息。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
-- 直达某张卡片：`/?card=product-card`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
+- `npm run demo`：同步工程现有语料并启动本机 `http://127.0.0.1:4178/` 完整卡片预览。默认显示咖啡订单，可切换登录表单、联系人、商品、聊天消息、图表和订单明细表。支持编辑messages JSON后重渲染、恢复示例、宽度/主题调整和事件查看；内容高度由SDK回调同步，不以固定小容器裁剪。
+- 直达某张卡片：`/?card=product-card` 或 `/?card=order-table`；最小双实例冒烟页保留在 `/demo/smoke.html`。使用已有服务时可先运行 `node scripts/sync-demo.mjs` 同步语料，再刷新首页。
 - 语料读取自 `androidAppForTest/src/main/assets/v1_0/a2ui_examples`，不改canonical JSON；生成文件不进入npm发布包。远程图片可能受网络/CSP影响，页面有提示；URL操作和购买/登录只记录事件，不自动执行实际业务。
 - `npm pack`：先完成 build；prepack 校验版本、文件和 SRI。不上传远端。
 

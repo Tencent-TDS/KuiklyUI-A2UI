@@ -29,6 +29,30 @@ for (const [id, text, bottom] of cards) {
   });
 }
 
+test('renders the order table card and records table and button actions', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/?card=order-table');
+  const host = page.locator('#card-host');
+  await expect(host).toContainText('本周订单明细');
+  await expect(host).toContainText('订单号');
+  await expect(host).toContainText('燕麦拿铁');
+  await expect(host).toContainText('生椰拿铁');
+  await expect(host).toContainText('导出明细');
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+  const frame = await host.boundingBox();
+  const bottom = await host.getByText('导出明细', { exact: true }).boundingBox();
+  expect(bottom.y + bottom.height).toBeLessThanOrEqual(frame.y + frame.height + 2);
+
+  await page.locator('#clear-events').click();
+  await host.getByText('冷萃咖啡', { exact: true }).click();
+  await expect(page.locator('#events')).toContainText('tableClicked');
+  await expect(page.locator('#events')).toContainText('orderTable');
+  await host.getByText('导出明细', { exact: true }).click();
+  await expect(page.locator('#events')).toContainText('exportOrders');
+  expect(errors).toEqual([]);
+});
+
 test('opens the Android agenda from the card list and renders its bound rows', async ({ page }) => {
   const fixture = JSON.parse(readFileSync(new URL(
     '../../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/agenda.json', import.meta.url,
@@ -74,7 +98,7 @@ for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1
 
     await lastCard.click();
     await expect(lastCard).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#card-host')).toContainText('雷达图交互检查');
+    await expect(page.locator('#card-host')).toContainText('本周订单明细');
     await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
   });
 }

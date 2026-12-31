@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { chartExamples } from '../demo/chart-examples.js';
+import { tableExamples } from '../demo/table-examples.js';
 
 const pkg = fileURLToPath(new URL('../', import.meta.url));
 const source = resolve(pkg, '../../androidAppForTest/src/main/assets/v1_0');
@@ -22,6 +23,7 @@ const examples = selected.map(([id, label, summary, directory = 'a2ui_examples']
   return { id, label, summary, source: `androidAppForTest/src/main/assets/v1_0/${directory}/${id}.json`, ...fixture };
 });
 examples.push(...chartExamples);
+examples.push(...tableExamples);
 mkdirSync(resolve(pkg, 'demo/generated'), { recursive: true });
 writeFileSync(resolve(pkg, 'demo/generated/examples.json'), JSON.stringify(examples, null, 2) + '\n');
 console.log(`Synced ${examples.length} A2UI card fixtures`);
