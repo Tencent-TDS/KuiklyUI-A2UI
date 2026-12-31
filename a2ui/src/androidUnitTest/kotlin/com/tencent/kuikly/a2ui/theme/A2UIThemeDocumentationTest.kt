@@ -23,10 +23,10 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
-    fun defaultPrimaryButtonTitleIsNearBlackInBothModes() {
+    fun defaultPrimaryButtonTitleIsWhiteInLightAndNearBlackInDark() {
         val colors = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["colors"] as Map<*, *>
         val title = colors["button_primary_title"] as Map<*, *>
-        assertEquals("#0E1522", title["light"])
+        assertEquals("#FFFFFF", title["light"])
         assertEquals("#0E1522", title["dark"])
     }
 
@@ -34,7 +34,7 @@ class A2UIThemeDocumentationTest {
     fun defaultDayAndNightColorsAreDistinctAndReadable() {
         val colors = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["colors"] as Map<*, *>
         fun hex(token: String, mode: String) = (colors[token] as Map<*, *>)[mode] as String
-        for (token in colors.keys.map { it.toString() }.filter { it !in setOf("transparent", "button_primary_title") }) {
+        for (token in colors.keys.map { it.toString() }.filter { it != "transparent" }) {
             assertTrue(hex(token, "light") != hex(token, "dark"), "Identical day/night color: $token")
         }
         assertTrue(luminance(hex("bg_primary", "light")) > 0.9)
