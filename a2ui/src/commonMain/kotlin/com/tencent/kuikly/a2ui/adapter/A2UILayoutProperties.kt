@@ -48,6 +48,12 @@ internal fun wrappedControlInnerProperties(componentType: String, props: Map<Str
     val explicit = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty()
     val moved = wrappedOuterKeys + A2UIComponentSpecs.sizeStyleKeys.filter { it in outer }
     val inner = props.filterKeys { it !in moved && it != "__checkError" }.toMutableMap()
+    // Explicit row dimensions can replace the default width/height in the projected
+    // props. Restore the native checkbox's own square after moving those values out.
+    if (componentType == "CheckBox") props["checkBoxSize"]?.let { size ->
+        inner["width"] = size
+        inner["height"] = size
+    }
     inner["alignSelf"] = if (componentType == "CheckBox") "center" else "stretch"
     inner["__explicitStyleKeys"] = explicit.filter { it !in moved }
     return inner

@@ -74,7 +74,9 @@ class A2UIWrappedControlLayoutTest {
         assertFalse(control.props!!.containsKey("flex"))
         assertFalse(control.props!!.containsKey("__a2uiWeight"))
         if (checkbox) {
-            assertFalse(control.props!!.keys.any { it in sizes && it != "marginRight" })
+            assertFalse(control.props!!.keys.any { it in sizes && it !in setOf("marginRight", "width", "height") })
+            assertEquals(adapter.theme.shape("check_box_size"), control.props!!["width"])
+            assertEquals(adapter.theme.shape("check_box_size"), control.props!!["height"])
             assertEquals(adapter.theme.shape("check_box_label_gap"), control.props!!["marginRight"])
             assertEquals("center", control.props!!["alignSelf"])
             assertEquals("row", outer.props!!["flexDirection"])
@@ -268,6 +270,36 @@ class A2UIWrappedControlLayoutTest {
             val keepsInnerSize = type in setOf("TextField", "Button", "DateTimeInput", "Slider", "AudioPlayer")
             assertEquals(44f, (if (keepsInnerSize) editor else controlOuter)["minHeight"], type)
             assertFalse("minHeight" in if (keepsInnerSize) controlOuter else editor, type)
+        }
+    }
+
+    @Test fun sizedCheckboxRowsKeepTheNativeSquareWithOrWithoutALabelAndAfterThemeRefresh() {
+        for (label in listOf("Checked", null)) {
+            val adapter = adapter()
+            val created = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+                "surfaceId" to "wrapped", "catalogId" to KUIKLY_BASIC_CATALOG_ID,
+                "components" to listOf(
+                    mapOf("id" to "root", "component" to "Column", "children" to listOf("check")),
+                    mapOf("id" to "check", "component" to "CheckBox", "label" to label, "value" to false,
+                        "styles" to mapOf("width" to 160, "height" to 44, "minHeight" to 40)),
+                ),
+            )))
+            val input = controls(created).single()
+            val row = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.tag == input.parentTag }
+            assertEquals(160f, (row.props!!["width"] as Number).toFloat())
+            assertEquals(44f, (row.props!!["height"] as Number).toFloat())
+            assertEquals(40f, (row.props!!["minHeight"] as Number).toFloat())
+            assertEquals(adapter.theme.shape("check_box_size"), input.props!!["width"])
+            assertEquals(input.props!!["width"], input.props!!["height"])
+            assertFalse("minHeight" in input.props.orEmpty())
+            assertEquals(label != null, "marginRight" in input.props.orEmpty())
+
+            val updates = adapter.setTheme("""{"shape":{"check_box_size":20}}""")
+            val square = updates.single { it.tag == input.tag }.props.orEmpty()
+            assertEquals(20f, square["width"])
+            assertEquals(20f, square["height"])
+            assertFalse("minHeight" in square)
+            assertFalse(updates.any { it.tag == row.tag && "height" in it.props.orEmpty() })
         }
     }
 

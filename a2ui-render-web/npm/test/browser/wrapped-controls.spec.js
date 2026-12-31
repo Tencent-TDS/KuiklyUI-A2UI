@@ -1,5 +1,23 @@
 import { test, expect } from '@playwright/test';
 
+async function mountControlFixture(page, components, dataModel = {}) {
+  await page.goto('/demo/smoke.html');
+  await page.evaluate(async ({ components, dataModel }) => {
+    window.surfaces.forEach(surface => surface.destroy());
+    const { mount } = await import('/dist/index.js');
+    window.controlErrors = [];
+    window.controlSurface = await mount(document.getElementById('first'), {
+      width: 400, height: 400, onError: error => window.controlErrors.push(error.message),
+    });
+    window.controlSurface.applyMessages([
+      { version: '1.0', createSurface: { surfaceId: 'sizing', catalogId: 'kuikly_a2ui_catalog_v1_0.json' } },
+      { version: '1.0', updateComponents: { surfaceId: 'sizing', components } },
+      { version: '1.0', updateDataModel: { surfaceId: 'sizing', value: dataModel } },
+    ]);
+  }, { components, dataModel });
+  return page.locator('#first');
+}
+
 async function assertControlSizes(page, component, properties, captionKey, heights) {
   await page.goto('/?card=contact-form');
   const host = page.locator('#card-host');
@@ -43,4 +61,25 @@ test('DateTimeInput dimensions size the clickable field independently of the lab
 test('Slider dimensions size the track and thumb independently of the label', async ({ page }) => {
   await assertControlSizes(page, 'Slider', { min: 0, max: 100, value: 40 }, 'label',
     { height: 72, minHeight: 88, maxHeight: 32 });
+});
+
+test('CheckBox row dimensions stay independent of the checkbox square during a live theme refresh', async ({ page }) => {
+  const host = await mountControlFixture(page, [
+    { id: 'root', component: 'Column', children: ['check'] },
+    { id: 'check', component: 'CheckBox', label: 'Checkbox row', value: { '@path': '/checked' },
+      styles: { width: 160, height: 44, minHeight: 40 } },
+  ], { checked: false });
+  const row = host.getByText('Checkbox row', { exact: true }).locator('..');
+  const square = row.locator(':scope > div');
+  for (const size of [16, 20]) {
+    if (size === 20) await page.evaluate(() => window.controlSurface.setTheme({ shape: { check_box_size: 20 } }));
+    await expect(row).toHaveCSS('width', '160px');
+    await expect(row).toHaveCSS('height', '44px');
+    await expect(square).toHaveCSS('width', `${size}px`);
+    await expect(square).toHaveCSS('height', `${size}px`);
+    const box = await square.boundingBox();
+    const frame = await row.boundingBox();
+    expect(box.y + box.height / 2).toBeCloseTo(frame.y + frame.height / 2);
+  }
+  expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
 });

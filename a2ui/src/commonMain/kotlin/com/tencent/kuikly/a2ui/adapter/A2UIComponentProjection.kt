@@ -375,7 +375,7 @@ internal class A2UIComponentProjection(
         if (componentId !in idToCheckWrapperTag) return props
         val type = idToOriginalDef[getOriginalComponentId(componentId)]?.get("component") as? String ?: "TextField"
         val inner = wrappedControlInnerProperties(type, props).toMutableMap()
-        if (type == "CheckBox") inner["marginRight"] = theme.shape("check_box_label_gap")
+        if (type == "CheckBox" && componentId in idToFieldLabelSpec) inner["marginRight"] = theme.shape("check_box_label_gap")
         return inner
     }
 

@@ -32,6 +32,7 @@ import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.findMatchingBrace
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDateString
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDouble
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.splitArguments
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults
@@ -53,10 +54,12 @@ internal fun wrappedControlLabelSpec(componentType: String, definition: Map<Stri
         else -> null
     }
 
+internal data class WrappedControlStructure(val hasLabel: Boolean, val hasChecks: Boolean, val needsWrapper: Boolean)
+
 internal fun A2UIComponentProjection.wrappedControlStructure(
     componentType: String,
     definition: Map<String, Any?>,
-): Pair<Boolean, Boolean> {
+): WrappedControlStructure {
     val labelSpec = wrappedControlLabelSpec(componentType, definition)
     val hasLabel = if (componentType == "CheckBox") labelSpec != null else when (labelSpec) {
         null -> false
@@ -65,7 +68,10 @@ internal fun A2UIComponentProjection.wrappedControlStructure(
     }
     val hasChecks = componentType in setOf("TextField", "Button") &&
         (readChecksKey(definition) != null || definition["validationRegexp"] != null)
-    return hasLabel to hasChecks
+    val styledCheckboxRow = componentType == "CheckBox" && A2UIComponentSpecs.sizeStyleKeys.any {
+        definition[it] != null || (definition["styles"] as? Map<*, *>)?.get(it) != null
+    }
+    return WrappedControlStructure(hasLabel, hasChecks, hasLabel || hasChecks || styledCheckboxRow)
 }
 
 internal fun A2UIComponentProjection.renderWrappedControl(
@@ -78,8 +84,8 @@ internal fun A2UIComponentProjection.renderWrappedControl(
     index: Int,
     surfaceId: String,
 ): List<A2UIMessage>? {
-    val (hasLabel, hasChecks) = wrappedControlStructure(componentType, definition)
-    if (!hasLabel && !hasChecks) return null
+    val (hasLabel, hasChecks, needsWrapper) = wrappedControlStructure(componentType, definition)
+    if (!needsWrapper) return null
     val tag = idToTag.getValue(componentId)
     val checkbox = componentType == "CheckBox"
     val wrapperTag = nextTag++
@@ -107,7 +113,7 @@ internal fun A2UIComponentProjection.renderWrappedControl(
     }
     if (hasLabel && !checkbox) addLabel()
     val innerProps = wrappedControlInnerProperties(componentType, props).toMutableMap()
-    if (checkbox) innerProps["marginRight"] = theme.shape("check_box_label_gap")
+    if (checkbox && hasLabel) innerProps["marginRight"] = theme.shape("check_box_label_gap")
     messages.add(A2UIMessage(
         type = A2UIMessageType.CREATE_COMPONENT, surfaceId = surfaceId, tag = tag,
         viewName = viewName, parentTag = wrapperTag, index = childIndex++, props = innerProps
