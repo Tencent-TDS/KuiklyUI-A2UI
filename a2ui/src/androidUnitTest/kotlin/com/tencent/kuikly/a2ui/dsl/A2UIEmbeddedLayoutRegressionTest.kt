@@ -183,6 +183,25 @@ class A2UIEmbeddedLayoutRegressionTest {
         }
     }
 
+    @Test fun audioPlayerKeepsItsOwnSizeBelowTheDescription() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 48)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "AudioPlayer", "description" to "Clip $key",
+                "url" to "https://example.test/clip.wav", "styles" to mapOf("width" to 240, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val players = views(surface).filterIsInstance<com.tencent.kuikly.core.views.AudioView>()
+        assertEquals(sizes.size, players.size)
+        for ((player, size) in players.zip(sizes)) {
+            val frame = player.flexNode.layoutFrame
+            assertEquals(240f, frame.width, 0.1f, size.first)
+            assertEquals(size.second.toFloat(), frame.height, 0.1f, size.first)
+            assertTrue(player.flexNode.parent!!.layoutFrame.height > frame.height, size.first)
+        }
+    }
+
     private fun assertCheckboxCentered(surface: A2UISurfaceDSLView) {
         val rendered = views(surface)
         val checkbox = rendered.filterIsInstance<com.tencent.kuikly.core.views.CheckBoxView>().single()

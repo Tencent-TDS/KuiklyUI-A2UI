@@ -8,7 +8,7 @@ object A2UIComponentSpecs {
 
     /** These controls keep their own dimensions when rendered with accessory content. */
     fun sizesApplyToInnerControl(component: String): Boolean = when (component) {
-        "TextField", "Button", "DateTimeInput", "Slider" -> true
+        "TextField", "Button", "DateTimeInput", "Slider", "AudioPlayer" -> true
         else -> false
     }
 

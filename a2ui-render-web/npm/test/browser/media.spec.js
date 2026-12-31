@@ -72,6 +72,35 @@ test('real audio plays, updates its source and releases resources on reset and d
   expect(await page.evaluate(() => window.mediaErrors)).toEqual([]);
 });
 
+test('AudioPlayer dimensions size the actual player independently of its description', async ({ page }) => {
+  await page.route('**/test-audio-size.wav', (route) => route.fulfill({ contentType: 'audio/wav', body: wave() }));
+  const heights = { height: 72, minHeight: 88, maxHeight: 48 };
+  const controls = Object.entries(heights).map(([id, height]) => ({
+    id, component: 'AudioPlayer', description: `Clip ${id}`, styles: { width: 240, [id]: height },
+  }));
+  await mountFixture(page, [
+    { version: '1.0', createSurface: { surfaceId: 'audio-size', catalogId: 'kuikly_a2ui_catalog_v1_0.json' } },
+    { version: '1.0', updateComponents: { surfaceId: 'audio-size', components: [
+      { id: 'root', component: 'Column', children: Object.keys(heights) }, ...controls,
+    ] } },
+  ], 'AudioPlayer', '/test-audio-size.wav');
+
+  for (const [id, height] of Object.entries(heights)) {
+    const caption = page.locator('#first').getByText(`Clip ${id}`, { exact: true });
+    const wrapper = caption.locator('..');
+    const player = wrapper.locator('audio');
+    await expect(player).toHaveCSS('width', '240px');
+    await expect(player).toHaveCSS('height', `${height}px`);
+    const box = await player.boundingBox();
+    const label = await caption.boundingBox();
+    const outer = await wrapper.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(outer.y + outer.height + 1);
+    expect(outer.height).toBeGreaterThan(height);
+  }
+  expect(await page.evaluate(() => window.mediaErrors)).toEqual([]);
+});
+
 test('real video decodes controlled frames with controls and a poster, then stops on destroy', async ({ page }) => {
   await page.route('**/test-poster.svg', (route) => route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="24"><rect width="32" height="24" fill="#4f46e5"/></svg>' }));
   await mountFixture(page, fixture('video'), 'Video', '');

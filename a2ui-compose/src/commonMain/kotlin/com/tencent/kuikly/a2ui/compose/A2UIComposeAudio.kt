@@ -126,18 +126,20 @@ private fun ComposeAudio(scope: A2UIComposeComponentScope, factory: () -> A2UICo
         val enabled = url != null && state.prepared && state.error == null && scope.interactionEnabled(scope.node.validation.valid)
         Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(scope.properties["description"] as? String ?: "Audio")
-            if (state.error != null) Text(state.error.orEmpty(), color = color("function_red", scope.theme))
-            else Text(when { url == null -> "No audio source"; !state.prepared -> "Loading audio"; else -> "${state.positionMillis / 1000}s / ${state.durationMillis / 1000}s" })
-            Button(onClick = {
-                if (audioUrl(latestScope.properties["url"]) == url && latestScope.interactionEnabled(latestScope.node.validation.valid)) {
-                    if (state.playing) session.pause() else session.play()
-                }
-            }, enabled = enabled) { Text(if (state.playing) "Pause" else "Play") }
-            if (state.durationMillis > 0) Slider(value = (state.positionMillis.toDouble() / state.durationMillis).toFloat().coerceIn(0f, 1f),
-                onValueChange = { fraction ->
-                    if (fraction.isFinite() && audioUrl(latestScope.properties["url"]) == url && latestScope.interactionEnabled(latestScope.node.validation.valid))
-                        session.seekTo((fraction.coerceIn(0f, 1f).toDouble() * session.state.durationMillis).toLong())
-                }, enabled = enabled, modifier = Modifier.fillMaxWidth())
+            Column(controlSizeModifier("AudioPlayer", scope.properties), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (state.error != null) Text(state.error.orEmpty(), color = color("function_red", scope.theme))
+                else Text(when { url == null -> "No audio source"; !state.prepared -> "Loading audio"; else -> "${state.positionMillis / 1000}s / ${state.durationMillis / 1000}s" })
+                Button(onClick = {
+                    if (audioUrl(latestScope.properties["url"]) == url && latestScope.interactionEnabled(latestScope.node.validation.valid)) {
+                        if (state.playing) session.pause() else session.play()
+                    }
+                }, enabled = enabled) { Text(if (state.playing) "Pause" else "Play") }
+                if (state.durationMillis > 0) Slider(value = (state.positionMillis.toDouble() / state.durationMillis).toFloat().coerceIn(0f, 1f),
+                    onValueChange = { fraction ->
+                        if (fraction.isFinite() && audioUrl(latestScope.properties["url"]) == url && latestScope.interactionEnabled(latestScope.node.validation.valid))
+                            session.seekTo((fraction.coerceIn(0f, 1f).toDouble() * session.state.durationMillis).toLong())
+                    }, enabled = enabled, modifier = Modifier.fillMaxWidth())
+            }
         }
     }
 }

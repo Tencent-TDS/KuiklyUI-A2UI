@@ -119,6 +119,8 @@ Catalog 是组件与函数的能力契约，不是完整的 Agent → Renderer �
 
 `Slider` 的这六个尺寸样式只约束可操作的滑块区域，不包括 `label`。外边距、定位和顶层 `weight` 仍作用于整个组件。
 
+`AudioPlayer` 的这六个尺寸样式只约束播放器本体，不包括 `description`。说明参与外层自然测量，外边距、定位和顶层 `weight` 仍作用于整个组件。
+
 全部组件的 `styles` 仍为可选，不加入任何组件的 `required`。
 
 ## 8. 保持不变的生成与主题规则
