@@ -154,6 +154,17 @@ test('opens the shared Shenzhen weather card and renders all three forecast colu
   await expect(host.getByText('21°C', { exact: true })).toHaveCount(2);
   await expect(host.getByText('多云', { exact: true })).toHaveCount(3);
 
+  const city = host.getByText('深圳', { exact: true });
+  const hero = await city.locator('..').boundingBox();
+  for (const label of [city, host.getByText('21°C', { exact: true }).first(),
+    host.getByText('多云', { exact: true }).first(), host.getByText('体感 20°C · 湿度 58%', { exact: true })]) {
+    const box = await label.boundingBox();
+    expect(box.width).toBeLessThan(hero.width / 2);
+    expect(Math.abs((box.x + box.width / 2) - (hero.x + hero.width / 2))).toBeLessThan(1);
+  }
+  const badge = host.getByText('多云', { exact: true }).first();
+  await expect(badge).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
   const times = [];
   for (const time of ['12:00', '15:00', '18:00']) {
     const text = host.getByText(time, { exact: true });
@@ -169,6 +180,28 @@ test('opens the shared Shenzhen weather card and renders all three forecast colu
   const bottom = await host.getByText('晴间多云', { exact: true }).boundingBox();
   expect(bottom.y + bottom.height).toBeLessThanOrEqual(frame.y + frame.height + 2);
   await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+
+  const editor = page.locator('#json');
+  const messages = JSON.parse(await editor.inputValue());
+  const forecast = '深圳今日多云转晴，夜间气温下降，预计明早有小雨';
+  messages[2].updateDataModel.value.weather.forecast[1].condition = forecast;
+  await editor.fill(JSON.stringify(messages));
+  await page.locator('#render').click();
+  const longLabel = host.getByText(forecast, { exact: true });
+  const layout = await longLabel.evaluate((node) => {
+    const text = node.getBoundingClientRect();
+    const slot = node.parentElement.getBoundingClientRect();
+    return {
+      width: text.width,
+      height: text.height,
+      slotWidth: slot.width,
+      offsetFromCenter: text.x + text.width / 2 - (slot.x + slot.width / 2),
+      lineHeight: parseFloat(getComputedStyle(node).lineHeight),
+    };
+  });
+  expect(layout.height).toBeGreaterThan(layout.lineHeight);
+  expect(layout.width).toBeLessThanOrEqual(layout.slotWidth - 5); // Both 3px slot insets, with rounding tolerance.
+  expect(Math.abs(layout.offsetFromCenter)).toBeLessThan(1);
 });
 
 for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1024, 650], ['narrow', 390, 600]]) {

@@ -113,6 +113,55 @@ class A2UILayoutGeometryTest {
     }
 
     @Test
+    fun columnTextUsesNaturalWidthForAlignmentAndRestoresStretchAfterUpdates() {
+        fun column(width: Int, align: String? = null) =
+            component("root", "Column", listOf("label", "long"), mapOf(
+                "width" to width, "paddingLeft" to 12, "paddingRight" to 20,
+            )).apply { align?.let { put("align", it) } }
+        val short = "深圳"
+        val long = "深圳今日多云转晴，夜间气温下降"
+        val input = createEnvelope(listOf(
+            column(280, "center"),
+            component("label", "Text", styles = mapOf(
+                "fontSize" to 16, "margin" to 0, "marginLeft" to 4, "marginRight" to 8,
+            )).put("text", short),
+            component("long", "Text", styles = mapOf("fontSize" to 16, "margin" to 0)).put("text", long),
+        ))
+        val created = createMessages(input)
+        val root = created.single { it.parentTag < 0 }.tag
+        val label = created.single { it.props?.get("text") == short }.tag
+        val paragraph = created.single { it.props?.get("text") == long }.tag
+        val tags = listOf(root, label, paragraph)
+
+        withSurface(input) { scenario, surface ->
+            val centered = awaitSnapshot(scenario, surface, tags) {
+                val frame = it.frames.getValue(label)
+                frame.width in 1f..100f && close(frame.x, 16f + (236f - frame.width) / 2f)
+            }
+            assertNativeMatches(centered)
+
+            write(scenario, surface, updateDefinitions(column(120, "end")))
+            val narrow = awaitSnapshot(scenario, surface, tags) {
+                val frame = it.frames.getValue(label)
+                val wrapped = it.frames.getValue(paragraph)
+                close(frame.x + frame.width, 92f) && wrapped.width <= 88.5f &&
+                    wrapped.height > centered.frames.getValue(paragraph).height
+            }
+            assertNativeMatches(narrow)
+
+            // Omitting align in the replacement definition restores the default stretch.
+            write(scenario, surface, updateDefinitions(column(280)))
+            val stretched = awaitSnapshot(scenario, surface, tags) {
+                val frame = it.frames.getValue(label)
+                close(frame.x, 16f) && close(frame.width, 236f) &&
+                    close(it.frames.getValue(paragraph).height, centered.frames.getValue(paragraph).height)
+            }
+            assertEquals(centered.frames.getValue(label).nativeRef, stretched.frames.getValue(label).nativeRef)
+            assertNativeMatches(stretched)
+        }
+    }
+
+    @Test
     fun textConstraintsOpacityAndVisibilitySurviveModelUpdateAndResetOnFullReplacement() {
         val text = component("label", "Text", styles = mapOf(
             "width" to 120, "maxWidth" to 90, "opacity" to 0.4, "visibility" to false,

@@ -263,13 +263,44 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         return Bound(maximum, stretch)
     }
 
+    private fun usesNaturalTextWidth(parent: DeclarativeBaseView<*, *>): Boolean =
+        props(parent)["__a2uiLinear"] == true && !row(parent.flexNode) && when (parent.flexNode.alignItems) {
+            FlexAlign.FLEX_START, FlexAlign.CENTER, FlexAlign.FLEX_END -> true
+            else -> false
+        }
+
+    private fun constrainNaturalTextWidth(view: RichTextView, parent: DeclarativeBaseView<*, *>): Boolean {
+        if (value(props(view)["width"]) != null) return false
+        val parentLimit = bound(parent.flexNode, true).limit ?: return false
+        val available = (parentLimit - padding(parent.flexNode, true) - margin(view.flexNode, true)).coerceAtLeast(0f)
+        val limit = value(props(view)["maxWidth"])?.let { min(it, available) } ?: available
+        return derive(view, "maxWidth", limit)
+    }
+
     private fun prepare(views: List<DeclarativeBaseView<*, *>>) {
         views.forEach { view ->
             val parent = view.flexNode.parent?.let(::viewFor)
             if (parent != null && props(parent)["__a2uiLinear"] == true) derive(view, "flex", 0f)
+            if (view is RichTextView && props(view)["alignSelf"] == "stretch") {
+                // The projected stretch is a measurement default, not a wire-level
+                // alignSelf. Let the active Column place the actual text box, and
+                // restore stretch when the parent changes alignment or structure.
+                val align = if (parent != null && usesNaturalTextWidth(parent) &&
+                    view.flexNode.positionType != FlexPositionType.ABSOLUTE) FlexAlign.AUTO else FlexAlign.STRETCH
+                if (view.flexNode.alignSelf != align) {
+                    view.flexNode.alignSelf = align
+                    view.shadow?.markDirty()
+                    boundCache.clear()
+                }
+            }
         }
         views.forEach { view ->
             if (view.flexNode.positionType == FlexPositionType.ABSOLUTE) return@forEach
+            val parent = view.flexNode.parent?.let(::viewFor)
+            if (view is RichTextView && parent != null && usesNaturalTextWidth(parent)) {
+                constrainNaturalTextWidth(view, parent)
+                return@forEach
+            }
             if (value(props(view)["width"]) != null || value(props(view)["maxWidth"]) != null) return@forEach
             var ancestor = view.flexNode.parent
             var linearAncestor = false
@@ -383,11 +414,18 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
             min(limit, items.sumOf { (it.basis.coerceIn(it.min, it.max) + it.margin).toDouble() }.toFloat() + gap * (items.size - 1).coerceAtLeast(0))
         }
         val sizes = solveDSLFlex(items, target, gap)
+        val naturalTextWidth = usesNaturalTextWidth(container)
         var changed = false
         children.forEachIndexed { index, child ->
             val assigned = sizes[index]
             if (target != null) {
                 changed = derive(child, if (horizontal) "width" else "height", assigned) || changed
+            }
+            if (naturalTextWidth && child is RichTextView) {
+                // An ancestor Row may have just assigned this Column a new width.
+                // Recompute the wrapping limit from that allocation, not from an
+                // earlier cap on the child or from the width of the whole surface.
+                changed = constrainNaturalTextWidth(child, container) || changed
             }
             val childProps = props(child)
             val crossKey = if (horizontal) "height" else "width"
