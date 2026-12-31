@@ -204,3 +204,47 @@ test('Tabs keeps the active panel below the header and inside the bounded box', 
   await expect(tallPanel).toHaveCSS('height', '160px');
   expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
 });
+
+test('List keeps its allocated viewport separate from scrolling content and releases it on update', async ({ page }) => {
+  const column = { id: 'root', component: 'Column', children: ['list', 'following'] };
+  const list = { id: 'list', component: 'List', children: ['first', 'second', 'third', 'last'],
+    styles: { minHeight: 30, margin: 0 } };
+  const row = (id, height) => ({ id, component: 'Text', text: `List ${id}`, styles: { height, margin: 0 } });
+  const host = await mountControlFixture(page, [
+    { ...column, styles: { height: 180 } },
+    { ...list, weight: 0 },
+    ...list.children.map(id => row(id, 52)),
+    row('following', 44),
+  ]);
+  const content = host.getByText('List first', { exact: true }).locator('..');
+  const viewport = content.locator('..');
+  const following = host.getByText('List following', { exact: true });
+  const checkBoxes = async (viewportHeight, contentHeight) => {
+    await expect(viewport).toHaveCSS('height', `${viewportHeight}px`);
+    await expect(content).toHaveCSS('height', `${contentHeight}px`);
+    expect(await viewport.evaluate(el => el.scrollHeight)).toBe(contentHeight);
+    const box = await viewport.boundingBox();
+    expect((await following.boundingBox()).y).toBeCloseTo(box.y + viewportHeight);
+  };
+  const update = components => page.evaluate(components => {
+    window.controlSurface.applyMessages([{
+      version: '1.0', updateComponents: { surfaceId: 'sizing', components },
+    }]);
+    window.controlSurface.finishStream();
+  }, components);
+
+  await checkBoxes(30, 208);
+  await viewport.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect.poll(() => viewport.evaluate(el => el.scrollTop)).toBe(178);
+  await update([row('last', 64)]);
+  await checkBoxes(30, 220);
+  await update([{ ...list, weight: 1 }]);
+  await checkBoxes(136, 220);
+  await update([column, list]);
+  await checkBoxes(220, 220);
+  await update([{ ...list, styles: { ...list.styles, height: 220 } }, row('last', 80)]);
+  await checkBoxes(220, 236);
+  await update([list]);
+  await checkBoxes(236, 236);
+  expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
+});

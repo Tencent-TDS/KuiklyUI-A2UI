@@ -51,16 +51,16 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
     private var measuredContent: Any? = null
     private var automaticHeight: Float? = null
     private var allocatedViewportHeight: Float? = null
-    private var viewportProps: Map<String, Any?>? = null
+    private var hasExplicitHeight: Boolean? = null
     private var requestedScrollEnabled: Boolean? = null
 
     internal fun setAllocatedViewportHeight(height: Float?) {
         allocatedViewportHeight = height?.takeIf { it.isFinite() && it >= 0f }
-        if (allocatedViewportHeight != null) automaticHeight = null
     }
 
     internal fun updateViewportConstraints(props: Map<String, Any?>) {
-        viewportProps = props.toMap()
+        val explicitKeys = props["__explicitStyleKeys"] as? Collection<*>
+        hasExplicitHeight = (explicitKeys?.contains("height") ?: true) && props["height"] != null
     }
 
     internal fun setRequestedScrollEnabled(enable: Boolean) {
@@ -164,16 +164,15 @@ internal open class A2UIScrollerView : ScrollerView<ScrollerAttr, ScrollerEvent>
         }
         val contentHeight = cv.flexNode.layoutFrame.height
         if (!contentHeight.isFinite() || contentHeight < 0f) return
-        val props = viewportProps
-        val explicitKeys = props?.get("__explicitStyleKeys") as? Set<*>
-        val explicitHeight = if (props != null) (explicitKeys?.contains("height") ?: true) && props["height"] != null
-            else flexNode.styleHeight.isFinite() && flexNode.styleHeight != automaticHeight
-        if (explicitHeight || allocatedViewportHeight != null) {
+        // The layout pass restores the pre-allocation height. Keep its automatic provenance.
+        if (allocatedViewportHeight != null) return
+        val explicitHeight = hasExplicitHeight ?: (flexNode.styleHeight != automaticHeight)
+        if (explicitHeight && flexNode.styleHeight.isFinite()) {
             automaticHeight = null
             return
         }
         val parentBudget = parentViewportHeight()
-        val allocated = (props?.get("flex") as? Number)?.toFloat()?.let { it.isFinite() && it > 0f } == true &&
+        val allocated = flexNode.flex.isFinite() && flexNode.flex > 0f &&
             flexNode.parent?.flexDirection in setOf(FlexDirection.COLUMN, FlexDirection.COLUMN_REVERSE) && parentBudget != null
         if (allocated) {
             if (automaticHeight != null && flexNode.styleHeight == automaticHeight) flexNode.styleHeight = Float.undefined

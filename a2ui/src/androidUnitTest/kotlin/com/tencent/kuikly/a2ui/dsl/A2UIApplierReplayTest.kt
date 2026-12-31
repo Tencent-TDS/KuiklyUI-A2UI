@@ -698,20 +698,33 @@ class A2UIApplierReplayTest {
 
     @Test
     fun listAllocatedZeroWeightViewportIsNotReplacedByContentHeight() = currentOnly { execution, _ ->
-        execution.create(1, "List", props = mapOf("width" to 100, "minHeight" to 30, "__a2uiWeight" to 0))
+        execution.create(9, "View", props = mapOf("width" to 100, "height" to 180,
+            "flexDirection" to "column", "alignItems" to "stretch", "__a2uiLinear" to true))
+        execution.create(1, "List", 9, mapOf("minHeight" to 30, "__a2uiWeight" to 0))
         execution.create(2, "View", 1, mapOf("width" to 60, "height" to 180))
+        execution.create(3, "View", 9, mapOf("height" to 44))
         execution.layout()
         val list = assertNotNull(execution.registry.getView(1)) as com.tencent.kuikly.a2ui.views.A2UIScrollerView
-        assertEquals(180f, list.flexNode.styleHeight)
-        list.setAllocatedViewportHeight(30f)
-        list.flexNode.styleHeight = 30f
-        execution.layout()
-        assertEquals(30f, list.flexNode.styleHeight)
+        val sibling = assertNotNull(execution.registry.getView(3))
+        assertEquals(30f, list.flexNode.layoutFrame.height)
+        assertEquals(30f, sibling.flexNode.layoutFrame.y)
         assertEquals(180f, list.realContainerView().flexNode.layoutFrame.height)
-        list.setAllocatedViewportHeight(null)
-        list.flexNode.styleHeight = Float.NaN
+
+        execution.update(2, mapOf("height" to 240))
         execution.layout()
-        assertEquals(180f, list.flexNode.styleHeight)
+        assertEquals(30f, list.flexNode.layoutFrame.height)
+        assertEquals(240f, list.realContainerView().flexNode.layoutFrame.height)
+
+        execution.update(1, mapOf("__a2uiWeight" to 1))
+        execution.layout()
+        assertEquals(136f, list.flexNode.layoutFrame.height)
+        assertEquals(136f, sibling.flexNode.layoutFrame.y)
+
+        execution.update(9, mapOf("height" to null, "__a2uiResetKeys" to setOf("height")))
+        execution.update(1, mapOf("__a2uiResetKeys" to setOf("__a2uiWeight")))
+        execution.layout()
+        assertEquals(240f, list.flexNode.layoutFrame.height)
+        assertEquals(240f, sibling.flexNode.layoutFrame.y)
     }
 
     @Test

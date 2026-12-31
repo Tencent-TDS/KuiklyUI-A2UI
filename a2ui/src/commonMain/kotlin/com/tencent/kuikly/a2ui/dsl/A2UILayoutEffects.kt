@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.views.A2UIScrollerView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.layout.FlexAlign
@@ -164,14 +165,20 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
     private fun derive(view: DeclarativeBaseView<*, *>, key: String, number: Float): Boolean {
         val node = view.flexNode
         val current = read(node, key)
-        if (same(current, number)) return false
+        val changed = !same(current, number)
+        val scroller = if (key == "height") view as? A2UIScrollerView else null
+        if (!changed && scroller == null) return false
+        // A numerically unchanged List height can still switch from content-driven to allocated.
         derived.getOrPut(view) { mutableMapOf() }.getOrPut(key) { Derived(current, number) }.applied = number
+        scroller?.setAllocatedViewportHeight(number)
+        if (!changed) return false
         if (view is RichTextView) view.shadow?.markDirty()
         write(node, key, number)
         return true
     }
     private fun restoreDerived(view: DeclarativeBaseView<*, *>) {
         derived.remove(view)?.forEach { (key, recorded) ->
+            if (key == "height") (view as? A2UIScrollerView)?.setAllocatedViewportHeight(null)
             if (same(read(view.flexNode, key), recorded.applied)) write(view.flexNode, key, recorded.base)
         }
     }
@@ -381,7 +388,6 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
             val assigned = sizes[index]
             if (target != null) {
                 changed = derive(child, if (horizontal) "width" else "height", assigned) || changed
-
             }
             val childProps = props(child)
             val crossKey = if (horizontal) "height" else "width"

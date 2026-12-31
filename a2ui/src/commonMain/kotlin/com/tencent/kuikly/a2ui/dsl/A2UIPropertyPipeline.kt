@@ -35,6 +35,7 @@ import com.tencent.kuikly.core.views.AudioView
 import com.tencent.kuikly.core.views.ScrollerView
 import com.tencent.kuikly.core.views.KRNestedScrollMode
 import com.tencent.kuikly.core.views.VideoView
+import com.tencent.kuikly.a2ui.views.A2UIScrollerView
 import com.tencent.kuikly.a2ui.views.A2UISliderView
 import com.tencent.kuikly.a2ui.views.DateTimeInputView
 
@@ -429,6 +430,8 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
      * Handles scroll behavior configuration like scrollEnable, bouncesEnable, etc.
      */
     private fun applyScrollerProps(view: ScrollerView<*, *>, props: Map<String, Any?>) {
+        val list = view as? A2UIScrollerView
+        list?.updateViewportConstraints(props)
         view.attr {
             if (props.containsKey("scrollWithParent")) {
                 val enable = when (val value = props["scrollWithParent"]) {
@@ -446,7 +449,7 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
                     is String -> it == "true" || it == "1"
                     else -> true
                 }
-                (view as? com.tencent.kuikly.a2ui.views.A2UIScrollerView)?.setRequestedScrollEnabled(enable)
+                list?.setRequestedScrollEnabled(enable)
                 scrollEnable(enable)
             }
             props["bouncesEnable"]?.let {
