@@ -68,15 +68,15 @@ class A2UIComposeIntrinsicRegressionTest {
         assertEquals(2, children.sumOf { it.queries })
     }
 
-    @Test fun editorSizeBoundsDoNotConstrainTheWholeFieldInAParentColumn() {
+    @Test fun controlSizeBoundsDoNotConstrainTheWholeFieldInAParentColumn() {
         val styles = mapOf("width" to 140, "height" to 44, "minWidth" to 80, "maxWidth" to 160,
             "minHeight" to 40, "maxHeight" to 50, "marginBottom" to 6, "left" to 2)
         val outer = withoutControlSize(styles)
         assertEquals(mapOf("marginBottom" to 6, "left" to 2), outer)
-        for (type in listOf("TextField", "DateTimeInput")) {
+        for (type in listOf("TextField", "DateTimeInput", "Slider")) {
             assertTrue(hasSeparateControlSize(type))
-            val editorModifier = controlSizeModifier(type, mapOf("styles" to styles))
-            assertEquals(listOf(A2UIComposePreferredSize(140f, 44f)), editorModifier.foldIn(emptyList()) { sizes, element ->
+            val modifier = controlSizeModifier(type, mapOf("styles" to styles))
+            assertEquals(listOf(A2UIComposePreferredSize(140f, 44f)), modifier.foldIn(emptyList()) { sizes, element ->
                 if (element is A2UIComposePreferredSize) sizes + element else sizes
             }, type)
         }

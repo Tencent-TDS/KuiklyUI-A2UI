@@ -72,6 +72,7 @@ internal object A2UIComposeStandardComponents {
                 Column(scope.modifier) {
                     (props["label"] as? String)?.let { Text(it) }
                     Slider(value = (number(props["value"]) ?: min).coerceIn(min, max), onValueChange = { scope.writeProperty("value", it) },
+                        modifier = controlSizeModifier("Slider", props),
                         onValueChangeFinished = { scope.dispatchAction() }, enabled = enabled && max > min,
                         valueRange = min..max, steps = ((number(props["steps"])?.toInt() ?: 0) - 1).coerceAtLeast(0),
                         colors = com.tencent.kuikly.compose.material3.SliderDefaults.colors(thumbColor = color("brand_primary", theme),

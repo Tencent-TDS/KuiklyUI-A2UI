@@ -39,3 +39,8 @@ test('DateTimeInput dimensions size the clickable field independently of the lab
   await assertControlSizes(page, 'DateTimeInput', { enableDate: true, value: '2026-12-24' }, 'label',
     { height: 72, minHeight: 88, maxHeight: 32 });
 });
+
+test('Slider dimensions size the track and thumb independently of the label', async ({ page }) => {
+  await assertControlSizes(page, 'Slider', { min: 0, max: 100, value: 40 }, 'label',
+    { height: 72, minHeight: 88, maxHeight: 32 });
+});

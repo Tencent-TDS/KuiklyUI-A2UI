@@ -165,6 +165,24 @@ class A2UIEmbeddedLayoutRegressionTest {
         }
     }
 
+    @Test fun labeledSliderMeasuresAndRendersAtItsOwnSize() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 32)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "Slider", "label" to "Volume $key",
+                "value" to 40, "min" to 0, "max" to 100, "styles" to mapOf("width" to 140, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val sliders = views(surface).filterIsInstance<com.tencent.kuikly.a2ui.views.A2UISliderView>()
+        assertEquals(sizes.size, sliders.size)
+        for ((slider, size) in sliders.zip(sizes)) {
+            assertEquals(140f, slider.measuredWidth, 0.1f, size.first)
+            assertEquals(size.second.toFloat(), slider.measuredHeight, 0.1f, size.first)
+            assertTrue(slider.flexNode.parent!!.layoutFrame.height > slider.measuredHeight, size.first)
+        }
+    }
+
     private fun assertCheckboxCentered(surface: A2UISurfaceDSLView) {
         val rendered = views(surface)
         val checkbox = rendered.filterIsInstance<com.tencent.kuikly.core.views.CheckBoxView>().single()
