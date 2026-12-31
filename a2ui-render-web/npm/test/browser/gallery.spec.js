@@ -133,6 +133,44 @@ test('opens the Android agenda from the card list and renders its bound rows', a
   await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
 });
 
+test('opens the shared Shenzhen weather card and renders all three forecast columns', async ({ page }) => {
+  const fixture = JSON.parse(readFileSync(new URL(
+    '../../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/shenzhen-weather.json', import.meta.url,
+  ), 'utf8'));
+  await page.goto('/');
+  await page.getByRole('navigation', { name: '卡片示例' }).getByRole('button', { name: /深圳天气/ }).click();
+  await expect(page).toHaveURL(/\?card=shenzhen-weather$/);
+  await page.reload();
+  const host = page.locator('#card-host');
+  await expect(host.getByText('体感 20°C · 湿度 58%', { exact: true })).toBeVisible();
+  expect(JSON.parse(await page.locator('#json').inputValue())).toEqual(fixture.messages);
+
+  await page.locator('#width').selectOption('360');
+  await page.locator('#theme').selectOption('dark');
+  await expect(host.locator('.kuikly-a2ui-root')).toHaveCSS('width', '360px');
+  for (const text of ['当前天气', '深圳', '分时预报', '22°C', '24°C', '晴间多云']) {
+    await expect(host.getByText(text, { exact: true })).toBeVisible();
+  }
+  await expect(host.getByText('21°C', { exact: true })).toHaveCount(2);
+  await expect(host.getByText('多云', { exact: true })).toHaveCount(3);
+
+  const times = [];
+  for (const time of ['12:00', '15:00', '18:00']) {
+    const text = host.getByText(time, { exact: true });
+    await expect(text).toBeVisible();
+    times.push(await text.boundingBox());
+  }
+  const [first, second, third] = times;
+  expect(first.x).toBeLessThan(second.x);
+  expect(second.x).toBeLessThan(third.x);
+  expect(Math.abs((second.x - first.x) - (third.x - second.x))).toBeLessThan(2);
+  expect(Math.max(...times.map(({ y }) => y)) - Math.min(...times.map(({ y }) => y))).toBeLessThan(2);
+  const frame = await host.boundingBox();
+  const bottom = await host.getByText('晴间多云', { exact: true }).boundingBox();
+  expect(bottom.y + bottom.height).toBeLessThanOrEqual(frame.y + frame.height + 2);
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+});
+
 for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1024, 650], ['narrow', 390, 600]]) {
   test(`scrolls the card list independently on ${layout} and selects the last example`, async ({ page }) => {
     await page.setViewportSize({ width, height });

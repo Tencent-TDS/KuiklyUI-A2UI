@@ -1,0 +1,300 @@
+{
+  "name": "深圳天气",
+  "description": "当前天气与三段分时预报，展示主题色、等宽布局和数组路径绑定。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "gallery-shenzhen-weather",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "gallery-shenzhen-weather",
+        "components": [
+          {
+            "child": "content",
+            "component": "Card",
+            "id": "root",
+            "styles": {
+              "backgroundColor": "bg_primary",
+              "borderColor": "card_border"
+            }
+          },
+          {
+            "align": "stretch",
+            "children": ["title", "hero", "forecast_heading", "forecast"],
+            "component": "Column",
+            "id": "content"
+          },
+          {
+            "component": "Text",
+            "id": "title",
+            "styles": {
+              "color": "text_secondary",
+              "fontWeight": "semibold",
+              "letterSpacing": 0.5,
+              "margin": 0
+            },
+            "text": "当前天气",
+            "variant": "caption"
+          },
+          {
+            "align": "center",
+            "children": ["city", "temperature", "conditions", "details"],
+            "component": "Column",
+            "id": "hero",
+            "styles": {
+              "paddingBottom": 18,
+              "paddingTop": 10
+            }
+          },
+          {
+            "component": "Text",
+            "id": "city",
+            "styles": {
+              "fontSize": 18,
+              "fontWeight": "semibold",
+              "lineHeight": 26,
+              "margin": 0
+            },
+            "text": { "@path": "/weather/city" }
+          },
+          {
+            "component": "Text",
+            "id": "temperature",
+            "styles": {
+              "color": "text_primary",
+              "fontSize": 50,
+              "fontWeight": "semibold",
+              "letterSpacing": -1.5,
+              "lineHeight": 60,
+              "margin": 0
+            },
+            "text": { "@path": "/weather/temperature" }
+          },
+          {
+            "component": "Text",
+            "id": "conditions",
+            "styles": {
+              "backgroundColor": "choice_selected_bg",
+              "borderRadius": 6,
+              "color": "choice_selected_title",
+              "fontSize": 13,
+              "fontWeight": "semibold",
+              "lineHeight": 20,
+              "margin": 0,
+              "paddingBottom": 2,
+              "paddingLeft": 8,
+              "paddingRight": 8,
+              "paddingTop": 2
+            },
+            "text": { "@path": "/weather/condition" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "details",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0,
+              "marginTop": 6,
+              "textAlign": "center"
+            },
+            "text": { "@path": "/weather/details" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "forecast_heading",
+            "styles": {
+              "color": "text_secondary",
+              "fontWeight": "semibold",
+              "margin": 0,
+              "marginBottom": 6
+            },
+            "text": "分时预报",
+            "variant": "caption"
+          },
+          {
+            "align": "stretch",
+            "children": ["slot_1", "slot_2", "slot_3"],
+            "component": "Row",
+            "id": "forecast",
+            "styles": {
+              "backgroundColor": "table_stripe_bg",
+              "borderRadius": 8,
+              "paddingBottom": 9,
+              "paddingTop": 9
+            }
+          },
+          {
+            "align": "center",
+            "children": ["time_1", "temp_1", "condition_1"],
+            "component": "Column",
+            "id": "slot_1",
+            "styles": {
+              "minWidth": 0,
+              "paddingLeft": 3,
+              "paddingRight": 3
+            },
+            "weight": 1
+          },
+          {
+            "component": "Text",
+            "id": "time_1",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/0/time" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "temp_1",
+            "styles": {
+              "fontSize": 20,
+              "fontWeight": "semibold",
+              "lineHeight": 28,
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/0/temperature" }
+          },
+          {
+            "component": "Text",
+            "id": "condition_1",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0,
+              "textAlign": "center"
+            },
+            "text": { "@path": "/weather/forecast/0/condition" },
+            "variant": "caption"
+          },
+          {
+            "align": "center",
+            "children": ["time_2", "temp_2", "condition_2"],
+            "component": "Column",
+            "id": "slot_2",
+            "styles": {
+              "minWidth": 0,
+              "paddingLeft": 3,
+              "paddingRight": 3
+            },
+            "weight": 1
+          },
+          {
+            "component": "Text",
+            "id": "time_2",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/1/time" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "temp_2",
+            "styles": {
+              "fontSize": 20,
+              "fontWeight": "semibold",
+              "lineHeight": 28,
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/1/temperature" }
+          },
+          {
+            "component": "Text",
+            "id": "condition_2",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0,
+              "textAlign": "center"
+            },
+            "text": { "@path": "/weather/forecast/1/condition" },
+            "variant": "caption"
+          },
+          {
+            "align": "center",
+            "children": ["time_3", "temp_3", "condition_3"],
+            "component": "Column",
+            "id": "slot_3",
+            "styles": {
+              "minWidth": 0,
+              "paddingLeft": 3,
+              "paddingRight": 3
+            },
+            "weight": 1
+          },
+          {
+            "component": "Text",
+            "id": "time_3",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/2/time" },
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "temp_3",
+            "styles": {
+              "fontSize": 20,
+              "fontWeight": "semibold",
+              "lineHeight": 28,
+              "margin": 0
+            },
+            "text": { "@path": "/weather/forecast/2/temperature" }
+          },
+          {
+            "component": "Text",
+            "id": "condition_3",
+            "styles": {
+              "color": "text_secondary",
+              "margin": 0,
+              "textAlign": "center"
+            },
+            "text": { "@path": "/weather/forecast/2/condition" },
+            "variant": "caption"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "gallery-shenzhen-weather",
+        "value": {
+          "weather": {
+            "city": "深圳",
+            "condition": "多云",
+            "details": "体感 20°C · 湿度 58%",
+            "forecast": [
+              {
+                "condition": "多云",
+                "temperature": "22°C",
+                "time": "12:00"
+              },
+              {
+                "condition": "晴间多云",
+                "temperature": "24°C",
+                "time": "15:00"
+              },
+              {
+                "condition": "多云",
+                "temperature": "21°C",
+                "time": "18:00"
+              }
+            ],
+            "temperature": "21°C"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -17,6 +17,15 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class A2UICardCasesNavigationTest {
+    private val cards = listOf(
+        "agenda.json" to "今日日程",
+        "contact-form.json" to "填写联系信息",
+        "shenzhen-weather.json" to "深圳天气",
+        "team-building-vote.json" to "年度团建目的地投票",
+        "todo-task.json" to "待办任务",
+        "travel-plan.json" to "重庆三日游玩规划",
+    )
+
     @Test
     fun homeOpensCardListWithoutRenderingCards() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -35,7 +44,7 @@ class A2UICardCasesNavigationTest {
                     assertTrue(browser.intent.getBooleanExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, false))
                     assertTrue(descendants(browser.window.decorView).filterIsInstance<A2UISurfaceView>().none())
                     val list = descendants(browser.window.decorView).filterIsInstance<ListView>().single()
-                    assertEquals(5, list.adapter.count)
+                    assertEquals(cards.size, list.adapter.count)
                     browser.finish()
                 }
                 instrumentation.waitForIdleSync()
@@ -54,40 +63,39 @@ class A2UICardCasesNavigationTest {
             putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0/a2ui_pages")
             putExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, true)
         }
-        val files = listOf("agenda.json", "contact-form.json", "team-building-vote.json", "todo-task.json", "travel-plan.json")
-        val names = listOf("今日日程", "填写联系信息", "年度团建目的地投票", "待办任务", "重庆三日游玩规划")
         ActivityScenario.launch<A2UIAssetBrowserActivity>(intent).use { scenario ->
-            for (index in files.indices) {
+            for ((index, cardCase) in cards.withIndex()) {
+                val (file, name) = cardCase
                 val monitor = instrumentation.addMonitor(A2UIComponentTestActivity::class.java.name, null, false)
                 try {
                     instrumentation.waitForIdleSync()
                     scenario.onActivity { browser ->
                         assertTrue(descendants(browser.window.decorView).filterIsInstance<A2UISurfaceView>().none())
                         val list = descendants(browser.window.decorView).filterIsInstance<ListView>().single()
-                        assertEquals("${names[index]}\n${files[index]}", list.adapter.getItem(index))
-                        assertTrue(list.performItemClick(list.getChildAt(index), index, list.adapter.getItemId(index)))
+                        assertEquals("$name\n$file", list.adapter.getItem(index))
+                        assertTrue(list.performItemClick(null, index, list.adapter.getItemId(index)))
                     }
                     val card = requireNotNull(instrumentation.waitForMonitorWithTimeout(monitor, 5000))
                     var ready = false
                     for (attempt in 0 until 100) {
                         instrumentation.waitForIdleSync()
                         instrumentation.runOnMainSync {
-                            assertEquals(files[index], card.intent.getStringExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE))
-                            assertEquals(names[index], card.intent.getStringExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME))
+                            assertEquals(file, card.intent.getStringExtra(A2UIComponentTestActivity.EXTRA_SAMPLE_FILE))
+                            assertEquals(name, card.intent.getStringExtra(A2UIComponentTestActivity.EXTRA_COMPONENT_NAME))
                             val surfaces = descendants(card.window.decorView).filterIsInstance<A2UISurfaceView>().toList()
                             ready = surfaces.size == 1 && surfaces.single().let { it.width > 0 && it.height > 0 && it.childCount > 0 }
                         }
                         if (ready) break
                         Thread.sleep(100)
                     }
-                    assertTrue("Only ${files[index]} should render on its own page", ready)
+                    assertTrue("Only $file should render on its own page", ready)
                     instrumentation.runOnMainSync {
                         assertTrue(descendants(card.window.decorView).filterIsInstance<TextView>().single { it.text.toString() == "←" }.performClick())
                     }
                     instrumentation.waitForIdleSync()
                     scenario.onActivity { browser ->
                         assertFalse(browser.isFinishing)
-                        assertEquals(files.size, descendants(browser.window.decorView).filterIsInstance<ListView>().single().adapter.count)
+                        assertEquals(cards.size, descendants(browser.window.decorView).filterIsInstance<ListView>().single().adapter.count)
                         assertTrue(descendants(browser.window.decorView).filterIsInstance<A2UISurfaceView>().none())
                     }
                 } finally {
