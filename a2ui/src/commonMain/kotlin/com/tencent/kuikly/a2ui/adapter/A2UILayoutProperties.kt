@@ -1,5 +1,7 @@
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
+
 internal fun applyLinearLayoutDefaults(componentType: String, props: MutableMap<String, Any?>) {
     props["__a2uiLinear"] = true
     props["flexDirection"] = if (componentType == "Row") "row" else "column"
@@ -23,11 +25,13 @@ internal fun applyProjectedWeight(weight: Any?, parentType: Any?, props: Mutable
 
 private val wrappedOuterKeys = setOf("flex", "__a2uiWeight", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft",
     "positionType", "top", "left", "bottom", "right", "alignSelf")
-private val wrappedSizeKeys = setOf("width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight")
 
 internal fun wrappedControlOuterProperties(componentType: String, props: Map<String, Any?>): Map<String, Any?> {
     val explicit = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().toSet()
-    val outer = props.filterKeys { it in wrappedOuterKeys || it in wrappedSizeKeys && it in explicit }.toMutableMap()
+    val keepInnerSize = A2UIComponentSpecs.sizesApplyToInnerControl(componentType)
+    val outer = props.filterKeys {
+        it in wrappedOuterKeys || !keepInnerSize && it in A2UIComponentSpecs.sizeStyleKeys && it in explicit
+    }.toMutableMap()
     outer["flexDirection"] = if (componentType == "CheckBox") "row" else "column"
     outer["alignItems"] = if (componentType == "CheckBox") "center" else "stretch"
     outer["flexWrap"] = "nowrap"
@@ -41,10 +45,17 @@ internal fun wrappedControlOuterProperties(componentType: String, props: Map<Str
 
 internal fun wrappedControlInnerProperties(componentType: String, props: Map<String, Any?>): Map<String, Any?> {
     val outer = wrappedControlOuterProperties(componentType, props)
-    val moved = wrappedOuterKeys + wrappedSizeKeys.filter { it in outer }
+    val explicit = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty()
+    val moved = wrappedOuterKeys + A2UIComponentSpecs.sizeStyleKeys.filter { it in outer }
     val inner = props.filterKeys { it !in moved && it != "__checkError" }.toMutableMap()
+    // Explicit row dimensions can replace the default width/height in the projected
+    // props. Restore the native checkbox's own square after moving those values out.
+    if (componentType == "CheckBox") props["checkBoxSize"]?.let { size ->
+        inner["width"] = size
+        inner["height"] = size
+    }
     inner["alignSelf"] = if (componentType == "CheckBox") "center" else "stretch"
-    inner["__explicitStyleKeys"] = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().filter { it !in moved }
+    inner["__explicitStyleKeys"] = explicit.filter { it !in moved }
     return inner
 }
 

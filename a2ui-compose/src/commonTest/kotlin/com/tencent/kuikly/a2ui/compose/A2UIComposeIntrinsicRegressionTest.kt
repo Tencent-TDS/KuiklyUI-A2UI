@@ -6,6 +6,7 @@ import com.tencent.kuikly.compose.ui.unit.Constraints
 import com.tencent.kuikly.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class A2UIComposeIntrinsicRegressionTest {
     private val scope = object : IntrinsicMeasureScope {
@@ -65,5 +66,26 @@ class A2UIComposeIntrinsicRegressionTest {
         val row = linearMeasurePolicy(emptyMap(), props, true, gapValue = 8f)
         assertEquals(12, with(row) { scope.maxIntrinsicHeight(children, 308) })
         assertEquals(2, children.sumOf { it.queries })
+    }
+
+    @Test fun controlSizeBoundsDoNotConstrainTheWholeFieldInAParentColumn() {
+        val styles = mapOf("width" to 140, "height" to 44, "minWidth" to 80, "maxWidth" to 160,
+            "minHeight" to 40, "maxHeight" to 50, "marginBottom" to 6, "left" to 2)
+        val outer = withoutControlSize(styles)
+        assertEquals(mapOf("marginBottom" to 6, "left" to 2), outer)
+        for (type in listOf("TextField", "DateTimeInput", "Slider", "AudioPlayer", "ChoicePicker", "Modal")) {
+            assertTrue(hasSeparateControlSize(type))
+            val modifier = controlSizeModifier(type, mapOf("styles" to styles))
+            assertEquals(listOf(A2UIComposePreferredSize(140f, 44f)), modifier.foldIn(emptyList()) { sizes, element ->
+                if (element is A2UIComposePreferredSize) sizes + element else sizes
+            }, type)
+        }
+
+        // The parent receives the natural height of the entire component, not just its control.
+        val field = object : IntrinsicMeasurable by Leaf() {
+            override fun maxIntrinsicHeight(width: Int): Int = 76
+        }
+        val parent = linearMeasurePolicy(emptyMap(), listOf(mapOf("styles" to outer)), horizontal = false)
+        assertEquals(82, with(parent) { scope.maxIntrinsicHeight(listOf(field), 300) })
     }
 }

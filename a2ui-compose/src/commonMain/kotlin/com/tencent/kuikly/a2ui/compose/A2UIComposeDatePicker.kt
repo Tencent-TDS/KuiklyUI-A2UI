@@ -185,7 +185,7 @@ internal fun ComposeDateTime(scope: A2UIComposeComponentScope, enabled: Boolean)
         TextField(
             value = draft.value,
             onValueChange = { if (canInteract()) { draft.value = it; attempted.value = false } },
-            modifier = Modifier.fillMaxWidth(), colors = fieldColors(scope),
+            modifier = controlSizeModifier("DateTimeInput", props).fillMaxWidth(), colors = fieldColors(scope),
             enabled = enabled && (date || time), readOnly = !writable,
             isError = !scope.node.validation.valid || attempted.value && accepted == null,
             placeholder = { Text(when { date && time -> "YYYY-MM-DDTHH:mm"; date -> "YYYY-MM-DD"; time -> "HH:mm"; else -> "Date and time selection disabled" }) },

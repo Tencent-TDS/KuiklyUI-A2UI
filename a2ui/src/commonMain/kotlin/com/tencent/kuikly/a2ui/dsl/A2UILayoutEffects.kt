@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.dsl
 
+import com.tencent.kuikly.a2ui.views.A2UIScrollerView
 import com.tencent.kuikly.core.base.DeclarativeBaseView
 import com.tencent.kuikly.core.base.ViewContainer
 import com.tencent.kuikly.core.layout.FlexAlign
@@ -164,14 +165,20 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
     private fun derive(view: DeclarativeBaseView<*, *>, key: String, number: Float): Boolean {
         val node = view.flexNode
         val current = read(node, key)
-        if (same(current, number)) return false
+        val changed = !same(current, number)
+        val scroller = if (key == "height") view as? A2UIScrollerView else null
+        if (!changed && scroller == null) return false
+        // A numerically unchanged List height can still switch from content-driven to allocated.
         derived.getOrPut(view) { mutableMapOf() }.getOrPut(key) { Derived(current, number) }.applied = number
+        scroller?.setAllocatedViewportHeight(number)
+        if (!changed) return false
         if (view is RichTextView) view.shadow?.markDirty()
         write(node, key, number)
         return true
     }
     private fun restoreDerived(view: DeclarativeBaseView<*, *>) {
         derived.remove(view)?.forEach { (key, recorded) ->
+            if (key == "height") (view as? A2UIScrollerView)?.setAllocatedViewportHeight(null)
             if (same(read(view.flexNode, key), recorded.applied)) write(view.flexNode, key, recorded.base)
         }
     }
@@ -256,13 +263,44 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         return Bound(maximum, stretch)
     }
 
+    private fun usesNaturalTextWidth(parent: DeclarativeBaseView<*, *>): Boolean =
+        props(parent)["__a2uiLinear"] == true && !row(parent.flexNode) && when (parent.flexNode.alignItems) {
+            FlexAlign.FLEX_START, FlexAlign.CENTER, FlexAlign.FLEX_END -> true
+            else -> false
+        }
+
+    private fun constrainNaturalTextWidth(view: RichTextView, parent: DeclarativeBaseView<*, *>): Boolean {
+        if (value(props(view)["width"]) != null) return false
+        val parentLimit = bound(parent.flexNode, true).limit ?: return false
+        val available = (parentLimit - padding(parent.flexNode, true) - margin(view.flexNode, true)).coerceAtLeast(0f)
+        val limit = value(props(view)["maxWidth"])?.let { min(it, available) } ?: available
+        return derive(view, "maxWidth", limit)
+    }
+
     private fun prepare(views: List<DeclarativeBaseView<*, *>>) {
         views.forEach { view ->
             val parent = view.flexNode.parent?.let(::viewFor)
             if (parent != null && props(parent)["__a2uiLinear"] == true) derive(view, "flex", 0f)
+            if (view is RichTextView && props(view)["alignSelf"] == "stretch") {
+                // The projected stretch is a measurement default, not a wire-level
+                // alignSelf. Let the active Column place the actual text box, and
+                // restore stretch when the parent changes alignment or structure.
+                val align = if (parent != null && usesNaturalTextWidth(parent) &&
+                    view.flexNode.positionType != FlexPositionType.ABSOLUTE) FlexAlign.AUTO else FlexAlign.STRETCH
+                if (view.flexNode.alignSelf != align) {
+                    view.flexNode.alignSelf = align
+                    view.shadow?.markDirty()
+                    boundCache.clear()
+                }
+            }
         }
         views.forEach { view ->
             if (view.flexNode.positionType == FlexPositionType.ABSOLUTE) return@forEach
+            val parent = view.flexNode.parent?.let(::viewFor)
+            if (view is RichTextView && parent != null && usesNaturalTextWidth(parent)) {
+                constrainNaturalTextWidth(view, parent)
+                return@forEach
+            }
             if (value(props(view)["width"]) != null || value(props(view)["maxWidth"]) != null) return@forEach
             var ancestor = view.flexNode.parent
             var linearAncestor = false
@@ -333,14 +371,32 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         return listOfNotNull(content, specified, maximum).minOrNull()?.coerceAtLeast(padding(view.flexNode, horizontal)) ?: 0f
     }
 
+    private fun allocateTabPanel(container: ViewContainer<*, *>, children: List<DeclarativeBaseView<*, *>>): Boolean {
+        val node = container.flexNode
+        if (!node.styleHeight.isFinite() && !node.styleMaxHeight.isFinite()) return false
+        val panel = children.firstOrNull {
+            val properties = props(it)
+            properties["__a2uiTabPanel"] == true && properties["visibility"] == true
+        } ?: return false
+        // Use the measured header, including theme-dependent height, and the actual
+        // outer box. A max-height-only Tabs can still shrink to short content.
+        val headerSpace = children.filterNot { props(it)["__a2uiTabPanel"] == true }.sumOf {
+            (finite(it.flexNode.layoutFrame.height) + margin(it.flexNode, false)).toDouble()
+        }.toFloat()
+        val available = (finite(node.layoutFrame.height) - padding(node, false) - headerSpace - margin(panel.flexNode, false))
+            .coerceAtLeast(0f)
+        if (panel.flexNode.styleHeight.isNaN() && panel.flexNode.layoutFrame.height == available) return false
+        return derive(panel, "height", available)
+    }
+
     private fun allocate(container: ViewContainer<*, *>, naturalSizes: Map<DeclarativeBaseView<*, *>, Pair<Float, Float>>): Boolean {
         val properties = props(container)
-        if (properties["__a2uiLinear"] != true) return false
         val node = container.flexNode
+        val children = container.getSubviews().filter { it.flexNode.positionType != FlexPositionType.ABSOLUTE }
+        if (properties["__a2uiLinear"] != true) return allocateTabPanel(container, children)
         val horizontal = row(node)
         val mainBound = bound(node, horizontal)
         val crossBound = bound(node, !horizontal)
-        val children = container.getSubviews().filter { it.flexNode.positionType != FlexPositionType.ABSOLUTE }
         val gap = value(properties[if (horizontal) "columnGap" else "rowGap"] ?: properties["gap"])?.coerceAtLeast(0f) ?: 0f
         val items = children.map { child ->
             val childProps = props(child)
@@ -358,12 +414,18 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
             min(limit, items.sumOf { (it.basis.coerceIn(it.min, it.max) + it.margin).toDouble() }.toFloat() + gap * (items.size - 1).coerceAtLeast(0))
         }
         val sizes = solveDSLFlex(items, target, gap)
+        val naturalTextWidth = usesNaturalTextWidth(container)
         var changed = false
         children.forEachIndexed { index, child ->
             val assigned = sizes[index]
             if (target != null) {
                 changed = derive(child, if (horizontal) "width" else "height", assigned) || changed
-
+            }
+            if (naturalTextWidth && child is RichTextView) {
+                // An ancestor Row may have just assigned this Column a new width.
+                // Recompute the wrapping limit from that allocation, not from an
+                // earlier cap on the child or from the width of the whole surface.
+                changed = constrainNaturalTextWidth(child, container) || changed
             }
             val childProps = props(child)
             val crossKey = if (horizontal) "height" else "width"

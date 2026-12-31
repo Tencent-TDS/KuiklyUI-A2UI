@@ -7,6 +7,14 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class A2UIThemeDocumentationTest {
+    private fun luminance(hex: String): Double {
+        val channels = listOf(1, 3, 5).map { index ->
+            val value = hex.substring(index, index + 2).toInt(16) / 255.0
+            if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
+        }
+        return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+    }
+
     @Test
     fun exampleIsTheCompleteSdkDefault() {
         val example = File("../theme/tokens.json")
@@ -15,10 +23,10 @@ class A2UIThemeDocumentationTest {
     }
 
     @Test
-    fun defaultPrimaryButtonTitleIsNearBlackInBothModes() {
+    fun defaultPrimaryButtonTitleIsWhiteInLightAndNearBlackInDark() {
         val colors = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["colors"] as Map<*, *>
         val title = colors["button_primary_title"] as Map<*, *>
-        assertEquals("#0E1522", title["light"])
+        assertEquals("#FFFFFF", title["light"])
         assertEquals("#0E1522", title["dark"])
     }
 
@@ -26,14 +34,7 @@ class A2UIThemeDocumentationTest {
     fun defaultDayAndNightColorsAreDistinctAndReadable() {
         val colors = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)["colors"] as Map<*, *>
         fun hex(token: String, mode: String) = (colors[token] as Map<*, *>)[mode] as String
-        fun luminance(hex: String): Double {
-            val channels = listOf(1, 3, 5).map { index ->
-                val value = hex.substring(index, index + 2).toInt(16) / 255.0
-                if (value <= 0.04045) value / 12.92 else ((value + 0.055) / 1.055).pow(2.4)
-            }
-            return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
-        }
-        for (token in colors.keys.map { it.toString() }.filter { it !in setOf("transparent", "button_primary_title") }) {
+        for (token in colors.keys.map { it.toString() }.filter { it != "transparent" }) {
             assertTrue(hex(token, "light") != hex(token, "dark"), "Identical day/night color: $token")
         }
         assertTrue(luminance(hex("bg_primary", "light")) > 0.9)
@@ -52,13 +53,63 @@ class A2UIThemeDocumentationTest {
                 val contrast = (maxOf(first, second) + 0.05) / (minOf(first, second) + 0.05)
                 assertTrue(contrast >= 4.5, "$mode: $foreground/$background contrast is $contrast")
             }
-            val palette = (1..10).map { hex("chart_series_$it", mode) }
-            assertEquals(10, palette.toSet().size)
-            val background = luminance(hex("bg_primary", mode))
-            assertTrue(palette.all {
-                val foreground = luminance(it)
-                (maxOf(foreground, background) + 0.05) / (minOf(foreground, background) + 0.05) >= 3.0
-            }, "Chart colors must remain distinguishable against the current background")
+        }
+    }
+
+    @Test
+    fun chartSeriesAndLabelsMeetContrastInBothModes() {
+        val demoThemes = File("../androidAppForKuiklyPage/src/main/assets/v1_0/theme_config")
+        for ((name, json) in mapOf(
+            "SDK default" to A2UIThemeDefaults.JSON,
+            "tokens1.json" to demoThemes.resolve("tokens1.json").readText(),
+            "tokens2.json" to demoThemes.resolve("tokens2.json").readText(),
+        )) {
+            assertChartContrast(name, json)
+        }
+    }
+
+    private fun assertChartContrast(name: String, json: String) {
+        val theme = A2UIThemeJson.parse(json)
+        val colors = theme["colors"] as Map<*, *>
+        val typography = theme["typography"] as Map<*, *>
+        val legendToken = (typography["chart_legend"] as Map<*, *>)["color"] as String
+        val titleToken = (typography["chart_title"] as Map<*, *>)["color"] as String
+        fun hex(token: String, mode: String) = (colors[token] as Map<*, *>)[mode] as String
+        for (mode in listOf("light", "dark")) {
+            val series = (1..10).map { "chart_series_$it" } + "chart_series_others"
+            assertEquals(series.size, series.map { hex(it, mode) }.toSet().size, "$name/$mode: duplicate series colors")
+            fun assertContrast(first: String, second: String, minimum: Double, firstMode: String = mode) {
+                val a = luminance(hex(first, firstMode))
+                val b = luminance(if (second.startsWith("#")) second else hex(second, mode))
+                val contrast = (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+                assertTrue(contrast >= minimum, "$name/$mode: $first/$second contrast is $contrast; required $minimum")
+            }
+            assertContrast("chart_label", "bg_primary", 4.5)
+            assertContrast(titleToken, "bg_primary", 4.5)
+            assertContrast(legendToken, "bg_primary", 4.5)
+            assertContrast(legendToken, "#F5F6FA", 4.5, firstMode = "light")
+            for (token in series) {
+                assertContrast(token, "bg_primary", 3.0)
+                assertContrast("chart_label", token, 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun olderCompleteThemeKeepsItsChartTextColor() {
+        val defaults = A2UIThemeDefaults.JSON
+        val older = defaults.lineSequence().filterNot { it.trimStart().startsWith("\"chart_label\":") }
+            .joinToString("\n").replace("\"color\":\"chart_label\"", "\"color\":\"text_secondary\"")
+        try {
+            A2UITheme.setDefaultTheme(older)
+            for (mode in listOf("light", "dark")) {
+                A2UITheme.setColorMode(mode)
+                val resolver = A2UITheme.globalResolver
+                assertEquals(resolver.color("text_secondary"), resolver.color("chart_label"))
+            }
+        } finally {
+            A2UITheme.setDefaultTheme(defaults)
+            A2UITheme.setColorMode("light")
         }
     }
 
@@ -122,7 +173,7 @@ class A2UIThemeDocumentationTest {
     fun basicColorTokensUseUnprefixedNames() {
         val theme = A2UIThemeJson.parse(A2UIThemeDefaults.JSON)
         val colors = theme["colors"] as Map<*, *>
-        assertEquals(52, colors.size)
+        assertEquals(53, colors.size)
         assertTrue(colors.keys.none { it.toString().startsWith("basic_") })
         for (token in listOf(
             "bg_primary", "divider_default", "divider_soft", "function_blue", "function_green",

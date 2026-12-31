@@ -20,7 +20,12 @@ object A2UITheme {
         if (designTokensJson == appliedDefaultsJson) return
         val parsed = A2UIThemeJson.parse(designTokensJson)
         validateSections(parsed, false)
-        val candidate = flattenTheme(parsed)
+        val candidate = flattenTheme(parsed).toMutableMap()
+        val colorModes = listOf("light", "dark")
+        // Older complete themes used text_secondary for chart labels. Preserve their pairing with custom series colors.
+        if ("chart_label" !in (parsed["colors"] as Map<*, *>)) {
+            for (mode in colorModes) candidate["colors.chart_label.$mode"] = candidate["colors.text_secondary.$mode"]
+        }
         validateTheme(candidate, builtIn, false) { candidate[it] }
         appliedDefaultsJson = designTokensJson
         if (candidate == effectiveDefaults()) return

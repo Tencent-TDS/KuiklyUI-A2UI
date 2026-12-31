@@ -1,6 +1,41 @@
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const types = ['pie', 'doughnut', 'line', 'area', 'bar', 'scatter', 'radar'];
+const { colors } = JSON.parse(readFileSync(new URL('../../../../theme/tokens.json', import.meta.url), 'utf8'));
+
+test('default pie theme uses high-contrast percentages and readable legend in both modes', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.piePaint = new WeakMap();
+    const prototype = CanvasRenderingContext2D.prototype;
+    for (const method of ['fill', 'fillText']) {
+      const original = prototype[method];
+      prototype[method] = function (...args) {
+        const paint = window.piePaint.get(this.canvas) ?? { fills: new Set(), labels: new Map() };
+        window.piePaint.set(this.canvas, paint);
+        if (method === 'fill') paint.fills.add(this.fillStyle);
+        if (method === 'fillText') paint.labels.set(args[0], this.fillStyle);
+        return original.apply(this, args);
+      };
+    }
+  });
+  await page.goto('/?card=chart-pie');
+  const host = page.locator('#card-host');
+  const canvas = host.locator('canvas');
+  const legend = host.getByText('线上', { exact: true });
+  const expectedInk = colors.chart_label.light.match(/[\da-f]{2}/gi).map((part) => parseInt(part, 16)).join(', ');
+  for (const mode of ['light', 'dark']) {
+    await page.locator('#theme').selectOption(mode);
+    await expect.poll(() => canvas.evaluate((element) => ['45%', '35%', '20%']
+      .map((label) => window.piePaint.get(element)?.labels.get(label))))
+      .toEqual(Array(3).fill(colors.chart_label[mode].toLowerCase()));
+    await expect.poll(() => canvas.evaluate((element) => Array.from(window.piePaint.get(element)?.fills ?? [])))
+      .toEqual(expect.arrayContaining([1, 2, 3].map((index) => colors[`chart_series_${index}`][mode].toLowerCase())));
+    await expect(legend).toHaveCSS('color', `rgb(${expectedInk})`);
+  }
+  await legend.click();
+  await expect(legend).toHaveCSS('color', `rgb(${expectedInk})`);
+});
 
 async function observeChart(page) {
   await page.addInitScript(() => {
@@ -98,7 +133,12 @@ for (const type of types) {
     await clickData(page, canvas, type);
     await expect.poll(() => fingerprint(canvas)).not.toBe(before);
     expect(await actions(page)).toEqual([]);
-    if (!['pie', 'doughnut'].includes(type)) await expect(page.locator('#card-host')).toContainText(type === 'radar' ? '规模:' : '5月:');
+    const host = page.locator('#card-host');
+    if (type === 'line') {
+      await expect(host.getByText(/^5月\s*本月:\s*40\s*上月:\s*60$/)).toBeVisible();
+    } else if (!['pie', 'doughnut'].includes(type)) {
+      await expect(host).toContainText(type === 'radar' ? '规模:' : '5月:');
+    }
 
     const legend = page.locator('#card-host').getByText(['pie', 'doughnut'].includes(type) ? '线上' : '本月', { exact: true });
     const selected = await fingerprint(canvas);

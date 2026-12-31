@@ -1,11 +1,13 @@
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 
 internal fun A2UIComponentProjection.tabPanelProps(selected: Boolean): Map<String, Any?> = mapOf(
     "flexDirection" to "column", "alignSelf" to "stretch", "overflow" to "hidden",
     "height" to if (selected) Float.NaN else 0f, "flex" to 0,
+    "__a2uiTabPanel" to true,
     "visibility" to selected, "opacity" to if (selected) 1f else 0f, "touchEnable" to if (selected) 1 else 0,
     "__accessibilityHidden" to !selected, "a2uiHidden" to !selected,
 )
@@ -44,9 +46,13 @@ internal fun A2UIComponentProjection.renderComposite(
                     messages.add(A2UIMessage(type = A2UIMessageType.REMOVE_COMPONENT, surfaceId = surfaceId, tag = child))
                 }
             }
-            val cleanProps = props.filterKeys { !it.startsWith("__choicePicker") } + mapOf(
+            val optionSizes = props.filterKeys { it in A2UIComponentSpecs.sizeStyleKeys }
+            val containerProps = props - A2UIComponentSpecs.sizeStyleKeys
+            val storedOptionSizes = if (optionSizes.isNotEmpty() || "__choiceOptionSizes" in materialization.propertiesOf(tag))
+                mapOf("__choiceOptionSizes" to optionSizes) else emptyMap()
+            val cleanProps = containerProps.filterKeys { !it.startsWith("__choicePicker") } + mapOf(
                 "flexDirection" to "column", "alignItems" to "stretch", "flexWrap" to "nowrap",
-            )
+            ) + storedOptionSizes
             emit(tag, "KRView", parentTag, index, cleanProps, create)
             val roots = mutableListOf<Int>()
             var childIndex = 0
@@ -70,7 +76,7 @@ internal fun A2UIComponentProjection.renderComposite(
                 choicePickerFilterInputTag.remove(id)
                 choicePickerFilters.remove(id)
             }
-            val optionsTag = auxiliary("KRView", tag, childIndex, props.filterKeys { !it.startsWith("__") } + mapOf(
+            val optionsTag = auxiliary("KRView", tag, childIndex, containerProps.filterKeys { !it.startsWith("__") } + mapOf(
                 "margin" to 0f, "flex" to 0,
             ), "__ChoiceOptions")
             roots.add(optionsTag)
@@ -84,6 +90,7 @@ internal fun A2UIComponentProjection.renderComposite(
                 val label = option["label"] as? String ?: ""
                 val isSelected = value in selected
                 val optionProps = if (display == "checkbox") buildCheckboxOptionRowProps(isSelected) else buildChoiceChipProps(isSelected)
+                optionProps.putAll(optionSizes)
                 optionProps["__choicePickerParentId"] = id
                 optionProps["__choiceOptionValue"] = value
                 optionProps["__choicePickerVariant"] = variant
@@ -108,7 +115,7 @@ internal fun A2UIComponentProjection.renderComposite(
             choicePickerChipLabels[id] = optionLabels
             choicePickerDisplayStyles[id] = display
             choicePickerVariants[id] = variant
-            choicePickerFilters[id]?.let { messages.addAll(filterChoicePickerOptions(id, it)) }
+            choicePickerFilters[id]?.let { messages.addAll(filterChoicePickerOptions(id, it, optionSizes)) }
         }
         "Tabs" -> {
             val tabs = (definition["tabs"] as? List<*>).orEmpty().mapIndexedNotNull { position, raw ->

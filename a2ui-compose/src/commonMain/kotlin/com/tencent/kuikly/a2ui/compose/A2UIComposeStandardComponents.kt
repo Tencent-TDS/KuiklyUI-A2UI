@@ -72,6 +72,7 @@ internal object A2UIComposeStandardComponents {
                 Column(scope.modifier) {
                     (props["label"] as? String)?.let { Text(it) }
                     Slider(value = (number(props["value"]) ?: min).coerceIn(min, max), onValueChange = { scope.writeProperty("value", it) },
+                        modifier = controlSizeModifier("Slider", props),
                         onValueChangeFinished = { scope.dispatchAction() }, enabled = enabled && max > min,
                         valueRange = min..max, steps = ((number(props["steps"])?.toInt() ?: 0) - 1).coerceAtLeast(0),
                         colors = com.tencent.kuikly.compose.material3.SliderDefaults.colors(thumbColor = color("brand_primary", theme),
@@ -98,7 +99,7 @@ internal object A2UIComposeStandardComponents {
                 textStyle = com.tencent.kuikly.compose.ui.text.TextStyle(color = color("text_primary", scope.theme),
                     fontFamily = fontFamily(scope.theme.typography("input")["fontFamily"], LocalA2UIFontResolver.current)),
                 onValueChange = { next -> editor.value = next; scope.writeProperty("value", next.text) },
-                modifier = Modifier.fillMaxWidth(), enabled = enabled, readOnly = "value" !in scope.node.writableTokens,
+                modifier = controlSizeModifier("TextField", props).fillMaxWidth(), enabled = enabled, readOnly = "value" !in scope.node.writableTokens,
                 placeholder = { Text(props["placeholder"] as? String ?: "") },
                 isError = !scope.node.validation.valid,
                 singleLine = props["variant"] != "longText",
@@ -180,6 +181,7 @@ internal object A2UIComposeExtendedComponents {
         val bound = "value" in scope.node.writableTokens
         val selected = if (bound) initial else local.value
         val variant = props["variant"] as? String ?: "mutuallyExclusive"
+        val optionModifier = controlSizeModifier("ChoicePicker", props)
         Column(scope.modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             (props["label"] as? String)?.let { Text(it) }
             if (props["filterable"] == true) TextField(query.value, { query.value = it },
@@ -193,12 +195,12 @@ internal object A2UIComposeExtendedComponents {
                     Unit
                 }
                 if (props["displayStyle"] == "chips") Button(
-                    onClick = change, enabled = enabled, shape = RoundedCornerShape(20.dp),
+                    onClick = change, modifier = optionModifier, enabled = enabled, shape = RoundedCornerShape(20.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = color(if (option.value in selected) "button_primary" else "input_bg", scope.theme),
                         contentColor = color(if (option.value in selected) "button_primary_title" else "text_primary", scope.theme)),
                 ) { Text(option.label) }
-                else Row(verticalAlignment = Alignment.CenterVertically) {
+                else Row(optionModifier, verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(checked = option.value in selected, onCheckedChange = { change() }, enabled = enabled)
                     Text(option.label)
                 }
@@ -239,7 +241,11 @@ internal object A2UIComposeExtendedComponents {
         val open = remember(scope.node.handle, trigger, content) { mutableStateOf(false) }
         scope.ObserveActivation(trigger) { if (enabled) open.value = true }
         com.tencent.kuikly.compose.foundation.layout.Box(scope.modifier) { if (scope.hasChild(trigger)) scope.Slot(trigger) }
-        if (open.value && enabled) A2UIComposeDialog(onDismissRequest = { open.value = false }) {
+        if (open.value && enabled) A2UIComposeDialog(
+            onDismissRequest = { open.value = false },
+            modifier = controlSizeModifier("Modal", scope.properties),
+            useDefaultWidth = modalUsesDefaultDialogWidth(scope.properties),
+        ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalA2UITheme provides scope.theme) {
                 Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { open.value = false }) { Text("Close") }

@@ -83,12 +83,20 @@ class A2UIComposeReplicaPayloadsTest {
         assertEquals(message(A2UIComposeReplicaPayloads.tableRows(3)), message(A2UIComposeReplicaPayloads.tableInitial(3)[1]))
     }
 
-    @Test fun chartPayloadKeepsAllSevenChartsOriginalAnimationDimensionsAndActions() {
-        val components = payload(A2UIComposeReplicaPayloads.chartComponents(true), "updateComponents")["components"] as List<*>
-        val root = components.first() as Map<*, *>
-        assertEquals(listOf("pie", "doughnut", "line", "area", "bar", "scatter", "radar"), root["children"])
-        for (component in components.drop(1).map { it as Map<*, *> }) {
-            val type = component["type"] as String
+    @Test fun chartCardContainsAllSevenChartsWithOriginalAnimationDimensionsAndActions() {
+        val components = (payload(A2UIComposeReplicaPayloads.chartComponents(true), "updateComponents")["components"] as List<*>)
+            .map { it as Map<*, *> }.associateBy { it["id"] }
+        val root = components.getValue("root")
+        assertEquals("Card", root["component"])
+        val column = components.getValue(root["child"])
+        assertEquals("Column", column["component"])
+        assertEquals("stretch", column["align"])
+        val chartIds = listOf("pie", "doughnut", "line", "area", "bar", "scatter", "radar")
+        assertEquals(chartIds, column["children"])
+        for (type in chartIds) {
+            val component = components.getValue(type)
+            assertEquals("Chart", component["component"])
+            assertEquals(type, component["type"])
             val styles = component["styles"] as Map<*, *>
             assertEquals(260, (styles["height"] as Number).toInt())
             assertEquals(16, (styles["marginBottom"] as Number).toInt())
@@ -113,12 +121,14 @@ class A2UIComposeReplicaPayloadsTest {
         try {
             feed(controller, A2UIComposeReplicaPayloads.chartInitial())
             val initial = assertNotNull(controller.runtime.snapshot())
-            assertEquals(8, initial.nodes.size)
+            assertEquals(9, initial.nodes.size)
+            val columnId = initial.nodes.getValue("root").children.single()
+            assertEquals(A2UIComposeReplicaPayloads.chartTypes, initial.nodes.getValue(columnId).children)
             assertEquals(5, ((initial.dataModel["radar"] as Map<*, *>)["dimensions"] as List<*>).size)
-            val pieHandle = initial.nodes.getValue("pie").handle
             feed(controller, listOf(A2UIComposeReplicaPayloads.chartComponents(false)))
             val disabled = assertNotNull(controller.runtime.snapshot())
-            assertEquals(pieHandle, disabled.nodes.getValue("pie").handle)
+            assertEquals(initial.nodes.mapValues { it.value.handle }, disabled.nodes.mapValues { it.value.handle })
+            assertEquals(initial.nodes.mapValues { it.value.children }, disabled.nodes.mapValues { it.value.children })
             val options = disabled.nodes.getValue("pie").properties["options"] as Map<*, *>
             assertEquals(false, (options["animation"] as Map<*, *>)["enabled"])
             for (revision in 1..6) {

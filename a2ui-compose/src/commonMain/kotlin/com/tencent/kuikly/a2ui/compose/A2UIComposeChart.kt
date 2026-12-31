@@ -90,7 +90,7 @@ internal fun ComposeChart(scope: A2UIComposeComponentScope) {
         if (animate) progress.animateTo(1f, tween(durationMillis = options.animation.durationMs, easing = Easing { options.animation.easing.apply(it) }))
     }
     fun themeColor(key: String, token: String): Color = Color(A2UIChartData.color(explicit[key] ?: props[key] ?: token, theme) ?: 0L)
-    val textColor = themeColor("textColor", "text_secondary")
+    val textColor = themeColor("textColor", "chart_label")
     val fontSize = (number(explicit["fontSize"] ?: props["fontSize"]) ?: theme.shape("chart_font_size")).coerceAtLeast(1f)
     val lineWidth = (number(explicit["lineWidth"]) ?: theme.shape("chart_line_width")).coerceAtLeast(0f)
     val chartHeight = (number(props["height"]) ?: theme.shape("chart_height")).coerceAtLeast(0f)
@@ -141,11 +141,15 @@ internal fun ComposeChart(scope: A2UIComposeComponentScope) {
         }
         if (options.showLegend && legend.isNotEmpty()) {
             val legendPadding = (number(props["legendPadding"] ?: explicit["legendPadding"]) ?: theme.shape("chart_legend_padding")).coerceAtLeast(0f)
+            val style = theme.typography("chart_legend")
+            val legendColor = Color(A2UIChartData.color(explicit["textColor"] ?: props["textColor"] ?: style["color"], theme) ?: 0L)
+            val legendSize = (number(explicit["fontSize"] ?: props["fontSize"] ?: style["fontSize"]) ?: fontSize).coerceAtLeast(1f)
+            val legendWeight = (props["fontWeight"] ?: style["fontWeight"])?.toString()?.toIntOrNull() ?: 400
             FlowRow(Modifier.fillMaxWidth().padding(legendPadding.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 legend.forEach { (label, seriesColor) ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         Box(Modifier.size(8.dp).background(Color(seriesColor)))
-                        Text(label, color = textColor, fontSize = fontSize.sp, maxLines = 1)
+                        Text(label, color = legendColor, fontSize = legendSize.sp, fontWeight = FontWeight(legendWeight.coerceIn(1, 1000)), maxLines = 1)
                     }
                 }
             }

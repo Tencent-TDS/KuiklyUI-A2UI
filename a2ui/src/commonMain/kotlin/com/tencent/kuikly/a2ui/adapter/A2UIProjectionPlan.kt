@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 
@@ -326,8 +327,16 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
             for (key in listOf("boxShadow", "wrapperBoxShadowView", "border", "backgroundColor", "backgroundLinearGradient", "textShadow", "fontFamily", "letterSpacing")) {
                 if (key in old && key !in props) props[key] = null
             }
+            val componentType = definition?.get("component") as? String
+            val visualProps = when {
+                componentType == "ChoicePicker" -> props - A2UIComponentSpecs.sizeStyleKeys
+                renderedId != null && componentType != null &&
+                    (componentType == "CheckBox" || A2UIComponentSpecs.sizesApplyToInnerControl(componentType)) ->
+                    liveControlProps(renderedId, props).filterKeys { it in props }
+                else -> props
+            }
             output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                tag = node.tag, viewName = node.viewName, props = props))
+                tag = node.tag, viewName = node.viewName, props = visualProps))
         }
         return output
     } finally {
@@ -375,11 +384,11 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
             }
         }
     }
-    for (tags in modalOverlayTags.values) {
+    for ((id, tags) in modalOverlayTags) {
         val index = tags.indexOfFirst { it.first == node.tag }
         if (index in 1..4) return when (index) {
             1 -> modalBackdropThemeProps()
-            2 -> modalDialogThemeProps()
+            2 -> modalDialogThemeProps(id)
             4 -> modalCloseThemeProps()
             else -> mapOf("__theme" to theme)
         }

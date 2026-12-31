@@ -32,6 +32,7 @@ import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.findMatchingBrace
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDateString
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDouble
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.splitArguments
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults
@@ -121,12 +122,21 @@ internal fun A2UIComponentProjection.getCheckboxIcon(isSelected: Boolean, varian
      * Filter ChoicePicker options by search text. Shows/hides options by setting height.
      * Returns update messages to apply.
      */
-internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: String, filterText: String): List<A2UIMessage> {
+internal fun A2UIComponentProjection.filterChoicePickerOptions(
+    componentId: String,
+    filterText: String,
+    optionSizes: Map<String, Any?>? = null,
+): List<A2UIMessage> {
         val messages = mutableListOf<A2UIMessage>()
         val chipTags = choicePickerChipTags[componentId] ?: return messages
         val chipLabels = choicePickerChipLabels[componentId] ?: return messages
         choicePickerFilters[componentId] = filterText
         val displayStyle = choicePickerDisplayStyles[componentId] ?: "checkbox"
+        @Suppress("UNCHECKED_CAST")
+        val sizes = optionSizes ?: (idToTag[componentId]?.let(materialization::propertiesOf)
+            ?.get("__choiceOptionSizes") as? Map<String, Any?>).orEmpty()
+        val widthKeys = listOf("width", "minWidth", "maxWidth")
+        val collapseChipWidth = displayStyle != "checkbox" && widthKeys.any { it in sizes }
         val lowerFilter = filterText.lowercase()
 
         for (i in chipTags.indices) {
@@ -169,6 +179,14 @@ internal fun A2UIComponentProjection.filterChoicePickerOptions(componentId: Stri
                     "overflow" to "hidden"
                 )
             }
+            if (collapseChipWidth) {
+                for (key in widthKeys) props[key] = if (visible) sizes[key] ?: Float.NaN else 0f
+                val padding = if (visible) theme.shape("choice_chip_padding_horizontal") else 0f
+                props["paddingLeft"] = padding
+                props["paddingRight"] = padding
+            }
+            if (visible) props.putAll(sizes)
+            else if ("minHeight" in sizes) props["minHeight"] = 0f
             props["visibility"] = visible
             props["touchEnable"] = if (visible) 1 else 0
             props["__accessibilityHidden"] = !visible
@@ -486,12 +504,20 @@ internal fun A2UIComponentProjection.modalBackdropThemeProps(): Map<String, Any?
     "paddingLeft" to theme.shape("modal_outer_padding"), "paddingRight" to theme.shape("modal_outer_padding")
 ))
 
-internal fun A2UIComponentProjection.modalDialogThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "backgroundColor" to theme.color("bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
-    "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
-    "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
-    "minHeight" to theme.shape("modal_min_height")
-))
+internal fun A2UIComponentProjection.modalDialogThemeProps(modalId: String): Map<String, Any?> {
+    val definition = idToOriginalDef[getOriginalComponentId(modalId)].orEmpty()
+    val sizes = A2UIComponentSpecs.styles("Modal", definition).filterKeys { it in A2UIComponentSpecs.sizeStyleKeys }
+    val heightCeiling = listOfNotNull(sizes["height"] as? Number, sizes["maxHeight"] as? Number)
+        .minOfOrNull { it.toFloat() }
+    val defaultMinHeight = theme.shape("modal_min_height")
+    return withNormalizedColors(mapOf(
+        "__theme" to theme, "backgroundColor" to theme.color("bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
+        "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
+        "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
+        "minHeight" to if (heightCeiling == null) defaultMinHeight else defaultMinHeight.coerceAtMost(heightCeiling),
+        "alignSelf" to if ("width" in sizes || "maxWidth" in sizes) "center" else "stretch",
+    )) + sizes
+}
 
 internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
     "__theme" to theme, "fontSize" to theme.shape("modal_close_size"), "color" to theme.color("text_secondary"),
@@ -568,8 +594,7 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
             viewName = "KRView",
             parentTag = backdropTag,
             index = 0,
-            props = modalDialogThemeProps() + mapOf(
-                "alignSelf" to "stretch",
+            props = modalDialogThemeProps(modalId) + mapOf(
                 "zIndex" to 1,
                 "flexDirection" to "column",
                 "touchEnable" to 1,

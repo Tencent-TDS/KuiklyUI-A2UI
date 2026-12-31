@@ -183,7 +183,7 @@
 
 - 官方 `Text.ts` 的 host 使用 `display:contents`，并在实际文字 `span` 上再次设置 `flex`。只验证 host.style.flex 不足以证明 Text 权重生效，外盒断言需落到有效 span/内容矩形。
 - Row/Column 是 host 自身 Flex；Card 的 padding/border/margin 在内部 `.a2ui-card`；List 在内部列表和 item 包装上布局。不得假定“组件 ID 对应的 host 就是唯一 border-box”。
-- Kuikly 的复合组件明确业务外盒、内容盒、原生控件盒三层归属：顶层 weight、公共尺寸/外边距/定位归业务外盒；主题控件 padding 留在内部；公共背景/边框/圆角按设计作用到一个确定盒子，避免重复扣减。
+- Kuikly 的复合组件明确业务外盒、内容盒、原生控件盒三层归属：顶层 weight、公共尺寸/外边距/定位通常归业务外盒；`TextField`、`Button`、`DateTimeInput`、`Slider` 和 `AudioPlayer` 的公共尺寸归控件本体。外盒自然测量标签、说明和校验文案，同时继续承接 weight、外边距及定位。主题控件 padding 留在内部；公共背景/边框/圆角按设计作用到一个确定盒子，避免重复扣减。
 - 无公开 padding 的 Button/TextField/Text 不能通过 renderer 私下接受旧字段。通过合法 Row/Column 包装实现留白时，保留原 ID、事件、绑定和无障碍语义；若组件自身是父 Row/Column 的直接孩子，权重仍留在该组件业务外盒，不随视觉 padding 下移。
 - 每类组件提交盒模型说明及稳定测量目标，官方对照同时记录 host 与实际内容盒，区分 wrapper margin、业务 border-box 和可见图像矩形。
 

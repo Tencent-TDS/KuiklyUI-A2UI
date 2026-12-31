@@ -219,7 +219,10 @@ class DateTimeInputView : VirtualView<DateTimeInputAttr, DateTimeInputEvent>() {
                     alignItems(FlexAlign.CENTER)
                     justifyContent(FlexJustifyContent.FLEX_START)
                     flexDirectionRow()
-                    height(ctx.shape("height", "text_field_min_height"))
+                    // The projected host owns height and its bounds. Fill that box so the
+                    // clickable display also follows minHeight/maxHeight, not just height.
+                    if ("height" in ctx.visualProps) flex(1f)
+                    else height(ctx.shape("height", "text_field_min_height"))
                     alignSelf(FlexAlign.STRETCH)
                     borderRadius(ctx.shape("borderRadius", "text_field_corner_radius"))
                     border(ctx.visualBorder())

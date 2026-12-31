@@ -142,6 +142,66 @@ class A2UIEmbeddedLayoutRegressionTest {
     @Test fun boundSliderFitsWithoutUserInput() = assertAssetFits("slider/4_slider_value_binding.json")
     @Test fun boundDateTimeInputFitsWithoutUserInput() = assertAssetFits("datetimeinput/6_datetimeinput_value_binding.json")
 
+    @Test fun dateTimeDisplayFillsItsOwnSizeWithTheLabelOutside() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 32)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "DateTimeInput", "label" to "Date $key",
+                "value" to "2026-12-24", "enableDate" to true, "styles" to mapOf("width" to 140, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val labels = views(surface).filterIsInstance<com.tencent.kuikly.core.views.RichTextView>()
+        for ((key, height) in sizes) {
+            val label = labels.single { it.getViewAttr().getProp("text") == "Date $key" }
+            val wrapper = label.flexNode.parent!!
+            val field = wrapper.getChildAt(1)!!
+            val display = field.getChildAt(0)!!.layoutFrame
+            assertEquals(140f, field.layoutFrame.width, 0.1f, key)
+            assertEquals(height.toFloat(), field.layoutFrame.height, 0.1f, key)
+            assertEquals(field.layoutFrame.width, display.width, 0.1f, key)
+            assertEquals(field.layoutFrame.height, display.height, 0.1f, key)
+            assertTrue(wrapper.layoutFrame.height > field.layoutFrame.height, key)
+        }
+    }
+
+    @Test fun labeledSliderMeasuresAndRendersAtItsOwnSize() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 32)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "Slider", "label" to "Volume $key",
+                "value" to 40, "min" to 0, "max" to 100, "styles" to mapOf("width" to 140, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val sliders = views(surface).filterIsInstance<com.tencent.kuikly.a2ui.views.A2UISliderView>()
+        assertEquals(sizes.size, sliders.size)
+        for ((slider, size) in sliders.zip(sizes)) {
+            assertEquals(140f, slider.measuredWidth, 0.1f, size.first)
+            assertEquals(size.second.toFloat(), slider.measuredHeight, 0.1f, size.first)
+            assertTrue(slider.flexNode.parent!!.layoutFrame.height > slider.measuredHeight, size.first)
+        }
+    }
+
+    @Test fun audioPlayerKeepsItsOwnSizeBelowTheDescription() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 48)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "AudioPlayer", "description" to "Clip $key",
+                "url" to "https://example.test/clip.wav", "styles" to mapOf("width" to 240, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val players = views(surface).filterIsInstance<com.tencent.kuikly.core.views.AudioView>()
+        assertEquals(sizes.size, players.size)
+        for ((player, size) in players.zip(sizes)) {
+            val frame = player.flexNode.layoutFrame
+            assertEquals(240f, frame.width, 0.1f, size.first)
+            assertEquals(size.second.toFloat(), frame.height, 0.1f, size.first)
+            assertTrue(player.flexNode.parent!!.layoutFrame.height > frame.height, size.first)
+        }
+    }
+
     private fun assertCheckboxCentered(surface: A2UISurfaceDSLView) {
         val rendered = views(surface)
         val checkbox = rendered.filterIsInstance<com.tencent.kuikly.core.views.CheckBoxView>().single()
@@ -203,6 +263,60 @@ class A2UIEmbeddedLayoutRegressionTest {
                 assertFits(surface)
             }
         }
+    }
+
+    @Test fun labeledShortTextKeepsExplicitMinHeightOnTheInput() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("name")),
+            mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "placeholder" to "请输入姓名",
+                "value" to "", "variant" to "shortText", "styles" to mapOf("margin" to 0, "minHeight" to 44)),
+        ))
+        pager.performLayoutAndReportHeight()
+        val input = views(surface).filterIsInstance<com.tencent.kuikly.core.views.InputView>().single()
+        assertEquals(44f, input.flexNode.layoutFrame.height, 0.1f)
+        assertTrue(input.flexNode.parent!!.layoutFrame.height > 44f)
+    }
+
+    @Test fun labeledEditorsOwnTheirFixedAndMaximumSizes() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("name", "notes")),
+            mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "value" to "",
+                "styles" to mapOf("width" to 140, "height" to 50)),
+            mapOf("id" to "notes", "component" to "TextField", "label" to "备注", "value" to "",
+                "variant" to "longText", "styles" to mapOf("maxWidth" to 160, "maxHeight" to 90)),
+        ))
+        pager.performLayoutAndReportHeight()
+        val editors = views(surface)
+        val single = editors.filterIsInstance<com.tencent.kuikly.core.views.InputView>().single().flexNode
+        val multiline = editors.filterIsInstance<com.tencent.kuikly.a2ui.views.A2UITextAreaView>().single().flexNode
+        assertEquals(140f, single.layoutFrame.width, 0.1f)
+        assertEquals(50f, single.layoutFrame.height, 0.1f)
+        assertTrue(single.parent!!.layoutFrame.height > single.layoutFrame.height)
+        assertEquals(160f, multiline.layoutFrame.width, 0.1f)
+        assertEquals(90f, multiline.layoutFrame.height, 0.1f)
+        assertTrue(multiline.parent!!.layoutFrame.height > multiline.layoutFrame.height)
+    }
+
+    @Test fun checkedButtonKeepsItsFixedSizeAndLaysOutTheErrorBelowIt() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("submit")),
+            mapOf("id" to "submit", "component" to "Button", "child" to "title",
+                "styles" to mapOf("width" to 140, "height" to 48),
+                "@checks" to listOf(mapOf("condition" to false, "message" to "Required")),
+                "action" to mapOf("event" to mapOf("name" to "submit"))),
+            mapOf("id" to "title", "component" to "Text", "text" to "Submit"),
+        ))
+        pager.performLayoutAndReportHeight()
+        val labels = views(surface).filterIsInstance<com.tencent.kuikly.core.views.RichTextView>()
+        val button = labels.single { it.getViewAttr().getProp("text") == "Submit" }.flexNode.parent!!
+        val error = labels.single { it.getViewAttr().getProp("text") == "Required" }.flexNode
+        val wrapper = button.parent!!
+        assertTrue(error.parent === wrapper)
+        assertEquals(140f, button.layoutFrame.width, 0.1f)
+        assertEquals(48f, button.layoutFrame.height, 0.1f)
+        assertTrue(error.layoutFrame.y >= button.layoutFrame.y + button.layoutFrame.height - 0.1f)
+        assertTrue(error.layoutFrame.height > 0f)
+        assertTrue(wrapper.layoutFrame.height >= error.layoutFrame.y + error.layoutFrame.height - 0.1f)
     }
 
     @Test fun rowKeepsNaturalChineseLabelsAndFinalNativeTextAfterMinimumProbe() = withSurface { pager, surface, native ->

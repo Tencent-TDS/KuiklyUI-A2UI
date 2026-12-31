@@ -165,7 +165,7 @@ internal fun ComposeFlex(
     modifier: Modifier = scope.modifier,
     gapValue: Float = number(scope.properties["gap"]) ?: scope.theme.shape(if (horizontal) "row_gap" else "column_gap"),
 ) {
-    val childProperties = scope.node.children.indices.map { scope.childProperties(it) }
+    val childProperties = scope.node.children.indices.map { scope.childLayoutProperties(it) }
     val applyWeight = scope.node.component == "Row" || scope.node.component == "Column"
     androidx.compose.runtime.SideEffect {
         val invalid = if (applyWeight) childProperties.indices.filter { invalidWeight(childProperties[it]) } else emptyList()
@@ -464,7 +464,7 @@ internal fun ComposeListOverlay(scope: A2UIComposeComponentScope, absolute: List
         val height = constraints.constrainHeight(flow.height)
         val positions = mutableListOf<Pair<Int, Int>>()
         val children = absolute.mapIndexed { slot, index ->
-            val styles = A2UIComponentSpecs.styles("Column", scope.childProperties(index))
+            val styles = A2UIComponentSpecs.styles("Column", scope.childLayoutProperties(index))
             fun axis(name: String, available: Int, natural: Int, first: String, second: String): A2UIAbsoluteAxis {
                 val size = axisSize(styles, name)
                 val all = number(styles["margin"]) ?: 0f

@@ -111,7 +111,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         target.primaryColor = color("primaryColor", "brand_primary")
         target.axisColor = color("axisColor", "divider_soft")
         target.gridColor = color("gridColor", "divider_default")
-        target.textColor = color("textColor", "text_secondary")
+        target.textColor = color("textColor", "chart_label")
         target.backgroundColor = color("backgroundColor", "transparent")
         target.fontSize = A2UIRenderValues.toFloat(explicit["fontSize"] ?: visualProps["fontSize"] ?: resolver.shape("chart_font_size"))
         target.lineWidth = A2UIRenderValues.toFloat(explicit["lineWidth"] ?: resolver.shape("chart_line_width"))
@@ -153,20 +153,30 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
         }
     }
 
-    private fun refreshChart(view: DeclarativeBaseView<*, *>) {
+    private fun refreshChart(view: DeclarativeBaseView<*, *>, inLegend: Boolean = false) {
         val resolver = A2UIRenderValues.theme(visualProps)
         val props = visualProps
         if (view is TextView) {
-            val isTitle = title.isNotEmpty() && view.getViewAttr().getProp("text") == title
-            val style = resolver.typography(if (isTitle) "chart_title" else "body")
-            view.attr {
-                fontSize(A2UIRenderValues.toFloat(props[if (isTitle) "titleFontSize" else "fontSize"] ?: if (isTitle) style["fontSize"] else resolver.shape("chart_font_size")))
-                lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
-                fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
-                "fontWeight" with A2UIRenderValues.fontWeight(props[if (isTitle) "titleFontWeight" else "fontWeight"] ?: style["fontWeight"])
-                color(A2UIRenderValues.themedColor(props[if (isTitle) "titleColor" else "textColor"] ?: if (isTitle) style["color"] else "text_secondary", props))
-                letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
-                if (isTitle) { marginBottom(resolver.shape("chart_title_gap")); marginLeft(resolver.shape("chart_padding")) }
+            val isTitle = !inLegend && title.isNotEmpty() && view.getViewAttr().getProp("text") == title
+            if (isTitle || inLegend) {
+                val role = if (isTitle) "chart_title" else "chart_legend"
+                val style = resolver.typography(role)
+                val explicit = rawOptions as? Map<*, *>
+                // KuiklyChart's interactive legend chips stay light even when the plot is dark.
+                val ink = if (isTitle) props["titleColor"] ?: style["color"] else {
+                    val token = resolver.value("typography.$role.color")
+                    explicit?.get("textColor") ?: props["textColor"] ?: resolver.value("colors.$token.light")
+                }
+                view.attr {
+                    fontSize(A2UIRenderValues.toFloat(if (isTitle) props["titleFontSize"] ?: style["fontSize"]
+                        else explicit?.get("fontSize") ?: props["fontSize"] ?: style["fontSize"]))
+                    lineHeight(A2UIRenderValues.toFloat(props["lineHeight"] ?: style["lineHeight"]))
+                    fontFamily((props["fontFamily"] ?: style["fontFamily"])?.toString() ?: "")
+                    "fontWeight" with A2UIRenderValues.fontWeight(props[if (isTitle) "titleFontWeight" else "fontWeight"] ?: style["fontWeight"])
+                    color(A2UIRenderValues.themedColor(ink, props))
+                    letterSpacing(A2UIRenderValues.toFloat(props["letterSpacing"] ?: style["letterSpacing"]))
+                    if (isTitle) { marginBottom(resolver.shape("chart_title_gap")); marginLeft(resolver.shape("chart_padding")) }
+                }
             }
         }
         if (view is ViewContainer<*, *>) {
@@ -177,7 +187,7 @@ internal class A2UIChartView : DivView(), A2UIExtensionView {
             }
             view.getSubviews().forEach { child ->
                 if (view === chart) child.attr { backgroundColor(A2UIRenderValues.themedColor(props["backgroundColor"] ?: "transparent", props)) }
-                refreshChart(child)
+                refreshChart(child, inLegend || view in legendContainers)
             }
         }
         if (view is CanvasView) view.setFrameToRenderView(view.flexNode.layoutFrame)
