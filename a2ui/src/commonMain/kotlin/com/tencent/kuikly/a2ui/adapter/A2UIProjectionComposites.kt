@@ -7,6 +7,7 @@ import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 internal fun A2UIComponentProjection.tabPanelProps(selected: Boolean): Map<String, Any?> = mapOf(
     "flexDirection" to "column", "alignSelf" to "stretch", "overflow" to "hidden",
     "height" to if (selected) Float.NaN else 0f, "flex" to 0,
+    "__a2uiTabPanel" to true,
     "visibility" to selected, "opacity" to if (selected) 1f else 0f, "touchEnable" to if (selected) 1 else 0,
     "__accessibilityHidden" to !selected, "a2uiHidden" to !selected,
 )

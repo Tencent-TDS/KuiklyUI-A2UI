@@ -333,14 +333,32 @@ internal class A2UILayoutEffects(private val host: A2UIHost) {
         return listOfNotNull(content, specified, maximum).minOrNull()?.coerceAtLeast(padding(view.flexNode, horizontal)) ?: 0f
     }
 
+    private fun allocateTabPanel(container: ViewContainer<*, *>, children: List<DeclarativeBaseView<*, *>>): Boolean {
+        val node = container.flexNode
+        if (!node.styleHeight.isFinite() && !node.styleMaxHeight.isFinite()) return false
+        val panel = children.firstOrNull {
+            val properties = props(it)
+            properties["__a2uiTabPanel"] == true && properties["visibility"] == true
+        } ?: return false
+        // Use the measured header, including theme-dependent height, and the actual
+        // outer box. A max-height-only Tabs can still shrink to short content.
+        val headerSpace = children.filterNot { props(it)["__a2uiTabPanel"] == true }.sumOf {
+            (finite(it.flexNode.layoutFrame.height) + margin(it.flexNode, false)).toDouble()
+        }.toFloat()
+        val available = (finite(node.layoutFrame.height) - padding(node, false) - headerSpace - margin(panel.flexNode, false))
+            .coerceAtLeast(0f)
+        if (panel.flexNode.styleHeight.isNaN() && panel.flexNode.layoutFrame.height == available) return false
+        return derive(panel, "height", available)
+    }
+
     private fun allocate(container: ViewContainer<*, *>, naturalSizes: Map<DeclarativeBaseView<*, *>, Pair<Float, Float>>): Boolean {
         val properties = props(container)
-        if (properties["__a2uiLinear"] != true) return false
         val node = container.flexNode
+        val children = container.getSubviews().filter { it.flexNode.positionType != FlexPositionType.ABSOLUTE }
+        if (properties["__a2uiLinear"] != true) return allocateTabPanel(container, children)
         val horizontal = row(node)
         val mainBound = bound(node, horizontal)
         val crossBound = bound(node, !horizontal)
-        val children = container.getSubviews().filter { it.flexNode.positionType != FlexPositionType.ABSOLUTE }
         val gap = value(properties[if (horizontal) "columnGap" else "rowGap"] ?: properties["gap"])?.coerceAtLeast(0f) ?: 0f
         val items = children.map { child ->
             val childProps = props(child)

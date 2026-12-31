@@ -14,6 +14,7 @@ async function mountControlFixture(page, components, dataModel = {}) {
       { version: '1.0', updateComponents: { surfaceId: 'sizing', components } },
       { version: '1.0', updateDataModel: { surfaceId: 'sizing', value: dataModel } },
     ]);
+    window.controlSurface.finishStream();
   }, { components, dataModel });
   return page.locator('#first');
 }
@@ -156,5 +157,50 @@ test('Modal dimension styles size the centered dialog without resizing the trigg
   await expect(trigger).toHaveCSS('height', '48px');
   await page.mouse.click(backdrop.x + 5, backdrop.y + 5);
   await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
+});
+
+test('Tabs keeps the active panel below the header and inside the bounded box', async ({ page }) => {
+  const tabs = { id: 'tabs', component: 'Tabs', tabs: [
+    { title: 'Short tab', child: 'short' }, { title: 'Tall tab', child: 'tall' },
+  ] };
+  const host = await mountControlFixture(page, [
+    { id: 'root', component: 'Column', children: ['tabs', 'following'] },
+    { ...tabs, styles: { height: 120, padding: 4 } },
+    { id: 'short', component: 'Text', text: 'Short tab content', styles: { height: 30, margin: 0 } },
+    { id: 'tall', component: 'Text', text: 'Tall tab content', styles: { height: 160, margin: 0 } },
+    { id: 'following', component: 'Text', text: 'Following tabs', styles: { margin: 0 } },
+  ]);
+  const shortTab = host.getByText('Short tab', { exact: true });
+  const tallTab = host.getByText('Tall tab', { exact: true });
+  const track = tallTab.locator('../..');
+  const outer = track.locator('..');
+  const shortPanel = host.getByText('Short tab content', { exact: true }).locator('..');
+  const tallPanel = host.getByText('Tall tab content', { exact: true }).locator('..');
+  const following = host.getByText('Following tabs', { exact: true });
+
+  await expect(outer).toHaveCSS('height', '120px');
+  const trackHeight = (await track.boundingBox()).height;
+  await expect(shortPanel).toHaveCSS('height', `${120 - 8 - trackHeight}px`);
+  await tallTab.click();
+  await expect(shortPanel).toHaveCSS('height', '0px');
+  await expect(tallPanel).toHaveCSS('height', `${120 - 8 - trackHeight}px`);
+  await expect(tallPanel).toHaveCSS('overflow', 'hidden');
+  const frame = await tallPanel.boundingBox();
+  expect(frame.y + frame.height).toBeLessThanOrEqual((await following.boundingBox()).y);
+
+  const updateStyles = styles => page.evaluate(({ tabs, styles }) => {
+    window.controlSurface.applyMessages([{
+      version: '1.0', updateComponents: { surfaceId: 'sizing', components: [{ ...tabs, styles }] },
+    }]);
+    window.controlSurface.finishStream();
+  }, { tabs, styles });
+  await updateStyles({ maxHeight: 100, padding: 4 });
+  await expect(tallPanel).toHaveCSS('height', `${100 - 8 - trackHeight}px`);
+  await shortTab.click();
+  await expect(shortPanel).toHaveCSS('height', '30px');
+  await updateStyles({ padding: 4 });
+  await tallTab.click();
+  await expect(tallPanel).toHaveCSS('height', '160px');
   expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
 });
