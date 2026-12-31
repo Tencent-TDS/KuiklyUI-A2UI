@@ -285,7 +285,8 @@
       "shenzhen-weather.json",
       "team-building-vote.json",
       "todo-task.json",
-      "travel-plan.json"
+      "travel-plan.json",
+      "yangtaishan-hiking.json"
     ],
     "v1_0/a2ui_theme_examples": [],
     "v1_0/a2ui_v10_tests": [

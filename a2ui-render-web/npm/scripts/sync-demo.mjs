@@ -18,6 +18,7 @@ const selected = [
   ['todo-task', '待办任务', '浅色与深色主题、完成状态、截止日期与保存事件（本地演示）', 'a2ui_pages'],
   ['contact-form', '填写联系信息', '姓名邮箱必填校验、备注选填与提交事件', 'a2ui_pages'],
   ['shenzhen-weather', '深圳天气', '当前天气与三段分时预报，展示主题色、等宽布局和数组路径绑定', 'a2ui_pages'],
+  ['yangtaishan-hiking', '阳台山登山攻略', '登山指标、海拔面积图、路线分段表与攻略和收藏事件', 'a2ui_pages'],
 ];
 const examples = selected.map(([id, label, summary, directory = 'a2ui_examples']) => {
   const fixture = JSON.parse(readFileSync(resolve(source, directory, id + '.json'), 'utf8'));

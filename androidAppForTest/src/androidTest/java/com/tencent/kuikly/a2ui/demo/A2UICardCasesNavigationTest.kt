@@ -24,6 +24,7 @@ class A2UICardCasesNavigationTest {
         "team-building-vote.json" to "年度团建目的地投票",
         "todo-task.json" to "待办任务",
         "travel-plan.json" to "重庆三日游玩规划",
+        "yangtaishan-hiking.json" to "阳台山登山攻略",
     )
 
     @Test

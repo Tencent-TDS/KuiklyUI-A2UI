@@ -48,7 +48,10 @@ class A2UIComponentTestActivityTest {
     @Test
     fun cardPagesRenderNativeContent() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
-        val files = listOf("agenda.json", "contact-form.json", "shenzhen-weather.json", "team-building-vote.json", "todo-task.json", "travel-plan.json")
+        val files = listOf(
+            "agenda.json", "contact-form.json", "shenzhen-weather.json", "team-building-vote.json",
+            "todo-task.json", "travel-plan.json", "yangtaishan-hiking.json",
+        )
         assertEquals(files, assets.list("v1_0/a2ui_pages").orEmpty().sorted())
         assertTrue(assets.list("v1_0/a2ui_examples").orEmpty().none { it == "travel-plan.json" })
         assertTrue(assets.list("v1_0/a2ui_agenda").orEmpty().isEmpty())

@@ -204,6 +204,66 @@ test('opens the shared Shenzhen weather card and renders all three forecast colu
   expect(Math.abs(layout.offsetFromCenter)).toBeLessThan(1);
 });
 
+test('opens the shared Yangtaishan hiking card with its chart, route rows and actions', async ({ page }) => {
+  const fixture = JSON.parse(readFileSync(new URL(
+    '../../../../androidAppForTest/src/main/assets/v1_0/a2ui_pages/yangtaishan-hiking.json', import.meta.url,
+  ), 'utf8'));
+  const model = fixture.messages.find(message => message.updateDataModel).updateDataModel.value;
+  const { surfaceId, components } = fixture.messages.find(message => message.updateComponents).updateComponents;
+  const cover = components.find(component => component.id === 'heroImage');
+  await page.route(cover.url, route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><rect width="640" height="360" fill="#6b89a8"/></svg>',
+  }));
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+
+  await page.goto('/');
+  await page.getByRole('navigation', { name: '卡片示例' }).getByRole('button', { name: /阳台山登山攻略/ }).click();
+  await expect(page).toHaveURL(/\?card=yangtaishan-hiking$/);
+  await page.reload();
+  const host = page.locator('#card-host');
+  await expect(host.getByText(model.title, { exact: true })).toBeVisible();
+  await page.locator('#width').selectOption('360');
+  await expect(host.locator('.kuikly-a2ui-root')).toHaveCSS('width', '360px');
+  expect(JSON.parse(await page.locator('#json').inputValue())).toEqual(fixture.messages);
+  for (const text of [
+    model.title, model.subtitle, model.difficulty, model.climbValue, model.distanceValue, model.durationValue,
+    model.seasonValue, '海拔爬升剖面', '推荐路线', ...model.routeRows.map(([segment]) => segment), model.tip,
+  ]) {
+    await expect(host.getByText(text, { exact: true })).toBeVisible();
+  }
+  const image = host.getByAltText(cover.description);
+  await expect(image).toHaveAttribute('src', cover.url);
+  await expect(image).toHaveCSS('height', '140px');
+  await expect(image).toHaveCSS('object-fit', 'cover');
+  await expect.poll(() => image.evaluate(node => node.naturalWidth)).toBe(640);
+  const chart = host.locator('canvas');
+  await expect(chart).toBeVisible();
+  await expect.poll(() => chart.evaluate(canvas => {
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] && Math.max(data[i], data[i + 1], data[i + 2]) - Math.min(data[i], data[i + 1], data[i + 2]) > 50) return true;
+    }
+    return false;
+  })).toBe(true);
+
+  const events = page.locator('#events');
+  for (const [label, name] of [[model.primaryAction, 'view_full_guide'], [model.secondaryAction, 'save_route']]) {
+    await host.getByText(label, { exact: true }).click();
+    await expect(events).toContainText(name);
+  }
+  const actions = JSON.parse(await events.textContent())
+    .filter(event => event.type === 'action')
+    .map(event => event.value.action.action);
+  expect(actions).toMatchObject([
+    { name: 'view_full_guide', surfaceId, sourceComponentId: 'btnPrimary' },
+    { name: 'save_route', surfaceId, sourceComponentId: 'btnSecondary' },
+  ]);
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+  expect(errors).toEqual([]);
+});
+
 for (const [layout, width, height] of [['desktop', 1280, 650], ['two columns', 1024, 650], ['narrow', 390, 600]]) {
   test(`scrolls the card list independently on ${layout} and selects the last example`, async ({ page }) => {
     await page.setViewportSize({ width, height });

@@ -144,7 +144,7 @@ class A2UIDemoActivity : AppCompatActivity() {
 
         contentLayout.addView(createDemoEntry(
             title = "卡片用例",
-            description = "a2ui_pages：今日日程、深圳天气、填写联系信息、重庆三日游等完整卡片页面",
+            description = "a2ui_pages：今日日程、深圳天气、阳台山登山攻略、重庆三日游等完整卡片页面",
             iconText = "Cards",
             color = "#00B894"
         ) {
