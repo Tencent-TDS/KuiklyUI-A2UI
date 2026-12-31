@@ -235,6 +235,32 @@ class A2UICompositeProjectionTest {
         assertTrue(f.state.isModalOpen("modal"))
     }
 
+    @Test fun modalSizesOnlyTheDialogAndKeepsThemAcrossThemeAndDefinitionUpdates() {
+        val f = Fixture()
+        val modal = mapOf("id" to "modal", "component" to "Modal", "trigger" to "trigger", "content" to "body")
+        val sizes = mapOf("width" to 160, "height" to 220, "minWidth" to 120, "maxWidth" to 180,
+            "minHeight" to 120, "maxHeight" to 240)
+        val keys = A2UIComponentSpecs.sizeStyleKeys
+        f.components(column("modal"), modal + ("styles" to sizes), text("trigger", "Open"), text("body", "Body"))
+        assertTrue(f.node("trigger").props.orEmpty().keys.none { it in keys })
+
+        fun dialog(messages: List<A2UIMessage>) = creates(messages).single { it.props?.get("__modalAbsorb") == 1 }
+        val opened = f.controller.openModal("modal")
+        val box = dialog(opened)
+        val backdrop = creates(opened).single { it.tag == box.parentTag }
+        assertTrue(backdrop.props.orEmpty().keys.none { it in keys })
+        val themed = f.projection.refreshTheme().single { it.tag == box.tag }
+        for ((key, size) in sizes) {
+            assertEquals(size.toFloat(), (box.props?.get(key) as Number).toFloat(), key)
+            assertEquals(size.toFloat(), (themed.props?.get(key) as Number).toFloat(), key)
+        }
+        val updated = dialog(f.components(modal + ("styles" to mapOf("maxHeight" to 48))))
+        assertEquals(48f, (updated.props?.get("maxHeight") as Number).toFloat())
+        assertTrue((updated.props?.get("minHeight") as Number).toFloat() <= 48f)
+        assertFalse("width" in updated.props.orEmpty())
+        assertTrue(f.state.isModalOpen("modal"))
+    }
+
     @Test
     fun modalContentExpandsTabsPickerAndChildListAndReopensWithoutStaleMaps() {
         val f = Fixture()

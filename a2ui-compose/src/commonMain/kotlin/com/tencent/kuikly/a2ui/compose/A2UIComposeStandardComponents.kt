@@ -241,7 +241,11 @@ internal object A2UIComposeExtendedComponents {
         val open = remember(scope.node.handle, trigger, content) { mutableStateOf(false) }
         scope.ObserveActivation(trigger) { if (enabled) open.value = true }
         com.tencent.kuikly.compose.foundation.layout.Box(scope.modifier) { if (scope.hasChild(trigger)) scope.Slot(trigger) }
-        if (open.value && enabled) A2UIComposeDialog(onDismissRequest = { open.value = false }) {
+        if (open.value && enabled) A2UIComposeDialog(
+            onDismissRequest = { open.value = false },
+            modifier = controlSizeModifier("Modal", scope.properties),
+            useDefaultWidth = modalUsesDefaultDialogWidth(scope.properties),
+        ) {
             androidx.compose.runtime.CompositionLocalProvider(LocalA2UITheme provides scope.theme) {
                 Column(Modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(onClick = { open.value = false }) { Text("Close") }

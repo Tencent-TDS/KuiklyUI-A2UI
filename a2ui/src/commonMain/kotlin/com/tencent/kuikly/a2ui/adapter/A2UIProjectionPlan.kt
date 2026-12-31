@@ -384,11 +384,11 @@ internal fun A2UIComponentProjection.auxiliaryThemeProperties(node: A2UIMessage)
             }
         }
     }
-    for (tags in modalOverlayTags.values) {
+    for ((id, tags) in modalOverlayTags) {
         val index = tags.indexOfFirst { it.first == node.tag }
         if (index in 1..4) return when (index) {
             1 -> modalBackdropThemeProps()
-            2 -> modalDialogThemeProps()
+            2 -> modalDialogThemeProps(id)
             4 -> modalCloseThemeProps()
             else -> mapOf("__theme" to theme)
         }

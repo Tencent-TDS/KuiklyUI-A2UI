@@ -6,6 +6,14 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class A2UIComposeDialogTest {
+    @Test fun explicitModalWidthConstraintsOverrideTheDefaultDialogWidthPolicy() {
+        assertTrue(modalUsesDefaultDialogWidth(emptyMap()))
+        assertTrue(modalUsesDefaultDialogWidth(mapOf("styles" to mapOf("height" to 220))))
+        for (key in listOf("width", "minWidth", "maxWidth")) {
+            assertFalse(modalUsesDefaultDialogWidth(mapOf("styles" to mapOf(key to 400))), key)
+        }
+    }
+
     @Test fun outsideDismissalUsesMeasuredBoundsAndKeepsContentTaps() {
         val viewport = IntSize(402, 874)
         val content = IntSize(320, 560)

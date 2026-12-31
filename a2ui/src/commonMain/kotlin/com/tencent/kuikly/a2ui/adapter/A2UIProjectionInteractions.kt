@@ -32,6 +32,7 @@ import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.findMatchingBrace
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDateString
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.formatDouble
 import com.tencent.kuikly.a2ui.adapter.A2UIValueFormatting.splitArguments
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.protocol.A2UIProtocolDefaults
@@ -503,12 +504,20 @@ internal fun A2UIComponentProjection.modalBackdropThemeProps(): Map<String, Any?
     "paddingLeft" to theme.shape("modal_outer_padding"), "paddingRight" to theme.shape("modal_outer_padding")
 ))
 
-internal fun A2UIComponentProjection.modalDialogThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
-    "__theme" to theme, "backgroundColor" to theme.color("bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
-    "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
-    "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
-    "minHeight" to theme.shape("modal_min_height")
-))
+internal fun A2UIComponentProjection.modalDialogThemeProps(modalId: String): Map<String, Any?> {
+    val definition = idToOriginalDef[getOriginalComponentId(modalId)].orEmpty()
+    val sizes = A2UIComponentSpecs.styles("Modal", definition).filterKeys { it in A2UIComponentSpecs.sizeStyleKeys }
+    val heightCeiling = listOfNotNull(sizes["height"] as? Number, sizes["maxHeight"] as? Number)
+        .minOfOrNull { it.toFloat() }
+    val defaultMinHeight = theme.shape("modal_min_height")
+    return withNormalizedColors(mapOf(
+        "__theme" to theme, "backgroundColor" to theme.color("bg_primary"), "borderRadius" to theme.shape("modal_radius").toString(),
+        "paddingLeft" to theme.shape("modal_padding"), "paddingRight" to theme.shape("modal_padding"),
+        "paddingTop" to theme.shape("modal_header_padding"), "paddingBottom" to theme.shape("modal_padding"),
+        "minHeight" to if (heightCeiling == null) defaultMinHeight else defaultMinHeight.coerceAtMost(heightCeiling),
+        "alignSelf" to if ("width" in sizes || "maxWidth" in sizes) "center" else "stretch",
+    )) + sizes
+}
 
 internal fun A2UIComponentProjection.modalCloseThemeProps(): Map<String, Any?> = withNormalizedColors(mapOf(
     "__theme" to theme, "fontSize" to theme.shape("modal_close_size"), "color" to theme.color("text_secondary"),
@@ -585,8 +594,7 @@ internal fun A2UIComponentProjection.renderModalOpen(modalId: String): List<A2UI
             viewName = "KRView",
             parentTag = backdropTag,
             index = 0,
-            props = modalDialogThemeProps() + mapOf(
-                "alignSelf" to "stretch",
+            props = modalDialogThemeProps(modalId) + mapOf(
                 "zIndex" to 1,
                 "flexDirection" to "column",
                 "touchEnable" to 1,

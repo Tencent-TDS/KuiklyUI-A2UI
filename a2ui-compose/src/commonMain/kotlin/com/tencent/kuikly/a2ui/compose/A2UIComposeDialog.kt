@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.compose.foundation.gestures.detectTapGestures
 import com.tencent.kuikly.compose.foundation.layout.Box
 import com.tencent.kuikly.compose.foundation.layout.BoxWithConstraints
@@ -21,7 +22,12 @@ import com.tencent.kuikly.compose.ui.window.Dialog
 import com.tencent.kuikly.compose.ui.window.DialogProperties
 
 @Composable
-internal fun A2UIComposeDialog(onDismissRequest: () -> Unit, content: @Composable () -> Unit) {
+internal fun A2UIComposeDialog(
+    onDismissRequest: () -> Unit,
+    modifier: Modifier = Modifier,
+    useDefaultWidth: Boolean = true,
+    content: @Composable () -> Unit,
+) {
     val dismiss by rememberUpdatedState(onDismissRequest)
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     var contentSize by remember { mutableStateOf(IntSize.Zero) }
@@ -40,12 +46,16 @@ internal fun A2UIComposeDialog(onDismissRequest: () -> Unit, content: @Composabl
                 smallestWidth >= 480.dp -> 440.dp
                 else -> 320.dp
             }
-            Box(Modifier.widthIn(max = minOf(width, maxWidth)).onSizeChanged { contentSize = it }) {
+            val viewportModifier = if (useDefaultWidth) Modifier.widthIn(max = minOf(width, maxWidth)) else Modifier
+            Box(viewportModifier.then(modifier).onSizeChanged { contentSize = it }) {
                 content()
             }
         }
     }
 }
+
+internal fun modalUsesDefaultDialogWidth(properties: Map<String, Any?>): Boolean =
+    A2UIComponentSpecs.styles("Modal", properties).keys.none { it in setOf("width", "minWidth", "maxWidth") }
 
 internal fun dialogTapOutside(x: Float, y: Float, viewport: IntSize, content: IntSize): Boolean {
     if (viewport.width <= 0 || viewport.height <= 0 || content.width <= 0 || content.height <= 0) return false

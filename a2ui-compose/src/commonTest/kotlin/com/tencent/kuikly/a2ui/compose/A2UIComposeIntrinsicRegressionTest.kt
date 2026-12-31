@@ -73,7 +73,7 @@ class A2UIComposeIntrinsicRegressionTest {
             "minHeight" to 40, "maxHeight" to 50, "marginBottom" to 6, "left" to 2)
         val outer = withoutControlSize(styles)
         assertEquals(mapOf("marginBottom" to 6, "left" to 2), outer)
-        for (type in listOf("TextField", "DateTimeInput", "Slider", "AudioPlayer", "ChoicePicker")) {
+        for (type in listOf("TextField", "DateTimeInput", "Slider", "AudioPlayer", "ChoicePicker", "Modal")) {
             assertTrue(hasSeparateControlSize(type))
             val modifier = controlSizeModifier(type, mapOf("styles" to styles))
             assertEquals(listOf(A2UIComposePreferredSize(140f, 44f)), modifier.foldIn(emptyList()) { sizes, element ->

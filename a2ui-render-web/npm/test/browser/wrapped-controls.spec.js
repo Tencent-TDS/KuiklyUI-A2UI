@@ -116,3 +116,45 @@ test('ChoicePicker sizes each option without sizing its label or filter input', 
   await expect(beta).toHaveCSS('width', '160px');
   expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
 });
+
+test('Modal dimension styles size the centered dialog without resizing the trigger', async ({ page }) => {
+  const modal = { id: 'modal', component: 'Modal', trigger: 'trigger', content: 'body' };
+  const host = await mountControlFixture(page, [
+    { id: 'root', component: 'Column', children: ['modal'] },
+    { ...modal, styles: { width: 160, height: 220 } },
+    { id: 'trigger', component: 'Button', child: 'open', action: { event: { name: 'openModal' } },
+      styles: { width: 110, height: 48 } },
+    { id: 'open', component: 'Text', text: 'Open sized dialog' },
+    { id: 'body', component: 'Column', children: ['message'] },
+    { id: 'message', component: 'Text', text: 'Sized dialog body' },
+  ]);
+  const open = host.getByText('Open sized dialog', { exact: true });
+  const trigger = open.locator('..');
+  await expect(trigger).toHaveCSS('width', '110px');
+  await expect(trigger).toHaveCSS('height', '48px');
+  await open.click();
+
+  const content = page.getByText('Sized dialog body', { exact: true }).and(page.locator('p:not(#measure_iframe)'));
+  const dialog = content.locator('../..');
+  await expect(dialog).toHaveCSS('width', '160px');
+  await expect(dialog).toHaveCSS('height', '220px');
+  const frame = await dialog.boundingBox();
+  const backdrop = await dialog.locator('..').boundingBox();
+  expect(frame.x + frame.width / 2).toBeCloseTo(backdrop.x + backdrop.width / 2);
+  expect(frame.y + frame.height / 2).toBeCloseTo(backdrop.y + backdrop.height / 2);
+
+  await page.evaluate(() => window.controlSurface.setTheme({ shape: { modal_min_height: 300 } }));
+  await expect(dialog).toHaveCSS('height', '220px');
+  await page.evaluate(modal => window.controlSurface.applyMessages([{
+    version: '1.0', updateComponents: { surfaceId: 'sizing', components: [
+      { ...modal, styles: { minWidth: 175, maxWidth: 175, maxHeight: 160 } },
+    ] },
+  }]), modal);
+  await expect(dialog).toHaveCSS('width', '175px');
+  await expect(dialog).toHaveCSS('height', '160px');
+  await expect(trigger).toHaveCSS('width', '110px');
+  await expect(trigger).toHaveCSS('height', '48px');
+  await page.mouse.click(backdrop.x + 5, backdrop.y + 5);
+  await expect(dialog).toHaveCount(0);
+  expect(await page.evaluate(() => window.controlErrors)).toEqual([]);
+});
