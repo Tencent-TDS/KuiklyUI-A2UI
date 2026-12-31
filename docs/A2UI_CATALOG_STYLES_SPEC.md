@@ -111,6 +111,8 @@ Catalog 是组件与函数的能力契约，不是完整的 Agent → Renderer �
 
 按组件名称明确映射，不根据组件内部是否使用布局视图、是否显示文字自动扩大样式能力。例如 `Button`、`TextField`、`Table` 均使用公共样式，不直接支持 `padding` 或文本专有样式。
 
+`TextField` 的 `width`、`height`、`minWidth`、`minHeight`、`maxWidth`、`maxHeight` 只约束可编辑输入框（包括其边框及主题内边距），不包括 `label` 和校验文案。有无标签或校验、单行或多行均使用同一规则。外边距、定位和顶层 `weight` 仍作用于整个字段；标签和校验文案参与字段外层的自然测量。
+
 全部组件的 `styles` 仍为可选，不加入任何组件的 `required`。
 
 ## 8. 保持不变的生成与主题规则

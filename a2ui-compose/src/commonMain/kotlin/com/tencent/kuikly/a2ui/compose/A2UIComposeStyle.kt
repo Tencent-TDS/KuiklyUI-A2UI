@@ -60,10 +60,32 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
     return Color(if (hex.length == 7) parsed or 0xff000000L else parsed)
 }
 
+internal fun textFieldOuterStyles(styles: Map<String, Any?>): Map<String, Any?> =
+    styles.filterKeys { it !in A2UIComponentSpecs.sizeStyleKeys }
+
+internal fun textFieldEditorModifier(properties: Map<String, Any?>): Modifier =
+    Modifier.componentSize(A2UIComponentSpecs.styles("TextField", properties)).fillMaxWidth()
+
+private fun Modifier.componentSize(styles: Map<String, Any?>): Modifier {
+    val width = axisSize(styles, "Width")
+    val height = axisSize(styles, "Height")
+    var modifier = this
+    if (width.min > 0f || height.min > 0f || width.max.isFinite() || height.max.isFinite()) {
+        modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
+    }
+    if (styles["width"] == "100%") modifier = modifier.fillMaxWidth()
+    if (styles["height"] == "100%") modifier = modifier.fillMaxHeight()
+    if (width.fixed != null || height.fixed != null) modifier = modifier.then(A2UIComposePreferredSize(width.fixed, height.fixed))
+    return modifier
+}
+
 @OptIn(com.tencent.kuikly.compose.ui.ExperimentalComposeUiApi::class)
 internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver, reportDiagnostic: (String?) -> Unit = {}): Modifier {
-    val styles = if (node.component == "Button") composeButtonStyles(node.properties, theme)
-        else A2UIComponentSpecs.styles(node.component, node.properties)
+    val styles = when (node.component) {
+        "Button" -> composeButtonStyles(node.properties, theme)
+        "TextField" -> textFieldOuterStyles(A2UIComponentSpecs.styles(node.component, node.properties))
+        else -> A2UIComponentSpecs.styles(node.component, node.properties)
+    }
     var modifier: Modifier = Modifier
     val margin = number(styles["margin"]) ?: 0f
     val marginLeft = number(styles["marginLeft"]) ?: margin
@@ -82,14 +104,7 @@ internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver,
         }
     }
     number(styles["zIndex"])?.let { modifier = modifier.zIndex(it) }
-    val width = axisSize(styles, "Width")
-    val height = axisSize(styles, "Height")
-    if (width.min > 0f || height.min > 0f || width.max.isFinite() || height.max.isFinite()) {
-        modifier = modifier.sizeIn(minWidth = width.min.dp, minHeight = height.min.dp, maxWidth = width.max.dp, maxHeight = height.max.dp)
-    }
-    if (styles["width"] == "100%") modifier = modifier.fillMaxWidth()
-    if (styles["height"] == "100%") modifier = modifier.fillMaxHeight()
-    if (width.fixed != null || height.fixed != null) modifier = modifier.then(A2UIComposePreferredSize(width.fixed, height.fixed))
+    modifier = modifier.componentSize(styles)
     A2UIComposeTransforms.parse(styles["transform"])?.let { transform ->
         modifier = modifier.graphicsLayer {
             rotationZ = transform.rotate % 360f

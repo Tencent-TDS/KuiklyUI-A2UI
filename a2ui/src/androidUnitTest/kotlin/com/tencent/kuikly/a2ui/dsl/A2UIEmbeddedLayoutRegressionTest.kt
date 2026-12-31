@@ -205,6 +205,38 @@ class A2UIEmbeddedLayoutRegressionTest {
         }
     }
 
+    @Test fun labeledShortTextKeepsExplicitMinHeightOnTheInput() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("name")),
+            mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "placeholder" to "请输入姓名",
+                "value" to "", "variant" to "shortText", "styles" to mapOf("margin" to 0, "minHeight" to 44)),
+        ))
+        pager.performLayoutAndReportHeight()
+        val input = views(surface).filterIsInstance<com.tencent.kuikly.core.views.InputView>().single()
+        assertEquals(44f, input.flexNode.layoutFrame.height, 0.1f)
+        assertTrue(input.flexNode.parent!!.layoutFrame.height > 44f)
+    }
+
+    @Test fun labeledEditorsOwnTheirFixedAndMaximumSizes() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("name", "notes")),
+            mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "value" to "",
+                "styles" to mapOf("width" to 140, "height" to 50)),
+            mapOf("id" to "notes", "component" to "TextField", "label" to "备注", "value" to "",
+                "variant" to "longText", "styles" to mapOf("maxWidth" to 160, "maxHeight" to 90)),
+        ))
+        pager.performLayoutAndReportHeight()
+        val editors = views(surface)
+        val single = editors.filterIsInstance<com.tencent.kuikly.core.views.InputView>().single().flexNode
+        val multiline = editors.filterIsInstance<com.tencent.kuikly.a2ui.views.A2UITextAreaView>().single().flexNode
+        assertEquals(140f, single.layoutFrame.width, 0.1f)
+        assertEquals(50f, single.layoutFrame.height, 0.1f)
+        assertTrue(single.parent!!.layoutFrame.height > single.layoutFrame.height)
+        assertEquals(160f, multiline.layoutFrame.width, 0.1f)
+        assertEquals(90f, multiline.layoutFrame.height, 0.1f)
+        assertTrue(multiline.parent!!.layoutFrame.height > multiline.layoutFrame.height)
+    }
+
     @Test fun rowKeepsNaturalChineseLabelsAndFinalNativeTextAfterMinimumProbe() = withSurface { pager, surface, native ->
         load(surface, listOf(
             mapOf("id" to "root", "component" to "Card", "child" to "body"),

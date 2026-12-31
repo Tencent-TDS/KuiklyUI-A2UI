@@ -4,8 +4,8 @@ import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 
 /** Renderer-neutral rules. Structured styles stay structured until a backend applies them. */
 object A2UIComponentSpecs {
-    private val commonStyles = setOf(
-        "width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight",
+    val sizeStyleKeys: Set<String> = setOf("width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight")
+    private val commonStyles = sizeStyleKeys + setOf(
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
         "backgroundColor", "backgroundLinearGradient", "borderRadius", "border",
         "opacity", "visibility", "overflow", "zIndex", "boxShadow", "transform", "positionType", "top", "left", "bottom", "right",

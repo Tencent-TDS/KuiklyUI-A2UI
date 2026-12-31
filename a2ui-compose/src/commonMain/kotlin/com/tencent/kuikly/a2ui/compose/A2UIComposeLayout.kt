@@ -43,7 +43,7 @@ internal fun ComposeList(scope: A2UIComposeComponentScope) {
                         horizontalAlignment = when (align) { "center" -> Alignment.CenterHorizontally; "end" -> Alignment.End; else -> Alignment.Start }) {
                         items(flow.size, key = { flowIds[it] }) { slot ->
                             val index = flow[slot]
-                            val child = scope.childProperties(index)
+                            val child = scope.childLayoutProperties(index)
                             val modifier = relativeChildModifier(child, false)
                             scope.ChildAt(index, if (boundedWidth && canStretch(child, "Width") && childAlignment(child, align) == "stretch") modifier.fillMaxWidth() else modifier)
                         }

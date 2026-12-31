@@ -326,8 +326,11 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
             for (key in listOf("boxShadow", "wrapperBoxShadowView", "border", "backgroundColor", "backgroundLinearGradient", "textShadow", "fontFamily", "letterSpacing")) {
                 if (key in old && key !in props) props[key] = null
             }
+            val visualProps = if (renderedId != null && definition?.get("component") == "TextField") {
+                liveControlProps(renderedId, props).filterKeys { it in props }
+            } else props
             output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,
-                tag = node.tag, viewName = node.viewName, props = props))
+                tag = node.tag, viewName = node.viewName, props = visualProps))
         }
         return output
     } finally {

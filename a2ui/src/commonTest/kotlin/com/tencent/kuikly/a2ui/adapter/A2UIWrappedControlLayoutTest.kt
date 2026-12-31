@@ -1,6 +1,7 @@
 package com.tencent.kuikly.a2ui.adapter
 
 import com.tencent.kuikly.a2ui.capability.KUIKLY_BASIC_CATALOG_ID
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 import com.tencent.kuikly.a2ui.runtime.A2UIPropertyPatch
@@ -14,6 +15,7 @@ class A2UIWrappedControlLayoutTest {
         "minHeight" to 20, "maxWidth" to 180, "maxHeight" to 90,
         "marginLeft" to 9, "marginRight" to 17)
     private val outerKeys = sizes.keys + setOf("flex", "__a2uiWeight")
+    private val sizeKeys = A2UIComponentSpecs.sizeStyleKeys
 
     private fun adapter() = A2UIProtocolAdapter().apply {
         strictV10 = true
@@ -60,19 +62,25 @@ class A2UIWrappedControlLayoutTest {
 
     private fun assertOuter(messages: List<A2UIMessage>, control: A2UIMessage, adapter: A2UIProtocolAdapter): A2UIMessage {
         val outer = messages.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.tag == control.parentTag }
-        for ((key, value) in sizes) assertEquals(value.toFloat(), (outer.props!![key] as Number).toFloat(), key)
+        val checkbox = control.viewName == "KRCheckBoxView"
+        for ((key, value) in sizes) {
+            val onEditor = !checkbox && key in sizeKeys
+            val target = if (onEditor) control else outer
+            assertEquals(value.toFloat(), (target.props!![key] as Number).toFloat(), key)
+            if (onEditor) assertFalse(key in outer.props.orEmpty(), key)
+        }
         assertEquals(2, outer.props!!["flex"])
         assertEquals(2, outer.props!!["__a2uiWeight"])
         assertFalse(control.props!!.containsKey("flex"))
         assertFalse(control.props!!.containsKey("__a2uiWeight"))
-        assertFalse(control.props!!.keys.any { it in sizes && it != "marginRight" })
-        if (control.viewName == "KRCheckBoxView") {
+        if (checkbox) {
+            assertFalse(control.props!!.keys.any { it in sizes && it != "marginRight" })
             assertEquals(adapter.theme.shape("check_box_label_gap"), control.props!!["marginRight"])
             assertEquals("center", control.props!!["alignSelf"])
             assertEquals("row", outer.props!!["flexDirection"])
             assertEquals("center", outer.props!!["alignItems"])
         } else {
-            assertFalse(control.props!!.containsKey("marginRight"))
+            assertFalse(control.props!!.keys.any { it in sizes && it !in sizeKeys })
             assertEquals("stretch", control.props!!["alignSelf"])
             assertEquals("column", outer.props!!["flexDirection"])
             assertEquals("stretch", outer.props!!["alignItems"])
@@ -105,9 +113,10 @@ class A2UIWrappedControlLayoutTest {
         for (wrapper in wrappers) assertEquals(3, changed.single { it.tag == wrapper.tag }.props!!["flex"])
         val removed = update(adapter, false, false, null)
         assertFalse(removed.any { it.type in setOf(A2UIMessageType.CREATE_COMPONENT, A2UIMessageType.REMOVE_COMPONENT) })
-        for (wrapper in wrappers) {
+        for ((input, wrapper) in inputs.zip(wrappers)) {
             val props = removed.single { it.tag == wrapper.tag }.props!!
-            assertTrue(A2UIPropertyPatch.resetKeys(props).containsAll(outerKeys))
+            val expected = if (input.viewName == "KRTextFieldView") outerKeys - sizeKeys else outerKeys
+            assertTrue(A2UIPropertyPatch.resetKeys(props).containsAll(expected))
             val state = A2UIPropertyPatch.merge(A2UIPropertyPatch.merge(wrapper.props!!,
                 changed.single { it.tag == wrapper.tag }.props!!), props)
             assertFalse(state.keys.any { it in outerKeys })
@@ -118,6 +127,12 @@ class A2UIWrappedControlLayoutTest {
             val state = A2UIPropertyPatch.merge(A2UIPropertyPatch.merge(input.props!!,
                 changed.single { it.tag == input.tag }.props!!), props)
             assertEquals(if (input.viewName == "KRCheckBoxView") "center" else "stretch", state["alignSelf"])
+            if (input.viewName == "KRTextFieldView") {
+                assertEquals(adapter.theme.shape("text_field_min_height"), (state["minHeight"] as Number).toFloat())
+                assertFalse(state.keys.any { it in sizeKeys && it != "minHeight" })
+            } else {
+                assertFalse(state.containsKey("minHeight"))
+            }
         }
     }
 
@@ -144,8 +159,39 @@ class A2UIWrappedControlLayoutTest {
             assertFalse(input.props!!.containsKey("flex"))
             assertEquals(if (input.viewName == "KRCheckBoxView") "center" else "stretch", input.props!!["alignSelf"])
             if (input.viewName == "KRCheckBoxView") assertTrue((input.props!!["width"] as Number).toFloat() > 0f)
+            if (input.viewName == "KRTextFieldView") {
+                assertEquals(adapter.theme.shape("text_field_min_height"), (input.props!!["minHeight"] as Number).toFloat())
+            }
         }
         assertEquals(2, controls(rebuilt).size)
+    }
+
+    @Test fun labeledTextFieldKeepsExplicitMinHeightOnTheInput() {
+        val adapter = adapter()
+        val created = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "wrapped", "catalogId" to KUIKLY_BASIC_CATALOG_ID,
+            "components" to listOf(
+                mapOf("id" to "root", "component" to "Column", "children" to listOf("name")),
+                mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "value" to "",
+                    "variant" to "shortText", "styles" to mapOf("margin" to 0, "minHeight" to 44)),
+            ),
+        )))
+        val input = controls(created).single()
+        val wrapper = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.tag == input.parentTag }
+        assertFalse("minHeight" in wrapper.props.orEmpty())
+        assertEquals(44f, (input.props!!["minHeight"] as Number).toFloat())
+        assertTrue("minHeight" in ((input.props!!["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty()))
+        val themed = adapter.setTheme("""{"shape":{"text_field_min_height":48}}""")
+        val editorUpdate = themed.single { it.tag == input.tag }.props.orEmpty()
+        assertEquals(44f, (editorUpdate["minHeight"] as Number).toFloat())
+        assertFalse("margin" in editorUpdate)
+        assertFalse(themed.any { it.tag == wrapper.tag && "minHeight" in it.props.orEmpty() })
+        val reset = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "wrapped", "components" to listOf(
+                mapOf("id" to "name", "component" to "TextField", "label" to "姓名", "value" to "", "variant" to "shortText"),
+            ),
+        )))
+        assertEquals(48f, (reset.single { it.tag == input.tag }.props!!["minHeight"] as Number).toFloat())
     }
 
     @Test fun onlyCheckboxInnerAlignmentChangesAndOuterConstraintsStayIntact() {
@@ -166,10 +212,13 @@ class A2UIWrappedControlLayoutTest {
         assertFalse(inner.containsKey("minHeight"))
         assertFalse(inner.containsKey("flex"))
         for (type in listOf("TextField", "DateTimeInput", "Slider", "AudioPlayer", "Button")) {
-            assertEquals("stretch", wrappedControlInnerProperties(type, props)["alignSelf"], type)
+            val editor = wrappedControlInnerProperties(type, props)
+            assertEquals("stretch", editor["alignSelf"], type)
             val controlOuter = wrappedControlOuterProperties(type, props)
             assertEquals("column", controlOuter["flexDirection"], type)
             assertEquals("stretch", controlOuter["alignItems"], type)
+            assertEquals(if (type == "TextField") editor["minHeight"] else controlOuter["minHeight"], 44f, type)
+            assertFalse("minHeight" in if (type == "TextField") controlOuter else editor, type)
         }
     }
 

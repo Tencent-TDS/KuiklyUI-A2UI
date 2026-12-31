@@ -30,6 +30,32 @@ for (const [id, text, bottom] of cards) {
   });
 }
 
+test('keeps contact form input dimensions independent of labels and errors', async ({ page }) => {
+  await page.goto('/?card=contact-form');
+  const host = page.locator('#card-host');
+  const name = host.getByPlaceholder('请输入姓名', { exact: true });
+  const email = host.getByPlaceholder('例如 name@example.com');
+  const notes = host.getByPlaceholder('如有补充说明，可填写在这里');
+  const error = host.getByText('请输入姓名。', { exact: true });
+  await expect(error).toBeVisible();
+  await expect(name).toHaveCSS('height', '44px');
+  await expect(email).toHaveCSS('height', '44px');
+  await expect(notes).toHaveCSS('height', '116px');
+  const field = name.locator('..');
+  const invalidHeight = (await field.boundingBox()).height;
+
+  await name.fill('张三');
+  await email.fill('test@example.com');
+  await expect(error).toBeHidden();
+  expect((await field.boundingBox()).height).toBeLessThan(invalidHeight);
+  await expect(name).toHaveCSS('height', '44px');
+  await host.getByText('提交信息', { exact: true }).click();
+  await expect(page.locator('#events')).toContainText('submit_contact_form');
+
+  await page.locator('#theme').selectOption('dark');
+  await expect(name).toHaveCSS('height', '44px');
+});
+
 test('renders the order table card and records table and button actions', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

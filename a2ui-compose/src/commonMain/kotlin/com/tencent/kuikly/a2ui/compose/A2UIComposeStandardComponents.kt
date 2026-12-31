@@ -98,7 +98,7 @@ internal object A2UIComposeStandardComponents {
                 textStyle = com.tencent.kuikly.compose.ui.text.TextStyle(color = color("text_primary", scope.theme),
                     fontFamily = fontFamily(scope.theme.typography("input")["fontFamily"], LocalA2UIFontResolver.current)),
                 onValueChange = { next -> editor.value = next; scope.writeProperty("value", next.text) },
-                modifier = Modifier.fillMaxWidth(), enabled = enabled, readOnly = "value" !in scope.node.writableTokens,
+                modifier = textFieldEditorModifier(props), enabled = enabled, readOnly = "value" !in scope.node.writableTokens,
                 placeholder = { Text(props["placeholder"] as? String ?: "") },
                 isError = !scope.node.validation.valid,
                 singleLine = props["variant"] != "longText",
