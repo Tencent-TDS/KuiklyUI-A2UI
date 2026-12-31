@@ -35,7 +35,7 @@ class A2UICardCasesNavigationTest {
                     assertTrue(browser.intent.getBooleanExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, false))
                     assertTrue(descendants(browser.window.decorView).filterIsInstance<A2UISurfaceView>().none())
                     val list = descendants(browser.window.decorView).filterIsInstance<ListView>().single()
-                    assertEquals(4, list.adapter.count)
+                    assertEquals(5, list.adapter.count)
                     browser.finish()
                 }
                 instrumentation.waitForIdleSync()
@@ -54,8 +54,8 @@ class A2UICardCasesNavigationTest {
             putExtra(A2UIAssetBrowserActivity.EXTRA_DIRECTORY, "v1_0/a2ui_pages")
             putExtra(A2UIAssetBrowserActivity.EXTRA_CARD_CASES, true)
         }
-        val files = listOf("agenda.json", "team-building-vote.json", "todo-task.json", "travel-plan.json")
-        val names = listOf("今日日程", "年度团建目的地投票", "待办任务", "重庆三日游玩规划")
+        val files = listOf("agenda.json", "contact-form.json", "team-building-vote.json", "todo-task.json", "travel-plan.json")
+        val names = listOf("今日日程", "填写联系信息", "年度团建目的地投票", "待办任务", "重庆三日游玩规划")
         ActivityScenario.launch<A2UIAssetBrowserActivity>(intent).use { scenario ->
             for (index in files.indices) {
                 val monitor = instrumentation.addMonitor(A2UIComponentTestActivity::class.java.name, null, false)

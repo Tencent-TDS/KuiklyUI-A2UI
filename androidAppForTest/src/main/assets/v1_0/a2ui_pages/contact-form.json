@@ -1,0 +1,278 @@
+{
+  "name": "填写联系信息",
+  "description": "联系资料表单：姓名与邮箱必填校验、备注选填，提交时通过 submit_contact_form 事件带出当前填写内容。",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "gallery-contact-form",
+        "catalogId": "kuikly_a2ui_catalog_v1_0.json",
+        "sendDataModel": true
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "gallery-contact-form",
+        "components": [
+          {
+            "child": "content",
+            "component": "Card",
+            "id": "root",
+            "styles": {
+              "backgroundColor": "bg_primary",
+              "borderColor": "card_border",
+              "padding": 20
+            }
+          },
+          {
+            "align": "stretch",
+            "children": [
+              "heading",
+              "divider",
+              "fields",
+              "submit"
+            ],
+            "component": "Column",
+            "id": "content"
+          },
+          {
+            "align": "stretch",
+            "children": [
+              "eyebrow_row",
+              "title",
+              "hint"
+            ],
+            "component": "Column",
+            "id": "heading",
+            "styles": {
+              "paddingBottom": 12
+            }
+          },
+          {
+            "align": "center",
+            "children": [
+              "eyebrow"
+            ],
+            "component": "Row",
+            "id": "eyebrow_row",
+            "justify": "start",
+            "styles": {
+              "marginBottom": 8
+            }
+          },
+          {
+            "component": "Text",
+            "id": "eyebrow",
+            "styles": {
+              "backgroundColor": "choice_selected_bg",
+              "borderRadius": 6,
+              "color": "choice_selected_title",
+              "fontWeight": "semibold",
+              "letterSpacing": 0.6,
+              "margin": 0,
+              "paddingBottom": 2,
+              "paddingLeft": 6,
+              "paddingRight": 6,
+              "paddingTop": 2
+            },
+            "text": "联系资料",
+            "variant": "caption"
+          },
+          {
+            "component": "Text",
+            "id": "title",
+            "styles": {
+              "color": "text_primary",
+              "fontSize": 24,
+              "fontWeight": "semibold",
+              "lineHeight": 32,
+              "margin": 0
+            },
+            "text": "填写联系信息"
+          },
+          {
+            "component": "Text",
+            "id": "hint",
+            "styles": {
+              "color": "text_secondary",
+              "fontSize": 13,
+              "lineHeight": 20,
+              "margin": 0,
+              "marginTop": 4
+            },
+            "text": "姓名和邮箱为必填项，备注可留空。",
+            "variant": "caption"
+          },
+          {
+            "axis": "horizontal",
+            "component": "Divider",
+            "id": "divider"
+          },
+          {
+            "align": "stretch",
+            "children": [
+              "required_fields",
+              "notes_field"
+            ],
+            "component": "Column",
+            "id": "fields",
+            "styles": {
+              "paddingBottom": 16,
+              "paddingTop": 12
+            }
+          },
+          {
+            "align": "stretch",
+            "children": [
+              "name_field",
+              "email_field"
+            ],
+            "component": "Column",
+            "id": "required_fields",
+            "styles": {
+              "marginBottom": 16
+            }
+          },
+          {
+            "@checks": [
+              {
+                "condition": {
+                  "@call": "required",
+                  "args": {
+                    "value": {
+                      "@path": "/form/name"
+                    }
+                  }
+                },
+                "message": "请输入姓名。"
+              }
+            ],
+            "component": "TextField",
+            "id": "name_field",
+            "label": "姓名",
+            "placeholder": "请输入姓名",
+            "styles": {
+              "margin": 0,
+              "marginBottom": 12,
+              "minHeight": 44
+            },
+            "value": {
+              "@path": "/form/name"
+            },
+            "variant": "shortText"
+          },
+          {
+            "@checks": [
+              {
+                "condition": {
+                  "@call": "email",
+                  "args": {
+                    "value": {
+                      "@path": "/form/email"
+                    }
+                  }
+                },
+                "message": "请输入有效的邮箱地址。"
+              }
+            ],
+            "component": "TextField",
+            "id": "email_field",
+            "label": "邮箱",
+            "placeholder": "例如 name@example.com",
+            "styles": {
+              "margin": 0,
+              "minHeight": 44
+            },
+            "value": {
+              "@path": "/form/email"
+            },
+            "variant": "shortText"
+          },
+          {
+            "component": "TextField",
+            "id": "notes_field",
+            "label": "备注（选填）",
+            "placeholder": "如有补充说明，可填写在这里",
+            "styles": {
+              "margin": 0,
+              "minHeight": 88
+            },
+            "value": {
+              "@path": "/form/notes"
+            },
+            "variant": "longText"
+          },
+          {
+            "@checks": [
+              {
+                "condition": {
+                  "@call": "required",
+                  "args": {
+                    "value": {
+                      "@path": "/form/name"
+                    }
+                  }
+                },
+                "message": "请先填写姓名。"
+              },
+              {
+                "condition": {
+                  "@call": "email",
+                  "args": {
+                    "value": {
+                      "@path": "/form/email"
+                    }
+                  }
+                },
+                "message": "请先填写有效的邮箱地址。"
+              }
+            ],
+            "action": {
+              "event": {
+                "context": {
+                  "email": {
+                    "@path": "/form/email"
+                  },
+                  "name": {
+                    "@path": "/form/name"
+                  },
+                  "notes": {
+                    "@path": "/form/notes"
+                  }
+                },
+                "name": "submit_contact_form"
+              }
+            },
+            "child": "submit_label",
+            "component": "Button",
+            "id": "submit",
+            "styles": {
+              "alignSelf": "stretch",
+              "minHeight": 48
+            },
+            "variant": "primary"
+          },
+          {
+            "component": "Text",
+            "id": "submit_label",
+            "text": "提交信息"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "gallery-contact-form",
+        "value": {
+          "form": {
+            "email": "",
+            "name": "",
+            "notes": ""
+          }
+        }
+      }
+    }
+  ]
+}

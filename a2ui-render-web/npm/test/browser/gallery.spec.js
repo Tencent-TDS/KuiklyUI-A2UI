@@ -10,6 +10,7 @@ const cards = [
   ['travel-plan', '重庆三日游玩规划', '解放碑'],
   ['team-building-vote', '年度团建目的地投票', '投票全程匿名，截止后将自动公布最终结果并同步至活动群。'],
   ['todo-task', '检查模板的浅色与深色效果', '保存待办'],
+  ['contact-form', '填写联系信息', '提交信息'],
 ];
 
 for (const [id, text, bottom] of cards) {

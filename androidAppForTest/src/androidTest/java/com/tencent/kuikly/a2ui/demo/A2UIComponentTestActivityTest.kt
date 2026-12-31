@@ -48,10 +48,10 @@ class A2UIComponentTestActivityTest {
     @Test
     fun cardPagesRenderNativeContent() {
         val assets = InstrumentationRegistry.getInstrumentation().targetContext.assets
-        assertEquals(listOf("agenda.json", "team-building-vote.json", "travel-plan.json"), assets.list("v1_0/a2ui_pages").orEmpty().sorted())
+        assertEquals(listOf("agenda.json", "contact-form.json", "team-building-vote.json", "todo-task.json", "travel-plan.json"), assets.list("v1_0/a2ui_pages").orEmpty().sorted())
         assertTrue(assets.list("v1_0/a2ui_examples").orEmpty().none { it == "travel-plan.json" })
         assertTrue(assets.list("v1_0/a2ui_agenda").orEmpty().isEmpty())
-        for (file in listOf("agenda.json", "team-building-vote.json", "travel-plan.json")) {
+        for (file in listOf("agenda.json", "contact-form.json", "team-building-vote.json", "todo-task.json", "travel-plan.json")) {
             assertDirectoryRenders("v1_0/a2ui_pages", sampleFile = file)
         }
     }
