@@ -85,7 +85,9 @@ internal class A2UIPropertyPipeline(private val text: A2UITextRenderer, private 
 
     fun apply(view: DeclarativeBaseView<*, *>, properties: Map<String, Any?>, eventProps: Map<String, Any?> = properties) {
         val props = a2uiHostProperties(properties)
-        applyCommonProps(view, props)
+        // The date picker draws its border and padding on the clickable child, not its virtual host.
+        val hostProps = if (view is DateTimeInputView) props.filterKeys { it != "border" && !it.startsWith("padding") } else props
+        applyCommonProps(view, hostProps)
         when (view) {
             is com.tencent.kuikly.a2ui.extensions.A2UIExtensionView -> view.applyExtensionProps(props)
             is RichTextView -> text.apply(view, props)

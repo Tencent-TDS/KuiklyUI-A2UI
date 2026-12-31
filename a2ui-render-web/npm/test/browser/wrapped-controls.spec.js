@@ -1,0 +1,41 @@
+import { test, expect } from '@playwright/test';
+
+async function assertControlSizes(page, component, properties, captionKey, heights) {
+  await page.goto('/?card=contact-form');
+  const host = page.locator('#card-host');
+  await expect(host.getByText('填写联系信息', { exact: true })).toBeVisible();
+  const controls = Object.entries(heights).map(([key, height]) => ({
+    id: key,
+    component,
+    ...properties,
+    [captionKey]: `${component} ${key}`,
+    styles: { width: 140, [key]: height },
+  }));
+  await page.locator('#json').fill(JSON.stringify([
+    { version: '1.0', createSurface: { surfaceId: 'sizing', catalogId: 'kuikly_a2ui_catalog_v1_0.json' } },
+    { version: '1.0', updateComponents: { surfaceId: 'sizing', components: [
+      { id: 'root', component: 'Column', children: controls.map(({ id }) => id) }, ...controls,
+    ] } },
+  ]));
+  await page.locator('#render').click();
+
+  for (const [key, height] of Object.entries(heights)) {
+    const caption = host.getByText(`${component} ${key}`, { exact: true });
+    const wrapper = caption.locator('..');
+    const control = wrapper.locator(':scope > div');
+    await expect(control).toHaveCSS('width', '140px');
+    await expect(control).toHaveCSS('height', `${height}px`);
+    const box = await control.boundingBox();
+    const label = await caption.boundingBox();
+    const outer = await wrapper.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(label.y + label.height - 1);
+    expect(box.y + box.height).toBeLessThanOrEqual(outer.y + outer.height + 1);
+    expect(outer.height).toBeGreaterThan(height);
+  }
+  await expect(page.locator('#status')).toHaveAttribute('data-error', 'false');
+}
+
+test('DateTimeInput dimensions size the clickable field independently of the label', async ({ page }) => {
+  await assertControlSizes(page, 'DateTimeInput', { enableDate: true, value: '2026-12-24' }, 'label',
+    { height: 72, minHeight: 88, maxHeight: 32 });
+});

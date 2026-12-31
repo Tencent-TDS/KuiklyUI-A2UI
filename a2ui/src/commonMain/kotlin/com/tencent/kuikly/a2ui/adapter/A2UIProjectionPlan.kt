@@ -15,6 +15,7 @@
 
 package com.tencent.kuikly.a2ui.adapter
 
+import com.tencent.kuikly.a2ui.components.A2UIComponentSpecs
 import com.tencent.kuikly.a2ui.protocol.A2UIMessage
 import com.tencent.kuikly.a2ui.protocol.A2UIMessageType
 
@@ -327,7 +328,7 @@ internal fun A2UIComponentProjection.refreshTheme(): List<A2UIMessage> {
                 if (key in old && key !in props) props[key] = null
             }
             val componentType = definition?.get("component") as? String
-            val visualProps = if (renderedId != null && componentType != null && wrappedControlKeepsInnerSize(componentType)) {
+            val visualProps = if (renderedId != null && componentType != null && A2UIComponentSpecs.sizesApplyToInnerControl(componentType)) {
                 liveControlProps(renderedId, props).filterKeys { it in props }
             } else props
             output.add(A2UIMessage(type = A2UIMessageType.UPDATE_COMPONENT, surfaceId = currentSurfaceId,

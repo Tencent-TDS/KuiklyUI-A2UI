@@ -60,11 +60,15 @@ internal fun color(value: String, theme: A2UIThemeResolver): Color {
     return Color(if (hex.length == 7) parsed or 0xff000000L else parsed)
 }
 
-internal fun textFieldOuterStyles(styles: Map<String, Any?>): Map<String, Any?> =
+// Compose renders Button directly; its modifier already belongs to the interactive box.
+internal fun hasSeparateControlSize(component: String): Boolean =
+    component != "Button" && A2UIComponentSpecs.sizesApplyToInnerControl(component)
+
+internal fun withoutControlSize(styles: Map<String, Any?>): Map<String, Any?> =
     styles.filterKeys { it !in A2UIComponentSpecs.sizeStyleKeys }
 
-internal fun textFieldEditorModifier(properties: Map<String, Any?>): Modifier =
-    Modifier.componentSize(A2UIComponentSpecs.styles("TextField", properties)).fillMaxWidth()
+internal fun controlSizeModifier(component: String, properties: Map<String, Any?>): Modifier =
+    Modifier.componentSize(A2UIComponentSpecs.styles(component, properties))
 
 private fun Modifier.componentSize(styles: Map<String, Any?>): Modifier {
     val width = axisSize(styles, "Width")
@@ -81,9 +85,9 @@ private fun Modifier.componentSize(styles: Map<String, Any?>): Modifier {
 
 @OptIn(com.tencent.kuikly.compose.ui.ExperimentalComposeUiApi::class)
 internal fun componentModifier(node: A2UISemanticNode, theme: A2UIThemeResolver, reportDiagnostic: (String?) -> Unit = {}): Modifier {
-    val styles = when (node.component) {
-        "Button" -> composeButtonStyles(node.properties, theme)
-        "TextField" -> textFieldOuterStyles(A2UIComponentSpecs.styles(node.component, node.properties))
+    val styles = when {
+        node.component == "Button" -> composeButtonStyles(node.properties, theme)
+        hasSeparateControlSize(node.component) -> withoutControlSize(A2UIComponentSpecs.styles(node.component, node.properties))
         else -> A2UIComponentSpecs.styles(node.component, node.properties)
     }
     var modifier: Modifier = Modifier

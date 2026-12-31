@@ -104,9 +104,9 @@ class A2UIComposeComponentScope internal constructor(
 
     internal fun childLayoutProperties(index: Int): Map<String, Any?> {
         val child = node.children.getOrNull(index)?.let { controller.state(it)?.value } ?: return emptyMap()
-        if (child.component != "TextField") return child.properties
+        if (!hasSeparateControlSize(child.component)) return child.properties
         val styles = com.tencent.kuikly.a2ui.components.A2UIComponentSpecs.styles(child.component, child.properties)
-        return child.properties + ("styles" to textFieldOuterStyles(styles))
+        return child.properties + ("styles" to withoutControlSize(styles))
     }
 
     /** Reference an existing child by original componentId; each child must be mounted at most once. */

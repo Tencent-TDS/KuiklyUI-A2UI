@@ -265,7 +265,7 @@ class A2UIWrappedControlLayoutTest {
             val controlOuter = wrappedControlOuterProperties(type, props)
             assertEquals("column", controlOuter["flexDirection"], type)
             assertEquals("stretch", controlOuter["alignItems"], type)
-            val keepsInnerSize = type == "TextField" || type == "Button"
+            val keepsInnerSize = type in setOf("TextField", "Button", "DateTimeInput")
             assertEquals(44f, (if (keepsInnerSize) editor else controlOuter)["minHeight"], type)
             assertFalse("minHeight" in if (keepsInnerSize) controlOuter else editor, type)
         }

@@ -5,6 +5,13 @@ import com.tencent.kuikly.a2ui.theme.A2UIThemeResolver
 /** Renderer-neutral rules. Structured styles stay structured until a backend applies them. */
 object A2UIComponentSpecs {
     val sizeStyleKeys: Set<String> = setOf("width", "height", "minWidth", "minHeight", "maxWidth", "maxHeight")
+
+    /** These controls keep their own dimensions when rendered with accessory content. */
+    fun sizesApplyToInnerControl(component: String): Boolean = when (component) {
+        "TextField", "Button", "DateTimeInput" -> true
+        else -> false
+    }
+
     private val commonStyles = sizeStyleKeys + setOf(
         "margin", "marginTop", "marginBottom", "marginLeft", "marginRight",
         "backgroundColor", "backgroundLinearGradient", "borderRadius", "border",

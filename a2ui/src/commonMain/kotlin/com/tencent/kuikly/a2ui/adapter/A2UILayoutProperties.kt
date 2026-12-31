@@ -26,13 +26,9 @@ internal fun applyProjectedWeight(weight: Any?, parentType: Any?, props: Mutable
 private val wrappedOuterKeys = setOf("flex", "__a2uiWeight", "margin", "marginTop", "marginRight", "marginBottom", "marginLeft",
     "positionType", "top", "left", "bottom", "right", "alignSelf")
 
-// Labels and validation text do not contribute to the dimensions of the editor or button.
-internal fun wrappedControlKeepsInnerSize(componentType: String): Boolean =
-    componentType == "TextField" || componentType == "Button"
-
 internal fun wrappedControlOuterProperties(componentType: String, props: Map<String, Any?>): Map<String, Any?> {
     val explicit = (props["__explicitStyleKeys"] as? Collection<*>)?.filterIsInstance<String>().orEmpty().toSet()
-    val keepInnerSize = wrappedControlKeepsInnerSize(componentType)
+    val keepInnerSize = A2UIComponentSpecs.sizesApplyToInnerControl(componentType)
     val outer = props.filterKeys {
         it in wrappedOuterKeys || !keepInnerSize && it in A2UIComponentSpecs.sizeStyleKeys && it in explicit
     }.toMutableMap()

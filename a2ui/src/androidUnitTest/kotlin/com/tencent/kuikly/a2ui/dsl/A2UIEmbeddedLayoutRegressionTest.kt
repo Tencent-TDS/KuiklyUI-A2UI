@@ -142,6 +142,29 @@ class A2UIEmbeddedLayoutRegressionTest {
     @Test fun boundSliderFitsWithoutUserInput() = assertAssetFits("slider/4_slider_value_binding.json")
     @Test fun boundDateTimeInputFitsWithoutUserInput() = assertAssetFits("datetimeinput/6_datetimeinput_value_binding.json")
 
+    @Test fun dateTimeDisplayFillsItsOwnSizeWithTheLabelOutside() = withSurface { pager, surface, _ ->
+        val sizes = listOf("height" to 72, "minHeight" to 88, "maxHeight" to 32)
+        load(surface, listOf(mapOf("id" to "root", "component" to "Column",
+            "children" to sizes.map { it.first })) + sizes.map { (key, value) ->
+            mapOf("id" to key, "component" to "DateTimeInput", "label" to "Date $key",
+                "value" to "2026-12-24", "enableDate" to true, "styles" to mapOf("width" to 140, key to value))
+        })
+        pager.performLayoutAndReportHeight()
+
+        val labels = views(surface).filterIsInstance<com.tencent.kuikly.core.views.RichTextView>()
+        for ((key, height) in sizes) {
+            val label = labels.single { it.getViewAttr().getProp("text") == "Date $key" }
+            val wrapper = label.flexNode.parent!!
+            val field = wrapper.getChildAt(1)!!
+            val display = field.getChildAt(0)!!.layoutFrame
+            assertEquals(140f, field.layoutFrame.width, 0.1f, key)
+            assertEquals(height.toFloat(), field.layoutFrame.height, 0.1f, key)
+            assertEquals(field.layoutFrame.width, display.width, 0.1f, key)
+            assertEquals(field.layoutFrame.height, display.height, 0.1f, key)
+            assertTrue(wrapper.layoutFrame.height > field.layoutFrame.height, key)
+        }
+    }
+
     private fun assertCheckboxCentered(surface: A2UISurfaceDSLView) {
         val rendered = views(surface)
         val checkbox = rendered.filterIsInstance<com.tencent.kuikly.core.views.CheckBoxView>().single()
