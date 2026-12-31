@@ -237,6 +237,28 @@ class A2UIEmbeddedLayoutRegressionTest {
         assertTrue(multiline.parent!!.layoutFrame.height > multiline.layoutFrame.height)
     }
 
+    @Test fun checkedButtonKeepsItsFixedSizeAndLaysOutTheErrorBelowIt() = withSurface { pager, surface, _ ->
+        load(surface, listOf(
+            mapOf("id" to "root", "component" to "Column", "children" to listOf("submit")),
+            mapOf("id" to "submit", "component" to "Button", "child" to "title",
+                "styles" to mapOf("width" to 140, "height" to 48),
+                "@checks" to listOf(mapOf("condition" to false, "message" to "Required")),
+                "action" to mapOf("event" to mapOf("name" to "submit"))),
+            mapOf("id" to "title", "component" to "Text", "text" to "Submit"),
+        ))
+        pager.performLayoutAndReportHeight()
+        val labels = views(surface).filterIsInstance<com.tencent.kuikly.core.views.RichTextView>()
+        val button = labels.single { it.getViewAttr().getProp("text") == "Submit" }.flexNode.parent!!
+        val error = labels.single { it.getViewAttr().getProp("text") == "Required" }.flexNode
+        val wrapper = button.parent!!
+        assertTrue(error.parent === wrapper)
+        assertEquals(140f, button.layoutFrame.width, 0.1f)
+        assertEquals(48f, button.layoutFrame.height, 0.1f)
+        assertTrue(error.layoutFrame.y >= button.layoutFrame.y + button.layoutFrame.height - 0.1f)
+        assertTrue(error.layoutFrame.height > 0f)
+        assertTrue(wrapper.layoutFrame.height >= error.layoutFrame.y + error.layoutFrame.height - 0.1f)
+    }
+
     @Test fun rowKeepsNaturalChineseLabelsAndFinalNativeTextAfterMinimumProbe() = withSurface { pager, surface, native ->
         load(surface, listOf(
             mapOf("id" to "root", "component" to "Card", "child" to "body"),

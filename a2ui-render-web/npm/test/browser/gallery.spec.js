@@ -56,6 +56,33 @@ test('keeps contact form input dimensions independent of labels and errors', asy
   await expect(name).toHaveCSS('height', '44px');
 });
 
+test('keeps the contact form submit button at its minimum height with or without a validation error', async ({ page }) => {
+  await page.goto('/?card=contact-form');
+  const host = page.locator('#card-host');
+  const label = host.getByText('提交信息', { exact: true });
+  const button = label.locator('..');
+  const wrapper = button.locator('..');
+  const error = wrapper.getByText('请先填写姓名。', { exact: true });
+  await expect(error).toBeVisible();
+  await expect(button).toHaveCSS('height', '48px');
+  await expect(button).toHaveCSS('pointer-events', 'none');
+  const buttonFrame = await button.boundingBox();
+  const errorFrame = await error.boundingBox();
+  expect(errorFrame.y).toBeGreaterThanOrEqual(buttonFrame.y + buttonFrame.height - 1);
+  const invalidHeight = (await wrapper.boundingBox()).height;
+
+  await host.getByPlaceholder('请输入姓名', { exact: true }).fill('张三');
+  await host.getByPlaceholder('例如 name@example.com').fill('test@example.com');
+  await expect(error).toBeHidden();
+  await expect(button).toHaveCSS('height', '48px');
+  expect((await wrapper.boundingBox()).height).toBeLessThan(invalidHeight);
+
+  await page.locator('#theme').selectOption('dark');
+  await expect(button).toHaveCSS('height', '48px');
+  await label.click();
+  await expect(page.locator('#events')).toContainText('submit_contact_form');
+});
+
 test('renders the order table card and records table and button actions', async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));

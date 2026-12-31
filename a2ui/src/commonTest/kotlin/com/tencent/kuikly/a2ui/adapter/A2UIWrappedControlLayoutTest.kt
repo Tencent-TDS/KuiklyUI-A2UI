@@ -194,6 +194,54 @@ class A2UIWrappedControlLayoutTest {
         assertEquals(48f, (reset.single { it.tag == input.tag }.props!!["minHeight"] as Number).toFloat())
     }
 
+    @Test fun checkedButtonKeepsDimensionsOnTheButtonAcrossValidationThemeAndStyleUpdates() {
+        val adapter = adapter()
+        val definition = mapOf("id" to "submit", "component" to "Button", "child" to "label", "weight" to 2,
+            "@checks" to listOf(mapOf("condition" to mapOf("@path" to "/valid"), "message" to "Invalid")),
+            "action" to mapOf("event" to mapOf("name" to "submit")), "styles" to sizes)
+        val created = adapter.convertMessage(mapOf("version" to "1.0", "createSurface" to mapOf(
+            "surfaceId" to "wrapped", "catalogId" to KUIKLY_BASIC_CATALOG_ID,
+            "components" to listOf(
+                mapOf("id" to "root", "component" to "Row", "children" to listOf("submit")),
+                definition,
+                mapOf("id" to "label", "component" to "Text", "text" to "Submit"),
+            ),
+            "dataModel" to mapOf("valid" to false),
+        )))
+        val button = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("__disabled") == true }
+        val wrapper = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.tag == button.parentTag }
+        val error = created.single { it.type == A2UIMessageType.CREATE_COMPONENT && it.props?.get("text") == "Invalid" }
+        assertEquals(wrapper.tag, error.parentTag)
+        assertEquals(button.index + 1, error.index)
+        assertEquals(2, wrapper.props?.get("flex"))
+        for ((key, value) in sizes) {
+            val isSize = key in sizeKeys
+            assertEquals(value.toFloat(), ((if (isSize) button else wrapper).props?.get(key) as Number).toFloat(), key)
+            assertFalse(key in (if (isSize) wrapper else button).props.orEmpty(), key)
+        }
+
+        val validated = adapter.updateDataModelValue("/valid", true)
+        val cleared = validated.last { it.tag == error.tag }.props.orEmpty()
+        assertEquals("", cleared["text"])
+        assertEquals(0f, cleared["height"])
+        val enabled = A2UIPropertyPatch.merge(button.props.orEmpty(), validated.last { it.tag == button.tag }.props.orEmpty())
+        assertEquals(false, enabled["__disabled"])
+        assertEquals(60f, (enabled["height"] as Number).toFloat())
+
+        val themed = adapter.setTheme("""{"shape":{"button_corner_radius":12}}""")
+        val buttonTheme = themed.single { it.tag == button.tag }.props.orEmpty()
+        assertEquals(60f, (buttonTheme["height"] as Number).toFloat())
+        assertFalse("marginLeft" in buttonTheme)
+        assertFalse(themed.any { it.tag == wrapper.tag && it.props.orEmpty().keys.any { key -> key in sizeKeys } })
+
+        val reset = adapter.convertMessage(mapOf("version" to "1.0", "updateComponents" to mapOf(
+            "surfaceId" to "wrapped", "components" to listOf(definition - "styles"),
+        )))
+        assertFalse(reset.any { it.type in setOf(A2UIMessageType.CREATE_COMPONENT, A2UIMessageType.REMOVE_COMPONENT) })
+        val resetButton = reset.single { it.tag == button.tag }.props.orEmpty()
+        assertTrue(A2UIPropertyPatch.resetKeys(resetButton).containsAll(sizeKeys))
+    }
+
     @Test fun onlyCheckboxInnerAlignmentChangesAndOuterConstraintsStayIntact() {
         val props = mapOf("width" to 16f, "height" to 16f, "minHeight" to 44f,
             "margin" to 0f, "alignSelf" to "flex-end", "flex" to 2,
@@ -217,8 +265,9 @@ class A2UIWrappedControlLayoutTest {
             val controlOuter = wrappedControlOuterProperties(type, props)
             assertEquals("column", controlOuter["flexDirection"], type)
             assertEquals("stretch", controlOuter["alignItems"], type)
-            assertEquals(if (type == "TextField") editor["minHeight"] else controlOuter["minHeight"], 44f, type)
-            assertFalse("minHeight" in if (type == "TextField") controlOuter else editor, type)
+            val keepsInnerSize = type == "TextField" || type == "Button"
+            assertEquals(44f, (if (keepsInnerSize) editor else controlOuter)["minHeight"], type)
+            assertFalse("minHeight" in if (keepsInnerSize) controlOuter else editor, type)
         }
     }
 
